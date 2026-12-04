@@ -233,18 +233,7 @@ public struct MotoreCampagna: Sendable {
     /// nell'ordine in cui compaiono. Il totale di una specie che era in un reparto solo conserva la
     /// ripartizione di quel reparto; quello che ne riunisce più d'uno si raggruppa da sé.
     public func totali(di composizione: [Reparto]) -> [Reparto] {
-        var ordine: [Reparto.Specie] = []
-        var perSpecie: [Reparto.Specie: [Reparto]] = [:]
-        for reparto in composizione {
-            if perSpecie[reparto.specie] == nil { ordine.append(reparto.specie) }
-            perSpecie[reparto.specie, default: []].append(reparto)
-        }
-        return ordine.map { specie in
-            let reparti = perSpecie[specie]!
-            return reparti.count == 1 ? reparti[0]
-                : Reparto(archetipo: specie.archetipo, atomi: reparti.reduce(0) { $0 + $1.atomi },
-                          miglioramento: specie.miglioramento, leva: specie.leva)
-        }
+        regoleDegliAssetti.totali(di: composizione)
     }
 
     /// Gli sciami di una composizione, come multinsieme: specie e taglia, coi resti per specie. Due
@@ -252,7 +241,7 @@ public struct MotoreCampagna: Sendable {
     private func sciamiFormati(_ composizione: [Reparto]) -> [String: Int] {
         let regole = regoleDegliAssetti
         var conto: [String: Int] = [:]
-        for reparto in composizione {
+        for reparto in regole.totali(di: composizione) {
             let specie = [reparto.archetipo, reparto.miglioramento ?? "", reparto.leva.map(String.init) ?? ""].joined(separator: "|")
             for taglia in regole.effettiva(reparto) { conto[specie + "|" + String(taglia), default: 0] += 1 }
             conto[specie + "|resti", default: 0] += regole.resti(reparto)
@@ -560,6 +549,11 @@ public struct MotoreCampagna: Sendable {
                  .imboscataOrdinata(let g, _, _), .sabotaggioCompiuto(let g, _, _, _),
                  .studioCompiuto(let g, _, _), .assettiRiordinati(let g, _, _, _, _):
                 return diGiocatore(g)
+            case .superstitiDispersi:
+                // La dispersione dei superstiti segue una battaglia, di cui il giocatore è sempre parte
+                // (incarico 33): si consegna anche quella dei superstiti avversari, perché un gruppo che
+                // il giocatore aveva davanti non sparisca in silenzio.
+                return true
             case .esplorazioneCompiuta(let p, _, _, _, _), .imboscataScoperta(let p, _):
                 // L'esplorazione (il gruppo può essere stato rimosso, esito perduti) e la scoperta
                 // di un'imboscata si consegnano guardando la PARTE: solo le proprie scoperte
@@ -1298,10 +1292,19 @@ public struct MotoreCampagna: Sendable {
     /// l'esito, sicché chi torna sulla mappa sa com'è andata anche riaprendo la campagna.
     public func applicaEsitoInCampagna(_ esito: EsitoInCampagna,
                                        in stato: inout StatoCampagna) -> [EventoCampagna] {
+        // I superstiti troppo pochi per formare uno sciame, che l'esito dichiara dispersi (01 §4.10;
+        // incarico 33): il gruppo sparisce come l'annientato, ma lo si dice, perché non lo è stato.
+        var dispersi: [EventoCampagna] = []
+        var nomiDeiDispersi: [IdentificatoreDati] = []
         for parte in [Parte.giocatore, .avversario] {
             let id = esito.gruppo(di: parte)
             let composizione = esito.composizione(di: parte)
             if composizione.isEmpty {
+                if let atomi = esito.dispersi(di: parte), let gruppo = stato.gruppi[id] {
+                    dispersi.append(.superstitiDispersi(gruppo: id, nome: gruppo.nome, parte: parte,
+                                                        casella: esito.casella, atomi: atomi))
+                    if parte == .giocatore { nomiDeiDispersi.append(gruppo.nome) }
+                }
                 stato.gruppi.removeValue(forKey: id) // annientato: sparisce dalla mappa (01 §15.2.3)
             } else if stato.gruppi[id] != nil {
                 stato.gruppi[id]!.composizione = composizione
@@ -1324,6 +1327,10 @@ public struct MotoreCampagna: Sendable {
                                   giocatoreSconfitto: esito.sconfitto == .giocatore), in: &stato)
         var eventi: [EventoCampagna] = [.battagliaConclusa(casella: esito.casella,
                                                            giocatoreSconfitto: esito.sconfitto == .giocatore)]
+        // La dispersione dei propri superstiti è un fatto che il giocatore non ha deciso: entra nel
+        // registro col nome del gruppo (01 §5.17.1). Quella dei superstiti avversari si annuncia soltanto.
+        for nome in nomiDeiDispersi { annota(.superstitiDispersi(gruppo: nome, casella: esito.casella), in: &stato) }
+        eventi.append(contentsOf: dispersi)
         // L'ANNIENTAMENTO (incarico 30, RDA-164): se la battaglia ha tolto a una parte l'ultimo
         // gruppo armato, la campagna del regno si conclude qui e nulla più avanza.
         if concludiPerAnnientamentoSeServe(&stato, &eventi) { return eventi }

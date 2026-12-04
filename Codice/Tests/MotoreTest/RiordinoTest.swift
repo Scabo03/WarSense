@@ -121,6 +121,14 @@ final class RiordinoTest: XCTestCase {
         s.gruppi[id]!.azioneSpesa = false
         XCTAssertEqual(motivo(.riordino(gruppo: id, ripartizioni: [[12, 12], [6, 6]]), s), .riordinoImproprio)
         XCTAssertEqual(motivo(.riordino(gruppo: id, ripartizioni: [[12, 12], [6, 3, 3]]), s), nil, "cambia uno sciame: è un riordino")
+        // Gli sciami si confrontano sui totali per specie: sette e sette fanti pesanti sono già tre sciami da
+        // quattro, e chiedere quelli non cambia nulla; e due leve da sei tenute come due sciami da sei lo sono già.
+        let (doppio, altro) = try stato([RI(archetipo: "fanteria_pesante", atomi: 7), RI(archetipo: "fanteria_pesante", atomi: 7),
+                                         RI(archetipo: "fanteria_leggera", atomi: 6, ripartizione: [6]),
+                                         RI(archetipo: "fanteria_leggera", atomi: 6, ripartizione: [6])])
+        XCTAssertEqual(motivo(.riordino(gruppo: altro, ripartizioni: [[4, 4, 4], [6, 6]]), doppio), .riordinoImproprio)
+        XCTAssertNil(motivo(.riordino(gruppo: altro, ripartizioni: [[8, 4], [6, 6]]), doppio))
+        XCTAssertNil(motivo(.riordino(gruppo: altro, ripartizioni: [[4, 4, 4], [3, 3, 3, 3]]), doppio))
     }
 
     func test_01_5_6_8_1_chi_ha_gia_agito_e_chi_e_in_marcia_non_riordina() throws {
@@ -231,6 +239,41 @@ final class RiordinoTest: XCTestCase {
         XCTAssertEqual(vista.massimo(di: 12, scelte: [16: 1], per: reparti[0].reparto), 0)
         XCTAssertNotNil(vista.comandoDiRiordino(per: id, ripartizioni: [[12, 12], []]))
         XCTAssertNil(vista.comandoDiRiordino(per: id, ripartizioni: [[12, 12, 4], []]), "ventotto atomi su venticinque")
+    }
+
+    /// Ciò che la ridistribuzione mostra è ciò che scende in battaglia: gli stessi sciami, anche quando il
+    /// gruppo ha più reparti della stessa specie. Prima di questa prova la schermata contava sui totali e
+    /// il ponte reparto per reparto: sette e sette fanti pesanti erano tre sciami da quattro per l'una e
+    /// due, con sei atomi fuori, per l'altro.
+    func test_02_10_3_1_gli_sciami_che_la_ridistribuzione_mostra_sono_quelli_che_scendono_in_battaglia() throws {
+        let composizioni: [[RI]] = [
+            [RI(archetipo: "fanteria_pesante", atomi: 7), RI(archetipo: "fanteria_pesante", atomi: 7)],
+            [RI(archetipo: "fanteria_leggera", atomi: 6, ripartizione: [6]), RI(archetipo: "fanteria_leggera", atomi: 6, ripartizione: [6])],
+            [RI(archetipo: "fanteria_pesante", atomi: 11, ripartizione: [8]), RI(archetipo: "fanteria_pesante", atomi: 7),
+             RI(archetipo: "cavalleria_manovrata", atomi: 12, ripartizione: [9, 3])],
+            [RI(archetipo: "fanteria_pesante", atomi: 24), RI(archetipo: "cavalleria_manovrata", atomi: 12)],
+        ]
+        let attesi = [["fanteria_pesante:4x3"], ["fanteria_leggera:6x2"],
+                      ["fanteria_pesante:4x4", "cavalleria_manovrata:9x1", "cavalleria_manovrata:3x1"],
+                      ["fanteria_pesante:4x6", "cavalleria_manovrata:3x4"]]
+        let modello = PonteCampagnaBattaglia.Modello(formato: "cento", caratteristica: "campo_aperto", protezione: .antiSaturazione)
+        for (reparti, atteso) in zip(composizioni, attesi) {
+            let (s, id) = try stato(reparti)
+            let vista = VistaCampagna(motore: motore, stato: s, parte: .giocatore)
+            let mostrati = vista.repartiDaRiordinare(per: id).flatMap { reparto in
+                reparto.sciami.map { "\(reparto.reparto.archetipo):\($0.taglia)x\($0.esemplari)" } }
+            let battaglia = BattagliaInSospeso(identificatore: "prova", casella: Cella(riga: 5, colonna: 4), gruppoGiocatore: id,
+                                               gruppoAvversario: IdGruppo(999), primoOccupante: .giocatore, imboscante: nil, giorno: 1)
+            let scesi = PonteCampagnaBattaglia.scenario(da: battaglia, stato: s, modello: modello, assetti: valori.assetti)
+                .deckGiocatore.map { "\($0.archetipo):\($0.atomi)x\($0.esemplari)" }
+            XCTAssertEqual(mostrati, atteso)
+            XCTAssertEqual(scesi, mostrati, "la schermata e il ponte contano gli stessi sciami")
+            // E i resti che la schermata dichiara sono gli atomi che non scendono.
+            let fuori = vista.repartiDaRiordinare(per: id).reduce(0) { $0 + $1.resti }
+            let nelMazzo = scesi.isEmpty ? 0 : PonteCampagnaBattaglia.scenario(da: battaglia, stato: s, modello: modello, assetti: valori.assetti)
+                .deckGiocatore.reduce(0) { $0 + Int($1.atomi) * $1.esemplari }
+            XCTAssertEqual(fuori, s.gruppi[id]!.atomiTotali - nelMazzo)
+        }
     }
 
     /// L'azione impossibile non si offre (02 §9.5): a chi ha già agito, a chi è in marcia, e a chi non ha

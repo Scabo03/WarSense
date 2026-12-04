@@ -131,6 +131,73 @@ final class TraduttoreCampagnaTest: XCTestCase {
         }
     }
 
+    // MARK: - Gli assetti (incarico 33)
+
+    /// Il riordino degli assetti si conferma con gli sciami formati e gli atomi rimasti fuori (01 §4.8,
+    /// §4.10), accordato al nome del gruppo.
+    func test_incarico_33_il_riordino_degli_assetti_si_annuncia_con_gli_sciami_e_i_resti() throws {
+        func riordino(_ nome: String, sciami: Int, resti: Int) -> EventoCampagna {
+            .assettiRiordinati(gruppo: IdGruppo(1), nome: IdentificatoreDati(nome), casella: Cella(riga: 5, colonna: 4),
+                               sciami: sciami, resti: resti)
+        }
+        func detto(_ evento: EventoCampagna, _ verbosita: Verbosita = .normale) -> String {
+            traduttore.annuncio(per: evento, verbosita: verbosita)?.testo ?? ""
+        }
+        XCTAssertEqual(detto(riordino("corvo", sciami: 4, resti: 0)), "Corvo riordina gli assetti: 4 sciami, nessun atomo fuori")
+        XCTAssertEqual(detto(riordino("lince", sciami: 1, resti: 1)), "Lince riordina gli assetti: 1 sciame, 1 atomo fuori")
+        XCTAssertEqual(detto(riordino("corvo", sciami: 0, resti: 3)), "Corvo riordina gli assetti: nessuno sciame, 3 atomi fuori")
+        XCTAssertEqual(detto(riordino("corvo", sciami: 4, resti: 0), .sintetico), "Corvo riordina")
+        XCTAssertEqual(traduttore.significato(per: riordino("corvo", sciami: 4, resti: 0)), .conferma)
+        let valori = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
+        for nome in valori.nomiGruppi {
+            for verbosita in Verbosita.allCases {
+                let frase = detto(riordino(nome, sciami: 2, resti: 1), verbosita)
+                XCTAssertFalse(frase.isEmpty || frase.contains(Testi.segnaposto) || frase.contains("%"), "\(nome) a \(verbosita): «\(frase)»")
+            }
+        }
+    }
+
+    /// La dispersione dei superstiti si dice a parole, dopo l'esito della battaglia (01 §4.10; incarico
+    /// 33): il proprio gruppo col suo nome e quanti erano, quello avversario senza nome; e quella del
+    /// proprio entra nel registro col giorno e il luogo.
+    func test_incarico_33_la_dispersione_dei_superstiti_si_annuncia_ed_entra_nel_registro() throws {
+        let casella = Cella(riga: 3, colonna: 2)
+        func dispersi(_ nome: String, _ parte: Parte, _ atomi: Int) -> EventoCampagna {
+            .superstitiDispersi(gruppo: IdGruppo(1), nome: IdentificatoreDati(nome), parte: parte, casella: casella, atomi: atomi)
+        }
+        func detto(_ evento: EventoCampagna, _ verbosita: Verbosita = .normale) -> String {
+            traduttore.annuncio(per: evento, verbosita: verbosita)?.testo ?? ""
+        }
+        XCTAssertEqual(detto(dispersi("corvo", .giocatore, 3)),
+                       "Corvo esce dalla battaglia con 3 atomi, che non bastano a formare uno sciame, e si disperde")
+        XCTAssertEqual(detto(dispersi("lince", .giocatore, 1)),
+                       "Lince esce dalla battaglia con 1 atomo, che non basta a formare uno sciame, e si disperde")
+        XCTAssertEqual(detto(dispersi("corvo", .giocatore, 3), .sintetico), "Corvo si disperde")
+        XCTAssertEqual(detto(dispersi("corvo", .avversario, 2)),
+                       "La formazione avversaria esce dalla battaglia con 2 atomi, che non bastano a formare uno sciame, e si disperde",
+                       "il nome di un gruppo avversario non si dice (02 §6.4.1)")
+        XCTAssertEqual(detto(dispersi("corvo", .avversario, 2), .sintetico), "La formazione avversaria si disperde")
+        XCTAssertNil(traduttore.significato(per: dispersi("corvo", .giocatore, 3)), "a parole: il tetto dei significati è chiuso (02 §11.5)")
+        // Nel registro, col giorno davanti e il luogo, accordato al genere del nome.
+        func voce(_ nome: String) -> VoceRegistro {
+            VoceRegistro(numero: 0, giorno: 12, fatto: .superstitiDispersi(gruppo: IdentificatoreDati(nome), casella: casella))
+        }
+        XCTAssertEqual(traduttore.voceDiRegistro(voce("corvo")).testo, "Giorno 12: Corvo si è disperso dopo la battaglia in riga 3, casella 2")
+        XCTAssertEqual(traduttore.voceDiRegistro(voce("lince")).testo, "Giorno 12: Lince si è dispersa dopo la battaglia in riga 3, casella 2")
+        XCTAssertEqual(voce("corvo").luogo, casella, "dal registro si può andare alla casella")
+        let valori = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
+        for nome in valori.nomiGruppi {
+            for verbosita in Verbosita.allCases {
+                for atomi in [1, 2] {
+                    let frase = detto(dispersi(nome, .giocatore, atomi), verbosita)
+                    XCTAssertFalse(frase.isEmpty || frase.contains(Testi.segnaposto) || frase.contains("%"), "\(nome) a \(verbosita): «\(frase)»")
+                }
+            }
+            let riga = traduttore.voceDiRegistro(voce(nome)).testo
+            XCTAssertFalse(riga.contains(Testi.segnaposto) || riga.contains("%"), "\(nome): «\(riga)»")
+        }
+    }
+
     func test_00_14_2_l_annuncio_e_una_frase_intera_con_i_segnaposto_riempiti() throws {
         let arrivo = traduttore.annuncio(
             per: .marciaCompiuta(gruppo: IdGruppo(1), nome: "corvo",

@@ -167,11 +167,17 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 01 §4.5.1 | Sciame misto annunciato con nome proprio | A §8.2 più 02 (annunci) |
 | 01 §4.6 | Sistema unico degli sciami per tutti i formati | A §2.7, A §7.5 (formato-battaglia.json) |
 | 01 §4.7 | Assetti ammessi: taglia e composizione decise in patria | A §7.5 (assetti.json), A §2.4 |
+| 01 §4.7.1 | Gli assetti puri costruiti, le taglie nei dati, il reclutamento per assetti (versione 3.13) | 03 §5.19, A §2.6.2.1; RDA-194; scostamenti S31e, S31f |
 | 01 §4.8 | Riorganizzazione: ripartizione dei totali negli assetti | A §3.3 (riordino degli assetti), A §2.4 |
 | 01 §4.8.1 | Assetto misto attinge a più totali insieme | A §2.4 (resti), A §3.3 più 02 (schermata di redistribuzione) |
+| 01 §4.8.2 | Il riordino sui totali per specie, azione di giornata (versione 3.13) | A §3.3.1; 02 §10.3.1; RDA-195 |
 | 01 §4.9 | Stato conserva totali per archetipo e sciami separatamente | A §2.4, A §2.6.2 |
+| 01 §4.9.1 | Il reparto porta totale e ripartizione; sciami sui totali per specie (versione 3.13) | A §2.6.2.1, A §3.3.2; RDA-194 |
 | 01 §4.10 | Resti contabilizzati, non schierabili, rientro automatico | A §2.4 (resti) |
+| 01 §4.10.1 | I resti non scendono in campo e tornano coi superstiti (versione 3.13) | A §3.3.2, A §12.10; RDA-194 |
+| 01 §4.10.2 | I superstiti che non bastano a uno sciame si disperdono, e il gioco lo dichiara (versione 3.13; scelta di costruzione) | A §3.3.2; 02 §6.5.7; RDA-194; scostamento S31g |
 | 01 §4.11 | Nessuna identità fra battaglie; raggruppamento automatico minimo | A §2.4 |
+| 01 §4.11.1 | Chi non ha perso atomi conserva la ripartizione (versione 3.13) | A §3.3.2; RDA-194 |
 | 01 §4.12 | Reintegro solo con reclutamento in patria | A §3.5 (recluta) |
 | 01 §4.13 | Miglioramenti: addestramenti mirati d'inverno | A §3.5 (addestra o migliora), A §2.4 |
 | 01 §4.14 | Miglioramenti deperibili; mantenimento economico | A §2.4 (stato di mantenimento), A §3.5 (mantieni miglioramento) |
@@ -553,6 +559,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 02 §6.5.4.7 | A campagna aperta la riga dice dov'è la formazione (versione 2.11) | A §2.12.1, A §10.7; RDA-186 |
 | 02 §6.5.5 | Il comando di richiamo dichiara perché non si può (versione 2.11) | A §3.2, A §9.4; RDA-185 |
 | 02 §6.5.6 | Gli annunci della presa, per chi occupa e per chi è occupato (versione 2.11) | A §10.7, A §11.6; RDA-184 |
+| 02 §6.5.7 | La dispersione dei superstiti si dichiara dopo l'esito dello scontro, col nome per i propri e senza per gli avversari, ed entra nel registro (versione 2.12) | A §3.3.2, A §10.7; RDA-194 |
 | 02 §6.6.3 | Arrivo dalla patria annunciato senza rubare il fuoco e annotato nel registro della campagna col luogo; fatti delle forze nel registro della patria (versione 2.10) | A §2.6 (arrivi in attesa), A §2.12.1 (registro della patria), A §3.7, A §10.13; RDA-177, RDA-178, RDA-180 |
 | 02 §6.5.2 | Stato dichiara stagione e sospensione invernale | A §10.9, A §2.3 |
 | 02 §6.5.3 | Gruppo in imboscata annuncia il proprio stato | A §8.4, A §2.6.2 |
@@ -565,6 +572,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 02 §8.1 | Deck sotto la griglia, selezione e conferma, nessun trascinamento | A §3.4, A §10.2 |
 | 02 §8.2 | Elemento del deck: assetto, atomi, volume, rinforzo | A §8.5 |
 | 02 §8.2.1 | Ingresso di riserve avversarie annunciato senza rubare fuoco | A §3.7, A §10.3 |
+| 02 §8.2.2 | Il mazzo di una battaglia nata dalla campagna: un elemento per specie e per taglia; i resti non vi sono (versione 2.12) | A §3.3.2; RDA-194 |
 | 02 §8.3 | Conferme successive senza riselezionare l'elemento | A §3.4, A §10.3 |
 | 02 §8.4 | Annullamento e azzeramento obbligatori, subito dopo il deck | A §6.4, A §10.2 |
 | 02 §8.5 | Comandi distanziati dal bordo inferiore, altezza piena | A §10.2 |
@@ -589,6 +597,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 02 §10.1 | Griglia mai compressa sotto le dimensioni minime | A §10.10, A §10.11 |
 | 02 §10.2 | Griglia ingrandibile e scorrevole, fuoco che trascina vista | A §10.10 |
 | 02 §10.3 | Nessuna tabella: ogni riga un elemento in frase | A §10.12 |
+| 02 §10.3.1 | La schermata di ridistribuzione: una riga per taglia, ogni scelta ammessa, la riga di stato annunciata, la conferma che spende la giornata (versione 2.12) | A §3.3.1, A §10.12; RDA-195 |
 | 02 §11.1 | Nessuna informazione solo tattile: sempre controparte | A §11.3 |
 | 02 §11.2 | Un solo punto centrale decide i canali | A §11.1 |
 | 02 §11.3 | Tavolozza: nitidezza, intensità, ritmi fino a cinque impulsi | A §11.4, A §7.5 |
@@ -710,7 +719,10 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 03 §9.2.1.4 | La regola delle versioni applicata al completamento della campagna: valori 0.16.0, 0.15.0 compatibile, schemi fermi (versione 2.9) | A §6.6, A §7.2; RDA-190 |
 | 03 §10.10 | Le misure della campagna: frequenza, banco del regno, duelli, tattico pari (versione 2.9) | A §12.8, A §12.9; RDA-189, RDA-191 |
 | 03 §9.2.1.5 | La regola delle versioni applicata al passo sempre possibile: valori 0.17.0, 0.16.0 compatibile, schema di battaglia fermo (versione 2.10) | A §6.6, A §7.2; RDA-193 |
+| 03 §5.19 | Gli assetti nei dati: taglie per archetipo, rifiuti del caricatore, leve e forze iniziali del regno (versione 2.10) | A §7.5, A §7.8, A §2.6.2.1; RDA-194 |
+| 03 §9.2.1.6 | La regola delle versioni applicata agli assetti: la stessa 0.17.0, schemi di battaglia e di campagna fermi, schema del regno a 3 (versione 2.10) | A §6.6; RDA-194, RDA-199 |
 | 03 §10.11 | Le misure del passo sempre possibile: uscite per stallo e battaglie senza un colpo, prima e dopo (versione 2.10) | A §12.9; RDA-193 |
+| 03 §10.12 | Le misure degli assetti e del riordino (versione 2.10) | A §12.10; RDA-194 |
 | 03 §9.3 | Forma delle voci: base, coefficiente, intervallo con variazione | A §7.3, A §7.4 |
 | 03 §9.4 | Elenco dei file dei valori e corrispondenze | A §7.5, A §7.6 |
 | 03 §9.5 | Testi: pacchetti per lingua, vocabolario chiuso, manifest | A §8.1, A §8.2, A §8.3, A §8.4, A §8.6 |

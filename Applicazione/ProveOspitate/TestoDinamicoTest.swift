@@ -238,6 +238,19 @@ final class TestoDinamicoTest: XCTestCase {
         XCTAssertEqual(difetti, [], difetti.joined(separator: "\n"))
     }
 
+    /// La schermata di ridistribuzione (incarico 33): segue la dimensione del testo come le altre.
+    func test_02_10_4_riordino() async throws {
+        let ambiente = try Ambiente()
+        let partita = try await PartitaCampagna(nuova: ambiente, taglia: .media)
+        let stato = await partita.stato
+        let gruppo = try XCTUnwrap(stato.gruppi(di: .giocatore).max { $0.atomiTotali < $1.atomiTotali })
+        let vista = VistaCampagna(motore: partita.motore, stato: stato, parte: .giocatore)
+        let difetti = try await confronta("riordino", {
+            SchermataRiordino(gruppo: gruppo, vista: vista, testi: ambiente.testi)
+        })
+        XCTAssertEqual(difetti, [], difetti.joined(separator: "\n"))
+    }
+
     func test_02_10_4_battaglia_e_il_suo_pannello() async throws {
         let ambiente = try Ambiente()
         var difetti = try await confronta("battaglia", {

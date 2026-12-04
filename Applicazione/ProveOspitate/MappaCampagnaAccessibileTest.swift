@@ -152,10 +152,11 @@ final class MappaCampagnaAccessibileTest: XCTestCase {
                        [testi.frase("pannello.designa_marcia").testo,
                         testi.frase("pannello.presidio").testo,
                         testi.frase("pannello.sosta").testo,
+                        testi.frase("pannello.riordina").testo,
                         testi.frase("pannello.riunisci", soggetto: nomeVicino).testo,
                         testi.frase("pannello.imboscata").testo,
                         testi.frase("pannello.chiudi").testo],
-                       "marcia, presidio, sosta con raccolta (dall'incarico 27, RDA-150), riunione col vicino, imboscata, chiusura — in ordine fisso")
+                       "marcia, presidio, sosta con raccolta (dall'incarico 27, RDA-150), riordino degli assetti (dall'incarico 33: sei fanti leggeri stanno in due sciami da tre o in uno da sei), riunione col vicino, imboscata, chiusura — in ordine fisso")
     }
 
     /// La divisione: la schermata dei reparti (02 §10.3), ogni riga un elemento

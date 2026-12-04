@@ -65,6 +65,35 @@ final class InvariantiCampagnaTest: XCTestCase {
         XCTAssertGreaterThan(ordiniTotali, 300)
     }
 
+    /// Il banco DEVE generare il riordino degli assetti (01 §4.8, §5.6.8.1; incarico 33), nei due versi —
+    /// verso gli assetti più grandi e di ritorno al raggruppamento automatico —, senza violazioni: se il
+    /// totale restasse a zero il comando non sarebbe esercitato e i suoi invarianti non avrebbero morso.
+    func test_incarico_33_il_banco_genera_il_riordino_degli_assetti() throws {
+        let scenari = try ScenariCampagna.carica(da: Verifica.Ambiente.scenariCampagnaDiFabbrica)
+        let banco = BancoCampagna(motore: motore, valoriCampagna: valoriCampagna, scenari: scenari)
+        var riordini = 0, scenariConRiordino = 0
+        for voce in scenari.scenari {
+            let corsa = try banco.corri(voce, giornate: scenari.giornateGenerate)
+            XCTAssertEqual(corsa.violazioni, [], "violazioni nello scenario \(corsa.identificatore)")
+            riordini += corsa.riordini
+            if corsa.riordini > 0 { scenariConRiordino += 1 }
+        }
+        XCTAssertGreaterThan(riordini, 10, "il banco riordina")
+        XCTAssertGreaterThan(scenariConRiordino, 3, "in più di uno scenario")
+        print("RIORDINI-AL-BANCO riordini=\(riordini) scenari_con_riordino=\(scenariConRiordino) scenari=\(scenari.scenari.count)")
+        // Il gruppo che ha riordinato in grande, la volta dopo torna al raggruppamento automatico.
+        let stato = try stato()
+        let vista = VistaCampagna(motore: motore, stato: stato, parte: .giocatore)
+        let (id, inGrande) = try XCTUnwrap(banco.riordinoPossibile(vista, stato))
+        XCTAssertEqual(inGrande, [[6]], "sei fanti leggeri: uno sciame da sei")
+        let dopo = motore.applica(.riordino(gruppo: id, ripartizioni: inGrande), parte: .giocatore, stato: stato).0
+        var riaperto = dopo
+        riaperto.gruppi[id]!.azioneSpesa = false
+        let ritorno = banco.riordinoPossibile(VistaCampagna(motore: motore, stato: riaperto, parte: .giocatore), riaperto)
+        XCTAssertEqual(ritorno?.0, id)
+        XCTAssertEqual(ritorno?.1, [[3, 3]], "di ritorno, due sciami da tre")
+    }
+
     /// Il banco DEVE generare ogni fenomeno del rifornimento (01 §5.2.2): tagli,
     /// soste imposte di due turni, soste volontarie di uno, riprese, passaggi in zona e
     /// strutture isolate. Se un totale restasse a zero, il fenomeno non sarebbe

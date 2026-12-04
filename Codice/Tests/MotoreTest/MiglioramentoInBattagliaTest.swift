@@ -288,22 +288,23 @@ final class MiglioramentoInBattagliaTest: XCTestCase {
     func test_incarico_31_F_il_ponte_porta_in_battaglia_il_miglioramento_e_l_anno_di_leva_di_ogni_reparto() throws {
         let (stato, battaglia, _) = try campagnaConLaBattagliaInSospeso()
         let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello, assetti: valori.assetti)
+        // Dall'incarico 33 il gruppo scende negli sciami dei suoi totali per specie (01 §4.9, §4.11): i
+        // due reparti di fanteria leggera dell'anno 2 senza addestramento sono un totale solo, dodici
+        // atomi in quattro sciami dell'assetto più piccolo; gli altri, raggruppati da sé, in due.
         XCTAssertEqual(scenario.deckGiocatore.map(\.archetipo),
                        ["fanteria_pesante", "fanteria_pesante", "fanteria_leggera", "fanteria_leggera",
-                        "fanteria_leggera", "fanteria_leggera"], "un elemento per reparto, nell'ordine del gruppo")
-        // Dall'incarico 33 ogni reparto scende negli sciami dei suoi assetti (01 §4.11): qui, raggruppato
-        // da sé, in due sciami dell'assetto più piccolo.
-        XCTAssertEqual(scenario.deckGiocatore.map(\.esemplari), [2, 2, 2, 2, 2, 2])
+                        "fanteria_leggera"], "un elemento per specie, nell'ordine in cui compaiono nel gruppo")
+        XCTAssertEqual(scenario.deckGiocatore.map(\.esemplari), [2, 2, 4, 2, 2])
         XCTAssertEqual(scenario.deckGiocatore.map(\.miglioramento),
-                       [Self.addestramento, nil, nil, Self.addestramento, nil, nil])
-        XCTAssertEqual(scenario.deckGiocatore.map(\.leva), [nil, nil, 2, 2, 3, 2])
-        XCTAssertEqual(scenario.deckGiocatore.map(\.atomi), [4, 4, 3, 3, 3, 3])
+                       [Self.addestramento, nil, nil, Self.addestramento, nil])
+        XCTAssertEqual(scenario.deckGiocatore.map(\.leva), [nil, nil, 2, 2, 3])
+        XCTAssertEqual(scenario.deckGiocatore.map(\.atomi), [4, 4, 3, 3, 3])
         XCTAssertTrue(scenario.deckAvversario.allSatisfy { $0.miglioramento == nil && $0.leva == nil })
         // Lo stato di battaglia che ne nasce li porta nel mazzo.
         let inBattaglia = try FabbricaBattaglia.crea(scenario: scenario, valori: valori).0
         XCTAssertEqual(inBattaglia.deck[.giocatore]?.map(\.miglioramento),
-                       [Self.addestramento, nil, nil, Self.addestramento, nil, nil])
-        XCTAssertEqual(inBattaglia.deck[.giocatore]?.map(\.leva), [nil, nil, 2, 2, 3, 2])
+                       [Self.addestramento, nil, nil, Self.addestramento, nil])
+        XCTAssertEqual(inBattaglia.deck[.giocatore]?.map(\.leva), [nil, nil, 2, 2, 3])
     }
 
     func test_incarico_31_F_i_superstiti_di_una_battaglia_conservano_miglioramento_e_anno_di_leva() throws {

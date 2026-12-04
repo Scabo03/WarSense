@@ -494,7 +494,7 @@ final class PatriaTest: XCTestCase {
         try await attendi("si apre la patria") { avvio.presentedViewController is SchermataPatria }
         let patria = try XCTUnwrap(avvio.presentedViewController as? SchermataPatria)
         try await attendi("la patria nuova si carica") { self.lettura(patria).contains("Anno 1, primavera") }
-        XCTAssertEqual(Giornale.schemaDelRegno(a: giornale), 2, "il regno nuovo ha lo schema di oggi")
+        XCTAssertEqual(Giornale.schemaDelRegno(a: giornale), FondazioneRegno.schemaCorrente, "il regno nuovo ha lo schema di oggi")
     }
 
     // MARK: - L'avvio

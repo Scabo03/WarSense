@@ -1,0 +1,12 @@
+frequenza.versione_valori=0.17.0
+frequenza.partite_per_cella=200,giornate_massime=730,partite_giocate=1800,partite_previste=1800
+formato|condotta|partite|battaglie_ogni_10_giornate|battaglie_per_partita|prima_battaglia_mediana|partite_senza_battaglie|giornate_mediana|giornate_min|giornate_max|fine_avversario_senza_armati|fine_giocatore_senza_armati|fine_limite|ferma|giornate_mediane_fino_alla_fine_naturale|partite_con_violazioni|battaglie|vinte|perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi
+campagna_grande|competente|200|0.01|0.61|57|116|730|39|730|28|0|172|0|68|0|123|66|57|0|0|0|21
+campagna_grande|mirata|200|0.06|2.17|15|0|78|19|730|107|0|93|0|40|0|433|196|237|0|0|0|0
+campagna_grande|prudente|200|0.00|0.00|-|200|730|730|730|0|0|200|0|-|0|0|0|0|0|0|0|0
+campagna_media|competente|200|0.01|0.84|69|105|730|54|733|26|0|174|0|103|0|168|68|100|0|0|0|24
+campagna_media|mirata|200|0.04|2.13|20|0|730|44|730|48|0|152|0|57|0|427|200|227|0|0|0|0
+campagna_media|prudente|200|0.01|1.00|11|0|730|730|730|0|0|200|0|-|0|200|0|200|0|0|0|0
+campagna_piccola|competente|200|0.06|2.38|18|12|197|9|730|104|0|96|0|51|0|475|221|254|0|0|0|80
+campagna_piccola|mirata|200|0.04|1.50|10|0|730|10|730|100|0|100|0|17|0|300|200|100|0|0|0|0
+campagna_piccola|prudente|200|0.01|1.00|4|0|730|730|730|0|0|200|0|-|0|200|0|200|0|0|0|0

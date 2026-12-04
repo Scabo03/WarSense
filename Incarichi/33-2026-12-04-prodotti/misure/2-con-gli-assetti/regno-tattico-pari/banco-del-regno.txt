@@ -1,0 +1,15 @@
+regno.versione_valori=0.17.0
+regno.partite_per_condotta=200,anni_per_partita=5,giornate_operative=90,anni_giocati=3000,anni_previsti=3000,errori=0
+condotta|fronte|anni|vinte|perse|interrotte_dall_inverno|ferme|battaglie_ogni_10_giornate|giornate_mediana|battaglie_per_anno_x100|atomi_partiti_mediana|atomi_rientrati_mediana|atomi_reclutati_mediana|mantenimento_mediana|anni_con_reparti_sciolti|miglioramenti_ordinati|mantenimenti_ordinati|anni_con_arrivi_a_campagna_aperta|anni_con_formazioni_in_patria|anni_con_violazioni|anni_con_proposte_avversarie_respinte|battaglie|battaglie_vinte|battaglie_perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi
+competente|guado|333|212|36|85|0|0.285|21|110|115|101|26|36|0|164|136|213|19|0|0|368|178|190|0|0|0|1
+competente|istmo|334|33|8|293|0|0.045|90|38|113|102|20|36|0|40|190|250|0|0|0|130|42|88|0|0|0|0
+competente|pianura_lunga|333|87|13|233|0|0.060|90|47|109|103|20|37|0|74|148|223|4|0|0|158|86|72|0|0|0|0
+competente|tutti|1000|332|57|611|0|0.096|90|65|112|102|20|36|0|278|474|686|23|0|0|656|306|350|0|0|0|1
+prudente|guado|333|266|0|67|0|0.365|5|79|109|99|40|35|0|66|0|266|66|0|0|266|266|0|0|0|0|0
+prudente|istmo|334|134|0|200|0|0.356|90|219|117|99|20|35|0|0|0|267|0|0|0|734|134|600|0|0|0|0
+prudente|pianura_lunga|333|66|0|267|0|0.075|90|59|103|103|20|37|0|0|0|267|66|0|0|199|66|133|0|0|0|0
+prudente|tutti|1000|466|0|534|0|0.221|90|119|109|99|20|35|0|66|0|800|132|0|0|1199|466|733|0|0|0|0
+mirata|guado|333|331|0|2|0|0.906|7|125|107|91|34|32|0|98|217|266|66|0|0|418|324|94|0|0|0|0
+mirata|istmo|334|334|0|0|0|0.853|24|222|120,5|86,5|34|30|0|120|163|267|0|0|0|742|341|401|0|0|0|0
+mirata|pianura_lunga|333|331|0|2|0|0.607|24|159|110|91|34|32|0|142|177|267|66|0|0|531|322|209|0|0|0|0
+mirata|tutti|1000|996|0|4|0|0.766|22|169|110|89|34|31|0|360|557|800|132|0|0|1691|987|704|0|0|0|0

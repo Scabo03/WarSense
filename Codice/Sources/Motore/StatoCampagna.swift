@@ -113,6 +113,9 @@ public struct Reparto: Hashable, Codable, Sendable {
         public let archetipo: IdentificatoreDati
         public let miglioramento: IdentificatoreDati?
         public let leva: Int?
+        public init(archetipo: IdentificatoreDati, miglioramento: IdentificatoreDati?, leva: Int?) {
+            self.archetipo = archetipo; self.miglioramento = miglioramento; self.leva = leva
+        }
     }
     public var specie: Specie { Specie(archetipo: archetipo, miglioramento: miglioramento, leva: leva) }
 }
@@ -550,6 +553,10 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
     /// Un quartier generale è CADUTO e la campagna continua, perché a chi lo possedeva ne resta un
     /// altro (01 §5.14.3.2).
     case quartierGeneralePreso(casella: Cella, dalGiocatore: Bool)
+    /// I SUPERSTITI di un gruppo del giocatore, tornati da una battaglia troppo pochi per formare uno
+    /// sciame, si sono DISPERSI (01 §4.10; incarico 33): il gruppo non è più sulla mappa. Fatto che il
+    /// giocatore non ha deciso, col nome del gruppo e il luogo della battaglia.
+    case superstitiDispersi(gruppo: IdentificatoreDati, casella: Cella)
 
     /// Un esemplare per ciascun caso, in ordine fisso. Serve al collaudo per
     /// pretendere che OGNI fatto abbia la propria frase compiuta: con i valori
@@ -579,6 +586,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         .quartierGeneraleLiberato(casella: Cella(riga: 1, colonna: 1)),
         .quartierGeneralePreso(casella: Cella(riga: 1, colonna: 1), dalGiocatore: true),
         .quartierGeneralePreso(casella: Cella(riga: 1, colonna: 1), dalGiocatore: false),
+        .superstitiDispersi(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
     ]
 
     /// La chiave del testo che compone la frase della voce (00 §14.1): il fatto
@@ -608,6 +616,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .quartierGeneraleLiberato: return "registro.quartier_generale_liberato"
         case .quartierGeneralePreso(_, let dalGiocatore):
             return dalGiocatore ? "registro.quartier_generale_preso" : "registro.quartier_generale_perduto"
+        case .superstitiDispersi: return "registro.superstiti_dispersi"
         }
     }
 
@@ -634,6 +643,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .quartierGeneraleOccupato(let casella): return casella
         case .quartierGeneraleLiberato(let casella): return casella
         case .quartierGeneralePreso(let casella, _): return casella
+        case .superstitiDispersi(_, let casella): return casella
         case .ordineAnnullato, .giornataAzzerata, .stagioneCambiata: return nil
         }
     }
@@ -734,11 +744,20 @@ public struct EsitoInCampagna: Hashable, Codable, Sendable {
     public let posizioneGiocatore: Cella?
     /// Casella del gruppo avversario al ritorno; nil se annientato.
     public let posizioneAvversario: Cella?
+    /// Gli atomi del gruppo del giocatore tornati dal campo e DISPERSI perché non bastavano più a
+    /// formare uno sciame (01 §4.10; incarico 33): la composizione è vuota come per l'annientato, e
+    /// questo numero dice che non lo è stato. Nullo in ogni altro caso — e nelle righe scritte prima
+    /// dell'incarico 33, che non lo portano.
+    public let dispersiGiocatore: Int?
+    /// Gli atomi del gruppo avversario tornati dal campo e dispersi, allo stesso modo.
+    public let dispersiAvversario: Int?
 
     public init(identificatore: String, casella: Cella, sconfitto: Parte,
                 modo: EsitoBattaglia.Modo, gruppoGiocatore: IdGruppo, gruppoAvversario: IdGruppo,
                 composizioneGiocatore: [Reparto], composizioneAvversario: [Reparto],
-                posizioneGiocatore: Cella?, posizioneAvversario: Cella?) {
+                posizioneGiocatore: Cella?, posizioneAvversario: Cella?,
+                dispersiGiocatore: Int? = nil, dispersiAvversario: Int? = nil) {
+        self.dispersiGiocatore = dispersiGiocatore; self.dispersiAvversario = dispersiAvversario
         self.identificatore = identificatore; self.casella = casella
         self.sconfitto = sconfitto; self.modo = modo
         self.gruppoGiocatore = gruppoGiocatore; self.gruppoAvversario = gruppoAvversario
@@ -758,13 +777,17 @@ public struct EsitoInCampagna: Hashable, Codable, Sendable {
     public func gruppo(di parte: Parte) -> IdGruppo {
         parte == .giocatore ? gruppoGiocatore : gruppoAvversario
     }
+    public func dispersi(di parte: Parte) -> Int? {
+        parte == .giocatore ? dispersiGiocatore : dispersiAvversario
+    }
     /// Una copia con la casella di ripiegamento del GIOCATORE scelta dal giocatore (incarico 25):
     /// la scelta avviene a battaglia conclusa e va iscritta nell'esito, che il giornale registra.
     public func conPosizioneGiocatore(_ cella: Cella) -> EsitoInCampagna {
         EsitoInCampagna(identificatore: identificatore, casella: casella, sconfitto: sconfitto,
                         modo: modo, gruppoGiocatore: gruppoGiocatore, gruppoAvversario: gruppoAvversario,
                         composizioneGiocatore: composizioneGiocatore, composizioneAvversario: composizioneAvversario,
-                        posizioneGiocatore: cella, posizioneAvversario: posizioneAvversario)
+                        posizioneGiocatore: cella, posizioneAvversario: posizioneAvversario,
+                        dispersiGiocatore: dispersiGiocatore, dispersiAvversario: dispersiAvversario)
     }
 }
 

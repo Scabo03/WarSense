@@ -611,6 +611,18 @@
 "riordino.titolo.femminile" = "Riordina %@";
 "riordino.titolo.maschile_plurale" = "Riordina %@";
 "riordino.titolo.femminile_plurale" = "Riordina %@";
+/* La dispersione dei superstiti (01 §4.10; incarico 33): un gruppo che esce da una battaglia con atomi
+   che non bastano più a formare uno sciame non è più un gruppo. La frase segue l'annuncio dell'esito
+   della battaglia, che ha già detto il luogo; quella per intero è nel file dei plurali. */
+"campagna.superstiti_dispersi.maschile.sintetico" = "%@ si disperde";
+"campagna.superstiti_dispersi.femminile.sintetico" = "%@ si disperde";
+"campagna.superstiti_dispersi.maschile_plurale.sintetico" = "%@ si disperdono";
+"campagna.superstiti_dispersi.femminile_plurale.sintetico" = "%@ si disperdono";
+"campagna.superstiti_avversari_dispersi.sintetico" = "La formazione avversaria si disperde";
+"registro.superstiti_dispersi.maschile" = "Giorno %2$d: %1$@ si è disperso dopo la battaglia in riga %3$d, casella %4$d";
+"registro.superstiti_dispersi.femminile" = "Giorno %2$d: %1$@ si è dispersa dopo la battaglia in riga %3$d, casella %4$d";
+"registro.superstiti_dispersi.maschile_plurale" = "Giorno %2$d: %1$@ si sono dispersi dopo la battaglia in riga %3$d, casella %4$d";
+"registro.superstiti_dispersi.femminile_plurale" = "Giorno %2$d: %1$@ si sono disperse dopo la battaglia in riga %3$d, casella %4$d";
 "campagna.assetti_riordinati.maschile.sintetico" = "%@ riordina";
 "campagna.assetti_riordinati.femminile.sintetico" = "%@ riordina";
 "campagna.assetti_riordinati.maschile_plurale.sintetico" = "%@ riordinano";

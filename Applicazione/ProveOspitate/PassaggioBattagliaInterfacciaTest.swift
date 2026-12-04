@@ -514,6 +514,14 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
         }
         let giornoIniziale = schermata.statoPerProva?.giorno ?? 0
         var battaglie = 0
+        // Le dispersioni dei superstiti incontrate giocando (incarico 33): quelle dei propri gruppi, che il
+        // registro annota, e quelle avversarie, che si annunciano soltanto. Un gruppo non sparisce in silenzio.
+        var dispersioniProprie = 0
+        func conLeDispersioni(_ esito: String) -> String {
+            let avversarie = ambiente.segnali.annunciPronunciati.filter {
+                $0.testo.hasPrefix("La formazione avversaria esce dalla battaglia con") }.count
+            return esito + "; dispersioni dichiarate: \(dispersioniProprie) proprie, \(avversarie) avversarie"
+        }
         while true {
             guard let s = schermata.statoPerProva else { break }
             // 1. Una battaglia in sospeso si combatte SUBITO, dalla catena vera dello schermo: il
@@ -528,15 +536,27 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
                     XCTFail("IL GIOCO SI È FERMATO — formato \(taglia.rawValue), giorno \(s.giorno): la battaglia in riga \(b.casella.riga) casella \(b.casella.colonna) è conclusa e congedata ma resta in sospeso, l'esito non è tornato in campagna")
                     return "fermata: esito non tornato in campagna"
                 }
+                // Se la battaglia ha disperso i superstiti di un gruppo del giocatore, il registro lo porta e la
+                // frase è stata pronunciata: sulla mappa il gruppo non c'è più, e chi ascolta deve saperlo.
+                let disperse = (schermata.statoPerProva?.registro ?? []).filter { voce in
+                    if case .superstitiDispersi = voce.fatto { return voce.numero >= s.prossimoNumeroVoce } else { return false }
+                }
+                if !disperse.isEmpty {
+                    dispersioniProprie += disperse.count
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    let frasi = ambiente.segnali.annunciPronunciati.map(\.testo)
+                    XCTAssertTrue(frasi.contains { $0.contains("esce dalla battaglia con") || $0.contains("escono dalla battaglia con") },
+                                  "formato \(taglia.rawValue), giorno \(s.giorno): un gruppo si è disperso e nessun annuncio l'ha detto: \(frasi.suffix(6))")
+                }
                 continue
             }
             // 2. Conclusione naturale: una parte non ha più gruppi armati (non nascono altre battaglie).
             if armati(.giocatore, s).isEmpty || armati(.avversario, s).isEmpty {
-                return "conclusa al giorno \(s.giorno) dopo \(battaglie) battaglie (armati giocatore \(armati(.giocatore, s).count), avversario \(armati(.avversario, s).count))"
+                return conLeDispersioni("conclusa al giorno \(s.giorno) dopo \(battaglie) battaglie (armati giocatore \(armati(.giocatore, s).count), avversario \(armati(.avversario, s).count))")
             }
             // 3. Limite generoso: giocabile fin qui senza fermarsi mai, non un blocco.
             if s.giorno - giornoIniziale >= Self.massimoGiornate {
-                return "giocata al limite di \(Self.massimoGiornate) giornate senza fermarsi, dopo \(battaglie) battaglie"
+                return conLeDispersioni("giocata al limite di \(Self.massimoGiornate) giornate senza fermarsi, dopo \(battaglie) battaglie")
             }
             // 4. Ordina l'intera giornata attraverso il pannello. Ogni gruppo in attesa DEVE poter
             //    agire, colto dal pannello — dov'è che il giocatore lo vedrebbe bloccato.

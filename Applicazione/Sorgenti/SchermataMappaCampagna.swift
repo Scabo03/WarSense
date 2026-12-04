@@ -402,6 +402,14 @@ final class SchermataMappaCampagna: UIViewController {
                 self?.lasciaIlPannello { self?.apriSchermataDivisione(per: gruppo) }
             })
         }
+        // Il riordino degli assetti (01 §4.8, §5.6.8.1; incarico 33) si offre a un gruppo che può
+        // ancora agire e che ha una scelta da fare: apre la schermata di ridistribuzione (02 §10.3.1).
+        if costruttore.vista.puoRiordinare(per: gruppo.id) {
+            voci.append(VocePannello(titolo: testi.frase("pannello.riordina").testo,
+                                     stile: .default) { [weak self] in
+                self?.lasciaIlPannello { self?.apriSchermataRiordino(per: gruppo) }
+            })
+        }
         // La riunione (non è un'azione, 01 §5.6.0.3): una voce per ciascun gruppo
         // proprio adiacente e non in marcia. Attivarla riunisce e non apre schermate.
         for altro in costruttore.vista.gruppiRiunibili(con: gruppo.id) {
@@ -527,6 +535,28 @@ final class SchermataMappaCampagna: UIViewController {
             Fuoco.sposta(a: self.elementi[gruppo.posizione], perche: .schermataChiusa)
             guard let comando = self.costruttore?.vista.comandoDiDivisione(
                     per: gruppo.id, staccando: staccati, a: cella) else { return }
+            Task { await self.eseguiComando(comando) }
+        }
+        schermata.alCongedo = { [weak self] in
+            Fuoco.sposta(a: self?.elementi[gruppo.posizione], perche: .schermataChiusa)
+        }
+        schermata.annuncia = { [weak self] testo in self?.partita.ambiente.segnali.annuncia(testo) }
+        schermata.modalPresentationStyle = .fullScreen
+        present(schermata, animated: false)
+    }
+
+    /// Presenta la schermata di ridistribuzione del gruppo (01 §4.8, §5.6.8.1; 02 §10.3.1; incarico 33).
+    /// Alla conferma forma il comando di riordino con le ripartizioni scelte — il Motore lo valida, la
+    /// Presentazione non lo giudica — e lo esegue. Il fuoco torna sulla casella del gruppo, come dalla
+    /// divisione (02 §5.1).
+    private func apriSchermataRiordino(per gruppo: Gruppo) {
+        guard let costruttore else { return }
+        let schermata = SchermataRiordino(gruppo: gruppo, vista: costruttore.vista, testi: testi)
+        schermata.alConferma = { [weak self] ripartizioni in
+            guard let self else { return }
+            Fuoco.sposta(a: self.elementi[gruppo.posizione], perche: .schermataChiusa)
+            guard let comando = self.costruttore?.vista.comandoDiRiordino(
+                    per: gruppo.id, ripartizioni: ripartizioni) else { return }
             Task { await self.eseguiComando(comando) }
         }
         schermata.alCongedo = { [weak self] in

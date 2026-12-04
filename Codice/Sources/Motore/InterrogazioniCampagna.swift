@@ -299,19 +299,17 @@ public struct VistaCampagna: Sendable {
     }
 
     /// Vero se il gruppo può RIORDINARE i propri assetti: è del giocatore, può ancora agire, e almeno un
-    /// suo reparto ha una scelta da fare — una taglia maggiore della minima che i suoi atomi bastano a
-    /// formare — oppure ha reparti della stessa specie da riunire in un totale che cambierebbe gli
-    /// sciami. Quando è falso l'azione non si offre affatto (02 §9.5).
+    /// suo totale ha una scelta da fare — una taglia maggiore della minima che i suoi atomi bastano a
+    /// formare. Quando è falso l'azione non si offre affatto (02 §9.5).
     public func puoRiordinare(per id: IdGruppo) -> Bool {
         guard let gruppo = stato.gruppi[id], gruppo.parte == parte else { return false }
         let reparti = repartiDaRiordinare(per: id)
-        // Il comando che non cambia nulla dice, col suo motivo, se il gruppo può agire adesso.
+        // Il comando che non cambia nulla dice, col suo motivo, se il gruppo può agire adesso: è respinto
+        // come riordino improprio, e per nessun'altra ragione, soltanto se il gruppo potrebbe riordinare.
         let prova = ComandoCampagna.riordino(gruppo: id, ripartizioni: reparti.map { $0.sciami.flatMap {
             Array(repeating: $0.taglia, count: $0.esemplari) } })
-        let motivo = motore.valida(prova, parte: parte, stato: stato).motivo
-        guard motivo == nil || motivo == .riordinoImproprio else { return false }
-        _ = gruppo
-        return motivo == nil || reparti.contains { !$0.taglieDaScegliere.isEmpty }
+        guard motore.valida(prova, parte: parte, stato: stato).motivo == .riordinoImproprio else { return false }
+        return reparti.contains { !$0.taglieDaScegliere.isEmpty }
     }
 
     /// La ripartizione che nasce dalle scelte del giocatore per un reparto: gli sciami scelti, e il resto

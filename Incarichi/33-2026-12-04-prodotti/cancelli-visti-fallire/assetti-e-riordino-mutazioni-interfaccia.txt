@@ -1,0 +1,88 @@
+== MUTAZIONE (prove ospitate): il pannello non offre il riordino
+   file: Applicazione/Sorgenti/SchermataMappaCampagna.swift
+   prove: WarSenseTest/RiordinoInterfacciaTest WarSenseTest/MappaCampagnaAccessibileTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.MappaCampagnaAccessibileTest test_01_5_16_il_pannello_offre_le_azioni_disponibili_in_ordine_fisso
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_01_5_6_8_1_la_conferma_riordina_il_gruppo_spende_la_giornata_e_riporta_il_fuoco_sulla_casella
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_conferma_senza_cambiamenti_lo_dichiara_e_non_spende_la_giornata
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_schermata_ha_un_intestazione_per_reparto_una_riga_per_taglia_e_una_di_stato
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_5_1_annullare_il_riordino_non_cambia_nulla_e_riporta_il_fuoco_sulla_casella
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_9_5_il_pannello_offre_il_riordino_a_chi_ha_una_scelta_da_fare_e_non_a_chi_ha_agito
+     MappaCampagnaAccessibileTest.swift:151: error: -[WarSenseTest.MappaCampagnaAccessibileTest test_01_5_16_il_pannello_offre_le_azioni_disponibili_in_ordine_fisso] : XCTAssertEqual failed: ("["Marcia: scegli la casella sulla mappa", "Presidia: resta fermo in guardia", "Sosta con raccolta: resta fermo e raccogli provviste", "Riunisci con Lupo", "Mettiti in agguato", "Chiudi il pannello"]") is not equal to ("["Marcia: sce
+     RiordinoInterfacciaTest.swift:48: error: -[WarSenseTest.RiordinoInterfacciaTest test_01_5_6_8_1_la_conferma_riordina_il_gruppo_spende_la_giornata_e_riporta_il_fuoco_sulla_casella] : XCTUnwrap failed: expected non-nil value of type "VocePannello" - il pannello offre il riordino: ["Marcia: scegli la casella sulla mappa", "Presidia: resta fermo in guardia", "Sosta con raccolta: resta fermo e raccogli provviste", "Dividi
+     RiordinoInterfacciaTest.swift:48: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue] : XCTUnwrap failed: expected non-nil value of type "VocePannello" - il pannello offre il riordino: ["Marcia: scegli la casella sulla mappa", "Presidia: resta fermo in guardia", "Sosta con raccolta: resta fermo e raccogli provviste", "Dividi: sce
+     RiordinoInterfacciaTest.swift:48: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_conferma_senza_cambiamenti_lo_dichiara_e_non_spende_la_giornata] : XCTUnwrap failed: expected non-nil value of type "VocePannello" - il pannello offre il riordino: ["Marcia: scegli la casella sulla mappa", "Presidia: resta fermo in guardia", "Sosta con raccolta: resta fermo e raccogli provviste", "Dividi: scegli i repart
+     RiordinoInterfacciaTest.swift:48: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_schermata_ha_un_intestazione_per_reparto_una_riga_per_taglia_e_una_di_stato] : XCTUnwrap failed: expected non-nil value of type "VocePannello" - il pannello offre il riordino: ["Marcia: scegli la casella sulla mappa", "Presidia: resta fermo in guardia", "Sosta con raccolta: resta fermo e raccogli provviste", "Dividi: sce
+     RiordinoInterfacciaTest.swift:48: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_5_1_annullare_il_riordino_non_cambia_nulla_e_riporta_il_fuoco_sulla_casella] : XCTUnwrap failed: expected non-nil value of type "VocePannello" - il pannello offre il riordino: ["Marcia: scegli la casella sulla mappa", "Presidia: resta fermo in guardia", "Sosta con raccolta: resta fermo e raccogli provviste", "Dividi: scegli i repa
+
+== MUTAZIONE (prove ospitate): il pannello offre il riordino anche a chi non può riordinare
+   file: Applicazione/Sorgenti/SchermataMappaCampagna.swift
+   prove: WarSenseTest/RiordinoInterfacciaTest WarSenseTest/MappaCampagnaAccessibileTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.MappaCampagnaAccessibileTest test_01_5_6_3_3_il_pannello_di_un_gruppo_in_marcia_offre_la_revoca
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_9_5_il_pannello_offre_il_riordino_a_chi_ha_una_scelta_da_fare_e_non_a_chi_ha_agito
+     MappaCampagnaAccessibileTest.swift:276: error: -[WarSenseTest.MappaCampagnaAccessibileTest test_01_5_6_3_3_il_pannello_di_un_gruppo_in_marcia_offre_la_revoca] : XCTAssertEqual failed: ("["Riordina gli assetti", "Revoca la marcia", "Chiudi il pannello"]") is not equal to ("["Revoca la marcia", "Chiudi il pannello"]") - solo la revoca e la chiusura: un gruppo in marcia non marcia né presidia
+     RiordinoInterfacciaTest.swift:83: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_9_5_il_pannello_offre_il_riordino_a_chi_ha_una_scelta_da_fare_e_non_a_chi_ha_agito] : XCTAssertFalse failed
+
+== MUTAZIONE (prove ospitate): la conferma non esegue il riordino
+   file: Applicazione/Sorgenti/SchermataMappaCampagna.swift
+   prove: WarSenseTest/RiordinoInterfacciaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_01_5_6_8_1_la_conferma_riordina_il_gruppo_spende_la_giornata_e_riporta_il_fuoco_sulla_casella
+     RiordinoInterfacciaTest.swift:188: error: -[WarSenseTest.RiordinoInterfacciaTest test_01_5_6_8_1_la_conferma_riordina_il_gruppo_spende_la_giornata_e_riporta_il_fuoco_sulla_casella] : XCTAssertEqual failed: ("[nil, nil]") is not equal to ("[Optional([12, 12]), Optional([6, 6])]")
+     RiordinoInterfacciaTest.swift:190: error: -[WarSenseTest.RiordinoInterfacciaTest test_01_5_6_8_1_la_conferma_riordina_il_gruppo_spende_la_giornata_e_riporta_il_fuoco_sulla_casella] : XCTAssertTrue failed - il riordino spende la giornata
+     RiordinoInterfacciaTest.swift:199: error: -[WarSenseTest.RiordinoInterfacciaTest test_01_5_6_8_1_la_conferma_riordina_il_gruppo_spende_la_giornata_e_riporta_il_fuoco_sulla_casella] : XCTAssertTrue failed - []
+
+== MUTAZIONE (prove ospitate): alla conferma il fuoco non torna sulla casella del gruppo
+   file: Applicazione/Sorgenti/SchermataMappaCampagna.swift
+   prove: WarSenseTest/RiordinoInterfacciaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_01_5_6_8_1_la_conferma_riordina_il_gruppo_spende_la_giornata_e_riporta_il_fuoco_sulla_casella
+     RiordinoInterfacciaTest.swift:193: error: -[WarSenseTest.RiordinoInterfacciaTest test_01_5_6_8_1_la_conferma_riordina_il_gruppo_spende_la_giornata_e_riporta_il_fuoco_sulla_casella] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(WarSense.Fuoco.Movimento.schermataChiusa)")
+     RiordinoInterfacciaTest.swift:194: error: -[WarSenseTest.RiordinoInterfacciaTest test_01_5_6_8_1_la_conferma_riordina_il_gruppo_spende_la_giornata_e_riporta_il_fuoco_sulla_casella] : XCTAssertTrue failed
+
+== MUTAZIONE (prove ospitate): la riga di stato non si annuncia quando la scelta cambia
+   file: Applicazione/Sorgenti/SchermataRiordino.swift
+   prove: WarSenseTest/RiordinoInterfacciaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue
+     RiordinoInterfacciaTest.swift:133: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Il resto: 3 sciami da 4 atomi. Nessun atomo resta fuori")") - la riga di stato si annuncia: chi ascolta sa che cosa la scelta ha lasciato
+
+== MUTAZIONE (prove ospitate): la riga di taglia non torna a nessuno oltre il massimo
+   file: Applicazione/Sorgenti/SchermataRiordino.swift
+   prove: WarSenseTest/RiordinoInterfacciaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue
+     RiordinoInterfacciaTest.swift:140: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue] : XCTAssertEqual failed: ("Optional("Sciami da 12 atomi: 3")") is not equal to ("Optional("Sciami da 12 atomi: nessuno")")
+     RiordinoInterfacciaTest.swift:141: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue] : XCTAssertEqual failed: ("Optional("Il resto: nessuno sciame da 4 atomi. -12 atomi restano fuori")") is not equal to ("Optional("Il resto: 6 sciami da 4 atomi. Nessun atomo resta fuori")")
+     RiordinoInterfacciaTest.swift:147: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue] : XCTAssertEqual failed: ("Optional("Il resto: nessuno sciame da 4 atomi. -36 atomi restano fuori")") is not equal to ("Optional("Il resto: nessuno sciame da 4 atomi. Nessun atomo resta fuori")")
+     RiordinoInterfacciaTest.swift:149: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue] : XCTAssertEqual failed: ("Optional("Sciami da 8 atomi: 2")") is not equal to ("Optional("Sciami da 8 atomi: nessuno")")
+     RiordinoInterfacciaTest.swift:150: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_attivare_la_riga_di_una_taglia_ne_cambia_il_numero_e_la_riga_di_stato_lo_segue] : XCTAssertEqual failed: ("Optional("Il resto: nessuno sciame da 4 atomi. -44 atomi restano fuori")") is not equal to ("Optional("Il resto: 2 sciami da 4 atomi. Nessun atomo resta fuori")")
+
+== MUTAZIONE (prove ospitate): la conferma che non cambia nulla chiude la schermata in silenzio
+   file: Applicazione/Sorgenti/SchermataRiordino.swift
+   prove: WarSenseTest/RiordinoInterfacciaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_conferma_senza_cambiamenti_lo_dichiara_e_non_spende_la_giornata
+     RiordinoInterfacciaTest.swift:164: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_conferma_senza_cambiamenti_lo_dichiara_e_non_spende_la_giornata] : XCTAssertEqual failed: ("[]") is not equal to ("["Nessun cambiamento: gli sciami sono già questi"]")
+     RiordinoInterfacciaTest.swift:165: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_conferma_senza_cambiamenti_lo_dichiara_e_non_spende_la_giornata] : XCTAssertTrue failed - la schermata resta aperta
+
+== MUTAZIONE (prove ospitate): all'apertura il fuoco non va sul titolo
+   file: Applicazione/Sorgenti/SchermataRiordino.swift
+   prove: WarSenseTest/RiordinoInterfacciaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_schermata_ha_un_intestazione_per_reparto_una_riga_per_taglia_e_una_di_stato
+     RiordinoInterfacciaTest.swift:94: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_schermata_ha_un_intestazione_per_reparto_una_riga_per_taglia_e_una_di_stato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(WarSense.Fuoco.Movimento.schermataAperta)")
+     RiordinoInterfacciaTest.swift:95: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_10_3_1_la_schermata_ha_un_intestazione_per_reparto_una_riga_per_taglia_e_una_di_stato] : XCTAssertTrue failed
+
+== MUTAZIONE (prove ospitate): all'annullamento il fuoco non torna sulla casella del gruppo
+   file: Applicazione/Sorgenti/SchermataMappaCampagna.swift
+   prove: WarSenseTest/RiordinoInterfacciaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.RiordinoInterfacciaTest test_02_5_1_annullare_il_riordino_non_cambia_nulla_e_riporta_il_fuoco_sulla_casella
+     RiordinoInterfacciaTest.swift:221: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_5_1_annullare_il_riordino_non_cambia_nulla_e_riporta_il_fuoco_sulla_casella] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(WarSense.Fuoco.Movimento.schermataChiusa)")
+     RiordinoInterfacciaTest.swift:222: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_5_1_annullare_il_riordino_non_cambia_nulla_e_riporta_il_fuoco_sulla_casella] : XCTAssertTrue failed
+     RiordinoInterfacciaTest.swift:221: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_5_1_annullare_il_riordino_non_cambia_nulla_e_riporta_il_fuoco_sulla_casella] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(WarSense.Fuoco.Movimento.schermataChiusa)")
+     RiordinoInterfacciaTest.swift:222: error: -[WarSenseTest.RiordinoInterfacciaTest test_02_5_1_annullare_il_riordino_non_cambia_nulla_e_riporta_il_fuoco_sulla_casella] : XCTAssertTrue failed
+

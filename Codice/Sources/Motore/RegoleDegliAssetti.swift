@@ -73,9 +73,36 @@ public struct RegoleDegliAssetti: Sendable {
         reparto.atomi - effettiva(reparto).reduce(0, +)
     }
 
-    /// Gli atomi SCHIERABILI di una composizione: quelli raggruppati in sciami.
+    /// Gli atomi SCHIERABILI di una composizione: quelli raggruppati in sciami, sui totali per specie.
     public func schierabili(_ composizione: [Reparto]) -> Int {
-        composizione.reduce(0) { $0 + effettiva($1).reduce(0, +) }
+        totali(di: composizione).reduce(0) { $0 + effettiva($1).reduce(0, +) }
+    }
+
+    // MARK: - I totali per specie (01 §4.9)
+
+    /// I TOTALI di una composizione (01 §4.9): un reparto per specie, nell'ordine in cui le specie
+    /// compaiono. I reparti della stessa specie — due leve dello stesso anno, due gruppi riuniti — sono un
+    /// totale solo, ed è sul totale che gli sciami si formano: così ciò che la ridistribuzione mostra e ciò
+    /// che scende in battaglia coincidono, e i resti di una specie non bastano mai a un assetto (01 §4.10).
+    /// Il totale conserva gli sciami che i suoi reparti avevano, messi insieme, se insieme sono una
+    /// ripartizione ammessa; altrimenti si raggruppa da sé. Un reparto solo della sua specie resta com'è.
+    public func totali(di composizione: [Reparto]) -> [Reparto] {
+        var ordine: [Reparto.Specie] = []
+        var perSpecie: [Reparto.Specie: [Reparto]] = [:]
+        for reparto in composizione {
+            if perSpecie[reparto.specie] == nil { ordine.append(reparto.specie) }
+            perSpecie[reparto.specie, default: []].append(reparto)
+        }
+        return ordine.map { specie in
+            let reparti = perSpecie[specie]!
+            if reparti.count == 1 { return reparti[0] }
+            let atomi = reparti.reduce(0) { $0 + $1.atomi }
+            let insieme = reparti.flatMap(effettiva)
+            let ripartizione = ammessa(insieme, archetipo: specie.archetipo, atomi: atomi)
+                ? canonica(insieme, archetipo: specie.archetipo, atomi: atomi) : nil
+            return Reparto(archetipo: specie.archetipo, atomi: atomi, miglioramento: specie.miglioramento,
+                           leva: specie.leva, ripartizione: ripartizione)
+        }
     }
 
     // MARK: - La ridistribuzione (01 §4.8, §5.6.8.1)

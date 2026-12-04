@@ -104,7 +104,7 @@ extension FattoRegistrato: CodificabileCanonico {
             break
         case .stagioneCambiata(let stagione):
             c.testo(stagione.rawValue)
-        case .arrivoDallaPatria(let gruppo, let casella):
+        case .arrivoDallaPatria(let gruppo, let casella), .superstitiDispersi(let gruppo, let casella):
             c.testo(gruppo); casella.codifica(in: &c)
         case .quartierGeneraleOccupato(let casella), .quartierGeneraleLiberato(let casella),
              .quartierGeneralePreso(let casella, _): // la chiave del testo dice già chi l'ha preso

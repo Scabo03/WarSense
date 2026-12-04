@@ -1,0 +1,471 @@
+== MUTAZIONE: il raggruppamento automatico fa un solo sciame della taglia minima
+   file: Codice/Sources/Motore/RegoleDegliAssetti.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_i_resti_non_scendono_in_campo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_i_resti_tornano_nei_totali_con_chi_ha_ancora_qualcosa_di_schierabile
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_11_chi_ha_perso_atomi_si_raggruppa_da_se_e_chi_non_ne_ha_persi_conserva_la_ripartizione
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_11_un_gruppo_che_non_ha_riordinato_scende_negli_sciami_dell_assetto_piu_piccolo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_7_due_gruppi_pesanti_si_combattono_senza_stallo_e_senza_passi_che_spendono_il_turno
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_7_ogni_sciame_del_gruppo_pesante_scende_in_campo_e_avanza_col_volume_di_un_turno
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto
+   FALLITA: MotoreTest.AssettiTest test_01_4_10_con_settantatre_fanti_tre_restano_fuori_e_con_settantacinque_nessuno
+   FALLITA: MotoreTest.AssettiTest test_01_4_11_la_forma_canonica_ha_le_taglie_decrescenti_ed_e_nulla_per_il_raggruppamento_automatico
+   FALLITA: MotoreTest.AssettiTest test_01_4_11_senza_una_ridistribuzione_gli_atomi_si_raggruppano_nell_assetto_piu_piccolo
+   FALLITA: MotoreTest.AssettiTest test_01_4_8_il_giocatore_sceglie_le_taglie_maggiori_e_il_resto_si_raggruppa_nella_minima
+   FALLITA: MotoreTest.AssettiTest test_01_4_8_ogni_scelta_della_ridistribuzione_e_una_ripartizione_ammessa
+   FALLITA: MotoreTest.AssettiTest test_01_4_9_la_ripartizione_dichiarata_vale_finche_e_ammessa
+   FALLITA: MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_il_ponte_porta_in_battaglia_il_miglioramento_e_l_anno_di_leva_di_ogni_reparto
+   FALLITA: MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_in_una_battaglia_combattuta_ogni_superstite_e_della_specie_con_cui_e_sceso
+   FALLITA: MotoreTest.RiordinoTest test_01_4_11_il_riordino_che_sceglie_il_raggruppamento_automatico_lo_conserva_come_tale
+   FALLITA: MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato
+   FALLITA: MotoreTest.RiordinoTest test_02_10_3_1_gli_sciami_che_la_ridistribuzione_mostra_sono_quelli_che_scendono_in_battaglia
+   FALLITA: MotoreTest.RiordinoTest test_02_10_3_1_la_vista_dice_i_reparti_da_riordinare_con_gli_sciami_i_resti_e_le_taglie_da_scegliere
+   FALLITA: MotoreTest.UnitaEvacuateTest test_01_10_4_2_un_reparto_troppo_ingombrante_si_evacua_spendendo_il_turno_intero
+     MotoreTest/AssettiInBattagliaTest.swift:236: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 7, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[]")
+     MotoreTest/AssettiInBattagliaTest.swift:237: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 7, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[]") - vale anche per chi ha vinto: tre fanti non sono un gruppo
+     MotoreTest/AssettiInBattagliaTest.swift:239: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertNil failed: "Cella(riga: 3, colonna: 3)"
+     MotoreTest/AssettiInBattagliaTest.swift:241: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(3)")
+     MotoreTest/AssettiInBattagliaTest.swift:242: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(3)")
+     MotoreTest/AssettiInBattagliaTest.swift:244: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 8, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 4, miglioramento: nil, leva: nil, ripartizi
+
+== MUTAZIONE: una ripartizione può lasciare fuori atomi che basterebbero a un assetto
+   file: Codice/Sources/Motore/RegoleDegliAssetti.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto
+   FALLITA: MotoreTest.AssettiTest test_01_4_10_non_e_ammesso_lasciare_fuori_atomi_che_basterebbero_a_un_assetto
+   FALLITA: MotoreTest.RiordinoTest test_01_4_8_un_riordino_non_ammesso_dagli_assetti_e_rifiutato
+   FALLITA: MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato
+   FALLITA: MotoreTest.RiordinoTest test_02_10_3_1_gli_sciami_che_la_ridistribuzione_mostra_sono_quelli_che_scendono_in_battaglia
+     MotoreTest/AssettiInBattagliaTest.swift:82: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("["fanteria_pesante:4x2", "fanteria_leggera:6x2"]") is not equal to ("["fanteria_pesante:4x3", "fanteria_leggera:6x2"]") - nell'ordine in cui le specie compaiono; le due leve da sei restano due sciami da sei
+     MotoreTest/AssettiInBattagliaTest.swift:86: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 14, miglioramento: nil, leva: nil, ripartizione: Optional([4, 4])), Motore.Reparto(archetipo: "fanteria_leggera", atomi: 12, miglioramento: nil, leva: nil, ripartizione:
+     MotoreTest/AssettiInBattagliaTest.swift:88: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("[6, 0]") is not equal to ("[2, 0]") - i resti di una specie non bastano mai a un assetto
+     MotoreTest/AssettiInBattagliaTest.swift:98: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 18, miglioramento: nil, leva: nil, ripartizione: Optional([8, 4]))]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 18, miglioramento: nil, lev
+     MotoreTest/AssettiInBattagliaTest.swift:100: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("[8, 4]") is not equal to ("[4, 4, 4, 4]")
+     MotoreTest/AssettiTest.swift:43: error: -[MotoreTest.AssettiTest test_01_4_10_non_e_ammesso_lasciare_fuori_atomi_che_basterebbero_a_un_assetto] : XCTAssertFalse failed - dieci atomi fuori: due sciami da cinque
+
+== MUTAZIONE: una ripartizione può contare più atomi di quanti il reparto ne ha
+   file: Codice/Sources/Motore/RegoleDegliAssetti.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiTest test_01_4_8_non_e_ammessa_una_taglia_che_non_e_un_assetto_ne_piu_atomi_di_quanti_ce_ne_sono
+   FALLITA: MotoreTest.AssettiTest test_01_4_9_la_ripartizione_dichiarata_vale_finche_e_ammessa
+   FALLITA: MotoreTest.RiordinoTest test_01_4_8_un_riordino_non_ammesso_dagli_assetti_e_rifiutato
+   FALLITA: MotoreTest.RiordinoTest test_02_10_3_1_la_vista_dice_i_reparti_da_riordinare_con_gli_sciami_i_resti_e_le_taglie_da_scegliere
+     MotoreTest/AssettiTest.swift:35: error: -[MotoreTest.AssettiTest test_01_4_8_non_e_ammessa_una_taglia_che_non_e_un_assetto_ne_piu_atomi_di_quanti_ce_ne_sono] : XCTAssertFalse failed - ottanta atomi su settanta
+     MotoreTest/AssettiTest.swift:79: error: -[MotoreTest.AssettiTest test_01_4_9_la_ripartizione_dichiarata_vale_finche_e_ammessa] : XCTAssertEqual failed: ("[12, 8, 4]") is not equal to ("[4, 4, 4, 4]")
+     MotoreTest/RiordinoTest.swift:111: error: -[MotoreTest.RiordinoTest test_01_4_8_un_riordino_non_ammesso_dagli_assetti_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.riordinoImproprio)") - [[16, 12], [6, 6]]
+     MotoreTest/RiordinoTest.swift:241: error: -[MotoreTest.RiordinoTest test_02_10_3_1_la_vista_dice_i_reparti_da_riordinare_con_gli_sciami_i_resti_e_le_taglie_da_scegliere] : XCTAssertNil failed: "riordino(gruppo: gruppo-1, ripartizioni: [[12, 12, 4], []])" - ventotto atomi su venticinque
+
+== MUTAZIONE: una ripartizione può usare una taglia che non è un assetto
+   file: Codice/Sources/Motore/RegoleDegliAssetti.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiTest test_01_4_8_non_e_ammessa_una_taglia_che_non_e_un_assetto_ne_piu_atomi_di_quanti_ce_ne_sono
+   FALLITA: MotoreTest.AssettiTest test_01_4_9_la_ripartizione_dichiarata_vale_finche_e_ammessa
+   FALLITA: MotoreTest.RiordinoTest test_01_4_8_un_riordino_non_ammesso_dagli_assetti_e_rifiutato
+     MotoreTest/AssettiTest.swift:34: error: -[MotoreTest.AssettiTest test_01_4_8_non_e_ammessa_una_taglia_che_non_e_un_assetto_ne_piu_atomi_di_quanti_ce_ne_sono] : XCTAssertFalse failed - trentacinque non è un assetto
+     MotoreTest/AssettiTest.swift:80: error: -[MotoreTest.AssettiTest test_01_4_9_la_ripartizione_dichiarata_vale_finche_e_ammessa] : XCTAssertEqual failed: ("[24]") is not equal to ("[4, 4, 4, 4, 4, 4]")
+     MotoreTest/RiordinoTest.swift:111: error: -[MotoreTest.RiordinoTest test_01_4_8_un_riordino_non_ammesso_dagli_assetti_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.riordinoImproprio)") - [[24], [6, 6]]
+     MotoreTest/RiordinoTest.swift:111: error: -[MotoreTest.RiordinoTest test_01_4_8_un_riordino_non_ammesso_dagli_assetti_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.riordinoImproprio)") - [[12, 12], [5, 5]]
+
+== MUTAZIONE: la ripartizione dichiarata vale anche quando non è più ammessa
+   file: Codice/Sources/Motore/RegoleDegliAssetti.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiTest test_01_4_9_la_ripartizione_dichiarata_vale_finche_e_ammessa
+     MotoreTest/AssettiTest.swift:79: error: -[MotoreTest.AssettiTest test_01_4_9_la_ripartizione_dichiarata_vale_finche_e_ammessa] : XCTAssertEqual failed: ("[12, 8, 4]") is not equal to ("[4, 4, 4, 4]")
+     MotoreTest/AssettiTest.swift:80: error: -[MotoreTest.AssettiTest test_01_4_9_la_ripartizione_dichiarata_vale_finche_e_ammessa] : XCTAssertEqual failed: ("[24]") is not equal to ("[4, 4, 4, 4, 4, 4]")
+
+== MUTAZIONE: la forma canonica non riconosce il raggruppamento automatico
+   file: Codice/Sources/Motore/RegoleDegliAssetti.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiTest test_01_4_11_la_forma_canonica_ha_le_taglie_decrescenti_ed_e_nulla_per_il_raggruppamento_automatico
+   FALLITA: MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_i_superstiti_di_una_battaglia_conservano_miglioramento_e_anno_di_leva
+   FALLITA: MotoreTest.RiordinoTest test_01_4_11_il_riordino_che_sceglie_il_raggruppamento_automatico_lo_conserva_come_tale
+     MotoreTest/AssettiTest.swift:89: error: -[MotoreTest.AssettiTest test_01_4_11_la_forma_canonica_ha_le_taglie_decrescenti_ed_e_nulla_per_il_raggruppamento_automatico] : XCTAssertNil failed: "[4, 4, 4, 4, 4, 4]"
+     MotoreTest/AssettiTest.swift:90: error: -[MotoreTest.AssettiTest test_01_4_11_la_forma_canonica_ha_le_taglie_decrescenti_ed_e_nulla_per_il_raggruppamento_automatico] : XCTAssertNil failed: "[]"
+     MotoreTest/MiglioramentoInBattagliaTest.swift:320: error: -[MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_i_superstiti_di_una_battaglia_conservano_miglioramento_e_anno_di_leva] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_leggera", atomi: 12, miglioramento: nil, leva: Optional(2), ripartizione: Optional([3, 3, 3, 3])), Motore.Reparto(archetipo: "fanteria_leggera", atomi: 6, miglioramen
+     MotoreTest/RiordinoTest.swift:64: error: -[MotoreTest.RiordinoTest test_01_4_11_il_riordino_che_sceglie_il_raggruppamento_automatico_lo_conserva_come_tale] : XCTAssertEqual failed: ("Optional([Optional([12, 12]), Optional([3, 3, 3, 3])])") is not equal to ("Optional([Optional([12, 12]), nil])") - la ripartizione uguale a quella automatica non si dichiara: ha una forma sola
+     MotoreTest/RiordinoTest.swift:69: error: -[MotoreTest.RiordinoTest test_01_4_11_il_riordino_che_sceglie_il_raggruppamento_automatico_lo_conserva_come_tale] : XCTAssertEqual failed: ("Optional([Optional([4, 4, 4, 4, 4, 4]), Optional([3, 3, 3, 3])])") is not equal to ("Optional([nil, nil])")
+
+== MUTAZIONE: i totali non riuniscono i reparti della stessa specie
+   file: Codice/Sources/Motore/RegoleDegliAssetti.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto
+   FALLITA: MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_i_superstiti_di_una_battaglia_conservano_miglioramento_e_anno_di_leva
+   FALLITA: MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_il_ponte_porta_in_battaglia_il_miglioramento_e_l_anno_di_leva_di_ogni_reparto
+     MotoreTest/AssettiInBattagliaTest.swift:377: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("["fanteria_pesante:12x1"]") is not equal to ("["fanteria_pesante:12x2"]")
+     MotoreTest/AssettiInBattagliaTest.swift:379: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil, ripartizione: Optional([12]))]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ri
+     MotoreTest/AssettiInBattagliaTest.swift:381: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil, ripartizione: Optional([12]))]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil, ri
+     MotoreTest/AssettiInBattagliaTest.swift:82: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("["fanteria_pesante:4x1", "fanteria_leggera:6x1"]") is not equal to ("["fanteria_pesante:4x3", "fanteria_leggera:6x2"]") - nell'ordine in cui le specie compaiono; le due leve da sei restano due sciami da sei
+     MotoreTest/AssettiInBattagliaTest.swift:86: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 7, miglioramento: nil, leva: nil, ripartizione: nil), Motore.Reparto(archetipo: "fanteria_leggera", atomi: 6, miglioramento: nil, leva: nil, ripartizione: Optional([6]))
+     MotoreTest/AssettiInBattagliaTest.swift:88: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("[3, 0]") is not equal to ("[2, 0]") - i resti di una specie non bastano mai a un assetto
+
+== MUTAZIONE: il totale conserva sciami che insieme non sono una ripartizione ammessa
+   file: Codice/Sources/Motore/RegoleDegliAssetti.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto
+     MotoreTest/AssettiInBattagliaTest.swift:86: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 14, miglioramento: nil, leva: nil, ripartizione: Optional([4, 4])), Motore.Reparto(archetipo: "fanteria_leggera", atomi: 12, miglioramento: nil, leva: nil, ripartizione:
+     MotoreTest/AssettiInBattagliaTest.swift:98: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 18, miglioramento: nil, leva: nil, ripartizione: Optional([8, 4]))]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 18, miglioramento: nil, lev
+
+== MUTAZIONE: il ponte fa scendere un solo esemplare per taglia
+   file: Codice/Sources/Motore/PonteCampagnaBattaglia.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_i_resti_non_scendono_in_campo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_un_gruppo_di_soli_resti_costretto_a_battaglia_e_annientato
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_11_chi_ha_perso_atomi_si_raggruppa_da_se_e_chi_non_ne_ha_persi_conserva_la_ripartizione
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_11_un_gruppo_che_non_ha_riordinato_scende_negli_sciami_dell_assetto_piu_piccolo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_7_due_gruppi_pesanti_si_combattono_senza_stallo_e_senza_passi_che_spendono_il_turno
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_9_un_gruppo_riordinato_scende_negli_sciami_della_propria_ripartizione
+   FALLITA: MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_i_superstiti_di_una_battaglia_conservano_miglioramento_e_anno_di_leva
+   FALLITA: MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_il_ponte_porta_in_battaglia_il_miglioramento_e_l_anno_di_leva_di_ogni_reparto
+   FALLITA: MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_tornato_in_campagna_il_gruppo_ha_ancora_i_reparti_addestrati
+   FALLITA: MotoreTest.RiordinoTest test_02_10_3_1_gli_sciami_che_la_ridistribuzione_mostra_sono_quelli_che_scendono_in_battaglia
+     MotoreTest/AssettiInBattagliaTest.swift:258: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_leggera", atomi: 3, miglioramento: nil, leva: nil, ripartizione: nil), Motore.Reparto(archetipo: "fanteria_pesante", atomi: 2, miglioramento: nil, leva: nil, ripartizione: nil)]") is not e
+     MotoreTest/AssettiInBattagliaTest.swift:377: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("["fanteria_pesante:12x1"]") is not equal to ("["fanteria_pesante:12x2"]")
+     MotoreTest/AssettiInBattagliaTest.swift:379: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione:
+     MotoreTest/AssettiInBattagliaTest.swift:108: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_i_resti_non_scendono_in_campo] : XCTAssertEqual failed: ("["fanteria_pesante:4x1"]") is not equal to ("["fanteria_pesante:4x5"]") - tre fanti e due cavalieri restano fuori
+     MotoreTest/AssettiInBattagliaTest.swift:109: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_i_resti_non_scendono_in_campo] : XCTAssertEqual failed: ("4") is not equal to ("20")
+     MotoreTest/AssettiInBattagliaTest.swift:348: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_un_gruppo_di_soli_resti_costretto_a_battaglia_e_annientato] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_leggera", atomi: 3, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_leggera", atomi: 6, miglioramento: nil, leva: nil, ripartizione: ni
+
+== MUTAZIONE: il ponte forma gli sciami reparto per reparto e non sui totali
+   file: Codice/Sources/Motore/PonteCampagnaBattaglia.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto
+   FALLITA: MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_il_ponte_porta_in_battaglia_il_miglioramento_e_l_anno_di_leva_di_ogni_reparto
+   FALLITA: MotoreTest.RiordinoTest test_02_10_3_1_gli_sciami_che_la_ridistribuzione_mostra_sono_quelli_che_scendono_in_battaglia
+     MotoreTest/AssettiInBattagliaTest.swift:377: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("["fanteria_pesante:12x1", "fanteria_pesante:12x1"]") is not equal to ("["fanteria_pesante:12x2"]")
+     MotoreTest/AssettiInBattagliaTest.swift:381: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione: Optional([12, 12]))]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil
+     MotoreTest/AssettiInBattagliaTest.swift:82: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("["fanteria_pesante:4x1", "fanteria_leggera:6x1", "fanteria_pesante:4x1", "fanteria_leggera:6x1"]") is not equal to ("["fanteria_pesante:4x3", "fanteria_leggera:6x2"]") - nell'ordine in cui le specie compaiono; le due leve d
+     MotoreTest/MiglioramentoInBattagliaTest.swift:294: error: -[MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_il_ponte_porta_in_battaglia_il_miglioramento_e_l_anno_di_leva_di_ogni_reparto] : XCTAssertEqual failed: ("["fanteria_pesante", "fanteria_pesante", "fanteria_leggera", "fanteria_leggera", "fanteria_leggera", "fanteria_leggera"]") is not equal to ("["fanteria_pesante", "fanteria_pesante", "fanteria_leg
+     MotoreTest/MiglioramentoInBattagliaTest.swift:297: error: -[MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_il_ponte_porta_in_battaglia_il_miglioramento_e_l_anno_di_leva_di_ogni_reparto] : XCTAssertEqual failed: ("[2, 2, 2, 2, 2, 2]") is not equal to ("[2, 2, 4, 2, 2]")
+     MotoreTest/MiglioramentoInBattagliaTest.swift:298: error: -[MotoreTest.MiglioramentoInBattagliaTest test_incarico_31_F_il_ponte_porta_in_battaglia_il_miglioramento_e_l_anno_di_leva_di_ogni_reparto] : XCTAssertEqual failed: ("[Optional("addestramento_mirato"), nil, nil, Optional("addestramento_mirato"), nil, nil]") is not equal to ("[Optional("addestramento_mirato"), nil, nil, Optional("addestramento_mirato"), nil]")
+
+== MUTAZIONE: i resti non tornano in campagna
+   file: Codice/Sources/Motore/PonteCampagnaBattaglia.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_i_resti_tornano_nei_totali_con_chi_ha_ancora_qualcosa_di_schierabile
+     MotoreTest/AssettiInBattagliaTest.swift:272: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("[]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 4, miglioramento: nil, leva: nil, ripartizione: nil)]")
+     MotoreTest/AssettiInBattagliaTest.swift:273: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertNil failed: "1"
+     MotoreTest/AssettiInBattagliaTest.swift:202: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_i_resti_tornano_nei_totali_con_chi_ha_ancora_qualcosa_di_schierabile] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 16, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 19, miglioramento: nil, leva: nil, ripa
+     MotoreTest/AssettiInBattagliaTest.swift:206: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_i_resti_tornano_nei_totali_con_chi_ha_ancora_qualcosa_di_schierabile] : XCTAssertEqual failed: ("0") is not equal to ("3")
+
+== MUTAZIONE: al ritorno i resti si contano reparto per reparto e non sui totali
+   file: Codice/Sources/Motore/PonteCampagnaBattaglia.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo
+     MotoreTest/AssettiInBattagliaTest.swift:379: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione:
+     MotoreTest/AssettiInBattagliaTest.swift:381: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil, ripartizione: Optional([12]))]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil, ri
+
+== MUTAZIONE: chi perde tutti gli sciami è dichiarato disperso coi suoi resti, non annientato
+   file: Codice/Sources/Motore/PonteCampagnaBattaglia.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_perde_tutti_gli_sciami_e_annientato_con_i_suoi_resti
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro
+     MotoreTest/AssettiInBattagliaTest.swift:217: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_perde_tutti_gli_sciami_e_annientato_con_i_suoi_resti] : XCTAssertNil failed: "3" - nessuno è tornato dal campo: è un annientamento, non una dispersione
+     MotoreTest/AssettiInBattagliaTest.swift:328: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("[Motore.EventoCampagna.superstitiDispersi(gruppo: gruppo-2, nome: "lupo", parte: Dati.Parte.avversario, casella: Motore.Cella(riga: 3, colonna: 3), atomi: 0)]") is not equal to ("[]")
+
+== MUTAZIONE: chi torna senza atomi per uno sciame resta sulla mappa
+   file: Codice/Sources/Motore/PonteCampagnaBattaglia.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro
+     MotoreTest/AssettiInBattagliaTest.swift:236: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 3, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[]")
+     MotoreTest/AssettiInBattagliaTest.swift:237: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 3, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[]") - vale anche per chi ha vinto: tre fanti non sono un gruppo
+     MotoreTest/AssettiInBattagliaTest.swift:239: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertNil failed: "Cella(riga: 3, colonna: 3)"
+     MotoreTest/AssettiInBattagliaTest.swift:241: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(3)")
+     MotoreTest/AssettiInBattagliaTest.swift:242: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(3)")
+     MotoreTest/AssettiInBattagliaTest.swift:310: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertNil failed: "Gruppo(id: gruppo-1, parte: Dati.Parte.giocatore, nome: "corvo", posizione: Motore.Cella(riga: 3, colonna: 3), composizione: [Motore.Reparto(archetipo: "fanteria_pesante", atomi: 3, miglioramento: nil, leva: nil, 
+
+== MUTAZIONE: l'esito non dichiara la dispersione
+   file: Codice/Sources/Motore/PonteCampagnaBattaglia.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro
+     MotoreTest/AssettiInBattagliaTest.swift:241: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(3)")
+     MotoreTest/AssettiInBattagliaTest.swift:242: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(3)")
+     MotoreTest/AssettiInBattagliaTest.swift:312: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("[Motore.EventoCampagna.battagliaConclusa(casella: Motore.Cella(riga: 3, colonna: 3), giocatoreSconfitto: false), Motore.EventoCampagna.giornataChiusa(giorno: 1)]") is not equal to ("[Motore.EventoCampagna.batta
+     MotoreTest/AssettiInBattagliaTest.swift:315: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("[Motore.FattoRegistrato.battagliaConclusa(casella: Motore.Cella(riga: 3, colonna: 3), giocatoreSconfitto: false)]") is not equal to ("[Motore.FattoRegistrato.battagliaConclusa(casella: Motore.Cella(riga: 3, col
+     MotoreTest/AssettiInBattagliaTest.swift:321: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("[]") is not equal to ("[Motore.EventoCampagna.superstitiDispersi(gruppo: gruppo-2, nome: "lupo", parte: Dati.Parte.avversario, casella: Motore.Cella(riga: 3, colonna: 3), atomi: 2)]")
+     MotoreTest/AssettiInBattagliaTest.swift:323: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("0") is not equal to ("1") - un gruppo avversario non sparisce in silenzio davanti al giocatore
+
+== MUTAZIONE: la ripartizione si conserva anche per chi ha perso atomi
+   file: Codice/Sources/Motore/PonteCampagnaBattaglia.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_11_chi_ha_perso_atomi_si_raggruppa_da_se_e_chi_non_ne_ha_persi_conserva_la_ripartizione
+   FALLITA: MotoreTest.UnitaEvacuateTest test_01_10_4_le_unita_evacuate_tornano_in_campagna_con_gli_atomi_che_avevano
+     MotoreTest/AssettiInBattagliaTest.swift:381: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil, ripartizione: Optional([12, 12]))]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil
+     MotoreTest/AssettiInBattagliaTest.swift:363: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_11_chi_ha_perso_atomi_si_raggruppa_da_se_e_chi_non_ne_ha_persi_conserva_la_ripartizione] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "cavalleria_manovrata", atomi: 6, miglioramento: nil, leva: nil, ripartizione: Optional([6, 6])), Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva
+     MotoreTest/UnitaEvacuateTest.swift:65: error: -[MotoreTest.UnitaEvacuateTest test_01_10_4_le_unita_evacuate_tornano_in_campagna_con_gli_atomi_che_avevano] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_leggera", atomi: 3, miglioramento: nil, leva: nil, ripartizione: Optional([6])), Motore.Reparto(archetipo: "fanteria_pesante", atomi: 8, miglioramento: Optional("addestramento_mirato"), leva: Optional(
+
+== MUTAZIONE: la ripartizione non si conserva mai al ritorno
+   file: Codice/Sources/Motore/PonteCampagnaBattaglia.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_11_chi_ha_perso_atomi_si_raggruppa_da_se_e_chi_non_ne_ha_persi_conserva_la_ripartizione
+   FALLITA: MotoreTest.UnitaEvacuateTest test_01_10_4_le_unita_evacuate_tornano_in_campagna_con_gli_atomi_che_avevano
+     MotoreTest/AssettiInBattagliaTest.swift:379: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione:
+     MotoreTest/AssettiInBattagliaTest.swift:363: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_11_chi_ha_perso_atomi_si_raggruppa_da_se_e_chi_non_ne_ha_persi_conserva_la_ripartizione] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "cavalleria_manovrata", atomi: 6, miglioramento: nil, leva: nil, ripartizione: nil), Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripart
+     MotoreTest/UnitaEvacuateTest.swift:65: error: -[MotoreTest.UnitaEvacuateTest test_01_10_4_le_unita_evacuate_tornano_in_campagna_con_gli_atomi_che_avevano] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_leggera", atomi: 3, miglioramento: nil, leva: nil, ripartizione: nil), Motore.Reparto(archetipo: "fanteria_pesante", atomi: 8, miglioramento: Optional("addestramento_mirato"), leva: Optional(2), ripart
+
+== MUTAZIONE: la campagna non emette l'evento della dispersione
+   file: Codice/Sources/Motore/MotoreCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro
+     MotoreTest/AssettiInBattagliaTest.swift:312: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("[Motore.EventoCampagna.battagliaConclusa(casella: Motore.Cella(riga: 3, colonna: 3), giocatoreSconfitto: false), Motore.EventoCampagna.giornataChiusa(giorno: 1)]") is not equal to ("[Motore.EventoCampagna.batta
+     MotoreTest/AssettiInBattagliaTest.swift:321: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("[]") is not equal to ("[Motore.EventoCampagna.superstitiDispersi(gruppo: gruppo-2, nome: "lupo", parte: Dati.Parte.avversario, casella: Motore.Cella(riga: 3, colonna: 3), atomi: 2)]")
+     MotoreTest/AssettiInBattagliaTest.swift:323: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("0") is not equal to ("1") - un gruppo avversario non sparisce in silenzio davanti al giocatore
+
+== MUTAZIONE: la dispersione dei propri superstiti non entra nel registro
+   file: Codice/Sources/Motore/MotoreCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro
+     MotoreTest/AssettiInBattagliaTest.swift:315: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("[Motore.FattoRegistrato.battagliaConclusa(casella: Motore.Cella(riga: 3, colonna: 3), giocatoreSconfitto: false)]") is not equal to ("[Motore.FattoRegistrato.battagliaConclusa(casella: Motore.Cella(riga: 3, col
+
+== MUTAZIONE: la dispersione dei superstiti avversari non arriva al giocatore
+   file: Codice/Sources/Motore/MotoreCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro
+     MotoreTest/AssettiInBattagliaTest.swift:323: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro] : XCTAssertEqual failed: ("0") is not equal to ("1") - un gruppo avversario non sparisce in silenzio davanti al giocatore
+
+== MUTAZIONE: il riordino non spende la giornata
+   file: Codice/Sources/Motore/MotoreCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_ripartisce_gli_atomi_spende_la_giornata_e_lascia_il_gruppo_dov_e
+     MotoreTest/RiordinoTest.swift:51: error: -[MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_ripartisce_gli_atomi_spende_la_giornata_e_lascia_il_gruppo_dov_e] : XCTAssertTrue failed - il riordino spende la giornata
+     MotoreTest/RiordinoTest.swift:58: error: -[MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_ripartisce_gli_atomi_spende_la_giornata_e_lascia_il_gruppo_dov_e] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.azioneGiaSpesa)") - in quella giornata il gruppo non fa altro
+
+== MUTAZIONE: il riordino che non cambia alcuno sciame è accettato
+   file: Codice/Sources/Motore/MotoreCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato
+   FALLITA: MotoreTest.RiordinoTest test_02_9_5_il_riordino_non_si_offre_a_chi_non_puo_riordinare
+     MotoreTest/RiordinoTest.swift:119: error: -[MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.riordinoImproprio)")
+     MotoreTest/RiordinoTest.swift:122: error: -[MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.riordinoImproprio)")
+     MotoreTest/RiordinoTest.swift:129: error: -[MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.riordinoImproprio)")
+     MotoreTest/RiordinoTest.swift:288: error: -[MotoreTest.RiordinoTest test_02_9_5_il_riordino_non_si_offre_a_chi_non_puo_riordinare] : XCTAssertFalse failed - quattro fanti leggeri: uno sciame da tre e nient'altro
+
+== MUTAZIONE: il riordino confronta gli sciami reparto per reparto e non sui totali
+   file: Codice/Sources/Motore/MotoreCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato
+     MotoreTest/RiordinoTest.swift:129: error: -[MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.riordinoImproprio)")
+
+== MUTAZIONE: un gruppo in marcia può riordinare
+   file: Codice/Sources/Motore/MotoreCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RiordinoTest test_01_5_6_8_1_chi_ha_gia_agito_e_chi_e_in_marcia_non_riordina
+     MotoreTest/RiordinoTest.swift:143: error: -[MotoreTest.RiordinoTest test_01_5_6_8_1_chi_ha_gia_agito_e_chi_e_in_marcia_non_riordina] : XCTAssertEqual failed: ("Optional(Motore.MotivoNonValidoCampagna.azioneGiaSpesa)") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.gruppoInchiodato)")
+
+== MUTAZIONE: chi ha già agito può riordinare
+   file: Codice/Sources/Motore/MotoreCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RiordinoTest test_01_5_6_8_1_chi_ha_gia_agito_e_chi_e_in_marcia_non_riordina
+   FALLITA: MotoreTest.RiordinoTest test_02_9_5_il_riordino_non_si_offre_a_chi_non_puo_riordinare
+     MotoreTest/RiordinoTest.swift:139: error: -[MotoreTest.RiordinoTest test_01_5_6_8_1_chi_ha_gia_agito_e_chi_e_in_marcia_non_riordina] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.azioneGiaSpesa)")
+     MotoreTest/RiordinoTest.swift:291: error: -[MotoreTest.RiordinoTest test_02_9_5_il_riordino_non_si_offre_a_chi_non_puo_riordinare] : XCTAssertFalse failed
+
+== MUTAZIONE: chi deve rifornirsi può riordinare
+   file: Codice/Sources/Motore/MotoreCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RiordinoTest test_01_5_2_2_4_col_primo_turno_di_sosta_dovuto_il_gruppo_si_rifornisce_e_non_riordina
+     MotoreTest/RiordinoTest.swift:150: error: -[MotoreTest.RiordinoTest test_01_5_2_2_4_col_primo_turno_di_sosta_dovuto_il_gruppo_si_rifornisce_e_non_riordina] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.deveRifornirsi)")
+
+== MUTAZIONE: la ripartizione non entra nell'impronta
+   file: Codice/Sources/Motore/ImprontaCampagna.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RiordinoTest test_05_2_9_la_ripartizione_dichiarata_entra_nell_impronta_e_quella_automatica_no
+     MotoreTest/RiordinoTest.swift:208: error: -[MotoreTest.RiordinoTest test_05_2_9_la_ripartizione_dichiarata_entra_nell_impronta_e_quella_automatica_no] : XCTAssertNotEqual failed: ("e7fdacf480146de26c9043309b9eae5df6f0130a00d3bf19ae9a4bc6f6e89c39") is equal to ("e7fdacf480146de26c9043309b9eae5df6f0130a00d3bf19ae9a4bc6f6e89c39")
+     MotoreTest/RiordinoTest.swift:211: error: -[MotoreTest.RiordinoTest test_05_2_9_la_ripartizione_dichiarata_entra_nell_impronta_e_quella_automatica_no] : XCTAssertNotEqual failed: ("e7fdacf480146de26c9043309b9eae5df6f0130a00d3bf19ae9a4bc6f6e89c39") is equal to ("e7fdacf480146de26c9043309b9eae5df6f0130a00d3bf19ae9a4bc6f6e89c39")
+
+== MUTAZIONE: il caricatore accetta uno sciame che eccede il volume di un turno
+   file: Codice/Sources/Dati/CaricatoreValori.swift
+   filtro: CaricamentoAssettiTest|CaricamentoRegnoTest
+   uscita di swift test: 1
+   FALLITA: DatiTest.CaricamentoAssettiTest test_05_7_8_uno_sciame_che_eccede_il_volume_di_un_turno_e_rifiutato
+     DatiTest/CaricamentoAssettiTest.swift:91: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_uno_sciame_che_eccede_il_volume_di_un_turno_e_rifiutato] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoAssettiTest.swift:94: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_uno_sciame_che_eccede_il_volume_di_un_turno_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("errore.dati.assetto_troppo_ingombrante")")
+     DatiTest/CaricamentoAssettiTest.swift:95: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_uno_sciame_che_eccede_il_volume_di_un_turno_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("fanteria_pesante")")
+
+== MUTAZIONE: il caricatore accetta un archetipo senza assetti
+   file: Codice/Sources/Dati/CaricatoreValori.swift
+   filtro: CaricamentoAssettiTest|CaricamentoRegnoTest
+   uscita di swift test: 1
+   FALLITA: DatiTest.CaricamentoAssettiTest test_05_7_8_un_archetipo_senza_assetti_e_rifiutato
+     DatiTest/CaricamentoAssettiTest.swift:73: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_un_archetipo_senza_assetti_e_rifiutato] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoAssettiTest.swift:74: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_un_archetipo_senza_assetti_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("errore.dati.assetti_incoerenti")")
+     DatiTest/CaricamentoAssettiTest.swift:75: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_un_archetipo_senza_assetti_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("tiratori")")
+
+== MUTAZIONE: il caricatore accetta taglie non crescenti
+   file: Codice/Sources/Dati/CaricatoreValori.swift
+   filtro: CaricamentoAssettiTest|CaricamentoRegnoTest
+   uscita di swift test: 1
+   FALLITA: DatiTest.CaricamentoAssettiTest test_05_7_8_le_taglie_vuote_non_positive_o_non_crescenti_sono_rifiutate
+     DatiTest/CaricamentoAssettiTest.swift:80: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_le_taglie_vuote_non_positive_o_non_crescenti_sono_rifiutate] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoAssettiTest.swift:83: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_le_taglie_vuote_non_positive_o_non_crescenti_sono_rifiutate] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("errore.dati.assetti_incoerenti")") - [6, 3]
+     DatiTest/CaricamentoAssettiTest.swift:84: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_le_taglie_vuote_non_positive_o_non_crescenti_sono_rifiutate] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("fanteria_leggera")") - [6, 3]
+     DatiTest/CaricamentoAssettiTest.swift:80: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_le_taglie_vuote_non_positive_o_non_crescenti_sono_rifiutate] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoAssettiTest.swift:83: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_le_taglie_vuote_non_positive_o_non_crescenti_sono_rifiutate] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("errore.dati.assetti_incoerenti")") - [3, 3, 6]
+     DatiTest/CaricamentoAssettiTest.swift:84: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_le_taglie_vuote_non_positive_o_non_crescenti_sono_rifiutate] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("fanteria_leggera")") - [3, 3, 6]
+
+== MUTAZIONE: il caricatore accetta un archetipo dichiarato due volte
+   file: Codice/Sources/Dati/CaricatoreValori.swift
+   filtro: CaricamentoAssettiTest|CaricamentoRegnoTest
+   uscita di swift test: 1
+   FALLITA: DatiTest.CaricamentoAssettiTest test_05_7_8_un_archetipo_dichiarato_due_volte_e_rifiutato
+     DatiTest/CaricamentoAssettiTest.swift:67: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_un_archetipo_dichiarato_due_volte_e_rifiutato] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoAssettiTest.swift:68: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_un_archetipo_dichiarato_due_volte_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("errore.dati.identificatore_duplicato")")
+     DatiTest/CaricamentoAssettiTest.swift:69: error: -[DatiTest.CaricamentoAssettiTest test_05_7_8_un_archetipo_dichiarato_due_volte_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("fanteria_leggera")")
+
+== MUTAZIONE: il caricatore del regno accetta una leva che non è un assetto
+   file: Codice/Sources/Dati/ValoriRegno.swift
+   filtro: CaricamentoAssettiTest|CaricamentoRegnoTest
+   uscita di swift test: 1
+   FALLITA: DatiTest.CaricamentoRegnoTest test_incarico_33_la_misura_di_una_leva_e_un_assetto_del_suo_archetipo
+     DatiTest/CaricamentoRegnoTest.swift:531: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_la_misura_di_una_leva_e_un_assetto_del_suo_archetipo] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoRegnoTest.swift:533: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_la_misura_di_una_leva_e_un_assetto_del_suo_archetipo] : XCTAssertThrowsError failed: did not throw an error
+
+== MUTAZIONE: il caricatore del regno accetta una ripartizione iniziale non ammessa
+   file: Codice/Sources/Dati/ValoriRegno.swift
+   filtro: CaricamentoAssettiTest|CaricamentoRegnoTest
+   uscita di swift test: 1
+   FALLITA: DatiTest.CaricamentoRegnoTest test_incarico_33_la_ripartizione_delle_forze_iniziali_e_ammessa_dagli_assetti
+     DatiTest/CaricamentoRegnoTest.swift:545: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_la_ripartizione_delle_forze_iniziali_e_ammessa_dagli_assetti] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoRegnoTest.swift:545: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_la_ripartizione_delle_forze_iniziali_e_ammessa_dagli_assetti] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoRegnoTest.swift:545: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_la_ripartizione_delle_forze_iniziali_e_ammessa_dagli_assetti] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoRegnoTest.swift:545: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_la_ripartizione_delle_forze_iniziali_e_ammessa_dagli_assetti] : XCTAssertThrowsError failed: did not throw an error
+
+== MUTAZIONE: le reclute non arrivano come uno sciame formato
+   file: Codice/Sources/Motore/ForzeDelRegno.swift
+   filtro: RegnoSecondaTappaTest|RegnoTest|SessioneRegnoTest|SalvataggiBuild32Test|SalvataggioRegnoBuild31Test|CompatibilitaGiornaleTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegnoSecondaTappaTest test_incarico_31_A_il_primo_nome_libero_si_cerca_in_giro_dalla_posizione_corrente
+   FALLITA: MotoreTest.RegnoSecondaTappaTest test_incarico_31_A_una_formazione_ha_lo_stesso_nome_prima_al_rientro_e_l_anno_dopo_anche_se_un_altra_e_perduta
+   FALLITA: MotoreTest.RegnoSecondaTappaTest test_incarico_31_B_le_reclute_formano_una_formazione_armata_per_ciascuna_stagione_in_cui_maturano
+   FALLITA: MotoreTest.RegnoTest test_01_5_9_un_anno_intero_la_campagna_l_inverno_la_leva_la_primavera
+   FALLITA: SessioneTest.SessioneRegnoSecondaTappaTest test_incarico_31_due_anni_interi_con_una_formazione_perduta_una_in_patria_un_arrivo_ricevuto_e_uno_mai_giunto
+   FALLITA: SessioneTest.SessioneRegnoTest test_05_14_6_riproduzione_d_oro_di_due_anni_di_regno
+   FALLITA: SessioneTest.SessioneRegnoTest test_un_anno_intero_fino_alla_seconda_primavera_e_la_ripresa_dal_giornale
+     SessioneTest/SessioneRegnoSecondaTappaTest.swift:352: error: -[SessioneTest.SessioneRegnoSecondaTappaTest test_incarico_31_due_anni_interi_con_una_formazione_perduta_una_in_patria_un_arrivo_ricevuto_e_uno_mai_giunto] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_leggera", atomi: 6, miglioramento: nil, leva: Optional(1), ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_leg
+     SessioneTest/SessioneRegnoSecondaTappaTest.swift:369: error: -[SessioneTest.SessioneRegnoSecondaTappaTest test_incarico_31_due_anni_interi_con_una_formazione_perduta_una_in_patria_un_arrivo_ricevuto_e_uno_mai_giunto] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "cavalleria_manovrata", atomi: 6, miglioramento: nil, leva: Optional(1), ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "cavaller
+     SessioneTest/SessioneRegnoSecondaTappaTest.swift:416: error: -[SessioneTest.SessioneRegnoSecondaTappaTest test_incarico_31_due_anni_interi_con_una_formazione_perduta_una_in_patria_un_arrivo_ricevuto_e_uno_mai_giunto] : XCTAssertEqual failed: ("Optional([Motore.Reparto(archetipo: "cavalleria_manovrata", atomi: 6, miglioramento: nil, leva: Optional(1), ripartizione: nil)])") is not equal to ("Optional([Motore.Reparto(a
+     SessioneTest/SessioneRegnoTest.swift:433: error: -[SessioneTest.SessioneRegnoTest test_05_14_6_riproduzione_d_oro_di_due_anni_di_regno] : XCTAssertEqual failed: ("1480fc1a7e9ff0a8943b2131d2c05b066e19599058f8c299a78c2a63247ab8a9") is not equal to ("2ee7a0bb7f0b2eecd58b478d4053f0f319488596d41714963b394b252ed67bef") - riproduzione d'oro del regno: rigenerare solo con revisione esplicita (05 §14.6)
+     SessioneTest/SessioneRegnoTest.swift:475: error: -[SessioneTest.SessioneRegnoTest test_05_14_6_riproduzione_d_oro_di_due_anni_di_regno] : XCTAssertEqual failed: ("56cbe00b665e861b4d120c7fc6b02aff36fc1c64bd09a41b51d9f6914ddc514f") is not equal to ("2ee7a0bb7f0b2eecd58b478d4053f0f319488596d41714963b394b252ed67bef") - il copione giocato oggi non dà più lo stato registrato
+     SessioneTest/SessioneRegnoTest.swift:236: error: -[SessioneTest.SessioneRegnoTest test_un_anno_intero_fino_alla_seconda_primavera_e_la_ripresa_dal_giornale] : XCTAssertEqual failed: ("Optional([Motore.Reparto(archetipo: "fanteria_pesante", atomi: 8, miglioramento: nil, leva: Optional(1), ripartizione: nil), Motore.Reparto(archetipo: "fanteria_leggera", atomi: 6, miglioramento: nil, leva: Optional(1), ripartizione: ni
+
+== MUTAZIONE: lo schema del giornale del regno resta a 2
+   file: Codice/Sources/Sessione/Giornale.swift
+   filtro: RegnoSecondaTappaTest|RegnoTest|SessioneRegnoTest|SalvataggiBuild32Test|SalvataggioRegnoBuild31Test|CompatibilitaGiornaleTest
+   uscita di swift test: 1
+   FALLITA: SessioneTest.CompatibilitaGiornaleTest test_00_15_i_campioni_committati_si_decodificano_e_ricodificano_identici
+   FALLITA: SessioneTest.SalvataggiBuild32Test test_incarico_33_un_regno_della_build_32_e_dichiarato_di_un_formato_precedente_e_resta_com_era
+   FALLITA: SessioneTest.SessioneRegnoTest test_05_14_6_riproduzione_d_oro_di_due_anni_di_regno
+     SessioneTest/CompatibilitaGiornaleTest.swift:380: error: -[SessioneTest.CompatibilitaGiornaleTest test_00_15_i_campioni_committati_si_decodificano_e_ricodificano_identici] : XCTAssertEqual failed: ("[3]") is not equal to ("[2]")
+     SessioneTest/SalvataggiBuild32Test.swift:145: error: -[SessioneTest.SalvataggiBuild32Test test_incarico_33_un_regno_della_build_32_e_dichiarato_di_un_formato_precedente_e_resta_com_era] : failed - un regno di schema 2 non deve riaprirsi: proseguirebbe con regole diverse (00 §15.2)
+     SessioneTest/SalvataggiBuild32Test.swift:145: error: -[SessioneTest.SalvataggiBuild32Test test_incarico_33_un_regno_della_build_32_e_dichiarato_di_un_formato_precedente_e_resta_com_era] : failed - un regno di schema 2 non deve riaprirsi: proseguirebbe con regole diverse (00 §15.2)
+     /Users/lucascabini/Developer/WarSense/Codice/Sources/Sessione/SessioneRegno.swift:65: error: -[SessioneTest.SessioneRegnoTest test_05_14_6_riproduzione_d_oro_di_due_anni_di_regno] : failed: caught error: "schemaIncompatibile(atteso: 2, trovato: 3)"
+
+== MUTAZIONE: la sonda non vede la ripartizione non ammessa
+   file: Codice/Sources/Verifica/InvariantiCampagna.swift
+   filtro: InvariantiCampagnaTest/test_incarico_33|InvariantiCampagnaTest/test_incarico_6_ogni_invariante
+   uscita di swift test: 1
+   FALLITA: VerificaTest.InvariantiCampagnaTest test_incarico_33_la_ripartizione_non_ammessa_si_vede_in_ogni_sua_forma
+   FALLITA: VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare
+     VerificaTest/InvariantiCampagnaTest.swift:515: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_33_la_ripartizione_non_ammessa_si_vede_in_ogni_sua_forma] : XCTAssertEqual failed: ("[]") is not equal to ("["ripartizione_non_ammessa:gruppo=1"]") - una taglia che non è un assetto
+     VerificaTest/InvariantiCampagnaTest.swift:517: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_33_la_ripartizione_non_ammessa_si_vede_in_ogni_sua_forma] : XCTAssertEqual failed: ("[]") is not equal to ("["ripartizione_non_ammessa:gruppo=1"]") - più atomi negli sciami di quanti il reparto ne ha
+     VerificaTest/InvariantiCampagnaTest.swift:519: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_33_la_ripartizione_non_ammessa_si_vede_in_ogni_sua_forma] : XCTAssertEqual failed: ("[]") is not equal to ("["ripartizione_non_ammessa:gruppo=1"]") - quattro atomi fuori basterebbero a uno sciame
+     VerificaTest/InvariantiCampagnaTest.swift:554: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare] : XCTAssertFalse failed - il mutante «ripartizione_non_ammessa» non fa scattare nulla
+     VerificaTest/InvariantiCampagnaTest.swift:558: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare] : XCTAssertEqual failed: ("["ripartizione_non_ammessa"]") is not equal to ("[]") - invarianti sorvegliati senza alcun mutante che li faccia scattare
+
+== MUTAZIONE: la sonda non vede il riordino che non conserva
+   file: Codice/Sources/Verifica/InvariantiCampagna.swift
+   filtro: InvariantiCampagnaTest/test_incarico_33|InvariantiCampagnaTest/test_incarico_6_ogni_invariante
+   uscita di swift test: 1
+   FALLITA: VerificaTest.InvariantiCampagnaTest test_incarico_33_il_riordino_che_non_conserva_si_vede
+   FALLITA: VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare
+     VerificaTest/InvariantiCampagnaTest.swift:543: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_33_il_riordino_che_non_conserva_si_vede] : XCTAssertEqual failed: ("[]") is not equal to ("["riordino_non_conserva:gruppo=1"]")
+     VerificaTest/InvariantiCampagnaTest.swift:544: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_33_il_riordino_che_non_conserva_si_vede] : XCTAssertEqual failed: ("[]") is not equal to ("["riordino_non_conserva:gruppo=1"]") - la specie resta in due reparti: non sono i totali
+     VerificaTest/InvariantiCampagnaTest.swift:546: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_33_il_riordino_che_non_conserva_si_vede] : XCTAssertEqual failed: ("[]") is not equal to ("["riordino_non_conserva:gruppo=1"]")
+     VerificaTest/InvariantiCampagnaTest.swift:554: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare] : XCTAssertFalse failed - il mutante «riordino_non_conserva» non fa scattare nulla
+     VerificaTest/InvariantiCampagnaTest.swift:558: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare] : XCTAssertEqual failed: ("["riordino_non_conserva"]") is not equal to ("[]") - invarianti sorvegliati senza alcun mutante che li faccia scattare
+
+== MUTAZIONE: la sonda non conosce la dispersione di chi torna senza uno sciame
+   file: Codice/Sources/Verifica/InvariantiCampagna.swift
+   filtro: InvariantiCampagnaTest/test_incarico_6_molte|InvariantiCampagnaTest/test_incarico_33_il_banco
+   uscita di swift test: 1
+   FALLITA: VerificaTest.InvariantiCampagnaTest test_incarico_33_il_banco_genera_il_riordino_degli_assetti
+   FALLITA: VerificaTest.InvariantiCampagnaTest test_incarico_6_molte_giornate_generate_senza_alcuna_violazione
+     VerificaTest/InvariantiCampagnaTest.swift:77: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_33_il_banco_genera_il_riordino_degli_assetti] : XCTAssertEqual failed: ("["forza_non_conservata_nel_passaggio:parte=giocatore:superstiti=2:riportata=0"]") is not equal to ("[]") - violazioni nello scenario guado_contro_avversario
+     VerificaTest/InvariantiCampagnaTest.swift:52: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_6_molte_giornate_generate_senza_alcuna_violazione] : XCTAssertEqual failed: ("["forza_non_conservata_nel_passaggio:parte=giocatore:superstiti=2:riportata=0"]") is not equal to ("[]") - violazioni nello scenario guado_contro_avversario
+
+== MUTAZIONE: il banco non riordina mai
+   file: Codice/Sources/Verifica/BancoCampagna.swift
+   filtro: InvariantiCampagnaTest/test_incarico_33_il_banco
+   uscita di swift test: 1
+   FALLITA: VerificaTest.InvariantiCampagnaTest test_incarico_33_il_banco_genera_il_riordino_degli_assetti
+     VerificaTest/InvariantiCampagnaTest.swift:81: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_33_il_banco_genera_il_riordino_degli_assetti] : XCTAssertGreaterThan failed: ("0") is not greater than ("10") - il banco riordina
+     VerificaTest/InvariantiCampagnaTest.swift:82: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_33_il_banco_genera_il_riordino_degli_assetti] : XCTAssertGreaterThan failed: ("0") is not greater than ("3") - in più di uno scenario
+
+== MUTAZIONE: la dispersione dei superstiti avversari si annuncia col nome del gruppo
+   file: Codice/Sources/Segnali/SignificatiCampagna.swift
+   filtro: TraduttoreCampagnaTest
+   uscita di swift test: 1
+   FALLITA: SegnaliTest.TraduttoreCampagnaTest test_incarico_33_la_dispersione_dei_superstiti_si_annuncia_ed_entra_nel_registro
+     SegnaliTest/TraduttoreCampagnaTest.swift:176: error: -[SegnaliTest.TraduttoreCampagnaTest test_incarico_33_la_dispersione_dei_superstiti_si_annuncia_ed_entra_nel_registro] : XCTAssertEqual failed: ("Corvo esce dalla battaglia con 2 atomi, che non bastano a formare uno sciame, e si disperde") is not equal to ("La formazione avversaria esce dalla battaglia con 2 atomi, che non bastano a formare uno sciame, e si disperd
+     SegnaliTest/TraduttoreCampagnaTest.swift:179: error: -[SegnaliTest.TraduttoreCampagnaTest test_incarico_33_la_dispersione_dei_superstiti_si_annuncia_ed_entra_nel_registro] : XCTAssertEqual failed: ("Corvo si disperde") is not equal to ("La formazione avversaria si disperde")
+
+== MUTAZIONE: il riordino non ha il significato della conferma
+   file: Codice/Sources/Segnali/SignificatiCampagna.swift
+   filtro: TraduttoreCampagnaTest
+   uscita di swift test: 1
+   FALLITA: SegnaliTest.TraduttoreCampagnaTest test_incarico_33_il_riordino_degli_assetti_si_annuncia_con_gli_sciami_e_i_resti
+     SegnaliTest/TraduttoreCampagnaTest.swift:150: error: -[SegnaliTest.TraduttoreCampagnaTest test_incarico_33_il_riordino_degli_assetti_si_annuncia_con_gli_sciami_e_i_resti] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Segnali.SignificatoSegnale.conferma)")
+
+== MUTAZIONE: il totale non conserva gli sciami che i suoi reparti avevano
+   file: Codice/Sources/Motore/RegoleDegliAssetti.swift
+   filtro: AssettiTest|AssettiInBattagliaTest|RiordinoTest|MiglioramentoInBattagliaTest|UnitaEvacuateTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo
+   FALLITA: MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto
+   FALLITA: MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato
+   FALLITA: MotoreTest.RiordinoTest test_02_10_3_1_gli_sciami_che_la_ridistribuzione_mostra_sono_quelli_che_scendono_in_battaglia
+     MotoreTest/AssettiInBattagliaTest.swift:377: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("["fanteria_pesante:4x6"]") is not equal to ("["fanteria_pesante:12x2"]")
+     MotoreTest/AssettiInBattagliaTest.swift:379: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione:
+     MotoreTest/AssettiInBattagliaTest.swift:381: error: -[MotoreTest.AssettiInBattagliaTest test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 4, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 12, miglioramento: nil, leva: nil, ripartizione: 
+     MotoreTest/AssettiInBattagliaTest.swift:82: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("["fanteria_pesante:4x3", "fanteria_leggera:3x4"]") is not equal to ("["fanteria_pesante:4x3", "fanteria_leggera:6x2"]") - nell'ordine in cui le specie compaiono; le due leve da sei restano due sciami da sei
+     MotoreTest/AssettiInBattagliaTest.swift:86: error: -[MotoreTest.AssettiInBattagliaTest test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 14, miglioramento: nil, leva: nil, ripartizione: nil), Motore.Reparto(archetipo: "fanteria_leggera", atomi: 12, miglioramento: nil, leva: nil, ripartizione: nil)]") is n
+     MotoreTest/RiordinoTest.swift:129: error: -[MotoreTest.RiordinoTest test_01_5_6_8_1_il_riordino_che_non_cambia_alcuno_sciame_e_rifiutato] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.riordinoImproprio)")
+

@@ -393,8 +393,9 @@ public struct MisuraFrequenzaBattaglie: Sendable {
 
     // MARK: - La condotta competente: quella del banco, con lo sfasamento
 
-    /// Le regole di `BancoCampagna.corri`, nello stesso ordine (riunione, divisione, revoca, poi il
-    /// prossimo gruppo del salto: ricognizione, sabotaggio, imboscata, rifornimento, marcia o presidio),
+    /// Le regole di `BancoCampagna.corri`, nello stesso ordine (riunione, divisione, revoca, riordino
+    /// degli assetti, poi il prossimo gruppo del salto: ricognizione, sabotaggio, imboscata, rifornimento,
+    /// marcia o presidio),
     /// con i periodi letti su `giorno + sfasamento`. Il tasto «Chiudi la giornata» del banco
     /// (`chiudeLaGiornataOgni`) non è usato. Di quella sequenza si dà il PRIMO ordine che il Motore
     /// accetta: il banco dà il primo e basta, e sui suoi scenari è sempre valido (altrimenti `applica`
@@ -416,6 +417,11 @@ public struct MisuraFrequenzaBattaglie: Sendable {
         }
         if giorno % 5 == 2, let marciante = stato.gruppiInMarcia().first, valido(.revocaMarcia(gruppo: marciante.id)) {
             return .revocaMarcia(gruppo: marciante.id)
+        }
+        // Il riordino degli assetti, come al banco (incarico 33): la regola ha periodo nove.
+        if giorno % 9 == 7, let (g, ripartizioni) = banco.riordinoPossibile(vista, stato),
+           valido(.riordino(gruppo: g, ripartizioni: ripartizioni)) {
+            return .riordino(gruppo: g, ripartizioni: ripartizioni)
         }
         guard let gruppo = vista.prossimoGruppoInAttesa(dopo: nil) else { return nil }
         var candidati: [ComandoCampagna] = []

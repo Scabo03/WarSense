@@ -994,7 +994,7 @@ public struct SondaInvariantiCampagna: Sendable {
                  .rifornimentoInterrotto(let g, _), .sostaDiRifornimento(let g, _),
                  .rifornimentoRipreso(let g, _),
                  .esploratoriPerduti(let g, _), .esploratoriNotati(let g, _),
-                 .arrivoDallaPatria(let g, _):
+                 .arrivoDallaPatria(let g, _), .superstitiDispersi(let g, _):
                 // Fatti che portano il nome di una formazione: devono riguardare un gruppo del
                 // giocatore. Gli esploratori dell'AVVERSARIO che si perdono o si fanno notare
                 // restano nel suo perimetro e non entrano nel registro del giocatore.
@@ -1164,15 +1164,19 @@ public struct SondaInvariantiCampagna: Sendable {
     /// Dall'incarico 33 ai superstiti si aggiungono i RESTI (01 §4.10): gli atomi del gruppo che gli
     /// assetti non hanno raggruppato in sciami e che non sono scesi in campo, contati anch'essi dal
     /// banco — gli atomi del gruppo meno quelli entrati nel mazzo. Tornano con chi ha ancora
-    /// qualcosa di schierabile; chi non ha superstiti è annientato, e i suoi resti con lui.
+    /// qualcosa di schierabile; chi non ha superstiti è annientato, e i suoi resti con lui. E chi torna
+    /// con atomi che non bastano più a formare nemmeno uno sciame è annientato allo stesso modo: il
+    /// banco dice, contandolo per conto proprio sulle taglie degli assetti, se i superstiti coi resti
+    /// ne formano ancora uno (`formanoUnoSciame`; in sua assenza si assume di sì).
     public func controllaConservazioneForze(esito: EsitoInCampagna,
                                             superstiti: [Parte: Int],
-                                            resti: [Parte: Int] = [:]) -> [Violazione] {
+                                            resti: [Parte: Int] = [:],
+                                            formanoUnoSciame: [Parte: Bool] = [:]) -> [Violazione] {
         var violazioni: [Violazione] = []
         for parte in Parte.allCases {
             let riportata = esito.composizione(di: parte).reduce(0) { $0 + $1.atomi }
             let vivi = superstiti[parte] ?? 0
-            let attesi = vivi == 0 ? 0 : vivi + (resti[parte] ?? 0)
+            let attesi = vivi == 0 || formanoUnoSciame[parte] == false ? 0 : vivi + (resti[parte] ?? 0)
             if riportata != attesi {
                 violazioni.append(.forzaNonConservataNelPassaggio(
                     parte: parte.rawValue, superstiti: attesi, riportata: riportata))

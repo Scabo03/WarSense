@@ -70,6 +70,36 @@ final class AssettiInBattagliaTest: XCTestCase {
                        "un elemento per reparto e per taglia, dalla più grande, con gli esemplari della ripartizione")
     }
 
+    /// Gli sciami si formano sui TOTALI per specie (01 §4.9): due reparti della stessa specie — due leve
+    /// dello stesso anno, due gruppi riuniti — sono un totale solo. Sette e sette fanti pesanti non sono
+    /// due sciami da quattro con sei fuori: sono quattordici, cioè tre sciami da quattro e due fuori. E il
+    /// totale conserva gli sciami che i reparti avevano, quando messi insieme sono una ripartizione ammessa.
+    func test_01_4_9_gli_sciami_si_formano_sui_totali_per_specie_e_non_reparto_per_reparto() throws {
+        let (stato, battaglia) = try campagna(
+            mio: [Reparto(archetipo: "fanteria_pesante", atomi: 7), Reparto(archetipo: "fanteria_leggera", atomi: 6, ripartizione: [6]),
+                  Reparto(archetipo: "fanteria_pesante", atomi: 7), Reparto(archetipo: "fanteria_leggera", atomi: 6, ripartizione: [6])],
+            suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
+        XCTAssertEqual(forma(scenario(stato, battaglia).deckGiocatore), ["fanteria_pesante:4x3", "fanteria_leggera:6x2"],
+                       "nell'ordine in cui le specie compaiono; le due leve da sei restano due sciami da sei")
+        let regole = RegoleDegliAssetti(valori.assetti)
+        let totali = regole.totali(di: stato.gruppi[battaglia.gruppoGiocatore]!.composizione)
+        XCTAssertEqual(totali, [Reparto(archetipo: "fanteria_pesante", atomi: 14),
+                                Reparto(archetipo: "fanteria_leggera", atomi: 12, ripartizione: [6, 6])])
+        XCTAssertEqual(totali.map(regole.resti), [2, 0], "i resti di una specie non bastano mai a un assetto")
+        // Una specie che ha migliorato una parte dei suoi è due specie: non si sommano.
+        let distinte = regole.totali(di: [Reparto(archetipo: "fanteria_pesante", atomi: 7),
+                                           Reparto(archetipo: "fanteria_pesante", atomi: 7, miglioramento: "addestramento_mirato")])
+        XCTAssertEqual(distinte.map(\.atomi), [7, 7])
+        // Gli sciami di due reparti che insieme non sono una ripartizione ammessa — uno sciame da otto e un
+        // reparto di sette lasciato a sé, cioè uno da quattro e tre fuori, che con gli altri fanno… — si
+        // rifanno da sé sul totale.
+        let rifatti = regole.totali(di: [Reparto(archetipo: "fanteria_pesante", atomi: 11, ripartizione: [8]),
+                                          Reparto(archetipo: "fanteria_pesante", atomi: 7)])
+        XCTAssertEqual(rifatti, [Reparto(archetipo: "fanteria_pesante", atomi: 18)],
+                       "otto più quattro lascerebbero fuori sei atomi, che bastano a uno sciame: il totale si raggruppa da sé")
+        XCTAssertEqual(regole.effettiva(rifatti[0]), [4, 4, 4, 4])
+    }
+
     func test_01_4_10_i_resti_non_scendono_in_campo() throws {
         let (stato, battaglia) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 23),
                                                     Reparto(archetipo: "cavalleria_manovrata", atomi: 2)],
@@ -184,6 +214,124 @@ final class AssettiInBattagliaTest: XCTestCase {
         let esito = try ritorno(stato, battaglia, sconfitto: .giocatore) { sb in sb.deck[.giocatore] = [] }
         XCTAssertEqual(esito.composizione(di: .giocatore), [], "tre fanti di guardia non sono un gruppo")
         XCTAssertNil(esito.posizione(di: .giocatore))
+        XCTAssertNil(esito.dispersi(di: .giocatore), "nessuno è tornato dal campo: è un annientamento, non una dispersione")
+        XCTAssertNil(esito.dispersi(di: .avversario))
+    }
+
+    /// Chi torna dalla battaglia con atomi che non bastano più a formare nemmeno uno sciame è annientato: i
+    /// pochi rimasti si disperdono, e non resta sulla mappa un gruppo armato che non può combattere.
+    func test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato() throws {
+        let (stato, battaglia) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 8)],
+                                              suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
+        // Al giocatore resta in campo uno sciame ridotto a tre atomi: meno dell'assetto più piccolo, quattro.
+        func esito(atomiRimasti: Int64, sconfitto: Parte) throws -> EsitoInCampagna {
+            try ritorno(stato, battaglia, sconfitto: sconfitto) { sb in
+                sb.deck[.giocatore] = []
+                sb.sciami[IdSciame(90)] = Sciame(id: IdSciame(90), parte: .giocatore, archetipo: "fanteria_pesante",
+                                                 protezione: .antiSaturazione, lettera: 1, atomiIniziali: 4,
+                                                 serbatoio: atomiRimasti * 140, munizioni: 0,
+                                                 posizione: Cella(riga: 10, colonna: 5), azioneSpesa: false, rinforzo: false)
+            }
+        }
+        XCTAssertEqual(try esito(atomiRimasti: 3, sconfitto: .giocatore).composizione(di: .giocatore), [])
+        XCTAssertEqual(try esito(atomiRimasti: 3, sconfitto: .avversario).composizione(di: .giocatore), [],
+                       "vale anche per chi ha vinto: tre fanti non sono un gruppo")
+        XCTAssertNil(try esito(atomiRimasti: 3, sconfitto: .avversario).posizione(di: .giocatore))
+        // L'esito DICHIARA la dispersione, con quanti erano: la campagna lo dirà a chi gioca.
+        XCTAssertEqual(try esito(atomiRimasti: 3, sconfitto: .giocatore).dispersi(di: .giocatore), 3)
+        XCTAssertEqual(try esito(atomiRimasti: 3, sconfitto: .avversario).dispersi(di: .giocatore), 3)
+        XCTAssertNil(try esito(atomiRimasti: 3, sconfitto: .avversario).dispersi(di: .avversario))
+        XCTAssertEqual(try esito(atomiRimasti: 4, sconfitto: .giocatore).composizione(di: .giocatore),
+                       [Reparto(archetipo: "fanteria_pesante", atomi: 4)], "quattro bastano a uno sciame")
+        XCTAssertNil(try esito(atomiRimasti: 4, sconfitto: .giocatore).dispersi(di: .giocatore))
+        // Chi ha un altro reparto che forma sciami conserva anche i pochi dell'altro, come resti.
+        let (misto, altra) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 8),
+                                                Reparto(archetipo: "fanteria_leggera", atomi: 6)],
+                                          suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
+        let tornato = try ritorno(misto, altra, sconfitto: .avversario) { sb in
+            sb.deck[.giocatore] = sb.deck[.giocatore]!.filter { $0.archetipo == "fanteria_leggera" }
+            sb.sciami[IdSciame(90)] = Sciame(id: IdSciame(90), parte: .giocatore, archetipo: "fanteria_pesante",
+                                             protezione: .antiSaturazione, lettera: 1, atomiIniziali: 4,
+                                             serbatoio: 2 * 140, munizioni: 0,
+                                             posizione: Cella(riga: 10, colonna: 5), azioneSpesa: false, rinforzo: false)
+        }
+        XCTAssertEqual(tornato.composizione(di: .giocatore), [Reparto(archetipo: "fanteria_leggera", atomi: 6),
+                                                              Reparto(archetipo: "fanteria_pesante", atomi: 2)])
+        XCTAssertNil(tornato.dispersi(di: .giocatore))
+        // I superstiti si contano coi resti: uno sciame ridotto a un atomo e tre atomi rimasti fuori sono
+        // quattro, e bastano a uno sciame.
+        let (coiResti, terza) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 7)],
+                                             suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
+        let insieme = try ritorno(coiResti, terza, sconfitto: .avversario) { sb in
+            sb.deck[.giocatore] = []
+            sb.sciami[IdSciame(90)] = Sciame(id: IdSciame(90), parte: .giocatore, archetipo: "fanteria_pesante",
+                                             protezione: .antiSaturazione, lettera: 1, atomiIniziali: 4,
+                                             serbatoio: 1 * 140, munizioni: 0,
+                                             posizione: Cella(riga: 10, colonna: 5), azioneSpesa: false, rinforzo: false)
+        }
+        XCTAssertEqual(insieme.composizione(di: .giocatore), [Reparto(archetipo: "fanteria_pesante", atomi: 4)])
+        XCTAssertNil(insieme.dispersi(di: .giocatore))
+    }
+
+    /// La campagna applica la dispersione dicendola (incarico 33): il gruppo sparisce dalla mappa come
+    /// l'annientato, ma un evento lo dichiara dopo l'esito della battaglia, e quella di un gruppo del
+    /// giocatore entra nel registro col suo nome. Prima di questa prova un gruppo vincitore ridotto a tre
+    /// fanti spariva in silenzio, dopo «Battaglia vinta».
+    func test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro() throws {
+        let (stato, battaglia) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 8)],
+                                              suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
+        let campagna = MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna)
+        let mio = stato.gruppi[battaglia.gruppoGiocatore]!, suo = stato.gruppi[battaglia.gruppoAvversario]!
+        func applica(_ esito: EsitoInCampagna) -> (StatoCampagna, [EventoCampagna]) {
+            var dopo = stato
+            let eventi = campagna.applicaEsitoInCampagna(esito, in: &dopo)
+            return (dopo, eventi)
+        }
+        func dispersioni(_ eventi: [EventoCampagna]) -> [EventoCampagna] {
+            eventi.filter { if case .superstitiDispersi = $0 { return true } else { return false } }
+        }
+        func esito(mioRimasti: Int64, suoiRimasti: Int64) throws -> EsitoInCampagna {
+            try ritorno(stato, battaglia, sconfitto: .avversario) { sb in
+                sb.deck[.giocatore] = []; sb.deck[.avversario] = []
+                sb.sciami[IdSciame(90)] = Sciame(id: IdSciame(90), parte: .giocatore, archetipo: "fanteria_pesante",
+                                                 protezione: .antiSaturazione, lettera: 1, atomiIniziali: 4,
+                                                 serbatoio: mioRimasti * 140, munizioni: 0,
+                                                 posizione: Cella(riga: 10, colonna: 5), azioneSpesa: false, rinforzo: false)
+                if suoiRimasti > 0 {
+                    sb.sciamiEvacuati = [Sciame(id: IdSciame(91), parte: .avversario, archetipo: "fanteria_leggera",
+                                                protezione: .antiSaturazione, lettera: 1, atomiIniziali: 3,
+                                                serbatoio: suoiRimasti * 100, munizioni: 0,
+                                                posizione: Cella(riga: 1, colonna: 5), azioneSpesa: false, rinforzo: false)]
+                }
+            }
+        }
+        // Il giocatore vince con tre fanti pesanti: si disperdono, e lo si dice dopo l'esito.
+        let (dopo, eventi) = applica(try esito(mioRimasti: 3, suoiRimasti: 3))
+        XCTAssertNil(dopo.gruppi[mio.id])
+        XCTAssertNotNil(dopo.gruppi[suo.id], "tre fanti leggeri sono uno sciame: l'avversario ripiega")
+        XCTAssertEqual(Array(eventi.prefix(2)), [
+            .battagliaConclusa(casella: battaglia.casella, giocatoreSconfitto: false),
+            .superstitiDispersi(gruppo: mio.id, nome: mio.nome, parte: .giocatore, casella: battaglia.casella, atomi: 3)])
+        XCTAssertEqual(dopo.registro.map(\.fatto), [
+            .battagliaConclusa(casella: battaglia.casella, giocatoreSconfitto: false),
+            .superstitiDispersi(gruppo: mio.nome, casella: battaglia.casella)])
+        // I superstiti avversari troppo pochi: l'evento c'è e arriva al giocatore, il registro non lo annota.
+        let (dopoSuo, eventiSuo) = applica(try esito(mioRimasti: 4, suoiRimasti: 2))
+        XCTAssertNil(dopoSuo.gruppi[suo.id])
+        XCTAssertEqual(dispersioni(eventiSuo), [
+            .superstitiDispersi(gruppo: suo.id, nome: suo.nome, parte: .avversario, casella: battaglia.casella, atomi: 2)])
+        XCTAssertEqual(dispersioni(campagna.proiettaPerIlGiocatore(eventiSuo, stato: dopoSuo)).count, 1,
+                       "un gruppo avversario non sparisce in silenzio davanti al giocatore")
+        XCTAssertEqual(dopoSuo.registro.map(\.fatto), [.battagliaConclusa(casella: battaglia.casella, giocatoreSconfitto: false)])
+        // Chi è annientato sul campo non è disperso: nessun evento in più.
+        let (_, eventiAnnientato) = applica(try esito(mioRimasti: 4, suoiRimasti: 0))
+        XCTAssertEqual(dispersioni(eventiAnnientato), [])
+        // E l'esito dichiarato si rigioca: la riga del giornale lo porta, e una riga di prima non lo porta.
+        let riga = try JSONEncoder().encode(try esito(mioRimasti: 3, suoiRimasti: 3))
+        XCTAssertEqual(try JSONDecoder().decode(EsitoInCampagna.self, from: riga).dispersi(di: .giocatore), 3)
+        let senza = try JSONEncoder().encode(try esito(mioRimasti: 4, suoiRimasti: 3))
+        XCTAssertFalse(String(decoding: senza, as: UTF8.self).contains("dispersi"),
+                       "senza dispersione la riga è quella di sempre, campo per campo")
     }
 
     /// Un gruppo che non può formare nemmeno uno sciame, costretto a battaglia, è annientato al primo
@@ -219,14 +367,17 @@ final class AssettiInBattagliaTest: XCTestCase {
                        "sei cavalieri, raggruppati nell'assetto più piccolo")
     }
 
-    /// Due reparti della stessa specie — dopo una riunione — tornano come un totale solo, che si raggruppa
-    /// da sé: la ripartizione era di ciascuno dei due, non del totale.
-    func test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_raggruppato_da_se() throws {
+    /// Due reparti della stessa specie — dopo una riunione — tornano come un totale solo, coi loro sciami se
+    /// nessuno è stato ridotto, e raggruppati da sé se il totale ha perso atomi.
+    func test_01_15_7_due_reparti_della_stessa_specie_tornano_come_un_totale_solo() throws {
         let (stato, battaglia) = try campagna(
             mio: [Reparto(archetipo: "fanteria_pesante", atomi: 12, ripartizione: [12]),
                   Reparto(archetipo: "fanteria_pesante", atomi: 12, ripartizione: [12])],
             suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
-        let esito = try ritorno(stato, battaglia, sconfitto: .avversario)
-        XCTAssertEqual(esito.composizione(di: .giocatore), [Reparto(archetipo: "fanteria_pesante", atomi: 24)])
+        XCTAssertEqual(forma(scenario(stato, battaglia).deckGiocatore), ["fanteria_pesante:12x2"])
+        let intatto = try ritorno(stato, battaglia, sconfitto: .avversario)
+        XCTAssertEqual(intatto.composizione(di: .giocatore), [Reparto(archetipo: "fanteria_pesante", atomi: 24, ripartizione: [12, 12])])
+        let ridotto = try ritorno(stato, battaglia, sconfitto: .avversario) { sb in sb.deck[.giocatore]![0].esemplari = 1 }
+        XCTAssertEqual(ridotto.composizione(di: .giocatore), [Reparto(archetipo: "fanteria_pesante", atomi: 12)])
     }
 }

@@ -582,6 +582,61 @@
       <key>other</key><string>%d atomi, troppo pochi per uno sciame: restano fuori</string>
     </dict>
   </dict>
+  <key>campagna.superstiti_dispersi.maschile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ esce dalla battaglia con %2$#@atomi@ e si disperde</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_dispersi.femminile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ esce dalla battaglia con %2$#@atomi@ e si disperde</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_dispersi.maschile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ escono dalla battaglia con %2$#@atomi@ e si disperdono</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_dispersi.femminile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ escono dalla battaglia con %2$#@atomi@ e si disperdono</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_avversari_dispersi</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>La formazione avversaria esce dalla battaglia con %1$#@atomi@ e si disperde</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%1$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
   <key>campagna.assetti_riordinati.maschile</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key><string>%1$@ riordina gli assetti: %2$#@sciami@, %3$#@fuori@</string>

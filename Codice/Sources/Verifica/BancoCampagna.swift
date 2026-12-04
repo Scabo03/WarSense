@@ -155,11 +155,18 @@ public struct BancoCampagna: Sendable {
                 stato.battaglieInSospeso.removeFirst(); continue
             }
             // I RESTI (01 §4.10; incarico 33), contati INDIPENDENTEMENTE dal Ponte e dalle regole degli
-            // assetti: gli atomi del gruppo meno quelli che sono entrati nel mazzo.
-            var resti: [Parte: Int] = [:]
+            // assetti, specie per specie: gli atomi del gruppo meno quelli che sono entrati nel mazzo.
+            var resti: [Parte: [Reparto.Specie: Int]] = [:]
             for parte in Parte.allCases {
-                let nelMazzo = (sb.deck[parte] ?? []).reduce(0) { $0 + Int($1.atomi) * $1.esemplari }
-                resti[parte] = (stato.gruppi[battaglia.gruppo(di: parte)]?.atomiTotali ?? 0) - nelMazzo
+                var conto: [Reparto.Specie: Int] = [:]
+                for reparto in stato.gruppi[battaglia.gruppo(di: parte)]?.composizione ?? [] {
+                    conto[reparto.specie, default: 0] += reparto.atomi
+                }
+                for elemento in sb.deck[parte] ?? [] {
+                    conto[Reparto.Specie(archetipo: elemento.archetipo, miglioramento: elemento.miglioramento,
+                                         leva: elemento.leva), default: 0] -= Int(elemento.atomi) * elemento.esemplari
+                }
+                resti[parte] = conto
             }
             let tattici: [Parte: TatticoBattaglia] = [
                 .giocatore: TatticoBattaglia(motore: motoreB, ufficiale: ufficiale, parte: .giocatore),
@@ -167,7 +174,7 @@ public struct BancoCampagna: Sendable {
             var comandi: [(Parte, ComandoBattaglia)] = []
             // Gli atomi evacuati, contati mentre lasciano il campo: sono salvi (01 §10.4). Fino
             // all'incarico 32 nemmeno questo conteggio li guardava, e il ponte che li perdeva passava.
-            var evacuati: [Parte: Int] = [:]
+            var evacuatiPerSpecie: [Parte: [Reparto.Specie: Int]] = [:]
             func atomiInVita(_ sciame: Sciame) -> Int {
                 Int(sciame.atomiPresenti(puntiVitaPerAtomo: motore.valori.archetipi[sciame.archetipo]?.puntiVitaPerAtomo ?? 1,
                                          minimo: motore.valori.minimi.atomiMinimiSciameVivo))
@@ -179,7 +186,9 @@ public struct BancoCampagna: Sendable {
                 let comando = tattici[parte]!.prossimoComando(stato: sb)
                 comandi.append((parte, comando))
                 if case .ritiraUnita(let id) = comando, let sciame = sb.sciami[id] {
-                    evacuati[parte, default: 0] += atomiInVita(sciame)
+                    evacuatiPerSpecie[parte, default: [:]][
+                        Reparto.Specie(archetipo: sciame.archetipo, miglioramento: sciame.miglioramento, leva: sciame.leva),
+                        default: 0] += atomiInVita(sciame)
                 }
                 sb = motoreB.applica(comando, parte: parte, stato: sb).0
             }
@@ -192,20 +201,38 @@ public struct BancoCampagna: Sendable {
                     casella: battaglia.casella, improntaGiocata: sb.impronta(),
                     improntaRigiocata: rigiocata.impronta()).map(\.description))
             }
-            // I superstiti, contati INDIPENDENTEMENTE dal Ponte, per la conservazione.
-            func superstiti(_ parte: Parte) -> Int {
-                var totale = evacuati[parte] ?? 0
-                for sciame in sb.sciami.values where sciame.parte == parte { totale += atomiInVita(sciame) }
-                for elemento in sb.deck[parte] ?? [] where elemento.esemplari > 0 {
-                    totale += Int(elemento.atomi) * elemento.esemplari
+            // I superstiti, contati INDIPENDENTEMENTE dal Ponte, per la conservazione: specie per
+            // specie, perché dall'incarico 33 conta se bastano ancora a formare uno sciame.
+            func superstiti(_ parte: Parte) -> [Reparto.Specie: Int] {
+                var conto: [Reparto.Specie: Int] = evacuatiPerSpecie[parte] ?? [:]
+                for sciame in sb.sciami.values where sciame.parte == parte {
+                    conto[Reparto.Specie(archetipo: sciame.archetipo, miglioramento: sciame.miglioramento,
+                                         leva: sciame.leva), default: 0] += atomiInVita(sciame)
                 }
-                return totale
+                for elemento in sb.deck[parte] ?? [] where elemento.esemplari > 0 {
+                    conto[Reparto.Specie(archetipo: elemento.archetipo, miglioramento: elemento.miglioramento,
+                                         leva: elemento.leva), default: 0] += Int(elemento.atomi) * elemento.esemplari
+                }
+                return conto
             }
+            /// Vero se i superstiti coi resti formano ancora almeno uno sciame: una specie con tanti atomi
+            /// quanti ne vuole l'assetto più piccolo del suo archetipo. Dalle taglie dei dati, non dal Motore.
+            func formanoUnoSciame(_ parte: Parte) -> Bool {
+                var totale = superstiti(parte)
+                for (specie, atomi) in resti[parte] ?? [:] { totale[specie, default: 0] += atomi }
+                return totale.contains { specie, atomi in
+                    guard let minima = motore.valori.assetti.taglie[specie.archetipo]?.min() else { return false }
+                    return atomi >= minima
+                }
+            }
+            func somma(_ conto: [Reparto.Specie: Int]?) -> Int { (conto ?? [:]).values.reduce(0, +) }
             let esito = PonteCampagnaBattaglia.esito(da: sb, per: battaglia, stato: stato, valori: motore.valori)
-            // (1) CONSERVAZIONE: gli atomi che tornano coincidono coi superstiti.
+            // (1) CONSERVAZIONE: gli atomi che tornano coincidono coi superstiti e coi resti.
             violazioni.formUnion(sonda.controllaConservazioneForze(esito: esito,
-                superstiti: [.giocatore: superstiti(.giocatore), .avversario: superstiti(.avversario)],
-                resti: resti).map(\.description))
+                superstiti: [.giocatore: somma(superstiti(.giocatore)), .avversario: somma(superstiti(.avversario))],
+                resti: [.giocatore: somma(resti[.giocatore]), .avversario: somma(resti[.avversario])],
+                formanoUnoSciame: [.giocatore: formanoUnoSciame(.giocatore),
+                                   .avversario: formanoUnoSciame(.avversario)]).map(\.description))
             let senzaRipiegamento = PonteCampagnaBattaglia.caselleDiRipiegamento(
                 per: esito.sconfitto, da: battaglia.casella, stato: stato).isEmpty
             _ = motore.applicaEsitoInCampagna(esito, in: &stato)
@@ -254,6 +281,9 @@ public struct BancoCampagna: Sendable {
         /// corsa non le ha esercitate, e gli invarianti relativi non hanno morso.
         public let divisioni: Int
         public let riunioni: Int
+        /// I riordini degli assetti generati (01 §4.8, §5.6.8.1; incarico 33): se zero, la corsa non li
+        /// ha esercitati e gli invarianti relativi non hanno morso.
+        public let riordini: Int
         /// Le volte che il giocatore del banco ha premuto «Chiudi la giornata» (incarico 28).
         public let chiusureDelGiocatore: Int
         /// Ordini impartiti a un gruppo che NON aveva alcuna destinazione libera:
@@ -390,7 +420,7 @@ public struct BancoCampagna: Sendable {
             valori: valoriCampagna, archetipiNoti: archetipiNoti)
         var violazioni = Set<String>()
         var ordini = 0, marce = 0, marceLunghe = 0, marceCompiute = 0, revoche = 0
-        var presidi = 0, senzaDestinazione = 0, divisioni = 0, riunioni = 0
+        var presidi = 0, senzaDestinazione = 0, divisioni = 0, riunioni = 0, riordini = 0
         var chiusureDelGiocatore = 0
         // La riunione va fatta «ogni tanto» (non a ogni giro): senza questo freno si fondevano
         // tutte le coppie adiacenti nello stesso giorno, disfacendo ogni scenario stipato prima
@@ -548,6 +578,12 @@ public struct BancoCampagna: Sendable {
             } else if stato.giorno % 5 == 2, let marciante = stato.gruppiInMarcia().first {
                 comando = .revocaMarcia(gruppo: marciante.id)
                 revoche += 1
+            // Il riordino degli assetti (costa l'azione; incarico 33): ogni tanto un gruppo in attesa
+            // ripartisce i propri atomi negli assetti più grandi, e la volta dopo torna al
+            // raggruppamento automatico, così che il comando sia esercitato nei due versi.
+            } else if stato.giorno % 9 == 7, let (g, ripartizioni) = riordinoPossibile(vista, stato) {
+                comando = .riordino(gruppo: g, ripartizioni: ripartizioni)
+                riordini += 1
             } else {
                 guard let gruppo = vista.prossimoGruppoInAttesa(dopo: nil) else { break }
                 // Le formazioni di RICOGNIZIONE (01 §5.4, §5.10.2, incarico 19): se co-locate con
@@ -801,7 +837,7 @@ public struct BancoCampagna: Sendable {
                      gruppi: voce.gruppi.count, giornate: stato.giorno - giornoIniziale,
                      ordini: ordini, marce: marce, marceLunghe: marceLunghe,
                      marceCompiute: marceCompiute, revoche: revoche, presidi: presidi,
-                     divisioni: divisioni, riunioni: riunioni,
+                     divisioni: divisioni, riunioni: riunioni, riordini: riordini,
                      chiusureDelGiocatore: chiusureDelGiocatore,
                      senzaDestinazione: senzaDestinazione,
                      volumeMinimo: volumeMinimo, volumeMassimo: volumeMassimo,
@@ -857,6 +893,29 @@ public struct BancoCampagna: Sendable {
             if let dest = vista.destinazioniValide(per: gruppo.id).first {
                 return (gruppo.id, [0], dest)
             }
+        }
+        return nil
+    }
+
+    /// Il primo gruppo in attesa che può riordinare i propri assetti, col riordino da dargli: gli assetti
+    /// PIÙ GRANDI che i suoi atomi formano — per ciascun reparto, dalla taglia maggiore in giù, tanti
+    /// sciami quanti ne stanno — oppure, se è già ordinato così, il ritorno al raggruppamento automatico.
+    /// Le scelte e i massimi li chiede alla vista, come la schermata di ridistribuzione; la validità la
+    /// decide il Motore.
+    public func riordinoPossibile(_ vista: VistaCampagna, _ stato: StatoCampagna) -> (IdGruppo, [[Int]])? {
+        for gruppo in stato.gruppiInAttesa() where vista.puoRiordinare(per: gruppo.id) {
+            let reparti = vista.repartiDaRiordinare(per: gruppo.id)
+            let inGrande: [[Int]] = reparti.map { reparto in
+                var scelte: [Int: Int] = [:]
+                for taglia in reparto.taglieDaScegliere {
+                    let quanti = vista.massimo(di: taglia, scelte: scelte, per: reparto.reparto)
+                    if quanti > 0 { scelte[taglia] = quanti }
+                }
+                return vista.ripartizione(scelte: scelte, di: reparto.reparto)
+            }
+            if vista.comandoDiRiordino(per: gruppo.id, ripartizioni: inGrande) != nil { return (gruppo.id, inGrande) }
+            let daSe = reparti.map { vista.ripartizione(scelte: [:], di: $0.reparto) }
+            if vista.comandoDiRiordino(per: gruppo.id, ripartizioni: daSe) != nil { return (gruppo.id, daSe) }
         }
         return nil
     }

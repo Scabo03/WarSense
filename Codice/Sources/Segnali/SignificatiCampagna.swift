@@ -97,6 +97,9 @@ public struct TraduttoreEventiCampagna: Sendable {
         // ma NON aggiunge un significato tattile: il tetto è chiuso (02 §11.5) e il ritorno alla
         // mappa avviene per scelta del giocatore, non ruba il fuoco.
         case .battagliaConclusa: return nil
+        // La dispersione dei superstiti (incarico 33) segue la conclusione della battaglia e si
+        // annuncia a parole, come quella: il tetto dei significati tattili è chiuso (02 §11.5).
+        case .superstitiDispersi: return nil
         // Il cambio di stagione e la conclusione della campagna (incarico 30) si annunciano a parole
         // e NON aggiungono un significato tattile: il tetto è chiuso (02 §11.5). La conclusione è
         // seguita dalla dichiarazione di conclusione, che è una schermata a sé (05 §9.3).
@@ -231,6 +234,15 @@ public struct TraduttoreEventiCampagna: Sendable {
             return testi.frase(giocatoreSconfitto ? "campagna.battaglia_persa"
                                                    : "campagna.battaglia_vinta",
                                verbosita: verbosita, casella.riga, casella.colonna)
+        case .superstitiDispersi(_, let chiave, let diChi, _, let atomi):
+            // Chi si disperde e quanti erano (01 §4.10; incarico 33): il proprio gruppo col suo nome,
+            // che è il soggetto; quello avversario senza nome, come ogni formazione avversaria (02
+            // §6.4.1). Il luogo l'ha appena detto l'annuncio dell'esito della battaglia, che precede.
+            if diChi == parte {
+                return testi.frase("campagna.superstiti_dispersi", soggetto: soggetto(chiave),
+                                   verbosita: verbosita, atomi)
+            }
+            return testi.frase("campagna.superstiti_avversari_dispersi", verbosita: verbosita, atomi)
         case .stagioneCambiata(let stagione):
             // Il termine della stagione è del vocabolario chiuso (02 §4.4.5) e sta in coda alla
             // frase, dove non chiede alcun accordo.
@@ -334,7 +346,7 @@ public struct TraduttoreEventiCampagna: Sendable {
             return testi.frase(chiave, voce.giorno)
         case .stagioneCambiata(let stagione):
             return testi.frase(chiave, voce.giorno, testi.termine(stagione.chiaveTesto).testo)
-        case .arrivoDallaPatria(let gruppo, let casella):
+        case .arrivoDallaPatria(let gruppo, let casella), .superstitiDispersi(let gruppo, let casella):
             return testi.frase(chiave, soggetto: soggetto(gruppo), voce.giorno, casella.riga, casella.colonna)
         }
     }

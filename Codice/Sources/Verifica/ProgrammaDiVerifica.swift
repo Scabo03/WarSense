@@ -113,7 +113,9 @@ public struct ProgrammaDiVerifica: Sendable {
                                     String(corsa.esploratoriNotati), String(corsa.esploratoriPerduti),
                                     String(corsa.sabotaggiArmati), String(corsa.sabotaggiEsploratori),
                                     String(corsa.sabotaggiFalliti), String(corsa.studi),
-                                    String(corsa.imboscatePiazzate), String(corsa.imboscateScattate)])
+                                    String(corsa.imboscatePiazzate), String(corsa.imboscateScattate),
+                                    // I riordini degli assetti, in CODA (incarico 33).
+                                    String(corsa.riordini)])
         }
         sezioni.append(Rapporto.Sezione(
             nome: "campagna_invarianti",
@@ -129,7 +131,7 @@ public struct ProgrammaDiVerifica: Sendable {
                            "esplorazioni_riuscite", "esplorazioni_a_mani_vuote",
                            "esploratori_notati", "esploratori_perduti",
                            "sabotaggi_armati", "sabotaggi_esploratori", "sabotaggi_falliti",
-                           "studi", "imboscate_piazzate", "imboscate_scattate"],
+                           "studi", "imboscate_piazzate", "imboscate_scattate", "riordini"],
             righe: righeInvarianti))
 
         // La curva, non il punto: il costo di chiusura di una giornata si misura su
@@ -247,6 +249,8 @@ public struct ProgrammaDiVerifica: Sendable {
         // le ha esercitate e i loro invarianti non hanno morso (01 §5.6.0.2, §5.6.0.3).
         voce("divisioni_in_totale", righeInvarianti.reduce(0) { $0 + (Int($1[16]) ?? 0) })
         voce("riunioni_in_totale", righeInvarianti.reduce(0) { $0 + (Int($1[17]) ?? 0) })
+        // I riordini degli assetti, dall'ultima colonna (incarico 33).
+        voce("riordini_in_totale", righeInvarianti.reduce(0) { $0 + (Int($1.last ?? "") ?? 0) })
         // I fenomeni del rifornimento si sommano dalle colonne 18–23: il taglio, la
         // sosta imposta di due turni, la sosta volontaria di uno, la ripresa, i
         // turni-gruppo in zona e le strutture isolate (01 §5.2.2). Se un totale è zero,

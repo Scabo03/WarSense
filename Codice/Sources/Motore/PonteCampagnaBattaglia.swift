@@ -43,15 +43,16 @@ public enum PonteCampagnaBattaglia {
     // MARK: - Andata: campagna → battaglia (01 §6.2, §8.3, §9.3.2, §9.4.1)
 
     /// Costruisce lo scenario di battaglia dai due gruppi in contatto. Il deck di ciascuna parte
-    /// sono gli sciami dei suoi reparti (01 §4.9, §8.3): per ogni reparto, nell'ordine della
-    /// composizione, un elemento per taglia dalla più grande, con gli esemplari che la ripartizione
-    /// dà (`RegoleDegliAssetti.sciami`). La protezione è quella del modello (la campagna non la
-    /// porta, S24e). `primoOccupante` e `imboscata` vengono dalla battaglia in sospeso.
+    /// sono gli sciami dei suoi totali per specie (01 §4.9, §8.3; `RegoleDegliAssetti.totali`): per
+    /// ogni specie, nell'ordine in cui compare nella composizione, un elemento per taglia dalla più
+    /// grande, con gli esemplari che la ripartizione dà (`RegoleDegliAssetti.sciami`). Sono gli stessi
+    /// sciami che la ridistribuzione mostra al giocatore. La protezione è quella del modello (la
+    /// campagna non la porta, S24e). `primoOccupante` e `imboscata` vengono dalla battaglia in sospeso.
     public static func scenario(da battaglia: BattagliaInSospeso, stato: StatoCampagna,
                                 modello: Modello, assetti: Assetti) -> ScenarioBattaglia {
         let regole = RegoleDegliAssetti(assetti)
         func deck(_ id: IdGruppo) -> [ScenarioBattaglia.ElementoScenario] {
-            (stato.gruppi[id]?.composizione ?? []).flatMap { reparto in
+            regole.totali(di: stato.gruppi[id]?.composizione ?? []).flatMap { reparto in
                 regole.sciami(reparto).map { sciami in
                     ScenarioBattaglia.ElementoScenario(archetipo: reparto.archetipo,
                                                        protezione: modello.protezione,
@@ -73,9 +74,10 @@ public enum PonteCampagnaBattaglia {
     /// Deriva l'esito da riportare in campagna da una battaglia CONCLUSA. Precondizione: lo stato
     /// porta un esito (`stato.esito != nil`). I superstiti di ciascuna parte — sciami in campo
     /// (atomi presenti) e riserve non scese nel deck — si raggruppano per archetipo (01 §15.7,
-    /// §4.11); una parte senza superstiti è annientata (composizione vuota). Le caselle: il
-    /// vincitore resta nella contesa (01 §15.5), lo sconfitto ripiega verso casa (01 §10.6),
-    /// l'annientato non ne ha.
+    /// §4.11), coi resti che non erano scesi in campo (01 §4.10); una parte senza superstiti è
+    /// annientata (composizione vuota), e così quella i cui superstiti non bastano più a formare uno
+    /// sciame, che l'esito dichiara DISPERSI col loro numero. Le caselle: il vincitore resta nella
+    /// contesa (01 §15.5), lo sconfitto ripiega verso casa (01 §10.6), l'annientato non ne ha.
     public static func esito(da battaglia: StatoBattaglia, per inSospeso: BattagliaInSospeso,
                              stato: StatoCampagna, valori: ValoriDiGioco) -> EsitoInCampagna {
         guard let esito = battaglia.esito else {
@@ -88,7 +90,7 @@ public enum PonteCampagnaBattaglia {
         // sempre: un reparto per archetipo, nell'ordine delle chiavi.
         typealias Specie = Reparto.Specie
         let regole = RegoleDegliAssetti(valori.assetti)
-        func composizione(di parte: Parte) -> [Reparto] {
+        func composizione(di parte: Parte) -> (reparti: [Reparto], dispersi: Int?) {
             var perSpecie: [Specie: Int] = [:]
             // Gli sciami rimasti in campo e quelli EVACUATI durante la ritirata, che sono salvi e
             // ricompaiono sulla mappa (01 §10.4, §10.6): fino alla build 32 questi ultimi andavano
@@ -105,13 +107,14 @@ public enum PonteCampagnaBattaglia {
                 perSpecie[Specie(archetipo: elemento.archetipo, miglioramento: elemento.miglioramento,
                                  leva: elemento.leva), default: 0] += Int(elemento.atomi) * elemento.esemplari
             }
-            // Chi non ha più nulla di ciò che era schierabile è ANNIENTATO, e i suoi resti con lui (01
-            // §4.10, §15.2.3; incarico 33): i resti non scendono in campo, e non tengono vivo un gruppo
-            // che non può più formare uno sciame. Senza, ogni annientamento lascerebbe sulla mappa un
-            // gruppo di pochi atomi che non può combattere né essere distrutto.
-            guard perSpecie.values.contains(where: { $0 > 0 }) else { return [] }
-            // I RESTI tornano nei totali (01 §4.10): erano contati e non schierati.
-            let prima = stato.gruppi[inSospeso.gruppo(di: parte)]?.composizione ?? []
+            // Chi non ha più nulla di ciò che era sceso in battaglia è ANNIENTATO, e i suoi resti con
+            // lui (01 §4.10, §15.2.3; incarico 33): i resti non scendono in campo, e non tengono vivo
+            // un gruppo che ha perduto ogni sciame. Non è una dispersione di superstiti: nessuno è
+            // tornato dal campo, e l'esito non ne dichiara.
+            guard perSpecie.values.contains(where: { $0 > 0 }) else { return ([], nil) }
+            // I RESTI tornano nei totali (01 §4.10): erano contati e non schierati. Si contano sui
+            // totali per specie, come gli sciami che sono scesi.
+            let prima = regole.totali(di: stato.gruppi[inSospeso.gruppo(di: parte)]?.composizione ?? [])
             for reparto in prima {
                 let resti = regole.resti(reparto)
                 if resti > 0 { perSpecie[reparto.specie, default: 0] += resti }
@@ -121,21 +124,29 @@ public enum PonteCampagnaBattaglia {
                 if a.miglioramento != b.miglioramento { return (a.miglioramento ?? "") < (b.miglioramento ?? "") }
                 return (a.leva ?? -1) < (b.leva ?? -1)
             }
-            return ordinate.compactMap { specie in
+            let tornati: [Reparto] = ordinate.compactMap { specie in
                 let atomi = perSpecie[specie]!
                 guard atomi > 0 else { return nil }
-                // Uno sciame RIDOTTO non conserva identità fra una battaglia e l'altra (01 §4.11): il
-                // reparto che ha perso atomi torna a raggrupparsi da sé nell'assetto più piccolo. Quello
-                // che non ne ha persi — e che nel gruppo era uno solo della sua specie — conserva la
-                // ripartizione che aveva: nessuno dei suoi sciami è stato ridotto.
-                let diPrima = prima.filter { $0.specie == specie }
-                let conservata = diPrima.count == 1 && diPrima[0].atomi == atomi ? diPrima[0].ripartizione : nil
+                // Uno sciame RIDOTTO non conserva identità fra una battaglia e l'altra (01 §4.11): la
+                // specie che ha perso atomi torna a raggrupparsi da sé nell'assetto più piccolo. Quella
+                // che non ne ha persi conserva la ripartizione che aveva: nessuno dei suoi sciami è
+                // stato ridotto.
+                let diPrima = prima.first { $0.specie == specie }
+                let conservata = diPrima?.atomi == atomi ? diPrima?.ripartizione : nil
                 return Reparto(archetipo: specie.archetipo, atomi: atomi,
                                miglioramento: specie.miglioramento, leva: specie.leva, ripartizione: conservata)
             }
+            // E chi torna con atomi che non bastano più a formare NEMMENO UNO sciame non è più un
+            // gruppo (01 §4.10, §15.2.3; incarico 33; RDA-194, scostamento S31g): i pochi rimasti si
+            // DISPERDONO, e l'esito dichiara quanti erano perché la campagna lo dica a chi gioca. Un
+            // gruppo armato che non può schierare nulla non combatterebbe più, e resterebbe sulla mappa
+            // da inseguire o da portarsi dietro: misurato al banco, erano battaglie chiuse al primo
+            // comando senza un colpo.
+            guard regole.schierabili(tornati) > 0 else { return ([], tornati.reduce(0) { $0 + $1.atomi }) }
+            return (tornati, nil)
         }
-        let compGiocatore = composizione(di: .giocatore)
-        let compAvversario = composizione(di: .avversario)
+        let (compGiocatore, dispersiGiocatore) = composizione(di: .giocatore)
+        let (compAvversario, dispersiAvversario) = composizione(di: .avversario)
         let vincitore = esito.sconfitto.avversaria
         func posizione(di parte: Parte, composizione: [Reparto]) -> Cella? {
             if composizione.isEmpty { return nil }                 // annientato: sparisce (01 §15.2.3)
@@ -157,7 +168,8 @@ public enum PonteCampagnaBattaglia {
             gruppoGiocatore: inSospeso.gruppoGiocatore, gruppoAvversario: inSospeso.gruppoAvversario,
             composizioneGiocatore: compGiocatore, composizioneAvversario: compAvversario,
             posizioneGiocatore: posizione(di: .giocatore, composizione: compGiocatore),
-            posizioneAvversario: posizione(di: .avversario, composizione: compAvversario))
+            posizioneAvversario: posizione(di: .avversario, composizione: compAvversario),
+            dispersiGiocatore: dispersiGiocatore, dispersiAvversario: dispersiAvversario)
     }
 
     /// Le CASELLE DI RIPIEGAMENTO dello sconfitto (01 §10.6, §15.6): le caselle ALLE SPALLE della
