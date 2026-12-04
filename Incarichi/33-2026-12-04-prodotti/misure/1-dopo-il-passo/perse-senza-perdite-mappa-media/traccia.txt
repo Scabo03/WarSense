@@ -1,0 +1,65 @@
+# Le 1134 battaglie «perse senza perdite» della condotta mirata sulla mappa media, dopo la regola del passo
+# (misura della frequenza, 200 partite, 730 giornate; il banco conta «senza perdite» una battaglia in cui nessuna
+# delle due parti perde un ATOMO). Traccia prodotta da StrumentoVerifica con la modifica temporanea riportata in
+# fondo, non committata: una riga per battaglia persa senza perdite. In tutte il gruppo del giocatore è un resto di
+# un atomo di fanteria leggera che torna ad attaccare il quartier generale avversario; viene colpito, non perde
+# l'atomo (01 §4.3: uno sciame vivo ne conserva sempre uno) e il tattico del banco dichiara la resa. È il caso
+# di S30d. Nessuna è una battaglia senza un colpo: la colonna senza_colpi della stessa misura è zero.
+
+## Conto per seme
+ 167 seme=143
+ 165 seme=9
+ 164 seme=147
+ 161 seme=5
+ 161 seme=167
+ 160 seme=87
+ 156 seme=195
+
+## Conto per forma (senza seme, giorno e casella)
+1133 TRACCIA primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+   1 TRACCIA primo=avversario imboscata=false G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+
+## Le prime quaranta righe
+TRACCIA seme=5 giorno=31 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=35 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=39 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=43 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=47 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=51 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=55 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=59 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=64 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=67 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=71 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=76 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=79 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=83 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=87 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=91 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=95 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=99 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=103 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=107 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=48 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=52 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=111 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=56 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=115 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=60 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=119 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=64 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=123 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=68 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=127 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=72 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=131 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=76 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=135 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=80 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=139 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=85 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=5 giorno=144 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+TRACCIA seme=9 giorno=88 casella=1,3 primo=avversario imboscata=true G=1fanteria_l A=1cavalleria+19fanteria_p sconfitto=giocatore modo=ritirataCompiuta
+
+## La modifica temporanea (MisuraFrequenzaBattaglie.giocaLeBattaglie, prima di applicaEsitoInCampagna)
+    if senzaPerdite, formato == "campagna_media", condotta == .mirata, esito.sconfitto == .giocatore { … scrive su stderr seme, giorno, casella, primo occupante, imboscata, composizioni dei due gruppi, sconfitto e modo … }

@@ -388,6 +388,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 01 §9.5.0.1 | Ingaggio gratuito: il volume paga solo movimento | A §3.4 (ordina ingaggio) |
 | 01 §9.5.0.2 | Volume e azione: due limiti su grandezze diverse | Nessuna provvidenza architetturale necessaria — chiarimento dei vincoli già previsti |
 | 01 §9.5.0.3 | Spostamento di una o due celle al massimo | A §3.4 (muovi di una o due celle) |
+| 01 §9.5.0.4 | Il passo sempre possibile: un passo di una cella spendendo tutto il volume del turno, a volume intatto, per le due parti (versione 3.13) | A §3.4.1, A §3.2 (costi dichiarati), A §5 (tattico); RDA-193 |
 | 01 §9.5.1 | Nessun ufficiale del giocatore, ordini mai mediati | Nessuna provvidenza architetturale necessaria — assenza di meccanica |
 | 01 §9.5.2 | Ragione documentale della perdita di controllo | Nessuna provvidenza architetturale necessaria — motivazione documentale |
 | 01 §9.5.3 | Riserva significativa; a contatto non si estrae | Nessuna provvidenza architetturale necessaria — conseguenza voluta |
@@ -491,6 +492,8 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 02 §3.1 | Testa fissa obbligatoria dell'annuncio di cella | A §8.5 |
 | 02 §3.2 | Senza selezione: riga, cella, contenuto | A §8.5, A §10.7 |
 | 02 §3.3 | Con selezione: disponibilità e motivo prima della posizione | A §3.2, A §8.5 |
+| 02 §3.3.1 | La cella dichiara il passo che spende tutto il volume del turno al posto del costo e del residuo (versione 2.12) | A §3.4.1, A §3.2; RDA-193 |
+| 02 §9.2.3 | La designazione dichiara una volta la conseguenza del passo che spende il turno (versione 2.12) | A §3.4.1, A §9.4; RDA-193 |
 | 02 §3.4 | Numero di riga sempre annunciato, ripetizione voluta | A §8.5 |
 | 02 §3.5 | Tre soli motivi di non disponibilità, termini chiusi | A §3.2, A §8.4 più 01 §8.9 |
 | 02 §3.5.2 | Annunci di piazzamento identici in ogni turno | A §3.2 più 01 §8.1 |
@@ -706,6 +709,8 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 03 §9.2.1.3 | La regola delle versioni applicata alla seconda tappa: valori 0.15.0, 0.14.0 compatibile, giornale del regno a schema 2 (versione 2.8) | A §6.6, A §7.2; RDA-181 |
 | 03 §9.2.1.4 | La regola delle versioni applicata al completamento della campagna: valori 0.16.0, 0.15.0 compatibile, schemi fermi (versione 2.9) | A §6.6, A §7.2; RDA-190 |
 | 03 §10.10 | Le misure della campagna: frequenza, banco del regno, duelli, tattico pari (versione 2.9) | A §12.8, A §12.9; RDA-189, RDA-191 |
+| 03 §9.2.1.5 | La regola delle versioni applicata al passo sempre possibile: valori 0.17.0, 0.16.0 compatibile, schema di battaglia fermo (versione 2.10) | A §6.6, A §7.2; RDA-193 |
+| 03 §10.11 | Le misure del passo sempre possibile: uscite per stallo e battaglie senza un colpo, prima e dopo (versione 2.10) | A §12.9; RDA-193 |
 | 03 §9.3 | Forma delle voci: base, coefficiente, intervallo con variazione | A §7.3, A §7.4 |
 | 03 §9.4 | Elenco dei file dei valori e corrispondenze | A §7.5, A §7.6 |
 | 03 §9.5 | Testi: pacchetti per lingua, vocabolario chiuso, manifest | A §8.1, A §8.2, A §8.3, A §8.4, A §8.6 |
