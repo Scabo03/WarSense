@@ -30,20 +30,35 @@ public struct TatticoBattaglia: Sendable {
     /// Il prossimo comando per il proprio turno. Restituisce sempre un comando
     /// valido; quando non resta nulla di utile, la fine del turno.
     public func prossimoComando(stato: StatoBattaglia) -> ComandoBattaglia {
-        guard stato.esito == nil, stato.parteDiTurno == parte else { return .fineTurno }
+        decisione(stato: stato).comando
+    }
 
-        if let comando = comandoDiRitirata(stato: stato) { return comando }
+    /// Il prossimo comando con la sua ragione, quando la ragione non si legge dal comando (incarico 33):
+    /// la resa dichiarata per le perdite e quella dichiarata per uscire da uno stallo (01 §10.7.1) sono lo
+    /// stesso comando, e chi misura quante battaglie si chiudono per stallo deve poterle distinguere senza
+    /// rifare altrove il ragionamento del tattico.
+    public struct Decisione: Hashable, Sendable {
+        public let comando: ComandoBattaglia
+        /// Vero se il comando è la resa con cui l'avversario esce da uno stallo.
+        public let perStallo: Bool
+    }
+
+    public func decisione(stato: StatoBattaglia) -> Decisione {
+        func ordinaria(_ comando: ComandoBattaglia) -> Decisione { Decisione(comando: comando, perStallo: false) }
+        guard stato.esito == nil, stato.parteDiTurno == parte else { return ordinaria(.fineTurno) }
+
+        if let comando = comandoDiRitirata(stato: stato) { return ordinaria(comando) }
         if stato.resaDichiarataDa == nil, convieneLaResa(stato: stato),
            motore.valida(.dichiaraResa, parte: parte, stato: stato).eValido {
-            return .dichiaraResa
+            return ordinaria(.dichiaraResa)
         }
-        if let comando = comandoDiPiazzamento(stato: stato) { return comando }
-        if let comando = comandoDiReparto(stato: stato) { return comando }
+        if let comando = comandoDiPiazzamento(stato: stato) { return ordinaria(comando) }
+        if let comando = comandoDiReparto(stato: stato) { return ordinaria(comando) }
         if convieneUscireDalloStallo(stato: stato),
            motore.valida(.dichiaraResa, parte: parte, stato: stato).eValido {
-            return .dichiaraResa
+            return Decisione(comando: .dichiaraResa, perStallo: true)
         }
-        return .fineTurno
+        return ordinaria(.fineTurno)
     }
 
     // MARK: - Resa e ritirata
