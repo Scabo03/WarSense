@@ -263,7 +263,8 @@ final class CampagnaDelRegnoTest: XCTestCase {
 
     private func forzeDiFabbrica() throws -> ForzeDelRegno {
         let regno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
-                                               miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                               miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         return try ForzeDelRegno.iniziali(regno.forzeIniziali, nomi: regno.nomiDelleUnita)
     }
 
@@ -272,7 +273,8 @@ final class CampagnaDelRegnoTest: XCTestCase {
         let scenario = try PonteRegnoCampagna.scenario(delFronte: base, forze: try forzeDiFabbrica(),
                                                        calendario: dueGiornate, valori: valoriCampagna)
         // Le forze iniziali del regno sono quelle dello scenario medio, nelle stesse caselle; dall'incarico
-        // 31 ciascun gruppo porta in più il NOME della propria formazione, che è l'unica differenza.
+        // 31 ciascun gruppo porta in più il NOME della propria formazione, e dall'incarico 33 i reparti delle
+        // formazioni armate portano la RIPARTIZIONE in sciami con cui il regno le ha organizzate (01 §4.1.1).
         let nomi = ["corvo", "lupo", "falco", "orso", "cervo"]
         XCTAssertEqual(base.gruppiGiocatore.count, nomi.count)
         let attesi = zip(base.gruppiGiocatore, nomi).map { gruppo, nome in
@@ -281,8 +283,19 @@ final class CampagnaDelRegnoTest: XCTestCase {
                                             carico: gruppo.carico, sogliaProtezione: gruppo.sogliaProtezione,
                                             nome: nome)
         }
-        XCTAssertEqual(scenario.gruppiGiocatore, attesi,
+        let senzaRipartizione = scenario.gruppiGiocatore.map { gruppo in
+            ScenarioCampagna.GruppoIniziale(
+                riga: gruppo.riga, colonna: gruppo.colonna,
+                composizione: gruppo.composizione.map { .init(archetipo: $0.archetipo, atomi: $0.atomi,
+                                                              miglioramento: $0.miglioramento, leva: $0.leva) },
+                categoria: gruppo.categoria, competenza: gruppo.competenza, carico: gruppo.carico,
+                sogliaProtezione: gruppo.sogliaProtezione, nome: gruppo.nome)
+        }
+        XCTAssertEqual(senzaRipartizione, attesi,
                        "le forze iniziali del regno sono quelle dello scenario medio, nelle stesse caselle")
+        XCTAssertEqual(scenario.gruppiGiocatore.map { $0.composizione.map(\.ripartizione) },
+                       [[[6]], [[18], [8]], [[12, 12], [6, 6]], [nil], [nil]],
+                       "le formazioni armate partono organizzate in patria; le altre si raggruppano da sé")
         XCTAssertEqual(scenario.gruppiAvversario, base.gruppiAvversario)
         XCTAssertTrue(scenario.nomiRiservati.isEmpty, "nessuna formazione resta in patria")
         XCTAssertTrue(scenario.arrivi.isEmpty, "il primo anno non ci sono reclute")

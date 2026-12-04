@@ -151,12 +151,13 @@ public struct SondaSessioneCampagna: Sendable {
 public struct BancoSessioniCampagna: Sendable {
     public let motore: MotoreCampagna
     public let valoriCampagna: ValoriCampagna
-    private let sondaDiPasso = SondaInvariantiCampagna()
+    private let sondaDiPasso: SondaInvariantiCampagna
     private let sondaDiSessione = SondaSessioneCampagna()
 
     public init(motore: MotoreCampagna, valoriCampagna: ValoriCampagna) {
         self.motore = motore
         self.valoriCampagna = valoriCampagna
+        sondaDiPasso = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie)
     }
 
     /// Come i gruppi stanno sulla mappa all'inizio della sessione.

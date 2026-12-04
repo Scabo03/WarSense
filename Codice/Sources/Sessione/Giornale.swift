@@ -128,7 +128,14 @@ public struct FondazioneRegno: Codable, Sendable {
     /// traducesse, rigiocato con queste regole darebbe un regno diverso — riserve più basse per il
     /// mantenimento, reclute che arrivano in un'altra stagione —: lo si DICHIARA incompatibile
     /// invece di riaprirlo con una storia alterata (00 §15.2).
-    public static let schemaCorrente = 2
+    ///
+    /// Versione 3 dagli assetti (incarico 33): si recluta per assetti, e le reclute di una leva entrano
+    /// nelle forze come uno sciame formato della misura della leva (01 §4.7, §4.12). Un giornale di
+    /// versione 2 si decodifica ancora, ma rigiocato con questa regola dà un regno diverso da quello
+    /// che era stato lasciato — le stesse leve producono reparti organizzati altrimenti, che in
+    /// battaglia scendono in sciami diversi —: lo si DICHIARA incompatibile invece di riaprirlo con una
+    /// storia alterata (00 §15.2).
+    public static let schemaCorrente = 3
     /// La sola modalità di battaglia che questa versione costruisce.
     public static let modalitaASciami = "sciami"
 

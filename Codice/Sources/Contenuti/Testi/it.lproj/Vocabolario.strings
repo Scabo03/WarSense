@@ -142,6 +142,7 @@
 "comando.non_valido.gruppo_inchiodato" = "gruppo inchiodato dalla marcia";
 "comando.non_valido.divisione_impropria" = "divisione non ammessa";
 "comando.non_valido.riunione_impropria" = "riunione non ammessa";
+"comando.non_valido.riordino_improprio" = "riordino non ammesso";
 "comando.non_valido.nomi_esauriti" = "nomi dei gruppi esauriti";
 "comando.non_valido.deve_rifornirsi" = "il gruppo deve rifornirsi";
 "comando.non_valido.categoria_non_ammessa" = "azione non ammessa a questa formazione";

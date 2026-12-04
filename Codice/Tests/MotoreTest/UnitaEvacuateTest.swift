@@ -34,10 +34,12 @@ final class UnitaEvacuateTest: XCTestCase {
     func test_01_10_4_le_unita_evacuate_tornano_in_campagna_con_gli_atomi_che_avevano() throws {
         let valori = try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica)
         let motore = MotoreBattaglia(valori: valori)
-        let migliorato = Reparto(archetipo: "fanteria_pesante", atomi: 8, miglioramento: "addestramento_mirato", leva: 2)
-        let (stato, battaglia, _) = try campagna(valori, mio: [Reparto(archetipo: "fanteria_leggera", atomi: 6), migliorato],
+        // Ciascun reparto è ripartito in uno sciame solo (01 §4.8): due elementi nel mazzo, uno per reparto.
+        let migliorato = Reparto(archetipo: "fanteria_pesante", atomi: 8, miglioramento: "addestramento_mirato", leva: 2,
+                                 ripartizione: [8])
+        let (stato, battaglia, _) = try campagna(valori, mio: [Reparto(archetipo: "fanteria_leggera", atomi: 6, ripartizione: [6]), migliorato],
                                                  suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
-        var sb = try FabbricaBattaglia.crea(scenario: PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello),
+        var sb = try FabbricaBattaglia.crea(scenario: PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello, assetti: valori.assetti),
                                             valori: valori).0
         // Il giocatore schiera i due reparti sulla propria ultima riga, attende che la resa sia disponibile,
         // si arrende ed evacua entrambi.
@@ -62,19 +64,25 @@ final class UnitaEvacuateTest: XCTestCase {
         let esito = PonteCampagnaBattaglia.esito(da: sb, per: battaglia, stato: stato, valori: valori)
         XCTAssertEqual(esito.composizione(di: .giocatore),
                        [Reparto(archetipo: "fanteria_leggera", atomi: 3), migliorato],
-                       "salvate con gli atomi che avevano, il miglioramento e la leva")
+                       "salvate con gli atomi che avevano, il miglioramento e la leva; chi non ha perso atomi conserva la ripartizione, chi ne ha persi torna a raggrupparsi da sé (01 §4.11)")
         XCTAssertNotNil(esito.posizione(di: .giocatore), "e il gruppo ripiega, non sparisce")
     }
 
     /// Un reparto troppo ingombrante per il volume di un turno si evacua comunque, spendendolo tutto
-    /// (01 §10.4.2): chi si ritira deve poter uscire.
+    /// (01 §10.4.2): chi si ritira deve poter uscire. Dall'incarico 33 gli assetti non formano più uno
+    /// sciame così ingombrante (il caricatore lo rifiuta): lo scontro è dichiarato a mano, come uno
+    /// scontro di prova, e la regola dell'evacuazione vale per qualunque scontro.
     func test_01_10_4_2_un_reparto_troppo_ingombrante_si_evacua_spendendo_il_turno_intero() throws {
         let valori = try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica)
         let motore = MotoreBattaglia(valori: valori)
         let (stato, battaglia, _) = try campagna(valori, mio: [Reparto(archetipo: "fanteria_pesante", atomi: 24)],
                                                  suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
-        var sb = try FabbricaBattaglia.crea(scenario: PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello),
-                                            valori: valori).0
+        let scenario = ScenarioBattaglia(
+            formato: modello.formato, caratteristica: modello.caratteristica, ostacoli: [], primoOccupante: .giocatore, imboscata: false,
+            deckGiocatore: [.init(archetipo: "fanteria_pesante", protezione: modello.protezione, atomi: 24, esemplari: 1)],
+            deckAvversario: [.init(archetipo: "fanteria_leggera", protezione: modello.protezione, atomi: 6, esemplari: 1)],
+            ufficialeAvversario: modello.ufficialeAvversario)
+        var sb = try FabbricaBattaglia.crea(scenario: scenario, valori: valori).0
         sb = motore.applica(.seleziona(indiceDeck: 0), parte: .giocatore, stato: sb).0
         sb = motore.applica(.piazza(cella: Cella(riga: 10, colonna: 5)), parte: .giocatore, stato: sb).0
         while !motore.valida(.dichiaraResa, parte: .giocatore, stato: sb).eValido || sb.parteDiTurno != .giocatore {

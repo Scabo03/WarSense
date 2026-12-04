@@ -190,8 +190,12 @@ public struct FormazioneIniziale: Codable, Hashable, Sendable {
     public struct RepartoDichiarato: Codable, Hashable, Sendable {
         public let archetipo: IdentificatoreDati
         public let atomi: Int
-        public init(archetipo: IdentificatoreDati, atomi: Int) {
-            self.archetipo = archetipo; self.atomi = atomi
+        /// Gli sciami in cui il reparto è organizzato quando il regno comincia (01 §4.1.1, §4.8;
+        /// incarico 33): le taglie, dalla più grande. Assente, il reparto si raggruppa da sé
+        /// nell'assetto più piccolo (01 §4.11).
+        public let ripartizione: [Int]?
+        public init(archetipo: IdentificatoreDati, atomi: Int, ripartizione: [Int]? = nil) {
+            self.archetipo = archetipo; self.atomi = atomi; self.ripartizione = ripartizione
         }
     }
     /// «armato», «ricognizione» o «non_armata» (01 §5.2).
@@ -345,8 +349,11 @@ public enum CaricatoreRegno {
     /// - Parameter archetipiNoti: le chiavi degli archetipi validi, contro cui si verificano le
     ///   voci militari e le forze iniziali.
     /// - Parameter miglioramentiNoti: le chiavi dei miglioramenti validi (`miglioramenti.json`).
+    /// - Parameter assetti: gli assetti ammessi (`assetti.json`), contro cui si verificano la misura
+    ///   delle leve e la ripartizione delle forze iniziali (01 §4.7; incarico 33).
     public static func carica(da cartella: URL, archetipiNoti: Set<IdentificatoreDati>,
-                              miglioramentiNoti: Set<IdentificatoreDati>) throws -> ValoriRegno {
+                              miglioramentiNoti: Set<IdentificatoreDati>,
+                              assetti: Assetti) throws -> ValoriRegno {
         let url = cartella.appendingPathComponent(nomeFile)
         guard let dati = try? Data(contentsOf: url) else {
             throw ErroreDati(chiave: "errore.dati.file_mancante", file: nomeFile)
@@ -361,7 +368,7 @@ public enum CaricatoreRegno {
             throw ErroreDati(chiave: "errore.dati.file_malformato", file: fileDeiNomi)
         }
         valori.nomiDelleUnita = nomi.chiavi
-        try valida(valori, archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti)
+        try valida(valori, archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti, assetti: assetti)
         return valori
     }
 
@@ -370,7 +377,7 @@ public enum CaricatoreRegno {
     }
 
     static func valida(_ valori: ValoriRegno, archetipiNoti: Set<IdentificatoreDati>,
-                       miglioramentiNoti: Set<IdentificatoreDati>) throws {
+                       miglioramentiNoti: Set<IdentificatoreDati>, assetti: Assetti) throws {
         let risorse = Set(Risorsa.allCases.map(\.rawValue))
         // Il calendario: almeno una giornata per stagione, o l'anno non avrebbe campagna (01 §5.9).
         guard valori.giornatePerStagione >= 1 else { throw rifiuto("giornate_per_stagione") }
@@ -413,8 +420,12 @@ public enum CaricatoreRegno {
                 throw rifiuto(voce.identificatore)
             }
             switch voce.effetto {
-            case .reclutaReparto(let archetipo, _):
+            case .reclutaReparto(let archetipo, let atomi):
                 guard archetipiNoti.contains(archetipo) else { throw rifiuto(voce.identificatore) }
+                // SI RECLUTA PER ASSETTI (01 §4.7, §4.12; incarico 33): una leva dà uno sciame di un
+                // assetto ammesso del suo archetipo. Una misura che non è un assetto darebbe reclute
+                // che non formano uno sciame intero, cioè resti comprati.
+                guard assetti.ammette(atomi, per: archetipo) else { throw rifiuto(voce.identificatore) }
             case .miglioraReparto(let miglioramento), .mantieniMiglioramento(let miglioramento):
                 guard miglioramentiNoti.contains(miglioramento) else { throw rifiuto(voce.identificatore) }
                 // Ciò che agisce su un reparto esistente matura entro l'inverno (01 §4.13): il
@@ -461,6 +472,17 @@ public enum CaricatoreRegno {
             guard !formazione.composizione.isEmpty,
                   formazione.composizione.allSatisfy({ $0.atomi >= 1 && archetipiNoti.contains($0.archetipo) })
             else { throw rifiuto("forze_iniziali") }
+            // La ripartizione dichiarata è ammessa dagli assetti (01 §4.8, §4.10), con la sola
+            // aritmetica dei documenti: taglie che sono assetti dell'archetipo, non più atomi di quanti
+            // il reparto ne ha, e fuori dagli sciami meno atomi di quanti ne vuole l'assetto più piccolo.
+            for reparto in formazione.composizione {
+                guard let ripartizione = reparto.ripartizione else { continue }
+                let negliSciami = ripartizione.reduce(0, +)
+                guard let minima = assetti.tagliaMinima(di: reparto.archetipo),
+                      ripartizione.allSatisfy({ assetti.ammette($0, per: reparto.archetipo) }),
+                      negliSciami <= reparto.atomi, reparto.atomi - negliSciami < minima
+                else { throw rifiuto("forze_iniziali") }
+            }
         }
     }
 }

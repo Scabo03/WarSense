@@ -8,12 +8,16 @@ import Dati
 /// caso (01 §12): entrambe le traduzioni sono funzioni dei soli dati e dello stato.
 ///
 /// L'andata (`scenario`) costruisce lo `ScenarioBattaglia` dai due gruppi di campagna: il deck
-/// di ciascuna parte è la sua composizione — un elemento per reparto (01 §8.3) — chi occupava
-/// per primo agisce per primo (01 §9.4.1), e se la battaglia nasce da un'imboscata lo scenario
-/// porta `imboscata: true`, da cui la fabbrica di battaglia accende il vantaggio della sorpresa
-/// (01 §9.3.2, `FabbricaBattaglia`). Il ritorno (`esito`) raccoglie i superstiti — sciami in
-/// campo e riserve non scese — in una composizione per archetipo (01 §15.7, §4.11), decide le
-/// caselle del ritorno (01 §15.5, §10.6) e dichiara annientato chi non ha più nulla (01 §15.2.3).
+/// di ciascuna parte sono gli SCIAMI in cui i suoi reparti sono ripartiti secondo gli assetti
+/// (01 §4.7–§4.11, §8.3; incarico 33) — un elemento per reparto e per taglia, con tanti esemplari
+/// quanti sono gli sciami di quella taglia —, chi occupava per primo agisce per primo (01 §9.4.1),
+/// e se la battaglia nasce da un'imboscata lo scenario porta `imboscata: true`, da cui la fabbrica
+/// di battaglia accende il vantaggio della sorpresa (01 §9.3.2, `FabbricaBattaglia`). Fino alla
+/// build 33 ogni reparto scendeva in battaglia come un solo elemento, qualunque fosse la sua mole
+/// (S29l). I RESTI, cioè gli atomi che la ripartizione non copre, non scendono (01 §4.10). Il
+/// ritorno (`esito`) raccoglie i superstiti — sciami in campo, evacuati e riserve non scese — più i
+/// resti in una composizione per specie (01 §15.7, §4.11), decide le caselle del ritorno
+/// (01 §15.5, §10.6) e dichiara annientato chi non ha più nulla da schierare (01 §15.2.3).
 public enum PonteCampagnaBattaglia {
 
     /// Il modello dello scontro che la campagna non dichiara e che la Presentazione fornisce: il
@@ -39,17 +43,21 @@ public enum PonteCampagnaBattaglia {
     // MARK: - Andata: campagna → battaglia (01 §6.2, §8.3, §9.3.2, §9.4.1)
 
     /// Costruisce lo scenario di battaglia dai due gruppi in contatto. Il deck di ciascuna parte
-    /// è la sua composizione: un elemento per reparto, un esemplare ciascuno (01 §8.3). La
-    /// protezione è quella del modello (la campagna non la porta, S24e). `primoOccupante` e
-    /// `imboscata` vengono dalla battaglia in sospeso.
+    /// sono gli sciami dei suoi reparti (01 §4.9, §8.3): per ogni reparto, nell'ordine della
+    /// composizione, un elemento per taglia dalla più grande, con gli esemplari che la ripartizione
+    /// dà (`RegoleDegliAssetti.sciami`). La protezione è quella del modello (la campagna non la
+    /// porta, S24e). `primoOccupante` e `imboscata` vengono dalla battaglia in sospeso.
     public static func scenario(da battaglia: BattagliaInSospeso, stato: StatoCampagna,
-                                modello: Modello) -> ScenarioBattaglia {
+                                modello: Modello, assetti: Assetti) -> ScenarioBattaglia {
+        let regole = RegoleDegliAssetti(assetti)
         func deck(_ id: IdGruppo) -> [ScenarioBattaglia.ElementoScenario] {
-            (stato.gruppi[id]?.composizione ?? []).map { reparto in
-                ScenarioBattaglia.ElementoScenario(archetipo: reparto.archetipo,
-                                                   protezione: modello.protezione,
-                                                   atomi: Int64(reparto.atomi), esemplari: 1,
-                                                   miglioramento: reparto.miglioramento, leva: reparto.leva)
+            (stato.gruppi[id]?.composizione ?? []).flatMap { reparto in
+                regole.sciami(reparto).map { sciami in
+                    ScenarioBattaglia.ElementoScenario(archetipo: reparto.archetipo,
+                                                       protezione: modello.protezione,
+                                                       atomi: Int64(sciami.taglia), esemplari: sciami.esemplari,
+                                                       miglioramento: reparto.miglioramento, leva: reparto.leva)
+                }
             }
         }
         return ScenarioBattaglia(
@@ -78,11 +86,8 @@ public enum PonteCampagnaBattaglia {
         // tale, perché in patria il mantenimento li distingue (01 §4.13–4.14.1.1). Senza
         // miglioramenti né leve, cioè in ogni campagna di prova, il raggruppamento è quello di
         // sempre: un reparto per archetipo, nell'ordine delle chiavi.
-        struct Specie: Hashable {
-            let archetipo: IdentificatoreDati
-            let miglioramento: IdentificatoreDati?
-            let leva: Int?
-        }
+        typealias Specie = Reparto.Specie
+        let regole = RegoleDegliAssetti(valori.assetti)
         func composizione(di parte: Parte) -> [Reparto] {
             var perSpecie: [Specie: Int] = [:]
             // Gli sciami rimasti in campo e quelli EVACUATI durante la ritirata, che sono salvi e
@@ -100,6 +105,17 @@ public enum PonteCampagnaBattaglia {
                 perSpecie[Specie(archetipo: elemento.archetipo, miglioramento: elemento.miglioramento,
                                  leva: elemento.leva), default: 0] += Int(elemento.atomi) * elemento.esemplari
             }
+            // Chi non ha più nulla di ciò che era schierabile è ANNIENTATO, e i suoi resti con lui (01
+            // §4.10, §15.2.3; incarico 33): i resti non scendono in campo, e non tengono vivo un gruppo
+            // che non può più formare uno sciame. Senza, ogni annientamento lascerebbe sulla mappa un
+            // gruppo di pochi atomi che non può combattere né essere distrutto.
+            guard perSpecie.values.contains(where: { $0 > 0 }) else { return [] }
+            // I RESTI tornano nei totali (01 §4.10): erano contati e non schierati.
+            let prima = stato.gruppi[inSospeso.gruppo(di: parte)]?.composizione ?? []
+            for reparto in prima {
+                let resti = regole.resti(reparto)
+                if resti > 0 { perSpecie[reparto.specie, default: 0] += resti }
+            }
             let ordinate = perSpecie.keys.sorted { a, b in
                 if a.archetipo != b.archetipo { return a.archetipo < b.archetipo }
                 if a.miglioramento != b.miglioramento { return (a.miglioramento ?? "") < (b.miglioramento ?? "") }
@@ -107,8 +123,15 @@ public enum PonteCampagnaBattaglia {
             }
             return ordinate.compactMap { specie in
                 let atomi = perSpecie[specie]!
-                return atomi > 0 ? Reparto(archetipo: specie.archetipo, atomi: atomi,
-                                           miglioramento: specie.miglioramento, leva: specie.leva) : nil
+                guard atomi > 0 else { return nil }
+                // Uno sciame RIDOTTO non conserva identità fra una battaglia e l'altra (01 §4.11): il
+                // reparto che ha perso atomi torna a raggrupparsi da sé nell'assetto più piccolo. Quello
+                // che non ne ha persi — e che nel gruppo era uno solo della sua specie — conserva la
+                // ripartizione che aveva: nessuno dei suoi sciami è stato ridotto.
+                let diPrima = prima.filter { $0.specie == specie }
+                let conservata = diPrima.count == 1 && diPrima[0].atomi == atomi ? diPrima[0].ripartizione : nil
+                return Reparto(archetipo: specie.archetipo, atomi: atomi,
+                               miglioramento: specie.miglioramento, leva: specie.leva, ripartizione: conservata)
             }
         }
         let compGiocatore = composizione(di: .giocatore)

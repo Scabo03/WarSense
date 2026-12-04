@@ -29,15 +29,21 @@ public struct ScenarioCampagna: Hashable, Codable, Sendable {
         /// nulli negli scenari delle campagne di prova, e allora omessi dalla codifica.
         public let miglioramento: IdentificatoreDati?
         public let leva: Int?
+        /// La ripartizione in sciami con cui il reparto arriva (01 §4.8; incarico 33): quella che aveva
+        /// nel regno. Nulla — e allora omessa dalla codifica — per il reparto che si raggruppa da sé
+        /// nell'assetto più piccolo: ogni reparto degli scenari scritti prima.
+        public let ripartizione: [Int]?
         public init(archetipo: IdentificatoreDati, atomi: Int,
-                    miglioramento: IdentificatoreDati? = nil, leva: Int? = nil) {
+                    miglioramento: IdentificatoreDati? = nil, leva: Int? = nil, ripartizione: [Int]? = nil) {
             self.archetipo = archetipo; self.atomi = atomi
             self.miglioramento = miglioramento; self.leva = leva
+            self.ripartizione = ripartizione
         }
         /// Il reparto di un gruppo nella forma dichiarativa dello scenario.
         public init(_ reparto: Reparto) {
             self.init(archetipo: reparto.archetipo, atomi: reparto.atomi,
-                      miglioramento: reparto.miglioramento, leva: reparto.leva)
+                      miglioramento: reparto.miglioramento, leva: reparto.leva,
+                      ripartizione: reparto.ripartizione)
         }
     }
 
@@ -409,7 +415,8 @@ public enum FabbricaCampagna {
                         throw ErroreScenario.archetipoIgnoto(reparto.archetipo)
                     }
                     composizione.append(Reparto(archetipo: reparto.archetipo, atomi: reparto.atomi,
-                                                miglioramento: reparto.miglioramento, leva: reparto.leva))
+                                                miglioramento: reparto.miglioramento, leva: reparto.leva,
+                                                ripartizione: reparto.ripartizione))
                 }
                 let id = IdGruppo(prossimoId)
                 let nome: IdentificatoreDati
@@ -481,7 +488,8 @@ public enum FabbricaCampagna {
                     throw ErroreScenario.archetipoIgnoto(reparto.archetipo)
                 }
                 composizione.append(Reparto(archetipo: reparto.archetipo, atomi: reparto.atomi,
-                                            miglioramento: reparto.miglioramento, leva: reparto.leva))
+                                            miglioramento: reparto.miglioramento, leva: reparto.leva,
+                                            ripartizione: reparto.ripartizione))
             }
             let quartierGenerale = mappa.quartierGenerale(di: .giocatore)
             arrivi.append(ArrivoInAttesa(giorno: dichiarato.giorno, nome: dichiarato.nome,

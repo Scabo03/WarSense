@@ -1,0 +1,11 @@
+[
+ { "archetipo": "fanteria_leggera", "taglie": [3, 6, 12, 18] },
+ { "archetipo": "fanteria_pesante", "taglie": [4, 8, 12, 16] },
+ { "archetipo": "guardia_elite", "taglie": [4, 8, 12] },
+ { "archetipo": "tiratori", "taglie": [3, 6, 12] },
+ { "archetipo": "cavalleria_ricognizione", "taglie": [3, 6] },
+ { "archetipo": "cavalleria_manovrata", "taglie": [3, 6, 9] },
+ { "archetipo": "piattaforma_trainata", "taglie": [1, 2, 4] },
+ { "archetipo": "macchina_assedio", "taglie": [1, 2] },
+ { "archetipo": "macchina_tiro", "taglie": [1, 2] }
+]

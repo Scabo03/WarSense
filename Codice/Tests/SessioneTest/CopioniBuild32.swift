@@ -20,7 +20,8 @@ enum CopioniBuild32 {
 
     static func valoriRegno(_ valori: ValoriDiGioco) throws -> ValoriRegno {
         try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
-                                   miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                   miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
     }
 
     /// Chiude giornate, concludendo ogni battaglia che nasce con l'esito indicato: il giocatore perde il

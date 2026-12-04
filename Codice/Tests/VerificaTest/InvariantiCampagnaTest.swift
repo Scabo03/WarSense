@@ -469,6 +469,55 @@ final class InvariantiCampagnaTest: XCTestCase {
                        ["occupazione_contata_troppo:\(dove)"], "chi comincia adesso non ha due giornate")
     }
 
+    /// Gli invarianti degli assetti (01 §4.7–§4.10; incarico 33). Lo stato sano tace, ogni ripartizione
+    /// che gli assetti non ammettono si vede, e la sonda senza le taglie non giudica.
+    func test_incarico_33_la_ripartizione_non_ammessa_si_vede_in_ogni_sua_forma() throws {
+        let conLeTaglie = SondaInvariantiCampagna(taglie: valori.assetti.taglie)
+        let sano = try stato()
+        let id = sano.gruppiOrdinati[0].id
+        func con(_ reparto: Reparto) -> StatoCampagna {
+            var s = sano; s.gruppi[id]!.composizione = [reparto]; return s
+        }
+        let atteso = ["ripartizione_non_ammessa:gruppo=\(id.numero)"]
+        XCTAssertEqual(descrizioni(conLeTaglie.controlla(stato: sano)), [])
+        XCTAssertEqual(descrizioni(conLeTaglie.controlla(stato: con(Reparto(archetipo: "fanteria_pesante", atomi: 24, ripartizione: [12, 8, 4])))), [])
+        XCTAssertEqual(descrizioni(conLeTaglie.controlla(stato: con(Reparto(archetipo: "fanteria_pesante", atomi: 25, ripartizione: [12, 12])))), [],
+                       "un atomo fuori dagli sciami è un resto")
+        XCTAssertEqual(descrizioni(conLeTaglie.controlla(stato: con(Reparto(archetipo: "fanteria_pesante", atomi: 24, ripartizione: [24])))), atteso,
+                       "una taglia che non è un assetto")
+        XCTAssertEqual(descrizioni(conLeTaglie.controlla(stato: con(Reparto(archetipo: "fanteria_pesante", atomi: 24, ripartizione: [16, 12])))), atteso,
+                       "più atomi negli sciami di quanti il reparto ne ha")
+        XCTAssertEqual(descrizioni(conLeTaglie.controlla(stato: con(Reparto(archetipo: "fanteria_pesante", atomi: 24, ripartizione: [12, 8])))), atteso,
+                       "quattro atomi fuori basterebbero a uno sciame")
+        XCTAssertEqual(descrizioni(sonda.controlla(stato: con(Reparto(archetipo: "fanteria_pesante", atomi: 24, ripartizione: [24])))), [],
+                       "senza le taglie la sonda non giudica gli assetti")
+    }
+
+    /// Il riordino sposta atomi fra sciami e non ne crea né ne toglie (01 §4.8): la transizione vera del
+    /// Motore passa, e si vedono gli atomi cambiati, la specie rimasta in due reparti e il gruppo spostato.
+    func test_incarico_33_il_riordino_che_non_conserva_si_vede() throws {
+        var prima = try stato()
+        let id = prima.gruppiOrdinati[0].id
+        prima.gruppi[id]!.composizione = [Reparto(archetipo: "fanteria_pesante", atomi: 16),
+                                          Reparto(archetipo: "fanteria_pesante", atomi: 8)]
+        let comando = ComandoCampagna.riordino(gruppo: id, ripartizioni: [[12, 12]])
+        let griglia = prima.griglia
+        let (vero, eventi) = motore.applica(comando, parte: .giocatore, stato: prima)
+        XCTAssertEqual(descrizioni(sonda.controlla(prima: prima, comando: comando, dopo: vero, eventi: eventi,
+                                                   adiacenti: griglia.adiacenti)), [], "il riordino del Motore")
+        func guasto(_ modifica: (inout StatoCampagna) -> Void) -> [String] {
+            var dopo = vero; modifica(&dopo)
+            return descrizioni(sonda.controlla(prima: prima, comando: comando, dopo: dopo, eventi: eventi,
+                                               adiacenti: griglia.adiacenti))
+        }
+        let atteso = ["riordino_non_conserva:gruppo=\(id.numero)"]
+        XCTAssertEqual(guasto { $0.gruppi[id]!.composizione = [Reparto(archetipo: "fanteria_pesante", atomi: 22, ripartizione: [12, 8])] }, atteso)
+        XCTAssertEqual(guasto { $0.gruppi[id]!.composizione = prima.gruppi[id]!.composizione }, atteso,
+                       "la specie resta in due reparti: non sono i totali")
+        XCTAssertEqual(guasto { $0.gruppi[id]!.posizione = Cella(riga: 8, colonna: 6) }, atteso)
+        XCTAssertTrue(guasto { $0.gruppi[id] = nil }.contains(atteso[0]))
+    }
+
     func test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare() throws {
         var visti = Set<String>()
         for (nome, produci) in try tavolaDeiMutanti() {
@@ -697,6 +746,24 @@ final class InvariantiCampagnaTest: XCTestCase {
                 return sonda.controlla(prima: prima,
                                        comando: .divisione(gruppo: ids[0], repartiStaccati: [1], a: dest),
                                        dopo: dopo, eventi: ev, adiacenti: griglia.adiacenti)
+            }),
+            ("riordino_non_conserva", {
+                // Un riordino che PERDE atomi: dopo, il reparto ne ha due di meno (01 §4.8).
+                var prima = base
+                prima.gruppi[ids[0]]!.composizione = [Reparto(archetipo: "fanteria_pesante", atomi: 24)]
+                var dopo = prima
+                dopo.gruppi[ids[0]]!.composizione = [Reparto(archetipo: "fanteria_pesante", atomi: 22, ripartizione: [12, 8])]
+                dopo.gruppi[ids[0]]!.azioneSpesa = true
+                return sonda.controlla(prima: prima, comando: .riordino(gruppo: ids[0], ripartizioni: [[12, 8]]),
+                                       dopo: dopo, eventi: [], adiacenti: griglia.adiacenti)
+            }),
+            ("ripartizione_non_ammessa", {
+                // Un reparto ripartito in una taglia che non è un assetto (01 §4.7): ventiquattro fanti
+                // pesanti in uno sciame solo, il reparto che sulla mappa media non poteva muoversi.
+                let conLeTaglie = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie)
+                return conLeTaglie.controlla(stato: statoCon { s in
+                    s.gruppi[ids[0]]!.composizione = [Reparto(archetipo: "fanteria_pesante", atomi: 24, ripartizione: [24])]
+                })
             }),
             ("guadagno_azione", {
                 // Divisione in cui il distaccamento NON ha l'azione spesa: guadagna una

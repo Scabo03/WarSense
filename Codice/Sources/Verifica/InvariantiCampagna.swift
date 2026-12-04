@@ -60,6 +60,14 @@ public struct SondaInvariantiCampagna: Sendable {
         /// divisione, non eguaglia i reparti del gruppo di prima: la divisione ha
         /// perso o inventato un reparto (01 §5.6.0.2).
         case divisioneNonConserva(gruppo: Int)
+        /// Il riordino degli assetti ha cambiato gli atomi di una specie, o ha lasciato reparti della
+        /// stessa specie separati (01 §4.8, §4.9; incarico 33): sposta atomi fra sciami, non ne crea e
+        /// non ne toglie.
+        case riordinoNonConserva(gruppo: Int)
+        /// Un reparto porta una ripartizione che gli assetti non ammettono (01 §4.7, §4.10; incarico
+        /// 33): una taglia che non è un assetto del suo archetipo, più atomi negli sciami di quanti ne
+        /// ha, o fuori dagli sciami atomi che basterebbero all'assetto più piccolo.
+        case ripartizioneNonAmmessa(gruppo: Int)
         /// Un gruppo diviso o riunito ha guadagnato un'azione: il gruppo di origine o
         /// il distaccamento non risulta avere agito dopo la divisione, oppure il
         /// risultante di una riunione non ha l'azione spesa se e solo se almeno uno
@@ -237,6 +245,8 @@ public struct SondaInvariantiCampagna: Sendable {
             case .gruppoVuoto(let g): return "gruppo_vuoto:gruppo=\(g)"
             case .volumeIncoerente(let g, let r, let a): return "volume_incoerente:gruppo=\(g):riportato=\(r):atteso=\(a)"
             case .divisioneNonConserva(let g): return "divisione_non_conserva:gruppo=\(g)"
+            case .riordinoNonConserva(let g): return "riordino_non_conserva:gruppo=\(g)"
+            case .ripartizioneNonAmmessa(let g): return "ripartizione_non_ammessa:gruppo=\(g)"
             case .guadagnoDiAzione(let g): return "guadagno_azione:gruppo=\(g)"
             case .rifornimentoFuoriIntervallo(let g, let s, let d): return "rifornimento_fuori_intervallo:gruppo=\(g):senza=\(s):sosta=\(d)"
             case .marciaForzataInattesa(let g, let t): return "marcia_forzata_inattesa:gruppo=\(g):turni=\(t)"
@@ -303,6 +313,8 @@ public struct SondaInvariantiCampagna: Sendable {
         "gruppo_vuoto",
         "volume_incoerente",
         "divisione_non_conserva",
+        "riordino_non_conserva",
+        "ripartizione_non_ammessa",
         "guadagno_azione",
         "rifornimento_fuori_intervallo",
         "marcia_forzata_inattesa",
@@ -342,7 +354,23 @@ public struct SondaInvariantiCampagna: Sendable {
         String(violazione.description.split(separator: ":")[0])
     }
 
-    public init() {}
+    /// Le taglie degli assetti per archetipo (01 §4.7; incarico 33), date dall'esterno come ogni altra
+    /// cosa che la sonda giudica: con esse la sonda controlla, con la propria aritmetica e senza chiamare
+    /// il Motore, che ogni ripartizione dichiarata sia ammessa. Nulle, quel controllo tace.
+    public let taglie: [IdentificatoreDati: [Int]]?
+
+    public init(taglie: [IdentificatoreDati: [Int]]? = nil) { self.taglie = taglie }
+
+    /// Vero se la ripartizione dichiarata da un reparto è ammessa, con la sola aritmetica dei documenti
+    /// (01 §4.8, §4.10): taglie che sono assetti dell'archetipo, non più atomi di quanti il reparto ne
+    /// ha, e fuori dagli sciami meno atomi di quanti ne vuole l'assetto più piccolo.
+    static func ripartizioneAmmessa(_ reparto: Reparto, taglie: [IdentificatoreDati: [Int]]) -> Bool {
+        guard let dichiarata = reparto.ripartizione else { return true }
+        guard let ammesse = taglie[reparto.archetipo], let minima = ammesse.min() else { return dichiarata.isEmpty }
+        let negliSciami = dichiarata.reduce(0, +)
+        return dichiarata.allSatisfy(ammesse.contains) && negliSciami <= reparto.atomi
+            && reparto.atomi - negliSciami < minima
+    }
 
     // MARK: - Invarianti dello stato
 
@@ -351,6 +379,12 @@ public struct SondaInvariantiCampagna: Sendable {
     /// fuori ordine di accadimento.
     public func controlla(stato: StatoCampagna) -> [Violazione] {
         var violazioni: [Violazione] = []
+        if let taglie {
+            for gruppo in stato.gruppiOrdinati
+            where gruppo.composizione.contains(where: { !Self.ripartizioneAmmessa($0, taglie: taglie) }) {
+                violazioni.append(.ripartizioneNonAmmessa(gruppo: gruppo.id.numero))
+            }
+        }
         var caselleDelGruppo: [IdGruppo: Int] = [:]
         // Gli occupanti si contano PER PARTE: una casella ospita al più una formazione
         // della stessa parte (01 §5.6.0.2), ma la compresenza di un gruppo del giocatore
@@ -683,6 +717,29 @@ public struct SondaInvariantiCampagna: Sendable {
             // Azioni con un agente che resta (sabotaggio e studio non rimuovono chi agisce, ma
             // il bersaglio): spendono la giornata come le altre.
             idAgente = id
+        case .riordino(let id, _):
+            // Il riordino degli assetti (01 §4.8, §5.6.8.1; incarico 33) è un'azione da fermi: ha un
+            // agente, spende la giornata, e un gruppo in marcia non lo riceve. Sposta atomi fra sciami:
+            // gli atomi di ciascuna specie sono quelli di prima, il gruppo resta dov'è, e dopo ogni
+            // specie sta in un reparto solo (i totali di 01 §4.9).
+            idAgente = id
+            if prima.gruppi[id]?.inMarcia == true {
+                violazioni.append(.gruppoInMarciaHaRicevutoOrdine(gruppo: id.numero))
+            }
+            if let p = prima.gruppi[id], let d = dopo.gruppi[id] {
+                func atomiPerSpecie(_ reparti: [Reparto]) -> [Reparto.Specie: Int] {
+                    var conto: [Reparto.Specie: Int] = [:]
+                    for r in reparti { conto[r.specie, default: 0] += r.atomi }
+                    return conto
+                }
+                if atomiPerSpecie(p.composizione) != atomiPerSpecie(d.composizione)
+                    || Set(d.composizione.map(\.specie)).count != d.composizione.count
+                    || d.posizione != p.posizione {
+                    violazioni.append(.riordinoNonConserva(gruppo: id.numero))
+                }
+            } else {
+                violazioni.append(.riordinoNonConserva(gruppo: id.numero))
+            }
         }
 
         // «Azione spesa due volte»: solo per i comandi-AZIONE (marcia, presidio,
@@ -1104,12 +1161,18 @@ public struct SondaInvariantiCampagna: Sendable {
     /// tornano in campagna per ciascuna parte coincidono con quelli dei superstiti della battaglia.
     /// I superstiti li conta il banco dallo stato finale della battaglia (sciami in campo e riserve)
     /// e li passa dall'esterno, così che la sonda giudichi la traduzione del Ponte senza rifarla.
+    /// Dall'incarico 33 ai superstiti si aggiungono i RESTI (01 §4.10): gli atomi del gruppo che gli
+    /// assetti non hanno raggruppato in sciami e che non sono scesi in campo, contati anch'essi dal
+    /// banco — gli atomi del gruppo meno quelli entrati nel mazzo. Tornano con chi ha ancora
+    /// qualcosa di schierabile; chi non ha superstiti è annientato, e i suoi resti con lui.
     public func controllaConservazioneForze(esito: EsitoInCampagna,
-                                            superstiti: [Parte: Int]) -> [Violazione] {
+                                            superstiti: [Parte: Int],
+                                            resti: [Parte: Int] = [:]) -> [Violazione] {
         var violazioni: [Violazione] = []
         for parte in Parte.allCases {
             let riportata = esito.composizione(di: parte).reduce(0) { $0 + $1.atomi }
-            let attesi = superstiti[parte] ?? 0
+            let vivi = superstiti[parte] ?? 0
+            let attesi = vivi == 0 ? 0 : vivi + (resti[parte] ?? 0)
             if riportata != attesi {
                 violazioni.append(.forzaNonConservataNelPassaggio(
                     parte: parte.rawValue, superstiti: attesi, riportata: riportata))

@@ -405,7 +405,8 @@ final class PresaDelQuartierGeneraleTest: XCTestCase {
     /// perduta no; i superstiti tornano tutti, nell'uno e nell'altro caso. Il richiamo conta come perduto.
     func test_01_5_18_3_4_l_esito_della_presa_e_del_richiamo_arriva_al_regno() throws {
         let regno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
-                                               miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                               miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         let motoreRegno = MotoreRegno(valori: regno)
         var vinta = try crea([armato(1, 2), armato(4, 4)], [armato(1, 4)])
         chiudi(&vinta, 4)

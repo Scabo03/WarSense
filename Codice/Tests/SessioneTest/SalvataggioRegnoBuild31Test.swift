@@ -46,7 +46,8 @@ final class SalvataggioRegnoBuild31Test: XCTestCase {
         let valori = try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica)
         let valoriRegno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica,
                                                      archetipiNoti: Set(valori.archetipi.keys),
-                                                     miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                                     miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         let slot = try slotConIlRegnoDellaBuild31()
         let file = slot.appendingPathComponent(SessioneRegno.nomeGiornale)
         let prima = try Data(contentsOf: file)
@@ -58,7 +59,7 @@ final class SalvataggioRegnoBuild31Test: XCTestCase {
                                         versioniCompatibili: valori.versioniCompatibili)
             XCTFail("un regno di schema 1 non deve riaprirsi: proseguirebbe con regole diverse (00 §15.2)")
         } catch let errore as SessioneRegno.ErroreSessione {
-            XCTAssertEqual(errore, .schemaIncompatibile(atteso: 2, trovato: 1),
+            XCTAssertEqual(errore, .schemaIncompatibile(atteso: FondazioneRegno.schemaCorrente, trovato: 1),
                            "l'incompatibilità si dichiara come tale, perché l'avvio la sappia dire")
         } catch {
             XCTFail("la ripresa fallisce con un errore che l'avvio non sa dichiarare: \(error)")

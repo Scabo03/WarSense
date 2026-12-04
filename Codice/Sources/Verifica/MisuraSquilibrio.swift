@@ -76,7 +76,8 @@ public struct MisuraSquilibrio: Sendable {
         let motoreB = MotoreBattaglia(valori: misura.motore.valori)
         guard let uffId = banco.modelloScontro.ufficialeAvversario,
               let ufficiale = misura.motore.valori.ufficiali[uffId] else { throw ErroreDelDuello.senzaUfficiale }
-        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: banco.modelloScontro)
+        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: banco.modelloScontro,
+                                                      assetti: misura.motore.valori.assetti)
         var sb = try FabbricaBattaglia.crea(scenario: scenario, valori: misura.motore.valori).0
         let tattici: [Parte: TatticoBattaglia] = [
             .giocatore: TatticoBattaglia(motore: motoreB, ufficiale: misura.ufficialeDelGiocatore(ufficiale), parte: .giocatore),

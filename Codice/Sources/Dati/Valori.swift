@@ -302,4 +302,7 @@ public struct ValoriDiGioco: Sendable {
     public let vantaggi: VantaggiNascosti
     /// I miglioramenti di reparto che il regno può dare (01 §4.13; incarico 31), per chiave.
     public let miglioramenti: [IdentificatoreDati: DefinizioneMiglioramento]
+    /// Gli assetti ammessi (01 §4.7; incarico 33): le taglie in cui gli atomi di ciascun archetipo si
+    /// raggruppano in sciami.
+    public let assetti: Assetti
 }

@@ -270,6 +270,73 @@ public struct VistaCampagna: Sendable {
         return motore.valida(comando, parte: parte, stato: stato).eValido ? comando : nil
     }
 
+    // MARK: - Assetti e riordino (01 §4.7–§4.11, §5.6.8.1; incarico 33)
+
+    /// Un reparto com'è dichiarato nella ridistribuzione: il totale di atomi della specie, gli sciami in
+    /// cui è ripartito adesso, i resti, e le taglie fra cui il giocatore sceglie.
+    public struct RepartoDaRiordinare: Hashable, Sendable {
+        public let reparto: Reparto
+        /// Gli sciami di adesso, per taglia, dalla più grande.
+        public let sciami: [RegoleDegliAssetti.Sciami]
+        /// Gli atomi che adesso restano fuori dagli sciami (01 §4.10).
+        public let resti: Int
+        /// Le taglie che il giocatore sceglie: quelle maggiori della minima che gli atomi bastano a formare.
+        public let taglieDaScegliere: [Int]
+        /// La taglia minima dell'archetipo, in cui si raggruppa da sé ciò che il giocatore non sceglie.
+        public let tagliaMinima: Int?
+    }
+
+    /// I reparti del gruppo nella forma in cui il riordino li tratta: i totali per specie (01 §4.9),
+    /// nell'ordine in cui il comando li vuole.
+    public func repartiDaRiordinare(per id: IdGruppo) -> [RepartoDaRiordinare] {
+        guard let gruppo = stato.gruppi[id] else { return [] }
+        let regole = motore.regoleDegliAssetti
+        return motore.totali(di: gruppo.composizione).map { reparto in
+            RepartoDaRiordinare(reparto: reparto, sciami: regole.sciami(reparto), resti: regole.resti(reparto),
+                                taglieDaScegliere: regole.taglieDaScegliere(archetipo: reparto.archetipo, atomi: reparto.atomi),
+                                tagliaMinima: regole.assetti.tagliaMinima(di: reparto.archetipo))
+        }
+    }
+
+    /// Vero se il gruppo può RIORDINARE i propri assetti: è del giocatore, può ancora agire, e almeno un
+    /// suo reparto ha una scelta da fare — una taglia maggiore della minima che i suoi atomi bastano a
+    /// formare — oppure ha reparti della stessa specie da riunire in un totale che cambierebbe gli
+    /// sciami. Quando è falso l'azione non si offre affatto (02 §9.5).
+    public func puoRiordinare(per id: IdGruppo) -> Bool {
+        guard let gruppo = stato.gruppi[id], gruppo.parte == parte else { return false }
+        let reparti = repartiDaRiordinare(per: id)
+        // Il comando che non cambia nulla dice, col suo motivo, se il gruppo può agire adesso.
+        let prova = ComandoCampagna.riordino(gruppo: id, ripartizioni: reparti.map { $0.sciami.flatMap {
+            Array(repeating: $0.taglia, count: $0.esemplari) } })
+        let motivo = motore.valida(prova, parte: parte, stato: stato).motivo
+        guard motivo == nil || motivo == .riordinoImproprio else { return false }
+        _ = gruppo
+        return motivo == nil || reparti.contains { !$0.taglieDaScegliere.isEmpty }
+    }
+
+    /// La ripartizione che nasce dalle scelte del giocatore per un reparto: gli sciami scelti, e il resto
+    /// raggruppato da sé nella taglia minima (01 §4.11). La Presentazione la mostra e non la calcola.
+    public func ripartizione(scelte: [Int: Int], di reparto: Reparto) -> [Int] {
+        motore.regoleDegliAssetti.ripartizione(scelte: scelte, archetipo: reparto.archetipo, atomi: reparto.atomi)
+    }
+
+    /// Le scelte che corrispondono alla ripartizione di adesso di un reparto.
+    public func scelteCorrenti(di reparto: Reparto) -> [Int: Int] {
+        let regole = motore.regoleDegliAssetti
+        return regole.scelte(di: regole.effettiva(reparto), archetipo: reparto.archetipo)
+    }
+
+    /// Quanti sciami di quella taglia il reparto può avere, date le altre scelte.
+    public func massimo(di taglia: Int, scelte: [Int: Int], per reparto: Reparto) -> Int {
+        motore.regoleDegliAssetti.massimo(di: taglia, scelte: scelte, atomi: reparto.atomi)
+    }
+
+    /// Il comando di riordino già formato, se valido; altrimenti nullo (00 §3.2).
+    public func comandoDiRiordino(per id: IdGruppo, ripartizioni: [[Int]]) -> ComandoCampagna? {
+        let comando = ComandoCampagna.riordino(gruppo: id, ripartizioni: ripartizioni)
+        return motore.valida(comando, parte: parte, stato: stato).eValido ? comando : nil
+    }
+
     // MARK: - Orientamento (01 §5.16)
 
     /// Il primo strato dell'orientamento: l'informazione di stato, richiamabile in

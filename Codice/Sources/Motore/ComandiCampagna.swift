@@ -84,6 +84,14 @@ public enum ComandoCampagna: Hashable, Codable, Sendable {
     /// a confermato la conoscenza della formazione studiata — composizione, carico e direzione
     /// di marcia (01 §5.10.2). Non apre battaglia. Il bersaglio è la formazione co-locata.
     case studioApprofondito(gruppo: IdGruppo)
+    /// RIORDINO DEGLI ASSETTI (01 §4.8, §5.6.8.1; incarico 33): la ripartizione degli atomi del gruppo
+    /// negli assetti disponibili. È un'AZIONE dell'elenco chiuso e consuma la giornata. Lavora sui
+    /// TOTALI del gruppo per specie (01 §4.9): i reparti della stessa specie — archetipo, miglioramento,
+    /// anno di leva — diventano uno solo, nell'ordine in cui compaiono, e `ripartizioni` porta per
+    /// ciascuno, in quell'ordine, le taglie degli sciami in cui si organizza. Ogni ripartizione
+    /// dev'essere ammessa (`RegoleDegliAssetti.ammessa`), e almeno uno sciame deve cambiare: un
+    /// riordino che lascia gli sciami come sono non è un'azione e non spende la giornata.
+    case riordino(gruppo: IdGruppo, ripartizioni: [[Int]])
 
     /// Il gruppo che il comando riguarda: chi agisce, o — per la revoca e la riunione, che non sono
     /// azioni — il gruppo cui l'ordine è dato (incarico 28). Serve a chi deve attribuire un comando
@@ -93,7 +101,7 @@ public enum ComandoCampagna: Hashable, Codable, Sendable {
         switch self {
         case .marcia(let g, _, _), .presidio(let g), .revocaMarcia(let g), .divisione(let g, _, _),
              .riunione(let g, _), .sostaConRaccolta(let g), .esplorazione(let g), .imboscata(let g),
-             .sabotaggio(let g), .studioApprofondito(let g):
+             .sabotaggio(let g), .studioApprofondito(let g), .riordino(let g, _):
             return g
         }
     }
@@ -144,6 +152,11 @@ public enum MotivoNonValidoCampagna: String, Codable, Hashable, Sendable, CaseIt
     /// Nuovo della campagna: i due gruppi non si possono riunire — è lo stesso gruppo,
     /// o non sono adiacenti, o non sono entrambi del giocatore (01 §5.6.0.3).
     case riunioneImpropria = "comando.non_valido.riunione_impropria"
+    /// Nuovo della campagna (incarico 33): il riordino degli assetti non è ammesso — le ripartizioni non
+    /// sono tante quanti i reparti, una non è ammessa dagli assetti, oppure nessuno sciame cambierebbe
+    /// (01 §4.8). La Presentazione offre solo riordini validi; questo rifiuto morde su un giornale
+    /// estraneo o manomesso.
+    case riordinoImproprio = "comando.non_valido.riordino_improprio"
     /// Nuovo della campagna: la lista chiusa dei nomi è esaurita e il distaccamento
     /// non riceverebbe un nome (01 §5.6.0.4). I nomi non si riusano, sicché la lista
     /// impone un tetto pratico al numero di gruppi CREATI in una campagna, in tensione
@@ -232,6 +245,11 @@ public enum EventoCampagna: Hashable, Codable, Sendable {
     /// casella `casella`; il gruppo `assorbito` è sparito (01 §5.6.0.3).
     case gruppiRiuniti(risultante: IdGruppo, nome: IdentificatoreDati,
                        assorbito: IdGruppo, casella: Cella)
+    /// Un gruppo ha RIORDINATO i propri assetti (01 §4.8, §5.6.8.1; incarico 33): i suoi atomi sono ora
+    /// ripartiti in `sciami` sciami, e `resti` restano fuori (01 §4.10). Fatto deciso dal giocatore:
+    /// annuncio di conferma, non registro.
+    case assettiRiordinati(gruppo: IdGruppo, nome: IdentificatoreDati, casella: Cella,
+                           sciami: Int, resti: Int)
     /// Il rifornimento di un gruppo si è interrotto: forze nemiche alle spalle
     /// (01 §5.2.2.2). Fatto non deciso dal giocatore, alla risoluzione di fine giornata.
     case rifornimentoInterrotto(gruppo: IdGruppo, nome: IdentificatoreDati, casella: Cella)

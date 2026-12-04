@@ -19,6 +19,12 @@ extension Reparto: CodificabileCanonico {
         c.intero(Int64(atomi))
         if let miglioramento { c.testo("miglioramento"); c.testo(miglioramento) }
         if let leva { c.testo("leva"); c.intero(Int64(leva)) }
+        // La ripartizione in sciami (incarico 33): soltanto quando è dichiarata, col proprio marcatore,
+        // sicché un reparto raggruppato da sé ha l'impronta di sempre.
+        if let ripartizione {
+            c.testo("ripartizione"); c.intero(Int64(ripartizione.count))
+            for taglia in ripartizione { c.intero(Int64(taglia)) }
+        }
     }
 }
 

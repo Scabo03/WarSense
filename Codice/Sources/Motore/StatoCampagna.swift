@@ -71,23 +71,50 @@ public struct Reparto: Hashable, Codable, Sendable {
     /// soltanto. Nullo per i reparti delle campagne di prova e per quelli con cui il regno comincia
     /// — i più anziani —, e allora omesso dalla codifica.
     public let leva: Int?
+    /// LA RIPARTIZIONE IN SCIAMI (01 §4.8, §4.9; incarico 33): le taglie degli sciami in cui gli atomi del
+    /// reparto sono organizzati, dalla più grande. Lo stato conserva il totale di atomi e, separatamente,
+    /// gli sciami formati: non la sola somma degli sciami. Ciò che la ripartizione non copre sono i resti
+    /// (01 §4.10). NULLA per il reparto che non ha ricevuto una ridistribuzione esplicita, i cui atomi si
+    /// raggruppano da sé nell'assetto più piccolo disponibile (01 §4.11) — ogni reparto nato prima
+    /// dell'incarico 33 —, e allora omessa dalla codifica e dall'impronta. Quale ripartizione valga la dice
+    /// `RegoleDegliAssetti.effettiva`, che scarta quella non più ammessa.
+    public let ripartizione: [Int]?
 
     public init(archetipo: IdentificatoreDati, atomi: Int,
-                miglioramento: IdentificatoreDati? = nil, leva: Int? = nil) {
+                miglioramento: IdentificatoreDati? = nil, leva: Int? = nil, ripartizione: [Int]? = nil) {
         self.archetipo = archetipo; self.atomi = atomi
         self.miglioramento = miglioramento; self.leva = leva
+        self.ripartizione = ripartizione
     }
 
     /// Lo stesso reparto con un altro numero di atomi: ciò che lo distingue — archetipo,
-    /// miglioramento, anno di leva — resta.
+    /// miglioramento, anno di leva — resta. La ripartizione no: era di quegli atomi, e con un totale
+    /// diverso il reparto torna a raggrupparsi da sé (01 §4.11).
     public func con(atomi: Int) -> Reparto {
-        Reparto(archetipo: archetipo, atomi: atomi, miglioramento: miglioramento, leva: leva)
+        Reparto(archetipo: archetipo, atomi: atomi, miglioramento: miglioramento, leva: leva,
+                ripartizione: atomi == self.atomi ? ripartizione : nil)
     }
 
     /// Lo stesso reparto con un altro miglioramento, o senza.
     public func con(miglioramento: IdentificatoreDati?) -> Reparto {
-        Reparto(archetipo: archetipo, atomi: atomi, miglioramento: miglioramento, leva: leva)
+        Reparto(archetipo: archetipo, atomi: atomi, miglioramento: miglioramento, leva: leva,
+                ripartizione: ripartizione)
     }
+
+    /// Lo stesso reparto con un'altra ripartizione in sciami, o col raggruppamento automatico.
+    public func con(ripartizione: [Int]?) -> Reparto {
+        Reparto(archetipo: archetipo, atomi: atomi, miglioramento: miglioramento, leva: leva,
+                ripartizione: ripartizione)
+    }
+
+    /// La SPECIE del reparto: ciò che lo distingue dagli altri reparti dello stesso gruppo — archetipo,
+    /// miglioramento, anno di leva (S29d). Due reparti della stessa specie sono, nei totali, uno solo.
+    public struct Specie: Hashable, Sendable {
+        public let archetipo: IdentificatoreDati
+        public let miglioramento: IdentificatoreDati?
+        public let leva: Int?
+    }
+    public var specie: Specie { Specie(archetipo: archetipo, miglioramento: miglioramento, leva: leva) }
 }
 
 /// La CATEGORIA di una formazione sulla mappa di campagna (01 §5.2): tre e soltanto

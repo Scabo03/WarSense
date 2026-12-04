@@ -234,8 +234,9 @@ final class SessioneRegnoTest: XCTestCase {
         XCTAssertEqual(stato.forze.formazioni.map(\.nome), ["corvo", "lupo", "falco", "orso"])
         XCTAssertEqual(stato.forze.formazioni.last?.arrivo, .primavera)
         XCTAssertEqual(stato.forze.formazioni.last?.composizione,
-                       [Reparto(archetipo: "fanteria_pesante", atomi: 8, leva: 1),
-                        Reparto(archetipo: "fanteria_leggera", atomi: 6, leva: 1)])
+                       [Reparto(archetipo: "fanteria_pesante", atomi: 8, leva: 1, ripartizione: [8]),
+                        Reparto(archetipo: "fanteria_leggera", atomi: 6, leva: 1, ripartizione: [6])],
+                       "si recluta per assetti: ogni leva dà uno sciame della propria misura (incarico 33)")
 
         // La ripresa dal giornale restituisce lo stesso stato.
         let impronta = await regno.impronta()
@@ -356,7 +357,8 @@ final class SessioneRegnoTest: XCTestCase {
     static func giocaCopione(in cartella: URL, valori: ValoriDiGioco) async throws -> SessioneRegno {
         let valoriRegno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica,
                                                      archetipiNoti: Set(valori.archetipi.keys),
-                                                     miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                                     miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         let regno = try SessioneRegno(nuovo: valoriRegno, versioneValori: valori.versioneEffettiva,
                                       versioneTesti: "0.1.1", cartella: cartella, seme: 7,
                                       identificatore: "oro-regno")
@@ -422,7 +424,8 @@ final class SessioneRegnoTest: XCTestCase {
                                          to: cartella.appendingPathComponent(SessioneRegno.nomeGiornale))
         let valoriRegno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica,
                                                      archetipiNoti: Set(valori.archetipi.keys),
-                                                     miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                                     miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         let regno = try SessioneRegno(riprendi: cartella, valori: valoriRegno,
                                       versioneValori: valori.versioneEffettiva,
                                       versioniCompatibili: valori.versioniCompatibili)

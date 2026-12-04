@@ -129,51 +129,31 @@ final class SalvataggiBuild32Test: XCTestCase {
 
     // MARK: - Il regno
 
-    /// Il regno della build 32, al secondo anno, con la campagna in corso: si riapre, la campagna continua
-    /// con le regole con cui è nata — nessuna presa, e le reclute dove la regola di allora le aveva messe —,
-    /// l'inverno la interrompe, e la campagna dell'anno dopo nasce con le regole nuove.
-    func test_incarico_32_un_regno_della_build_32_si_riapre_e_la_prossima_campagna_ha_le_regole_nuove() async throws {
+    /// Il regno della build 32, al secondo anno, con la campagna in corso. Con la build 33 si riapriva; dalla
+    /// build 34 (incarico 33) il giornale del regno è allo schema 3 — si recluta per assetti, e il regno
+    /// avversario ha il proprio inverno —, e un regno di schema 2, rigiocato, darebbe una storia diversa da
+    /// quella lasciata: è DICHIARATO di un formato precedente e non si apre, e il suo giornale resta byte per
+    /// byte com'era (00 §15.2). La campagna dell'anno, nel suo slot annidato, non ha cambiato schema: il suo
+    /// giornale si decodifica ancora e dà l'impronta di allora.
+    func test_incarico_33_un_regno_della_build_32_e_dichiarato_di_un_formato_precedente_e_resta_com_era() async throws {
         for istantanee in [true, false] {
             let cartella = try slot(Self.regno, istantanee: istantanee)
-            let prima = try Data(contentsOf: cartella.appendingPathComponent(SessioneRegno.nomeGiornale))
-            let regno = try riprendiRegno(cartella)
-            let improntaDelRegno = await regno.impronta()
-            XCTAssertEqual(improntaDelRegno, try impronta(Self.regno), "istantanee \(istantanee)")
-            XCTAssertEqual(try Data(contentsOf: cartella.appendingPathComponent(SessioneRegno.nomeGiornale)), prima)
-            let cartellaCampagna = cartella.appendingPathComponent(SessioneRegno.cartellaCampagna)
-            let campagna = try riprendiCampagna(cartellaCampagna)
+            let giornale = cartella.appendingPathComponent(SessioneRegno.nomeGiornale)
+            let prima = try Data(contentsOf: giornale)
+            do {
+                _ = try riprendiRegno(cartella)
+                XCTFail("un regno di schema 2 non deve riaprirsi: proseguirebbe con regole diverse (00 §15.2)")
+            } catch let errore as SessioneRegno.ErroreSessione {
+                XCTAssertEqual(errore, .schemaIncompatibile(atteso: FondazioneRegno.schemaCorrente, trovato: 2),
+                               "l'incompatibilità si dichiara come tale, perché l'avvio la sappia dire")
+            } catch {
+                XCTFail("la ripresa fallisce con un errore che l'avvio non sa dichiarare: \(error)")
+            }
+            XCTAssertEqual(try Data(contentsOf: giornale), prima, "il giornale rifiutato resta com'era: non lo si tronca")
+            let campagna = try riprendiCampagna(cartella.appendingPathComponent(SessioneRegno.cartellaCampagna))
             let improntaDellaCampagna = await campagna.impronta()
             XCTAssertEqual(improntaDellaCampagna, try impronta(Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagna)),
-                           "istantanee \(istantanee): la campagna in corso, con gli arrivi calcolati alla riapplicazione")
-            var fronte = await campagna.stato
-            XCTAssertEqual(fronte.calendario?.anno, 2)
-            XCTAssertNil(fronte.regole, "la campagna nata con la build 32 non conosce la presa")
-            let arrivi = fronte.registro.compactMap { voce -> Cella? in
-                if case .arrivoDallaPatria(_, let casella) = voce.fatto { return casella } else { return nil }
-            }
-            XCTAssertEqual(arrivi.count, 2, "la leva della primavera e quella dell'estate")
-
-            // Fino all'inverno, con le regole di allora.
-            try await CopioniBuild32.chiudi(200, campagna)
-            fronte = await campagna.stato
-            XCTAssertEqual(fronte.conclusione?.modo, .inverno)
-            XCTAssertNil(fronte.occupazioni)
-            XCTAssertNil(fronte.quartieriGeneraliPresi)
-            let ricevuti = try await regno.riceviEsito(dalla: fronte)
-            XCTAssertNotNil(ricevuti, "l'esito torna in patria")
-            let inverno = try await regno.esegui(.attendiInverno)
-            XCTAssertTrue(inverno.esito.eValido)
-            while await regno.stato.momento.eInverno {
-                let passo = try await regno.esegui(.prosegui)
-                XCTAssertTrue(passo.esito.eValido)
-            }
-            // Il terzo anno: la campagna nuova dichiara le regole della build 33.
-            let aperta = try await regno.apriCampagna(
-                fronte: "guado", scenarioDelFronte: try CopioniBuild32.scenario("campagna_piccola"), valori: valori,
-                valoriCampagna: valoriCampagna, versioneTesti: "0.1.1", cartellaDelRegno: cartella, seme: 33, identificatore: "terza")
-            let terza = try XCTUnwrap(aperta.campagna)
-            let regole = await terza.stato.regole
-            XCTAssertEqual(regole, RegoleDiCampagna(giornatePerLaPresa: valoriCampagna.presa.giornateDiOccupazione))
+                           "istantanee \(istantanee): il giornale della campagna dell'anno non ha cambiato schema")
         }
     }
 

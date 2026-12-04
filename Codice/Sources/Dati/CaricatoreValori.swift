@@ -88,6 +88,7 @@ public enum CaricatoreValori {
         let ufficialiElenco = try leggi([DefinizioneUfficiale].self, "ufficiali.json")
         let vantaggi = try leggi(VantaggiNascosti.self, "vantaggi-nascosti.json")
         let miglioramentiElenco = try leggi([DefinizioneMiglioramento].self, "miglioramenti.json")
+        let assettiElenco = try leggi([Assetti.Voce].self, "assetti.json")
 
         var archetipi: [IdentificatoreDati: DefinizioneArchetipo] = [:]
         for a in archetipiElenco {
@@ -122,6 +123,7 @@ public enum CaricatoreValori {
 
         try validaContenuti(archetipi: archetipi, protezioni: protezioni, formati: formati,
                             minimi: minimi, combattimento: combattimento)
+        let assetti = try validaAssetti(assettiElenco, archetipi: archetipi, formati: formati)
 
         let versioneEffettiva: String
         if discordanti {
@@ -143,7 +145,41 @@ public enum CaricatoreValori {
                              combattimento: combattimento,
                              ufficiali: ufficiali,
                              vantaggi: vantaggi,
-                             miglioramenti: miglioramenti)
+                             miglioramenti: miglioramenti,
+                             assetti: assetti)
+    }
+
+    /// Gli assetti (01 §4.7; incarico 33). Ogni archetipo ha le proprie taglie, una voce sola, almeno una
+    /// taglia, tutte positive e crescenti: senza un assetto gli atomi di un archetipo non formerebbero mai
+    /// uno sciame e resterebbero tutti fuori dalla battaglia. E nessuno sciame eccede il volume base di un
+    /// turno del formato di battaglia più capiente: uno sciame più ingombrante non potrebbe scendere in
+    /// campo dopo il primo turno, ed è il difetto che gli assetti tolgono (RDA-191, RDA-194).
+    private static func validaAssetti(_ elenco: [Assetti.Voce],
+                                      archetipi: [IdentificatoreDati: DefinizioneArchetipo],
+                                      formati: [IdentificatoreDati: FormatoBattaglia]) throws -> Assetti {
+        let file = "assetti.json"
+        var taglie: [IdentificatoreDati: [Int]] = [:]
+        let volumeMassimo = formati.values.map(\.budgetVolumeBase).max() ?? 0
+        for voce in elenco {
+            guard let archetipo = archetipi[voce.archetipo] else {
+                throw ErroreDati(chiave: "errore.dati.assetti_incoerenti", file: file, voce: voce.archetipo)
+            }
+            guard taglie[voce.archetipo] == nil else {
+                throw ErroreDati(chiave: "errore.dati.identificatore_duplicato", file: file, voce: voce.archetipo)
+            }
+            guard let minima = voce.taglie.first, minima >= 1,
+                  zip(voce.taglie, voce.taglie.dropFirst()).allSatisfy({ $0 < $1 }) else {
+                throw ErroreDati(chiave: "errore.dati.assetti_incoerenti", file: file, voce: voce.archetipo)
+            }
+            guard let massima = voce.taglie.last, Int64(massima) * archetipo.volumePerAtomo <= volumeMassimo else {
+                throw ErroreDati(chiave: "errore.dati.assetto_troppo_ingombrante", file: file, voce: voce.archetipo)
+            }
+            taglie[voce.archetipo] = voce.taglie
+        }
+        for id in archetipi.keys.sorted() where taglie[id] == nil {
+            throw ErroreDati(chiave: "errore.dati.assetti_incoerenti", file: file, voce: id)
+        }
+        return Assetti(taglie: taglie)
     }
 
     /// Validazione dei contenuti (05 §7.8), oltre la forma: completezza e coerenza.

@@ -278,8 +278,8 @@ final class RegnoTest: XCTestCase {
         // la ricognizione perduta ha lasciato —, i reparti portano l'anno in cui sono stati levati,
         // e la formazione dichiara la stagione in cui entra: la primavera, perché le voci di qui
         // durano una stazione.
-        let reclute = [Reparto(archetipo: "fanteria_leggera", atomi: 6, leva: 1),
-                       Reparto(archetipo: "fanteria_pesante", atomi: 8, leva: 1)]
+        let reclute = [Reparto(archetipo: "fanteria_leggera", atomi: 6, leva: 1, ripartizione: [6]),
+                       Reparto(archetipo: "fanteria_pesante", atomi: 8, leva: 1, ripartizione: [8])]
         XCTAssertEqual(stato.forze.formazioni.count, 2)
         XCTAssertEqual(stato.forze.formazioni[0], forzeIniziali.formazioni[0], "chi c'era resta com'era, al suo posto")
         XCTAssertEqual(stato.forze.formazioni[1],
@@ -370,7 +370,8 @@ final class RegnoTest: XCTestCase {
         let valori = try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica)
         let fabbrica = MotoreRegno(valori: try CaricatoreRegno.carica(
             da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
-            miglioramentiNoti: Set(valori.miglioramenti.keys)))
+            miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti))
         var stato = try fabbrica.statoIniziale()
         XCTAssertTrue(stato.forze.possonoCondurreCampagna)
         (stato, _) = fabbrica.applica(.attendiInverno, stato: stato)

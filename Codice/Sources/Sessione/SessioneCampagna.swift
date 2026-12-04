@@ -307,6 +307,7 @@ public actor SessioneCampagna {
         case .imboscata: return "imboscata"
         case .sabotaggio: return "sabotaggio"
         case .studioApprofondito: return "studio_approfondito"
+        case .riordino: return "riordino"
         }
     }
 

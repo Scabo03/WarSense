@@ -654,7 +654,8 @@ public enum BancoRegnoDaRigaDiComando {
         let valori = try CaricatoreValori.carica(da: cartellaValori)
         let valoriCampagna = try CaricatoreCampagna.carica(da: cartellaValori)
         let valoriRegno = try CaricatoreRegno.carica(da: cartellaValori, archetipiNoti: Set(valori.archetipi.keys),
-                                                     miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                                     miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         let dati = try Data(contentsOf: cartellaValori.appendingPathComponent("scenari-campagna.json"))
         let scenari = try JSONDecoder().decode([String: ScenarioCampagna].self, from: dati)
         let banco = BancoRegno(valoriRegno: valoriRegno,

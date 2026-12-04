@@ -74,12 +74,14 @@ public struct BancoCampagna: Sendable {
     public let motore: MotoreCampagna
     public let valoriCampagna: ValoriCampagna
     public let scenari: ScenariCampagna
-    private let sonda = SondaInvariantiCampagna()
+    private let sonda: SondaInvariantiCampagna
 
     public init(motore: MotoreCampagna, valoriCampagna: ValoriCampagna, scenari: ScenariCampagna) {
         self.motore = motore
         self.valoriCampagna = valoriCampagna
         self.scenari = scenari
+        // La sonda riceve le taglie degli assetti dai dati, come riceve ogni altra cosa che giudica.
+        self.sonda = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie)
     }
 
     /// Le chiavi degli archetipi noti, per la fabbrica (rifiuto dell'archetipo ignoto).
@@ -147,9 +149,17 @@ public struct BancoCampagna: Sendable {
             violazioni.formUnion(sonda.controllaBloccoBattaglia(
                 haBattagliaInSospeso: true, motivoDelComando: motivo).map(\.description))
 
-            let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modelloScontro)
+            let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modelloScontro,
+                                                          assetti: motore.valori.assetti)
             guard var sb = try? FabbricaBattaglia.crea(scenario: scenario, valori: motore.valori).0 else {
                 stato.battaglieInSospeso.removeFirst(); continue
+            }
+            // I RESTI (01 §4.10; incarico 33), contati INDIPENDENTEMENTE dal Ponte e dalle regole degli
+            // assetti: gli atomi del gruppo meno quelli che sono entrati nel mazzo.
+            var resti: [Parte: Int] = [:]
+            for parte in Parte.allCases {
+                let nelMazzo = (sb.deck[parte] ?? []).reduce(0) { $0 + Int($1.atomi) * $1.esemplari }
+                resti[parte] = (stato.gruppi[battaglia.gruppo(di: parte)]?.atomiTotali ?? 0) - nelMazzo
             }
             let tattici: [Parte: TatticoBattaglia] = [
                 .giocatore: TatticoBattaglia(motore: motoreB, ufficiale: ufficiale, parte: .giocatore),
@@ -194,7 +204,8 @@ public struct BancoCampagna: Sendable {
             let esito = PonteCampagnaBattaglia.esito(da: sb, per: battaglia, stato: stato, valori: motore.valori)
             // (1) CONSERVAZIONE: gli atomi che tornano coincidono coi superstiti.
             violazioni.formUnion(sonda.controllaConservazioneForze(esito: esito,
-                superstiti: [.giocatore: superstiti(.giocatore), .avversario: superstiti(.avversario)]).map(\.description))
+                superstiti: [.giocatore: superstiti(.giocatore), .avversario: superstiti(.avversario)],
+                resti: resti).map(\.description))
             let senzaRipiegamento = PonteCampagnaBattaglia.caselleDiRipiegamento(
                 per: esito.sconfitto, da: battaglia.casella, stato: stato).isEmpty
             _ = motore.applicaEsitoInCampagna(esito, in: &stato)

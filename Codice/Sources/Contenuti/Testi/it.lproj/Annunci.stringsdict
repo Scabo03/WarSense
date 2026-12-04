@@ -531,4 +531,135 @@
       <key>other</key><string>occupato, sarà preso fra %1$d giornate</string>
     </dict>
   </dict>
+  <key>riordino.taglia</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Sciami da %1$d atomi: %2$#@quanti@</string>
+    <key>quanti</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessuno</string>
+      <key>one</key><string>%2$d</string>
+      <key>other</key><string>%2$d</string>
+    </dict>
+  </dict>
+  <key>riordino.resto</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Il resto: %1$#@sciami@ da %2$#@taglia@. %3$#@fuori@</string>
+    <key>sciami</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessuno sciame</string>
+      <key>one</key><string>%1$d sciame</string>
+      <key>other</key><string>%1$d sciami</string>
+    </dict>
+    <key>taglia</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo</string>
+      <key>other</key><string>%2$d atomi</string>
+    </dict>
+    <key>fuori</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>Nessun atomo resta fuori</string>
+      <key>one</key><string>%3$d atomo resta fuori</string>
+      <key>other</key><string>%3$d atomi restano fuori</string>
+    </dict>
+  </dict>
+  <key>riordino.senza_sciami</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%#@fuori@</string>
+    <key>fuori</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>Nessun atomo</string>
+      <key>one</key><string>%d atomo, troppo pochi per uno sciame: resta fuori</string>
+      <key>other</key><string>%d atomi, troppo pochi per uno sciame: restano fuori</string>
+    </dict>
+  </dict>
+  <key>campagna.assetti_riordinati.maschile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ riordina gli assetti: %2$#@sciami@, %3$#@fuori@</string>
+    <key>sciami</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessuno sciame</string>
+      <key>one</key><string>%2$d sciame</string>
+      <key>other</key><string>%2$d sciami</string>
+    </dict>
+    <key>fuori</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessun atomo fuori</string>
+      <key>one</key><string>%3$d atomo fuori</string>
+      <key>other</key><string>%3$d atomi fuori</string>
+    </dict>
+  </dict>
+  <key>campagna.assetti_riordinati.femminile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ riordina gli assetti: %2$#@sciami@, %3$#@fuori@</string>
+    <key>sciami</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessuno sciame</string>
+      <key>one</key><string>%2$d sciame</string>
+      <key>other</key><string>%2$d sciami</string>
+    </dict>
+    <key>fuori</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessun atomo fuori</string>
+      <key>one</key><string>%3$d atomo fuori</string>
+      <key>other</key><string>%3$d atomi fuori</string>
+    </dict>
+  </dict>
+  <key>campagna.assetti_riordinati.maschile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ riordinano gli assetti: %2$#@sciami@, %3$#@fuori@</string>
+    <key>sciami</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessuno sciame</string>
+      <key>one</key><string>%2$d sciame</string>
+      <key>other</key><string>%2$d sciami</string>
+    </dict>
+    <key>fuori</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessun atomo fuori</string>
+      <key>one</key><string>%3$d atomo fuori</string>
+      <key>other</key><string>%3$d atomi fuori</string>
+    </dict>
+  </dict>
+  <key>campagna.assetti_riordinati.femminile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ riordinano gli assetti: %2$#@sciami@, %3$#@fuori@</string>
+    <key>sciami</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessuno sciame</string>
+      <key>one</key><string>%2$d sciame</string>
+      <key>other</key><string>%2$d sciami</string>
+    </dict>
+    <key>fuori</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>zero</key><string>nessun atomo fuori</string>
+      <key>one</key><string>%3$d atomo fuori</string>
+      <key>other</key><string>%3$d atomi fuori</string>
+    </dict>
+  </dict>
 </dict></plist>

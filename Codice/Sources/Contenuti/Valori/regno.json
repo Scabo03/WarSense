@@ -53,9 +53,9 @@
   { "identificatore": "pianura_lunga", "scenario": "campagna_grande" }
  ],
  "forze_iniziali": [
-  { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 6 } ] },
-  { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18 }, { "archetipo": "fanteria_pesante", "atomi": 8 } ] },
-  { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_pesante", "atomi": 24 }, { "archetipo": "cavalleria_manovrata", "atomi": 12 } ] },
+  { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 6, "ripartizione": [6] } ] },
+  { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 8, "ripartizione": [8] } ] },
+  { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12] }, { "archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6] } ] },
   { "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
   { "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] }
  ]

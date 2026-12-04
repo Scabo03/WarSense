@@ -190,7 +190,8 @@ final class PartitaCampagna {
     /// si forza il cambio di schermata (01 §6.2, 02 §5.6).
     func apriBattaglia(_ battaglia: BattagliaInSospeso) async throws -> PartitaCorrente {
         let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: await stato,
-                                                       modello: try modelloScontro())
+                                                       modello: try modelloScontro(),
+                                                       assetti: ambiente.valori.assetti)
         return try await PartitaCorrente(daCampagna: ambiente, scenario: scenario,
                                          cartella: cartellaDellaBattaglia(battaglia.identificatore),
                                          identificatore: battaglia.identificatore)

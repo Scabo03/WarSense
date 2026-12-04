@@ -185,6 +185,10 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
             .split(separator: "\n").map(String.init)
     }
 
+    /// Il reparto com'è appena levato (incarico 33): si recluta per assetti, e le reclute di una leva
+    /// entrano come uno sciame formato della misura della leva (01 §4.7, §4.12).
+    private func levato(_ reparto: Reparto) -> Reparto { reparto.con(ripartizione: [reparto.atomi]) }
+
     private func leggera(_ atomi: Int, leva: Int? = nil, migliorata: Bool = false) -> Reparto {
         Reparto(archetipo: "fanteria_leggera", atomi: atomi, miglioramento: migliorata ? "addestramento_mirato" : nil,
                 leva: leva)
@@ -345,7 +349,7 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
         let cervo = try XCTUnwrap(fronte.gruppiOrdinati.first { $0.nome == "cervo" })
         XCTAssertNotEqual(cervo.posizione, Self.quartierGenerale, "il quartier generale è tenuto dall'avversario")
         XCTAssertEqual(fronte.griglia.distanza(Self.quartierGenerale, cervo.posizione), 1, "la casella libera più vicina")
-        XCTAssertEqual(cervo.composizione, [leggera(6, leva: 1)])
+        XCTAssertEqual(cervo.composizione, [levato(leggera(6, leva: 1))])
         XCTAssertEqual(fronte.registro.map(\.fatto), [.arrivoDallaPatria(gruppo: "cervo", casella: cervo.posizione)])
         XCTAssertEqual(fronte.arriviInAttesa?.map(\.nome), ["lince", "aquila"])
         XCTAssertEqual(fronte.arriviInAttesa?.map(\.giorno), [3, 5])
@@ -362,7 +366,7 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
         XCTAssertEqual(arrivi(seconda.eventi), ["lince"])
         XCTAssertTrue(seconda.eventi.contains(.stagioneCambiata(stagione: .estate)))
         let lince = try XCTUnwrap(fronte.gruppiOrdinati.first { $0.nome == "lince" })
-        XCTAssertEqual(lince.composizione, [Reparto(archetipo: "cavalleria_manovrata", atomi: 6, leva: 1)])
+        XCTAssertEqual(lince.composizione, [levato(Reparto(archetipo: "cavalleria_manovrata", atomi: 6, leva: 1))])
         XCTAssertFalse(lince.azioneSpesa)
         XCTAssertEqual(fronte.griglia.distanza(Self.quartierGenerale, lince.posizione), 1)
         XCTAssertEqual(fronte.registro.last?.fatto, .arrivoDallaPatria(gruppo: "lince", casella: lince.posizione))
@@ -410,7 +414,8 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
         XCTAssertEqual(stato.forze.formazioni.first { $0.nome == "lince" }?.composizione,
                        [Reparto(archetipo: "cavalleria_manovrata", atomi: 4, leva: 1)], "i superstiti, con l'anno di leva")
         XCTAssertEqual(stato.forze.formazioni.first { $0.nome == "aquila" }?.composizione,
-                       [Reparto(archetipo: "cavalleria_manovrata", atomi: 6, leva: 1)])
+                       [levato(Reparto(archetipo: "cavalleria_manovrata", atomi: 6, leva: 1))],
+                       "mai giunta al fronte: è com'era stata levata")
         XCTAssertEqual(stato.forze.formazioni.first { $0.nome == "orso" }, orsoInPatria,
                        "dopo due campagne Orso è identico a com'era quando il giocatore l'ha tenuto in patria")
 

@@ -120,7 +120,7 @@ public struct MisuraFrequenzaBattaglie: Sendable {
 
     let banco: BancoCampagna
     var motore: MotoreCampagna { banco.motore }
-    let sonda = SondaInvariantiCampagna()
+    let sonda: SondaInvariantiCampagna
     /// Vero se il tattico che al banco gioca per il GIOCATORE non si arrende a metà delle perdite, come non
     /// si arrende quello dell'avversario (incarico 32). Al banco i due tattici hanno lo stesso ufficiale,
     /// ma quello dell'avversario ha la propensione alla ritirata ridotta dal vantaggio nascosto (01 §13.2),
@@ -132,6 +132,7 @@ public struct MisuraFrequenzaBattaglie: Sendable {
         banco = BancoCampagna(motore: motore, valoriCampagna: valoriCampagna,
                               scenari: ScenariCampagna.vuoti)
         self.tatticoPari = tatticoPari
+        sonda = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie)
     }
 
     /// L'ufficiale del tattico che gioca per il giocatore.
@@ -362,7 +363,8 @@ public struct MisuraFrequenzaBattaglie: Sendable {
         let motoreB = MotoreBattaglia(valori: motore.valori)
         guard let uffId = banco.modelloScontro.ufficialeAvversario,
               let ufficiale = motore.valori.ufficiali[uffId] else { return .nonGiocabile }
-        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: banco.modelloScontro)
+        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: banco.modelloScontro,
+                                                      assetti: motore.valori.assetti)
         guard var sb = try? FabbricaBattaglia.crea(scenario: scenario, valori: motore.valori).0 else { return .nonGiocabile }
         let iniziale = sb
         var ultimi: [(Parte, ComandoBattaglia)] = []

@@ -206,7 +206,74 @@ public struct MotoreCampagna: Sendable {
                 return .nonValido(.nessunBersaglio)
             }
             return .valido
+
+        case .riordino(let idGruppo, let ripartizioni):
+            guard let gruppo = stato.gruppi[idGruppo], gruppo.parte == parte else {
+                return .nonValido(.gruppoIgnoto)
+            }
+            // Il riordino è un'azione da fermi (01 §5.6.0.6: «restare fermo … per riordinarsi»): come la
+            // divisione, un gruppo in marcia è inchiodato e lo sente; e come il presidio, col primo turno
+            // di sosta dovuto al rifornimento non si fa altro (01 §5.2.2.4).
+            guard !gruppo.inMarcia else { return .nonValido(.gruppoInchiodato) }
+            guard !gruppo.azioneSpesa else { return .nonValido(.azioneGiaSpesa) }
+            guard gruppo.sostaDovuta < 2 else { return .nonValido(.deveRifornirsi) }
+            guard riordinata(gruppo.composizione, ripartizioni) != nil else {
+                return .nonValido(.riordinoImproprio)
+            }
+            return .valido
         }
+    }
+
+    // MARK: - Assetti e riordino (01 §4.7–§4.11; incarico 33)
+
+    /// Le regole degli assetti, coi dati di questa partita.
+    public var regoleDegliAssetti: RegoleDegliAssetti { RegoleDegliAssetti(valori.assetti) }
+
+    /// I TOTALI di una composizione per specie (01 §4.9): i reparti della stessa specie sommati in uno,
+    /// nell'ordine in cui compaiono. Il totale di una specie che era in un reparto solo conserva la
+    /// ripartizione di quel reparto; quello che ne riunisce più d'uno si raggruppa da sé.
+    public func totali(di composizione: [Reparto]) -> [Reparto] {
+        var ordine: [Reparto.Specie] = []
+        var perSpecie: [Reparto.Specie: [Reparto]] = [:]
+        for reparto in composizione {
+            if perSpecie[reparto.specie] == nil { ordine.append(reparto.specie) }
+            perSpecie[reparto.specie, default: []].append(reparto)
+        }
+        return ordine.map { specie in
+            let reparti = perSpecie[specie]!
+            return reparti.count == 1 ? reparti[0]
+                : Reparto(archetipo: specie.archetipo, atomi: reparti.reduce(0) { $0 + $1.atomi },
+                          miglioramento: specie.miglioramento, leva: specie.leva)
+        }
+    }
+
+    /// Gli sciami di una composizione, come multinsieme: specie e taglia, coi resti per specie. Due
+    /// composizioni con gli stessi sciami e gli stessi resti scendono in battaglia identiche.
+    private func sciamiFormati(_ composizione: [Reparto]) -> [String: Int] {
+        let regole = regoleDegliAssetti
+        var conto: [String: Int] = [:]
+        for reparto in composizione {
+            let specie = [reparto.archetipo, reparto.miglioramento ?? "", reparto.leva.map(String.init) ?? ""].joined(separator: "|")
+            for taglia in regole.effettiva(reparto) { conto[specie + "|" + String(taglia), default: 0] += 1 }
+            conto[specie + "|resti", default: 0] += regole.resti(reparto)
+        }
+        return conto.filter { $0.value != 0 }
+    }
+
+    /// La composizione che il riordino dà, oppure nulla se non è ammesso: le ripartizioni devono essere
+    /// tante quanti i totali per specie, ciascuna ammessa dagli assetti, e almeno uno sciame deve cambiare.
+    /// È il solo luogo che lo decide: la validazione lo interroga e l'applicazione lo esegue.
+    func riordinata(_ composizione: [Reparto], _ ripartizioni: [[Int]]) -> [Reparto]? {
+        let regole = regoleDegliAssetti
+        let totali = totali(di: composizione)
+        guard ripartizioni.count == totali.count else { return nil }
+        var nuova: [Reparto] = []
+        for (reparto, ripartizione) in zip(totali, ripartizioni) {
+            guard regole.ammessa(ripartizione, archetipo: reparto.archetipo, atomi: reparto.atomi) else { return nil }
+            nuova.append(reparto.con(ripartizione: regole.canonica(ripartizione, archetipo: reparto.archetipo,
+                                                                   atomi: reparto.atomi)))
+        }
+        return sciamiFormati(nuova) == sciamiFormati(composizione) ? nil : nuova
     }
 
     /// La formazione non armata AVVERSARIA co-locata con una casella, se c'è (01 §5.10, §6.1):
@@ -491,7 +558,7 @@ public struct MotoreCampagna: Sendable {
                  .rifornimentoInterrotto(let g, _, _), .sostaDiRifornimento(let g, _, _),
                  .rifornimentoRipreso(let g, _, _),
                  .imboscataOrdinata(let g, _, _), .sabotaggioCompiuto(let g, _, _, _),
-                 .studioCompiuto(let g, _, _):
+                 .studioCompiuto(let g, _, _), .assettiRiordinati(let g, _, _, _, _):
                 return diGiocatore(g)
             case .esplorazioneCompiuta(let p, _, _, _, _), .imboscataScoperta(let p, _):
                 // L'esplorazione (il gruppo può essere stato rimosso, esito perduti) e la scoperta
@@ -800,6 +867,21 @@ public struct MotoreCampagna: Sendable {
                 annota(.formazioneStudiata(casella: casella), in: &nuovo)
             }
             eventi.append(.studioCompiuto(gruppo: idGruppo, nome: gruppo.nome, casella: casella))
+
+        case .riordino(let idGruppo, let ripartizioni):
+            let gruppo = nuovo.gruppi[idGruppo]!
+            // I totali per specie, ciascuno con la ripartizione scelta (01 §4.8, §4.9). Gli atomi non
+            // cambiano: il riordino sposta atomi fra sciami, non ne crea e non ne toglie (invariante
+            // `riordino_non_conserva`). Spende la giornata (01 §5.6.8.1).
+            let composizione = riordinata(gruppo.composizione, ripartizioni)!
+            nuovo.gruppi[idGruppo]!.composizione = composizione
+            nuovo.gruppi[idGruppo]!.azioneSpesa = true
+            let regole = regoleDegliAssetti
+            // Fatto DECISO dal giocatore: l'evento annuncia, il registro non annota (01 §5.17.1).
+            eventi.append(.assettiRiordinati(
+                gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione,
+                sciami: composizione.reduce(0) { $0 + regole.effettiva($1).count },
+                resti: composizione.reduce(0) { $0 + regole.resti($1) }))
         }
 
         eventi.append(contentsOf: chiudiLaGiornataSeServe(&nuovo))

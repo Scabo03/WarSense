@@ -74,6 +74,9 @@ final class CompatibilitaGiornaleTest: XCTestCase {
     enum SpecieDiComandoCampagna: String, CaseIterable {
         case marcia, presidio, revocaMarcia, divisione, riunione, sostaConRaccolta
         case esplorazione, imboscata, sabotaggio, studioApprofondito
+        /// Incarico 33: il riordino degli assetti. Un caso AGGIUNTO: nessun giornale scritto prima lo
+        /// contiene, e la codifica degli altri non si sposta.
+        case riordino
     }
 
     // MARK: - I due lati della catena: dal tipo vero allo specchio e ritorno
@@ -185,6 +188,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .imboscata: return .imboscata
         case .sabotaggio: return .sabotaggio
         case .studioApprofondito: return .studioApprofondito
+        case .riordino: return .riordino
         }
     }
 
@@ -204,6 +208,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .imboscata: return .imboscata(gruppo: IdGruppo(1))
         case .sabotaggio: return .sabotaggio(gruppo: IdGruppo(1))
         case .studioApprofondito: return .studioApprofondito(gruppo: IdGruppo(1))
+        case .riordino: return .riordino(gruppo: IdGruppo(1), ripartizioni: [[12, 8, 4], [6]])
         }
     }
 

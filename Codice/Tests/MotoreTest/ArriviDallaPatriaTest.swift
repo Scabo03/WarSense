@@ -168,7 +168,8 @@ final class ArriviDallaPatriaTest: XCTestCase {
 
     func test_incarico_31_A_sul_fronte_ogni_gruppo_porta_il_nome_della_propria_formazione() throws {
         let regno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
-                                               miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                               miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         let forze = try ForzeDelRegno.iniziali(regno.forzeIniziali, nomi: regno.nomiDelleUnita)
         XCTAssertEqual(forze.formazioni.map(\.nome), ["corvo", "lupo", "falco", "orso", "cervo"])
         for fronte in regno.fronti {
@@ -227,7 +228,8 @@ final class ArriviDallaPatriaTest: XCTestCase {
     /// quelli che la primavera dopo toccavano alle formazioni nuove del regno.
     func test_incarico_31_A_l_avversario_porta_gli_stessi_nomi_ogni_anno_e_le_reclute_non_li_ereditano() throws {
         let regno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
-                                               miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                               miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         let primoAnno = try ForzeDelRegno.iniziali(regno.forzeIniziali, nomi: regno.nomiDelleUnita)
         // L'inverno del primo anno: una leva pronta in primavera e una pronta in estate.
         let secondoAnno = primoAnno.dopoLaPrimavera(
@@ -594,7 +596,8 @@ final class ArriviDallaPatriaTest: XCTestCase {
     /// alla stessa distanza dal proprio si prendeva la prima nell'ordine di lettura.
     func test_01_5_2_1_1_a_parita_di_distanza_si_entra_nella_casella_piu_lontana_dal_quartier_generale_avversario() throws {
         let regno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
-                                               miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                               miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         let iniziali = try ForzeDelRegno.iniziali(regno.forzeIniziali, nomi: regno.nomiDelleUnita)
         let forze = ForzeDelRegno.sciami(
             formazioni: iniziali.formazioni + [armata("lince", [leggera(6, leva: 1)], arrivo: .primavera)], prossimoNome: 6)

@@ -10,11 +10,13 @@ final class CaricamentoRegnoTest: XCTestCase {
 
     private var archetipi: Set<IdentificatoreDati> = []
     private var miglioramenti: Set<IdentificatoreDati> = []
+    private var assetti = Assetti(taglie: [:])
 
     override func setUpWithError() throws {
         let valori = try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica)
         archetipi = Set(valori.archetipi.keys)
         miglioramenti = Set(valori.miglioramenti.keys)
+        assetti = valori.assetti
     }
 
     private func diFabbrica() throws -> [String: Any] {
@@ -54,7 +56,7 @@ final class CaricamentoRegnoTest: XCTestCase {
         case .assente:
             break
         }
-        return try CaricatoreRegno.carica(da: cartella, archetipiNoti: archetipi, miglioramentiNoti: miglioramenti)
+        return try CaricatoreRegno.carica(da: cartella, archetipiNoti: archetipi, miglioramentiNoti: miglioramenti, assetti: assetti)
     }
 
     private func attendiRifiuto(chiave: String, voce: String? = nil, fileAtteso: String? = nil,
@@ -70,7 +72,7 @@ final class CaricamentoRegnoTest: XCTestCase {
 
     func test_la_copia_di_fabbrica_si_carica_ed_e_coerente() throws {
         let valori = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
-                                                miglioramentiNoti: miglioramenti)
+                                                miglioramentiNoti: miglioramenti, assetti: assetti)
         XCTAssertGreaterThanOrEqual(valori.giornatePerStagione, 1)
         XCTAssertEqual(valori.giornateOperative, valori.giornatePerStagione * 3,
                        "tre stagioni operative: primavera, estate, autunno (01 §5.9)")
@@ -153,7 +155,7 @@ final class CaricamentoRegnoTest: XCTestCase {
         try? FileManager.default.createDirectory(at: vuota, withIntermediateDirectories: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: vuota) }
         XCTAssertThrowsError(try CaricatoreRegno.carica(da: vuota, archetipiNoti: archetipi,
-                                                        miglioramentiNoti: miglioramenti)) {
+                                                        miglioramentiNoti: miglioramenti, assetti: assetti)) {
             XCTAssertEqual(($0 as? ErroreDati)?.chiave, "errore.dati.file_mancante")
         }
     }
@@ -165,7 +167,7 @@ final class CaricamentoRegnoTest: XCTestCase {
     /// già la contiene.
     func test_incarico_31_la_copia_di_fabbrica_dichiara_durate_linguette_mantenimento_e_nomi() throws {
         let valori = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
-                                                miglioramentiNoti: miglioramenti)
+                                                miglioramentiNoti: miglioramenti, assetti: assetti)
         XCTAssertEqual(valori.stazioniPerStagione, 4)
         XCTAssertEqual(valori.voci.map(\.identificatore),
                        ["leva_fanteria_leggera", "leva_fanteria_pesante", "leva_cavalleria_manovrata",
@@ -218,7 +220,7 @@ final class CaricamentoRegnoTest: XCTestCase {
     /// prime, e ogni voce cade in una linguetta e in una sola.
     func test_incarico_31_le_linguette_ordinano_le_voci_per_durata_e_ogni_voce_cade_in_una() throws {
         let valori = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
-                                                miglioramentiNoti: miglioramenti)
+                                                miglioramentiNoti: miglioramenti, assetti: assetti)
         let perLinguetta = valori.linguette.map { valori.voci(in: $0).map(\.identificatore) }
         XCTAssertEqual(perLinguetta, [["leva_cavalleria_manovrata"],
                                       ["leva_fanteria_pesante"],
@@ -431,7 +433,8 @@ final class CaricamentoRegnoTest: XCTestCase {
                              "l'addestramento mirato accresce davvero la capacità offensiva")
         // Ogni miglioramento che il regno dà o mantiene è definito qui.
         let regno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
-                                               miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                               miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         for voce in regno.voci {
             switch voce.effetto.specie {
             case .migliora(let chiave), .mantiene(let chiave): XCTAssertNotNil(valori.miglioramenti[chiave])
@@ -489,6 +492,62 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertTrue(valori.versioniCompatibili.contains("0.14.0"))
         XCTAssertFalse(valori.versioniCompatibili.contains(valori.versione),
                        "la versione corrente non si dichiara compatibile con sé stessa")
+    }
+
+    // MARK: - Gli assetti (incarico 33)
+
+    /// Modifica la voce di una leva, per identificatore.
+    private func conLaLeva(_ identificatore: String, atomi: Int) -> (inout [String: Any]) -> Void {
+        { regno in
+            var voci = regno["voci"] as! [[String: Any]]
+            for i in voci.indices where voci[i]["identificatore"] as? String == identificatore {
+                var effetto = voci[i]["effetto"] as! [String: Any]
+                effetto["atomi"] = atomi
+                voci[i]["effetto"] = effetto
+            }
+            regno["voci"] = voci
+        }
+    }
+
+    /// Modifica il primo reparto della terza formazione iniziale: i ventiquattro fanti pesanti.
+    private func conIPesanti(_ modifica: @escaping (inout [String: Any]) -> Void) -> (inout [String: Any]) -> Void {
+        { regno in
+            var forze = regno["forze_iniziali"] as! [[String: Any]]
+            var composizione = forze[2]["composizione"] as! [[String: Any]]
+            modifica(&composizione[0])
+            forze[2]["composizione"] = composizione
+            regno["forze_iniziali"] = forze
+        }
+    }
+
+    /// SI RECLUTA PER ASSETTI (01 §4.7, §4.12): le leve di fabbrica danno ciascuna uno sciame di un assetto
+    /// del proprio archetipo, e una leva la cui misura non è un assetto è rifiutata.
+    func test_incarico_33_la_misura_di_una_leva_e_un_assetto_del_suo_archetipo() throws {
+        let valori = try carica { _ in }
+        for voce in valori.voci {
+            guard case .reclutaReparto(let archetipo, let atomi) = voce.effetto else { continue }
+            XCTAssertTrue(assetti.ammette(atomi, per: archetipo), voce.identificatore)
+        }
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "leva_fanteria_leggera",
+                       conLaLeva("leva_fanteria_leggera", atomi: 7))
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "leva_fanteria_pesante",
+                       conLaLeva("leva_fanteria_pesante", atomi: 24))
+        XCTAssertNoThrow(try carica(conLaLeva("leva_fanteria_pesante", atomi: 12)), "dodici è un assetto dei fanti pesanti")
+    }
+
+    /// Le forze con cui il regno comincia sono organizzate in patria (01 §4.1.1): la ripartizione dichiarata
+    /// dev'essere ammessa dagli assetti, e ogni sua forma guasta è rifiutata.
+    func test_incarico_33_la_ripartizione_delle_forze_iniziali_e_ammessa_dagli_assetti() throws {
+        let valori = try carica { _ in }
+        XCTAssertEqual(valori.forzeIniziali.map { $0.composizione.map(\.ripartizione) },
+                       [[[6]], [[18], [8]], [[12, 12], [6, 6]], [nil], [nil]])
+        for guasta: [Int] in [[24], [16, 12], [12, 8], [12], []] {
+            attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "forze_iniziali",
+                           conIPesanti { $0["ripartizione"] = guasta })
+        }
+        XCTAssertNoThrow(try carica(conIPesanti { $0["ripartizione"] = [16, 8] }))
+        XCTAssertNoThrow(try carica(conIPesanti { $0.removeValue(forKey: "ripartizione") }),
+                         "senza ripartizione il reparto si raggruppa da sé")
     }
 
     /// Le chiavi di testo dei rifiuti nuovi esistono nella fabbrica dei testi (05 §7.8).

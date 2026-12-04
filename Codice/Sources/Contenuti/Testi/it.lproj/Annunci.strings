@@ -598,9 +598,30 @@
 "divisione.titolo.maschile_plurale" = "Dividi %@";
 "divisione.titolo.femminile_plurale" = "Dividi %@";
 
+/* Riordino degli assetti (01 §4.8, §5.6.8.1; 02 §10.3.1; incarico 33): la schermata di ridistribuzione.
+   Ogni riga una frase compatta; le frasi col numero di sciami e di atomi stanno nel .stringsdict. */
+"pannello.riordina" = "Riordina gli assetti";
+"riordino.scegli" = "Scegli quanti sciami di ciascuna taglia; il resto si raggruppa da sé nella taglia più piccola";
+"riordino.suggerimento_taglia" = "Attiva per cambiare il numero di sciami di questa taglia";
+"riordino.conferma" = "Conferma il riordino: spende la giornata";
+"riordino.suggerimento_conferma" = "Attiva per riordinare il gruppo con le scelte fatte";
+"riordino.annulla" = "Annulla il riordino";
+"riordino.nessun_cambiamento" = "Nessun cambiamento: gli sciami sono già questi";
+"riordino.titolo.maschile" = "Riordina %@";
+"riordino.titolo.femminile" = "Riordina %@";
+"riordino.titolo.maschile_plurale" = "Riordina %@";
+"riordino.titolo.femminile_plurale" = "Riordina %@";
+"campagna.assetti_riordinati.maschile.sintetico" = "%@ riordina";
+"campagna.assetti_riordinati.femminile.sintetico" = "%@ riordina";
+"campagna.assetti_riordinati.maschile_plurale.sintetico" = "%@ riordinano";
+"campagna.assetti_riordinati.femminile_plurale.sintetico" = "%@ riordinano";
+
 /* ===== Il regno, prima tappa (incarico 30): la patria, l'anno, l'inverno, la leva. ===== */
 "errore.dati.regno_incoerente" = "I valori del regno sono incoerenti in %@ alla voce %@";
 "errore.dati.miglioramento_incoerente" = "Miglioramento incoerente in %@ alla voce %@";
+/* Gli assetti (01 §4.7; incarico 33). */
+"errore.dati.assetti_incoerenti" = "Gli assetti sono incoerenti in %@ alla voce %@";
+"errore.dati.assetto_troppo_ingombrante" = "In %@ un assetto della voce %@ eccede il volume di un turno";
 "avvio.nuovo_regno" = "Nuovo regno";
 "avvio.riprendi_regno" = "Riprendi il regno";
 "regno.slot_incompatibile" = "Il regno salvato appartiene a valori di versione %@ e questa versione usa %@: non può essere aperto";

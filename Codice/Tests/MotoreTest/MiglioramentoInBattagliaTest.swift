@@ -287,14 +287,17 @@ final class MiglioramentoInBattagliaTest: XCTestCase {
 
     func test_incarico_31_F_il_ponte_porta_in_battaglia_il_miglioramento_e_l_anno_di_leva_di_ogni_reparto() throws {
         let (stato, battaglia, _) = try campagnaConLaBattagliaInSospeso()
-        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello)
+        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello, assetti: valori.assetti)
         XCTAssertEqual(scenario.deckGiocatore.map(\.archetipo),
                        ["fanteria_pesante", "fanteria_pesante", "fanteria_leggera", "fanteria_leggera",
                         "fanteria_leggera", "fanteria_leggera"], "un elemento per reparto, nell'ordine del gruppo")
+        // Dall'incarico 33 ogni reparto scende negli sciami dei suoi assetti (01 §4.11): qui, raggruppato
+        // da sé, in due sciami dell'assetto più piccolo.
+        XCTAssertEqual(scenario.deckGiocatore.map(\.esemplari), [2, 2, 2, 2, 2, 2])
         XCTAssertEqual(scenario.deckGiocatore.map(\.miglioramento),
                        [Self.addestramento, nil, nil, Self.addestramento, nil, nil])
         XCTAssertEqual(scenario.deckGiocatore.map(\.leva), [nil, nil, 2, 2, 3, 2])
-        XCTAssertEqual(scenario.deckGiocatore.map(\.atomi), [8, 8, 6, 6, 6, 6])
+        XCTAssertEqual(scenario.deckGiocatore.map(\.atomi), [4, 4, 3, 3, 3, 3])
         XCTAssertTrue(scenario.deckAvversario.allSatisfy { $0.miglioramento == nil && $0.leva == nil })
         // Lo stato di battaglia che ne nasce li porta nel mazzo.
         let inBattaglia = try FabbricaBattaglia.crea(scenario: scenario, valori: valori).0
@@ -305,7 +308,7 @@ final class MiglioramentoInBattagliaTest: XCTestCase {
 
     func test_incarico_31_F_i_superstiti_di_una_battaglia_conservano_miglioramento_e_anno_di_leva() throws {
         let (stato, battaglia, _) = try campagnaConLaBattagliaInSospeso()
-        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello)
+        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello, assetti: valori.assetti)
         // L'avversario si arrende prima che un colpo sia scambiato: tutti i reparti del giocatore
         // sono superstiti, per intero. Tornano raggruppati per archetipo, miglioramento e anno di
         // leva: i due reparti di fanteria leggera dell'anno 2 senza addestramento si riuniscono, gli
@@ -335,7 +338,7 @@ final class MiglioramentoInBattagliaTest: XCTestCase {
                       .init(archetipo: "fanteria_leggera", atomi: 6, leva: 2),
                       .init(archetipo: "fanteria_leggera", atomi: 6, miglioramento: Self.addestramento, leva: 2)],
             avversario: [.init(archetipo: "fanteria_leggera", atomi: 6)])
-        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello)
+        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello, assetti: valori.assetti)
         var combattuta = try FabbricaBattaglia.crea(scenario: scenario, valori: valori).0
         let ufficiale = try XCTUnwrap(valori.ufficiali[try XCTUnwrap(modello.ufficialeAvversario)])
         let tattici: [Parte: TatticoBattaglia] = [
@@ -355,9 +358,12 @@ final class MiglioramentoInBattagliaTest: XCTestCase {
             return XCTFail("la battaglia di prova non si è conclusa (giro \(combattuta.giro), \(passi) passi)")
         }
         // Ogni sciame sceso in campo porta il miglioramento e l'anno di leva dell'elemento da cui viene:
-        // tre elementi, tre sciami, le stesse tre specie.
+        // tre elementi, e per ciascuno tanti sciami quanti i suoi esemplari, delle stesse tre specie.
         XCTAssertEqual(scesiInCampo.values.map { "\($0.archetipo)|\($0.miglioramento ?? "")|\($0.leva ?? -1)" }.sorted(),
-                       scenario.deckGiocatore.map { "\($0.archetipo)|\($0.miglioramento ?? "")|\($0.leva ?? -1)" }.sorted())
+                       scenario.deckGiocatore.flatMap { elemento in
+                           Array(repeating: "\(elemento.archetipo)|\(elemento.miglioramento ?? "")|\(elemento.leva ?? -1)",
+                                 count: elemento.esemplari)
+                       }.sorted())
         let esito = PonteCampagnaBattaglia.esito(da: combattuta, per: battaglia, stato: stato, valori: valori)
         struct Specie: Hashable { let archetipo: String; let miglioramento: String?; let leva: Int? }
         var entrati: [Specie: Int] = [:]
@@ -401,7 +407,7 @@ final class MiglioramentoInBattagliaTest: XCTestCase {
     func test_incarico_31_F_tornato_in_campagna_il_gruppo_ha_ancora_i_reparti_addestrati() throws {
         let (iniziale, battaglia, valoriCampagna) = try campagnaConLaBattagliaInSospeso()
         var stato = iniziale
-        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello)
+        let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello, assetti: valori.assetti)
         var conclusa = try FabbricaBattaglia.crea(scenario: scenario, valori: valori).0
         conclusa.esito = EsitoBattaglia(sconfitto: .avversario, modo: .annientamento, turni: 3)
         conclusa.deck[.avversario] = []

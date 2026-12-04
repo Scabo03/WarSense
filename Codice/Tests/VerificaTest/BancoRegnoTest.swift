@@ -21,7 +21,8 @@ final class BancoRegnoTest: XCTestCase {
         valoriCampagna = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
         valoriRegno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica,
                                                  archetipiNoti: Set(valori.archetipi.keys),
-                                                 miglioramentiNoti: Set(valori.miglioramenti.keys))
+                                                 miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti)
         motore = MotoreRegno(valori: valoriRegno)
     }
 

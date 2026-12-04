@@ -190,7 +190,11 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
             }
             formazioni.append(FormazioneDelRegno(
                 nome: nomi[indice], categoria: categoria,
-                composizione: dichiarata.composizione.map { Reparto(archetipo: $0.archetipo, atomi: $0.atomi) }))
+                composizione: dichiarata.composizione.map {
+                    // Con la ripartizione in sciami che i dati dichiarano (01 §4.1.1; incarico 33): le
+                    // forze con cui il regno comincia sono organizzate in patria.
+                    Reparto(archetipo: $0.archetipo, atomi: $0.atomi, ripartizione: $0.ripartizione)
+                }))
         }
         return .sciami(formazioni: formazioni, prossimoNome: nomi.isEmpty ? 0 : dichiarate.count % nomi.count)
     }
@@ -285,7 +289,9 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         for stagione in Stagione.allCases {
             let reparti = reclute.filter { $0.pronto == stagione }.compactMap { leva -> Reparto? in
                 guard case .reclutaReparto(let archetipo, let atomi) = leva.effetto else { return nil }
-                return Reparto(archetipo: archetipo, atomi: atomi, leva: anno)
+                // SI RECLUTA PER ASSETTI (01 §4.7, §4.12; incarico 33): la leva dà uno sciame della
+                // propria misura, che il caricatore ha accertato essere un assetto dell'archetipo.
+                return Reparto(archetipo: archetipo, atomi: atomi, leva: anno, ripartizione: [atomi])
             }
             guard !reparti.isEmpty else { continue }
             let inUso = Set(formazioni.map(\.nome))

@@ -136,6 +136,10 @@ final class RegnoSecondaTappaTest: XCTestCase {
                       file: file, line: line)
     }
 
+    /// Il reparto com'è appena levato (incarico 33): si recluta per assetti, e le reclute di una leva
+    /// entrano come uno sciame formato della misura della leva (01 §4.7, §4.12).
+    private func levato(_ reparto: Reparto) -> Reparto { reparto.con(ripartizione: [reparto.atomi]) }
+
     private func leggera(_ atomi: Int, leva: Int? = nil, migliorata: Bool = false) -> Reparto {
         Reparto(archetipo: "fanteria_leggera", atomi: atomi, miglioramento: migliorata ? "addestramento_mirato" : nil,
                 leva: leva)
@@ -212,7 +216,7 @@ final class RegnoSecondaTappaTest: XCTestCase {
         finoAllaPrimavera(&stato)
         XCTAssertEqual(stato.anno, 3)
         XCTAssertEqual(nomi(stato), ["corvo", "falco", "orso", "cervo"])
-        XCTAssertEqual(try formazione("cervo", stato).composizione, [leggera(6, leva: 1)],
+        XCTAssertEqual(try formazione("cervo", stato).composizione, [levato(leggera(6, leva: 1))],
                        "la formazione delle reclute conserva l'anno in cui è stata levata")
         XCTAssertNil(try formazione("cervo", stato).arrivo, "arrivata sul fronte, non è più in arrivo")
     }
@@ -254,9 +258,9 @@ final class RegnoSecondaTappaTest: XCTestCase {
         let quarto = unInvernoConUnaLeva()
         XCTAssertEqual(quarto?.confluite, true)
         XCTAssertEqual(quarto?.unita, "lupo")
-        XCTAssertEqual(quarto?.composizione, [leggera(6, leva: 4)])
+        XCTAssertEqual(quarto?.composizione, [levato(leggera(6, leva: 4))])
         XCTAssertEqual(nomi(stato), ["corvo", "falco", "orso", "cervo", "lince", "lupo"])
-        XCTAssertEqual(try formazione("lupo", stato).composizione, [leggera(6, leva: 3), leggera(6, leva: 4)])
+        XCTAssertEqual(try formazione("lupo", stato).composizione, [levato(leggera(6, leva: 3)), levato(leggera(6, leva: 4))])
     }
 
     func test_incarico_31_A_un_distaccamento_nato_sul_fronte_torna_in_patria_col_proprio_nome_e_lo_conserva() throws {
@@ -320,11 +324,11 @@ final class RegnoSecondaTappaTest: XCTestCase {
                        "le formazioni che c'erano restano com'erano, al loro posto")
         let attese = [
             FormazioneDelRegno(nome: "cervo", categoria: .armato,
-                               composizione: [leggera(6, leva: 1), pesante(8, leva: 1)], arrivo: .primavera),
+                               composizione: [levato(leggera(6, leva: 1)), levato(pesante(8, leva: 1))], arrivo: .primavera),
             FormazioneDelRegno(nome: "lince", categoria: .armato,
-                               composizione: [cavalleria(6, leva: 1), leggera(6, leva: 1)], arrivo: .estate),
-            FormazioneDelRegno(nome: "aquila", categoria: .armato, composizione: [guardia(4, leva: 1)], arrivo: .autunno),
-            FormazioneDelRegno(nome: "volpe", categoria: .armato, composizione: [guardia(4, leva: 1)], arrivo: .inverno),
+                               composizione: [levato(cavalleria(6, leva: 1)), levato(leggera(6, leva: 1))], arrivo: .estate),
+            FormazioneDelRegno(nome: "aquila", categoria: .armato, composizione: [levato(guardia(4, leva: 1))], arrivo: .autunno),
+            FormazioneDelRegno(nome: "volpe", categoria: .armato, composizione: [levato(guardia(4, leva: 1))], arrivo: .inverno),
         ]
         XCTAssertEqual(Array(stato.forze.formazioni.suffix(4)), attese,
                        "una formazione per stagione, un reparto per leva nell'ordine in cui le leve sono state ordinate")
@@ -731,7 +735,8 @@ final class RegnoSecondaTappaTest: XCTestCase {
         let valori = try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica)
         let fabbrica = MotoreRegno(valori: try CaricatoreRegno.carica(
             da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
-            miglioramentiNoti: Set(valori.miglioramenti.keys)))
+            miglioramentiNoti: Set(valori.miglioramenti.keys),
+            assetti: valori.assetti))
         let tabella: [(voce: IdentificatoreDati, stagioni: [Stagione])] = [
             ("leva_fanteria_leggera", [.primavera, .primavera, .primavera, .estate]),
             ("leva_fanteria_pesante", [.primavera, .estate, .estate, .estate]),
