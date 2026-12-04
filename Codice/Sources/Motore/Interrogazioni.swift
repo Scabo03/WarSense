@@ -77,6 +77,16 @@ public struct VistaBattaglia: Sendable {
         }
     }
 
+    /// Vero se almeno una destinazione del reparto è IL PASSO CHE SPENDE TUTTO IL TURNO (01 §9.5.0.4;
+    /// incarico 33): la designazione lo dichiara una volta, prima che il giocatore scelga la cella
+    /// (02 §9.2.3). Le destinazioni sono le celle adiacenti: la regola dà un passo di una cella.
+    public func unPassoSpendeTuttoIlTurno(per id: IdSciame) -> Bool {
+        guard let sciame = stato.sciami[id] else { return false }
+        return stato.griglia.vicini(di: sciame.posizione).contains { cella in
+            motore.valida(.muovi(sciame: id, percorso: [cella]), parte: parte, stato: stato).costi?.tuttoIlTurno == true
+        }
+    }
+
     /// Ciò che serve a decidere quando si designa un bersaglio (02 §9.2.1), tutto
     /// in forma qualitativa: efficacia dell'offesa (01 §9.9.1), fascia di vicinanza
     /// per il tiro (01 §9.10.1) e fascia di accerchiamento del bersaglio (01 §9.10.2).

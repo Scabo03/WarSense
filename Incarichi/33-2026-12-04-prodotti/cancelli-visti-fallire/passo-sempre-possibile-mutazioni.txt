@@ -1,0 +1,80 @@
+== MUTAZIONE: il passo che spende il turno non pretende più il volume intatto
+   file: Codice/Sources/Motore/MotoreBattaglia.swift
+   filtro: PassoSemprePossibileTest|StalloDellaBattagliaTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_dopo_il_passo_non_si_sposta_ne_si_schiera_altro_e_non_resta_riporto
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_speso_anche_poco_il_passo_di_tutto_il_turno_non_c_e_piu
+     MotoreTest/PassoSemprePossibileTest.swift:246: error: -[MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere] : XCTAssertEqual failed: ("muovi(sciame: sciame-1, percorso: [Motore.Cella(riga: 2, colonna: 4)])") is not equal to ("fineTurno") - speso del volume, l'ingombrante aspetta
+     MotoreTest/PassoSemprePossibileTest.swift:147: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_dopo_il_passo_non_si_sposta_ne_si_schiera_altro_e_non_resta_riporto] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValido.volumeInsufficiente)")
+     MotoreTest/PassoSemprePossibileTest.swift:127: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_speso_anche_poco_il_passo_di_tutto_il_turno_non_c_e_piu] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValido.volumeInsufficiente)")
+
+== MUTAZIONE: la regola vale anche per lo spostamento di due celle
+   file: Codice/Sources/Motore/MotoreBattaglia.swift
+   filtro: PassoSemprePossibileTest|StalloDellaBattagliaTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_il_passo_e_di_una_cella_soltanto
+     MotoreTest/PassoSemprePossibileTest.swift:178: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_il_passo_e_di_una_cella_soltanto] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValido.volumeInsufficiente)")
+
+== MUTAZIONE: il passo non dichiara di spendere tutto il turno
+   file: Codice/Sources/Motore/MotoreBattaglia.swift
+   filtro: PassoSemprePossibileTest|StalloDellaBattagliaTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_il_passo_non_entra_in_una_cella_occupata_ne_in_un_ostacolo
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_la_regola_vale_identica_per_l_avversario
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_un_reparto_troppo_ingombrante_fa_un_passo_spendendo_tutto_il_volume_del_turno
+   FALLITA: MotoreTest.StalloDellaBattagliaTest test_01_14_2_il_tattico_prende_il_passo_che_puo_pagare_e_non_soltanto_il_piu_vicino
+     MotoreTest/PassoSemprePossibileTest.swift:244: error: -[MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere] : XCTAssertEqual failed: ("sciame-1") is not equal to ("sciame-2") - prima chi può pagare il proprio passo
+     MotoreTest/PassoSemprePossibileTest.swift:257: error: -[MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere] : XCTAssertTrue failed
+     MotoreTest/PassoSemprePossibileTest.swift:198: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_il_passo_non_entra_in_una_cella_occupata_ne_in_un_ostacolo] : XCTAssertEqual failed: ("Optional(false)") is not equal to ("Optional(true)")
+     MotoreTest/PassoSemprePossibileTest.swift:108: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_la_regola_vale_identica_per_l_avversario] : XCTAssertTrue failed
+     MotoreTest/PassoSemprePossibileTest.swift:87: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_un_reparto_troppo_ingombrante_fa_un_passo_spendendo_tutto_il_volume_del_turno] : XCTAssertTrue failed - e lo dichiara prima della conferma
+     MotoreTest/StalloDellaBattagliaTest.swift:197: error: -[MotoreTest.StalloDellaBattagliaTest test_01_14_2_il_tattico_prende_il_passo_che_puo_pagare_e_non_soltanto_il_piu_vicino] : XCTAssertFalse failed - il più vicino costa più del volume del turno: è la premessa
+
+== MUTAZIONE: il passo costa il volume base e lascia il riporto (la variante di laboratorio dell'incarico 32)
+   file: Codice/Sources/Motore/MotoreBattaglia.swift
+   filtro: PassoSemprePossibileTest|StalloDellaBattagliaTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_dopo_il_passo_non_si_sposta_ne_si_schiera_altro_e_non_resta_riporto
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_la_regola_vale_identica_per_l_avversario
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_un_reparto_troppo_ingombrante_fa_un_passo_spendendo_tutto_il_volume_del_turno
+     MotoreTest/PassoSemprePossibileTest.swift:146: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_dopo_il_passo_non_si_sposta_ne_si_schiera_altro_e_non_resta_riporto] : XCTAssertFalse failed
+     MotoreTest/PassoSemprePossibileTest.swift:109: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_la_regola_vale_identica_per_l_avversario] : XCTAssertEqual failed: ("Optional(300)") is not equal to ("Optional(330)")
+     MotoreTest/PassoSemprePossibileTest.swift:110: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_la_regola_vale_identica_per_l_avversario] : XCTAssertEqual failed: ("30") is not equal to ("0")
+     MotoreTest/PassoSemprePossibileTest.swift:85: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_un_reparto_troppo_ingombrante_fa_un_passo_spendendo_tutto_il_volume_del_turno] : XCTAssertEqual failed: ("300") is not equal to ("330") - costa tutto il volume del turno, riporto compreso
+     MotoreTest/PassoSemprePossibileTest.swift:86: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_un_reparto_troppo_ingombrante_fa_un_passo_spendendo_tutto_il_volume_del_turno] : XCTAssertEqual failed: ("30") is not equal to ("0")
+     MotoreTest/PassoSemprePossibileTest.swift:91: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_un_reparto_troppo_ingombrante_fa_un_passo_spendendo_tutto_il_volume_del_turno] : XCTAssertEqual failed: ("Optional(30)") is not equal to ("Optional(0)")
+
+== MUTAZIONE: il tattico non tiene per ultimo il passo che spende il turno
+   file: Codice/Sources/Motore/TatticoBattaglia.swift
+   filtro: PassoSemprePossibileTest|StalloDellaBattagliaTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere
+   FALLITA: MotoreTest.StalloDellaBattagliaTest test_01_14_2_il_tattico_prende_il_passo_che_puo_pagare_e_non_soltanto_il_piu_vicino
+     MotoreTest/PassoSemprePossibileTest.swift:244: error: -[MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere] : XCTAssertEqual failed: ("sciame-1") is not equal to ("sciame-2") - prima chi può pagare il proprio passo
+     MotoreTest/StalloDellaBattagliaTest.swift:199: error: -[MotoreTest.StalloDellaBattagliaTest test_01_14_2_il_tattico_prende_il_passo_che_puo_pagare_e_non_soltanto_il_piu_vicino] : XCTAssertEqual failed: ("muovi(sciame: sciame-1, percorso: [Motore.Cella(riga: 1, colonna: 6)])") is not equal to ("muovi(sciame: sciame-1, percorso: [Motore.Cella(riga: 2, colonna: 5)])")
+
+== MUTAZIONE: il tattico non usa mai il passo che spende il turno
+   file: Codice/Sources/Motore/TatticoBattaglia.swift
+   filtro: PassoSemprePossibileTest|StalloDellaBattagliaTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_due_schieramenti_ingombranti_si_incontrano_e_combattono
+   FALLITA: MotoreTest.StalloDellaBattagliaTest test_01_10_7_1_la_colonna_non_e_piu_fermata_e_la_battaglia_si_combatte
+     MotoreTest/PassoSemprePossibileTest.swift:253: error: -[MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere] : failed - il tattico fa avanzare il reparto ingombrante
+     MotoreTest/PassoSemprePossibileTest.swift:221: error: -[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_due_schieramenti_ingombranti_si_incontrano_e_combattono] : XCTUnwrap failed: expected non-nil value of type "EsitoBattaglia" - giocatore: la battaglia si conclude
+     MotoreTest/StalloDellaBattagliaTest.swift:149: error: -[MotoreTest.StalloDellaBattagliaTest test_01_10_7_1_la_colonna_non_e_piu_fermata_e_la_battaglia_si_combatte] : XCTAssertNotNil failed - la battaglia si conclude
+     MotoreTest/StalloDellaBattagliaTest.swift:151: error: -[MotoreTest.StalloDellaBattagliaTest test_01_10_7_1_la_colonna_non_e_piu_fermata_e_la_battaglia_si_combatte] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - si sono colpiti
+
+== MUTAZIONE: lo stallo non si dichiara più (tolta la rete di sicurezza)
+   file: Codice/Sources/Motore/TatticoBattaglia.swift
+   filtro: PassoSemprePossibileTest|StalloDellaBattagliaTest
+   uscita di swift test: 1
+   FALLITA: MotoreTest.PassoSemprePossibileTest test_01_10_7_1_dietro_un_muro_di_ostacoli_lo_stallo_c_e_ancora_e_l_avversario_si_ritira
+   FALLITA: MotoreTest.StalloDellaBattagliaTest test_01_15_2_4_il_tattico_del_giocatore_non_si_arrende_per_uno_stallo
+     MotoreTest/PassoSemprePossibileTest.swift:300: error: -[MotoreTest.PassoSemprePossibileTest test_01_10_7_1_dietro_un_muro_di_ostacoli_lo_stallo_c_e_ancora_e_l_avversario_si_ritira] : XCTAssertTrue failed
+     MotoreTest/PassoSemprePossibileTest.swift:307: error: -[MotoreTest.PassoSemprePossibileTest test_01_10_7_1_dietro_un_muro_di_ostacoli_lo_stallo_c_e_ancora_e_l_avversario_si_ritira] : XCTUnwrap failed: expected non-nil value of type "EsitoBattaglia"
+     MotoreTest/StalloDellaBattagliaTest.swift:132: error: -[MotoreTest.StalloDellaBattagliaTest test_01_15_2_4_il_tattico_del_giocatore_non_si_arrende_per_uno_stallo] : XCTAssertEqual failed: ("fineTurno") is not equal to ("dichiaraResa")
+     MotoreTest/StalloDellaBattagliaTest.swift:133: error: -[MotoreTest.StalloDellaBattagliaTest test_01_15_2_4_il_tattico_del_giocatore_non_si_arrende_per_uno_stallo] : XCTAssertTrue failed
+

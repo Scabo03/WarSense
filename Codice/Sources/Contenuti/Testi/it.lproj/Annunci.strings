@@ -52,6 +52,9 @@
 "cella.ostacolo_contenuto" = "ostacolo";
 "cella.occupante" = "%@, %@";
 "cella.disponibile" = "costa %d, restano %d";
+/* Il passo che spende tutto il turno (01 §9.5.0.4, 02 §3.3.1; incarico 33): la cella lo dichiara al posto
+   del costo e del residuo, prima della conferma. */
+"cella.disponibile_tutto_il_turno" = "costa tutto il volume del turno, %d";
 "cella.bersaglio" = "%@, %@";
 "deck.intestazione" = "Riserve da schierare";
 "deck.volume" = "volume %d";
@@ -90,6 +93,9 @@
 "battaglia.reparto_elite" = "reparto scelto: per l'addestramento superiore resta ai tuoi ordini anche in mischia";
 "pannello.designa_movimento" = "Scegli la destinazione sulla griglia";
 "pannello.designazione_avviata" = "Scegli la cella di destinazione e attivala per confermare";
+/* La designazione di un reparto che ha almeno un passo che spende tutto il turno (02 §9.2.3; incarico 33):
+   la conseguenza si dichiara una volta sola, qui; il costo lo dichiara ciascuna cella. */
+"pannello.designazione_avviata_tutto_il_turno" = "Scegli la cella di destinazione e attivala per confermare. Un passo che costa tutto il volume del turno non lascia volume per spostare o schierare altro in questo turno";
 "pannello.designazione_annullata" = "Designazione annullata";
 "direzione.nord_ovest" = "Vai a nord ovest";
 "direzione.nord_est" = "Vai a nord est";

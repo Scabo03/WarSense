@@ -67,13 +67,12 @@ final class SalvataggiBuild32Test: XCTestCase {
 
     // MARK: - Le versioni
 
-    func test_incarico_32_i_valori_sono_alla_0_16_0_con_la_0_15_0_fra_le_compatibili() throws {
-        XCTAssertEqual(valori.versione, "0.16.0")
-        XCTAssertEqual(valori.versioneEffettiva, "0.16.0", "la fabbrica coincide con le proprie impronte")
+    /// La versione corrente e gli schemi li pretende la prova dei salvataggi della build più recente
+    /// (`SalvataggiBuild33Test`, dall'incarico 33): qui resta che la 0.15.0 è fra le compatibili.
+    func test_incarico_32_la_0_15_0_e_fra_le_compatibili() throws {
+        XCTAssertEqual(valori.versioneEffettiva, valori.versione, "la fabbrica coincide con le proprie impronte")
         XCTAssertTrue(valori.versioniCompatibili.contains(CopioniBuild32.versione))
-        XCTAssertFalse(valori.versioniCompatibili.contains("0.16.0"), "la versione corrente non si dichiara compatibile con sé stessa")
-        XCTAssertEqual([Fondazione.schemaCorrente, FondazioneCampagna.schemaCorrente, FondazioneRegno.schemaCorrente], [2, 9, 2],
-                       "gli schemi dei tre giornali non cambiano")
+        XCTAssertFalse(valori.versioniCompatibili.contains(valori.versione), "la versione corrente non si dichiara compatibile con sé stessa")
         for fixture in [Self.campagna, Self.regno, Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagna),
                         Self.inRitirata, Self.inCorso, Self.chiusaAlPrimoComando] {
             XCTAssertTrue(try righe(fixture).first?.contains("\"versione_valori\":\"0.15.0\"") == true, fixture.path)
@@ -124,7 +123,7 @@ final class SalvataggiBuild32Test: XCTestCase {
         let impronta = await sessione.impronta()
         XCTAssertEqual(impronta, try self.impronta(Self.campagna))
         let oggi = try righe(cartella), allora = try righe(Self.campagna)
-        XCTAssertEqual(oggi.first?.replacingOccurrences(of: "\"versione_valori\":\"0.16.0\"", with: "\"versione_valori\":\"0.15.0\""), allora.first)
+        XCTAssertEqual(oggi.first?.replacingOccurrences(of: "\"versione_valori\":\"\(valori.versione)\"", with: "\"versione_valori\":\"0.15.0\""), allora.first)
         XCTAssertEqual(Array(oggi.dropFirst()), Array(allora.dropFirst()))
     }
 

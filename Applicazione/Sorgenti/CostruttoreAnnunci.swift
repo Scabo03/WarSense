@@ -56,10 +56,22 @@ struct CostruttoreAnnunci {
         let esito = motore.valida(.muovi(sciame: id, percorso: percorso), parte: .giocatore, stato: stato)
         switch esito {
         case .valido(let costi):
+            // Il passo che spende tutto il turno lo dichiara prima della conferma (01 §9.5.0.4, 02 §3.3.1;
+            // incarico 33): chi lo sceglie sa che in quel turno non sposterà né schiererà altro.
+            if costi.tuttoIlTurno {
+                return [testi.frase("cella.disponibile_tutto_il_turno", Int(costi.volume)).testo]
+            }
             return [testi.frase("cella.disponibile", Int(costi.volume), Int(costi.residuoDopo)).testo]
         case .nonValido(let motivo):
             return [testi.termine(motivo.rawValue).testo]
         }
+    }
+
+    /// L'annuncio con cui comincia la designazione di uno spostamento (02 §9.2.1, §9.2.3): se almeno un
+    /// passo del reparto spende tutto il turno, la conseguenza si dichiara qui, una volta sola.
+    func annuncioDesignazioneMovimento(per id: IdSciame) -> TestoLocalizzato {
+        testi.frase(vista.unPassoSpendeTuttoIlTurno(per: id)
+                    ? "pannello.designazione_avviata_tutto_il_turno" : "pannello.designazione_avviata")
     }
 
     /// Il percorso verso la destinazione: regola di gioco, calcolata dal Motore (00 §3.2).

@@ -359,6 +359,8 @@ public struct BancoRegno: Sendable {
         public let perseSenzaPerdite: Int
         /// Le battaglie concluse perché l'avversario è uscito da uno stallo ritirandosi (incarico 33).
         public let uscitePerStallo: Int
+        /// Le battaglie concluse senza che nessuna delle due parti togliesse un punto vita all'altra.
+        public let senzaColpi: Int
         public let atomiPartiti: Int
         public let atomiRientrati: Int
         public let formazioniPartite: Int
@@ -392,6 +394,7 @@ public struct BancoRegno: Sendable {
             case vinteSenzaPerdite = "vinte_senza_perdite"
             case perseSenzaPerdite = "perse_senza_perdite"
             case uscitePerStallo = "uscite_per_stallo"
+            case senzaColpi = "senza_colpi"
             case atomiPartiti = "atomi_partiti"
             case atomiRientrati = "atomi_rientrati"
             case formazioniPartite = "formazioni_partite"
@@ -479,7 +482,7 @@ public struct BancoRegno: Sendable {
             var esitoCampagna: EsitoCampagna?
             var conclusione = "nessuna"
             var battaglie = 0, vinte = 0, perse = 0, giornate = 0
-            var vinteSenzaPerdite = 0, perseSenzaPerdite = 0, uscitePerStallo = 0
+            var vinteSenzaPerdite = 0, perseSenzaPerdite = 0, uscitePerStallo = 0, senzaColpi = 0
             var respinte = 0, primaRespinta: String?
             if motoreRegno.valida(.apriCampagna(fronte: fronte.identificatore), stato: stato).eValido {
                 guard let base = scenari[fronte.scenario] else { throw Errore.fronteSenzaScenario(fronte.scenario) }
@@ -497,7 +500,7 @@ public struct BancoRegno: Sendable {
                 violazioni.formUnion(partita.violazioni)
                 battaglie = partita.battaglie; vinte = partita.vinte; perse = partita.perse
                 vinteSenzaPerdite = partita.vinteSenzaPerdite; perseSenzaPerdite = partita.perseSenzaPerdite
-                uscitePerStallo = partita.uscitePerStallo
+                uscitePerStallo = partita.uscitePerStallo; senzaColpi = partita.senzaColpi
                 giornate = partita.giornate
                 respinte = partita.proposteAvversarieRespinte ?? 0
                 primaRespinta = partita.primaPropostaRespinta
@@ -509,7 +512,7 @@ public struct BancoRegno: Sendable {
                         conclusione: "ferma", vincitore: nil, giornate: giornate, battaglie: battaglie,
                         vinte: vinte, perse: perse, vinteSenzaPerdite: vinteSenzaPerdite,
                         perseSenzaPerdite: perseSenzaPerdite, uscitePerStallo: uscitePerStallo,
-                        atomiPartiti: atomiPartiti, atomiRientrati: 0,
+                        senzaColpi: senzaColpi, atomiPartiti: atomiPartiti, atomiRientrati: 0,
                         formazioniPartite: formazioniPartite, formazioniRientrate: 0, entrata: [:],
                         leveOrdinate: 0, atomiReclutati: 0, mantenimento: 0, repartiSciolti: 0,
                         miglioramentiOrdinati: 0, mantenimentiOrdinati: 0, formazioniDiReclute: 0,
@@ -596,7 +599,8 @@ public struct BancoRegno: Sendable {
                 seme: seme, condotta: condotta, anno: stato.anno - 1, fronte: fronte.identificatore,
                 conclusione: conclusione, vincitore: esitoCampagna?.vincitore?.rawValue, giornate: giornate,
                 battaglie: battaglie, vinte: vinte, perse: perse, vinteSenzaPerdite: vinteSenzaPerdite,
-                perseSenzaPerdite: perseSenzaPerdite, uscitePerStallo: uscitePerStallo, atomiPartiti: atomiPartiti,
+                perseSenzaPerdite: perseSenzaPerdite, uscitePerStallo: uscitePerStallo, senzaColpi: senzaColpi,
+                atomiPartiti: atomiPartiti,
                 atomiRientrati: atomiRientrati, formazioniPartite: formazioniPartite,
                 formazioniRientrate: formazioniRientrate, entrata: mappa(entrata), leveOrdinate: leve,
                 atomiReclutati: atomiReclutati, mantenimento: mantenimento, repartiSciolti: repartiSciolti,
@@ -683,7 +687,7 @@ public enum BancoRegnoDaRigaDiComando {
                       "anni_giocati=\(giocati.count)", "anni_previsti=\(anniPrevisti)",
                       "errori=\(numeroErrori)"].joined(separator: ","))
         for errore in raccolta.tuttiGliErrori() { righe.append("regno.errore=" + errore) }
-        righe.append("condotta|fronte|anni|vinte|perse|interrotte_dall_inverno|ferme|battaglie_ogni_10_giornate|giornate_mediana|battaglie_per_anno_x100|atomi_partiti_mediana|atomi_rientrati_mediana|atomi_reclutati_mediana|mantenimento_mediana|anni_con_reparti_sciolti|miglioramenti_ordinati|mantenimenti_ordinati|anni_con_arrivi_a_campagna_aperta|anni_con_formazioni_in_patria|anni_con_violazioni|anni_con_proposte_avversarie_respinte|battaglie|battaglie_vinte|battaglie_perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo")
+        righe.append("condotta|fronte|anni|vinte|perse|interrotte_dall_inverno|ferme|battaglie_ogni_10_giornate|giornate_mediana|battaglie_per_anno_x100|atomi_partiti_mediana|atomi_rientrati_mediana|atomi_reclutati_mediana|mantenimento_mediana|anni_con_reparti_sciolti|miglioramenti_ordinati|mantenimenti_ordinati|anni_con_arrivi_a_campagna_aperta|anni_con_formazioni_in_patria|anni_con_violazioni|anni_con_proposte_avversarie_respinte|battaglie|battaglie_vinte|battaglie_perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi")
         for condotta in MisuraFrequenzaBattaglie.Condotta.allCases {
             let identificatori: [String] = valoriRegno.fronti.map { $0.identificatore }
             let fronti: [String] = identificatori + ["tutti"]
@@ -716,6 +720,7 @@ public enum BancoRegnoDaRigaDiComando {
                 func somma(_ campo: (BancoRegno.Anno) -> Int) -> String { String(gruppo.reduce(0) { $0 + campo($1) }) }
                 colonne += [String(battaglie), somma { $0.vinte }, somma { $0.perse }]
                 colonne += [somma { $0.vinteSenzaPerdite }, somma { $0.perseSenzaPerdite }, somma { $0.uscitePerStallo }]
+                colonne += [somma { $0.senzaColpi }]
                 righe.append(colonne.joined(separator: "|"))
             }
         }

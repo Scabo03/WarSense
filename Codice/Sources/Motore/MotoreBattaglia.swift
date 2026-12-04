@@ -292,7 +292,17 @@ public struct MotoreBattaglia: Sendable {
             }
             c = max(valori.minimi.costoPiazzamentoMinimo,
                     modificatore(.coefficienteCostoMovimento, stato).applicato(a: c))
-            guard c <= bilancio.disponibile else { return .nonValido(.volumeInsufficiente) }
+            if c > bilancio.disponibile {
+                // IL PASSO SEMPRE POSSIBILE (01 §9.5.0.4; decisione del titolare del 25 novembre 2026,
+                // incarico 33): un reparto può sempre fare un passo di UNA cella spendendo TUTTO il volume
+                // del turno, anche quando il passo costerebbe più del volume disponibile. «Tutto il volume
+                // del turno» vuol dire che il turno è intatto: nulla è stato ancora speso, e dopo il passo
+                // non resta nulla. Un reparto troppo ingombrante si muove lento, un passo per turno e
+                // nient'altro di ciò che il volume paga, ma non resta immobile. Vale per le due parti,
+                // perché è la validazione comune.
+                guard percorso.count == 1, bilancio.spesa == 0 else { return .nonValido(.volumeInsufficiente) }
+                return .valido(CostiDichiarati(volume: bilancio.disponibile, residuoDopo: 0, tuttoIlTurno: true))
+            }
             return .valido(CostiDichiarati(volume: c, residuoDopo: bilancio.disponibile - c))
 
         case .tira(let id, let bersaglioId):
@@ -754,65 +764,18 @@ public struct MotoreBattaglia: Sendable {
         return stato.parteDiTurno == parte ? max(regime, stato.bilancio[parte]?.disponibile ?? 0) : regime
     }
 
-    /// Vero se le due parti NON POSSONO PIÙ INCONTRARSI (01 §10.7.1; incarico 32): nessun contatto in
-    /// corso, e fra le righe che ciascuna può ancora raggiungere col volume di un turno pieno ne resta
-    /// almeno una in mezzo, e nessun tiro la supera. È lo stallo di due schieramenti troppo ingombranti
-    /// per avanzare: i reparti possono al più spostarsi di lato, e la battaglia non avrebbe fine. Il
-    /// costo cresce con la profondità, sicché le righe raggiungibili si contano una per una finché il
-    /// volume basta. Vale dal secondo turno di ciascuno, perché il primo ha il budget maggiorato.
-    /// Funzione dello stato soltanto.
-    public func nonPossonoPiuIncontrarsi(_ stato: StatoBattaglia) -> Bool {
-        guard stato.esito == nil, stato.contatti.isEmpty,
-              Parte.allCases.allSatisfy({ (stato.turniGiocati[$0] ?? 0) > 1 }) else { return false }
-        let f = formato(stato)
-        let regime = f.budgetVolumeBase + f.quotaRiporto.applicato(a: f.budgetVolumeBase)
-        let ultimo = stato.griglia.righe - 1
-
-        /// L'avanzamento più alto che un reparto può raggiungere partendo da quello indicato.
-        func raggiunge(_ id: IdentificatoreDati, atomi: Int64, parte: Parte, da corrente: Int) -> Int {
-            var avanzamento = corrente
-            while avanzamento < ultimo {
-                let riga = parte == .giocatore ? stato.griglia.righe - (avanzamento + 1) : 1 + (avanzamento + 1)
-                let grezzo = costo(archetipo: id, atomi: atomi, cella: Cella(riga: riga, colonna: 1), parte: parte, stato: stato)
-                let c = max(valori.minimi.costoPiazzamentoMinimo,
-                            modificatore(.coefficienteCostoMovimento, stato).applicato(a: grezzo))
-                guard c <= regime else { break }
-                avanzamento += 1
-            }
-            return avanzamento
-        }
-        /// I reparti di una parte, in campo o ancora schierabili: quanto avanti arrivano e quanto tirano.
-        func reparti(di parte: Parte) -> [(avanzamento: Int, gittata: Int)] {
-            func tiro(_ id: IdentificatoreDati, munizioni: Int) -> Int {
-                let a = archetipo(id)
-                return a.offesaTiro != nil && munizioni > 0 ? gittataEffettiva(a.gittata, stato: stato) : 0
-            }
-            var esito = stato.sciami.values.filter { $0.parte == parte }.map { sciame in
-                (avanzamento: raggiunge(sciame.archetipo, atomi: sciame.atomiIniziali, parte: parte,
-                                        da: stato.griglia.avanzamento(di: sciame.posizione, per: parte)),
-                 gittata: tiro(sciame.archetipo, munizioni: sciame.munizioni))
-            }
-            for elemento in stato.deck[parte] ?? [] where elemento.esemplari > 0 {
-                let a = archetipo(elemento.archetipo)
-                guard elemento.atomi * a.volumePerAtomo <= regime else { continue }
-                esito.append((avanzamento: raggiunge(elemento.archetipo, atomi: elemento.atomi, parte: parte, da: 0),
-                              gittata: tiro(elemento.archetipo, munizioni: a.dotazioneMunizioni)))
-            }
-            return esito
-        }
-        let miei = reparti(di: .giocatore), suoi = reparti(di: .avversario)
-        guard let mio = miei.map(\.avanzamento).max(), let suo = suoi.map(\.avanzamento).max() else { return false }
-        func lontani(_ avanzamento: Int, _ altro: Int, oltre distanza: Int) -> Bool { ultimo - avanzamento - altro > distanza }
-        return lontani(mio, suo, oltre: 1)
-            && miei.allSatisfy { lontani($0.avanzamento, suo, oltre: max(1, $0.gittata)) }
-            && suoi.allSatisfy { lontani($0.avanzamento, mio, oltre: max(1, $0.gittata)) }
-    }
-
-    /// Vero se nessuna delle due parti può più AVVICINARSI all'altra né colpirla (01 §10.7.1; incarico
-    /// 32): nessun contatto e nessun divieto d'ingaggio in corso, che passa; e per ciascuna, col volume di
-    /// un turno pieno e le azioni di tutti i reparti, nessun piazzamento, nessun ingaggio, nessun tiro e
-    /// nessun passo che porti un reparto più vicino al nemico che gli è più vicino. È l'altra forma dello
-    /// stallo: una colonna fermata da un proprio reparto che non può andare oltre. Funzione dello stato.
+    /// LO STALLO (01 §10.7.1; incarico 32). Vero se nessuna delle due parti può più AVVICINARSI all'altra né
+    /// colpirla: nessun contatto e nessun divieto d'ingaggio in corso, che passa; e per ciascuna, col volume
+    /// di un turno pieno e intatto e le azioni di tutti i reparti, nessun piazzamento, nessun ingaggio,
+    /// nessun tiro e nessun passo che porti un reparto più vicino al nemico che gli è più vicino. Funzione
+    /// dello stato.
+    ///
+    /// Dall'incarico 33 è la sola forma dello stallo, ed è una rete di sicurezza. Con IL PASSO SEMPRE
+    /// POSSIBILE (01 §9.5.0.4) un reparto ingombrante non è più fermo, e la forma aritmetica che la build 33
+    /// aveva accanto a questa (`nonPossonoPiuIncontrarsi`: le righe che ciascuno poteva raggiungere col
+    /// volume di un turno) non può più essere vera, sicché è tolta. Questa interroga la validazione, e la
+    /// regola del passo la vede da sé: resta vera soltanto quando ogni passo che avvicina è chiuso da celle
+    /// occupate o da ostacoli.
     public func nessunoPuoAvvicinarsi(_ stato: StatoBattaglia) -> Bool {
         guard stato.esito == nil, stato.contatti.isEmpty,
               !stato.divietoIngaggio.values.contains(where: { $0 >= stato.giro }),

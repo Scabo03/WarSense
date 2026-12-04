@@ -393,8 +393,11 @@ final class SchermataBattaglia: UIViewController {
                 guard let self else { return }
                 self.designazione = .movimento(sciame: sciame.id)
                 if let stato = self.statoCorrente { self.aggiorna(con: stato) }
+                // Il testo lo compone il costruttore degli annunci, che chiede al Motore se un passo del
+                // reparto spende tutto il turno (01 §9.5.0.4): la schermata non calcola dati di gioco.
                 self.chiudiPannello(cella: sciame.posizione, poi: nil,
-                                    annunciando: self.testi.frase("pannello.designazione_avviata"))
+                                    annunciando: self.costruttore?.annuncioDesignazioneMovimento(per: sciame.id)
+                                        ?? self.testi.frase("pannello.designazione_avviata"))
             })
         }
         // Evacuazione durante la ritirata (01 §10.4).

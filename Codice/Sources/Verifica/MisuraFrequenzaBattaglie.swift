@@ -69,6 +69,11 @@ public struct MisuraFrequenzaBattaglie: Sendable {
         /// Quante battaglie si sono concluse perché l'avversario è USCITO DA UNO STALLO ritirandosi (01
         /// §10.7.1; incarico 33): lo dice il tattico, che è il solo a sapere perché ha dichiarato la resa.
         public let uscitePerStallo: Int
+        /// Quante battaglie si sono concluse senza che NESSUNO COLPISSE (incarico 33): nessun punto vita
+        /// tolto ad alcuna delle due parti. È più stretto di «senza perdite», che conta gli atomi: un
+        /// reparto ridotto a un atomo può essere colpito e arrendersi senza perderlo (S30d), e quella
+        /// battaglia è stata combattuta.
+        public let senzaColpi: Int
         public let daImboscata: Int
         public let fine: Fine
         public let armatiGiocatore: Int
@@ -101,6 +106,7 @@ public struct MisuraFrequenzaBattaglie: Sendable {
             case vinteSenzaPerdite = "vinte_senza_perdite"
             case perseSenzaPerdite = "perse_senza_perdite"
             case uscitePerStallo = "uscite_per_stallo"
+            case senzaColpi = "senza_colpi"
             case daImboscata = "da_imboscata"
             case armatiGiocatore = "armati_giocatore"
             case armatiAvversario = "armati_avversario"
@@ -172,7 +178,7 @@ public struct MisuraFrequenzaBattaglie: Sendable {
         var giornoUltimaRiunione = Int.min
         var giornateBattaglie: [Int] = []
         var vinte = 0, perse = 0, vinteSenzaPerdite = 0, perseSenzaPerdite = 0, daImboscata = 0
-        var uscitePerStallo = 0
+        var uscitePerStallo = 0, senzaColpi = 0
         func atomi(_ reparti: [Reparto]) -> Int { reparti.reduce(0) { $0 + $1.atomi } }
         let giornoIniziale = stato.giorno
         var passi = 0
@@ -205,9 +211,10 @@ public struct MisuraFrequenzaBattaglie: Sendable {
             while let battaglia = stato.battaglieInSospeso.first {
                 let esito: EsitoInCampagna
                 switch giocaBattagliaComeAlBanco(battaglia, stato: stato) {
-                case .conclusa(let e, let perStallo):
+                case .conclusa(let e, let perStallo, let nessunColpo):
                     esito = e
                     if perStallo { uscitePerStallo += 1 }
+                    if nessunColpo { senzaColpi += 1 }
                 case .nonGiocabile: return "battaglia_non_giocabile:giorno=\(battaglia.giorno)"
                 case .nonConclusa(let trovata):
                     // I motivi sono chiavi con i loro valori, come le altre uscite del programma di
@@ -321,7 +328,7 @@ public struct MisuraFrequenzaBattaglie: Sendable {
                        primaBattaglia: giornateBattaglie.first.map { $0 - giornoIniziale + 1 },
                        vinte: vinte, perse: perse, vinteSenzaPerdite: vinteSenzaPerdite,
                        perseSenzaPerdite: perseSenzaPerdite, uscitePerStallo: uscitePerStallo,
-                       daImboscata: daImboscata, fine: fine,
+                       senzaColpi: senzaColpi, daImboscata: daImboscata, fine: fine,
                        armatiGiocatore: armati(.giocatore, stato), armatiAvversario: armati(.avversario, stato),
                        motivoFerma: motivoFerma, violazioni: violazioni.sorted(),
                        giornoPrimaViolazione: giornoPrimaViolazione,
@@ -338,8 +345,9 @@ public struct MisuraFrequenzaBattaglie: Sendable {
 
     /// Com'è finita una battaglia giocata al banco.
     enum EsitoAlBanco {
-        /// Conclusa: l'esito da piegare in campagna, e se l'ha chiusa l'avversario uscendo da uno stallo.
-        case conclusa(EsitoInCampagna, perStallo: Bool)
+        /// Conclusa: l'esito da piegare in campagna, se l'ha chiusa l'avversario uscendo da uno stallo, e
+        /// se nessuna delle due parti ha tolto un punto vita all'altra.
+        case conclusa(EsitoInCampagna, perStallo: Bool, nessunColpo: Bool)
         /// Non conclusa entro i tetti: com'era quando la si è fermata (incarico 32).
         case nonConclusa(DiagnosiBattaglia)
         /// Lo scenario o l'ufficiale mancano: la battaglia non si può giocare.
@@ -378,7 +386,7 @@ public struct MisuraFrequenzaBattaglie: Sendable {
                                                   ultimi: ultimi, motore: motoreB))
         }
         return .conclusa(PonteCampagnaBattaglia.esito(da: sb, per: battaglia, stato: stato, valori: motore.valori),
-                         perStallo: perStallo)
+                         perStallo: perStallo, nessunColpo: sb.perditeSubite.values.reduce(0, +) == 0)
     }
 
     // MARK: - La condotta competente: quella del banco, con lo sfasamento
@@ -565,7 +573,7 @@ public enum FrequenzaBattaglieDaRigaDiComando {
         righe.append("frequenza.versione_valori=\(valori.versioneEffettiva)")
         righe.append(["frequenza.partite_per_cella=\(partite)", "giornate_massime=\(giornateMassime)",
                       "partite_giocate=\(giocate.count)", "partite_previste=\(compiti.count)"].joined(separator: ","))
-        righe.append("formato|condotta|partite|battaglie_ogni_10_giornate|battaglie_per_partita|prima_battaglia_mediana|partite_senza_battaglie|giornate_mediana|giornate_min|giornate_max|fine_avversario_senza_armati|fine_giocatore_senza_armati|fine_limite|ferma|giornate_mediane_fino_alla_fine_naturale|partite_con_violazioni|battaglie|vinte|perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo")
+        righe.append("formato|condotta|partite|battaglie_ogni_10_giornate|battaglie_per_partita|prima_battaglia_mediana|partite_senza_battaglie|giornate_mediana|giornate_min|giornate_max|fine_avversario_senza_armati|fine_giocatore_senza_armati|fine_limite|ferma|giornate_mediane_fino_alla_fine_naturale|partite_con_violazioni|battaglie|vinte|perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi")
         for r in MisuraFrequenzaBattaglie.riepiloga(giocate) {
             let vinte = r.fini[.avversarioSenzaArmati, default: 0], perse = r.fini[.giocatoreSenzaArmati, default: 0]
             let alLimite = r.fini[.limite, default: 0], ferme = r.fini[.ferma, default: 0]
@@ -585,7 +593,7 @@ public enum FrequenzaBattaglieDaRigaDiComando {
                           "\(conViolazioni)",
                           somma { $0.battaglie }, somma { $0.vinte }, somma { $0.perse },
                           somma { $0.vinteSenzaPerdite }, somma { $0.perseSenzaPerdite },
-                          somma { $0.uscitePerStallo }].joined(separator: "|"))
+                          somma { $0.uscitePerStallo }, somma { $0.senzaColpi }].joined(separator: "|"))
         }
         return Rapporto(grezzi: grezzi, testo: righe.joined(separator: "\n"), partite: giocate)
     }

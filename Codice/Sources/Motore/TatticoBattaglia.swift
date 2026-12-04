@@ -84,15 +84,14 @@ public struct TatticoBattaglia: Sendable {
         return motore.proporzionePerdite(per: parte, stato: stato) >= sogliaDiResa
     }
 
-    /// LO STALLO (01 §10.7.1; incarico 32): le due parti non possono più incontrarsi, per quanto
-    /// avanzino, oppure nessuna delle due può più avvicinarsi all'altra. È l'avversario a uscirne,
-    /// ritirandosi: la sconfitta è una decisione e non un calcolo (01 §15.2.4), e una battaglia in cui
-    /// nessuno può raggiungere l'altro non può restare aperta. Accade a due schieramenti troppo
-    /// ingombranti per avanzare, come i due gruppi di ventiquattro fanti pesanti e dodici cavalieri degli
-    /// scenari.
+    /// LO STALLO (01 §10.7.1; incarico 32): nessuna delle due parti può più avvicinarsi all'altra né
+    /// colpirla. È l'avversario a uscirne, ritirandosi: la sconfitta è una decisione e non un calcolo
+    /// (01 §15.2.4), e una battaglia in cui nessuno può raggiungere l'altro non può restare aperta. Fino
+    /// alla build 33 accadeva a due schieramenti troppo ingombranti per avanzare; col passo sempre
+    /// possibile (01 §9.5.0.4; incarico 33) quelli avanzano, e questa resta la rete di sicurezza per i
+    /// casi in cui ogni via è chiusa.
     private func convieneUscireDalloStallo(stato: StatoBattaglia) -> Bool {
-        parte == .avversario && stato.resaDichiarataDa == nil
-            && (motore.nonPossonoPiuIncontrarsi(stato) || motore.nessunoPuoAvvicinarsi(stato))
+        parte == .avversario && stato.resaDichiarataDa == nil && motore.nessunoPuoAvvicinarsi(stato)
     }
 
     private func comandoDiRitirata(stato: StatoBattaglia) -> ComandoBattaglia? {
@@ -167,7 +166,20 @@ public struct TatticoBattaglia: Sendable {
 
     // MARK: - Azioni dei reparti
 
+    /// Tiro, ingaggio, oppure un passo verso il nemico più vicino, reparto per reparto.
+    ///
+    /// IL PASSO CHE SPENDE TUTTO IL TURNO (01 §9.5.0.4; incarico 33) si tiene per ultimo: nel primo giro
+    /// ogni reparto tira, ingaggia o fa il passo che il volume paga; soltanto se nessuno ha trovato nulla
+    /// da fare un reparto che non può pagare il proprio passo lo fa spendendo il turno intero. Quel passo
+    /// vuole il volume intatto e non ne lascia: fatto per primo fermerebbe ogni altro reparto, turno dopo
+    /// turno, per far avanzare il più lento. Così gli agili arrivano per primi e l'ingombrante li segue
+    /// quando non hanno più volume da spendere.
     private func comandoDiReparto(stato: StatoBattaglia) -> ComandoBattaglia? {
+        comandoDiReparto(stato: stato, spendendoTuttoIlTurno: false)
+            ?? comandoDiReparto(stato: stato, spendendoTuttoIlTurno: true)
+    }
+
+    private func comandoDiReparto(stato: StatoBattaglia, spendendoTuttoIlTurno: Bool) -> ComandoBattaglia? {
         let nemici = stato.sciamiOrdinati.filter { $0.parte == parte.avversaria }
         guard !nemici.isEmpty else { return nil }
         for sciame in stato.sciamiOrdinati
@@ -197,9 +209,10 @@ public struct TatticoBattaglia: Sendable {
                 // contatto: la battaglia non finiva.
                 for passo in passi
                 where stato.griglia.distanza(passo, vicino.posizione)
-                        < stato.griglia.distanza(sciame.posizione, vicino.posizione)
-                    && motore.valida(.muovi(sciame: sciame.id, percorso: [passo]),
-                                     parte: parte, stato: stato).eValido {
+                        < stato.griglia.distanza(sciame.posizione, vicino.posizione) {
+                    guard let costi = motore.valida(.muovi(sciame: sciame.id, percorso: [passo]),
+                                                    parte: parte, stato: stato).costi,
+                          costi.tuttoIlTurno == spendendoTuttoIlTurno else { continue }
                     return .muovi(sciame: sciame.id, percorso: [passo])
                 }
             }

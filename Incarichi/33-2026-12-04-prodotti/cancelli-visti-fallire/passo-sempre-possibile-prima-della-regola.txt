@@ -1,0 +1,16 @@
+# PassoSemprePossibileTest sul codice di gioco della build 33 (commit 03ee1ac più il solo campo CostiDichiarati.tuttoIlTurno, senza la regola).
+# Comando: swift test --filter PassoSemprePossibileTest. Tre prove falliscono e il processo delle prove cade
+# sulla precondizione di MotoreBattaglia.applica (comando.non.valido) alla prima che applica il passo.
+
+Test Case '-[MotoreTest.PassoSemprePossibileTest test_01_10_7_1_dietro_un_muro_di_ostacoli_lo_stallo_c_e_ancora_e_l_avversario_si_ritira]' passed (0.009 seconds).
+Tests/MotoreTest/PassoSemprePossibileTest.swift:279: error: -[MotoreTest.PassoSemprePossibileTest test_01_10_7_1_due_reparti_ingombranti_non_sono_piu_in_stallo] : XCTAssertFalse failed
+Tests/MotoreTest/PassoSemprePossibileTest.swift:281: error: -[MotoreTest.PassoSemprePossibileTest test_01_10_7_1_due_reparti_ingombranti_non_sono_piu_in_stallo] : XCTAssertFalse failed
+Tests/MotoreTest/PassoSemprePossibileTest.swift:282: error: -[MotoreTest.PassoSemprePossibileTest test_01_10_7_1_due_reparti_ingombranti_non_sono_piu_in_stallo] : XCTAssertNotEqual failed: ("dichiaraResa") is equal to ("dichiaraResa")
+Test Case '-[MotoreTest.PassoSemprePossibileTest test_01_10_7_1_due_reparti_ingombranti_non_sono_piu_in_stallo]' failed (0.100 seconds).
+Tests/MotoreTest/PassoSemprePossibileTest.swift:265: error: -[MotoreTest.PassoSemprePossibileTest test_01_10_7_1_l_avversario_che_si_ritira_riporta_indietro_anche_il_reparto_ingombrante] : failed - il reparto lontano dalla riga più arretrata vi torna
+Test Case '-[MotoreTest.PassoSemprePossibileTest test_01_10_7_1_l_avversario_che_si_ritira_riporta_indietro_anche_il_reparto_ingombrante]' failed (0.007 seconds).
+Tests/MotoreTest/PassoSemprePossibileTest.swift:247: error: -[MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere] : failed - il tattico fa avanzare il reparto ingombrante
+Test Case '-[MotoreTest.PassoSemprePossibileTest test_01_14_2_il_tattico_spende_tutto_il_turno_in_un_passo_soltanto_quando_non_ha_altro_da_muovere]' failed (0.007 seconds).
+Test Case '-[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_chi_puo_pagare_paga_il_costo_orderror: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest MotoreTest.PassoSemprePossibileTest/test_01_10_7_1_dietro_un_muro_di_ostacoli_lo_stallo_c_e_ancora_e_l_avversario_si_ritira,MotoreTest.PassoSemprePossibileTest/test_01_10_7_1_due_reparti_ingombranti_non_sono_piu_in_stallo,MotoreTest.PassoSemprePossibileTest/test_01_10_7_1_l_avversario_che_si_ritira_riporta_indietro_anche_il_reparto_ingombrante,MotoreTest.PassoSemprePossibileTest/test_01_14_2_il_tattico_spende_tutto_il
+Test Case '-[MotoreTest.PassoSemprePossibileTest test_01_9_5_0_4_chi_puo_pagare_paga_il_costo_ordinario]' passed (0.006 seconds).
+Motore/MotoreBattaglia.swift:378: Precondition failed: comando.non.valido

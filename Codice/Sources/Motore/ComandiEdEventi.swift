@@ -48,6 +48,14 @@ public enum MotivoNonValido: String, Codable, Hashable, Sendable, CaseIterable {
 public struct CostiDichiarati: Hashable, Codable, Sendable {
     public let volume: Int64
     public let residuoDopo: Int64
+    /// Vero se il comando è IL PASSO CHE SPENDE TUTTO IL TURNO (01 §9.5.0.4; incarico 33): un passo di una
+    /// cella che costerebbe più del volume disponibile e che il reparto fa lo stesso, a volume del turno
+    /// intatto, spendendolo tutto. L'annuncio lo dichiara prima della conferma, perché in quel turno non si
+    /// sposterà né si schiererà altro.
+    public let tuttoIlTurno: Bool
+    public init(volume: Int64, residuoDopo: Int64, tuttoIlTurno: Bool = false) {
+        self.volume = volume; self.residuoDopo = residuoDopo; self.tuttoIlTurno = tuttoIlTurno
+    }
     public static let nessuno = CostiDichiarati(volume: 0, residuoDopo: 0)
 }
 

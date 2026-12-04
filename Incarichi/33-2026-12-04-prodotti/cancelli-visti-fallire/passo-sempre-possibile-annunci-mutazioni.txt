@@ -1,0 +1,22 @@
+== MUTAZIONE: la cella non dichiara più il passo che spende tutto il turno (CostruttoreAnnunci.disponibilitaMovimento)
+PassoSemprePossibileInterfacciaTest.swift:163: error: -[WarSenseTest.PassoSemprePossibileInterfacciaTest test_01_9_5_0_4_sulla_schermata_il_reparto_ingombrante_fa_il_passo_e_il_volume_del_turno_finisce] : XCTAssertTrue failed - la cella di destinazione dichiara il passo che spende tutto il turno: riga 9, cella 5, libera, costa 324, restano 0
+PassoSemprePossibileInterfacciaTest.swift:66: error: -[WarSenseTest.PassoSemprePossibileInterfacciaTest test_02_3_3_1_la_cella_dichiara_il_passo_che_spende_tutto_il_turno_al_posto_del_costo_e_del_residuo] : XCTAssertTrue failed - a ogni verbosità la cella chiude dichiarando che il passo costa tutto il volume del turno: riga 9, cella 5, costa 324, restano 0
+PassoSemprePossibileInterfacciaTest.swift:68: error: -[WarSenseTest.PassoSemprePossibileInterfacciaTest test_02_3_3_1_la_cella_dichiara_il_passo_che_spende_tutto_il_turno_al_posto_del_costo_e_del_residuo] : XCTAssertFalse failed - e non con la forma ordinaria del costo e del residuo: riga 9, cella 5, costa 324, restano 0
+PassoSemprePossibileInterfacciaTest.swift:66: error: -[WarSenseTest.PassoSemprePossibileInterfacciaTest test_02_3_3_1_la_cella_dichiara_il_passo_che_spende_tutto_il_turno_al_posto_del_costo_e_del_residuo] : XCTAssertTrue failed - a ogni verbosità la cella chiude dichiarando che il passo costa tutto il volume del turno: riga 9, cella 5, libera, costa 324, res
+PassoSemprePossibileInterfacciaTest.swift:68: error: -[WarSenseTest.PassoSemprePossibileInterfacciaTest test_02_3_3_1_la_cella_dichiara_il_passo_che_spende_tutto_il_turno_al_posto_del_costo_e_del_residuo] : XCTAssertFalse failed - e non con la forma ordinaria del costo e del residuo: riga 9, cella 5, libera, costa 324, restano 0
+PassoSemprePossibileInterfacciaTest.swift:66: error: -[WarSenseTest.PassoSemprePossibileInterfacciaTest test_02_3_3_1_la_cella_dichiara_il_passo_che_spende_tutto_il_turno_al_posto_del_costo_e_del_residuo] : XCTAssertTrue failed - a ogni verbosità la cella chiude dichiarando che il passo costa tutto il volume del turno: riga 9, cella 5, libera, costa 324, res
+PassoSemprePossibileInterfacciaTest.swift:68: error: -[WarSenseTest.PassoSemprePossibileInterfacciaTest test_02_3_3_1_la_cella_dichiara_il_passo_che_spende_tutto_il_turno_al_posto_del_costo_e_del_residuo] : XCTAssertFalse failed - e non con la forma ordinaria del costo e del residuo: riga 9, cella 5, libera, costa 324, restano 0
+Test Case '-[WarSenseTest.PassoSemprePossibileInterfacciaTest test_01_9_5_0_4_sulla_schermata_il_reparto_ingombrante_fa_il_passo_e_il_volume_del_turno_finisce]' failed (1.108 seconds).
+Test Case '-[WarSenseTest.PassoSemprePossibileInterfacciaTest test_02_3_3_1_la_cella_dichiara_il_passo_che_spende_tutto_il_turno_al_posto_del_costo_e_del_residuo]' failed (0.038 seconds).
+	 Executed 4 tests, with 7 failures (0 unexpected) in 1.218 (1.220) seconds
+	 Executed 4 tests, with 7 failures (0 unexpected) in 1.218 (1.221) seconds
+** TEST FAILED **
+uscita=65 secondi=27 registro=/private/tmp/claude-501/s/825690571760/scratchpad/registri/ospitate-passo-m1.txt
+
+== MUTAZIONE: la designazione non dichiara la conseguenza (CostruttoreAnnunci.annuncioDesignazioneMovimento)
+PassoSemprePossibileInterfacciaTest.swift:95: error: -[WarSenseTest.PassoSemprePossibileInterfacciaTest test_02_9_2_3_la_designazione_dichiara_una_volta_la_conseguenza_del_passo_che_spende_il_turno] : XCTAssertEqual failed: ("Scegli la cella di destinazione e attivala per confermare") is not equal to ("Scegli la cella di destinazione e attivala per confermar
+Test Case '-[WarSenseTest.PassoSemprePossibileInterfacciaTest test_02_9_2_3_la_designazione_dichiara_una_volta_la_conseguenza_del_passo_che_spende_il_turno]' failed (0.036 seconds).
+	 Executed 4 tests, with 1 failure (0 unexpected) in 1.228 (1.230) seconds
+	 Executed 4 tests, with 1 failure (0 unexpected) in 1.228 (1.230) seconds
+** TEST FAILED **
+uscita=65 secondi=24 registro=/private/tmp/claude-501/s/825690571760/scratchpad/registri/ospitate-passo-m2.txt
