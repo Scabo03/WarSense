@@ -916,13 +916,15 @@
 "regno.unita_in_patria.maschile_plurale" = "%1$@ restano in patria.";
 "regno.unita_in_patria.femminile_plurale" = "%1$@ restano in patria.";
 /* Ciò che separa le voci di un elenco e le frasi di un'etichetta del regno: testo anch'esso. */
-/* Le notizie d'inverno sugli avversari (01 §5.9.1.6, §5.9.1.7; decisione del titolare del 4 dicembre
+/* Le notizie d'inverno sull'avversario (01 §5.9.1.6, §5.9.1.7; decisione del titolare del 4 dicembre
    2026; 02 §6.5.8; incarico 33). Ogni notizia è una frase intera: il fronte, quanto è precisa, e ciò
-   che l'avversario avrà in armi in primavera, sempre per intervalli. Il livello si dice a parole e ha
-   una voce per ciascun livello dei dati. */
+   che l'avversario ha in armi su quel fronte nel momento in cui la notizia parte — il presidio e le
+   leve che saranno pronte in primavera —, sempre per intervalli. Dice ciò che c'è, non ciò che sarà:
+   quel che l'avversario ordina dopo non c'è. Il livello si dice a parole e ha una voce per ciascun
+   livello dei dati. */
 "notizie.arrivate" = "Notizie sugli avversari.";
-"notizia.frase" = "Sul %1$@, %2$@: in primavera l'avversario avrà fra %3$d e %4$d atomi in armi";
-"notizia.frase_con_unita" = "Sul %1$@, %2$@: in primavera l'avversario avrà fra %3$d e %4$d atomi in armi, in %5$@";
+"notizia.frase" = "Sul %1$@, %2$@: l'avversario ha fra %3$d e %4$d atomi in armi, comprese le leve per la primavera";
+"notizia.frase_con_unita" = "Sul %1$@, %2$@: l'avversario ha fra %3$d e %4$d atomi in armi, in %5$@, comprese le leve per la primavera";
 "notizia.unita" = "fra %1$d e %2$d formazioni";
 "notizia.unita_due" = "%1$d o %2$d formazioni";
 "notizia.livello.1" = "per voci corse";

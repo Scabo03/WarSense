@@ -63,14 +63,15 @@ public struct SondaInvariantiRegno: Sendable {
         /// Un lavoro dichiara una stagione in cui sarà pronto diversa da quella che la sua durata e
         /// la stazione in cui è stato ordinato danno (01 §5.9.1.4).
         case prontoFuoriRegola
-        // I regni avversari e le notizie (incarico 33).
-        /// Un regno avversario ha speso più di ciò che aveva.
-        case avversarioInDebito(IdentificatoreDati)
+        // Il regno avversario e le notizie (incarico 33).
+        /// Il regno avversario ha speso più di ciò che aveva.
+        case avversarioInDebito
         /// Il fronte non si trova davanti le forze del regno avversario (RDA-163): gli atomi armati
         /// che lo scenario porta non sono quelli che quel regno ha in primavera.
         case forzeAvversarieNonPortate
-        /// Dopo la campagna il regno avversario non ha ciò che il fronte gli ha restituito più ciò che
-        /// al fronte non era andato.
+        /// Dopo la campagna il regno avversario non ha, al posto del presidio partito, ciò che il fronte
+        /// gli ha restituito; oppure un altro suo presidio è cambiato; oppure una sua unità non
+        /// presidia alcun fronte.
         case ritornoAvversarioNonConservato
         /// Una notizia dichiara un intervallo che non contiene ciò che dice di descrivere.
         case notiziaFalsa(IdentificatoreDati)
@@ -125,15 +126,10 @@ public struct SondaInvariantiRegno: Sendable {
         return (armate.reduce(0) { $0 + $1.atomiTotali }, armate.count)
     }
 
-    /// Nessun regno avversario in debito: i governi spendono ciò che hanno, come il giocatore.
+    /// Il regno avversario non è mai in debito: il governo spende ciò che ha, come il giocatore.
     public func controllaLeRiserveAvversarie(_ stato: StatoRegno) -> [Violazione] {
-        var v: [Violazione] = []
-        for avversario in stato.avversari {
-            if Risorsa.allCases.contains(where: { avversario.regno.riserve[$0] < 0 }) {
-                v.append(.avversarioInDebito(avversario.fronte))
-            }
-        }
-        return v
+        guard let avversario = stato.regnoAvversario else { return [] }
+        return Risorsa.allCases.contains { avversario.regno.riserve[$0] < 0 } ? [.avversarioInDebito] : []
     }
 
     /// IL FRONTE SI TROVA DAVANTI LE FORZE DEL REGNO AVVERSARIO (RDA-163): gli atomi armati che lo
@@ -145,38 +141,51 @@ public struct SondaInvariantiRegno: Sendable {
         return portati == Self.armatiInPrimavera(avversarie).atomi ? [] : [.forzeAvversarieNonPortate]
     }
 
-    /// IL RITORNO DELL'AVVERSARIO: dopo la campagna il suo regno ha gli atomi che il fronte gli ha
-    /// restituito — di ogni categoria — più quelli delle formazioni che al fronte non erano andate.
+    /// IL RITORNO DELL'AVVERSARIO: dopo la campagna il regno avversario ha, al posto degli atomi del
+    /// presidio che era partito per quel fronte, quelli che il fronte gli ha restituito — di ogni
+    /// categoria —; i presidi degli altri fronti sono quelli di prima; e ogni sua unità presidia un fronte.
     public func controllaIlRitornoAvversario(prima: StatoRegno, dopo: StatoRegno,
                                              esito: EsitoCampagna) -> [Violazione] {
-        guard let era = prima.avversario(di: esito.fronte), let ora = dopo.avversario(di: esito.fronte),
+        guard let era = prima.regnoAvversario, let ora = dopo.regnoAvversario,
               let tornati = esito.superstitiAvversari else { return [] }
-        let rimasti = era.regno.forze.formazioni
-            .filter { $0.inPatria || !($0.arrivo == nil || $0.arrivo == .primavera) }
+        let partiti = era.forze(sul: esito.fronte).formazioni
+            .filter { !$0.inPatria && ($0.arrivo == nil || $0.arrivo == .primavera) }
             .reduce(0) { $0 + $1.atomiTotali }
-        return Self.atomi(ora.regno.forze) == Self.atomi(tornati) + rimasti ? [] : [.ritornoAvversarioNonConservato]
+        let conservati = Self.atomi(ora.regno.forze) == Self.atomi(era.regno.forze) - partiti + Self.atomi(tornati)
+        let altriFronti = Set(era.presidi.values).subtracting([esito.fronte])
+        let altriIntatti = altriFronti.allSatisfy { era.forze(sul: $0) == ora.forze(sul: $0) }
+        let presidiati = Set(ora.regno.forze.formazioni.map(\.nome)) == Set(ora.presidi.keys)
+        return conservati && altriIntatti && presidiati ? [] : [.ritornoAvversarioNonConservato]
     }
 
     /// LE NOTIZIE (01 §5.9.1.7): ciascuna dichiara un intervallo che contiene ciò che descrive — gli
-    /// atomi armati che quel regno avrà in primavera per come stanno le cose in `avversari`, cioè le
-    /// forze che ha e le leve già ordinate pronte in primavera, contati qui per conto proprio — e
-    /// nessuna dichiara un numero solo.
-    public func controllaLeNotizie(_ notizie: [Notizia], avversari: [RegnoAvversario]) -> [Violazione] {
+    /// atomi armati che il regno avversario avrà su quel fronte in primavera per come stanno le cose
+    /// adesso, contati qui per conto proprio: il presidio che c'è, più le leve già ordinate pronte in
+    /// primavera sul fronte dove il regno è più debole — e nessuna dichiara un numero solo.
+    public func controllaLeNotizie(_ notizie: [Notizia], avversario: RegnoAvversario,
+                                   fronti: [IdentificatoreDati]) -> [Violazione] {
+        var atomi: [IdentificatoreDati: Int] = [:], formazioni: [IdentificatoreDati: Int] = [:]
+        for fronte in fronti {
+            let armati = Self.armatiInPrimavera(avversario.forze(sul: fronte))
+            atomi[fronte] = armati.atomi; formazioni[fronte] = armati.formazioni
+        }
+        var leveDiPrimavera = 0
+        for lavoro in avversario.regno.lavori where lavoro.pronto == .primavera {
+            if case .reclutaReparto(_, let reclutati) = lavoro.effetto { leveDiPrimavera += reclutati }
+        }
+        // Le leve di una stagione sono una formazione nuova, che va dove il regno è più debole.
+        if leveDiPrimavera > 0, let debole = fronti.min(by: { (atomi[$0] ?? 0) < (atomi[$1] ?? 0) }) {
+            atomi[debole, default: 0] += leveDiPrimavera
+            formazioni[debole, default: 0] += 1
+        }
         var v: [Violazione] = []
         for notizia in notizie {
-            guard let avversario = avversari.first(where: { $0.fronte == notizia.fronte }) else {
+            guard let veri = atomi[notizia.fronte], let vere = formazioni[notizia.fronte] else {
                 v.append(.notiziaFalsa(notizia.fronte)); continue
             }
-            var (atomi, formazioni) = Self.armatiInPrimavera(avversario.regno.forze)
-            var leveDiPrimavera = 0
-            for lavoro in avversario.regno.lavori where lavoro.pronto == .primavera {
-                if case .reclutaReparto(_, let reclutati) = lavoro.effetto { atomi += reclutati; leveDiPrimavera += 1 }
+            if !notizia.misura.contiene(veri) || !(notizia.unita?.contiene(vere) ?? true) {
+                v.append(.notiziaFalsa(notizia.fronte))
             }
-            // Le leve di una stagione entrano in una formazione nuova, o confluiscono in una che c'è.
-            let conLeLeve = formazioni + (leveDiPrimavera > 0 ? 1 : 0)
-            formazioni = max(formazioni, 0)
-            let unitaVera = notizia.unita.map { $0.contiene(formazioni) || $0.contiene(conLeLeve) } ?? true
-            if !notizia.misura.contiene(atomi) || !unitaVera { v.append(.notiziaFalsa(notizia.fronte)) }
             if notizia.misura.ampiezza < 1 || (notizia.unita?.ampiezza ?? 1) < 1 { v.append(.notiziaCerta(notizia.fronte)) }
         }
         return v
@@ -509,23 +518,23 @@ public struct BancoRegno: Sendable {
         }
     }
 
-    /// Che cosa i regni avversari hanno avuto e fatto nell'anno (incarico 33).
+    /// Che cosa il regno avversario ha avuto e fatto nell'anno (incarico 33).
     public struct AvversariDellAnno: Sendable, Codable {
         /// Gli atomi armati e le formazioni armate che il fronte dell'anno si è trovato davanti.
         public let atomiSulFronte: Int
         public let formazioniSulFronte: Int
-        /// Gli atomi, di ogni categoria, che quel regno ha riavuto dalla campagna.
+        /// Gli atomi, di ogni categoria, che il regno avversario ha riavuto dalla campagna.
         public let atomiRientrati: Int
-        /// Gli ordini che i governi hanno dato nell'inverno, tutti i fronti insieme.
-        public let ordiniDeiGoverni: Int
-        /// Gli atomi armati di ciascun regno avversario alla primavera che segue, per fronte.
+        /// Gli ordini che il governo ha dato nell'inverno.
+        public let ordiniDelGoverno: Int
+        /// Gli atomi armati del presidio di ciascun fronte alla primavera che segue.
         public let atomiInPrimavera: [String: Int]
         public let formazioniInPrimavera: [String: Int]
         enum CodingKeys: String, CodingKey {
             case atomiSulFronte = "atomi_sul_fronte"
             case formazioniSulFronte = "formazioni_sul_fronte"
             case atomiRientrati = "atomi_rientrati"
-            case ordiniDeiGoverni = "ordini_dei_governi"
+            case ordiniDelGoverno = "ordini_del_governo"
             case atomiInPrimavera = "atomi_in_primavera"
             case formazioniInPrimavera = "formazioni_in_primavera"
         }
@@ -547,11 +556,13 @@ public struct BancoRegno: Sendable {
         public let massimo: Int
         public let unitaMinimo: Int?
         public let unitaMassimo: Int?
+        /// Ciò che la notizia contava quando è partita: il presidio e le leve per la primavera.
+        public let allora: Int
         /// Ciò che la primavera ha mostrato: gli atomi armati e le formazioni armate sul fronte.
         public var vero: Int
         public var unitaVere: Int
         enum CodingKeys: String, CodingKey {
-            case fronte, combattuto, arrivo, configurazione, punti, livello, minimo, massimo, vero
+            case fronte, combattuto, arrivo, configurazione, punti, livello, minimo, massimo, vero, allora
             case unitaMinimo = "unita_minimo"
             case unitaMassimo = "unita_massimo"
             case unitaVere = "unita_vere"
@@ -571,7 +582,7 @@ public struct BancoRegno: Sendable {
     let sonda = SondaInvariantiRegno()
 
     /// `conGliAvversari` falso dà il banco com'era fino alla build 33: nessun regno avversario, e ogni
-    /// primavera le forze dello scenario del fronte. Serve a misurare che cosa i regni avversari cambiano.
+    /// primavera le forze dello scenario del fronte. Serve a misurare che cosa il regno avversario cambia.
     public init(valoriRegno: ValoriRegno, motoreCampagna: MotoreCampagna, valoriCampagna: ValoriCampagna,
                 scenari: [String: ScenarioCampagna], tatticoPari: Bool = false, conGliAvversari: Bool = true) {
         motoreRegno = MotoreRegno(valori: valoriRegno,
@@ -601,33 +612,41 @@ public struct BancoRegno: Sendable {
         for _ in 0..<anni {
             var violazioni = Set<String>()
             var notizieDellInverno: [NotiziaMisurata] = []
-            var ordiniDeiGoverni = 0
+            var ordiniDelGoverno = 0
             var fronteDellAnno = ""
             var atomiAvversariSulFronte = 0, formazioniAvversarieSulFronte = 0, atomiAvversariRientrati = 0
             /// Misura le notizie di un arrivo: quella giocata, e le quattro configurazioni. La
             /// ricognizione è «di quella campagna» e vale soltanto per il fronte dell'anno; le torri
             /// stanno su un fronte e valgono per ogni fronte (01 §5.14.6).
-            func misuraLeNotizie(arrivo: Int, avversari: [RegnoAvversario]) -> [NotiziaMisurata] {
+            func misuraLeNotizie(arrivo: Int, avversario: RegnoAvversario) -> [NotiziaMisurata] {
                 var misurate: [NotiziaMisurata] = []
                 func misurata(_ notizia: Notizia, _ configurazione: String) -> NotiziaMisurata {
                     NotiziaMisurata(fronte: notizia.fronte, combattuto: notizia.fronte == fronteDellAnno,
                                     arrivo: arrivo, configurazione: configurazione, punti: notizia.punti,
                                     livello: notizia.livello, minimo: notizia.misura.minimo,
                                     massimo: notizia.misura.massimo, unitaMinimo: notizia.unita?.minimo,
-                                    unitaMassimo: notizia.unita?.massimo, vero: -1, unitaVere: -1)
+                                    unitaMassimo: notizia.unita?.massimo,
+                                    allora: motoreRegno.consistenzaNota(di: avversario, sul: notizia.fronte).misura,
+                                    vero: -1, unitaVere: -1)
                 }
-                for avversario in avversari {
-                    misurate.append(misurata(motoreRegno.notizia(su: avversario, arrivo: arrivo), "giocata"))
+                let fronti = motoreRegno.valori.fronti.map(\.identificatore)
+                var giocate: [Notizia] = []
+                for fronte in fronti {
+                    let giocata = motoreRegno.notizia(su: avversario, fronte: fronte, arrivo: arrivo)
+                    giocate.append(giocata)
+                    misurate.append(misurata(giocata, "giocata"))
                     for configurazione in Self.configurazioniDelleNotizie {
                         var ipotetico = avversario
-                        ipotetico.conoscenza.ricognizione = avversario.fronte == fronteDellAnno ? configurazione.ricognizione : 0
-                        ipotetico.conoscenza.torri = configurazione.torri
-                        misurate.append(misurata(motoreRegno.notizia(su: ipotetico, arrivo: arrivo), configurazione.nome))
+                        var conoscenza = avversario.conoscenza(del: fronte)
+                        conoscenza.ricognizione = fronte == fronteDellAnno ? configurazione.ricognizione : 0
+                        conoscenza.torri = configurazione.torri
+                        ipotetico.conoscenza[fronte] = conoscenza
+                        misurate.append(misurata(motoreRegno.notizia(su: ipotetico, fronte: fronte, arrivo: arrivo),
+                                                 configurazione.nome))
                     }
                 }
                 // Le notizie appena arrivate sono vere per lo stato che descrivono, e nessuna è certa.
-                violazioni.formUnion(sonda.controllaLeNotizie(avversari.map { motoreRegno.notizia(su: $0, arrivo: arrivo) },
-                                                              avversari: avversari)
+                violazioni.formUnion(sonda.controllaLeNotizie(giocate, avversario: avversario, fronti: fronti)
                     .map(SondaInvariantiRegno.codice(di:)))
                 return misurate
             }
@@ -637,23 +656,25 @@ public struct BancoRegno: Sendable {
                     .map(SondaInvariantiRegno.codice(di:)))
             }
             /// Applica il comando del giocatore e poi, se ha aperto una schermata dell'inverno, gli ordini
-            /// dei governi avversari (A §5.3): il banco è a due governi. Fra le due cose misura le notizie
-            /// appena arrivate, che dicono lo stato degli avversari prima che ordinino ancora.
+            /// del governo avversario (A §5.3): il banco è a due governi. Fra le due cose misura le notizie
+            /// appena arrivate, che dicono lo stato dell'avversario prima che ordini ancora.
             func applica(_ comando: ComandoRegno) -> [EventoRegno] {
                 let primaDelComando = stato
                 let (nuovo, eventi) = motoreRegno.applica(comando, stato: stato)
                 stato = nuovo
                 for evento in eventi {
                     guard case .notizieArrivate(let arrivo, _) = evento else { continue }
-                    // Le notizie di primavera dicono gli avversari com'erano prima che la primavera li
-                    // muovesse; le altre, come sono adesso.
-                    let avversari = arrivo == Notizia.arrivoDiPrimavera ? primaDelComando.avversari : stato.avversari
-                    notizieDellInverno.append(contentsOf: misuraLeNotizie(arrivo: arrivo, avversari: avversari))
+                    // Le notizie di primavera dicono l'avversario com'era prima che la primavera lo
+                    // muovesse; le altre, com'è adesso.
+                    let quando = arrivo == Notizia.arrivoDiPrimavera ? primaDelComando : stato
+                    if let avversario = quando.regnoAvversario {
+                        notizieDellInverno.append(contentsOf: misuraLeNotizie(arrivo: arrivo, avversario: avversario))
+                    }
                 }
                 if motoreRegno.apreUnaSchermata(comando, dopo: stato) {
-                    let ordini = motoreRegno.ordiniDeiGoverni(stato: stato)
+                    let ordini = motoreRegno.ordiniDelGoverno(stato: stato)
                     for ordine in ordini { motoreRegno.applica(ordine, in: &stato) }
-                    ordiniDeiGoverni += ordini.count
+                    ordiniDelGoverno += ordini.count
                     violazioni.formUnion(sonda.controllaLeRiserveAvversarie(stato).map(SondaInvariantiRegno.codice(di:)))
                 }
                 return eventi
@@ -691,7 +712,7 @@ public struct BancoRegno: Sendable {
                 sorveglia(prima, .aperturaDellaCampagna)
                 // Ciò che il regno avversario di quel fronte manda in campo (RDA-163), contato qui per
                 // conto proprio: deve essere ciò che lo scenario porta, atomo per atomo.
-                let avversarie = stato.avversario(di: fronte.identificatore)?.regno.forze
+                let avversarie = stato.regnoAvversario?.forze(sul: fronte.identificatore)
                 let scenario = try PonteRegnoCampagna.scenario(
                     delFronte: base, forze: stato.forze, avversarie: avversarie,
                     calendario: CalendarioDiCampagna(anno: stato.anno,
@@ -809,10 +830,12 @@ public struct BancoRegno: Sendable {
 
             // Ciò che la primavera mostra: è il vero contro cui le notizie dell'inverno si misurano.
             var atomiInPrimavera: [String: Int] = [:], formazioniInPrimavera: [String: Int] = [:]
-            for avversario in stato.avversari {
-                let armati = SondaInvariantiRegno.armatiInPrimavera(avversario.regno.forze)
-                atomiInPrimavera[avversario.fronte] = armati.atomi
-                formazioniInPrimavera[avversario.fronte] = armati.formazioni
+            if let avversario = stato.regnoAvversario {
+                for fronte in motoreRegno.valori.fronti.map(\.identificatore) {
+                    let armati = SondaInvariantiRegno.armatiInPrimavera(avversario.forze(sul: fronte))
+                    atomiInPrimavera[fronte] = armati.atomi
+                    formazioniInPrimavera[fronte] = armati.formazioni
+                }
             }
             for indice in notizieDellInverno.indices {
                 notizieDellInverno[indice].vero = atomiInPrimavera[notizieDellInverno[indice].fronte] ?? -1
@@ -832,10 +855,10 @@ public struct BancoRegno: Sendable {
                 tenuteInPatria: tenuteInPatria, riportato: mappa(stato.riserve),
                 violazioni: violazioni.sorted(), motivoFerma: nil,
                 proposteAvversarieRespinte: respinte, primaPropostaRespinta: primaRespinta)
-            if !stato.avversari.isEmpty {
+            if stato.regnoAvversario != nil {
                 annoGiocato.avversari = AvversariDellAnno(
                     atomiSulFronte: atomiAvversariSulFronte, formazioniSulFronte: formazioniAvversarieSulFronte,
-                    atomiRientrati: atomiAvversariRientrati, ordiniDeiGoverni: ordiniDeiGoverni,
+                    atomiRientrati: atomiAvversariRientrati, ordiniDelGoverno: ordiniDelGoverno,
                     atomiInPrimavera: atomiInPrimavera, formazioniInPrimavera: formazioniInPrimavera)
                 annoGiocato.notizie = notizieDellInverno
             }
@@ -972,7 +995,7 @@ public enum BancoRegnoDaRigaDiComando {
         // I REGNI AVVERSARI ANNO PER ANNO (incarico 33): che cosa il fronte si trova davanti al crescere
         // degli anni, accanto a ciò che il giocatore vi manda.
         if giocati.contains(where: { $0.avversari != nil }) {
-            righe.append("avversari.condotta|anno|anni|atomi_del_giocatore_partiti_mediana|atomi_avversari_sul_fronte_mediana|formazioni_avversarie_sul_fronte_mediana|atomi_avversari_rientrati_mediana|ordini_dei_governi_mediana|atomi_avversari_in_primavera_massimo_mediana|vinte|perse|interrotte_dall_inverno")
+            righe.append("avversari.condotta|anno|anni|atomi_del_giocatore_partiti_mediana|atomi_avversari_sul_fronte_mediana|formazioni_avversarie_sul_fronte_mediana|atomi_avversari_rientrati_mediana|ordini_del_governo_mediana|atomi_avversari_in_primavera_massimo_mediana|vinte|perse|interrotte_dall_inverno")
             for condotta in MisuraFrequenzaBattaglie.Condotta.allCases {
                 for anno in 1...max(1, anni) {
                     let gruppo = giocati.filter { $0.condotta == condotta && $0.anno == anno && $0.avversari != nil }
@@ -982,7 +1005,7 @@ public enum BancoRegnoDaRigaDiComando {
                                 mediana(gruppo.compactMap { $0.avversari?.atomiSulFronte }),
                                 mediana(gruppo.compactMap { $0.avversari?.formazioniSulFronte }),
                                 mediana(gruppo.compactMap { $0.avversari?.atomiRientrati }),
-                                mediana(gruppo.compactMap { $0.avversari?.ordiniDeiGoverni }),
+                                mediana(gruppo.compactMap { $0.avversari?.ordiniDelGoverno }),
                                 mediana(gruppo.compactMap { $0.avversari?.atomiInPrimavera.values.max() })]
                     colonne += [String(gruppo.filter { $0.vincitore == Parte.giocatore.rawValue }.count),
                                 String(gruppo.filter { $0.vincitore == Parte.avversario.rawValue }.count),
@@ -993,12 +1016,15 @@ public enum BancoRegnoDaRigaDiComando {
         }
         // LE NOTIZIE (incarico 33): per ogni configurazione e per ogni arrivo — le quattro schermate
         // dell'inverno e la primavera —, sul fronte combattuto quell'anno e sugli altri, di quanto la
-        // notizia si scosta da ciò che la primavera ha poi mostrato. Lo scarto è quello del centro
-        // dell'intervallo dal vero, in centesimi del vero; «contengono il vero» dice quante notizie
-        // hanno un intervallo in cui il vero di primavera cade.
+        // notizia si scosta dal vero. I veri sono due: quello DEL MOMENTO, cioè ciò che la notizia
+        // contava quando è partita — e lo scarto ne misura la precisione —, e quello DI PRIMAVERA, cioè
+        // ciò che il fronte ha poi mostrato — e lo scarto ne misura anche l'attendibilità, perché fra
+        // la notizia e la primavera il governo ordina ancora. Lo scarto è quello del centro
+        // dell'intervallo, in centesimi del vero; «contengono il vero» dice quante notizie hanno un
+        // intervallo in cui il vero di primavera cade.
         let notizie = giocati.flatMap { $0.notizie ?? [] }
         if !notizie.isEmpty {
-            righe.append("notizie.configurazione|arrivo|fronte|notizie|livello_medio|ampiezza_media|scarto_medio_del_centro_per_cento|scarto_massimo_per_cento|contengono_il_vero_per_cento|con_le_unita|unita_contengono_il_vero_per_cento")
+            righe.append("notizie.configurazione|arrivo|fronte|notizie|livello_medio|ampiezza_media|scarto_medio_dal_vero_del_momento_per_cento|scarto_medio_dal_vero_di_primavera_per_cento|scarto_massimo_dal_vero_di_primavera_per_cento|contengono_il_vero_di_primavera_per_cento|con_le_unita|unita_contengono_il_vero_di_primavera_per_cento")
             let configurazioni = ["giocata"] + BancoRegno.configurazioniDelleNotizie.map { $0.nome }
             for configurazione in configurazioni {
                 for arrivo in 1...Notizia.arrivoDiPrimavera {
@@ -1010,11 +1036,17 @@ public enum BancoRegnoDaRigaDiComando {
                         let livello = Double(scelte.reduce(0) { $0 + $1.livello }) / quante
                         let ampiezza = Double(scelte.reduce(0) { $0 + $1.massimo - $1.minimo }) / quante
                         let scarti = scelte.map { abs(Double($0.minimo + $0.massimo) / 2 - Double($0.vero)) * 100 / Double($0.vero) }
+                        // Lo scarto dal vero del momento: quanto il centro dell'intervallo dista da ciò
+                        // che la notizia contava quando è partita. È la precisione, senza l'attesa.
+                        let diAllora = scelte.filter { $0.allora > 0 }
+                        let scartiDiAllora = diAllora.map { abs(Double($0.minimo + $0.massimo) / 2 - Double($0.allora)) * 100 / Double($0.allora) }
+                        let scartoDiAllora = scartiDiAllora.isEmpty ? "-" : String(format: "%.1f", scartiDiAllora.reduce(0, +) / Double(scartiDiAllora.count))
                         let contengono = scelte.filter { $0.minimo <= $0.vero && $0.vero <= $0.massimo }.count
                         let conUnita = scelte.filter { $0.unitaMinimo != nil }
                         let unitaVere = conUnita.filter { ($0.unitaMinimo ?? 0) <= $0.unitaVere && $0.unitaVere <= ($0.unitaMassimo ?? 0) }.count
                         var colonne: [String] = [configurazione, String(arrivo), combattuto ? "combattuto" : "altri", String(scelte.count)]
                         colonne += [String(format: "%.2f", livello), String(format: "%.1f", ampiezza)]
+                        colonne += [scartoDiAllora]
                         colonne += [String(format: "%.1f", scarti.reduce(0, +) / quante), String(format: "%.1f", scarti.max() ?? 0)]
                         colonne += [String(format: "%.1f", Double(contengono) * 100 / quante), String(conUnita.count)]
                         colonne += [conUnita.isEmpty ? "-" : String(format: "%.1f", Double(unitaVere) * 100 / Double(conUnita.count))]

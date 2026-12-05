@@ -98,8 +98,8 @@ public struct EsitoCampagna: Hashable, Codable, Sendable {
     /// Le forze che rientrano in patria.
     public let superstiti: ForzeDelRegno
     /// Le forze AVVERSARIE rimaste sul fronte alla conclusione (incarico 33): tornano al regno
-    /// avversario di quel fronte, come i superstiti del giocatore tornano al suo. Nulle se la campagna
-    /// è nata senza un regno avversario (le prove che non ne dichiarano).
+    /// avversario, al presidio di quel fronte, come i superstiti del giocatore tornano al suo regno.
+    /// Nulle se la campagna è nata senza un regno avversario (le prove che non ne dichiarano).
     public let superstitiAvversari: ForzeDelRegno?
     /// Ciò che la campagna ha fatto sapere di quel regno (01 §5.9.1.7): rende più precise le notizie
     /// dell'inverno che segue. Nullo, come i superstiti avversari, nell'esito di una campagna senza
@@ -118,7 +118,7 @@ public struct EsitoCampagna: Hashable, Codable, Sendable {
     /// Vero se la campagna è stata vinta dal giocatore.
     public var vinta: Bool { vincitore == .giocatore }
 
-    /// Lo stesso esito visto dal regno AVVERSARIO di quel fronte: le battaglie vinte sono quelle che il
+    /// Lo stesso esito visto dal regno AVVERSARIO: le battaglie vinte sono quelle che il
     /// giocatore ha perso, il vincitore è scambiato, e i superstiti sono i suoi. È l'esito con cui il
     /// regno avversario calcola la propria entrata, con la regola del giocatore (01 §5.9.1.8).
     public var perLAvversario: EsitoCampagna {
@@ -260,9 +260,9 @@ public struct IntervalloDiNotizia: Hashable, Codable, Sendable {
     public var ampiezza: Int { massimo - minimo }
 }
 
-/// UNA NOTIZIA D'INVERNO su un regno avversario (01 §5.9.1.6, §5.9.1.7; decisione del titolare del 4
-/// dicembre 2026). Dichiara cose fisiche, che stanno in un luogo — gli uomini in armi e le loro
-/// formazioni, comprese le leve che saranno pronte in primavera — e mai l'addestramento. Le dichiara
+/// UNA NOTIZIA D'INVERNO sul regno avversario, per un fronte (01 §5.9.1.6, §5.9.1.7; decisione del
+/// titolare del 4 dicembre 2026). Dichiara cose fisiche, che stanno in un luogo — gli uomini in armi su
+/// quel fronte e le loro formazioni, comprese le leve che vi saranno in primavera — e mai l'addestramento. Le dichiara
 /// per intervalli, col passo del livello di precisione, e com'erano quando la notizia è partita: ciò
 /// che l'avversario ordina dopo non c'è.
 public struct Notizia: Hashable, Codable, Sendable {
@@ -272,8 +272,9 @@ public struct Notizia: Hashable, Codable, Sendable {
     /// I punti raccolti e il livello di precisione che ne discende, contato da uno.
     public let punti: Int
     public let livello: Int
-    /// La MISURA delle forze in armi che quel regno avrà sul fronte in primavera: nella modalità a
-    /// sciami, gli atomi. Il regno comune non nomina la modalità (01 §1.2).
+    /// La MISURA delle forze in armi che il regno avversario ha su quel fronte, comprese le leve
+    /// che saranno pronte in primavera: nella modalità a sciami, gli atomi. Il regno comune non
+    /// nomina la modalità (01 §1.2).
     public let misura: IntervalloDiNotizia
     /// In quante UNITÀ armate, se il livello lo dichiara: nella modalità a sciami, le formazioni.
     public let unita: IntervalloDiNotizia?
@@ -288,29 +289,51 @@ public struct Notizia: Hashable, Codable, Sendable {
     public static let arrivoDiPrimavera = MomentoDellAnno.stazioniInvernali + 1
 }
 
-/// IL REGNO AVVERSARIO DI UN FRONTE (01 §5.9.1.8, §14.7; A §5.3; incarico 33): uno stato del regno come
-/// quello del giocatore — le stesse cinque risorse, le stesse forze, gli stessi lavori —, che il Motore
-/// fa avanzare con gli stessi comandi. Il suo registro resta vuoto: nessuno lo legge.
+/// IL REGNO AVVERSARIO (01 §5.9.1.8, §14.7; A §5.3; piano del regno, tappa 3; incarico 33): UNO, con
+/// una sola cassa e un solo governo — è il secondo dei due governi del piano. È uno stato del regno come
+/// quello del giocatore: le stesse cinque risorse, le stesse forze, gli stessi lavori, che il Motore fa
+/// avanzare con gli stessi comandi. Le sue forze stanno sui fronti: ogni sua unità presidia un fronte, ed
+/// è quel presidio che il giocatore si trova davanti quando vi apre la campagna. Poiché la cassa è una,
+/// ciò che rafforza un fronte manca agli altri: è ciò che rende le notizie d'inverno degli indizi (01
+/// §5.9.1.8). Il suo registro resta vuoto: nessuno lo legge.
 public struct RegnoAvversario: Hashable, Codable, Sendable {
-    public let fronte: IdentificatoreDati
     public var regno: StatoRegno
-    public var conoscenza: ConoscenzaDelFronte
+    /// Su quale fronte sta ciascuna sua unità: il nome dell'unità, il fronte. I nomi sono interni al
+    /// suo regno e non si dicono a nessuno (02 §6.4.1).
+    public var presidi: [IdentificatoreDati: IdentificatoreDati]
+    /// Ciò che la campagna dell'anno ha fatto sapere di lui, fronte per fronte (01 §5.9.1.7).
+    public var conoscenza: [IdentificatoreDati: ConoscenzaDelFronte]
 
-    public init(fronte: IdentificatoreDati, regno: StatoRegno, conoscenza: ConoscenzaDelFronte = .nessuna) {
-        self.fronte = fronte; self.regno = regno; self.conoscenza = conoscenza
+    public init(regno: StatoRegno, presidi: [IdentificatoreDati: IdentificatoreDati],
+                conoscenza: [IdentificatoreDati: ConoscenzaDelFronte] = [:]) {
+        self.regno = regno; self.presidi = presidi; self.conoscenza = conoscenza
+    }
+
+    /// I nomi delle unità che presidiano quel fronte.
+    public func unita(sul fronte: IdentificatoreDati) -> Set<IdentificatoreDati> {
+        Set(presidi.filter { $0.value == fronte }.keys)
+    }
+
+    /// Le forze che presidiano quel fronte.
+    public func forze(sul fronte: IdentificatoreDati) -> ForzeDelRegno {
+        regno.forze.scelte(unita(sul: fronte))
+    }
+
+    /// Ciò che la campagna dell'anno ha fatto sapere su quel fronte.
+    public func conoscenza(del fronte: IdentificatoreDati) -> ConoscenzaDelFronte {
+        conoscenza[fronte] ?? .nessuna
     }
 }
 
-/// UN ORDINE DI UN GOVERNO AVVERSARIO (A §5.3): il comando ordinario `ordina`, dato dal governo del
-/// regno avversario di quel fronte. La Sessione lo iscrive nel giornale, sicché rigiocare un regno
-/// riproduce ciò che i governi hanno ordinato anche se la loro condotta nel frattempo è cambiata.
+/// UN ORDINE DEL GOVERNO AVVERSARIO (A §5.3): il comando ordinario `ordina`, dato dal governo al
+/// proprio regno. La Sessione lo iscrive nel giornale, sicché rigiocare un regno riproduce ciò che il
+/// governo ha ordinato anche se la sua condotta nel frattempo è cambiata.
 public struct OrdineDelGoverno: Hashable, Codable, Sendable {
-    public let fronte: IdentificatoreDati
     public let voce: IdentificatoreDati
     public let bersaglio: BersaglioMilitare?
 
-    public init(fronte: IdentificatoreDati, voce: IdentificatoreDati, bersaglio: BersaglioMilitare? = nil) {
-        self.fronte = fronte; self.voce = voce; self.bersaglio = bersaglio
+    public init(voce: IdentificatoreDati, bersaglio: BersaglioMilitare? = nil) {
+        self.voce = voce; self.bersaglio = bersaglio
     }
 
     public var comando: ComandoRegno { .ordina(voce: voce, bersaglio: bersaglio) }
@@ -340,19 +363,20 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     public var mantenimento: Riserve
     /// Ciò che il mantenimento ha sciolto all'inizio di questo inverno, perché il denaro non bastava.
     public var sciolti: [ElementoDelleForze]
-    /// I regni avversari e le ultime notizie come lo stato li conserva: NULLI quando non ce ne sono,
-    /// sicché uno stato senza regni avversari si codifica campo per campo com'era prima dell'incarico
-    /// 33 — lo stato di un regno avversario, quello di una prova che non ne dichiara, le righe di
-    /// fondazione già scritte. Si leggono e si scrivono da `avversari` e `notizie`.
+    /// IL REGNO AVVERSARIO (incarico 33). Nullo nello stato del regno avversario stesso, e in un regno
+    /// nato senza scenari dei fronti (le prove che non ne dichiarano): uno stato senza regno avversario
+    /// si codifica campo per campo com'era prima dell'incarico 33.
+    public var regnoAvversario: RegnoAvversario? {
+        get { regniAvversari?.first }
+        set { regniAvversari = newValue.map { [$0] } }
+    }
+    /// Il regno avversario come lo stato lo conserva: un elenco di un elemento solo, perché un valore
+    /// non può contenere se stesso — il regno avversario è a sua volta uno stato del regno —, e nullo
+    /// quando non c'è.
     public var regniAvversari: [RegnoAvversario]?
+    /// Le ultime notizie come lo stato le conserva: nulle quando non ce ne sono, per la stessa ragione.
     public var ultimeNotizie: [Notizia]?
 
-    /// I REGNI AVVERSARI, uno per fronte, nell'ordine dei fronti (incarico 33). Vuoto nello stato di
-    /// un regno avversario, e in un regno nato senza scenari dei fronti (le prove che non ne dichiarano).
-    public var avversari: [RegnoAvversario] {
-        get { regniAvversari ?? [] }
-        set { regniAvversari = newValue.isEmpty ? nil : newValue }
-    }
     /// LE NOTIZIE dell'ultimo arrivo, una per fronte (01 §5.9.1.7): ciò che la patria mostra finché
     /// non ne arrivano altre. Restano dopo l'inverno, perché è su quelle che si sceglie il fronte.
     public var notizie: [Notizia] {
@@ -365,8 +389,8 @@ public struct StatoRegno: Hashable, Codable, Sendable {
                 campagna: CampagnaDellAnno = .nonAperta, lavori: [LavoroOrdinato] = [],
                 registro: [VoceRegistroPatria] = [], prossimoNumeroVoce: Int = 0,
                 mantenimento: Riserve = .vuote, sciolti: [ElementoDelleForze] = [],
-                avversari: [RegnoAvversario] = [], notizie: [Notizia] = []) {
-        self.regniAvversari = avversari.isEmpty ? nil : avversari
+                regnoAvversario: RegnoAvversario? = nil, notizie: [Notizia] = []) {
+        self.regniAvversari = regnoAvversario.map { [$0] }
         self.ultimeNotizie = notizie.isEmpty ? nil : notizie
         self.anno = anno; self.momento = momento; self.fase = fase; self.riserve = riserve
         self.entrataDellAnno = entrataDellAnno; self.forze = forze; self.campagna = campagna
@@ -387,11 +411,6 @@ public struct StatoRegno: Hashable, Codable, Sendable {
 
     /// Il registro dal fatto più recente al meno recente, com'è presentato (02 §6.6).
     public var registroDalPiuRecente: [VoceRegistroPatria] { registro.reversed() }
-
-    /// Il regno avversario di quel fronte, se il regno ne ha.
-    public func avversario(di fronte: IdentificatoreDati) -> RegnoAvversario? {
-        avversari.first { $0.fronte == fronte }
-    }
 
     /// L'ultima notizia arrivata su quel fronte.
     public func notizia(di fronte: IdentificatoreDati) -> Notizia? {
@@ -420,8 +439,8 @@ public enum ComandoRegno: Hashable, Codable, Sendable {
 /// un termine del vocabolario chiuso; la risorsa che manca si dichiara per nome (01 §5.9.1.5).
 public enum MotivoNonValidoRegno: Hashable, Sendable {
     case fronteIgnoto
-    /// Il regno avversario di quel fronte non ha in armi nulla da mandarvi (incarico 33): una
-    /// campagna contro nessuno non si apre.
+    /// Il regno avversario non ha in armi nulla su quel fronte (incarico 33): una campagna contro
+    /// nessuno non si apre.
     case fronteSenzaAvversario
     case voceIgnota
     /// D'inverno non si conduce campagna (01 §5.9).

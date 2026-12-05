@@ -123,7 +123,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .campagnaConclusaNelRegno: return .campagnaConclusaNelRegno(esito: Self.esitoCampagnaDiProva)
         case .richiamoDellEsercito: return .richiamoDellEsercito(giorno: 1)
         case .ordineDelGoverno:
-            return .ordineDelGoverno(ordine: OrdineDelGoverno(fronte: "guado", voce: "leva_fanteria_leggera"))
+            return .ordineDelGoverno(ordine: OrdineDelGoverno(voce: "leva_fanteria_leggera"))
         }
     }
 

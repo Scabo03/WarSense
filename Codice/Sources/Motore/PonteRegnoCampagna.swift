@@ -56,10 +56,10 @@ public enum PonteRegnoCampagna {
     /// Se le formazioni che partono subito sono più dei nomi o delle caselle disponibili, le armate
     /// in eccesso confluiscono nell'armata che le precede.
     ///
-    /// LE FORZE AVVERSARIE (decisione del titolare del 22 novembre 2026, RDA-163; incarico 33): se il
-    /// fronte ha un regno avversario, ciò che il giocatore si trova davanti è ciò che quel regno ha —
-    /// le formazioni che ci sono e le reclute pronte in primavera —, e non più i gruppi dello
-    /// scenario. Entrano nelle caselle dello scenario, nel suo ordine, e poi in quelle libere
+    /// LE FORZE AVVERSARIE (decisione del titolare del 22 novembre 2026, RDA-163; incarico 33): se c'è
+    /// un regno avversario, ciò che il giocatore si trova davanti è il presidio che quel regno ha su
+    /// quel fronte — le formazioni che ci sono e le reclute pronte in primavera —, e non più i gruppi
+    /// dello scenario. Entrano nelle caselle dello scenario, nel suo ordine, e poi in quelle libere
     /// nell'ordine in cui vi entrerebbe chi viene dalla patria avversaria. Senza un regno avversario
     /// (`avversarie` nullo) lo scenario resta com'era.
     public static func scenario(delFronte base: ScenarioCampagna, forze: ForzeDelRegno,
@@ -272,18 +272,37 @@ public enum PonteRegnoCampagna {
                                    ricognizione: esploratori, torri: 0)
     }
 
-    /// LE FORZE CON CUI COMINCIA IL REGNO AVVERSARIO DI UN FRONTE (incarico 33): i gruppi che lo
-    /// scenario del fronte dà all'avversario, nel suo ordine e con le loro categorie. Gli scenari non
-    /// cambiano: ciò che era lo schieramento fisso di ogni primavera diventa lo stato iniziale di un
-    /// regno, sicché il primo anno su ogni fronte è lo scenario che i tester conoscono.
-    public static func forzeAvversarie(dello scenario: ScenarioCampagna,
-                                       nomi: [IdentificatoreDati]) throws -> ForzeDelRegno {
-        try ForzeDelRegno.iniziali(scenario.gruppiAvversario.map { gruppo in
+    /// LE FORZE E I PRESIDI CON CUI IL REGNO AVVERSARIO COMINCIA (incarico 33): i gruppi che lo scenario
+    /// di ciascun fronte dà all'avversario, in fila nell'ordine dei fronti, coi nomi interni; e, per
+    /// ciascun nome, il fronte che presidia. Nulla se nessun fronte ha uno scenario.
+    public static func avversarioIniziale(sui fronti: [(fronte: IdentificatoreDati, scenario: ScenarioCampagna)],
+                                          nomi: [IdentificatoreDati]) throws
+        -> (forze: ForzeDelRegno, presidi: [IdentificatoreDati: IdentificatoreDati])? {
+        var dichiarate: [FormazioneIniziale] = []
+        var fronteDi: [IdentificatoreDati] = []
+        for (fronte, scenario) in fronti {
+            let sue = forzeAvversarie(dello: scenario)
+            dichiarate += sue
+            fronteDi += Array(repeating: fronte, count: sue.count)
+        }
+        guard !dichiarate.isEmpty else { return nil }
+        let forze = try ForzeDelRegno.iniziali(dichiarate, nomi: nomi)
+        var presidi: [IdentificatoreDati: IdentificatoreDati] = [:]
+        for (indice, fronte) in fronteDi.enumerated() { presidi[nomi[indice]] = fronte }
+        return (forze, presidi)
+    }
+
+    /// LE FORZE CHE UNO SCENARIO DÀ ALL'AVVERSARIO, come formazioni con cui un regno comincia (incarico
+    /// 33): i suoi gruppi, nel suo ordine e con le loro categorie. Gli scenari non cambiano: ciò che era
+    /// lo schieramento fisso di ogni primavera diventa il presidio iniziale di quel fronte nel regno
+    /// avversario, sicché il primo anno su ogni fronte è lo scenario che i tester conoscono.
+    public static func forzeAvversarie(dello scenario: ScenarioCampagna) -> [FormazioneIniziale] {
+        scenario.gruppiAvversario.map { gruppo in
             FormazioneIniziale(categoria: gruppo.categoria,
                                composizione: gruppo.composizione.map {
                                    .init(archetipo: $0.archetipo, atomi: $0.atomi, ripartizione: $0.ripartizione) },
                                competenza: gruppo.competenza, carico: gruppo.carico,
                                sogliaProtezione: gruppo.sogliaProtezione)
-        }, nomi: nomi)
+        }
     }
 }

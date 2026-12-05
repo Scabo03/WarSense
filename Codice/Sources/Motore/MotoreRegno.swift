@@ -9,16 +9,25 @@ import Dati
 /// le forze sono un valore opaco e ciò che una voce dà è un gancio (`ForzeDelRegno.swift`).
 public struct MotoreRegno: Sendable {
     public let valori: ValoriRegno
-    /// Gli scenari dei fronti, per identificatore del fronte (incarico 33): danno a ciascun regno
-    /// avversario le forze con cui comincia — quelle che lo scenario del suo fronte ha sempre avuto.
-    /// Vuoto vuol dire un regno senza regni avversari, com'era fino alla build 33: le campagne che
-    /// apre trovano allora le forze dello scenario (le prove che non riguardano gli avversari).
+    /// Gli scenari dei fronti, per identificatore del fronte (incarico 33): danno al regno avversario
+    /// le forze con cui comincia — quelle che lo scenario di ciascun fronte ha sempre dato all'avversario,
+    /// a presidio di quel fronte. Vuoto vuol dire un regno senza regno avversario, com'era fino alla
+    /// build 33: le campagne che apre trovano allora le forze dello scenario (le prove che non
+    /// riguardano l'avversario).
     public let fronti: [IdentificatoreDati: ScenarioCampagna]
+
+    /// I nomi interni delle unità del regno avversario (`ForzeDelRegno.nomiInterni`).
+    public let nomiAvversari: [IdentificatoreDati]
 
     public init(valori: ValoriRegno, fronti: [IdentificatoreDati: ScenarioCampagna] = [:]) {
         self.valori = valori
         self.fronti = fronti
+        self.nomiAvversari = ForzeDelRegno.nomiInterni(Self.nomiInterniDelRegnoAvversario)
     }
+
+    /// Quanti nomi interni ha il regno avversario: molti più di quanti ne userà mai, perché a contenerne
+    /// le forze sia il mantenimento, e non la lunghezza di una lista.
+    static let nomiInterniDelRegnoAvversario = 400
 
     /// Gli scenari dei fronti presi da un elenco di scenari per identificatore di scenario: a ogni
     /// fronte dei valori il proprio.
@@ -37,15 +46,17 @@ public struct MotoreRegno: Sendable {
         var stato = StatoRegno(anno: 1, momento: .operativo, fase: valori.faseIniziale,
                                riserve: Riserve(valori.dotazioneIniziale),
                                forze: try ForzeDelRegno.iniziali(valori.forzeIniziali, nomi: valori.nomiDelleUnita))
-        // I REGNI AVVERSARI (01 §5.9.1.8; incarico 33): uno per fronte, nell'ordine dei fronti, con la
-        // stessa dotazione del giocatore e le forze che lo scenario del fronte dà all'avversario.
-        for fronte in valori.fronti {
-            guard let scenario = fronti[fronte.identificatore] else { continue }
+        // IL REGNO AVVERSARIO (01 §5.9.1.8; piano del regno, tappa 3; incarico 33): uno, con la stessa
+        // dotazione del giocatore. Le sue forze sono quelle che gli scenari dei fronti danno
+        // all'avversario, ciascuna a presidio del proprio fronte: così il primo anno su ogni fronte
+        // è lo scenario di sempre.
+        let ordinati = valori.fronti.compactMap { fronte in
+            fronti[fronte.identificatore].map { (fronte: fronte.identificatore, scenario: $0) }
+        }
+        if let iniziale = try PonteRegnoCampagna.avversarioIniziale(sui: ordinati, nomi: nomiAvversari) {
             let regno = StatoRegno(anno: 1, momento: .operativo, fase: valori.faseIniziale,
-                                   riserve: Riserve(valori.dotazioneIniziale),
-                                   forze: try PonteRegnoCampagna.forzeAvversarie(dello: scenario,
-                                                                                 nomi: valori.nomiDelleUnita))
-            stato.avversari.append(RegnoAvversario(fronte: fronte.identificatore, regno: regno))
+                                   riserve: Riserve(valori.dotazioneIniziale), forze: iniziale.forze)
+            stato.regnoAvversario = RegnoAvversario(regno: regno, presidi: iniziale.presidi)
         }
         return stato
     }
@@ -169,11 +180,10 @@ public struct MotoreRegno: Sendable {
             }
             guard valori.fronte(fronte) != nil else { return .nonValido(.fronteIgnoto) }
             guard stato.forze.possonoCondurreCampagna else { return .nonValido(.nessunaForza) }
-            // Il regno avversario di quel fronte deve avere in armi qualcosa da mandarvi (incarico 33):
-            // una campagna contro nessuno si vincerebbe senza combattere, col suo premio.
-            if !stato.avversari.isEmpty {
-                guard let avversario = stato.avversario(di: fronte),
-                      avversario.regno.forze.consistenzaInPrimavera.unita > 0 else {
+            // Il regno avversario deve avere in armi qualcosa su quel fronte (incarico 33): una
+            // campagna contro nessuno si vincerebbe senza combattere, col suo premio.
+            if let avversario = stato.regnoAvversario {
+                guard avversario.forze(sul: fronte).consistenzaInPrimavera.unita > 0 else {
                     return .nonValido(.fronteSenzaAvversario)
                 }
             }
@@ -240,20 +250,21 @@ public struct MotoreRegno: Sendable {
         switch comando {
         case .apriCampagna(let fronte):
             nuovo.campagna = .aperta(fronte: fronte)
-            if let indice = nuovo.avversari.firstIndex(where: { $0.fronte == fronte }) {
-                nuovo.avversari[indice].regno.campagna = .aperta(fronte: fronte)
-            }
+            nuovo.regnoAvversario?.regno.campagna = .aperta(fronte: fronte)
             eventi.append(.campagnaAperta(fronte: fronte))
 
         case .attendiInverno:
             eventi.append(contentsOf: apriLInverno(&nuovo))
-            // L'INVERNO VALE ANCHE PER GLI AVVERSARI (01 §14.7): l'entrata — con la quota della
+            // L'INVERNO VALE ANCHE PER L'AVVERSARIO (01 §14.7): l'entrata — con la quota della
             // difficoltà — e il mantenimento, con le regole del giocatore. Poi arrivano le notizie
             // della prima schermata: il fondo che arriva a chiunque (01 §5.9.1.7).
-            for indice in nuovo.avversari.indices {
-                _ = apriLInverno(&nuovo.avversari[indice].regno, quota: valori.avversari.quotaEntrata)
-                nuovo.avversari[indice].regno.registro = []
-                nuovo.avversari[indice].regno.prossimoNumeroVoce = 0
+            if var avversario = nuovo.regnoAvversario {
+                _ = apriLInverno(&avversario.regno, quota: valori.avversari.quotaEntrata)
+                avversario.regno.registro = []
+                avversario.regno.prossimoNumeroVoce = 0
+                // Ciò che il mantenimento ha sciolto non presidia più nulla.
+                Self.riallinea(&avversario)
+                nuovo.regnoAvversario = avversario
             }
             eventi.append(contentsOf: arrivanoLeNotizie(1, in: &nuovo))
 
@@ -275,20 +286,20 @@ public struct MotoreRegno: Sendable {
             guard let stazione = stato.momento.stazione else { break }
             if stazione < MomentoDellAnno.stazioniInvernali {
                 nuovo.momento = .inverno(stazione: stazione + 1)
-                for indice in nuovo.avversari.indices {
-                    nuovo.avversari[indice].regno.momento = .inverno(stazione: stazione + 1)
-                }
+                nuovo.regnoAvversario?.regno.momento = .inverno(stazione: stazione + 1)
                 eventi.append(.stazioneAperta(stazione: stazione + 1))
                 eventi.append(contentsOf: arrivanoLeNotizie(stazione + 1, in: &nuovo))
             } else {
-                // Le notizie più nitide seguono la quarta schermata (01 §5.9.1.1): dicono ciò che i
-                // regni avversari hanno alla fine dell'inverno, prima che la primavera lo metta in campo.
+                // Le notizie più nitide seguono la quarta schermata (01 §5.9.1.1): dicono ciò che il
+                // regno avversario ha alla fine dell'inverno, prima che la primavera lo metta in campo.
                 let notizie = arrivanoLeNotizie(Notizia.arrivoDiPrimavera, in: &nuovo, annotando: false)
-                for indice in nuovo.avversari.indices {
-                    _ = apriLaPrimavera(&nuovo.avversari[indice].regno)
-                    nuovo.avversari[indice].regno.registro = []
-                    nuovo.avversari[indice].regno.prossimoNumeroVoce = 0
-                    nuovo.avversari[indice].conoscenza = .nessuna
+                if var avversario = nuovo.regnoAvversario {
+                    _ = apriLaPrimavera(&avversario.regno, nomi: nomiAvversari)
+                    avversario.regno.registro = []
+                    avversario.regno.prossimoNumeroVoce = 0
+                    avversario.conoscenza = [:]
+                    assegnaAiFronti(&avversario)
+                    nuovo.regnoAvversario = avversario
                 }
                 eventi.append(contentsOf: apriLaPrimavera(&nuovo))
                 // Nel registro vengono dopo la primavera, di cui sono le notizie.
@@ -337,7 +348,7 @@ public struct MotoreRegno: Sendable {
     /// — le reclute vi entrano, ciascuna nella stagione in cui è pronta, ciò che si è migliorato lo
     /// è, e il miglioramento che nessuno ha mantenuto si perde —; l'anno avanza e la campagna
     /// dell'anno nuovo è da aprire.
-    private func apriLaPrimavera(_ stato: inout StatoRegno) -> [EventoRegno] {
+    private func apriLaPrimavera(_ stato: inout StatoRegno, nomi: [IdentificatoreDati]? = nil) -> [EventoRegno] {
         let tetto = tettoDelRiporto(entrata: stato.entrataDellAnno)
         var perduto = Riserve()
         for risorsa in Risorsa.allCases where stato.riserve[risorsa] > tetto[risorsa] {
@@ -361,7 +372,7 @@ public struct MotoreRegno: Sendable {
         }
         let primavera = stato.forze.dopoLaPrimavera(reclute: reclute, miglioramenti: migliorie,
                                                     mantenuti: mantenuti, anno: stato.anno,
-                                                    nomi: valori.nomiDelleUnita)
+                                                    nomi: nomi ?? valori.nomiDelleUnita)
         stato.forze = primavera.forze
         stato.lavori = []
         stato.entrataDellAnno = .vuote
@@ -397,17 +408,20 @@ public struct MotoreRegno: Sendable {
         precondition(accetta(esito, stato: stato), "esito.di.una.campagna.non.aperta")
         stato.campagna = .conclusa(esito)
         stato.forze = stato.forze.dopoLaCampagna(rientrano: esito.superstiti)
-        // Il regno AVVERSARIO di quel fronte riceve lo stesso esito, visto dalla sua parte (incarico
-        // 33): le sue forze sono ciò che il fronte gli restituisce, e l'inverno gli darà l'entrata che
-        // quell'esito comporta, con la regola del giocatore. Ciò che la campagna ha fatto sapere di
-        // lui vale per le notizie dell'inverno che segue (01 §5.9.1.7).
-        if let indice = stato.avversari.firstIndex(where: { $0.fronte == esito.fronte }),
-           let tornano = esito.superstitiAvversari {
-            let suo = esito.perLAvversario
-            stato.avversari[indice].regno.campagna = .conclusa(suo)
-            stato.avversari[indice].regno.forze = stato.avversari[indice].regno.forze
-                .dopoLaCampagnaAvversaria(rientrano: tornano, nomi: valori.nomiDelleUnita)
-            stato.avversari[indice].conoscenza = esito.conoscenza ?? .nessuna
+        // Il regno AVVERSARIO riceve lo stesso esito, visto dalla sua parte (incarico 33): al posto del
+        // presidio che era su quel fronte ha ciò che il fronte gli restituisce, e l'inverno gli darà
+        // l'entrata che quell'esito comporta, con la regola del giocatore. Ciò che la campagna ha fatto
+        // sapere di lui su quel fronte vale per le notizie dell'inverno che segue (01 §5.9.1.7).
+        if var avversario = stato.regnoAvversario, let tornano = esito.superstitiAvversari {
+            let partite = Set(avversario.forze(sul: esito.fronte).sulFronteInPrimavera.map(\.nome))
+            let dopo = avversario.regno.forze.dopoLaCampagnaAvversaria(partite: partite, rientrano: tornano,
+                                                                      nomi: nomiAvversari)
+            avversario.regno.campagna = .conclusa(esito.perLAvversario)
+            avversario.regno.forze = dopo.forze
+            for nome in partite { avversario.presidi[nome] = nil }
+            for nome in dopo.rientrate { avversario.presidi[nome] = esito.fronte }
+            avversario.conoscenza[esito.fronte] = esito.conoscenza ?? .nessuna
+            stato.regnoAvversario = avversario
         }
         annota(.campagnaConclusa(fronte: esito.fronte, modo: esito.modo, vincitore: esito.vincitore),
                in: &stato)
@@ -442,93 +456,134 @@ public struct MotoreRegno: Sendable {
         return IntervalloDiNotizia(minimo: minimo, massimo: minimo + passo)
     }
 
-    /// LA NOTIZIA su un regno avversario a un dato arrivo. Dichiara ciò che quel regno avrà in armi
-    /// sul fronte in primavera, per come lo si può sapere adesso: le forze che ha e le leve già
-    /// ordinate che per la primavera saranno pronte. Ciò che ordinerà dopo non c'è: la notizia è
-    /// vera per il momento in cui parte, ed è per questo che le prime sono le meno attendibili. Non
+    /// LA NOTIZIA sul regno avversario per un fronte, a un dato arrivo. Dichiara ciò che ha in armi su
+    /// quel fronte nel momento in cui parte: il presidio che c'è e le leve già ordinate che per la
+    /// primavera vi saranno. Ciò che il governo ordinerà dopo non c'è: la notizia è vera per il
+    /// momento in cui parte, ed è per questo che le prime sono le meno attendibili su ciò che la
+    /// primavera mostrerà. Non
     /// dichiara mai l'addestramento (01 §5.9.1.6): conta gli uomini, non ciò che sanno fare.
-    public func notizia(su avversario: RegnoAvversario, arrivo: Int) -> Notizia {
-        let punti = punti(arrivo: arrivo, conoscenza: avversario.conoscenza)
+    public func notizia(su avversario: RegnoAvversario, fronte: IdentificatoreDati, arrivo: Int) -> Notizia {
+        let punti = punti(arrivo: arrivo, conoscenza: avversario.conoscenza(del: fronte))
         let livello = valori.notizie.livello(per: punti)
         let passi = valori.notizie.livelli[livello - 1]
-        let leve = avversario.regno.lavori.filter { $0.effetto.specie == .recluta }
-            .map { (effetto: $0.effetto, pronto: $0.pronto) }
-        let attesa = avversario.regno.forze.consistenzaAttesaInPrimavera(
-            leve: leve, anno: avversario.regno.anno, nomi: valori.nomiDelleUnita)
-        return Notizia(fronte: avversario.fronte, arrivo: arrivo, punti: punti, livello: livello,
+        let attesa = consistenzaNota(di: avversario, sul: fronte)
+        return Notizia(fronte: fronte, arrivo: arrivo, punti: punti, livello: livello,
                        misura: Self.intervallo(attesa.misura, passo: passi.passoMisura, daUno: false),
                        unita: passi.passoUnita.map { Self.intervallo(attesa.unita, passo: $0, daUno: true) })
     }
 
-    /// Fa arrivare le notizie di un arrivo: una per regno avversario, nell'ordine dei fronti. Restano
-    /// nello stato finché non ne arrivano altre, entrano nel registro della patria — sono fatti che
-    /// il giocatore non ha deciso (01 §5.17.1) — e si annunciano.
+    /// CIÒ CHE UNA NOTIZIA CONTA, prima di dirlo per intervalli: il presidio che il regno avversario
+    /// ha su quel fronte e le leve già ordinate che per la primavera vi saranno. È ciò che c'è nel
+    /// momento in cui la notizia parte; non ciò che ci sarà, perché il governo può ancora ordinare.
+    public func consistenzaNota(di avversario: RegnoAvversario, sul fronte: IdentificatoreDati) -> ForzeDelRegno.Consistenza {
+        inPrimavera(avversario).forze(sul: fronte).consistenzaInPrimavera
+    }
+
+    /// Il regno avversario come sarà in primavera se da qui in poi non ordina altro: le leve ordinate
+    /// entrate nelle forze e assegnate ai fronti, con le stesse regole con cui accadrà davvero —
+    /// sicché la stima di una notizia e il fatto non possono divergere per costruzione.
+    func inPrimavera(_ avversario: RegnoAvversario) -> RegnoAvversario {
+        var futuro = avversario
+        let leve = avversario.regno.lavori.filter { $0.effetto.specie == .recluta }
+            .map { (effetto: $0.effetto, pronto: $0.pronto) }
+        futuro.regno.forze = avversario.regno.forze.conLeLeve(leve, anno: avversario.regno.anno, nomi: nomiAvversari)
+        assegnaAiFronti(&futuro)
+        return futuro
+    }
+
+    /// A QUALE FRONTE VA CIÒ CHE IL REGNO AVVERSARIO RECLUTA: ogni unità che non presidia ancora un
+    /// fronte va a quello dove il regno è più debole in quel momento — meno forze in armi; a parità,
+    /// il primo nell'ordine dei fronti —, una dopo l'altra. È una regola e non una scelta del governo:
+    /// funzione dello stato, senza alcuna estrazione. Chi ha battuto un presidio lo ritrova rinforzato
+    /// per primo, e intanto gli altri fronti non crescono.
+    func assegnaAiFronti(_ avversario: inout RegnoAvversario) {
+        Self.riallinea(&avversario)
+        let fronti = valori.fronti.map(\.identificatore).filter { self.fronti[$0] != nil }
+        guard !fronti.isEmpty else { return }
+        for nome in avversario.regno.forze.nomiDelleUnita where avversario.presidi[nome] == nil {
+            var scelto = fronti[0]
+            var minima = Int.max
+            for fronte in fronti {
+                let misura = avversario.forze(sul: fronte).consistenzaInPrimavera.misura
+                if misura < minima { minima = misura; scelto = fronte }
+            }
+            avversario.presidi[nome] = scelto
+        }
+    }
+
+    /// Toglie dai presidi le unità che il regno non ha più (sciolte dal mantenimento, o confluite).
+    static func riallinea(_ avversario: inout RegnoAvversario) {
+        let vive = Set(avversario.regno.forze.nomiDelleUnita)
+        for nome in avversario.presidi.keys where !vive.contains(nome) { avversario.presidi[nome] = nil }
+    }
+
+    /// Fa arrivare le notizie di un arrivo: una per fronte, nell'ordine dei fronti. Restano nello stato
+    /// finché non ne arrivano altre, entrano nel registro della patria — sono fatti che il giocatore non
+    /// ha deciso (01 §5.17.1) — e si annunciano.
     private func arrivanoLeNotizie(_ arrivo: Int, in stato: inout StatoRegno,
                                    annotando: Bool = true) -> [EventoRegno] {
-        guard !stato.avversari.isEmpty else { return [] }
-        stato.notizie = stato.avversari.map { notizia(su: $0, arrivo: arrivo) }
+        guard let avversario = stato.regnoAvversario else { return [] }
+        stato.notizie = valori.fronti.map(\.identificatore).filter { fronti[$0] != nil }
+            .map { notizia(su: avversario, fronte: $0, arrivo: arrivo) }
         if annotando { for notizia in stato.notizie { annota(.notiziaArrivata(notizia), in: &stato) } }
         return [.notizieArrivate(arrivo: arrivo, notizie: stato.notizie)]
     }
 
-    // MARK: - I governi avversari (A §5.3; 01 §14.7)
+    // MARK: - Il governo avversario (A §5.3; 01 §14.7)
 
-    /// GLI ORDINI CHE I GOVERNI AVVERSARI DANNO NELLA SCHERMATA CORRENTE dell'inverno: comandi
-    /// ordinari, gli stessi del giocatore, validati dallo stesso percorso. Funzione deterministica
-    /// dello stato e dei valori, senza alcuna estrazione. La condotta è una sola e semplice: nella
-    /// prima schermata conserva per primi i miglioramenti che altrimenti perderebbe; nelle prime tre
-    /// ordina ogni voce una volta, nell'ordine dei valori; nell'ultima spende ciò che resta, una voce
-    /// dopo l'altra, finché nessuna è più ordinabile. Va chiesta UNA volta per schermata, dopo che
-    /// la schermata si è aperta: la Sessione iscrive gli ordini nel giornale e li applica.
-    public func ordiniDeiGoverni(stato: StatoRegno) -> [OrdineDelGoverno] {
-        guard let stazione = stato.momento.stazione else { return [] }
+    /// GLI ORDINI CHE IL GOVERNO AVVERSARIO DÀ NELLA SCHERMATA CORRENTE dell'inverno: comandi ordinari,
+    /// gli stessi del giocatore, validati dallo stesso percorso. Funzione deterministica dello stato e
+    /// dei valori, senza alcuna estrazione. La condotta è una sola e semplice: nella prima schermata
+    /// conserva per primi i miglioramenti che altrimenti perderebbe; nelle prime tre ordina ogni voce
+    /// una volta, nell'ordine dei valori; nell'ultima spende ciò che resta, una voce dopo l'altra,
+    /// finché nessuna è più ordinabile. Va chiesta UNA volta per schermata, dopo che la schermata si
+    /// è aperta: la Sessione iscrive gli ordini nel giornale e li applica.
+    public func ordiniDelGoverno(stato: StatoRegno) -> [OrdineDelGoverno] {
+        guard let stazione = stato.momento.stazione, let avversario = stato.regnoAvversario else { return [] }
         var ordini: [OrdineDelGoverno] = []
-        for avversario in stato.avversari {
-            var regno = avversario.regno
-            /// Ordina la voce se si può, sul primo bersaglio che la ammette quando ne chiede uno.
-            func ordina(_ voce: VoceDelRegno) -> Bool {
-                let bersaglio = voce.effetto.richiedeBersaglio ? bersagli(di: voce, stato: regno).first : nil
-                if voce.effetto.richiedeBersaglio, bersaglio == nil { return false }
-                let comando = ComandoRegno.ordina(voce: voce.identificatore, bersaglio: bersaglio)
-                guard valida(comando, stato: regno).eValido else { return false }
-                regno = applica(comando, stato: regno).0
-                ordini.append(OrdineDelGoverno(fronte: avversario.fronte, voce: voce.identificatore,
-                                               bersaglio: bersaglio))
-                return true
+        var regno = avversario.regno
+        /// Ordina la voce se si può, sul primo bersaglio che la ammette quando ne chiede uno.
+        func ordina(_ voce: VoceDelRegno) -> Bool {
+            let bersaglio = voce.effetto.richiedeBersaglio ? bersagli(di: voce, stato: regno).first : nil
+            if voce.effetto.richiedeBersaglio, bersaglio == nil { return false }
+            let comando = ComandoRegno.ordina(voce: voce.identificatore, bersaglio: bersaglio)
+            guard valida(comando, stato: regno).eValido else { return false }
+            regno = applica(comando, stato: regno).0
+            ordini.append(OrdineDelGoverno(voce: voce.identificatore, bersaglio: bersaglio))
+            return true
+        }
+        if stazione == 1 {
+            for voce in valori.voci {
+                if case .mantiene = voce.effetto.specie { while ordina(voce) {} }
             }
-            if stazione == 1 {
-                for voce in valori.voci {
-                    if case .mantiene = voce.effetto.specie { while ordina(voce) {} }
-                }
-            }
-            if stazione < MomentoDellAnno.stazioniInvernali {
-                for voce in valori.voci { _ = ordina(voce) }
-            } else {
-                var rifiutiDiFila = 0, indice = 0
-                while rifiutiDiFila < valori.voci.count {
-                    if ordina(valori.voci[indice % valori.voci.count]) { rifiutiDiFila = 0 } else { rifiutiDiFila += 1 }
-                    indice += 1
-                }
+        }
+        if stazione < MomentoDellAnno.stazioniInvernali {
+            for voce in valori.voci { _ = ordina(voce) }
+        } else {
+            var rifiutiDiFila = 0, indice = 0
+            while rifiutiDiFila < valori.voci.count {
+                if ordina(valori.voci[indice % valori.voci.count]) { rifiutiDiFila = 0 } else { rifiutiDiFila += 1 }
+                indice += 1
             }
         }
         return ordini
     }
 
-    /// Vero se l'ordine è valido per il governo di quel fronte, adesso.
+    /// Vero se l'ordine è valido per il governo avversario, adesso.
     public func valida(_ ordine: OrdineDelGoverno, stato: StatoRegno) -> Bool {
-        guard let avversario = stato.avversario(di: ordine.fronte) else { return false }
+        guard let avversario = stato.regnoAvversario else { return false }
         return valida(ordine.comando, stato: avversario.regno).eValido
     }
 
-    /// Applica l'ordine di un governo al suo regno. Precondizione: l'ordine è valido.
+    /// Applica l'ordine del governo al suo regno. Precondizione: l'ordine è valido.
     public func applica(_ ordine: OrdineDelGoverno, in stato: inout StatoRegno) {
-        guard let indice = stato.avversari.firstIndex(where: { $0.fronte == ordine.fronte }) else {
+        guard let avversario = stato.regnoAvversario else {
             preconditionFailure("ordine.di.un.governo.senza.regno")
         }
-        stato.avversari[indice].regno = applica(ordine.comando, stato: stato.avversari[indice].regno).0
+        stato.regnoAvversario?.regno = applica(ordine.comando, stato: avversario.regno).0
     }
 
-    /// Vero se il comando apre una schermata dell'inverno: è dopo di esso che i governi ordinano.
+    /// Vero se il comando apre una schermata dell'inverno: è dopo di esso che il governo ordina.
     public func apreUnaSchermata(_ comando: ComandoRegno, dopo stato: StatoRegno) -> Bool {
         switch comando {
         case .attendiInverno: return stato.momento.eInverno
@@ -537,15 +592,15 @@ public struct MotoreRegno: Sendable {
         }
     }
 
-    /// Applica un comando del giocatore e, se ha aperto una schermata dell'inverno, gli ordini dei
-    /// governi avversari: è ciò che la Sessione fa iscrivendo ogni cosa nel giornale, in un passo solo
+    /// Applica un comando del giocatore e, se ha aperto una schermata dell'inverno, gli ordini del
+    /// governo avversario: è ciò che la Sessione fa iscrivendo ogni cosa nel giornale, in un passo solo
     /// per chi il giornale non lo tiene (il programma di verifica, le prove).
-    public func applicaConIGoverni(_ comando: ComandoRegno,
+    public func applicaConIlGoverno(_ comando: ComandoRegno,
                                    stato: StatoRegno) -> (StatoRegno, [EventoRegno], [OrdineDelGoverno]) {
         let (applicato, eventi) = applica(comando, stato: stato)
         var nuovo = applicato
         guard apreUnaSchermata(comando, dopo: nuovo) else { return (nuovo, eventi, []) }
-        let ordini = ordiniDeiGoverni(stato: nuovo)
+        let ordini = ordiniDelGoverno(stato: nuovo)
         for ordine in ordini { applica(ordine, in: &nuovo) }
         return (nuovo, eventi, ordini)
     }

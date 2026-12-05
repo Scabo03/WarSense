@@ -13,10 +13,10 @@
  "avversari": { "quota_entrata": 1 },
  "notizie": {
   "livelli": [
-   { "punti_minimi": 0, "passo_misura": 24 },
-   { "punti_minimi": 2, "passo_misura": 16 },
-   { "punti_minimi": 4, "passo_misura": 12, "passo_unita": 3 },
-   { "punti_minimi": 6, "passo_misura": 8, "passo_unita": 2 },
+   { "punti_minimi": 0, "passo_misura": 16 },
+   { "punti_minimi": 2, "passo_misura": 12 },
+   { "punti_minimi": 4, "passo_misura": 8, "passo_unita": 3 },
+   { "punti_minimi": 6, "passo_misura": 6, "passo_unita": 2 },
    { "punti_minimi": 9, "passo_misura": 4, "passo_unita": 2 }
   ],
   "punti_per_arrivo": 1,

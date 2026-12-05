@@ -212,10 +212,10 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         public init(misura: Int, unita: Int) { self.misura = misura; self.unita = unita }
     }
 
-    /// Le formazioni che un regno AVVERSARIO ha sul fronte all'aprirsi della primavera: quelle che
-    /// ci sono e le reclute pronte in primavera. Quelle che maturano in estate o in autunno non
-    /// raggiungono il fronte nell'anno: restano nel loro regno e ci sono dall'inverno dopo (scostamento
-    /// S31m — per il giocatore arrivano a campagna aperta).
+    /// Le formazioni che un presidio del regno AVVERSARIO ha sul fronte all'aprirsi della primavera:
+    /// quelle che ci sono e le reclute pronte in primavera. Quelle che maturano in estate o in autunno
+    /// non raggiungono il fronte nell'anno: restano nel loro regno e ci sono dall'inverno dopo
+    /// (scostamento S31m — per il giocatore arrivano a campagna aperta).
     public var sulFronteInPrimavera: [FormazioneDelRegno] {
         formazioni.filter { !$0.inPatria && ($0.arrivo == nil || $0.arrivo == .primavera) }
     }
@@ -226,34 +226,60 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         return Consistenza(misura: armate.reduce(0) { $0 + $1.atomiTotali }, unita: armate.count)
     }
 
-    /// La consistenza che il regno avrà in primavera se le leve date maturano come dichiarano: è ciò
-    /// che una notizia d'inverno stima (01 §5.9.1.7). Usa la stessa regola con cui le reclute entrano
-    /// nelle forze, sicché la stima e il fatto non possono divergere per costruzione.
-    public func consistenzaAttesaInPrimavera(leve: [(effetto: EffettoMilitare, pronto: Stagione)],
-                                             anno: Int, nomi: [IdentificatoreDati]) -> Consistenza {
+    /// Le forze come saranno in primavera se le leve date maturano come dichiarano, e nient'altro
+    /// cambia: è ciò su cui una notizia d'inverno stima (01 §5.9.1.7). Usa la stessa regola con cui le
+    /// reclute entrano nelle forze, sicché la stima e il fatto non possono divergere per costruzione.
+    public func conLeLeve(_ leve: [(effetto: EffettoMilitare, pronto: Stagione)],
+                          anno: Int, nomi: [IdentificatoreDati]) -> ForzeDelRegno {
         conGliArriviGiunti()
-            .dopoLaPrimavera(reclute: leve, miglioramenti: [], mantenuti: [], anno: anno, nomi: nomi)
-            .forze.consistenzaInPrimavera
+            .dopoLaPrimavera(reclute: leve, miglioramenti: [], mantenuti: [], anno: anno, nomi: nomi).forze
     }
 
-    /// Le forze di un regno AVVERSARIO dopo la campagna combattuta sul suo fronte: ciò che il fronte
-    /// gli restituisce — i gruppi rimasti, di ogni categoria — e le formazioni che al fronte non erano
-    /// arrivate. I nomi sono interni al suo regno e non si dicono a nessuno (02 §6.4.1): si riassegnano
-    /// per posizione, e ciò che eccede i nomi confluisce nell'ultima formazione armata.
-    public func dopoLaCampagnaAvversaria(rientrano: ForzeDelRegno, nomi: [IdentificatoreDati]) -> ForzeDelRegno {
-        let partite = Set(sulFronteInPrimavera.map(\.nome))
-        let rimaste = formazioni.filter { !partite.contains($0.nome) }
-        var esito: [FormazioneDelRegno] = []
-        for formazione in rientrano.formazioni + rimaste {
-            if esito.count < nomi.count {
-                esito.append(FormazioneDelRegno(nome: nomi[esito.count], categoria: formazione.categoria,
-                                                composizione: formazione.composizione,
-                                                inPatria: false, arrivo: formazione.arrivo))
-            } else if formazione.categoria.eArmata, let ultima = esito.lastIndex(where: { $0.categoria.eArmata }) {
+    /// I nomi delle unità, nell'ordine in cui stanno.
+    public var nomiDelleUnita: [IdentificatoreDati] { formazioni.map(\.nome) }
+
+    /// I NOMI INTERNI del regno avversario: tanti quanti ne servono, perché le sue unità stanno su più
+    /// fronti e la lista chiusa dei nomi parlati non basterebbe. Non si dicono a nessuno (02 §6.4.1) e
+    /// non entrano in una campagna: lì i gruppi avversari prendono un nome della lista chiusa.
+    public static func nomiInterni(_ quanti: Int) -> [IdentificatoreDati] {
+        (1...max(1, quanti)).map { "unita_" + String($0) }
+    }
+
+    /// Le sole formazioni coi nomi dati, nell'ordine in cui stanno: il presidio di un fronte.
+    public func scelte(_ nomi: Set<IdentificatoreDati>) -> ForzeDelRegno {
+        .sciami(formazioni: formazioni.filter { nomi.contains($0.nome) }, prossimoNome: 0)
+    }
+
+    /// Le forze del regno AVVERSARIO dopo la campagna combattuta su un suo fronte: al posto delle
+    /// formazioni che vi erano partite stanno quelle che il fronte restituisce — i gruppi rimasti, di
+    /// ogni categoria —, e tutte le altre restano com'erano. Chi rientra prende i nomi di chi era
+    /// partito, nell'ordine; se sul fronte i gruppi sono diventati di più, i nomi in più vengono dalla
+    /// lista interna. Restituisce anche i nomi di chi è rientrato: sono il presidio di quel fronte.
+    public func dopoLaCampagnaAvversaria(partite: Set<IdentificatoreDati>, rientrano: ForzeDelRegno,
+                                         nomi: [IdentificatoreDati])
+        -> (forze: ForzeDelRegno, rientrate: [IdentificatoreDati]) {
+        var liberi = formazioni.filter { partite.contains($0.nome) }.map(\.nome)
+        var esito = formazioni.filter { !partite.contains($0.nome) }
+        var prossimo = prossimoNome
+        var rientrate: [IdentificatoreDati] = []
+        for formazione in rientrano.formazioni {
+            let nome: IdentificatoreDati
+            if !liberi.isEmpty {
+                nome = liberi.removeFirst()
+            } else if let libero = Self.nomeLibero(fra: nomi, da: prossimo, inUso: Set(esito.map(\.nome))) {
+                nome = libero.nome; prossimo = libero.dopo
+            } else if let ultima = esito.lastIndex(where: { rientrate.contains($0.nome) && $0.categoria.eArmata }),
+                      formazione.categoria.eArmata {
                 esito[ultima].composizione += formazione.composizione
+                continue
+            } else {
+                continue
             }
+            esito.append(FormazioneDelRegno(nome: nome, categoria: formazione.categoria,
+                                            composizione: formazione.composizione))
+            rientrate.append(nome)
         }
-        return .sciami(formazioni: esito, prossimoNome: nomi.isEmpty ? 0 : esito.count % nomi.count)
+        return (.sciami(formazioni: esito, prossimoNome: prossimo), rientrate)
     }
 
     public enum ErroreForze: Error, Equatable {

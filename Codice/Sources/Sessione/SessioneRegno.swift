@@ -96,17 +96,17 @@ public actor SessioneRegno {
         catch { throw ErroreSessione.scritturaFallita }
         let (nuovo, eventi) = motore.applica(comando, stato: stato)
         stato = nuovo
-        try ordinanoIGoverni(dopo: comando)
+        try ordinaIlGoverno(dopo: comando)
         return (esito, eventi)
     }
 
-    /// I GOVERNI AVVERSARI ORDINANO (A §5.3; 01 §14.7; incarico 33): aperta una schermata dell'inverno,
-    /// ciascun governo dà i propri ordini, che entrano nel giornale uno per riga e si applicano al suo
+    /// IL GOVERNO AVVERSARIO ORDINA (A §5.3; 01 §14.7; incarico 33): aperta una schermata dell'inverno,
+    /// il governo dà i propri ordini, che entrano nel giornale uno per riga e si applicano al suo
     /// regno. Stanno dopo il comando che ha aperto la schermata e prima di ogni spesa del giocatore:
     /// l'annullamento delle spese non li tocca.
-    private func ordinanoIGoverni(dopo comando: ComandoRegno) throws {
+    private func ordinaIlGoverno(dopo comando: ComandoRegno) throws {
         guard motore.apreUnaSchermata(comando, dopo: stato) else { return }
-        for ordine in motore.ordiniDeiGoverni(stato: stato) {
+        for ordine in motore.ordiniDelGoverno(stato: stato) {
             do { try giornale.appendi(.ordineDelGoverno(ordine: ordine)) }
             catch { throw ErroreSessione.scritturaFallita }
             motore.applica(ordine, in: &stato)
@@ -180,7 +180,7 @@ public actor SessioneRegno {
                                               giornatePerStagione: motore.valori.giornatePerStagione)
         // Le forze avversarie sono quelle del regno avversario di quel fronte, se c'è (RDA-163).
         let scenario = try PonteRegnoCampagna.scenario(delFronte: scenarioDelFronte, forze: stato.forze,
-                                                       avversarie: stato.avversario(di: fronte)?.regno.forze,
+                                                       avversarie: stato.regnoAvversario?.forze(sul: fronte),
                                                        calendario: calendario, valori: valoriCampagna)
         let cartella = cartellaDelRegno.appendingPathComponent(Self.cartellaCampagna)
         try? FileManager.default.removeItem(at: cartella)
@@ -277,7 +277,7 @@ public actor SessioneRegno {
                 }
                 _ = motore.applicaEsito(esito, in: &stato)
             case .ordineDelGoverno(let ordine):
-                // Gli ordini dei governi si rigiocano come sono scritti, non si ricalcolano.
+                // Gli ordini del governo si rigiocano come sono scritti, non si ricalcolano.
                 guard motore.valida(ordine, stato: stato) else {
                     throw ErroreSessione.giornaleCorrotto(riga: riga.numero)
                 }

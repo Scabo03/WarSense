@@ -235,10 +235,10 @@ public enum VoceGiornale: Codable, Sendable {
     /// la campagna. Aggiunto in coda: i casi preesistenti si ricodificano identici
     /// (`CompatibilitaGiornaleTest`), e un giornale scritto prima non lo contiene.
     case richiamoDellEsercito(giorno: Int)
-    /// Un ORDINE DI UN GOVERNO AVVERSARIO nell'inverno (A §5.3; incarico 33): il comando ordinario
-    /// `ordina`, dato al regno avversario di un fronte. Sta nel giornale del regno come i comandi del
-    /// giocatore, sicché rigiocarlo riproduce ciò che i governi hanno ordinato anche se la loro
-    /// condotta nel frattempo è cambiata. Aggiunto in coda: i casi preesistenti si ricodificano
+    /// Un ORDINE DEL GOVERNO AVVERSARIO nell'inverno (A §5.3; incarico 33): il comando ordinario
+    /// `ordina`, dato al regno avversario. Sta nel giornale del regno come i comandi del giocatore,
+    /// sicché rigiocarlo riproduce ciò che il governo ha ordinato anche se la sua condotta nel
+    /// frattempo è cambiata. Aggiunto in coda: i casi preesistenti si ricodificano
     /// identici (`CompatibilitaGiornaleTest`).
     case ordineDelGoverno(ordine: OrdineDelGoverno)
 }

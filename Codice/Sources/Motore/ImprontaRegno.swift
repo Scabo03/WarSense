@@ -139,7 +139,7 @@ extension StatoRegno {
         return SHA256.improntaEsadecimale(c.byte)
     }
 
-    /// La codifica canonica dello stato. I regni avversari e le notizie (incarico 33) vi entrano in
+    /// La codifica canonica dello stato. Il regno avversario e le notizie (incarico 33) vi entrano in
     /// coda e soltanto quando ci sono: uno stato che non ne ha conserva l'impronta di prima.
     func codifica(in c: inout CodificatoreCanonico) {
         c.intero(Int64(anno))
@@ -176,12 +176,14 @@ extension StatoRegno {
         mantenimento.codifica(in: &c)
         c.intero(Int64(sciolti.count))
         for sciolto in sciolti { sciolto.codifica(in: &c) }
-        if !avversari.isEmpty {
-            c.testo("avversari"); c.intero(Int64(avversari.count))
-            for avversario in avversari {
-                c.testo(avversario.fronte)
-                avversario.regno.codifica(in: &c)
-                avversario.conoscenza.codifica(in: &c)
+        if let avversario = regnoAvversario {
+            c.testo("avversario")
+            avversario.regno.codifica(in: &c)
+            c.intero(Int64(avversario.presidi.count))
+            for nome in avversario.presidi.keys.sorted() { c.testo(nome); c.testo(avversario.presidi[nome]!) }
+            c.intero(Int64(avversario.conoscenza.count))
+            for fronte in avversario.conoscenza.keys.sorted() {
+                c.testo(fronte); avversario.conoscenza[fronte]!.codifica(in: &c)
             }
         }
         if !notizie.isEmpty {
