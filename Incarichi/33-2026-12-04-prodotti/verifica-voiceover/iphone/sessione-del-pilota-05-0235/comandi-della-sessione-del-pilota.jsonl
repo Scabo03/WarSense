@@ -1,0 +1,113 @@
+{"azione": "termina", "ascolto": 0.3, "n": 1}
+{"azione": "termina", "ascolto": 0.3, "n": 2}
+{"azione": "avvia", "ascolto": 2.5, "n": 3}
+{"azione": "vo_accendi", "ascolto": 1.5, "n": 4}
+{"azione": "attiva", "ascolto": 4, "intere": "ogni", "etichetta": "Nuovo regno", "tipo": "pulsante", "n": 5}
+{"azione": "albero", "ascolto": 0.2, "n": 6}
+{"azione": "attiva", "ascolto": 40, "intere": "ogni", "etichetta": "Attendi l'inverno", "tipo": "pulsante", "n": 7}
+{"azione": "albero", "ascolto": 0.2, "n": 8}
+{"azione": "albero", "ascolto": 0.2, "n": 9}
+{"azione": "albero", "ascolto": 0.2, "n": 10}
+{"azione": "albero", "ascolto": 0.2, "n": 11}
+{"azione": "attiva", "ascolto": 34, "intere": "ogni", "etichetta": "Prosegui alla schermata 2 di 4", "tipo": "pulsante", "n": 12}
+{"azione": "albero", "ascolto": 0.2, "n": 13}
+{"azione": "albero", "ascolto": 0.2, "n": 14}
+{"azione": "attiva", "ascolto": 34, "intere": "ogni", "etichetta": "Prosegui alla schermata 3 di 4", "tipo": "pulsante", "n": 15}
+{"azione": "albero", "ascolto": 0.2, "n": 16}
+{"azione": "albero", "ascolto": 0.2, "n": 17}
+{"azione": "attiva", "ascolto": 34, "intere": "ogni", "etichetta": "Prosegui alla schermata 4 di 4", "tipo": "pulsante", "n": 18}
+{"azione": "albero", "ascolto": 0.2, "n": 19}
+{"azione": "albero", "ascolto": 0.2, "n": 20}
+{"azione": "attiva", "ascolto": 50, "intere": "ogni", "etichetta": "Prosegui alla primavera", "tipo": "pulsante", "n": 21}
+{"azione": "albero", "ascolto": 0.2, "n": 22}
+{"azione": "albero", "ascolto": 0.2, "n": 23}
+{"azione": "albero", "ascolto": 0.2, "n": 24}
+{"azione": "albero", "ascolto": 0.2, "n": 25}
+{"azione": "schermata", "nome": "notizie-primavera-iphone", "ascolto": 0.3, "n": 26}
+{"azione": "attiva", "ascolto": 5, "intere": "ogni", "etichetta": "Registro della patria", "tipo": "pulsante", "n": 27}
+{"azione": "albero", "ascolto": 0.2, "n": 28}
+{"azione": "attiva", "ascolto": 4, "intere": "ogni", "etichetta": "Chiudi il registro", "tipo": "pulsante", "n": 29}
+{"azione": "attiva", "ascolto": 4, "intere": "ogni", "etichetta": "Apri la campagna", "tipo": "pulsante", "n": 30}
+{"azione": "attiva", "ascolto": 40, "intere": "ogni", "etichetta": "fronte del guado, mappa 4 per 4", "tipo": "pulsante", "n": 31}
+{"azione": "albero", "ascolto": 0.2, "n": 32}
+{"azione": "termina", "ascolto": 0.3, "n": 33}
+{"azione": "termina", "ascolto": 0.3, "n": 34}
+{"azione": "avvia", "ascolto": 2.5, "n": 35}
+{"azione": "vo_accendi", "ascolto": 1.5, "n": 36}
+{"azione": "termina", "ascolto": 0.3, "n": 37}
+{"azione": "termina", "ascolto": 0.3, "n": 38}
+{"azione": "avvia", "ascolto": 2.5, "n": 39}
+{"azione": "vo_accendi", "ascolto": 1.5, "n": 40}
+{"azione": "attiva", "ascolto": 4, "intere": "ogni", "etichetta": "Nuovo regno", "tipo": "pulsante", "n": 41}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "etichetta": "Apri la campagna", "tipo": "pulsante", "n": 42}
+{"azione": "attiva", "ascolto": 22, "intere": "ogni", "etichetta": "fronte del guado, mappa 4 per 4", "tipo": "pulsante", "n": 43}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 34, "quiete": 5, "intere": "ogni", "n": 44}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 34, "quiete": 5, "intere": "ogni", "n": 45}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 34, "quiete": 5, "intere": "ogni", "n": 46}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 34, "quiete": 5, "intere": "ogni", "n": 47}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "etichetta": "Torna in patria", "tipo": "pulsante", "n": 48}
+{"azione": "attiva", "ascolto": 40, "intere": "ogni", "etichetta": "Attendi l'inverno", "tipo": "pulsante", "n": 49}
+{"azione": "albero", "ascolto": 0.2, "n": 50}
+{"azione": "albero", "ascolto": 0.2, "n": 51}
+{"azione": "schermata", "nome": "notizie-precise-iphone", "ascolto": 0.3, "n": 52}
+{"azione": "attiva", "ascolto": 34, "intere": "ogni", "etichetta": "Prosegui alla schermata 2 di 4", "tipo": "pulsante", "n": 53}
+{"azione": "albero", "ascolto": 0.2, "n": 54}
+{"azione": "albero", "ascolto": 0.2, "n": 55}
+{"azione": "albero", "ascolto": 0.2, "n": 56}
+{"azione": "termina", "ascolto": 0.3, "n": 57}
+{"azione": "termina", "ascolto": 0.3, "n": 58}
+{"azione": "avvia", "ascolto": 2.5, "n": 59}
+{"azione": "vo_accendi", "ascolto": 1.5, "n": 60}
+{"azione": "termina", "ascolto": 0.3, "n": 61}
+{"azione": "termina", "ascolto": 0.3, "n": 62}
+{"azione": "avvia", "ascolto": 2.5, "n": 63}
+{"azione": "vo_accendi", "ascolto": 1.5, "n": 64}
+{"azione": "attiva", "ascolto": 14, "intere": "ogni", "etichetta": "Nuova campagna, mappa piccola", "tipo": "pulsante", "n": 65}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "prefisso": "riga 2, casella 2", "n": 66}
+{"azione": "albero", "ascolto": 0.2, "n": 67}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "etichetta": "Riordina gli assetti", "tipo": "pulsante", "n": 68}
+{"azione": "albero", "ascolto": 0.2, "n": 69}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "etichetta": "Conferma il riordino: spende la giornata", "tipo": "pulsante", "n": 70}
+{"azione": "albero", "ascolto": 0.2, "n": 71}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "etichetta": "Sciami da 9 atomi: nessuno", "tipo": "pulsante", "n": 72}
+{"azione": "albero", "ascolto": 0.2, "n": 73}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "etichetta": "Sciami da 9 atomi: 1", "tipo": "pulsante", "n": 74}
+{"azione": "albero", "ascolto": 0.2, "n": 75}
+{"azione": "albero", "ascolto": 0.2, "n": 76}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "etichetta": "Sciami da 9 atomi: nessuno", "tipo": "pulsante", "n": 77}
+{"azione": "attiva", "ascolto": 10, "intere": "ogni", "etichetta": "Conferma il riordino: spende la giornata", "tipo": "pulsante", "n": 78}
+{"azione": "albero", "ascolto": 0.2, "n": 79}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "prefisso": "riga 2, casella 2", "n": 80}
+{"azione": "albero", "ascolto": 0.2, "n": 81}
+{"azione": "attiva", "ascolto": 2, "intere": "ogni", "etichetta": "Chiudi il pannello", "tipo": "pulsante", "n": 82}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 24, "quiete": 5, "intere": "ogni", "n": 83}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "prefisso": "riga 2, casella 2", "n": 84}
+{"azione": "attiva", "ascolto": 4, "intere": "ogni", "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 85}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "prefisso": "riga 1, casella 2", "n": 86}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 24, "quiete": 5, "intere": "ogni", "n": 87}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 24, "quiete": 5, "intere": "ogni", "n": 88}
+{"azione": "albero", "ascolto": 0.2, "n": 89}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "prefisso": "riga 1, casella 2", "n": 90}
+{"azione": "attiva", "ascolto": 12, "intere": "ogni", "etichetta": "Apri la battaglia", "tipo": "pulsante", "n": 91}
+{"azione": "albero", "ascolto": 0.2, "n": 92}
+{"azione": "attiva", "ascolto": 2, "intere": "ogni", "etichetta": "cavalleria manovrata", "n": 93}
+{"azione": "albero", "ascolto": 0.2, "n": 94}
+{"azione": "attiva", "ascolto": 4, "intere": "ogni", "prefisso": "riga 8, cella 1", "n": 95}
+{"azione": "attiva", "ascolto": 12, "intere": "ogni", "etichetta": "Fine del turno", "tipo": "pulsante", "n": 96}
+{"azione": "albero", "ascolto": 0.2, "n": 97}
+{"azione": "albero", "ascolto": 0.2, "n": 98}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "prefisso": "riga 8, cella 1", "n": 99}
+{"azione": "albero", "ascolto": 0.2, "n": 100}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "etichetta": "Scegli la destinazione sulla griglia", "tipo": "pulsante", "n": 101}
+{"azione": "albero", "ascolto": 0.2, "n": 102}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "prefisso": "riga 7, cella 1", "n": 103}
+{"azione": "albero", "ascolto": 0.2, "n": 104}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "prefisso": "riga 7, cella 1", "n": 105}
+{"azione": "albero", "ascolto": 0.2, "n": 106}
+{"azione": "attiva", "ascolto": 2, "intere": "ogni", "etichetta": "Chiudi il pannello", "tipo": "pulsante", "n": 107}
+{"azione": "schermata", "nome": "passo-iphone", "ascolto": 0.3, "n": 108}
+{"azione": "termina", "ascolto": 0.3, "n": 109}
+{"azione": "orientamento", "verso": "verticale", "ascolto": 0.2, "n": 110}
+{"azione": "vo_spegni", "ascolto": 0.2, "n": 111}
+{"azione": "termina", "ascolto": 0.2, "n": 112}
+{"azione": "fine", "n": 113}

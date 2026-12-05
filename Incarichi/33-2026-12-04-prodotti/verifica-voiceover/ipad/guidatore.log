@@ -23,3 +23,28 @@
   si  il registro della patria conserva le notizie, con l'anno e la stagione, dal più recente
   si  la campagna del secondo anno sul guado si apre
 == precise
+  si  la campagna si conclude con la presa del quartier generale avversario
+  si  sul fronte conquistato la notizia è «per notizie molto precise» già alla prima schermata, e dice le formazioni
+  si  sugli altri fronti resta il fondo, «per voci corse»
+  si  l'intervallo più preciso ha il passo di quattro atomi, e non è un numero solo
+  si  l'annuncio pronuncia la stessa frase della riga
+  si  alla seconda schermata la notizia sul fronte conquistato resta al livello più alto
+== riordino
+  si  il pannello del gruppo offre «Riordina gli assetti»
+  si  si apre la schermata di ridistribuzione, col fuoco sul titolo
+  si  una riga per ogni taglia che si può scegliere, nessuno sciame scelto
+  si  la riga di stato dice il resto: tre sciami da tre, nessuno fuori
+  si  la conferma che non cambia nulla lo dice, e la schermata resta
+  si  attivata, la riga della taglia nove passa a uno
+  si  e si sente la riga di stato: che cosa resta al raggruppamento automatico
+  si  oltre il massimo la riga torna a nessuno
+  si  confermato, si sente il riordino con gli sciami e i resti
+  si  si torna sulla mappa, col fuoco sulla casella del gruppo
+  si  il gruppo ha speso la giornata: il pannello non offre più il riordino
+  si  il mazzo porta lo sciame da nove del riordino, e non tre sciami da tre
+  si  la designazione dichiara una volta la conseguenza del passo che spende il turno
+  si  la cella di destinazione dice «costa tutto il volume del turno» al posto del costo e del residuo
+  si  confermato, il reparto ha fatto il passo
+  si  in quel turno il reparto non può spostarsi ancora
+  si  in battaglia si incontra il passo che spende tutto il volume del turno
+controlli: 42 su 45

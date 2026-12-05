@@ -7,7 +7,7 @@ le formazioni in un punto preciso mettono a punto gli scenari nella cartella Doc
 dall'iPad (00 §15.4): nessun canale esiste per il solo collaudo.
 
 Uso: percorsi.py <cartella del pilota> <udid> <iphone|ipad> <uscita.jsonl> [percorsi…]
-Percorsi: inverno precise riordino. Con `PERCORSI_SCHERMATE=<cartella>` nell'ambiente scatta una schermata a ogni
+Percorsi: inverno precise riordino intermedie. Con `PERCORSI_SCHERMATE=<cartella>` nell'ambiente scatta una schermata a ogni
 controllo. L'impianto — i comandi al pilota, i controlli, il diario — è quello dei percorsi dell'incarico 32.
 """
 import json
@@ -21,7 +21,7 @@ import time
 CARTELLA, UDID, APPARECCHIO = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 USCITA = pathlib.Path(sys.argv[4])
 APP = "com.scabo.warsense"
-TUTTI = ["inverno", "precise", "riordino"]
+TUTTI = ["inverno", "precise", "riordino", "intermedie"]
 SCHERMATE = os.environ.get("PERCORSI_SCHERMATE")
 PERCORSO = ""
 conto = {"si": 0, "no": 0}
@@ -413,7 +413,45 @@ def riordino():
     controlla("in battaglia si incontra il passo che spende tutto il volume del turno", trovato)
 
 
-PERCORSI = dict(inverno=inverno, precise=precise, riordino=riordino)
+def intermedie():
+    """I livelli intermedi (01 §5.9.1.7.1): una campagna richiamata, senza conquista e con gli esploratori sul fronte,
+    porta sul fronte combattuto notizie più precise di quelle degli altri fronti ma non subito le più precise; salgono a
+    ogni schermata, e fra esse c'è il livello «per notizie precise». Gli altri fronti seguono il fondo."""
+    sul_guado([(4, 2), (4, 3), (4, 4), (4, 1), (3, 1)], [(1, 2)])
+    attiva(12, prefisso="Richiama l'esercito in patria")
+    e = puls("Conferma il richiamo", 18)
+    controlla("la campagna si conclude col richiamo", detto(e, "Campagna conclusa: hai richiamato l'esercito in patria"), sentito=sentito(e))
+    puls("Torna in patria", 8)
+    ordine = ["per voci corse", "per notizie incerte", "per notizie attendibili", "per notizie precise", "per notizie molto precise"]
+
+    def livello(riga):
+        return next((k for k, l in enumerate(ordine) if f", {l}: " in riga), -1)
+    visti = []
+    e = puls("Attendi l'inverno", 40)
+    trascrivi("prima schermata dopo il richiamo", e)
+    righe = notizie_in_patria()
+    visti.append([livello(r) for r in righe])
+    controlla("sul fronte combattuto la notizia è più precisa che sugli altri già alla prima schermata",
+              len(righe) == 3 and livello(righe[0]) > max(livello(righe[1]), livello(righe[2])), righe=righe)
+    controlla("l'annuncio pronuncia la stessa frase della riga", bool(righe) and any(righe[0] in p for p in notizie_sentite(e)),
+              sentito=notizie_sentite(e))
+    for k in (2, 3, 4):
+        e = puls(f"Prosegui alla schermata {k} di 4", 34)
+        trascrivi(f"schermata {k} dopo il richiamo", e)
+        visti.append([livello(r) for r in notizie_in_patria()])
+    e = puls("Prosegui alla primavera", 50)
+    trascrivi("primavera dopo il richiamo", e)
+    visti.append([livello(r) for r in notizie_in_patria()])
+    scrivi("livelli", per_arrivo=visti)
+    guado = [v[0] for v in visti if v]
+    controlla("le notizie arrivano cinque volte, una riga per fronte", [len(v) for v in visti] == [3] * 5, livelli=visti)
+    controlla("sul fronte combattuto il livello non scende mai da un arrivo all'altro", len(guado) == 5 and guado == sorted(guado), livelli=visti)
+    controlla("fra le notizie del fronte combattuto c'è il livello «per notizie precise»", 3 in guado, livelli=visti)
+    controlla("gli altri fronti seguono il fondo: voci corse, voci corse, incerte, incerte, attendibili",
+              [v[1:] for v in visti] == [[0, 0], [0, 0], [1, 1], [1, 1], [2, 2]], livelli=visti)
+
+
+PERCORSI = dict(inverno=inverno, precise=precise, riordino=riordino, intermedie=intermedie)
 USCITA.parent.mkdir(parents=True, exist_ok=True)
 for nome in sys.argv[5:] or TUTTI:
     PERCORSO = nome

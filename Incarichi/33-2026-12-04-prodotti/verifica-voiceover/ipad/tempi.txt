@@ -1,0 +1,1 @@
+2026-12-05 02:36:20 percorsi ipad 2 (8D3583DB-1E8D-4688-93E7-5F959B7B7D62), blocchi tutti: compilazione 10 s, avvio del pilota 32 s, percorsi 1003 s, chiusura 16 s (date +%s); VoiceOver spento: sì
