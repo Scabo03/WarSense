@@ -1,0 +1,62 @@
+Caricamento della build 34: scripts/carica-testflight.sh, avviato con scripts/corse.py (caricamento-34) da principale al commit 08125a2.
+Avvio: sab  5 dic 03:00:25 2026; fine: 03:13:47 (date). Righe scelte dall'uscita (.corse/caricamento-34.uscita.txt, 2220 righe):
+
+== Controllo preventivo: il ramo principale è spinto sul remoto ==
+  principale locale e origin/principale coincidono: si procede
+== Controllo preventivo: la versione non torna mai indietro ==
+versione da caricare: 1.1.0; più alta già presente: 1.1.0 — si procede
+== Numero di build: massimo su tutto l'account più uno ==
+massimo: 33 -> nuovo: 34
+== Controllo preventivo: i documenti consegnati ==
+note-di-rilascio.txt → i tester, allegata alla build su TestFlight (whatsNew)
+  lunghezza: note-di-rilascio.txt, 3526 caratteri su 4000
+  freschezza: documento 207cfe6, codice 075aa75
+nota-per-il-titolare-*.md → il titolare, letta prima di provare la build
+  vocabolario: 69 nomi citati, tutti esposti dal codice
+  misure: nessuna dichiarata
+  cifre: nessun numero non dichiarato nel corpo
+  prove a mano: nessuna prova chiesta al titolare
+  freschezza: documento 207cfe6, codice 075aa75
+i documenti consegnati reggono a tutti i controlli: si procede
+== Controllo preventivo: registro delle build e App Store Connect ==
+registro e App Store Connect concordano: 33 build, la più alta è la 33
+== Controllo preventivo: freschezza della corsa separata delle sessioni complete ==
+corsa separata delle sessioni complete: esito «successo», girata su 2ee93a4, codice a 075aa75 (data 2026-12-05T01:36:22Z)
+== Collaudo COMPLETO prima del caricamento (pacchetto, ospitate, interfaccia) ==
+== 0/3 Cancello dei simboli d'archetipo (biiezione archetipi <-> simboli, RDA-97) ==
+Simboli d'archetipo: biiezione verificata su 9 archetipi (cavalleria_manovrata, cavalleria_ricognizione, fanteria_leggera, fanteria_pesante, guardia_elite, macchina_assedio, macchina_tiro, piattaforma_trainata, tiratori)
+== 0b/3 Cancello delle impronte dei Contenuti (RDA-105) ==
+Impronte dei Contenuti coerenti col manifest.
+== 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfaccia (incarico 30) ==
+simulatore dedicato: WarSense iPhone Air (iOS 27.0) C86CB490-B9AE-48E8-BC1B-FDD2C52274B4
+  VoiceOver spento sul simulatore C86CB490-B9AE-48E8-BC1B-FDD2C52274B4
+== 1/3 Collaudo del pacchetto (Motore, Dati, Sessione, Segnali, Verifica, Confini) ==
+warning: 'codice': found 48 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/CampioniGiornale/campioni.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/RiproduzioneOro/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/RiproduzioneOro/impronta.txt
+[…]
+23:== 0/3 Cancello dei simboli d'archetipo (biiezione archetipi <-> simboli, RDA-97) ==
+25:== 0b/3 Cancello delle impronte dei Contenuti (RDA-105) ==
+27:== 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfaccia (incarico 30) ==
+30:== 1/3 Collaudo del pacchetto (Motore, Dati, Sessione, Segnali, Verifica, Confini) ==
+272:Test Case '-[VerificaTest.InvariantiCampagnaTest test_mutante_un_azione_ordinata_e_non_registrata_viene_vista]' started.
+273:Test Case '-[VerificaTest.InvariantiCampagnaTest test_mutante_un_azione_ordinata_e_non_registrata_viene_vista]' passed (0.007 seconds).
+1955:== 2/3 Generazione del progetto applicativo dalla sua sorgente di verità ==
+1960:== 3/3 Prove ospitate e d'interfaccia sul simulatore ==
+2099:== Conteggio delle prove ospitate e d'interfaccia, dall'esecutore ==
+2100:  esecutore (xcresulttool summary): 173 prove eseguite fra ospitate e interfaccia — 173 passate, 0 fallite, 0 saltate; esito Passed
+2101:    per bersaglio: WarSenseTest = 156
+2102:    per bersaglio: WarSenseUITest = 17
+2103:== Collaudo completo: tutto verde ==
+2104:== Generazione del progetto e archivio ==
+2202:== Esportazione firmata ==
+2205:== Caricamento su TestFlight ==
+2208:2026-12-05 03:09:34.489 ERROR: [ContentDelivery.Uploader.75F90492C0] Failed to create URL for 'CDUploaderStateInfoResumeFilePath'. The file doesn’t exist. (4) The file doesn’t exist.
+2211:UPLOAD SUCCEEDED with no errors
+2215:No errors uploading archive at '/Users/lucascabini/Developer/WarSense/Applicazione/build/esportazione/WarSense.ipa'.
+2216:== Nota di rilascio (attende l'elaborazione della build) ==
+2217:nota allegata alla build 34
+2218:== Registrazione della build nel registro ==
+2219:build 34 registrata in build-caricate.md
+2220:== Fatto: build 34 caricata ==

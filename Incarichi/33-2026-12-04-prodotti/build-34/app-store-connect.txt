@@ -1,0 +1,8 @@
+App Store Connect, per API, build 34 (5 dicembre 2026, 03:14, sola lettura).
+le ultime build per data di caricamento (numero, stato, scaduta, caricata, treno): 34, VALID, False, 2026-12-04T18:11:01-08:00, 1.1.0; 33, VALID, False, 2026-11-24T15:51:37-08:00, 1.1.0; 32, VALID, False, 2026-11-23T23:27:15-08:00, 1.1.0; 31, VALID, False, 2026-11-22T14:35:32-08:00, 1.1.0; 30, VALID, False, 2026-11-21T12:42:06-08:00, 1.1.0
+build: 34, stato VALID, scaduta False, caricata 2026-12-04T18:11:01-08:00, treno 1.1.0
+treni sull'account: 0.2.0, 1.0, 1.1.0; il più alto è 1.1.0
+nota allegata (it): 3525 caratteri; uguale a note-di-rilascio.txt (3526 caratteri, 3525 senza gli spazi in coda): True
+gruppo: WarLab (interno True, accesso a tutte le build True)
+stato per i tester interni: IN_BETA_TESTING; esterni: READY_FOR_BETA_SUBMISSION; avviso automatico: True
+scripts/controlla-build.py: registro e App Store Connect concordano: 34 build, la più alta è la 34

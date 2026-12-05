@@ -8,7 +8,7 @@ Testo, JSON, script e una selezione di schermate; nessun fascicolo grezzo di ris
 | `misure/proposte/` | le due proposte misurate e non applicate: la quota di mantenimento (0,4 – 2,4; banco a cinque anni, col tattico pari e a dieci anni) e le giornate della presa del quartier generale (1, 2, 3, 5, 7) |
 | `cancelli-visti-fallire/` | le uscite dei cancelli e delle prove viste fallire, con la mutazione che le fa fallire: il passo, gli assetti e il riordino, l'inverno dell'avversario, `scripts/corse.py`, le prove della seconda tappa con le notizie |
 | `verifica-voiceover/` | i percorsi a controlli con VoiceOver acceso (`percorsi.py`: inverno, precise, riordino), il lanciatore (`corri.sh`), e per ciascun apparecchio (`iphone/`, `ipad/`) il diario (`percorsi.jsonl`: ogni comando, ciò che VoiceOver ha pronunciato per intero, ogni controllo col suo esito), l'uscita del guidatore, i tempi, i comandi e gli esiti della sessione del pilota; `schermate/`, una selezione |
-| `collaudo/`, `build-34/` | gli esiti del collaudo completo e della corsa delle sessioni sul codice della build, il registro del caricamento e la verifica su App Store Connect (se la build è uscita: vedi il resoconto) |
+| `collaudo/`, `build-34/` | gli esiti del collaudo completo e della corsa delle sessioni sul codice della build, il registro del caricamento della build 34 e la sua verifica su App Store Connect |
 
 ## I dati grezzi tolti
 

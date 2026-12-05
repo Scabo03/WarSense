@@ -4,7 +4,7 @@
 
 ## In testa
 
-- **La build 34 NON è ancora uscita al momento di questa stesura** (5 dicembre, 03:05): collaudo completo e corsa delle sessioni sono verdi sul codice finale, il ramo è fuso su `principale` e il caricamento (`scripts/carica-testflight.sh`) è avviato. Questa riga si riscrive a caricamento verificato: se si legge così, la sessione si è fermata prima, e lo stato vero è quello di `build-caricate.md` e di App Store Connect.
+- **La build 34 è uscita**: compilata e caricata da `08125a2` (`principale`), `VALID` su App Store Connect sul treno 1.1.0, il più alto, nel gruppo WarLab, con la nota allegata; `build-caricate.md` concorda (34 build).
 - **Le tre parti sono costruite, nell'ordine chiesto**, ciascuna con prove, mutazioni, misure e documenti: il passo sempre possibile, gli assetti col riordino, l'inverno dell'avversario con le notizie.
 - **Il gruppo pesante della mappa media non resta più fermo.** Le uscite per stallo sulla mappa media passano da 2579 (tattico di serie) e 200 (tattico pari) a zero, le battaglie senza un colpo da 2524 e 200 a zero; sull'istmo del regno le uscite per stallo da 182 e 266 a zero (`StrumentoVerifica`, 1800 partite e 3000 anni per tattico; `P/misure/0-prima`, `P/misure/1-dopo-il-passo`).
 - **Il regno avversario è uno solo**, con una cassa, un governo e un presidio per fronte. La variante con un regno per fronte è stata costruita e misurata prima di essere scartata: dava all'avversario tre volte l'entrata del giocatore (competente: 86 campagne vinte e 599 perse su mille anni; `P/misure/alternativa-un-regno-avversario-per-fronte`).
@@ -17,7 +17,7 @@
 
 ## Lo stato di partenza
 
-`principale` e `origin/principale` a `4da5c70` (la build 33), albero pulito. Valori 0.16.0, testi 0.1.1, schemi dei giornali 2 (battaglia), 9 (campagna), 2 (regno).
+`principale` e `origin/principale` a `4da5c70`, il principale lasciato dall'incarico 32 (il codice di gioco è quello della build 33, `c5bcb09`); albero pulito. Valori 0.16.0, testi 0.1.1, schemi dei giornali 2 (battaglia), 9 (campagna), 2 (regno).
 
 ## Le versioni della macchina
 
@@ -54,6 +54,8 @@ macOS 27.0.1 (26A434), Xcode 27.2 (27B52), Swift 6.4.2 (`sw_vers`, `xcodebuild -
 - `73efa0a` — `Applicazione/ProveOspitate/SecondaTappaDelRegnoTest.swift`, `P/misure/1-dopo-il-passo/`, `P/misure/2-con-gli-assetti/`, `P/misure/2a-assetti-senza-dispersione/`, `P/misure/3-con-il-riordino/`, `P/verifica-voiceover/ipad/`, `P/verifica-voiceover/iphone/`
 - `2ee93a4` — `Incarichi/33-2026-12-04-passo-sempre-possibile-assetti-riordino-inverno-avversari-build-34-resoconto.md`, `P/README.md`, `P/cancelli-visti-fallire/prove-della-seconda-tappa-notizie-due-volte.txt`, `P/verifica-voiceover/ipad/`, `P/verifica-voiceover/iphone/`, `P/verifica-voiceover/percorsi.py`, `Incarichi/README.md`
 - `7980b7a` — `P/verifica-voiceover/ipad/`, `P/verifica-voiceover/iphone/`, `P/verifica-voiceover/percorsi.py`
+- `08125a2` — `Incarichi/33-2026-12-04-passo-sempre-possibile-assetti-riordino-inverno-avversari-build-34-resoconto.md`, `P/collaudo/collaudo-completo.txt`, `P/collaudo/sessioni-complete.txt`, `P/verifica-voiceover/ipad/`, `P/verifica-voiceover/iphone/`, `P/verifica-voiceover/schermate/`
+- il commit che porta questo resoconto nella sua forma finale — `build-caricate.md` (la riga della build 34, scritta dallo script), questo resoconto, `P/build-34/`, `P/collaudo/`
 
 ## Le misure, prima e dopo
 
@@ -314,7 +316,11 @@ Visto nelle schermate (`P/verifica-voiceover/schermate/`, dieci, ridotte): la sc
 
 **Corsa delle sessioni complete: successo** (`sessioni-1`: `scripts/esegui-sessioni-complete.sh`, 02:36:22–02:45:32). Le 144 sessioni di campagna per l'interfaccia sono verdi (durata della prova 538 s), la corsa headless con le 32 battaglie è verde; `scripts/controlla-sessioni.py` dice «esito successo, girata su 2ee93a4, codice a 075aa75». Esito in `P/collaudo/sessioni-complete.txt`. Mentre giravano le sessioni erano accesi anche i due simulatori dei percorsi con VoiceOver: tre in tutto.
 
-**La build 34**: caricamento avviato alle 03:05 del 5 dicembre; esito non ancora letto al momento di questa stesura.
+**La build 34 è caricata e verificata.** `scripts/carica-testflight.sh`, avviato con `scripts/corse.py` (`caricamento-34`) da `principale` a `08125a2`, 03:00:25–03:13:47. Controlli preventivi passati: versionamento, versione (1.1.0, pari alla più alta), note, registro contro App Store Connect (33 build), freschezza delle sessioni. Numero di build ricavato dallo script: massimo 33, nuovo 34. Collaudo completo rifatto dallo script, tutto verde; archivio; esportazione con firma manuale (`Applicazione/ExportOptions.plist`, `signingStyle manual`; nello script `-allowProvisioningUpdates` non compare); `UPLOAD SUCCEEDED with no errors`; nota allegata; riga scritta in `build-caricate.md`. Nessun certificato creato, revocato o modificato. Nell'uscita di altool, prima del successo, c'è la riga `ERROR: … Failed to create URL for 'CDUploaderStateInfoResumeFilePath'. The file doesn’t exist.`: non ha avuto conseguenze, e non ho accertato se compariva anche nei caricamenti precedenti. Registro in `P/build-34/caricamento.txt`.
+
+Verifica per API alle 03:14, sola lettura (`P/build-34/app-store-connect.txt`): build 34 `VALID`, non scaduta, caricata 2026-12-04T18:11:01-08:00, treno 1.1.0 (sull'account: 0.2.0, 1.0, 1.1.0); nota in italiano di 3525 caratteri, uguale a `note-di-rilascio.txt`; gruppo WarLab, interno, con accesso a tutte le build; per i tester interni `IN_BETA_TESTING`, per gli esterni `READY_FOR_BETA_SUBMISSION`, avviso automatico acceso; `scripts/controlla-build.py`: «registro e App Store Connect concordano: 34 build, la più alta è la 34».
+
+L'integrazione continua non è stata attesa né letta (regola nuova di `CLAUDE.md`).
 
 ## Che cosa è successo durante l'esecuzione
 
@@ -369,8 +375,7 @@ Visto nelle schermate (`P/verifica-voiceover/schermate/`, dieci, ridotte): la sc
 
 ## Chiesto e non fatto
 
-- Il tester con VoiceOver su iPhone e iPad: fatti i percorsi a controlli, non le sessioni intere del tester (`scripts/tester.py`).
-- La verifica della build 34 su App Store Connect: vedi «In testa».
+- **Il tester con VoiceOver su iPhone e iPad**: l'incarico chiede il pilota e il tester; sono fatti i percorsi a controlli col pilota, non le sessioni intere del tester (`scripts/tester.py`), che andava anche adattato alle righe nuove della patria. Il titolare aveva segnalato il limite d'uso settimanale al 96 %.
 
 ## I tempi
 
@@ -388,6 +393,7 @@ Da `date`, dagli orari dei commit (`git log --format='%h %ad'`) e dai tempi che 
 | compilazione dell'app e del pilota per i percorsi | 11 s, come la dichiara `corri.sh` |
 | simulatore con VoiceOver, prima corsa (tre percorsi) | iPhone 966 s, iPad 1003 s, più 34 e 32 s di avvio del pilota |
 | simulatore con VoiceOver, seconda corsa (due percorsi) | iPhone 711 s, iPad 743 s, più 24 s di avvio |
-| caricamento | in corso al momento di questa stesura |
+| caricamento (`scripts/carica-testflight.sh`: controlli, collaudo rifatto, archivio, esportazione, caricamento, attesa dell'elaborazione, nota) | 13 min 22 s (03:00:25 – 03:13:47) |
+| verifica su App Store Connect per API | meno di un minuto |
 
 I tempi dei singoli banchi e delle compilazioni del pacchetto non sono stati annotati. Esplorazione libera dell'interfaccia (`scripts/esplora-interfaccia.sh`): non fatta.
