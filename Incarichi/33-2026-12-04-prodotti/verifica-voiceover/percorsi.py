@@ -214,8 +214,13 @@ def inverno():
         righe = notizie_in_patria()
         controlla(f"alla schermata {k} le righe della patria sono quelle pronunciate",
                   len(righe) == 3 and all(any(r in p for p in notizie_sentite(e)) for r in righe), righe=righe, sentito=notizie_sentite(e))
-        controlla(f"alla schermata {k} il fuoco resta sul comando attivato, o dove il comando è finito",
-                  "Prosegui" in (e.get("dopo") or ""), fuoco=e.get("dopo"))
+        # Il fuoco: se VoiceOver lo spostasse su un altro elemento lo leggerebbe. Dopo la schermata e le notizie non deve
+        # pronunciare altro. (Il campo «dopo» del pilota è l'ultima pronuncia, non l'elemento col fuoco: il controllo
+        # scritto per primo lo prendeva per il fuoco, e falliva a ogni schermata con le notizie come ultima pronuncia.)
+        altre = [p for p in (e.get("ascoltate") or []) if not (p.startswith("Inverno, schermata") or p.startswith("Notizie sull'avversario")
+                                                               or p.startswith("Prosegui alla schermata"))]
+        controlla(f"alla schermata {k} VoiceOver non pronuncia altro che la schermata e le notizie: il fuoco non si sposta",
+                  not altre and (e.get("dopo") or "").startswith("Notizie sull'avversario"), altre=altre, ultima=e.get("dopo"))
         viste.append(righe)
     controlla("alla seconda schermata la notizia sul guado conta le leve che l'avversario ha ordinato alla prima",
               viste[1][:1] == ["Sul fronte del guado, per voci corse: l'avversario ha fra 32 e 48 atomi in armi" + CODA], righe=viste[1])

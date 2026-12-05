@@ -8,3 +8,18 @@
   si  alla schermata 2 si sente la schermata e poi le notizie
   si  alla schermata 2 le righe della patria sono quelle pronunciate
   NO  alla schermata 2 il fuoco resta sul comando attivato, o dove il comando è finito   {"fuoco": "Notizie sull'avversario. Sul fronte del guado, per voci corse: l", "schermata": "ipad-inverno-08.png"}
+  si  alla schermata 3 si sente la schermata e poi le notizie
+  si  alla schermata 3 le righe della patria sono quelle pronunciate
+  NO  alla schermata 3 il fuoco resta sul comando attivato, o dove il comando è finito   {"fuoco": "Notizie sull'avversario. Sul fronte del guado, per notizie incer", "schermata": "ipad-inverno-11.png"}
+  si  alla schermata 4 si sente la schermata e poi le notizie
+  si  alla schermata 4 le righe della patria sono quelle pronunciate
+  NO  alla schermata 4 il fuoco resta sul comando attivato, o dove il comando è finito   {"fuoco": "Notizie sull'avversario. Sul fronte del guado, per notizie incer", "schermata": "ipad-inverno-14.png"}
+  si  alla seconda schermata la notizia sul guado conta le leve che l'avversario ha ordinato alla prima
+  si  dalla terza schermata il livello sale: «per notizie incerte», col passo più stretto
+  si  con la primavera si sente la primavera e poi le notizie più nitide
+  si  in primavera le notizie restano in patria: «per notizie attendibili», con le formazioni
+  si  in primavera si leggono prima di scegliere il fronte
+  si  nessuna riga dice un numero solo, e nessuna dice «certo»
+  si  il registro della patria conserva le notizie, con l'anno e la stagione, dal più recente
+  si  la campagna del secondo anno sul guado si apre
+== precise
