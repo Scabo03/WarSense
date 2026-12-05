@@ -23,3 +23,6 @@ esiti-sessioni-complete/
 
 # Le cartelle di lavoro del pilota della sessione da tester (incarico 28): gli esiti utili si copiano nei prodotti dell'incarico.
 Applicazione/build-interattivo/
+
+# Il registro delle corse in sottofondo di una sessione (scripts/corse.py; incarico 33): numeri di processo, non versionati.
+.corse/

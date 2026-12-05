@@ -1,0 +1,30 @@
+IL CANCELLO DI scripts/corse.py VISTO RIFIUTARE (incarico 33)
+Una corsa di prova (sleep 300) avviata e registrata; poi il registro guastato di proposito, come se il numero di
+processo fosse stato riusato da un altro processo: 'ferma' deve rifiutare e non toccare nulla.
+
+$ scripts/corse.py avvia prova-del-cancello -- sleep 300
+corse: «prova-del-cancello» avviata, processo 21360; uscita in /Users/lucascabini/Developer/WarSense/.corse/prova-del-cancello.uscita.txt
+uscita=0
+
+$ scripts/corse.py elenca
+prova-del-cancello: viva, processo 21360, avviata sab  5 dic 02:11:04 2026: sleep 300
+
+(il registro guastato: l'istante d'avvio registrato non è quello del processo)
+$ scripts/corse.py ferma prova-del-cancello
+corse: RIFIUTO di fermare «prova-del-cancello»: il processo 21360 oggi è stato avviato «sab  5 dic 02:11:04 2026», quello registrato «Thu Jan  1 00:00:00 1970». Non è la corsa che ho avviato io: non lo tocco.
+uscita=3
+
+(il processo è ancora vivo: non è stato toccato)
+21360 sleep 300
+
+(il registro rimesso com'era)
+$ scripts/corse.py ferma prova-del-cancello
+corse: «prova-del-cancello» fermata (processo 21360 e il suo gruppo)
+uscita=0
+
+$ scripts/corse.py ferma una-corsa-mai-avviata
+corse: «una-corsa-mai-avviata» non è registrata: non fermo nulla che non ho avviato io
+uscita=4
+
+$ scripts/corse.py elenca
+corse: nessuna corsa registrata
