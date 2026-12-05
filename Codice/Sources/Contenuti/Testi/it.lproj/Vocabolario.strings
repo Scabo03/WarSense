@@ -243,6 +243,7 @@
 "risorsa.animali" = "animali";
 /* Motivi di non ammissibilità dei comandi del regno (05 §3.2; incarico 30). */
 "regno.non_valido.fronte_ignoto" = "fronte non disponibile";
+"regno.non_valido.fronte_senza_avversario" = "su quel fronte l'avversario non ha forze in armi";
 "regno.non_valido.voce_ignota" = "lavoro non disponibile";
 "regno.non_valido.e_inverno" = "è inverno, non si conduce campagna";
 "regno.non_valido.non_e_inverno" = "si ordina soltanto d'inverno";

@@ -683,6 +683,7 @@ final class BancoRegnoTest: XCTestCase {
         case nomeDuplicato, nomeNonConservato, formazioneInPatriaCambiata, destinazioneFuoriRegola
         case mantenimentoNonConservato, mantenimentoErrato, scioltoSenzaNecessita, scioltoFuoriOrdine
         case miglioramentoFuoriRegola, prontoFuoriRegola
+        case avversarioInDebito, forzeAvversarieNonPortate, ritornoAvversarioNonConservato, notiziaFalsa, notiziaCerta
     }
 
     private func specie(di violazione: SondaInvariantiRegno.Violazione) -> SpecieDiViolazione {
@@ -710,6 +711,11 @@ final class BancoRegnoTest: XCTestCase {
         case .scioltoFuoriOrdine: return .scioltoFuoriOrdine
         case .miglioramentoFuoriRegola: return .miglioramentoFuoriRegola
         case .prontoFuoriRegola: return .prontoFuoriRegola
+        case .avversarioInDebito: return .avversarioInDebito
+        case .forzeAvversarieNonPortate: return .forzeAvversarieNonPortate
+        case .ritornoAvversarioNonConservato: return .ritornoAvversarioNonConservato
+        case .notiziaFalsa: return .notiziaFalsa
+        case .notiziaCerta: return .notiziaCerta
         }
     }
 
@@ -738,7 +744,148 @@ final class BancoRegnoTest: XCTestCase {
         case .scioltoFuoriOrdine: return .scioltoFuoriOrdine
         case .miglioramentoFuoriRegola: return .miglioramentoFuoriRegola
         case .prontoFuoriRegola: return .prontoFuoriRegola
+        case .avversarioInDebito: return .avversarioInDebito("guado")
+        case .forzeAvversarieNonPortate: return .forzeAvversarieNonPortate
+        case .ritornoAvversarioNonConservato: return .ritornoAvversarioNonConservato
+        case .notiziaFalsa: return .notiziaFalsa("guado")
+        case .notiziaCerta: return .notiziaCerta("guado")
         }
+    }
+
+    // MARK: - Incarico 33: i regni avversari e le notizie
+
+    static let invariantiDellaTerzaTappa: Set<String> = [
+        "avversario_in_debito", "forze_avversarie_non_portate", "ritorno_avversario_non_conservato",
+        "notizia_falsa", "notizia_certa",
+    ]
+
+    private func scenari() throws -> [String: ScenarioCampagna] {
+        let dati = try Data(contentsOf: Contenuti.valoriDiFabbrica.appendingPathComponent("scenari-campagna.json"))
+        return try JSONDecoder().decode([String: ScenarioCampagna].self, from: dati)
+    }
+
+    /// Ciascuno dei cinque invarianti nuovi, violato di proposito in uno stato costruito qui, è riferito
+    /// col suo codice; e sugli stessi stati non guastati la sonda tace.
+    func test_incarico_33_ogni_invariante_degli_avversari_e_delle_notizie_violato_di_proposito_e_riferito() throws {
+        let scenari = try scenari()
+        let conAvversari = MotoreRegno(valori: valoriRegno, fronti: MotoreRegno.fronti(di: valoriRegno, scenari: scenari))
+        var visti = Set<String>()
+        func codici(_ violazioni: [SondaInvariantiRegno.Violazione]) -> Set<String> {
+            Set(violazioni.map(SondaInvariantiRegno.codice(di:)))
+        }
+        // 1. Un regno avversario in debito.
+        var stato = conAvversari.applicaConIGoverni(.attendiInverno, stato: try conAvversari.statoIniziale()).0
+        XCTAssertEqual(sonda.controllaLeRiserveAvversarie(stato), [], "i governi spendono ciò che hanno")
+        var guasto = stato
+        guasto.avversari[0].regno.riserve[.denaro] = -1
+        XCTAssertEqual(codici(sonda.controllaLeRiserveAvversarie(guasto)), ["avversario_in_debito"])
+        visti.formUnion(codici(sonda.controllaLeRiserveAvversarie(guasto)))
+
+        // 2. Le notizie: false se l'intervallo non contiene ciò che descrive, certe se è un numero solo.
+        XCTAssertEqual(sonda.controllaLeNotizie(stato.avversari.map { conAvversari.notizia(su: $0, arrivo: 1) },
+                                                avversari: stato.avversari), [])
+        let vera = conAvversari.notizia(su: stato.avversari[0], arrivo: 4)
+        let falsa = Notizia(fronte: vera.fronte, arrivo: 4, punti: vera.punti, livello: vera.livello,
+                            misura: IntervalloDiNotizia(minimo: vera.misura.massimo + 1, massimo: vera.misura.massimo + 9),
+                            unita: vera.unita)
+        XCTAssertEqual(codici(sonda.controllaLeNotizie([falsa], avversari: stato.avversari)), ["notizia_falsa"])
+        // Ciò che quel regno avrà in primavera, contato qui: le forze armate che ha e le leve pronte in primavera.
+        var atomi = stato.avversari[0].regno.forze.formazioni.filter { $0.categoria.eArmata }.reduce(0) { $0 + $1.atomiTotali }
+        for lavoro in stato.avversari[0].regno.lavori where lavoro.pronto == .primavera {
+            if case .reclutaReparto(_, let reclutati) = lavoro.effetto { atomi += reclutati }
+        }
+        XCTAssertEqual(atomi, 40, "ventisei, la leva leggera e la pesante")
+        let certa = Notizia(fronte: vera.fronte, arrivo: 4, punti: vera.punti, livello: vera.livello,
+                            misura: IntervalloDiNotizia(minimo: atomi, massimo: atomi), unita: nil)
+        XCTAssertEqual(codici(sonda.controllaLeNotizie([certa], avversari: stato.avversari)), ["notizia_certa"],
+                       "il numero vero, detto come un numero solo: non è falsa, è certa")
+        let diNessuno = Notizia(fronte: "altrove", arrivo: 1, punti: 0, livello: 1, misura: vera.misura, unita: nil)
+        XCTAssertEqual(codici(sonda.controllaLeNotizie([diNessuno], avversari: stato.avversari)), ["notizia_falsa"])
+        visti.formUnion(["notizia_falsa", "notizia_certa"])
+
+        // 3. Il fronte non si trova davanti le forze del regno avversario.
+        stato = try conAvversari.statoIniziale()
+        let avversarie = try XCTUnwrap(stato.avversario(di: "guado")).regno.forze
+        let base = try XCTUnwrap(scenari["campagna_piccola"])
+        let calendario = CalendarioDiCampagna(anno: 1, giornatePerStagione: valoriRegno.giornatePerStagione)
+        let giusto = try PonteRegnoCampagna.scenario(delFronte: base, forze: stato.forze, avversarie: avversarie,
+                                                     calendario: calendario, valori: valoriCampagna)
+        XCTAssertEqual(sonda.controllaLeForzeAvversarie(scenario: giusto, avversarie: avversarie), [])
+        // Lo scenario com'era fino alla build 33, contro un regno avversario che nel frattempo ha reclutato.
+        var cresciute = avversarie.formazioni
+        cresciute.append(FormazioneDelRegno(nome: "volpe", categoria: .armato,
+                                            composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 6)]))
+        XCTAssertEqual(codici(sonda.controllaLeForzeAvversarie(scenario: giusto,
+                                                               avversarie: .sciami(formazioni: cresciute, prossimoNome: 0))),
+                       ["forze_avversarie_non_portate"])
+        visti.insert("forze_avversarie_non_portate")
+
+        // 4. Dopo la campagna il regno avversario non ha ciò che il fronte gli ha restituito.
+        let aperta = conAvversari.applica(.apriCampagna(fronte: "guado"), stato: stato).0
+        let esito = EsitoCampagna(fronte: "guado", anno: 1, modo: .inverno, vincitore: nil, giornate: 90,
+                                  battaglieVinte: 0, battagliePerse: 0, superstiti: aperta.forze,
+                                  superstitiAvversari: avversarie)
+        var tornata = aperta
+        _ = conAvversari.applicaEsito(esito, in: &tornata)
+        XCTAssertEqual(sonda.controllaIlRitornoAvversario(prima: aperta, dopo: tornata, esito: esito), [])
+        var perduta = tornata
+        perduta.avversari[0].regno.forze = .sciami(formazioni: Array(avversarie.formazioni.dropLast()), prossimoNome: 0)
+        XCTAssertEqual(codici(sonda.controllaIlRitornoAvversario(prima: aperta, dopo: perduta, esito: esito)),
+                       ["ritorno_avversario_non_conservato"])
+        visti.insert("ritorno_avversario_non_conservato")
+
+        XCTAssertEqual(visti, Self.invariantiDellaTerzaTappa)
+        print("SONDA-REGNO-33 invarianti=\(Self.invariantiDellaTerzaTappa.count) mutanti_riferiti=\(visti.count)")
+    }
+
+    /// IL BANCO A DUE GOVERNI (piano del regno, tappa 3): anni interi coi regni avversari che ricevono
+    /// l'entrata, pagano il mantenimento e ordinano; il fronte che si trova davanti le loro forze; le
+    /// notizie misurate contro ciò che la primavera mostra. Nessuna violazione, e il banco passa davvero
+    /// per ciò che la tappa ha aggiunto.
+    func test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni() throws {
+        let banco = try banco()
+        var anni: [BancoRegno.Anno] = []
+        for condotta in MisuraFrequenzaBattaglie.Condotta.allCases {
+            for seme in 0..<3 { anni += try banco.gioca(anni: 4, condotta: condotta, seme: UInt64(seme)) }
+        }
+        XCTAssertEqual(anni.filter { !$0.violazioni.isEmpty }.map { "\($0.condotta.rawValue)/\($0.seme)/\($0.anno): \($0.violazioni)" }, [])
+        let conclusi = anni.filter { $0.conclusione != "ferma" }
+        XCTAssertGreaterThanOrEqual(conclusi.count, 18)
+        for anno in conclusi {
+            let avversari = try XCTUnwrap(anno.avversari, "ogni anno porta i regni avversari")
+            XCTAssertGreaterThan(avversari.ordiniDeiGoverni, 0, "\(anno.condotta.rawValue)/\(anno.seme)/\(anno.anno): i governi ordinano")
+            XCTAssertEqual(Set(avversari.atomiInPrimavera.keys), ["guado", "istmo", "pianura_lunga"])
+            let notizie = try XCTUnwrap(anno.notizie)
+            // Tre fronti, cinque arrivi, la notizia giocata e le quattro configurazioni.
+            XCTAssertEqual(notizie.count, 3 * 5 * (1 + BancoRegno.configurazioniDelleNotizie.count))
+            XCTAssertTrue(notizie.allSatisfy { $0.vero >= 0 && $0.massimo - $0.minimo >= ValoriNotizie.passoMinimo })
+            // Le notizie di primavera dicono il vero: nulla può più cambiare fra la notizia e il fatto.
+            for notizia in notizie where notizia.arrivo == Notizia.arrivoDiPrimavera {
+                XCTAssertTrue(notizia.minimo <= notizia.vero && notizia.vero <= notizia.massimo, "\(notizia)")
+            }
+        }
+        // Dal secondo anno il fronte trova più del gruppo armato solo dello scenario (RDA-163).
+        XCTAssertTrue(conclusi.contains { ($0.avversari?.formazioniSulFronte ?? 0) >= 2 },
+                      "nessun anno con due formazioni armate avversarie sul fronte")
+        // Un regno avversario lasciato in pace cresce: alla fine ha più di ciò con cui è cominciato.
+        let ultimo = try XCTUnwrap(conclusi.filter { $0.seme == 0 && $0.condotta == .prudente }.last?.avversari)
+        XCTAssertGreaterThan(ultimo.atomiInPrimavera.values.max() ?? 0, 36)
+        // Con le torri e la ricognizione le notizie sono più precise che senza.
+        func ampiezzaMedia(_ configurazione: String) -> Double {
+            let scelte = conclusi.flatMap { $0.notizie ?? [] }.filter { $0.configurazione == configurazione }
+            return Double(scelte.reduce(0) { $0 + $1.massimo - $1.minimo }) / Double(max(1, scelte.count))
+        }
+        XCTAssertLessThan(ampiezzaMedia("con_ricognizione_e_torri"), ampiezzaMedia("senza_ricognizione_senza_torri"))
+        XCTAssertLessThan(ampiezzaMedia("con_torri"), ampiezzaMedia("senza_ricognizione_senza_torri"))
+        XCTAssertLessThanOrEqual(ampiezzaMedia("con_ricognizione"), ampiezzaMedia("senza_ricognizione_senza_torri"))
+        print("BANCO-REGNO-33 anni=\(anni.count) conclusi=\(conclusi.count) ordini_dei_governi=\(conclusi.reduce(0) { $0 + ($1.avversari?.ordiniDeiGoverni ?? 0) }) ampiezza_senza=\(ampiezzaMedia("senza_ricognizione_senza_torri")) ampiezza_con=\(ampiezzaMedia("con_ricognizione_e_torri"))")
+        // E senza i regni avversari il banco è quello di prima: nessun campo nuovo.
+        let scenari = try scenari()
+        let senza = BancoRegno(valoriRegno: valoriRegno,
+                               motoreCampagna: MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna),
+                               valoriCampagna: valoriCampagna, scenari: scenari, conGliAvversari: false)
+        let diPrima = try senza.gioca(anni: 2, condotta: .competente, seme: 0)
+        XCTAssertTrue(diPrima.allSatisfy { $0.avversari == nil && $0.notizie == nil && $0.violazioni.isEmpty })
     }
 
     func test_incarico_31_ogni_violazione_della_sonda_ha_il_proprio_mutante() {
@@ -747,9 +894,11 @@ final class BancoRegnoTest: XCTestCase {
         }
         let codici = SpecieDiViolazione.allCases.map { SondaInvariantiRegno.codice(di: esemplare(di: $0)) }
         XCTAssertEqual(Set(codici).count, codici.count, "due violazioni hanno lo stesso codice")
-        XCTAssertEqual(codici.count, 23, "le tredici della prima tappa e le dieci della seconda")
+        XCTAssertEqual(codici.count, 28, "le tredici della prima tappa, le dieci della seconda e le cinque della terza")
         XCTAssertTrue(Self.invariantiDellaPrimaTappa.isDisjoint(with: Self.invariantiDellaSecondaTappa))
-        XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa),
+        XCTAssertTrue(Self.invariantiDellaTerzaTappa.isDisjoint(with: Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)))
+        XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)
+                        .union(Self.invariantiDellaTerzaTappa),
                        "una violazione della sonda è priva di mutante, oppure un mutante attende un codice che non esiste")
     }
 }

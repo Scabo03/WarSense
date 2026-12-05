@@ -72,8 +72,10 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
     // MARK: - Ogni fatto, ogni motivo, ogni linguetta, ogni miglioramento ha la propria frase
 
     func test_incarico_31_ogni_fatto_della_patria_ha_la_propria_frase_risolta() {
-        // Quattordici dall'incarico 31, più i tre modi nuovi in cui una campagna si conclude (incarico 32).
-        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 17)
+        // Quattordici dall'incarico 31, più i tre modi nuovi in cui una campagna si conclude (incarico 32),
+        // più la notizia d'inverno, col livello che non dichiara le formazioni e con quello che le dichiara
+        // (incarico 33).
+        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 19)
         var frasi = Set<String>()
         for fatto in FattoDiPatria.casiDiRiferimento {
             for stagione in Stagione.allCases {
@@ -91,7 +93,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
     }
 
     func test_incarico_31_ogni_motivo_del_regno_ha_la_propria_frase_risolta() {
-        XCTAssertEqual(MotivoNonValidoRegno.casiDiRiferimento.count, 12)
+        XCTAssertEqual(MotivoNonValidoRegno.casiDiRiferimento.count, 13)
         var frasi = Set<String>()
         for motivo in MotivoNonValidoRegno.casiDiRiferimento {
             XCTAssertTrue(testi.esiste(motivo.chiaveTesto, tavola: "Vocabolario"), "manca il termine \(motivo.chiaveTesto)")

@@ -38,10 +38,11 @@ public actor SessioneRegno {
 
     // MARK: - Nascita e ripresa
 
-    public init(nuovo valori: ValoriRegno, versioneValori: String, versioneTesti: String,
+    public init(nuovo valori: ValoriRegno, fronti: [IdentificatoreDati: ScenarioCampagna] = [:],
+                versioneValori: String, versioneTesti: String,
                 cartella: URL, seme: UInt64, identificatore: String) throws {
         try FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
-        self.motore = MotoreRegno(valori: valori)
+        self.motore = MotoreRegno(valori: valori, fronti: fronti)
         let iniziale = try motore.statoIniziale()
         let fondazione = FondazioneRegno(versioneSchema: FondazioneRegno.schemaCorrente,
                                          versioneValori: versioneValori, versioneTesti: versioneTesti,
@@ -54,9 +55,10 @@ public actor SessioneRegno {
     }
 
     /// Riprende dal giornale: stato di fondazione più riapplicazione di ogni riga (05 §6.3).
-    public init(riprendi cartella: URL, valori: ValoriRegno, versioneValori: String,
+    public init(riprendi cartella: URL, valori: ValoriRegno,
+                fronti: [IdentificatoreDati: ScenarioCampagna] = [:], versioneValori: String,
                 versioniCompatibili: [String]) throws {
-        self.motore = MotoreRegno(valori: valori)
+        self.motore = MotoreRegno(valori: valori, fronti: fronti)
         // Lo schema si legge dall'intestazione PRIMA di aprire il giornale (incarico 31): un regno
         // di uno schema precedente non si decodifica più nella forma di oggi, e aprirlo lo
         // tratterebbe da file corrotto. Lo si dichiara incompatibile e lo si lascia com'è (00 §15.2).
@@ -94,7 +96,21 @@ public actor SessioneRegno {
         catch { throw ErroreSessione.scritturaFallita }
         let (nuovo, eventi) = motore.applica(comando, stato: stato)
         stato = nuovo
+        try ordinanoIGoverni(dopo: comando)
         return (esito, eventi)
+    }
+
+    /// I GOVERNI AVVERSARI ORDINANO (A §5.3; 01 §14.7; incarico 33): aperta una schermata dell'inverno,
+    /// ciascun governo dà i propri ordini, che entrano nel giornale uno per riga e si applicano al suo
+    /// regno. Stanno dopo il comando che ha aperto la schermata e prima di ogni spesa del giocatore:
+    /// l'annullamento delle spese non li tocca.
+    private func ordinanoIGoverni(dopo comando: ComandoRegno) throws {
+        guard motore.apreUnaSchermata(comando, dopo: stato) else { return }
+        for ordine in motore.ordiniDeiGoverni(stato: stato) {
+            do { try giornale.appendi(.ordineDelGoverno(ordine: ordine)) }
+            catch { throw ErroreSessione.scritturaFallita }
+            motore.applica(ordine, in: &stato)
+        }
     }
 
     /// L'anteprima è la validazione (05 §3.2).
@@ -131,7 +147,7 @@ public actor SessioneRegno {
         let comando = ComandoRegno.apriCampagna(fronte: fronte)
         let esito = motore.valida(comando, stato: stato)
         guard esito.eValido else { return (nil, esito, []) }
-        let campagna = try nasceLaCampagna(scenarioDelFronte: scenarioDelFronte, valori: valori,
+        let campagna = try nasceLaCampagna(fronte: fronte, scenarioDelFronte: scenarioDelFronte, valori: valori,
                                            valoriCampagna: valoriCampagna, versioneTesti: versioneTesti,
                                            cartellaDelRegno: cartellaDelRegno, seme: seme,
                                            identificatore: identificatore)
@@ -149,20 +165,22 @@ public actor SessioneRegno {
                                      valoriCampagna: ValoriCampagna, versioneTesti: String,
                                      cartellaDelRegno: URL, seme: UInt64,
                                      identificatore: String) throws -> SessioneCampagna? {
-        guard stato.campagna.fronteAperto != nil else { return nil }
-        return try nasceLaCampagna(scenarioDelFronte: scenarioDelFronte, valori: valori,
+        guard let fronte = stato.campagna.fronteAperto else { return nil }
+        return try nasceLaCampagna(fronte: fronte, scenarioDelFronte: scenarioDelFronte, valori: valori,
                                    valoriCampagna: valoriCampagna, versioneTesti: versioneTesti,
                                    cartellaDelRegno: cartellaDelRegno, seme: seme,
                                    identificatore: identificatore)
     }
 
-    private func nasceLaCampagna(scenarioDelFronte: ScenarioCampagna, valori: ValoriDiGioco,
+    private func nasceLaCampagna(fronte: IdentificatoreDati, scenarioDelFronte: ScenarioCampagna, valori: ValoriDiGioco,
                                  valoriCampagna: ValoriCampagna, versioneTesti: String,
                                  cartellaDelRegno: URL, seme: UInt64,
                                  identificatore: String) throws -> SessioneCampagna {
         let calendario = CalendarioDiCampagna(anno: stato.anno,
                                               giornatePerStagione: motore.valori.giornatePerStagione)
+        // Le forze avversarie sono quelle del regno avversario di quel fronte, se c'è (RDA-163).
         let scenario = try PonteRegnoCampagna.scenario(delFronte: scenarioDelFronte, forze: stato.forze,
+                                                       avversarie: stato.avversario(di: fronte)?.regno.forze,
                                                        calendario: calendario, valori: valoriCampagna)
         let cartella = cartellaDelRegno.appendingPathComponent(Self.cartellaCampagna)
         try? FileManager.default.removeItem(at: cartella)
@@ -258,6 +276,12 @@ public actor SessioneRegno {
                     throw ErroreSessione.giornaleCorrotto(riga: riga.numero)
                 }
                 _ = motore.applicaEsito(esito, in: &stato)
+            case .ordineDelGoverno(let ordine):
+                // Gli ordini dei governi si rigiocano come sono scritti, non si ricalcolano.
+                guard motore.valida(ordine, stato: stato) else {
+                    throw ErroreSessione.giornaleCorrotto(riga: riga.numero)
+                }
+                motore.applica(ordine, in: &stato)
             default:
                 throw ErroreSessione.giornaleCorrotto(riga: riga.numero)
             }

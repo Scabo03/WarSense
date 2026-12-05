@@ -199,6 +199,63 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         return .sciami(formazioni: formazioni, prossimoNome: nomi.isEmpty ? 0 : dichiarate.count % nomi.count)
     }
 
+    // MARK: - I regni avversari e le notizie (incarico 33)
+
+    /// Nessuna forza.
+    public static let vuote = ForzeDelRegno.sciami(formazioni: [], prossimoNome: 0)
+
+    /// LA CONSISTENZA delle forze in armi, coi nomi del regno comune alle due modalità (01 §1.2): la
+    /// misura — nella modalità a sciami, gli atomi — e il numero delle unità, cioè delle formazioni armate.
+    public struct Consistenza: Hashable, Sendable {
+        public let misura: Int
+        public let unita: Int
+        public init(misura: Int, unita: Int) { self.misura = misura; self.unita = unita }
+    }
+
+    /// Le formazioni che un regno AVVERSARIO ha sul fronte all'aprirsi della primavera: quelle che
+    /// ci sono e le reclute pronte in primavera. Quelle che maturano in estate o in autunno non
+    /// raggiungono il fronte nell'anno: restano nel loro regno e ci sono dall'inverno dopo (scostamento
+    /// S31m — per il giocatore arrivano a campagna aperta).
+    public var sulFronteInPrimavera: [FormazioneDelRegno] {
+        formazioni.filter { !$0.inPatria && ($0.arrivo == nil || $0.arrivo == .primavera) }
+    }
+
+    /// La consistenza delle formazioni ARMATE che il regno ha sul fronte all'aprirsi della primavera.
+    public var consistenzaInPrimavera: Consistenza {
+        let armate = sulFronteInPrimavera.filter { $0.categoria.eArmata }
+        return Consistenza(misura: armate.reduce(0) { $0 + $1.atomiTotali }, unita: armate.count)
+    }
+
+    /// La consistenza che il regno avrà in primavera se le leve date maturano come dichiarano: è ciò
+    /// che una notizia d'inverno stima (01 §5.9.1.7). Usa la stessa regola con cui le reclute entrano
+    /// nelle forze, sicché la stima e il fatto non possono divergere per costruzione.
+    public func consistenzaAttesaInPrimavera(leve: [(effetto: EffettoMilitare, pronto: Stagione)],
+                                             anno: Int, nomi: [IdentificatoreDati]) -> Consistenza {
+        conGliArriviGiunti()
+            .dopoLaPrimavera(reclute: leve, miglioramenti: [], mantenuti: [], anno: anno, nomi: nomi)
+            .forze.consistenzaInPrimavera
+    }
+
+    /// Le forze di un regno AVVERSARIO dopo la campagna combattuta sul suo fronte: ciò che il fronte
+    /// gli restituisce — i gruppi rimasti, di ogni categoria — e le formazioni che al fronte non erano
+    /// arrivate. I nomi sono interni al suo regno e non si dicono a nessuno (02 §6.4.1): si riassegnano
+    /// per posizione, e ciò che eccede i nomi confluisce nell'ultima formazione armata.
+    public func dopoLaCampagnaAvversaria(rientrano: ForzeDelRegno, nomi: [IdentificatoreDati]) -> ForzeDelRegno {
+        let partite = Set(sulFronteInPrimavera.map(\.nome))
+        let rimaste = formazioni.filter { !partite.contains($0.nome) }
+        var esito: [FormazioneDelRegno] = []
+        for formazione in rientrano.formazioni + rimaste {
+            if esito.count < nomi.count {
+                esito.append(FormazioneDelRegno(nome: nomi[esito.count], categoria: formazione.categoria,
+                                                composizione: formazione.composizione,
+                                                inPatria: false, arrivo: formazione.arrivo))
+            } else if formazione.categoria.eArmata, let ultima = esito.lastIndex(where: { $0.categoria.eArmata }) {
+                esito[ultima].composizione += formazione.composizione
+            }
+        }
+        return .sciami(formazioni: esito, prossimoNome: nomi.isEmpty ? 0 : esito.count % nomi.count)
+    }
+
     public enum ErroreForze: Error, Equatable {
         /// Una formazione iniziale con una categoria ignota, dati di un'altra categoria, o vuota.
         case formazioneIncoerente

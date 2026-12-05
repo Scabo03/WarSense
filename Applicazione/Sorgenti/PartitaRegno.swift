@@ -35,11 +35,12 @@ final class PartitaRegno {
     /// Crea un regno nuovo, sostituendo l'eventuale slot precedente.
     init(nuovo ambiente: Ambiente) async throws {
         self.ambiente = ambiente
-        self.motore = MotoreRegno(valori: ambiente.valoriRegno)
+        let fronti = Self.scenariDeiFronti(ambiente)
+        self.motore = MotoreRegno(valori: ambiente.valoriRegno, fronti: fronti)
         try? FileManager.default.removeItem(at: Self.cartellaRegno)
         var generatore = SystemRandomNumberGenerator()
         self.sessione = try await SessioneRegno(
-            nuovo: ambiente.valoriRegno, versioneValori: ambiente.valori.versioneEffettiva,
+            nuovo: ambiente.valoriRegno, fronti: fronti, versioneValori: ambiente.valori.versioneEffettiva,
             versioneTesti: ambiente.testi.versione, cartella: Self.cartellaRegno,
             seme: generatore.next(), identificatore: UUID().uuidString)
     }
@@ -47,11 +48,23 @@ final class PartitaRegno {
     /// Riprende il regno salvato dal giornale (00 §3.5, 05 §6.3).
     init(riprendi ambiente: Ambiente) async throws {
         self.ambiente = ambiente
-        self.motore = MotoreRegno(valori: ambiente.valoriRegno)
+        let fronti = Self.scenariDeiFronti(ambiente)
+        self.motore = MotoreRegno(valori: ambiente.valoriRegno, fronti: fronti)
         self.sessione = try await SessioneRegno(
-            riprendi: Self.cartellaRegno, valori: ambiente.valoriRegno,
+            riprendi: Self.cartellaRegno, valori: ambiente.valoriRegno, fronti: fronti,
             versioneValori: ambiente.valori.versioneEffettiva,
             versioniCompatibili: ambiente.valori.versioniCompatibili)
+    }
+
+    /// Gli scenari dei fronti (incarico 33): danno ai regni avversari le forze con cui cominciano. Un
+    /// fronte il cui scenario non si carica resta senza regno avversario, e la sua campagna trova le
+    /// forze dello scenario com'era fino alla build 33.
+    private static func scenariDeiFronti(_ ambiente: Ambiente) -> [IdentificatoreDati: ScenarioCampagna] {
+        var esito: [IdentificatoreDati: ScenarioCampagna] = [:]
+        for fronte in ambiente.valoriRegno.fronti {
+            esito[fronte.identificatore] = try? PartitaCampagna.scenario(chiave: fronte.scenario)
+        }
+        return esito
     }
 
     // MARK: - Letture

@@ -55,6 +55,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case comandoCampagna, aperturaGiornata, annullamentoCampagna, risoluzioneGiornata
         case battagliaConclusa, giornataChiusaDalGiocatore
         case fondazioneRegno, comandoRegno, campagnaConclusaNelRegno, richiamoDellEsercito
+        case ordineDelGoverno
     }
 
     /// Specchio di `ComandoRegno` (incarico 30): il giornale del regno è anch'esso formato di
@@ -98,6 +99,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .comandoRegno: return .comandoRegno
         case .campagnaConclusaNelRegno: return .campagnaConclusaNelRegno
         case .richiamoDellEsercito: return .richiamoDellEsercito
+        case .ordineDelGoverno: return .ordineDelGoverno
         }
     }
 
@@ -120,6 +122,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .comandoRegno: return .comandoRegno(comando: .prosegui)
         case .campagnaConclusaNelRegno: return .campagnaConclusaNelRegno(esito: Self.esitoCampagnaDiProva)
         case .richiamoDellEsercito: return .richiamoDellEsercito(giorno: 1)
+        case .ordineDelGoverno:
+            return .ordineDelGoverno(ordine: OrdineDelGoverno(fronte: "guado", voce: "leva_fanteria_leggera"))
         }
     }
 
@@ -304,6 +308,36 @@ final class CompatibilitaGiornaleTest: XCTestCase {
 
     // MARK: - La prova
 
+    /// RIGENERAZIONE ESPLICITA del campione della fondazione del regno (incarico 33). Il campione è la
+    /// codifica dell'esemplare di questa prova, che porta ogni fatto della patria: quando se ne aggiunge
+    /// uno, e lo schema del giornale del regno è già salito, la riga va riscritta. Non gira mai da sé:
+    /// soltanto con `RIGENERA_CAMPIONE_REGNO=1`, e riscrive la sola riga della fondazione del regno.
+    func test_rigenerazione_esplicita_del_campione_della_fondazione_del_regno() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["RIGENERA_CAMPIONE_REGNO"] == "1",
+                          "si rigenera soltanto su richiesta esplicita")
+        let codificatore = JSONEncoder()
+        codificatore.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        let testo = try String(contentsOf: Self.campioni, encoding: .utf8)
+        var righe = testo.split(separator: "\n").map(String.init)
+        var riscritte = 0
+        for indice in righe.indices {
+            let voce = try JSONDecoder().decode(RigaGiornaleGrezza.self, from: Data(righe[indice].utf8))
+            guard voce.voce.keys.contains("fondazioneRegno") else { continue }
+            let nuova = RigaGiornale(numero: voce.numero, voce: .fondazioneRegno(Self.fondazioneRegnoDiProva))
+            righe[indice] = String(decoding: try codificatore.encode(nuova), as: UTF8.self)
+            riscritte += 1
+        }
+        XCTAssertEqual(riscritte, 1, "il campione della fondazione del regno è uno")
+        try (righe.joined(separator: "\n") + "\n").write(to: Self.campioni, atomically: true, encoding: .utf8)
+    }
+
+    /// La riga letta senza interpretarne la voce: il numero, e le chiavi di primo livello della voce.
+    private struct RigaGiornaleGrezza: Decodable {
+        struct Qualunque: Decodable { init(from decoder: any Decoder) throws {} }
+        let numero: Int
+        let voce: [String: Qualunque]
+    }
+
     func test_00_15_i_campioni_committati_si_decodificano_e_ricodificano_identici() throws {
         let codificatore = JSONEncoder()
         codificatore.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
@@ -388,7 +422,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         })
         XCTAssertEqual(fattiNelCampione, Set(try FattoDiPatria.casiDiRiferimento.map { try chiaveDelCaso($0) }),
                        "un fatto della patria è privo di campione")
-        XCTAssertEqual(fattiNelCampione.count, 8, "gli otto fatti della patria della seconda tappa")
+        XCTAssertEqual(fattiNelCampione.count, 9, "gli otto fatti della patria della seconda tappa e la notizia d'inverno (incarico 33)")
         XCTAssertEqual(Set((fondazioniDelRegno.first?.statoIniziale.lavori ?? []).map(\.effetto.gancio)),
                        ["recluta_reparto", "migliora_reparto", "mantieni_miglioramento"],
                        "un gancio d'effetto è privo di campione")

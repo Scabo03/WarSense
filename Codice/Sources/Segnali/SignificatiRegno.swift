@@ -23,7 +23,7 @@ public struct TraduttoreEventiRegno: Sendable {
     public static func cambiaSchermata(_ evento: EventoRegno) -> Bool {
         switch evento {
         case .campagnaAperta, .campagnaConclusa, .invernoCominciato, .primaveraCominciata: return true
-        case .lavoroOrdinato, .stazioneAperta, .unitaDestinata: return false
+        case .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate: return false
         }
     }
 
@@ -361,7 +361,9 @@ public struct TraduttoreEventiRegno: Sendable {
     public func significato(per evento: EventoRegno) -> SignificatoSegnale? {
         switch evento {
         case .campagnaAperta, .lavoroOrdinato, .unitaDestinata: return .conferma
-        case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata: return nil
+        // Le notizie sugli avversari si annunciano a parole: il tetto dei significati è chiuso (02 §11.5).
+        case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata,
+             .notizieArrivate: return nil
         }
     }
 
@@ -410,7 +412,33 @@ public struct TraduttoreEventiRegno: Sendable {
             let nome = testi.soggetto(.gruppo, unita)
             return alFronte ? testi.frase("regno.unita_al_fronte", soggetto: nome)
                             : testi.frase("regno.unita_in_patria", soggetto: nome)
+        case .notizieArrivate(_, let notizie):
+            // Un'intestazione e una frase per regno avversario, in fila: ciascuna è intera e si regge
+            // da sé, perché la stessa frase sta nella riga della patria e nel registro (02 §6.5.8).
+            guard !notizie.isEmpty else { return nil }
+            var testo = testi.frase("notizie.arrivate").testo
+            for notizia in notizie { testo += testi.frase("regno.frase_in_fila", self.notizia(notizia).testo).testo }
+            return TestoLocalizzato(testo: testo, lingua: testi.lingua)
         }
+    }
+
+    // MARK: - Le notizie d'inverno (01 §5.9.1.7; 02 §6.5.8; incarico 33)
+
+    /// LA FRASE DI UNA NOTIZIA: il fronte, il livello di precisione detto a parole, e ciò che il regno
+    /// avversario avrà in armi in primavera, per intervalli. Mai un numero solo: la notizia non è
+    /// certa, e la frase non deve sembrarlo (01 §5.9.1.7). Nella modalità a sciami la misura sono gli
+    /// atomi e le unità le formazioni.
+    public func notizia(_ notizia: Notizia) -> TestoLocalizzato {
+        let fronte = self.fronte(notizia.fronte)
+        let livello = testi.frase("notizia.livello.\(notizia.livello)").testo
+        guard let unita = notizia.unita else {
+            return testi.frase("notizia.frase", fronte, livello, notizia.misura.minimo, notizia.misura.massimo)
+        }
+        let quante = unita.massimo == unita.minimo + 1
+            ? testi.frase("notizia.unita_due", unita.minimo, unita.massimo).testo
+            : testi.frase("notizia.unita", unita.minimo, unita.massimo).testo
+        return testi.frase("notizia.frase_con_unita", fronte, livello,
+                           notizia.misura.minimo, notizia.misura.massimo, quante)
     }
 
     // MARK: - Registro della patria (01 §5.17, 02 §6.6)
@@ -455,6 +483,8 @@ public struct TraduttoreEventiRegno: Sendable {
             return datato(migliorato(elemento))
         case .miglioramentoPerduto(let elemento):
             return datato(miglioramentoPerduto(elemento))
+        case .notiziaArrivata(let notizia):
+            return datato(self.notizia(notizia).testo)
         }
     }
 

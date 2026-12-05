@@ -217,6 +217,93 @@ public struct FormazioneIniziale: Codable, Hashable, Sendable {
     }
 }
 
+/// I VALORI DEI REGNI AVVERSARI (01 §5.9.1.8, §14.1, §14.7; A §5.3, §5.4; incarico 33). Ogni fronte ha
+/// di fronte un regno avversario, che ha le stesse cinque risorse del giocatore e le stesse regole: la
+/// stessa dotazione, le stesse voci, lo stesso mantenimento, lo stesso riporto. Qui sta la sola cosa che
+/// lo distingue, ed è la DIFFICOLTÀ GENERALE, che «agisce sulle risorse e sui margini a disposizione
+/// dell'avversario» e mai sul suo comportamento (01 §14.1, §14.4).
+public struct ValoriAvversari: Codable, Hashable, Sendable {
+    /// La quota dell'entrata annua — la rendita e i premi — che un regno avversario riceve rispetto a
+    /// quella che riceverebbe il giocatore nelle stesse condizioni. Uno è la parità.
+    public let quotaEntrata: Scalato
+
+    public init(quotaEntrata: Scalato = .uno) { self.quotaEntrata = quotaEntrata }
+
+    enum CodingKeys: String, CodingKey { case quotaEntrata = "quota_entrata" }
+}
+
+/// I VALORI DELLE NOTIZIE D'INVERNO (01 §5.9.1.6, §5.9.1.7; decisione del titolare del 4 dicembre 2026;
+/// incarico 33). Una notizia dichiara grandezze del regno avversario per INTERVALLI, mai per numeri
+/// esatti: il passo dell'intervallo dipende dal livello di precisione, e il livello dai punti che la
+/// notizia raccoglie — quanto è avanzato l'inverno e, più in fretta, la penetrazione del fronte, la
+/// conquista, la ricognizione e le torri di osservazione di quella campagna.
+public struct ValoriNotizie: Codable, Hashable, Sendable {
+    /// Un livello di precisione: da quanti punti vale, e con quale passo dichiara ciascuna grandezza —
+    /// la MISURA delle forze in armi (nella modalità a sciami, gli atomi) e il numero delle loro UNITÀ
+    /// (le formazioni armate). Un passo assente vuol dire che a quel livello la grandezza non si
+    /// dichiara affatto. I nomi sono quelli del regno comune alle due modalità (01 §1.2).
+    public struct Livello: Codable, Hashable, Sendable {
+        public let puntiMinimi: Int
+        public let passoMisura: Int
+        public let passoUnita: Int?
+
+        public init(puntiMinimi: Int, passoMisura: Int, passoUnita: Int? = nil) {
+            self.puntiMinimi = puntiMinimi; self.passoMisura = passoMisura
+            self.passoUnita = passoUnita
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case puntiMinimi = "punti_minimi"
+            case passoMisura = "passo_misura"
+            case passoUnita = "passo_unita"
+        }
+    }
+
+    /// I livelli, dal fondo che arriva a chiunque (zero punti) al più preciso.
+    public let livelli: [Livello]
+    /// I punti che ogni arrivo successivo al primo aggiunge: l'inverno che avanza.
+    public let puntiPerArrivo: Int
+    /// I punti della penetrazione piena del fronte; una penetrazione parziale ne dà la parte.
+    public let puntiPerPenetrazione: Int
+    /// I punti della conquista: il quartier generale avversario preso in quella campagna.
+    public let puntiPerConquista: Int
+    /// I punti per ogni formazione di ricognizione sul fronte alla fine della campagna, fino al massimo.
+    public let puntiPerRicognizione: Int
+    public let massimoRicognizione: Int
+    /// I punti per ogni torre di osservazione posseduta su quel fronte, fino al massimo.
+    public let puntiPerTorre: Int
+    public let massimoTorri: Int
+
+    public init(livelli: [Livello] = [Livello(puntiMinimi: 0, passoMisura: 2)], puntiPerArrivo: Int = 0,
+                puntiPerPenetrazione: Int = 0, puntiPerConquista: Int = 0, puntiPerRicognizione: Int = 0,
+                massimoRicognizione: Int = 0, puntiPerTorre: Int = 0, massimoTorri: Int = 0) {
+        self.livelli = livelli; self.puntiPerArrivo = puntiPerArrivo
+        self.puntiPerPenetrazione = puntiPerPenetrazione; self.puntiPerConquista = puntiPerConquista
+        self.puntiPerRicognizione = puntiPerRicognizione; self.massimoRicognizione = massimoRicognizione
+        self.puntiPerTorre = puntiPerTorre; self.massimoTorri = massimoTorri
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case livelli
+        case puntiPerArrivo = "punti_per_arrivo"
+        case puntiPerPenetrazione = "punti_per_penetrazione"
+        case puntiPerConquista = "punti_per_conquista"
+        case puntiPerRicognizione = "punti_per_ricognizione"
+        case massimoRicognizione = "massimo_ricognizione"
+        case puntiPerTorre = "punti_per_torre"
+        case massimoTorri = "massimo_torri"
+    }
+
+    /// Il passo più piccolo che una notizia possa avere: sotto il due l'intervallo sarebbe un numero
+    /// esatto, e una notizia non raggiunge mai la certezza piena (01 §5.9.1.7).
+    public static let passoMinimo = 2
+
+    /// Il livello che vale per quei punti, contato da uno: l'ultimo la cui soglia non li supera.
+    public func livello(per punti: Int) -> Int {
+        max(1, livelli.lastIndex { $0.puntiMinimi <= punti }.map { $0 + 1 } ?? 1)
+    }
+}
+
 /// I valori del regno caricati e validati (`regno.json`). Tutti provvisori finché una misura o una
 /// decisione del titolare non li fissa (`valori-provvisori.md`).
 public struct ValoriRegno: Codable, Hashable, Sendable {
@@ -255,6 +342,10 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     public let linguette: [LinguettaDelRegno]
     /// Il mantenimento delle forze (01 §4.14.1).
     public let mantenimento: ValoriMantenimento
+    /// I regni avversari: la difficoltà generale (01 §14.1; incarico 33).
+    public let avversari: ValoriAvversari
+    /// Le notizie d'inverno sugli avversari (01 §5.9.1.7; incarico 33).
+    public let notizie: ValoriNotizie
     /// I NOMI propri che le unità delle forze ricevono (01 §5.6.0.4): la lista chiusa e ordinata
     /// dei nomi dei gruppi, la stessa del fronte (`nomi-gruppi.json`). Non sta in `regno.json`: la
     /// legge il caricatore dal file che già la contiene, perché esista in un posto solo.
@@ -267,7 +358,10 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
                 stazioniPerStagione: Int = Stagione.stazioniInvernali,
                 linguette: [LinguettaDelRegno] = [LinguettaDelRegno(identificatore: "brevi", durataMinima: 1)],
                 mantenimento: ValoriMantenimento = ValoriMantenimento(quotaPerMisura: .zero, quotaMinima: 1),
-                nomiDelleUnita: [IdentificatoreDati] = []) {
+                nomiDelleUnita: [IdentificatoreDati] = [],
+                avversari: ValoriAvversari = ValoriAvversari(), notizie: ValoriNotizie = ValoriNotizie()) {
+        self.avversari = avversari
+        self.notizie = notizie
         self.stazioniPerStagione = stazioniPerStagione
         self.linguette = linguette
         self.mantenimento = mantenimento
@@ -299,7 +393,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case faseIniziale = "fase_iniziale"
         case forzeIniziali = "forze_iniziali"
         case stazioniPerStagione = "stazioni_per_stagione"
-        case linguette, mantenimento
+        case linguette, mantenimento, avversari, notizie
     }
 
     /// La voce con l'identificatore dato, se esiste.
@@ -453,6 +547,30 @@ public enum CaricatoreRegno {
         guard valori.mantenimento.quotaPerMisura >= .zero, valori.mantenimento.quotaMinima >= 1 else {
             throw rifiuto("mantenimento")
         }
+        // I regni avversari: la quota dell'entrata è positiva — un avversario senza entrata non è una
+        // difficoltà, è un fronte vuoto (01 §14.1).
+        guard valori.avversari.quotaEntrata > .zero else { throw rifiuto("avversari") }
+        // Le notizie (01 §5.9.1.7): almeno il fondo, che vale da zero punti; soglie crescenti; ogni passo
+        // almeno due, perché una notizia non raggiunga mai la certezza piena; passi che non si allargano
+        // al crescere del livello, e una grandezza dichiarata a un livello lo è a tutti i successivi.
+        let livelli = valori.notizie.livelli
+        guard let fondo = livelli.first, fondo.puntiMinimi == 0,
+              zip(livelli, livelli.dropFirst()).allSatisfy({ $0.puntiMinimi < $1.puntiMinimi }) else {
+            throw rifiuto("notizie.livelli")
+        }
+        guard livelli.allSatisfy({ $0.passoMisura >= ValoriNotizie.passoMinimo
+                                   && ($0.passoUnita ?? ValoriNotizie.passoMinimo) >= ValoriNotizie.passoMinimo }) else {
+            throw ErroreDati(chiave: "errore.dati.notizia_certa", file: nomeFile, voce: "notizie.livelli")
+        }
+        guard zip(livelli, livelli.dropFirst()).allSatisfy({ prima, dopo in
+            dopo.passoMisura <= prima.passoMisura
+                && (prima.passoUnita == nil
+                    || (dopo.passoUnita != nil && dopo.passoUnita! <= prima.passoUnita!))
+        }) else { throw rifiuto("notizie.livelli") }
+        let pesi = [valori.notizie.puntiPerArrivo, valori.notizie.puntiPerPenetrazione,
+                    valori.notizie.puntiPerConquista, valori.notizie.puntiPerRicognizione,
+                    valori.notizie.massimoRicognizione, valori.notizie.puntiPerTorre, valori.notizie.massimoTorri]
+        guard pesi.allSatisfy({ $0 >= 0 }) else { throw rifiuto("notizie.punti") }
         // I nomi: abbastanza per le formazioni con cui il regno comincia, senza ripetizioni.
         guard Set(valori.nomiDelleUnita).count == valori.nomiDelleUnita.count,
               valori.nomiDelleUnita.count >= valori.forzeIniziali.count else {

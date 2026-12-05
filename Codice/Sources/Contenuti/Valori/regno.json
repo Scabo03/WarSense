@@ -10,6 +10,23 @@
  "premio_campagna_vinta": 0.5,
  "base_leva": { "denaro": 5, "uomini": 1, "metalli": 1, "materiale": 0, "animali": 1 },
  "mantenimento": { "quota_per_misura": 0.4, "quota_minima": 1 },
+ "avversari": { "quota_entrata": 1 },
+ "notizie": {
+  "livelli": [
+   { "punti_minimi": 0, "passo_misura": 24 },
+   { "punti_minimi": 2, "passo_misura": 16 },
+   { "punti_minimi": 4, "passo_misura": 12, "passo_unita": 3 },
+   { "punti_minimi": 6, "passo_misura": 8, "passo_unita": 2 },
+   { "punti_minimi": 9, "passo_misura": 4, "passo_unita": 2 }
+  ],
+  "punti_per_arrivo": 1,
+  "punti_per_penetrazione": 4,
+  "punti_per_conquista": 3,
+  "punti_per_ricognizione": 2,
+  "massimo_ricognizione": 2,
+  "punti_per_torre": 2,
+  "massimo_torri": 3
+ },
  "linguette": [
   { "identificatore": "lunghi", "durata_minima": 5 },
   { "identificatore": "medi", "durata_minima": 3 },

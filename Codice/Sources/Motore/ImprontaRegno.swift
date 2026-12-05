@@ -82,6 +82,26 @@ extension EsitoCampagna: CodificabileCanonico {
         c.testo(vincitore?.rawValue ?? "")
         c.intero(Int64(giornate)); c.intero(Int64(battaglieVinte)); c.intero(Int64(battagliePerse))
         superstiti.codifica(in: &c)
+        // I superstiti avversari e la conoscenza del fronte (incarico 33) entrano nell'impronta soltanto
+        // quando ci sono, sicché l'esito di una campagna senza regno avversario conserva la propria.
+        if let superstitiAvversari {
+            c.testo("avversari"); superstitiAvversari.codifica(in: &c)
+            (conoscenza ?? .nessuna).codifica(in: &c)
+        }
+    }
+}
+
+extension ConoscenzaDelFronte: CodificabileCanonico {
+    public func codifica(in c: inout CodificatoreCanonico) {
+        c.intero(Int64(penetrazione)); c.vero(conquista); c.intero(Int64(ricognizione)); c.intero(Int64(torri))
+    }
+}
+
+extension Notizia: CodificabileCanonico {
+    public func codifica(in c: inout CodificatoreCanonico) {
+        c.testo(fronte); c.intero(Int64(arrivo)); c.intero(Int64(punti)); c.intero(Int64(livello))
+        c.intero(Int64(misura.minimo)); c.intero(Int64(misura.massimo))
+        c.opzionale(unita) { cc, u in cc.intero(Int64(u.minimo)); cc.intero(Int64(u.massimo)) }
     }
 }
 
@@ -105,6 +125,8 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo("reclute_entrate"); ingresso.codifica(in: &c)
         case .miglioramentoPerduto(let perduto):
             c.testo("miglioramento_perduto"); perduto.codifica(in: &c)
+        case .notiziaArrivata(let notizia):
+            c.testo("notizia_arrivata"); notizia.codifica(in: &c)
         }
     }
 }
@@ -113,6 +135,13 @@ extension StatoRegno {
     /// L'impronta canonica dello stato: SHA-256 sulla codifica canonica (05 §2.9).
     public func impronta() -> String {
         var c = CodificatoreCanonico()
+        codifica(in: &c)
+        return SHA256.improntaEsadecimale(c.byte)
+    }
+
+    /// La codifica canonica dello stato. I regni avversari e le notizie (incarico 33) vi entrano in
+    /// coda e soltanto quando ci sono: uno stato che non ne ha conserva l'impronta di prima.
+    func codifica(in c: inout CodificatoreCanonico) {
         c.intero(Int64(anno))
         switch momento {
         case .operativo: c.testo("operativo")
@@ -147,6 +176,17 @@ extension StatoRegno {
         mantenimento.codifica(in: &c)
         c.intero(Int64(sciolti.count))
         for sciolto in sciolti { sciolto.codifica(in: &c) }
-        return SHA256.improntaEsadecimale(c.byte)
+        if !avversari.isEmpty {
+            c.testo("avversari"); c.intero(Int64(avversari.count))
+            for avversario in avversari {
+                c.testo(avversario.fronte)
+                avversario.regno.codifica(in: &c)
+                avversario.conoscenza.codifica(in: &c)
+            }
+        }
+        if !notizie.isEmpty {
+            c.testo("notizie"); c.intero(Int64(notizie.count))
+            for notizia in notizie { notizia.codifica(in: &c) }
+        }
     }
 }

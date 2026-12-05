@@ -916,5 +916,22 @@
 "regno.unita_in_patria.maschile_plurale" = "%1$@ restano in patria.";
 "regno.unita_in_patria.femminile_plurale" = "%1$@ restano in patria.";
 /* Ciò che separa le voci di un elenco e le frasi di un'etichetta del regno: testo anch'esso. */
+/* Le notizie d'inverno sugli avversari (01 §5.9.1.6, §5.9.1.7; decisione del titolare del 4 dicembre
+   2026; 02 §6.5.8; incarico 33). Ogni notizia è una frase intera: il fronte, quanto è precisa, e ciò
+   che l'avversario avrà in armi in primavera, sempre per intervalli. Il livello si dice a parole e ha
+   una voce per ciascun livello dei dati. */
+"notizie.arrivate" = "Notizie sugli avversari.";
+"notizia.frase" = "Sul %1$@, %2$@: in primavera l'avversario avrà fra %3$d e %4$d atomi in armi";
+"notizia.frase_con_unita" = "Sul %1$@, %2$@: in primavera l'avversario avrà fra %3$d e %4$d atomi in armi, in %5$@";
+"notizia.unita" = "fra %1$d e %2$d formazioni";
+"notizia.unita_due" = "%1$d o %2$d formazioni";
+"notizia.livello.1" = "per voci corse";
+"notizia.livello.2" = "per notizie incerte";
+"notizia.livello.3" = "per notizie attendibili";
+"notizia.livello.4" = "per notizie precise";
+"notizia.livello.5" = "per notizie molto precise";
+"patria.notizie" = "Notizie sugli avversari";
+"patria.nessuna_notizia" = "Nessuna notizia sugli avversari: arrivano con l'inverno";
+"errore.dati.notizia_certa" = "In %@ un livello delle notizie alla voce %@ ha un passo minore di due: una notizia non può essere certa";
 "regno.separatore_elenco" = ", ";
 "regno.separatore_frasi" = " ";
