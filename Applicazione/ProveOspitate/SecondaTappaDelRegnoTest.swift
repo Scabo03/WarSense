@@ -110,6 +110,19 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         try await attendi("comincia la primavera") { self.lettura(schermata).contains("Anno \(anno + 1), primavera") }
     }
 
+    /// Gli annunci pronunciati, senza quelli delle notizie sull'avversario (incarico 33). Le notizie arrivano a ogni
+    /// schermata dell'inverno e con la primavera, DOPO l'annuncio della schermata: qui si rifiuta che una notizia
+    /// venga per prima o due volte di fila, e le prove di questa classe restano sull'annuncio che provavano. Le frasi
+    /// delle notizie le provano `InvernoDegliAvversariInterfacciaTest` e `PatriaTest`.
+    private func annunciSenzaLeNotizie(_ ambiente: Ambiente, file: StaticString = #filePath, line: UInt = #line) -> [String] {
+        let tutti = ambiente.segnali.annunciPronunciati.map(\.testo)
+        for (indice, testo) in tutti.enumerated() where testo.hasPrefix("Notizie sull'avversario.") {
+            XCTAssertTrue(indice > 0 && !tutti[indice - 1].hasPrefix("Notizie sull'avversario."),
+                          "le notizie seguono l'annuncio della schermata, una volta sola: \(tutti)", file: file, line: line)
+        }
+        return tutti.filter { !$0.hasPrefix("Notizie sull'avversario.") }
+    }
+
     // MARK: - Chi parte e chi resta; i nomi (incarico 31, prima parte)
 
     func test_incarico_31_chi_parte_si_sceglie_in_patria_e_ogni_formazione_conserva_il_suo_nome() async throws {
@@ -241,7 +254,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         try await attendi("arriva l'inverno") { self.lettura(schermata).contains("Anno 1, inverno, schermata 1 di 4") }
         XCTAssertTrue(lettura(schermata).contains("Mantenimento dell'esercito, prelevato all'inizio dell'inverno: monete di bronzo 41"))
         XCTAssertTrue(lettura(schermata).contains("monete di bronzo: 57"))
-        XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), [
+        XCTAssertEqual(annunciSenzaLeNotizie(ambiente), [
             "Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 38, uomini 24, metalli 30, materiale da "
             + "costruzione 30, animali 12. Mantenimento dell'esercito: monete di bronzo 41."])
         // Una leva di fanteria leggera: le reclute formeranno Lince.
@@ -267,7 +280,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertTrue(letta.contains("monete di bronzo: 0"), "il denaro non scende sotto zero: \(letta)")
         XCTAssertEqual(riga("Lince", in: schermata), "", "la formazione rimasta senza reparti non esiste più")
         XCTAssertEqual(letta.filter { $0.contains(", gruppo armato") }.count, 3, "i reparti più anziani restano")
-        XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), [
+        XCTAssertEqual(annunciSenzaLeNotizie(ambiente), [
             "Comincia l'inverno dell'anno 2. Entrate: monete di bronzo 38, uomini 24, metalli 30, materiale da "
             + "costruzione 30, animali 12. Mantenimento dell'esercito: monete di bronzo 41. Il denaro non basta al "
             + "mantenimento. Lince perde 6 atomi di fanteria leggera: reparto sciolto, il denaro non è bastato al mantenimento."])
@@ -279,7 +292,11 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         try premi("Registro della patria", in: schermata)
         let registro = try XCTUnwrap(schermata.presentedViewController as? SchermataRegistro)
         registro.loadViewIfNeeded()
-        XCTAssertEqual(Array(lettura(registro).dropFirst().prefix(3)), [
+        // Dall'incarico 33 il registro porta anche le notizie sull'avversario, le più recenti in testa: una per fronte
+        // a ciascuna delle due schermate aperte. Sotto, le tre voci del mantenimento restano quelle, nell'ordine.
+        XCTAssertEqual(lettura(registro).filter { $0.hasPrefix("Anno 2, inverno: Sul fronte ") }.count, 6,
+                       "\(lettura(registro))")
+        XCTAssertEqual(Array(lettura(registro).dropFirst().filter { !$0.hasPrefix("Anno 2, inverno: Sul fronte ") }.prefix(3)), [
             "Anno 2, inverno: Lince perde 6 atomi di fanteria leggera: reparto sciolto, il denaro non è bastato al mantenimento",
             "Anno 2, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 41",
             "Anno 2, inverno: comincia l'inverno e arriva l'entrata dell'anno",
@@ -357,8 +374,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // In primavera il reparto porta il miglioramento, e la primavera lo dice.
         ambiente.segnali.azzeraAnnunciPronunciati()
         try await finoAllaPrimavera(schermata, anno: 1)
-        XCTAssertTrue(ambiente.segnali.annunciPronunciati.last?.testo
-            .hasSuffix("Lupo ha ora 8 atomi di fanteria pesante con addestramento mirato.") ?? false,
+        XCTAssertTrue(annunciSenzaLeNotizie(ambiente).last?.hasSuffix("Lupo ha ora 8 atomi di fanteria pesante con addestramento mirato.") ?? false,
                       "\(ambiente.segnali.annunciPronunciati.map(\.testo))")
         XCTAssertEqual(riga("Lupo", in: schermata),
                        "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato. Parte per il fronte")
@@ -392,8 +408,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         try await attendi("il mantenimento è annullato") { self.riga("Lupo", in: schermata) == daMantenere }
         ambiente.segnali.azzeraAnnunciPronunciati()
         try await finoAllaPrimavera(schermata, anno: 2)
-        XCTAssertTrue(ambiente.segnali.annunciPronunciati.last?.testo
-            .hasSuffix("Lupo ha 8 atomi di fanteria pesante senza più addestramento mirato, per mancato mantenimento.") ?? false,
+        XCTAssertTrue(annunciSenzaLeNotizie(ambiente).last?.hasSuffix("Lupo ha 8 atomi di fanteria pesante senza più addestramento mirato, per mancato mantenimento.") ?? false,
                       "\(ambiente.segnali.annunciPronunciati.map(\.testo))")
         XCTAssertEqual(riga("Lupo", in: schermata),
                        "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte per il fronte")
@@ -421,7 +436,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["Leva di fanteria leggera ordinata: pronta in estate."])
         ambiente.segnali.azzeraAnnunciPronunciati()
         try await finoAllaPrimavera(schermata, anno: 1, dallaStazione: 4)
-        XCTAssertTrue(ambiente.segnali.annunciPronunciati.last?.testo.hasSuffix(
+        XCTAssertTrue(annunciSenzaLeNotizie(ambiente).last?.hasSuffix(
             "Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, e raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina.") ?? false,
                       "\(ambiente.segnali.annunciPronunciati.map(\.testo))")
         XCTAssertEqual(riga("Lince", in: schermata),
