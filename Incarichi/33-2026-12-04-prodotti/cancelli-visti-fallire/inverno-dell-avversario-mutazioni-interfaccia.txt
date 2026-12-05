@@ -1,0 +1,40 @@
+== MUTAZIONE (prove ospitate): la patria non mostra le notizie arrivate
+   file: Applicazione/Sorgenti/SchermataPatria.swift
+   prove: WarSenseTest/InvernoDegliAvversariInterfacciaTest WarSenseTest/PatriaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.PatriaTest test_01_5_9_l_inverno_il_costo_sulla_riserva_la_spesa_e_il_fuoco_che_non_si_muove
+     InvernoDegliAvversariInterfacciaTest.swift:96: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertTrue failed - attesa scaduta: le notizie si vedono
+     InvernoDegliAvversariInterfacciaTest.swift:104: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertEqual failed: ("["Lavori da ordinare", "Lavori lunghi", "Leva di cavalleria manovrata. Costa: monete di bronzo 72 su 193, uomini 6 su 26, metalli 6 su 33, animali 6 su 13. 6 atomi, pronta in estate."]") i
+     InvernoDegliAvversariInterfacciaTest.swift:122: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertEqual failed: ("0") is not equal to ("3")
+     InvernoDegliAvversariInterfacciaTest.swift:123: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertEqual failed: ("Optional("Notizie sull\'avversario. Sul fronte del guado, per voci corse: l\'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera. Sul fronte dell\'istmo, per voci co
+     InvernoDegliAvversariInterfacciaTest.swift:122: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertEqual failed: ("0") is not equal to ("3")
+     InvernoDegliAvversariInterfacciaTest.swift:123: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertEqual failed: ("Optional("Notizie sull\'avversario. Sul fronte del guado, per notizie incerte: l\'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera. Sul fronte dell\'istmo, per no
+
+== MUTAZIONE (prove ospitate): le notizie non hanno la propria intestazione in patria
+   file: Applicazione/Sorgenti/SchermataPatria.swift
+   prove: WarSenseTest/InvernoDegliAvversariInterfacciaTest WarSenseTest/PatriaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro
+   FALLITA: WarSenseTest.PatriaTest test_01_5_6_10_la_patria_si_legge_in_ordine_data_riserve_forze_comandi
+     InvernoDegliAvversariInterfacciaTest.swift:103: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTUnwrap failed: expected non-nil value of type "Int"
+     PatriaTest.swift:97: error: -[WarSenseTest.PatriaTest test_01_5_6_10_la_patria_si_legge_in_ordine_data_riserve_forze_comandi] : XCTAssertEqual failed: ("["Patria", "Anno 1, primavera", "Nessuna campagna aperta quest\'anno", "Riserve", "monete di bronzo: 20", "uomini: 2", "metalli: 3", "materiale da costruzione: 3", "animali: 1", "Forze", "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte per il fronte", "Lupo,
+
+== MUTAZIONE (prove ospitate): la patria tace che le notizie non sono ancora arrivate
+   file: Applicazione/Sorgenti/SchermataPatria.swift
+   prove: WarSenseTest/InvernoDegliAvversariInterfacciaTest WarSenseTest/PatriaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro
+   FALLITA: WarSenseTest.PatriaTest test_01_5_6_10_la_patria_si_legge_in_ordine_data_riserve_forze_comandi
+     InvernoDegliAvversariInterfacciaTest.swift:85: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertTrue failed
+     PatriaTest.swift:97: error: -[WarSenseTest.PatriaTest test_01_5_6_10_la_patria_si_legge_in_ordine_data_riserve_forze_comandi] : XCTAssertEqual failed: ("["Patria", "Anno 1, primavera", "Nessuna campagna aperta quest\'anno", "Riserve", "monete di bronzo: 20", "uomini: 2", "metalli: 3", "materiale da costruzione: 3", "animali: 1", "Forze", "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte per il fronte", "Lupo,
+
+== MUTAZIONE (prove ospitate): la patria non costruisce il regno avversario
+   file: Applicazione/Sorgenti/PartitaRegno.swift
+   prove: WarSenseTest/InvernoDegliAvversariInterfacciaTest
+   uscita di xcodebuild test: 65
+   FALLITA: WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro
+     InvernoDegliAvversariInterfacciaTest.swift:85: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertTrue failed
+     InvernoDegliAvversariInterfacciaTest.swift:96: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertTrue failed - attesa scaduta: le notizie si vedono
+     InvernoDegliAvversariInterfacciaTest.swift:98: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTAssertEqual failed: ("Optional("Comincia l\'inverno dell\'anno 1. Entrate: monete di bronzo 200, uomini 24, metalli 30, materiale da costruzione 30, animali 12. Mantenimento dell\'esercito: monete di bronzo 27."
+     InvernoDegliAvversariInterfacciaTest.swift:103: error: -[WarSenseTest.InvernoDegliAvversariInterfacciaTest test_02_6_5_8_le_notizie_si_annunciano_a_ogni_schermata_stanno_in_patria_ed_entrano_nel_registro] : XCTUnwrap failed: expected non-nil value of type "Int"
+

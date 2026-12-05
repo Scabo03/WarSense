@@ -1,0 +1,468 @@
+== MUTAZIONE: l'avversario non riceve l'entrata dell'inverno né paga il mantenimento
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_14_7_d_inverno_il_regno_avversario_riceve_l_entrata_paga_il_mantenimento_e_ordina
+   FALLITA: MotoreTest.RegniAvversariTest test_01_14_7_in_primavera_le_reclute_avversarie_entrano_presidiano_un_fronte_e_l_anno_avanza
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_la_notizia_dice_l_avversario_com_era_quando_e_partita
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_l_avversario_che_vince_la_campagna_ne_ha_il_premio_come_lo_avrebbe_il_giocatore
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_la_cassa_e_una_cio_che_rafforza_un_fronte_manca_agli_altri
+   FALLITA: MotoreTest.RegniAvversariTest test_A_5_3_gli_ordini_del_governo_sono_comandi_ordinari_validi_e_deterministici
+   FALLITA: SessioneTest.SessioneRegnoTerzaTappaTest test_05_6_3_un_ordine_del_governo_non_valido_nel_giornale_e_dichiarato
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/0/1: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/0/2: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/0/3: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/0/4: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/1/1: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/1/2: il governo ordina
+
+== MUTAZIONE: la difficoltà non agisce sull'entrata dell'avversario
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro
+     MotoreTest/RegniAvversariTest.swift:321: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("200") is not equal to ("100") - denaro
+     MotoreTest/RegniAvversariTest.swift:321: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("24") is not equal to ("12") - uomini
+     MotoreTest/RegniAvversariTest.swift:321: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("30") is not equal to ("15") - metalli
+     MotoreTest/RegniAvversariTest.swift:321: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("30") is not equal to ("15") - materiale
+     MotoreTest/RegniAvversariTest.swift:321: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("12") is not equal to ("6") - animali
+
+== MUTAZIONE: la campagna si apre anche su un fronte senza presidio in armi
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_RDA_163_un_fronte_senza_presidio_in_armi_non_si_apre
+     MotoreTest/RegniAvversariTest.swift:181: error: -[MotoreTest.RegniAvversariTest test_RDA_163_un_fronte_senza_presidio_in_armi_non_si_apre] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoRegno.fronteSenzaAvversario)") - una campagna contro nessuno si vincerebbe senza combattere, col suo premio
+
+== MUTAZIONE: le notizie non arrivano alla prima schermata
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_1_le_notizie_arrivano_a_ogni_schermata_e_con_la_primavera_una_per_fronte
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_la_notizia_dice_l_avversario_com_era_quando_e_partita
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive
+   FALLITA: SessioneTest.SessioneRegnoTerzaTappaTest test_A_5_3_gli_ordini_del_governo_stanno_nel_giornale_e_il_regno_si_riprende_identico
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+
+== MUTAZIONE: le notizie non arrivano con la primavera
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_1_le_notizie_arrivano_a_ogni_schermata_e_con_la_primavera_una_per_fronte
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+     VerificaTest/BancoRegnoTest.swift:874: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("60") is not equal to ("75")
+
+== MUTAZIONE: le notizie non entrano nel registro della patria
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_1_le_notizie_arrivano_a_ogni_schermata_e_con_la_primavera_una_per_fronte
+     MotoreTest/RegniAvversariTest.swift:431: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_1_le_notizie_arrivano_a_ogni_schermata_e_con_la_primavera_una_per_fronte] : XCTAssertEqual failed: ("[5, 5, 5]") is not equal to ("[1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5]")
+
+== MUTAZIONE: la conquista non conta nei punti di una notizia
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere
+     MotoreTest/RegniAvversariTest.swift:496: error: -[MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere] : XCTAssertEqual failed: ("0") is not equal to ("3")
+     MotoreTest/RegniAvversariTest.swift:504: error: -[MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere] : XCTAssertEqual failed: ("12") is not equal to ("15")
+
+== MUTAZIONE: la penetrazione non conta nei punti di una notizia
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere
+     MotoreTest/RegniAvversariTest.swift:494: error: -[MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere] : XCTAssertEqual failed: ("0") is not equal to ("4")
+     MotoreTest/RegniAvversariTest.swift:495: error: -[MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere] : XCTAssertEqual failed: ("0") is not equal to ("2")
+     MotoreTest/RegniAvversariTest.swift:504: error: -[MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere] : XCTAssertEqual failed: ("11") is not equal to ("15")
+
+== MUTAZIONE: le torri contano oltre il massimo
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere
+     MotoreTest/RegniAvversariTest.swift:500: error: -[MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere] : XCTAssertEqual failed: ("18") is not equal to ("6")
+
+== MUTAZIONE: la ricognizione non conta nei punti di una notizia
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere
+     MotoreTest/RegniAvversariTest.swift:497: error: -[MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere] : XCTAssertEqual failed: ("0") is not equal to ("2")
+     MotoreTest/RegniAvversariTest.swift:498: error: -[MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere] : XCTAssertEqual failed: ("0") is not equal to ("4") - fino al massimo
+     MotoreTest/RegniAvversariTest.swift:504: error: -[MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere] : XCTAssertEqual failed: ("13") is not equal to ("15")
+
+== MUTAZIONE: una notizia dichiara un numero solo
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive
+   FALLITA: MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere
+   FALLITA: MotoreTest.RegniAvversariTest test_gli_intervalli_delle_notizie_hanno_il_passo_dichiarato_e_contengono_il_valore
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito
+     VerificaTest/BancoRegnoTest.swift:865: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("["competente/0/1: [\"notizia_certa\"]", "competente/0/2: [\"notizia_certa\"]", "competente/0/3: [\"notizia_certa\"]", "competente/0/4: [\"notizia_certa\"]", "competente/1/1: [\"notizia_certa\"]", "competente/1/2: [\"notizia_certa\"]", "compe
+     VerificaTest/BancoRegnoTest.swift:875: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed
+     VerificaTest/BancoRegnoTest.swift:875: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed
+     VerificaTest/BancoRegnoTest.swift:875: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed
+     VerificaTest/BancoRegnoTest.swift:875: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed
+     VerificaTest/BancoRegnoTest.swift:875: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed
+
+== MUTAZIONE: il passo sotto il minimo dà un numero solo
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_gli_intervalli_delle_notizie_hanno_il_passo_dichiarato_e_contengono_il_valore
+     MotoreTest/RegniAvversariTest.swift:587: error: -[MotoreTest.RegniAvversariTest test_gli_intervalli_delle_notizie_hanno_il_passo_dichiarato_e_contengono_il_valore] : XCTAssertEqual failed: ("1") is not equal to ("2")
+
+== MUTAZIONE: la notizia non conta le leve già ordinate
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_1_le_notizie_arrivano_a_ogni_schermata_e_con_la_primavera_una_per_fronte
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_la_notizia_dice_l_avversario_com_era_quando_e_partita
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito
+     VerificaTest/BancoRegnoTest.swift:865: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("["competente/0/1: [\"notizia_falsa\"]", "competente/0/2: [\"notizia_falsa\"]", "competente/0/3: [\"notizia_falsa\"]", "competente/0/4: [\"notizia_falsa\"]", "competente/1/1: [\"notizia_falsa\"]", "competente/1/2: [\"notizia_falsa\"]", "compe
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "giocata", punti: 6, livello: 4, minimo: 0, massimo: 6, unitaMinimo: Optional(0), unitaMassimo: Optional(1), allora: 0, vero: 20, unitaVere: 1)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "senza_ricognizione_senza_torri", punti: 6, livello: 4, minimo: 0, massimo: 6, unitaMinimo: Optional(0), unitaMassimo: Optional(1), allora: 0, vero: 20, unitaVere: 1
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_ricognizione", punti: 8, livello: 4, minimo: 0, massimo: 6, unitaMinimo: Optional(0), unitaMassimo: Optional(1), allora: 0, vero: 20, unitaVere: 1)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_torri", punti: 10, livello: 5, minimo: 0, massimo: 4, unitaMinimo: Optional(0), unitaMassimo: Optional(1), allora: 0, vero: 20, unitaVere: 1)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_ricognizione_e_torri", punti: 12, livello: 5, minimo: 0, massimo: 4, unitaMinimo: Optional(0), unitaMassimo: Optional(1), allora: 0, vero: 20, unitaVere: 1)
+
+== MUTAZIONE: le reclute dell'avversario vanno sempre al primo fronte
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_14_7_in_primavera_le_reclute_avversarie_entrano_presidiano_un_fronte_e_l_anno_avanza
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive
+   FALLITA: MotoreTest.RegniAvversariTest test_le_reclute_avversarie_dell_estate_non_raggiungono_il_fronte_nell_anno_e_ci_sono_l_anno_dopo
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+     VerificaTest/BancoRegnoTest.swift:865: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("["competente/0/2: [\"notizia_falsa\"]", "competente/0/3: [\"notizia_falsa\"]", "competente/0/4: [\"notizia_falsa\"]", "competente/1/2: [\"notizia_falsa\"]", "competente/1/4: [\"notizia_falsa\"]", "competente/2/2: [\"notizia_falsa\"]", "compe
+     MotoreTest/RegniAvversariTest.swift:300: error: -[MotoreTest.RegniAvversariTest test_01_14_7_in_primavera_le_reclute_avversarie_entrano_presidiano_un_fronte_e_l_anno_avanza] : XCTAssertEqual failed: ("[46, 36, 26]") is not equal to ("[40, 36, 32]") - la cavalleria dell'estate presidia il fronte che era rimasto il più debole
+     MotoreTest/RegniAvversariTest.swift:459: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive] : XCTAssertTrue failed - Notizia(fronte: "guado", arrivo: 2, punti: 1, livello: 1, misura: Motore.IntervalloDiNotizia(minimo: 48, massimo: 64), unita: nil): 46
+     MotoreTest/RegniAvversariTest.swift:459: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive] : XCTAssertTrue failed - Notizia(fronte: "pianura_lunga", arrivo: 2, punti: 1, livello: 1, misura: Motore.IntervalloDiNotizia(minimo: 16, massimo: 32), unita: nil): 40
+     MotoreTest/RegniAvversariTest.swift:459: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive] : XCTAssertTrue failed - Notizia(fronte: "guado", arrivo: 3, punti: 2, livello: 2, misura: Motore.IntervalloDiNotizia(minimo: 60, massimo: 72), unita: nil): 46
+     MotoreTest/RegniAvversariTest.swift:459: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive] : XCTAssertTrue failed - Notizia(fronte: "pianura_lunga", arrivo: 3, punti: 2, livello: 2, misura: Motore.IntervalloDiNotizia(minimo: 24, massimo: 36), unita: nil): 40
+
+== MUTAZIONE: il governo non conserva per primi i miglioramenti
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_A_5_3_gli_ordini_del_governo_sono_comandi_ordinari_validi_e_deterministici
+     MotoreTest/RegniAvversariTest.swift:260: error: -[MotoreTest.RegniAvversariTest test_A_5_3_gli_ordini_del_governo_sono_comandi_ordinari_validi_e_deterministici] : XCTAssertEqual failed: ("["leva_fanteria_leggera", "leva_fanteria_pesante"]") is not equal to ("["mantenimento_addestramento", "mantenimento_addestramento"]")
+     MotoreTest/RegniAvversariTest.swift:261: error: -[MotoreTest.RegniAvversariTest test_A_5_3_gli_ordini_del_governo_sono_comandi_ordinari_validi_e_deterministici] : XCTAssertEqual failed: ("[nil, nil]") is not equal to ("[Optional(0), Optional(1)]") - un ordine per ciascun reparto addestrato
+
+== MUTAZIONE: il governo ordina anche ciò che non può pagare
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   il processo delle prove è caduto (precondizione del Motore)
+
+== MUTAZIONE: dopo la campagna il presidio resta quello di prima
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+     VerificaTest/BancoRegnoTest.swift:865: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("["competente/0/1: [\"ritorno_avversario_non_conservato\"]", "competente/0/2: [\"notizia_falsa\", \"ritorno_avversario_non_conservato\"]", "competente/0/3: [\"notizia_falsa\", \"ritorno_avversario_non_conservato\"]", "competente/0/4: [\"notiz
+     MotoreTest/RegniAvversariTest.swift:353: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertEqual failed: ("[[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione: nil), Motore.Reparto(archetipo: "cavalleria_manovrata", atomi: 12, miglioramento: nil, leva: nil, ripartizione:
+     MotoreTest/RegniAvversariTest.swift:356: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertEqual failed: ("["unita_7", "unita_9", "unita_8", "unita_2", "unita_1", "unita_3", "unita_5", "unita_4"]") is not equal to ("["unita_2", "unita_4", "unita_9", "unita_8", "unita_3", "unita_5", "unita_7", "unita_1", "unita_6"]") - ne
+
+== MUTAZIONE: ciò che la campagna ha fatto sapere non arriva al regno
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano
+     MotoreTest/RegniAvversariTest.swift:359: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertEqual failed: ("[:]") is not equal to ("["istmo": Motore.ConoscenzaDelFronte(penetrazione: 60, conquista: false, ricognizione: 1, torri: 0)]") - ciò che la campagna ha fatto sapere vale per l'inverno che segue
+
+== MUTAZIONE: l'avversario non apre la propria primavera
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_14_7_in_primavera_le_reclute_avversarie_entrano_presidiano_un_fronte_e_l_anno_avanza
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_1_le_notizie_arrivano_a_ogni_schermata_e_con_la_primavera_una_per_fronte
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_la_cassa_e_una_cio_che_rafforza_un_fronte_manca_agli_altri
+   FALLITA: SessioneTest.SessioneRegnoTerzaTappaTest test_RDA_163_la_campagna_aperta_dal_regno_trova_il_presidio_del_regno_avversario
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "giocata", punti: 6, livello: 4, minimo: 18, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere: 0)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "senza_ricognizione_senza_torri", punti: 6, livello: 4, minimo: 18, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere:
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_ricognizione", punti: 8, livello: 4, minimo: 18, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere: 0)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_torri", punti: 10, livello: 5, minimo: 20, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere: 0)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_ricognizione_e_torri", punti: 12, livello: 5, minimo: 20, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere: 0)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: false, arrivo: 5, configurazione: "giocata", punti: 4, livello: 3, minimo: 40, massimo: 48, unitaMinimo: Optional(1), unitaMassimo: Optional(3), allora: 46, vero: 0, unitaVere: 0)
+
+== MUTAZIONE: le reclute dell'avversario non presidiano alcun fronte
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_14_7_in_primavera_le_reclute_avversarie_entrano_presidiano_un_fronte_e_l_anno_avanza
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_1_le_notizie_arrivano_a_ogni_schermata_e_con_la_primavera_una_per_fronte
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_la_cassa_e_una_cio_che_rafforza_un_fronte_manca_agli_altri
+   FALLITA: MotoreTest.RegniAvversariTest test_RDA_163_dopo_un_inverno_il_fronte_piu_debole_trova_il_presidio_rinforzato
+   FALLITA: MotoreTest.RegniAvversariTest test_le_reclute_avversarie_dell_estate_non_raggiungono_il_fronte_nell_anno_e_ci_sono_l_anno_dopo
+   FALLITA: SessioneTest.SessioneRegnoTerzaTappaTest test_RDA_163_la_campagna_aperta_dal_regno_trova_il_presidio_del_regno_avversario
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+     VerificaTest/BancoRegnoTest.swift:865: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("["competente/0/2: [\"notizia_falsa\", \"ritorno_avversario_non_conservato\"]", "competente/0/3: [\"notizia_falsa\", \"ritorno_avversario_non_conservato\"]", "competente/0/4: [\"notizia_falsa\"]", "competente/1/2: [\"notizia_falsa\", \"ritorn
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "giocata", punti: 6, livello: 4, minimo: 18, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere: 0)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "senza_ricognizione_senza_torri", punti: 6, livello: 4, minimo: 18, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere:
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_ricognizione", punti: 8, livello: 4, minimo: 18, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere: 0)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_torri", punti: 10, livello: 5, minimo: 20, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere: 0)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_ricognizione_e_torri", punti: 12, livello: 5, minimo: 20, massimo: 24, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 20, vero: 0, unitaVere: 0)
+
+== MUTAZIONE: il regno nasce senza avversario
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_00_15_un_regno_senza_scenari_dei_fronti_non_ha_avversario_e_si_codifica_come_prima
+   FALLITA: MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro
+   FALLITA: MotoreTest.RegniAvversariTest test_01_14_7_d_inverno_il_regno_avversario_riceve_l_entrata_paga_il_mantenimento_e_ordina
+   FALLITA: MotoreTest.RegniAvversariTest test_01_14_7_in_primavera_le_reclute_avversarie_entrano_presidiano_un_fronte_e_l_anno_avanza
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_1_le_notizie_arrivano_a_ogni_schermata_e_con_la_primavera_una_per_fronte
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_6_le_notizie_non_dicono_l_addestramento
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_la_notizia_dice_l_avversario_com_era_quando_e_partita
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_il_regno_avversario_e_uno_con_la_dotazione_del_giocatore_e_un_presidio_per_fronte
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_l_avversario_che_vince_la_campagna_ne_ha_il_premio_come_lo_avrebbe_il_giocatore
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_la_cassa_e_una_cio_che_rafforza_un_fronte_manca_agli_altri
+   FALLITA: MotoreTest.RegniAvversariTest test_A_5_3_gli_ordini_del_governo_sono_comandi_ordinari_validi_e_deterministici
+   FALLITA: MotoreTest.RegniAvversariTest test_RDA_163_dopo_un_inverno_il_fronte_piu_debole_trova_il_presidio_rinforzato
+   FALLITA: MotoreTest.RegniAvversariTest test_RDA_163_un_fronte_senza_presidio_in_armi_non_si_apre
+   FALLITA: MotoreTest.RegniAvversariTest test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere
+   FALLITA: MotoreTest.RegniAvversariTest test_le_reclute_avversarie_dell_estate_non_raggiungono_il_fronte_nell_anno_e_ci_sono_l_anno_dopo
+   FALLITA: SessioneTest.SessioneRegnoTerzaTappaTest test_05_6_3_un_ordine_del_governo_non_valido_nel_giornale_e_dichiarato
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito
+     VerificaTest/BancoRegnoTest.swift:869: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTUnwrap failed: expected non-nil value of type "AvversariDellAnno" - ogni anno porta il regno avversario
+     VerificaTest/BancoRegnoTest.swift:782: error: -[VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito] : XCTAssertEqual failed: ("[]") is not equal to ("["avversario_in_debito"]")
+     VerificaTest/BancoRegnoTest.swift:786: error: -[VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito] : XCTUnwrap failed: expected non-nil value of type "RegnoAvversario"
+     SessioneTest/SessioneRegnoTerzaTappaTest.swift:110: error: -[SessioneTest.SessioneRegnoTerzaTappaTest test_05_6_3_un_ordine_del_governo_non_valido_nel_giornale_e_dichiarato] : XCTAssertEqual failed: ("2") is not equal to ("5")
+     MotoreTest/RegniAvversariTest.swift:92: error: -[MotoreTest.RegniAvversariTest test_00_15_un_regno_senza_scenari_dei_fronti_non_ha_avversario_e_si_codifica_come_prima] : XCTAssertNotEqual failed: ("ab9e75af4708f470140edd9f18b273720aa9cde4f2b1ee6c5540afa841262ae0") is equal to ("ab9e75af4708f470140edd9f18b273720aa9cde4f2b1ee6c5540afa841262ae0") - l'avversario, quando c'è, entra nell'impronta
+     MotoreTest/RegniAvversariTest.swift:94: error: -[MotoreTest.RegniAvversariTest test_00_15_un_regno_senza_scenari_dei_fronti_non_ha_avversario_e_si_codifica_come_prima] : XCTUnwrap failed: expected non-nil value of type "String"
+
+== MUTAZIONE: l'esito del regno avversario non scambia il vincitore
+   file: Codice/Sources/Motore/StatoRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_l_avversario_che_vince_la_campagna_ne_ha_il_premio_come_lo_avrebbe_il_giocatore
+     MotoreTest/RegniAvversariTest.swift:362: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertEqual failed: ("Optional(Dati.Parte.giocatore)") is not equal to ("Optional(Dati.Parte.avversario)")
+     MotoreTest/RegniAvversariTest.swift:363: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertFalse failed
+     MotoreTest/RegniAvversariTest.swift:368: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertEqual failed: ("Optional(340)") is not equal to ("Optional(240)") - duecento di rendita e venti per ciascuna delle due battaglie vinte
+     MotoreTest/RegniAvversariTest.swift:379: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_l_avversario_che_vince_la_campagna_ne_ha_il_premio_come_lo_avrebbe_il_giocatore] : XCTAssertEqual failed: ("Optional(220)") is not equal to ("Optional(320)") - la rendita, un premio di battaglia e il premio della campagna vinta
+
+== MUTAZIONE: il fronte trova ancora le forze dello scenario
+   file: Codice/Sources/Motore/PonteRegnoCampagna.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_6_0_4_quando_i_nomi_non_bastano_confluiscono_le_armate_e_gli_atomi_restano
+   FALLITA: MotoreTest.RegniAvversariTest test_RDA_163_dopo_un_inverno_il_fronte_piu_debole_trova_il_presidio_rinforzato
+   FALLITA: SessioneTest.SessioneRegnoTerzaTappaTest test_RDA_163_la_campagna_aperta_dal_regno_trova_il_presidio_del_regno_avversario
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+     VerificaTest/BancoRegnoTest.swift:865: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("["competente/1/3: [\"forze_avversarie_non_portate\"]", "competente/1/4: [\"forze_avversarie_non_portate\"]", "competente/2/2: [\"forze_avversarie_non_portate\"]", "competente/2/4: [\"forze_avversarie_non_portate\"]", "prudente/0/3: [\"forze_
+     VerificaTest/BancoRegnoTest.swift:882: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - nessun anno con due formazioni armate avversarie sul fronte
+     SessioneTest/SessioneRegnoTerzaTappaTest.swift:144: error: -[SessioneTest.SessioneRegnoTerzaTappaTest test_RDA_163_la_campagna_aperta_dal_regno_trova_il_presidio_del_regno_avversario] : XCTAssertEqual failed: ("1") is not equal to ("2") - il presidio rinforzato: due gruppi armati
+     SessioneTest/SessioneRegnoTerzaTappaTest.swift:145: error: -[SessioneTest.SessioneRegnoTerzaTappaTest test_RDA_163_la_campagna_aperta_dal_regno_trova_il_presidio_del_regno_avversario] : XCTAssertEqual failed: ("33") is not equal to ("47")
+     MotoreTest/RegniAvversariTest.swift:205: error: -[MotoreTest.RegniAvversariTest test_01_5_6_0_4_quando_i_nomi_non_bastano_confluiscono_le_armate_e_gli_atomi_restano] : XCTAssertEqual failed: ("33") is not equal to ("60") - le formazioni confluiscono, gli atomi no
+     MotoreTest/RegniAvversariTest.swift:136: error: -[MotoreTest.RegniAvversariTest test_RDA_163_dopo_un_inverno_il_fronte_piu_debole_trova_il_presidio_rinforzato] : XCTAssertEqual failed: ("3") is not equal to ("4")
+
+== MUTAZIONE: l'esito della campagna non porta i superstiti avversari
+   file: Codice/Sources/Motore/PonteRegnoCampagna.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_l_esito_della_campagna_porta_i_superstiti_avversari_e_la_conoscenza_del_fronte
+     MotoreTest/RegniAvversariTest.swift:615: error: -[MotoreTest.RegniAvversariTest test_l_esito_della_campagna_porta_i_superstiti_avversari_e_la_conoscenza_del_fronte] : XCTAssertEqual failed: ("nil") is not equal to ("Optional([Motore.CategoriaFormazione.armato, Motore.CategoriaFormazione.nonArmata(carico: 4, sogliaProtezione: 2)])")
+     MotoreTest/RegniAvversariTest.swift:616: error: -[MotoreTest.RegniAvversariTest test_l_esito_della_campagna_porta_i_superstiti_avversari_e_la_conoscenza_del_fronte] : XCTAssertEqual failed: ("nil") is not equal to ("Optional([8, 4])") - di ogni categoria
+
+== MUTAZIONE: la penetrazione conta anche gli esploratori
+   file: Codice/Sources/Motore/PonteRegnoCampagna.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_l_esito_della_campagna_porta_i_superstiti_avversari_e_la_conoscenza_del_fronte
+     MotoreTest/RegniAvversariTest.swift:624: error: -[MotoreTest.RegniAvversariTest test_l_esito_della_campagna_porta_i_superstiti_avversari_e_la_conoscenza_del_fronte] : XCTAssertEqual failed: ("Optional(100)") is not equal to ("Optional(50)")
+
+== MUTAZIONE: la conquista è dichiarata anche quando a prendere è l'avversario
+   file: Codice/Sources/Motore/PonteRegnoCampagna.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_l_esito_della_campagna_porta_i_superstiti_avversari_e_la_conoscenza_del_fronte
+     MotoreTest/RegniAvversariTest.swift:629: error: -[MotoreTest.RegniAvversariTest test_l_esito_della_campagna_porta_i_superstiti_avversari_e_la_conoscenza_del_fronte] : XCTAssertEqual failed: ("Optional(true)") is not equal to ("Optional(false)")
+
+== MUTAZIONE: chi rientra non prende il posto di chi era partito
+   file: Codice/Sources/Motore/ForzeDelRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano
+   FALLITA: MotoreTest.RegniAvversariTest test_le_reclute_avversarie_dell_estate_non_raggiungono_il_fronte_nell_anno_e_ci_sono_l_anno_dopo
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito
+     VerificaTest/BancoRegnoTest.swift:865: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("["competente/0/1: [\"ritorno_avversario_non_conservato\"]", "competente/0/2: [\"notizia_falsa\", \"ritorno_avversario_non_conservato\"]", "competente/0/3: [\"notizia_falsa\", \"ritorno_avversario_non_conservato\"]", "competente/0/4: [\"notiz
+     VerificaTest/BancoRegnoTest.swift:834: error: -[VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito] : XCTAssertEqual failed: ("[Verifica.SondaInvariantiRegno.Violazione.ritornoAvversarioNonConservato]") is not equal to ("[]")
+     MotoreTest/RegniAvversariTest.swift:353: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertEqual failed: ("[[Motore.Reparto(archetipo: "fanteria_pesante", atomi: 24, miglioramento: nil, leva: nil, ripartizione: nil), Motore.Reparto(archetipo: "cavalleria_manovrata", atomi: 12, miglioramento: nil, leva: nil, ripartizione:
+     MotoreTest/RegniAvversariTest.swift:356: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertEqual failed: ("["unita_4", "unita_1", "unita_9", "unita_2", "unita_3", "unita_7", "unita_8", "unita_5"]") is not equal to ("["unita_2", "unita_5", "unita_1", "unita_7", "unita_4", "unita_6", "unita_9", "unita_3", "unita_8"]") - ne
+     MotoreTest/RegniAvversariTest.swift:400: error: -[MotoreTest.RegniAvversariTest test_le_reclute_avversarie_dell_estate_non_raggiungono_il_fronte_nell_anno_e_ci_sono_l_anno_dopo] : XCTAssertEqual failed: ("72") is not equal to ("39")
+
+== MUTAZIONE: le reclute dell'estate sono sul fronte in primavera
+   file: Codice/Sources/Motore/ForzeDelRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_la_notizia_dice_l_avversario_com_era_quando_e_partita
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_7_una_notizia_non_e_mai_un_numero_solo_e_contiene_cio_che_descrive
+   FALLITA: MotoreTest.RegniAvversariTest test_RDA_163_dopo_un_inverno_il_fronte_piu_debole_trova_il_presidio_rinforzato
+   FALLITA: MotoreTest.RegniAvversariTest test_le_reclute_avversarie_dell_estate_non_raggiungono_il_fronte_nell_anno_e_ci_sono_l_anno_dopo
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito
+     VerificaTest/BancoRegnoTest.swift:865: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertEqual failed: ("["competente/0/1: [\"notizia_falsa\"]", "competente/0/2: [\"notizia_falsa\"]", "competente/0/3: [\"notizia_falsa\"]", "competente/0/4: [\"notizia_falsa\"]", "competente/1/1: [\"notizia_falsa\"]", "competente/1/2: [\"forze_avversarie_non_port
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "giocata", punti: 6, livello: 4, minimo: 24, massimo: 30, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 26, vero: 20, unitaVere: 1)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "senza_ricognizione_senza_torri", punti: 6, livello: 4, minimo: 24, massimo: 30, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 26, vero: 20, unitaVere
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_ricognizione", punti: 8, livello: 4, minimo: 24, massimo: 30, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 26, vero: 20, unitaVere: 1)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_torri", punti: 10, livello: 5, minimo: 24, massimo: 28, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 26, vero: 20, unitaVere: 1)
+     VerificaTest/BancoRegnoTest.swift:878: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertTrue failed - NotiziaMisurata(fronte: "guado", combattuto: true, arrivo: 5, configurazione: "con_ricognizione_e_torri", punti: 12, livello: 5, minimo: 24, massimo: 28, unitaMinimo: Optional(1), unitaMassimo: Optional(2), allora: 26, vero: 20, unitaVere: 1)
+
+== MUTAZIONE: gli ordini del governo non entrano nel giornale
+   file: Codice/Sources/Sessione/SessioneRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: SessioneTest.SessioneRegnoTerzaTappaTest test_05_6_3_un_ordine_del_governo_non_valido_nel_giornale_e_dichiarato
+     SessioneTest/SessioneRegnoTerzaTappaTest.swift:110: error: -[SessioneTest.SessioneRegnoTerzaTappaTest test_05_6_3_un_ordine_del_governo_non_valido_nel_giornale_e_dichiarato] : XCTAssertEqual failed: ("2") is not equal to ("5")
+
+== MUTAZIONE: il governo non ordina affatto attraverso la sessione
+   file: Codice/Sources/Sessione/SessioneRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: SessioneTest.SessioneRegnoTerzaTappaTest test_05_6_3_un_ordine_del_governo_non_valido_nel_giornale_e_dichiarato
+     SessioneTest/SessioneRegnoTerzaTappaTest.swift:110: error: -[SessioneTest.SessioneRegnoTerzaTappaTest test_05_6_3_un_ordine_del_governo_non_valido_nel_giornale_e_dichiarato] : XCTAssertEqual failed: ("2") is not equal to ("5")
+
+== MUTAZIONE: un ordine del governo non valido nel giornale si applica comunque
+   file: Codice/Sources/Sessione/SessioneRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   il processo delle prove è caduto (precondizione del Motore)
+
+== MUTAZIONE: la campagna aperta dal regno trova le forze dello scenario
+   file: Codice/Sources/Sessione/SessioneRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: SessioneTest.SessioneRegnoTerzaTappaTest test_RDA_163_la_campagna_aperta_dal_regno_trova_il_presidio_del_regno_avversario
+     SessioneTest/SessioneRegnoTerzaTappaTest.swift:144: error: -[SessioneTest.SessioneRegnoTerzaTappaTest test_RDA_163_la_campagna_aperta_dal_regno_trova_il_presidio_del_regno_avversario] : XCTAssertEqual failed: ("1") is not equal to ("2") - il presidio rinforzato: due gruppi armati
+     SessioneTest/SessioneRegnoTerzaTappaTest.swift:145: error: -[SessioneTest.SessioneRegnoTerzaTappaTest test_RDA_163_la_campagna_aperta_dal_regno_trova_il_presidio_del_regno_avversario] : XCTAssertEqual failed: ("33") is not equal to ("47")
+
+== MUTAZIONE: il caricatore accetta una notizia certa
+   file: Codice/Sources/Dati/ValoriRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: DatiTest.CaricamentoRegnoTest test_incarico_33_i_livelli_delle_notizie_certi_o_incoerenti_sono_respinti
+     DatiTest/CaricamentoRegnoTest.swift:424: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_i_livelli_delle_notizie_certi_o_incoerenti_sono_respinti] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoRegnoTest.swift:428: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_i_livelli_delle_notizie_certi_o_incoerenti_sono_respinti] : XCTAssertThrowsError failed: did not throw an error
+
+== MUTAZIONE: il caricatore accetta la quota nulla dell'entrata avversaria
+   file: Codice/Sources/Dati/ValoriRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: DatiTest.CaricamentoRegnoTest test_incarico_33_la_quota_dell_entrata_avversaria_nulla_o_negativa_e_respinta
+     DatiTest/CaricamentoRegnoTest.swift:400: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_la_quota_dell_entrata_avversaria_nulla_o_negativa_e_respinta] : XCTAssertThrowsError failed: did not throw an error
+     DatiTest/CaricamentoRegnoTest.swift:401: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_la_quota_dell_entrata_avversaria_nulla_o_negativa_e_respinta] : XCTAssertThrowsError failed: did not throw an error
+
+== MUTAZIONE: il caricatore accetta passi che si allargano
+   file: Codice/Sources/Dati/ValoriRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: DatiTest.CaricamentoRegnoTest test_incarico_33_i_livelli_delle_notizie_certi_o_incoerenti_sono_respinti
+     DatiTest/CaricamentoRegnoTest.swift:437: error: -[DatiTest.CaricamentoRegnoTest test_incarico_33_i_livelli_delle_notizie_certi_o_incoerenti_sono_respinti] : XCTAssertThrowsError failed: did not throw an error
+
+== MUTAZIONE: la notizia dice sempre il primo livello
+   file: Codice/Sources/Segnali/SignificatiRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_la_notizia_e_una_frase_intera_col_fronte_il_livello_e_gli_intervalli
+   FALLITA: SegnaliTest.TraduttoreNotizieTest test_02_6_6_la_notizia_entra_nel_registro_della_patria_con_l_anno_e_la_stagione
+     SegnaliTest/TraduttoreNotizieTest.swift:36: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_la_notizia_e_una_frase_intera_col_fronte_il_livello_e_gli_intervalli] : XCTAssertEqual failed: ("Sul fronte dell'istmo, per voci corse: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera") is not equal to ("Sul fronte dell'istmo, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi,
+     SegnaliTest/TraduttoreNotizieTest.swift:38: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_la_notizia_e_una_frase_intera_col_fronte_il_livello_e_gli_intervalli] : XCTAssertEqual failed: ("Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3") is not equal to ("Sul fronte della pianura lunga, per noti
+     SegnaliTest/TraduttoreNotizieTest.swift:40: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_la_notizia_e_una_frase_intera_col_fronte_il_livello_e_gli_intervalli] : XCTAssertEqual failed: ("Sul fronte del guado, per voci corse: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2") is not equal to ("Sul fronte del guado, per notizie precise: l'avversari
+     SegnaliTest/TraduttoreNotizieTest.swift:42: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_la_notizia_e_una_frase_intera_col_fronte_il_livello_e_gli_intervalli] : XCTAssertEqual failed: ("Sul fronte del guado, per voci corse: l'avversario ha fra 40 e 44 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 3 o 4") is not equal to ("Sul fronte del guado, per notizie molto precise: l'avv
+     SegnaliTest/TraduttoreNotizieTest.swift:89: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_6_la_notizia_entra_nel_registro_della_patria_con_l_anno_e_la_stagione] : XCTAssertEqual failed: ("Anno 2, inverno: Sul fronte dell'istmo, per voci corse: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera") is not equal to ("Anno 2, inverno: Sul fronte dell'istmo, per notizie incerte: l'avversari
+
+== MUTAZIONE: le notizie non si annunciano
+   file: Codice/Sources/Segnali/SignificatiRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_l_arrivo_delle_notizie_si_annuncia_con_un_intestazione_e_una_frase_per_fronte
+     SegnaliTest/TraduttoreNotizieTest.swift:79: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_l_arrivo_delle_notizie_si_annuncia_con_un_intestazione_e_una_frase_per_fronte] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Notizie sull\'avversario. Sul fronte del guado, per voci corse: l\'avversario ha fra 16 e 32 atomi in armi, comprese le leve per la primavera. Sul fronte dell\'istmo, per voci cor
+     SegnaliTest/TraduttoreNotizieTest.swift:81: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_l_arrivo_delle_notizie_si_annuncia_con_un_intestazione_e_una_frase_per_fronte] : XCTAssertNil failed: "TestoLocalizzato(testo: "Notizie sull\'avversario.", lingua: "it")"
+
+== MUTAZIONE: la notizia non dice le formazioni
+   file: Codice/Sources/Segnali/SignificatiRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_la_notizia_e_una_frase_intera_col_fronte_il_livello_e_gli_intervalli
+     SegnaliTest/TraduttoreNotizieTest.swift:38: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_la_notizia_e_una_frase_intera_col_fronte_il_livello_e_gli_intervalli] : XCTAssertEqual failed: ("Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera") is not equal to ("Sul fronte della pianura lunga, per notizie attendibili: l'avversari
+     SegnaliTest/TraduttoreNotizieTest.swift:40: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_la_notizia_e_una_frase_intera_col_fronte_il_livello_e_gli_intervalli] : XCTAssertEqual failed: ("Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera") is not equal to ("Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in ar
+     SegnaliTest/TraduttoreNotizieTest.swift:42: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_la_notizia_e_una_frase_intera_col_fronte_il_livello_e_gli_intervalli] : XCTAssertEqual failed: ("Sul fronte del guado, per notizie molto precise: l'avversario ha fra 40 e 44 atomi in armi, comprese le leve per la primavera") is not equal to ("Sul fronte del guado, per notizie molto precise: l'avversario ha fra 40 e 44
+
+== MUTAZIONE: la sonda non vede la notizia falsa
+   file: Codice/Sources/Verifica/BancoRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito
+     VerificaTest/BancoRegnoTest.swift:793: error: -[VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito] : XCTAssertEqual failed: ("[]") is not equal to ("["notizia_falsa"]")
+     VerificaTest/BancoRegnoTest.swift:804: error: -[VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito] : XCTAssertEqual failed: ("[]") is not equal to ("["notizia_falsa"]")
+
+== MUTAZIONE: la sonda non vede il presidio di un altro fronte cambiato
+   file: Codice/Sources/Verifica/BancoRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito
+     VerificaTest/BancoRegnoTest.swift:843: error: -[VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito] : XCTAssertEqual failed: ("[]") is not equal to ("["ritorno_avversario_non_conservato"]") - un presidio che non era in campagna è cambiato
+
+== MUTAZIONE: il banco gioca senza che il governo ordini
+   file: Codice/Sources/Verifica/BancoRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/0/1: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/0/2: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/0/3: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/0/4: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/1/1: il governo ordina
+     VerificaTest/BancoRegnoTest.swift:870: error: -[VerificaTest.BancoRegnoTest test_incarico_33_il_banco_a_due_governi_gioca_anni_interi_senza_violazioni] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - competente/1/2: il governo ordina
+
+== MUTAZIONE: ciò che la campagna ha fatto sapere non si azzera in primavera
+   file: Codice/Sources/Motore/MotoreRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano
+     MotoreTest/RegniAvversariTest.swift:400: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertEqual failed: ("Optional(["istmo": Motore.ConoscenzaDelFronte(penetrazione: 60, conquista: false, ricognizione: 1, torri: 0)])") is not equal to ("Optional([:])") - con la primavera ciò che quella campagna aveva fatto sapere non va
+     MotoreTest/RegniAvversariTest.swift:402: error: -[MotoreTest.RegniAvversariTest test_01_5_9_1_8_dopo_la_campagna_il_presidio_e_cio_che_il_fronte_restituisce_e_gli_altri_restano] : XCTAssertEqual failed: ("3") is not equal to ("1") - l'inverno dopo, senza campagna, torna il fondo
+
+== MUTAZIONE: un gruppo avversario entra in una casella del giocatore
+   file: Codice/Sources/Motore/PonteRegnoCampagna.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: MotoreTest.RegniAvversariTest test_01_5_6_0_2_quando_le_caselle_non_bastano_le_armate_avversarie_confluiscono_e_non_entrano_in_quelle_del_giocatore
+     MotoreTest/RegniAvversariTest.swift:228: error: -[MotoreTest.RegniAvversariTest test_01_5_6_0_2_quando_le_caselle_non_bastano_le_armate_avversarie_confluiscono_e_non_entrano_in_quelle_del_giocatore] : XCTAssertLessThanOrEqual failed: ("15") is greater than ("11") - una casella per gruppo, fra quelle che il giocatore non occupa
+     MotoreTest/RegniAvversariTest.swift:230: error: -[MotoreTest.RegniAvversariTest test_01_5_6_0_2_quando_le_caselle_non_bastano_le_armate_avversarie_confluiscono_e_non_entrano_in_quelle_del_giocatore] : XCTAssertTrue failed - nessun gruppo avversario nasce in una casella del giocatore
+
+== MUTAZIONE: la sonda non vede l'unità che non presidia alcun fronte
+   file: Codice/Sources/Verifica/BancoRegno.swift
+   filtro: RegniAvversariTest|BancoRegnoTest/test_incarico_33|SessioneRegnoTerzaTappaTest|TraduttoreNotizieTest|CaricamentoRegnoTest/test_incarico_33
+   uscita di swift test: 1
+   FALLITA: VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito
+     VerificaTest/BancoRegnoTest.swift:850: error: -[VerificaTest.BancoRegnoTest test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito] : XCTAssertEqual failed: ("[]") is not equal to ("["ritorno_avversario_non_conservato"]") - un'unità che non presidia alcun fronte
+

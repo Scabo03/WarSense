@@ -842,8 +842,11 @@ final class BancoRegnoTest: XCTestCase {
         spostata.regnoAvversario?.presidi[delLIstmo] = "pianura_lunga"
         XCTAssertEqual(codici(sonda.controllaIlRitornoAvversario(prima: aperta, dopo: spostata, esito: esito)),
                        ["ritorno_avversario_non_conservato"], "un presidio che non era in campagna è cambiato")
+        // Un'unità rientrata dal fronte combattuto che non presidia più nulla: gli atomi tornano e gli
+        // altri presidi sono intatti, ma lei non sta su alcun fronte.
         var orfana = tornata
-        orfana.regnoAvversario?.presidi[delLIstmo] = nil
+        let delGuado = try XCTUnwrap(orfana.regnoAvversario?.unita(sul: "guado").sorted().first)
+        orfana.regnoAvversario?.presidi[delGuado] = nil
         XCTAssertEqual(codici(sonda.controllaIlRitornoAvversario(prima: aperta, dopo: orfana, esito: esito)),
                        ["ritorno_avversario_non_conservato"], "un'unità che non presidia alcun fronte")
         visti.insert("ritorno_avversario_non_conservato")

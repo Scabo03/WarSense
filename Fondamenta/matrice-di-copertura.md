@@ -267,8 +267,11 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 01 §5.9.1.4 | Ordinamento per durata; dichiarato quando sarà pronto | A §3.5 (dichiarazione del momento di completamento), A §2.4 |
 | 01 §5.9.1.5 | Costo su riserva; annuncio solo dell'impossibilità; riquadro riserve | A §3.2, A §10.12 |
 | 01 §5.9.1.6 | Informazioni solo su strutture, mai su addestramento | A §3.5 (apporto informativo prodotto dal Motore) |
+| 01 §5.9.1.6.1 | Le notizie dicono gli uomini in armi, mai l'addestramento (versione 3.13) | A §2.12.2; 02 §6.5.8; RDA-197; scostamento S31n |
 | 01 §5.9.1.7 | Fondo minimo di voci; precisione crescente, mai certezza | A §3.5, A §12.4 (metrica 03 §6.7) |
+| 01 §5.9.1.7.1 | Le notizie per intervalli, i livelli coi punti, i cinque arrivi, in patria e nel registro (versione 3.13; decisione del titolare del 4 dicembre 2026) | 03 §4.13, A §2.12.2, A §12.11; 02 §6.5.8; RDA-197 |
 | 01 §5.9.1.8 | Simmetria di risorse e tetti con gli avversari | A §2.5, A §5.3 |
+| 01 §5.9.1.8.1 | Il regno avversario: uno, con una cassa e un presidio per fronte; il fronte trova il presidio (versione 3.13) | A §2.12.2, A §3.5.1; 03 §4.13; RDA-196, RDA-163 |
 | 01 §5.9.2 | Stagioni intermedie: solo probabilità meteo diverse | A §7.5 (meteo.json per stagione) |
 | 01 §5.9.3 | Il meteo resta nel perimetro del caso | A §4.2 |
 | 01 §5.9.4 | Geografia e meteo influenzano la battaglia solo via caratteristica | A §2.7 (caratteristica unica del campo) |
@@ -444,6 +447,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 01 §13.2 | Vantaggi attuali: limiti alla ritirata avversaria | A §5.5 (vantaggi-nascosti.json) |
 | 01 §13.3 | Ogni nuovo vantaggio va aggiunto all'elenco | A §5.5 (procedura di aggiunta) |
 | 01 §14.1 | Difficoltà nelle impostazioni, agisce su risorse | A §5.4, A §9.3 (impostazioni) |
+| 01 §14.1.1 | La difficoltà è la quota dell'entrata del regno avversario, nei dati (versione 3.13) | A §5.4.1; 03 §4.13.1; RDA-196; scostamento S31o |
 | 01 §14.2 | Ufficiali diversi per comportamento a parità di livello | A §5.2 |
 | 01 §14.3 | Stessa intelligenza, cinque parametri di carattere | A §5.2, A §7.5 (ufficiali.json) |
 | 01 §14.6 | Avversari progrediscono entro le forbici; stessi tetti | A §5.3, A §7.3 (intervalli e variazioni) |
@@ -453,6 +457,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 01 §14.6.4 | Nessuna eccezione alla simmetria dei tetti | Nessuna provvidenza architetturale necessaria — chiarimento, nessuna eccezione da realizzare |
 | 01 §14.6.5 | Ricognizione di lungo periodo sulla specializzazione | A §2.6.1 (scala degli stati di conoscenza) |
 | 01 §14.7 | L'inverno vale anche per gli avversari | A §5.3 (governo e spese invernali) |
+| 01 §14.7.1 | L'inverno dell'avversario: entrata, mantenimento, ordini del governo, primavera (versione 3.13) | A §3.5.1, A §5.3.1; RDA-196; scostamento S31m |
 | 01 §14.4 | Difficoltà e carattere: due assi non mescolati | A §5.4 |
 | 01 §14.5 | Parità informativa: ufficiale presentato, carattere percepibile | A §5.2 (presentazione con nome e reputazione), A §10.7 |
 | 01 §15.1 | In battaglia nessun consumo di risorse di campagna | Nessuna provvidenza architetturale necessaria — separazione dei piani, nessuna meccanica da realizzare |
@@ -560,6 +565,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 02 §6.5.5 | Il comando di richiamo dichiara perché non si può (versione 2.11) | A §3.2, A §9.4; RDA-185 |
 | 02 §6.5.6 | Gli annunci della presa, per chi occupa e per chi è occupato (versione 2.11) | A §10.7, A §11.6; RDA-184 |
 | 02 §6.5.7 | La dispersione dei superstiti si dichiara dopo l'esito dello scontro, col nome per i propri e senza per gli avversari, ed entra nel registro (versione 2.12) | A §3.3.2, A §10.7; RDA-194 |
+| 02 §6.5.8 | Le notizie d'inverno: una frase per fronte col livello a parole, annunciate, in patria e nel registro (versione 2.12) | A §10.7, A §2.12.2; RDA-197 |
 | 02 §6.6.3 | Arrivo dalla patria annunciato senza rubare il fuoco e annotato nel registro della campagna col luogo; fatti delle forze nel registro della patria (versione 2.10) | A §2.6 (arrivi in attesa), A §2.12.1 (registro della patria), A §3.7, A §10.13; RDA-177, RDA-178, RDA-180 |
 | 02 §6.5.2 | Stato dichiara stagione e sospensione invernale | A §10.9, A §2.3 |
 | 02 §6.5.3 | Gruppo in imboscata annuncia il proprio stato | A §8.4, A §2.6.2 |
@@ -723,6 +729,8 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 03 §9.2.1.6 | La regola delle versioni applicata agli assetti: la stessa 0.17.0, schemi di battaglia e di campagna fermi, schema del regno a 3 (versione 2.10) | A §6.6; RDA-194, RDA-199 |
 | 03 §10.11 | Le misure del passo sempre possibile: uscite per stallo e battaglie senza un colpo, prima e dopo (versione 2.10) | A §12.9; RDA-193 |
 | 03 §10.12 | Le misure degli assetti e del riordino (versione 2.10) | A §12.10; RDA-194 |
+| 03 §4.13 | Il regno avversario e le notizie nei dati: la quota dell'entrata, i livelli, i punti, il rifiuto della notizia certa (versione 2.10) | A §7.5, A §7.8, A §5.4.1; RDA-196, RDA-197 |
+| 03 §10.13 | Le misure dell'inverno dell'avversario e delle notizie, con e senza torri e ricognizione (versione 2.10) | A §12.11; RDA-196, RDA-197, RDA-198 |
 | 03 §9.3 | Forma delle voci: base, coefficiente, intervallo con variazione | A §7.3, A §7.4 |
 | 03 §9.4 | Elenco dei file dei valori e corrispondenze | A §7.5, A §7.6 |
 | 03 §9.5 | Testi: pacchetti per lingua, vocabolario chiuso, manifest | A §8.1, A §8.2, A §8.3, A §8.4, A §8.6 |

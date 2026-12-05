@@ -210,6 +210,30 @@ final class RegniAvversariTest: XCTestCase {
                                                    archetipiNoti: Set(valori.archetipi.keys)))
     }
 
+    /// Sulla mappa più piccola — sedici caselle — un presidio di quindici formazioni non entra: le armate
+    /// confluiscono finché le caselle bastano, gli atomi restano, e nessun gruppo avversario nasce in una
+    /// casella che il giocatore occupa.
+    func test_01_5_6_0_2_quando_le_caselle_non_bastano_le_armate_avversarie_confluiscono_e_non_entrano_in_quelle_del_giocatore() throws {
+        let stato = try motore.statoIniziale()
+        let nomi = ForzeDelRegno.nomiInterni(40)
+        let tante = ForzeDelRegno.sciami(formazioni: (0..<15).map {
+            FormazioneDelRegno(nome: nomi[$0], categoria: .armato,
+                               composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 3)])
+        }, prossimoNome: 15)
+        let scenario = try PonteRegnoCampagna.scenario(
+            delFronte: try XCTUnwrap(scenari["campagna_piccola"]), forze: stato.forze, avversarie: tante,
+            calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: 30), valori: valoriCampagna)
+        let sue = scenario.gruppiAvversario.map(\.casella), mie = scenario.gruppiGiocatore.map(\.casella)
+        XCTAssertEqual(mie.count, 5)
+        XCTAssertLessThanOrEqual(sue.count, 16 - mie.count, "una casella per gruppo, fra quelle che il giocatore non occupa")
+        XCTAssertEqual(Set(sue).count, sue.count)
+        XCTAssertTrue(Set(sue).isDisjoint(with: mie), "nessun gruppo avversario nasce in una casella del giocatore")
+        XCTAssertEqual(scenario.gruppiAvversario.reduce(0) { $0 + $1.composizione.reduce(0) { $0 + $1.atomi } }, 45,
+                       "le formazioni confluiscono, gli atomi no")
+        XCTAssertNoThrow(try FabbricaCampagna.crea(scenario: scenario, valori: valoriCampagna,
+                                                   archetipiNoti: Set(valori.archetipi.keys)))
+    }
+
     // MARK: - 01 §14.7: l'inverno vale anche per l'avversario
 
     func test_01_14_7_d_inverno_il_regno_avversario_riceve_l_entrata_paga_il_mantenimento_e_ordina() throws {
@@ -367,6 +391,15 @@ final class RegniAvversariTest: XCTestCase {
         XCTAssertEqual(stato.regnoAvversario?.regno.entrataDellAnno, motore.entrata(dopo: suo))
         XCTAssertEqual(stato.regnoAvversario?.regno.entrataDellAnno[.denaro], 240,
                        "duecento di rendita e venti per ciascuna delle due battaglie vinte")
+        // Ciò che la campagna ha fatto sapere vale per l'inverno che la segue — la notizia sull'istmo è già
+        // più precisa del fondo alla prima schermata —, e con la primavera non vale più: «in quella campagna»
+        // (01 §5.9.1.7).
+        XCTAssertGreaterThan(try XCTUnwrap(stato.notizia(di: "istmo")).livello, 1)
+        XCTAssertEqual(try XCTUnwrap(stato.notizia(di: "guado")).livello, 1)
+        for _ in 1...4 { _ = avanti(.prosegui, &stato) }
+        XCTAssertEqual(stato.regnoAvversario?.conoscenza, [:], "con la primavera ciò che quella campagna aveva fatto sapere non vale più")
+        _ = avanti(.attendiInverno, &stato)
+        XCTAssertEqual(try XCTUnwrap(stato.notizia(di: "istmo")).livello, 1, "l'inverno dopo, senza campagna, torna il fondo")
     }
 
     func test_01_5_9_1_8_l_avversario_che_vince_la_campagna_ne_ha_il_premio_come_lo_avrebbe_il_giocatore() throws {
@@ -616,6 +649,18 @@ final class RegniAvversariTest: XCTestCase {
         XCTAssertEqual(esito.superstitiAvversari?.formazioni.map(\.atomiTotali), [8, 4], "di ogni categoria")
         XCTAssertEqual(esito.conoscenza, ConoscenzaDelFronte(penetrazione: (intera - intera / 2) * 100 / intera,
                                                              conquista: false, ricognizione: 1, torri: 0))
+        // La penetrazione è dei gruppi ARMATI: gli esploratori che si spingono fino al quartier generale
+        // avversario non penetrano il fronte, lo esplorano.
+        let esploratori = try XCTUnwrap(stato.gruppiOrdinati.first { $0.parte == .giocatore && $0.categoria.eRicognizione })
+        let dovErano = esploratori.posizione
+        stato.gruppi[esploratori.id]!.posizione = altrui
+        XCTAssertEqual(PonteRegnoCampagna.esito(da: stato, fronte: "pianura_lunga")?.conoscenza?.penetrazione,
+                       (intera - intera / 2) * 100 / intera)
+        stato.gruppi[esploratori.id]!.posizione = dovErano
+        // La conquista è del giocatore: se il quartier generale lo prende l'avversario, non c'è.
+        stato.conclusione = ConclusioneCampagna(modo: .presa, vincitore: .avversario, giorno: 6)
+        XCTAssertEqual(PonteRegnoCampagna.esito(da: stato, fronte: "pianura_lunga")?.conoscenza?.conquista, false)
+        stato.conclusione = ConclusioneCampagna(modo: .inverno, vincitore: nil, giorno: 6)
         // Chi non ha lasciato il proprio quartier generale non ha penetrato nulla; chi ha preso quello
         // avversario lo ha penetrato tutto, e l'ha conquistato.
         stato.gruppi[armato.id]!.posizione = proprio
