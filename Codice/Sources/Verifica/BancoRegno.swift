@@ -478,10 +478,12 @@ public struct BancoRegno: Sendable {
         /// I REGNI AVVERSARI nell'anno (incarico 33); nulli, e omessi dalla riga, nel banco senza avversari.
         public var avversari: AvversariDellAnno?
         /// LE NOTIZIE dell'inverno dell'anno, misurate contro ciò che la primavera ha poi mostrato.
-        public var notizie: [NotiziaMisurata]?
+        public var notizie: [NotiziaMisurata]? = nil
         enum CodingKeys: String, CodingKey {
             case seme, condotta, anno, fronte, conclusione, vincitore, giornate, battaglie, vinte, perse, diagnosi
-            case avversari, notizie
+            // Le notizie misurate non entrano nella riga dell'anno — sono settantacinque per anno —: il
+            // rapporto ne dà gli aggregati e un campione a parte.
+            case avversari
             case vinteSenzaPerdite = "vinte_senza_perdite"
             case perseSenzaPerdite = "perse_senza_perdite"
             case uscitePerStallo = "uscite_per_stallo"
@@ -851,6 +853,8 @@ public enum BancoRegnoDaRigaDiComando {
         public let grezzi: String
         public let testo: String
         public let anni: [BancoRegno.Anno]
+        /// Le notizie misurate delle prime partite, una riga JSON per notizia: un campione leggibile.
+        public let campioneDiNotizie: String
     }
 
     final class Raccolta: @unchecked Sendable {
@@ -879,7 +883,8 @@ public enum BancoRegnoDaRigaDiComando {
         return somma % 2 == 0 ? meta : meta + ",5"
     }
 
-    public static func esegui(cartellaValori: URL, partite: Int, anni: Int, tatticoPari: Bool = false) throws -> Rapporto {
+    public static func esegui(cartellaValori: URL, partite: Int, anni: Int, tatticoPari: Bool = false,
+                              conGliAvversari: Bool = true) throws -> Rapporto {
         let valori = try CaricatoreValori.carica(da: cartellaValori)
         let valoriCampagna = try CaricatoreCampagna.carica(da: cartellaValori)
         let valoriRegno = try CaricatoreRegno.carica(da: cartellaValori, archetipiNoti: Set(valori.archetipi.keys),
@@ -889,7 +894,8 @@ public enum BancoRegnoDaRigaDiComando {
         let scenari = try JSONDecoder().decode([String: ScenarioCampagna].self, from: dati)
         let banco = BancoRegno(valoriRegno: valoriRegno,
                                motoreCampagna: MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna),
-                               valoriCampagna: valoriCampagna, scenari: scenari, tatticoPari: tatticoPari)
+                               valoriCampagna: valoriCampagna, scenari: scenari, tatticoPari: tatticoPari,
+                               conGliAvversari: conGliAvversari)
         struct Compito: Sendable { let condotta: MisuraFrequenzaBattaglie.Condotta; let seme: UInt64 }
         var tutti: [Compito] = []
         for condotta in MisuraFrequenzaBattaglie.Condotta.allCases {
@@ -917,7 +923,7 @@ public enum BancoRegnoDaRigaDiComando {
                       "anni_giocati=\(giocati.count)", "anni_previsti=\(anniPrevisti)",
                       "errori=\(numeroErrori)"].joined(separator: ","))
         for errore in raccolta.tuttiGliErrori() { righe.append("regno.errore=" + errore) }
-        righe.append("condotta|fronte|anni|vinte|perse|interrotte_dall_inverno|ferme|battaglie_ogni_10_giornate|giornate_mediana|battaglie_per_anno_x100|atomi_partiti_mediana|atomi_rientrati_mediana|atomi_reclutati_mediana|mantenimento_mediana|anni_con_reparti_sciolti|miglioramenti_ordinati|mantenimenti_ordinati|anni_con_arrivi_a_campagna_aperta|anni_con_formazioni_in_patria|anni_con_violazioni|anni_con_proposte_avversarie_respinte|battaglie|battaglie_vinte|battaglie_perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi")
+        righe.append("condotta|fronte|anni|vinte|perse|interrotte_dall_inverno|ferme|battaglie_ogni_10_giornate|giornate_mediana|battaglie_per_anno_x100|atomi_partiti_mediana|atomi_rientrati_mediana|atomi_reclutati_mediana|mantenimento_mediana|anni_con_reparti_sciolti|miglioramenti_ordinati|mantenimenti_ordinati|anni_con_arrivi_a_campagna_aperta|anni_con_formazioni_in_patria|anni_con_violazioni|anni_con_proposte_avversarie_respinte|battaglie|battaglie_vinte|battaglie_perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi|prese_del_giocatore|prese_dell_avversario|annientamenti_del_giocatore|annientamenti_dell_avversario|atomi_avversari_sul_fronte_mediana|formazioni_avversarie_sul_fronte_mediana")
         for condotta in MisuraFrequenzaBattaglie.Condotta.allCases {
             let identificatori: [String] = valoriRegno.fronti.map { $0.identificatore }
             let fronti: [String] = identificatori + ["tutti"]
@@ -951,9 +957,80 @@ public enum BancoRegnoDaRigaDiComando {
                 colonne += [String(battaglie), somma { $0.vinte }, somma { $0.perse }]
                 colonne += [somma { $0.vinteSenzaPerdite }, somma { $0.perseSenzaPerdite }, somma { $0.uscitePerStallo }]
                 colonne += [somma { $0.senzaColpi }]
+                // In coda (incarico 33): come si chiudono le campagne — le prese del quartier generale e
+                // gli annientamenti nei due versi — e che cosa il fronte si è trovato davanti.
+                func conclusioni(_ modo: ConclusioneCampagna.Modo, _ parte: Parte) -> String {
+                    String(gruppo.filter { $0.conclusione == modo.rawValue && $0.vincitore == parte.rawValue }.count)
+                }
+                colonne += [conclusioni(.presa, .giocatore), conclusioni(.presa, .avversario)]
+                colonne += [conclusioni(.annientamento, .giocatore), conclusioni(.annientamento, .avversario)]
+                colonne += [mediana(gruppo.compactMap { $0.avversari?.atomiSulFronte }),
+                            mediana(gruppo.compactMap { $0.avversari?.formazioniSulFronte })]
                 righe.append(colonne.joined(separator: "|"))
             }
         }
-        return Rapporto(grezzi: grezzi, testo: righe.joined(separator: "\n"), anni: giocati)
+        // I REGNI AVVERSARI ANNO PER ANNO (incarico 33): che cosa il fronte si trova davanti al crescere
+        // degli anni, accanto a ciò che il giocatore vi manda.
+        if giocati.contains(where: { $0.avversari != nil }) {
+            righe.append("avversari.condotta|anno|anni|atomi_del_giocatore_partiti_mediana|atomi_avversari_sul_fronte_mediana|formazioni_avversarie_sul_fronte_mediana|atomi_avversari_rientrati_mediana|ordini_dei_governi_mediana|atomi_avversari_in_primavera_massimo_mediana|vinte|perse|interrotte_dall_inverno")
+            for condotta in MisuraFrequenzaBattaglie.Condotta.allCases {
+                for anno in 1...max(1, anni) {
+                    let gruppo = giocati.filter { $0.condotta == condotta && $0.anno == anno && $0.avversari != nil }
+                    guard !gruppo.isEmpty else { continue }
+                    var colonne: [String] = [condotta.rawValue, String(anno), String(gruppo.count)]
+                    colonne += [mediana(gruppo.map { $0.atomiPartiti }),
+                                mediana(gruppo.compactMap { $0.avversari?.atomiSulFronte }),
+                                mediana(gruppo.compactMap { $0.avversari?.formazioniSulFronte }),
+                                mediana(gruppo.compactMap { $0.avversari?.atomiRientrati }),
+                                mediana(gruppo.compactMap { $0.avversari?.ordiniDeiGoverni }),
+                                mediana(gruppo.compactMap { $0.avversari?.atomiInPrimavera.values.max() })]
+                    colonne += [String(gruppo.filter { $0.vincitore == Parte.giocatore.rawValue }.count),
+                                String(gruppo.filter { $0.vincitore == Parte.avversario.rawValue }.count),
+                                String(gruppo.filter { $0.conclusione == ConclusioneCampagna.Modo.inverno.rawValue }.count)]
+                    righe.append(colonne.joined(separator: "|"))
+                }
+            }
+        }
+        // LE NOTIZIE (incarico 33): per ogni configurazione e per ogni arrivo — le quattro schermate
+        // dell'inverno e la primavera —, sul fronte combattuto quell'anno e sugli altri, di quanto la
+        // notizia si scosta da ciò che la primavera ha poi mostrato. Lo scarto è quello del centro
+        // dell'intervallo dal vero, in centesimi del vero; «contengono il vero» dice quante notizie
+        // hanno un intervallo in cui il vero di primavera cade.
+        let notizie = giocati.flatMap { $0.notizie ?? [] }
+        if !notizie.isEmpty {
+            righe.append("notizie.configurazione|arrivo|fronte|notizie|livello_medio|ampiezza_media|scarto_medio_del_centro_per_cento|scarto_massimo_per_cento|contengono_il_vero_per_cento|con_le_unita|unita_contengono_il_vero_per_cento")
+            let configurazioni = ["giocata"] + BancoRegno.configurazioniDelleNotizie.map { $0.nome }
+            for configurazione in configurazioni {
+                for arrivo in 1...Notizia.arrivoDiPrimavera {
+                    for combattuto in [true, false] {
+                        let scelte = notizie.filter { $0.configurazione == configurazione && $0.arrivo == arrivo
+                            && $0.combattuto == combattuto && $0.vero > 0 }
+                        guard !scelte.isEmpty else { continue }
+                        let quante = Double(scelte.count)
+                        let livello = Double(scelte.reduce(0) { $0 + $1.livello }) / quante
+                        let ampiezza = Double(scelte.reduce(0) { $0 + $1.massimo - $1.minimo }) / quante
+                        let scarti = scelte.map { abs(Double($0.minimo + $0.massimo) / 2 - Double($0.vero)) * 100 / Double($0.vero) }
+                        let contengono = scelte.filter { $0.minimo <= $0.vero && $0.vero <= $0.massimo }.count
+                        let conUnita = scelte.filter { $0.unitaMinimo != nil }
+                        let unitaVere = conUnita.filter { ($0.unitaMinimo ?? 0) <= $0.unitaVere && $0.unitaVere <= ($0.unitaMassimo ?? 0) }.count
+                        var colonne: [String] = [configurazione, String(arrivo), combattuto ? "combattuto" : "altri", String(scelte.count)]
+                        colonne += [String(format: "%.2f", livello), String(format: "%.1f", ampiezza)]
+                        colonne += [String(format: "%.1f", scarti.reduce(0, +) / quante), String(format: "%.1f", scarti.max() ?? 0)]
+                        colonne += [String(format: "%.1f", Double(contengono) * 100 / quante), String(conUnita.count)]
+                        colonne += [conUnita.isEmpty ? "-" : String(format: "%.1f", Double(unitaVere) * 100 / Double(conUnita.count))]
+                        righe.append(colonne.joined(separator: "|"))
+                    }
+                }
+            }
+        }
+        // Il campione: le notizie delle partite di seme zero, una riga per notizia.
+        let campione = giocati.filter { $0.seme == 0 }.flatMap { anno in
+            (anno.notizie ?? []).compactMap { notizia -> String? in
+                guard let riga = try? String(data: codificatore.encode(notizia), encoding: .utf8) else { return nil }
+                return "{\"condotta\":\"" + anno.condotta.rawValue + "\",\"anno\":" + String(anno.anno) + ",\"notizia\":" + riga + "}"
+            }
+        }.joined(separator: "\n")
+        return Rapporto(grezzi: grezzi, testo: righe.joined(separator: "\n"), anni: giocati,
+                        campioneDiNotizie: campione.isEmpty ? "" : campione + "\n")
     }
 }

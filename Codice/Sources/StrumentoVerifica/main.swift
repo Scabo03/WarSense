@@ -18,6 +18,7 @@ import Verifica
 //     campagna dell'anno giocata fino alla sua conclusione e l'inverno; scrive i dati grezzi (una riga
 //     JSON per anno) e il riepilogo per condotta e per fronte.
 //   … --frequenza-battaglie e --regno con --tattico-pari
+//   … --regno con --senza-avversari: il banco senza i regni avversari, com'era fino alla build 33
 //     il tattico che al banco gioca per il giocatore non si arrende a metà delle perdite, come non si
 //     arrende quello dell'avversario (incarico 32).
 //   swift run -c release StrumentoVerifica --duelli [--uscita <cartella>]
@@ -34,6 +35,7 @@ var giornateMassime = 365
 var partiteRegno: Int?
 var duelli = false
 var tatticoPari = false
+var senzaAvversari = false
 var anniRegno = 5
 
 var argomenti = Array(CommandLine.arguments.dropFirst())
@@ -76,6 +78,9 @@ while let argomento = argomenti.first {
         duelli = true
     case "--tattico-pari":
         tatticoPari = true
+    case "--senza-avversari":
+        // Il banco del regno com'era fino alla build 33: nessun regno avversario (incarico 33).
+        senzaAvversari = true
     case "--anni":
         guard let valore = argomenti.first, let n = Int(valore) else { break }
         argomenti.removeFirst()
@@ -108,13 +113,18 @@ if let partite = partiteFrequenza {
 if let partite = partiteRegno {
     do {
         let rapporto = try BancoRegnoDaRigaDiComando.esegui(cartellaValori: cartellaValori,
-                                                            partite: partite, anni: anniRegno, tatticoPari: tatticoPari)
+                                                            partite: partite, anni: anniRegno, tatticoPari: tatticoPari,
+                                                            conGliAvversari: !senzaAvversari)
         if let cartellaUscita {
             try FileManager.default.createDirectory(at: cartellaUscita, withIntermediateDirectories: true)
             try rapporto.grezzi.write(to: cartellaUscita.appendingPathComponent("banco-del-regno.jsonl"),
                                       atomically: true, encoding: .utf8)
             try rapporto.testo.write(to: cartellaUscita.appendingPathComponent("banco-del-regno.txt"),
                                      atomically: true, encoding: .utf8)
+            if !rapporto.campioneDiNotizie.isEmpty {
+                try rapporto.campioneDiNotizie.write(to: cartellaUscita.appendingPathComponent("notizie-campione.jsonl"),
+                                                     atomically: true, encoding: .utf8)
+            }
         }
         print(rapporto.testo)
         exit(0)
