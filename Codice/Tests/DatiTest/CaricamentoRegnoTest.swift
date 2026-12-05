@@ -391,6 +391,66 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertEqual(minima.mantenimento, ValoriMantenimento(quotaPerMisura: .zero, quotaMinima: 1))
     }
 
+    // MARK: - Incarico 33: il regno avversario e le notizie
+
+    /// La difficoltà generale (01 §14.1): la quota dell'entrata dell'avversario è positiva, e il campo
+    /// non ha un valore sottinteso. La copia di fabbrica dichiara la parità.
+    func test_incarico_33_la_quota_dell_entrata_avversaria_nulla_o_negativa_e_respinta() throws {
+        XCTAssertEqual(try carica { _ in }.avversari.quotaEntrata, .uno, "di fabbrica la difficoltà è la parità")
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari") { $0["avversari"] = ["quota_entrata": 0] }
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari") { $0["avversari"] = ["quota_entrata": -0.5] }
+        attendiRifiuto(chiave: "errore.dati.file_malformato") { $0.removeValue(forKey: "avversari") }
+        XCTAssertEqual(try carica { $0["avversari"] = ["quota_entrata": 0.5] }.avversari.quotaEntrata, Scalato(millesimi: 500))
+    }
+
+    /// UNA NOTIZIA NON PUÒ ESSERE CERTA (01 §5.9.1.7): un livello col passo minore di due dichiarerebbe
+    /// un numero solo, e il caricatore lo rifiuta col proprio errore. Gli altri guasti dei livelli —
+    /// nessuno, il fondo che non comincia da zero, soglie non crescenti, passi che si allargano, una
+    /// grandezza che si smette di dichiarare — sono incoerenze dei valori.
+    func test_incarico_33_i_livelli_delle_notizie_certi_o_incoerenti_sono_respinti() throws {
+        func notizie(_ livelli: [[String: Any]], _ modifica: @escaping (inout [String: Any]) -> Void = { _ in }) -> (inout [String: Any]) -> Void {
+            { valori in
+                var n = valori["notizie"] as! [String: Any]
+                n["livelli"] = livelli
+                modifica(&n)
+                valori["notizie"] = n
+            }
+        }
+        let fabbrica = try carica { _ in }.notizie
+        XCTAssertEqual(fabbrica.livelli.map(\.passoMisura), [16, 12, 8, 6, 4])
+        XCTAssertEqual(fabbrica.livelli.map(\.passoUnita), [nil, nil, 3, 2, 2])
+        XCTAssertEqual(fabbrica.livelli.map(\.puntiMinimi), [0, 2, 4, 6, 9])
+        // Certa: il passo uno, degli atomi o delle formazioni.
+        attendiRifiuto(chiave: "errore.dati.notizia_certa", voce: "notizie.livelli",
+                       notizie([["punti_minimi": 0, "passo_misura": 16], ["punti_minimi": 3, "passo_misura": 1]]))
+        attendiRifiuto(chiave: "errore.dati.notizia_certa", voce: "notizie.livelli",
+                       notizie([["punti_minimi": 0, "passo_misura": 16, "passo_unita": 1]]))
+        attendiRifiuto(chiave: "errore.dati.notizia_certa", voce: "notizie.livelli",
+                       notizie([["punti_minimi": 0, "passo_misura": 0]]))
+        // Nessun livello; il fondo che non vale da zero punti; soglie non crescenti.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "notizie.livelli", notizie([]))
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "notizie.livelli",
+                       notizie([["punti_minimi": 1, "passo_misura": 16]]))
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "notizie.livelli",
+                       notizie([["punti_minimi": 0, "passo_misura": 16], ["punti_minimi": 0, "passo_misura": 8]]))
+        // Un livello più alto con un passo più largo, o che smette di dichiarare le formazioni.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "notizie.livelli",
+                       notizie([["punti_minimi": 0, "passo_misura": 8], ["punti_minimi": 2, "passo_misura": 16]]))
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "notizie.livelli",
+                       notizie([["punti_minimi": 0, "passo_misura": 8, "passo_unita": 2], ["punti_minimi": 2, "passo_misura": 8]]))
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "notizie.livelli",
+                       notizie([["punti_minimi": 0, "passo_misura": 8, "passo_unita": 2],
+                                          ["punti_minimi": 2, "passo_misura": 8, "passo_unita": 3]]))
+        // Un peso negativo.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "notizie.punti",
+                       notizie([["punti_minimi": 0, "passo_misura": 16]]) { $0["punti_per_torre"] = -1 })
+        // Il campo mancante non ha un valore sottinteso.
+        attendiRifiuto(chiave: "errore.dati.file_malformato") { $0.removeValue(forKey: "notizie") }
+        // Un solo livello, col passo minimo, è coerente: le notizie hanno tutte la stessa precisione.
+        let uno = try carica(notizie([["punti_minimi": 0, "passo_misura": 2]]))
+        XCTAssertEqual(uno.notizie.livello(per: 99), 1)
+    }
+
     /// La lista chiusa dei nomi (01 §5.6.0.4): mancante, malformata, con ripetizioni o più corta
     /// delle formazioni con cui il regno comincia, è dichiarata col nome del proprio file.
     func test_incarico_31_la_lista_dei_nomi_mancante_o_incoerente_e_respinta() throws {

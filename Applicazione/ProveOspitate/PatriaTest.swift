@@ -106,6 +106,10 @@ final class PatriaTest: XCTestCase {
             "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte per il fronte",
             "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte per il fronte",
             "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte per il fronte",
+            // Le notizie sull'avversario stanno sempre qui, dopo le forze e prima dei comandi (02 §6.5.8;
+            // incarico 33): il primo anno, prima dell'inverno, non ne sono ancora arrivate.
+            "Notizie sull'avversario",
+            "Nessuna notizia sull'avversario: arrivano con l'inverno",
             "Apri la campagna",
             "Attendi l'inverno",
             "Registro della patria",
@@ -136,7 +140,11 @@ final class PatriaTest: XCTestCase {
         Fuoco.azzeraRegistro()
         try premi("Attendi l'inverno", in: schermata)
         try await attendi("arriva l'inverno") { self.lettura(schermata).contains("Anno 1, inverno, schermata 1 di 4") }
-        XCTAssertEqual(lettura(schermata), [
+        // Le notizie sull'avversario stanno fra le forze e i lavori, sotto la propria intestazione: le
+        // prova `InvernoDegliAvversariInterfacciaTest`; qui si legge tutto il resto, nell'ordine.
+        let letta = lettura(schermata)
+        XCTAssertEqual(letta.filter { $0.hasPrefix("Sul fronte ") }.count, 3)
+        XCTAssertEqual(letta.filter { !$0.hasPrefix("Sul fronte ") && $0 != "Notizie sull'avversario" }, [
             "Patria",
             "Anno 1, inverno, schermata 1 di 4",
             "Quest'anno nessuna campagna",
@@ -170,9 +178,13 @@ final class PatriaTest: XCTestCase {
             "Registro della patria",
             "Torna all'inizio",
         ])
-        XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), [
+        // L'inverno si annuncia, e subito dopo le notizie che arrivano con la prima schermata (incarico 33).
+        let annunciDellInverno = ambiente.segnali.annunciPronunciati.map(\.testo)
+        XCTAssertEqual(annunciDellInverno.first,
             "Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini 24, metalli 30, "
-            + "materiale da costruzione 30, animali 12. Mantenimento dell'esercito: monete di bronzo 27."])
+            + "materiale da costruzione 30, animali 12. Mantenimento dell'esercito: monete di bronzo 27.")
+        XCTAssertEqual(annunciDellInverno.count, 2, "\(annunciDellInverno)")
+        XCTAssertTrue(annunciDellInverno.last?.hasPrefix("Notizie sull'avversario. ") == true)
         // L'inverno è una schermata nuova: il fuoco va in testa, alla data.
         XCTAssertEqual(Fuoco.registro, [.schermataAperta])
         XCTAssertEqual(LettoreAccessibilita.etichetta(di: try XCTUnwrap(Fuoco.ultimoBersaglio as? NSObject)),
@@ -269,7 +281,11 @@ final class PatriaTest: XCTestCase {
             try await attendi("si apre la schermata \(stazione)") {
                 self.lettura(schermata).contains("Anno 1, inverno, schermata \(stazione) di 4")
             }
-            XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["Inverno, schermata \(stazione) di 4"])
+            // La schermata si annuncia, e subito dopo le notizie che vi arrivano (01 §5.9.1.1; incarico 33).
+            let annunci = ambiente.segnali.annunciPronunciati.map(\.testo)
+            XCTAssertEqual(annunci.first, "Inverno, schermata \(stazione) di 4")
+            XCTAssertEqual(annunci.count, 2, "\(annunci)")
+            XCTAssertTrue(annunci.last?.hasPrefix("Notizie sull'avversario. Sul fronte del guado, ") == true, "\(annunci)")
             // La struttura non cambia da una schermata all'altra (01 §5.9.1.3): le stesse voci, tutte,
             // nello stesso ordine; cambia soltanto, con la schermata, quando ciascuna sarà pronta.
             XCTAssertEqual(voci(), vociDellaPrima)
@@ -287,10 +303,14 @@ final class PatriaTest: XCTestCase {
         Fuoco.azzeraRegistro()
         try premi("Prosegui alla primavera", in: schermata)
         try await attendi("comincia la primavera") { self.lettura(schermata).contains("Anno 2, primavera") }
-        XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), [
+        let diPrimavera = ambiente.segnali.annunciPronunciati.map(\.testo)
+        XCTAssertEqual(diPrimavera.first,
             "Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bronzo 143, uomini 18, metalli 27, "
             + "materiale da costruzione 30, animali 12. Lince nasce dalle reclute dell'inverno, con 6 atomi di "
-            + "fanteria leggera, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina."])
+            + "fanteria leggera, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina.")
+        // Con la primavera arrivano le notizie più nitide (01 §5.9.1.1; incarico 33).
+        XCTAssertEqual(diPrimavera.count, 2, "\(diPrimavera)")
+        XCTAssertTrue(diPrimavera.last?.hasPrefix("Notizie sull'avversario. ") == true)
         let letta = lettura(schermata)
         XCTAssertTrue(letta.contains("monete di bronzo: 20"), "avanza un decimo dell'entrata dell'anno (01 §5.5.1.4): \(letta)")
         XCTAssertTrue(letta.contains("uomini: 2"))
@@ -309,7 +329,8 @@ final class PatriaTest: XCTestCase {
         try premi("Registro della patria", in: schermata)
         let registro = try XCTUnwrap(schermata.presentedViewController as? SchermataRegistro)
         registro.loadViewIfNeeded()
-        XCTAssertEqual(lettura(registro), [
+        // Le notizie sull'avversario vi entrano anch'esse (incarico 33): le prova `InvernoDegliAvversariInterfacciaTest`.
+        XCTAssertEqual(lettura(registro).filter { !$0.contains(": Sul fronte ") }, [
             "Registro della patria",
             "Anno 2, primavera: Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina",
             "Anno 2, primavera: comincia la primavera; il riporto ha tolto ciò che eccedeva",
@@ -433,7 +454,7 @@ final class PatriaTest: XCTestCase {
         try premi("Registro della patria", in: schermata)
         let registro = try XCTUnwrap(schermata.presentedViewController as? SchermataRegistro)
         registro.loadViewIfNeeded()
-        XCTAssertEqual(Array(lettura(registro).dropFirst().prefix(3)), [
+        XCTAssertEqual(Array(lettura(registro).dropFirst().filter { !$0.contains(": Sul fronte ") }.prefix(3)), [
             "Anno 1, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 27",
             "Anno 1, inverno: comincia l'inverno e arriva l'entrata dell'anno",
             "Anno 1, autunno: campagna sul fronte della pianura lunga interrotta dall'inverno",

@@ -922,18 +922,18 @@
    leve che saranno pronte in primavera —, sempre per intervalli. Dice ciò che c'è, non ciò che sarà:
    quel che l'avversario ordina dopo non c'è. Il livello si dice a parole e ha una voce per ciascun
    livello dei dati. */
-"notizie.arrivate" = "Notizie sugli avversari.";
+"notizie.arrivate" = "Notizie sull'avversario.";
 "notizia.frase" = "Sul %1$@, %2$@: l'avversario ha fra %3$d e %4$d atomi in armi, comprese le leve per la primavera";
-"notizia.frase_con_unita" = "Sul %1$@, %2$@: l'avversario ha fra %3$d e %4$d atomi in armi, in %5$@, comprese le leve per la primavera";
-"notizia.unita" = "fra %1$d e %2$d formazioni";
-"notizia.unita_due" = "%1$d o %2$d formazioni";
+"notizia.frase_con_unita" = "Sul %1$@, %2$@: l'avversario ha fra %3$d e %4$d atomi in armi, comprese le leve per la primavera; le formazioni armate sono %5$@";
+"notizia.unita" = "fra %1$d e %2$d";
+"notizia.unita_due" = "%1$d o %2$d";
 "notizia.livello.1" = "per voci corse";
 "notizia.livello.2" = "per notizie incerte";
 "notizia.livello.3" = "per notizie attendibili";
 "notizia.livello.4" = "per notizie precise";
 "notizia.livello.5" = "per notizie molto precise";
-"patria.notizie" = "Notizie sugli avversari";
-"patria.nessuna_notizia" = "Nessuna notizia sugli avversari: arrivano con l'inverno";
+"patria.notizie" = "Notizie sull'avversario";
+"patria.nessuna_notizia" = "Nessuna notizia sull'avversario: arrivano con l'inverno";
 "errore.dati.notizia_certa" = "In %@ un livello delle notizie alla voce %@ ha un passo minore di due: una notizia non può essere certa";
 "regno.separatore_elenco" = ", ";
 "regno.separatore_frasi" = " ";

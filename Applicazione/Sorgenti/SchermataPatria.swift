@@ -42,6 +42,8 @@ final class SchermataPatria: UIViewController {
     /// Ciò che la prima schermata dell'inverno dichiara del mantenimento (01 §4.14.1.1).
     private let pilaMantenimento = UIStackView()
     private let pilaLavori = UIStackView()
+    /// Le ultime notizie sul regno avversario, una riga per fronte (01 §5.9.1.7; 02 §6.5.8; incarico 33).
+    private let pilaNotizie = UIStackView()
     private var pulsanteProsegui: PulsanteMultiriga?
     /// Ciò che il corpo mostra: quando cambia, il corpo si ricostruisce e il fuoco torna in testa.
     private var corpoMostrato: Corpo?
@@ -81,6 +83,8 @@ final class SchermataPatria: UIViewController {
         pilaLavori.spacing = 6
         pilaMantenimento.axis = .vertical
         pilaMantenimento.spacing = 6
+        pilaNotizie.axis = .vertical
+        pilaNotizie.spacing = 6
         Task { await carica() }
     }
 
@@ -254,6 +258,14 @@ final class SchermataPatria: UIViewController {
             }
         }
 
+        // Le notizie sull'avversario (01 §5.9.1.7; 02 §6.5.8): sempre nello stesso posto, dopo le forze
+        // proprie e prima dei comandi, in ognuna delle quattro schermate dell'inverno e in primavera,
+        // quando su quelle si sceglie il fronte. Una riga per fronte: ciascuna è un elemento solo.
+        if stato.regnoAvversario != nil {
+            corpo.addArrangedSubview(intestazione("patria.notizie"))
+            corpo.addArrangedSubview(pilaNotizie)
+        }
+
         switch quale {
         case .daAprire:
             corpo.addArrangedSubview(comando("patria.apri_campagna", #selector(scegliIlFronte)))
@@ -328,6 +340,23 @@ final class SchermataPatria: UIViewController {
                 pulsante.invalidateIntrinsicContentSize()
             } else if let etichetta = elemento.vista as? UILabel {
                 etichetta.text = riga.testo
+            }
+        }
+        // Le notizie: le ultime arrivate, una riga per fronte nell'ordine dei fronti; finché non ne
+        // sono arrivate, lo si dice.
+        for vista in pilaNotizie.arrangedSubviews { vista.removeFromSuperview() }
+        if stato.regnoAvversario != nil {
+            if stato.notizie.isEmpty {
+                let etichetta = TestoDinamico.applica(UILabel(), stile: .body)
+                etichetta.text = testi.frase("patria.nessuna_notizia").testo
+                etichetta.accessibilityIdentifier = "notizia.nessuna"
+                pilaNotizie.addArrangedSubview(etichetta)
+            }
+            for notizia in stato.notizie {
+                let etichetta = TestoDinamico.applica(UILabel(), stile: .body)
+                etichetta.text = traduttore.notizia(notizia).testo
+                etichetta.accessibilityIdentifier = "notizia." + notizia.fronte
+                pilaNotizie.addArrangedSubview(etichetta)
             }
         }
         for (voce, pulsante) in pulsantiVoci {

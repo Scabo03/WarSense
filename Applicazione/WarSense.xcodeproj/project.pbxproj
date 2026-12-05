@@ -33,6 +33,7 @@
 		5E18823B66A65354634B8F4C /* SchermataScelta.swift in Sources */ = {isa = PBXBuildFile; fileRef = 822606FD3C8CA995DB7E4D69 /* SchermataScelta.swift */; };
 		5F9166348949834153CEF7FA /* SchermataBattaglia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 849A458FA8292F265DF9BE68 /* SchermataBattaglia.swift */; };
 		72C9006DDA7298DDDD235743 /* LettoreAccessibilita.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D480588F693D19D9E50AC7 /* LettoreAccessibilita.swift */; };
+		76DC6DCBA1926C677A714394 /* InvernoDegliAvversariInterfacciaTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0EACA819B7622D2F5BAF2E4 /* InvernoDegliAvversariInterfacciaTest.swift */; };
 		78DBF35F0D2BCE57B8D29F25 /* CostruttoreAnnunciCampagna.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50CAE1A5AEB350F4FEDAB36 /* CostruttoreAnnunciCampagna.swift */; };
 		7A5079BF5C38019EE9CE070D /* Segnali in Frameworks */ = {isa = PBXBuildFile; productRef = 1F88D1E30799930786B4DDD2 /* Segnali */; };
 		7E69C9F2DB0BBABC72260BBB /* AnnunciEFuocoTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C877A8D5733D587BE7B618F /* AnnunciEFuocoTest.swift */; };
@@ -149,6 +150,7 @@
 		B61635E47EDED9D5E8A15EA1 /* Codice */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Codice; path = ../Codice; sourceTree = SOURCE_ROOT; };
 		B7792DA00B9CCC289C68A7E6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C02B41F515F76F6340AF2306 /* PassoSemprePossibileInterfacciaTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassoSemprePossibileInterfacciaTest.swift; sourceTree = "<group>"; };
+		C0EACA819B7622D2F5BAF2E4 /* InvernoDegliAvversariInterfacciaTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvernoDegliAvversariInterfacciaTest.swift; sourceTree = "<group>"; };
 		C217410DA2BE88F4B1000D93 /* PorzioneVisibileTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PorzioneVisibileTest.swift; sourceTree = "<group>"; };
 		C50CAE1A5AEB350F4FEDAB36 /* CostruttoreAnnunciCampagna.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CostruttoreAnnunciCampagna.swift; sourceTree = "<group>"; };
 		C6B1A2825BABC497CF7B703F /* SchermataRiordino.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchermataRiordino.swift; sourceTree = "<group>"; };
@@ -281,6 +283,7 @@
 				589A5B5EA3AF0D6D1EFB3900 /* DesignazioneBersaglioTest.swift */,
 				52406D8EA4A880585D67DA47 /* EsploratoriAvversarioInterfacciaTest.swift */,
 				3EF9E5EB5AC6650CDB0D1660 /* GestiUnLivelloSottoTest.swift */,
+				C0EACA819B7622D2F5BAF2E4 /* InvernoDegliAvversariInterfacciaTest.swift */,
 				27D480588F693D19D9E50AC7 /* LettoreAccessibilita.swift */,
 				8F2621F366CE07D66FC6A6EA /* MappaCampagnaAccessibileTest.swift */,
 				9B5A65298E62BF03714DD82F /* OsservazioniEsplorazioneTest.swift */,
@@ -477,6 +480,7 @@
 				116EEE5C15D49181561AFDB5 /* DesignazioneBersaglioTest.swift in Sources */,
 				AAAF5011876C2223ECD3B289 /* EsploratoriAvversarioInterfacciaTest.swift in Sources */,
 				363082D02975925B7A44772B /* GestiUnLivelloSottoTest.swift in Sources */,
+				76DC6DCBA1926C677A714394 /* InvernoDegliAvversariInterfacciaTest.swift in Sources */,
 				72C9006DDA7298DDDD235743 /* LettoreAccessibilita.swift in Sources */,
 				D5DF93E3EFFA96EC3D8BBDE7 /* MappaCampagnaAccessibileTest.swift in Sources */,
 				2A6515987A3A5AE13194DFF1 /* OsservazioniEsplorazioneTest.swift in Sources */,
