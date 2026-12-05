@@ -48,3 +48,36 @@
   si  in quel turno il reparto non può spostarsi ancora
   si  in battaglia si incontra il passo che spende tutto il volume del turno
 controlli: 42 su 45
+== 2026-12-05 02:38:14 percorsi su ipad 2 (8D3583DB-1E8D-4688-93E7-5F959B7B7D62), blocchi: inverno intermedie; commit 207cfe6, ramo incarico-33, righe di «git status --short»: 0, compilato in 11 s (date +%s) il 2026-12-05 02:18:47
+== inverno
+  si  prima dell'inverno la patria dice che le notizie non sono ancora arrivate
+  si  alla prima schermata si sente «Notizie sull'avversario» col fondo, per voci corse
+  si  l'annuncio dice i tre fronti, nell'ordine dei fronti
+  si  la patria mostra le stesse frasi, una riga per fronte
+  si  stanno dopo le forze e prima dei lavori da ordinare, sotto la propria intestazione
+  si  alla schermata 2 si sente la schermata e poi le notizie
+  si  alla schermata 2 le righe della patria sono quelle pronunciate
+  si  alla schermata 2 VoiceOver non pronuncia altro che la schermata e le notizie: il fuoco non si sposta
+  si  alla schermata 3 si sente la schermata e poi le notizie
+  si  alla schermata 3 le righe della patria sono quelle pronunciate
+  si  alla schermata 3 VoiceOver non pronuncia altro che la schermata e le notizie: il fuoco non si sposta
+  si  alla schermata 4 si sente la schermata e poi le notizie
+  si  alla schermata 4 le righe della patria sono quelle pronunciate
+  si  alla schermata 4 VoiceOver non pronuncia altro che la schermata e le notizie: il fuoco non si sposta
+  si  alla seconda schermata la notizia sul guado conta le leve che l'avversario ha ordinato alla prima
+  si  dalla terza schermata il livello sale: «per notizie incerte», col passo più stretto
+  si  con la primavera si sente la primavera e poi le notizie più nitide
+  si  in primavera le notizie restano in patria: «per notizie attendibili», con le formazioni
+  si  in primavera si leggono prima di scegliere il fronte
+  si  nessuna riga dice un numero solo, e nessuna dice «certo»
+  si  il registro della patria conserva le notizie, con l'anno e la stagione, dal più recente
+  si  la campagna del secondo anno sul guado si apre
+== intermedie
+  si  la campagna si conclude col richiamo
+  si  sul fronte combattuto la notizia è più precisa che sugli altri già alla prima schermata
+  si  l'annuncio pronuncia la stessa frase della riga
+  si  le notizie arrivano cinque volte, una riga per fronte
+  si  sul fronte combattuto il livello non scende mai da un arrivo all'altro
+  si  fra le notizie del fronte combattuto c'è il livello «per notizie precise»
+  si  gli altri fronti seguono il fondo: voci corse, voci corse, incerte, incerte, attendibili
+controlli: 29 su 29

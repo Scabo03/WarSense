@@ -1,1 +1,2 @@
 2026-12-05 02:35:49 percorsi iphone 2 (76DF33B6-7EA7-489D-98AD-459879B75C2D), blocchi tutti: compilazione 11 s, avvio del pilota 34 s, percorsi 966 s, chiusura 22 s (date +%s); VoiceOver spento: sì
+2026-12-05 02:50:21 percorsi iphone 2 (76DF33B6-7EA7-489D-98AD-459879B75C2D), blocchi inverno intermedie: compilazione 0 s, avvio del pilota 24 s, percorsi 711 s, chiusura 19 s (date +%s); VoiceOver spento: sì

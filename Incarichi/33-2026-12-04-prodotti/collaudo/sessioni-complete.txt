@@ -1,0 +1,20 @@
+Corsa separata delle sessioni complete (scripts/esegui-sessioni-complete.sh), avviata con scripts/corse.py (sessioni-1) il 5 dicembre 2026 alle 02:36:22, finita alle 02:45:32.
+Albero al commit 2ee93a4 (l'ultimo commit che tocca il codice è 73efa0a). Righe scelte dall'uscita (.corse/sessioni-1.uscita.txt, 1505 righe):
+
+1:== 1/2 Sessioni complete di CAMPAGNA per l'interfaccia (144) ==
+1376:  campagna per l'interfaccia (144): VERDE (durata prova 538.0s)
+1377:== 2/2 Sessioni complete HEADLESS: campagna e 32 di BATTAGLIA (Motore) ==
+1468:	 Executed 15 tests, with 0 failures (0 unexpected) in 4.310 (4.311) seconds
+1470:	 Executed 15 tests, with 0 failures (0 unexpected) in 4.310 (4.311) seconds
+1472:	 Executed 15 tests, with 0 failures (0 unexpected) in 4.310 (4.313) seconds
+1503:  headless (campagna + 32 battaglia): VERDE
+1504:  esito scritto in esiti-sessioni-complete/esito.json: successo
+1505:== Corsa separata: SUCCESSO ==
+
+esiti-sessioni-complete/esito.json:
+{
+ "data": "2026-12-05T01:36:22Z",
+ "commit": "2ee93a4cfc280696510ad5a156d8b5dcf9987cbe",
+ "esito": "successo",
+ "dettaglio": "144 campagna per interfaccia + headless completo con 32 battaglia al Motore (S11)"
+}

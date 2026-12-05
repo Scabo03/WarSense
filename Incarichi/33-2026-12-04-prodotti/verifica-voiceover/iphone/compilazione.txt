@@ -3,3 +3,4 @@ commit 207cfe6, ramo incarico-33, righe di «git status --short»: 0, compilato 
 
 impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): a2da0eecefe7221641135b146b5fda9c667a9dfc67cd141cd006b3f38efb32e9
 Xcode 27.2 Build version 27B52 
+anche al commit 2ee93a4 (2026-12-05 02:37:47) ciò da cui dipendono app e pilota ha la stessa impronta: nessuna ricompilazione

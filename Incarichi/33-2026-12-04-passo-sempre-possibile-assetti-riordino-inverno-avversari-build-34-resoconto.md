@@ -4,7 +4,7 @@
 
 ## In testa
 
-- **La build 34 NON è ancora uscita al momento di questa stesura** (5 dicembre, 02:30). Il collaudo completo sul codice finale va rifatto dopo la correzione di tre prove ospitate (punto 12 di «Che cosa è successo»); poi vengono la corsa delle sessioni, la fusione su `principale` e il caricamento. Questa riga si riscrive a caricamento fatto: se si legge così, la sessione si è fermata prima.
+- **La build 34 NON è ancora uscita al momento di questa stesura** (5 dicembre, 03:05): collaudo completo e corsa delle sessioni sono verdi sul codice finale, il ramo è fuso su `principale` e il caricamento (`scripts/carica-testflight.sh`) è avviato. Questa riga si riscrive a caricamento verificato: se si legge così, la sessione si è fermata prima, e lo stato vero è quello di `build-caricate.md` e di App Store Connect.
 - **Le tre parti sono costruite, nell'ordine chiesto**, ciascuna con prove, mutazioni, misure e documenti: il passo sempre possibile, gli assetti col riordino, l'inverno dell'avversario con le notizie.
 - **Il gruppo pesante della mappa media non resta più fermo.** Le uscite per stallo sulla mappa media passano da 2579 (tattico di serie) e 200 (tattico pari) a zero, le battaglie senza un colpo da 2524 e 200 a zero; sull'istmo del regno le uscite per stallo da 182 e 266 a zero (`StrumentoVerifica`, 1800 partite e 3000 anni per tattico; `P/misure/0-prima`, `P/misure/1-dopo-il-passo`).
 - **Il regno avversario è uno solo**, con una cassa, un governo e un presidio per fronte. La variante con un regno per fronte è stata costruita e misurata prima di essere scartata: dava all'avversario tre volte l'entrata del giocatore (competente: 86 campagne vinte e 599 perse su mille anni; `P/misure/alternativa-un-regno-avversario-per-fronte`).
@@ -52,6 +52,8 @@ macOS 27.0.1 (26A434), Xcode 27.2 (27B52), Swift 6.4.2 (`sw_vers`, `xcodebuild -
 - `baa1fc3` — `P/verifica-voiceover/percorsi.py`
 - `207cfe6` — `P/verifica-voiceover/corri.sh`, `nota-per-il-titolare-passo-riordino-inverno-degli-avversari.md`, `note-di-rilascio.txt`
 - `73efa0a` — `Applicazione/ProveOspitate/SecondaTappaDelRegnoTest.swift`, `P/misure/1-dopo-il-passo/`, `P/misure/2-con-gli-assetti/`, `P/misure/2a-assetti-senza-dispersione/`, `P/misure/3-con-il-riordino/`, `P/verifica-voiceover/ipad/`, `P/verifica-voiceover/iphone/`
+- `2ee93a4` — `Incarichi/33-2026-12-04-passo-sempre-possibile-assetti-riordino-inverno-avversari-build-34-resoconto.md`, `P/README.md`, `P/cancelli-visti-fallire/prove-della-seconda-tappa-notizie-due-volte.txt`, `P/verifica-voiceover/ipad/`, `P/verifica-voiceover/iphone/`, `P/verifica-voiceover/percorsi.py`, `Incarichi/README.md`
+- `7980b7a` — `P/verifica-voiceover/ipad/`, `P/verifica-voiceover/iphone/`, `P/verifica-voiceover/percorsi.py`
 
 ## Le misure, prima e dopo
 
@@ -240,27 +242,33 @@ Misura (banco del regno, tabella `notizie.*` qui sopra; sul fronte combattuto, c
 
 ### Le notizie come VoiceOver le pronuncia, per livello
 
-Trascritte dai diari dei percorsi (`P/verifica-voiceover/iphone/percorsi.jsonl`, `…/ipad/percorsi.jsonl`, righe di tipo `notizie`, campo `pronunciato`): è la pronuncia intera di VoiceOver, letta dagli appunti del simulatore, divisa qui in una frase per fronte. Fra parentesi l'apparecchio, il percorso e il momento.
+Trascritte dai diari dei percorsi (`P/verifica-voiceover/iphone/percorsi.jsonl`, `…/ipad/percorsi.jsonl`, righe di tipo `notizie`, campo `pronunciato`): è la pronuncia intera di VoiceOver, letta dagli appunti del simulatore, divisa qui in una frase per fronte. Fra parentesi l'apparecchio, il percorso e il momento. Per ogni livello si riportano al più sei frasi.
 
 **Livello 1, «per voci corse».**
+- «Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera» (ipad, intermedie, prima schermata dopo il richiamo; ipad, intermedie, schermata 2 dopo il richiamo; ipad, inverno, prima schermata; ipad, inverno, schermata 2; ipad, precise, prima schermata dopo la presa; ipad, precise, seconda schermata dopo la presa; iphone, intermedie, prima schermata dopo il richiamo; iphone, intermedie, schermata 2 dopo il richiamo; iphone, inverno, prima schermata; iphone, inverno, schermata 2; iphone, precise, prima schermata dopo la presa; iphone, precise, seconda schermata dopo la presa)
+- «Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 16 e 32 atomi in armi, comprese le leve per la primavera» (ipad, intermedie, prima schermata dopo il richiamo; ipad, intermedie, schermata 2 dopo il richiamo; ipad, inverno, prima schermata; ipad, inverno, schermata 2; ipad, precise, prima schermata dopo la presa; ipad, precise, seconda schermata dopo la presa; iphone, intermedie, prima schermata dopo il richiamo; iphone, intermedie, schermata 2 dopo il richiamo; iphone, inverno, prima schermata; iphone, inverno, schermata 2; iphone, precise, prima schermata dopo la presa; iphone, precise, seconda schermata dopo la presa)
 - «Sul fronte del guado, per voci corse: l'avversario ha fra 16 e 32 atomi in armi, comprese le leve per la primavera» (ipad, inverno, prima schermata; iphone, inverno, prima schermata)
-- «Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera» (ipad, inverno, prima schermata; ipad, inverno, schermata 2; iphone, inverno, prima schermata; iphone, inverno, schermata 2)
-- «Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 16 e 32 atomi in armi, comprese le leve per la primavera» (ipad, inverno, prima schermata; ipad, inverno, schermata 2; iphone, inverno, prima schermata; iphone, inverno, schermata 2)
 - «Sul fronte del guado, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera» (ipad, inverno, schermata 2; iphone, inverno, schermata 2)
 
 **Livello 2, «per notizie incerte».**
 - «Sul fronte del guado, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera» (ipad, inverno, schermata 3; ipad, inverno, schermata 4; iphone, inverno, schermata 3; iphone, inverno, schermata 4)
-- «Sul fronte dell'istmo, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera» (ipad, inverno, schermata 3; ipad, inverno, schermata 4; iphone, inverno, schermata 3; iphone, inverno, schermata 4)
-- «Sul fronte della pianura lunga, per notizie incerte: l'avversario ha fra 24 e 36 atomi in armi, comprese le leve per la primavera» (ipad, inverno, schermata 3; ipad, inverno, schermata 4; iphone, inverno, schermata 3; iphone, inverno, schermata 4)
+- «Sul fronte dell'istmo, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera» (ipad, intermedie, schermata 3 dopo il richiamo; ipad, intermedie, schermata 4 dopo il richiamo; ipad, inverno, schermata 3; ipad, inverno, schermata 4; iphone, intermedie, schermata 3 dopo il richiamo; iphone, intermedie, schermata 4 dopo il richiamo; iphone, inverno, schermata 3; iphone, inverno, schermata 4)
+- «Sul fronte della pianura lunga, per notizie incerte: l'avversario ha fra 24 e 36 atomi in armi, comprese le leve per la primavera» (ipad, intermedie, schermata 3 dopo il richiamo; ipad, intermedie, schermata 4 dopo il richiamo; ipad, inverno, schermata 3; ipad, inverno, schermata 4; iphone, intermedie, schermata 3 dopo il richiamo; iphone, intermedie, schermata 4 dopo il richiamo; iphone, inverno, schermata 3; iphone, inverno, schermata 4)
+- «Sul fronte del guado, per notizie incerte: l'avversario ha fra 0 e 12 atomi in armi, comprese le leve per la primavera» (ipad, intermedie, prima schermata dopo il richiamo; iphone, intermedie, prima schermata dopo il richiamo)
+- «Sul fronte del guado, per notizie incerte: l'avversario ha fra 12 e 24 atomi in armi, comprese le leve per la primavera» (ipad, intermedie, schermata 2 dopo il richiamo; iphone, intermedie, schermata 2 dopo il richiamo)
 
 **Livello 3, «per notizie attendibili».**
 - «Sul fronte del guado, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3» (ipad, inverno, primavera; iphone, inverno, primavera)
-- «Sul fronte dell'istmo, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3» (ipad, inverno, primavera; iphone, inverno, primavera)
-- «Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3» (ipad, inverno, primavera; iphone, inverno, primavera)
+- «Sul fronte dell'istmo, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3» (ipad, intermedie, primavera dopo il richiamo; ipad, inverno, primavera; iphone, intermedie, primavera dopo il richiamo; iphone, inverno, primavera)
+- «Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3» (ipad, intermedie, primavera dopo il richiamo; ipad, inverno, primavera; iphone, intermedie, primavera dopo il richiamo; iphone, inverno, primavera)
+- «Sul fronte del guado, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3» (ipad, intermedie, schermata 3 dopo il richiamo; ipad, intermedie, schermata 4 dopo il richiamo; iphone, intermedie, schermata 3 dopo il richiamo; iphone, intermedie, schermata 4 dopo il richiamo)
 
-**Livello 4, «per notizie precise».** Nessuna notizia di questo livello è stata pronunciata nei percorsi.
+**Livello 4, «per notizie precise».**
+- «Sul fronte del guado, per notizie precise: l'avversario ha fra 24 e 30 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2» (ipad, intermedie, primavera dopo il richiamo; iphone, intermedie, primavera dopo il richiamo)
 
-**Livello 5, «per notizie molto precise».** Nessuna notizia di questo livello è stata pronunciata nei percorsi.
+**Livello 5, «per notizie molto precise».**
+- «Sul fronte del guado, per notizie molto precise: l'avversario ha fra 4 e 8 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2» (ipad, precise, prima schermata dopo la presa; iphone, precise, prima schermata dopo la presa)
+- «Sul fronte del guado, per notizie molto precise: l'avversario ha fra 20 e 24 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2» (ipad, precise, seconda schermata dopo la presa; iphone, precise, seconda schermata dopo la presa)
 
 ## Le due proposte, misurate e non applicate (RDA-198)
 
@@ -280,16 +288,33 @@ Con VoiceOver acceso, col pilota (`SessioneInterattivaTest`) e i percorsi a cont
 
 | apparecchio | percorso | controlli riusciti | durata |
 |---|---|---|---|
-| iphone | inverno | 19 su 22 | 354 s |
-| ipad | inverno | 19 su 22 | 367 s |
+| iphone | inverno | 22 su 22 | 345 s |
+| iphone | precise | 6 su 6 | 238 s |
+| iphone | riordino | 17 su 17 | 372 s |
+| iphone | intermedie | 7 su 7 | 363 s |
+| ipad | inverno | 22 su 22 | 371 s |
+| ipad | precise | 6 su 6 | 245 s |
+| ipad | riordino | 17 su 17 | 390 s |
+| ipad | intermedie | 7 su 7 | 370 s |
 
-Controlli non riusciti: iphone, inverno: «alla schermata 2 il fuoco resta sul comando attivato, o dove il comando è finito»; iphone, inverno: «alla schermata 3 il fuoco resta sul comando attivato, o dove il comando è finito»; iphone, inverno: «alla schermata 4 il fuoco resta sul comando attivato, o dove il comando è finito»; ipad, inverno: «alla schermata 2 il fuoco resta sul comando attivato, o dove il comando è finito»; ipad, inverno: «alla schermata 3 il fuoco resta sul comando attivato, o dove il comando è finito»; ipad, inverno: «alla schermata 4 il fuoco resta sul comando attivato, o dove il comando è finito».
+**Esito finale: 52 controlli su 52 sull'iPhone e 52 su 52 sull'iPad, in quattro percorsi.** Prima corsa (02:18–02:36, tre percorsi): 42 su 45 per apparecchio; i tre non riusciti erano lo stesso controllo sbagliato, alle schermate 2, 3 e 4 dell'inverno (punto 13 di «Che cosa è successo»). Corretto il controllo e aggiunto il percorso «intermedie», i percorsi «inverno» e «intermedie» sono stati rifatti (02:38–02:50): 29 su 29 per apparecchio. Il diario tiene, per ogni percorso, le righe dell'ultima corsa; `guidatore.log` conserva anche l'uscita della prima, coi tre «NO». VoiceOver spento a fine corsa su entrambi (`scripts/controlla-voiceover-spento.sh`); i due simulatori li ha accesi e spenti il lanciatore.
 
-I percorsi sono in corso al momento di questa stesura: la tabella qui sopra dice ciò che è finito.
+Che cosa si è sentito, uguale sui due apparecchi:
+
+- **inverno** (regno nuovo, valori di fabbrica). Prima dell'inverno la patria dice «Nessuna notizia sull'avversario: arrivano con l'inverno». A ogni schermata VoiceOver pronuncia la schermata e poi «Notizie sull'avversario.» con una frase per fronte, e non pronuncia altro: il fuoco non si sposta. Le righe in patria sono le stesse frasi, dopo le forze e prima dei lavori da ordinare. Alla seconda schermata la notizia sul guado passa da «fra 16 e 32» a «fra 32 e 48»: sono le leve che il governo avversario ha ordinato alla prima. In primavera le notizie restano in patria e stanno nel registro, le più recenti in testa; la campagna del secondo anno sul guado si apre.
+- **precise** (il quartier generale avversario preso, un esploratore sul fronte): sul guado «per notizie molto precise» già alla prima schermata, con le formazioni («fra 4 e 8 atomi … le formazioni armate sono 1 o 2»); sugli altri fronti «per voci corse». Alla seconda schermata il guado è «fra 20 e 24»: le reclute avversarie sono andate al fronte più debole.
+- **intermedie** (campagna richiamata, un esploratore, nessuna conquista): sul guado i livelli ai cinque arrivi sono incerte, incerte, attendibili, attendibili, precise; sugli altri fronti il fondo (voci corse, voci corse, incerte, incerte, attendibili).
+- **riordino** (nove cavalieri, messi nello scenario dalla cartella Documenti come farebbe chi tara). Il pannello del gruppo offre «Riordina gli assetti»; la schermata si apre col fuoco sul titolo («Riordina Corvo, intestazione»); la conferma senza cambiamenti dice «Nessun cambiamento: gli sciami sono già questi» e la schermata resta; attivata la riga della taglia nove si sente la riga di stato («Il resto: nessuno sciame da 3 atomi. Nessun atomo resta fuori»); oltre il massimo la riga torna a «nessuno»; confermato, si sente «Corvo riordina gli assetti: 1 sciame, nessun atomo fuori» e VoiceOver legge la casella del gruppo, dove il fuoco torna; in quella giornata il pannello non offre più il riordino. In battaglia il mazzo porta «cavalleria manovrata, 9 atomi, volume 270, 1 esemplare». Al secondo turno la designazione dice «Scegli la cella di destinazione e attivala per confermare. Un passo che costa tutto il volume del turno non lascia volume per spostare o schierare altro in questo turno», le due celle davanti dicono «libera, costa tutto il volume del turno, 330», il reparto fa il passo, e in quel turno il pannello non offre più lo spostamento.
+
+Visto nelle schermate (`P/verifica-voiceover/schermate/`, dieci, ridotte): la schermata di ridistribuzione come descritta; sull'iPhone, in primavera, l'intestazione «Notizie sull'avversario» è l'ultima cosa visibile e le tre righe stanno sotto la piega (`iphone-inverno-18.png`): VoiceOver le raggiunge scorrendo, e l'annuncio le dice comunque.
 
 ## Il collaudo, le sessioni, la build 34
 
-In corso al momento di questa stesura. Il collaudo completo sul codice finale (`collaudo-3`, avviato con `scripts/corse.py`, 02:11–02:18) è fallito per tre prove ospitate, corrette in `73efa0a`; la classe corretta passa da sola (6 prove, 0 fallimenti, 27 s). Il collaudo completo va rifatto, poi la corsa delle sessioni.
+**Collaudo completo sul codice finale: tutto verde** (`collaudo-4`: `scripts/collaudo-completo.sh` avviato con `scripts/corse.py`, 02:50:55–02:57:53, albero a `7980b7a`). Pacchetto: 723 prove eseguite, 5 saltate, 0 fallimenti (DatiTest 72, MotoreTest 378, SegnaliTest 79, ConfiniTest 7, VerificaTest 95, SessioneTest 92). Ospitate e d'interfaccia: 173 su 173 (WarSenseTest 156, WarSenseUITest 17; conteggio dell'esecutore, `xcresulttool`). Esito in `P/collaudo/collaudo-completo.txt`. Il collaudo precedente (`collaudo-3`, 02:11–02:18, `60a04a2`) era fallito per le tre prove del punto 12.
+
+**Corsa delle sessioni complete: successo** (`sessioni-1`: `scripts/esegui-sessioni-complete.sh`, 02:36:22–02:45:32). Le 144 sessioni di campagna per l'interfaccia sono verdi (durata della prova 538 s), la corsa headless con le 32 battaglie è verde; `scripts/controlla-sessioni.py` dice «esito successo, girata su 2ee93a4, codice a 075aa75». Esito in `P/collaudo/sessioni-complete.txt`. Mentre giravano le sessioni erano accesi anche i due simulatori dei percorsi con VoiceOver: tre in tutto.
+
+**La build 34**: caricamento avviato alle 03:05 del 5 dicembre; esito non ancora letto al momento di questa stesura.
 
 ## Che cosa è successo durante l'esecuzione
 
@@ -324,11 +349,13 @@ In corso al momento di questa stesura. Il collaudo completo sul codice finale (`
 
 ## Ciò che non è verificato, nel punto in cui conta
 
-- **Il tester con VoiceOver** (`scripts/tester.py`: una partita intera giocata da chi ascolta) non è stato rifatto su questa build. La verifica con VoiceOver è quella dei percorsi a controlli.
+- **Il tester con VoiceOver** (`scripts/tester.py`: una partita intera giocata da chi ascolta) non è stato rifatto su questa build. La verifica con VoiceOver è quella dei quattro percorsi a controlli, che non giocano un anno intero né una battaglia fino alla fine.
 - **L'annuncio della dispersione** dei superstiti non è stato ascoltato con VoiceOver: lo prova `PassaggioBattagliaInterfacciaTest` nella coda degli annunci dell'app, senza VoiceOver.
-- **La prova dal vivo dei salvataggi della build 33** (l'app di allora installata, poi quella nuova sopra) non è stata fatta: i salvataggi li provano `SalvataggiBuild33Test` sulle fixture scritte dal codice di allora e la prova ospitata dell'avvio col regno di formato precedente.
+- **La seconda campagna contro il presidio rinforzato** è stata aperta con VoiceOver (percorso «inverno», ultimo controllo) ma non giocata: la giocano il banco del regno e le prove di Sessione, non l'interfaccia con VoiceOver.
+- **La prova dal vivo dei salvataggi della build 33** (l'app di allora installata, poi quella nuova sopra) non è stata fatta: i salvataggi li provano `SalvataggiBuild33Test`, sulle fixture scritte dal codice di allora, e la prova ospitata dell'avvio col regno di formato precedente.
 - **Le torri di osservazione** entrano nei punti delle notizie ma nel gioco sono sempre zero: il loro peso è misurato al banco con due torri ipotizzate, mai giocato.
 - **Una condotta che usi le notizie** per scegliere il fronte non c'è al banco (S31r): quanto le notizie valgano per chi gioca non è misurato.
+- **I tempi degli annunci delle notizie** (se l'annuncio lungo di tre fronti si senta per intero con la voce veloce) non sono stati misurati con lo strumento dell'incarico 32: i percorsi ne leggono il testo intero dagli appunti, non la durata.
 - **L'integrazione continua** non si aspetta (regola nuova di `CLAUDE.md`): la legge la sessione successiva.
 
 ## Fatto senza che fosse chiesto
@@ -342,21 +369,25 @@ In corso al momento di questa stesura. Il collaudo completo sul codice finale (`
 
 ## Chiesto e non fatto
 
-- Il tester con VoiceOver su iPhone e iPad (sopra): fatti i percorsi a controlli, non le sessioni intere del tester.
-- La build 34 e la sua verifica: vedi «In testa».
+- Il tester con VoiceOver su iPhone e iPad: fatti i percorsi a controlli, non le sessioni intere del tester (`scripts/tester.py`).
+- La verifica della build 34 su App Store Connect: vedi «In testa».
 
 ## I tempi
 
-Dagli orari dei commit (`git log --format='%h %ad'`) e da `date`:
+Da `date`, dagli orari dei commit (`git log --format='%h %ad'`) e dai tempi che gli script dichiarano:
 
 | che cosa | tempo |
 |---|---|
 | prima parte, dall'archiviazione dell'incarico ai documenti | 4 dicembre 22:33 – 23:06 |
 | seconda parte | 23:06 – 00:24 |
 | terza parte, coi documenti e le misure finali | 00:24 – 02:07 |
-| salvataggi, accorgimenti, note, percorsi | 02:07 – 02:20 |
-| collaudo completo (`scripts/collaudo-completo.sh`) | 7 min 11 s e 6 min 50 s sul codice della seconda parte; circa 7 min sul codice finale (`collaudo-3`) |
+| salvataggi, accorgimenti, note, percorsi scritti | 02:07 – 02:20 |
+| collaudo completo (`scripts/collaudo-completo.sh`) | 7 min 11 s e 6 min 50 s sul codice della seconda parte; circa 7 min `collaudo-3`; 6 min 58 s `collaudo-4` |
+| corsa delle sessioni complete | 9 min 10 s |
 | una classe di prove ospitate (`xcodebuild test`, simulatore acceso) | 27 s |
-| compilazione dell'app e del pilota per i percorsi | 11 s, come la dichiara `corri.sh` (prodotti di compilazione già caldi) |
+| compilazione dell'app e del pilota per i percorsi | 11 s, come la dichiara `corri.sh` |
+| simulatore con VoiceOver, prima corsa (tre percorsi) | iPhone 966 s, iPad 1003 s, più 34 e 32 s di avvio del pilota |
+| simulatore con VoiceOver, seconda corsa (due percorsi) | iPhone 711 s, iPad 743 s, più 24 s di avvio |
+| caricamento | in corso al momento di questa stesura |
 
-I tempi dei singoli banchi non sono stati annotati.
+I tempi dei singoli banchi e delle compilazioni del pacchetto non sono stati annotati. Esplorazione libera dell'interfaccia (`scripts/esplora-interfaccia.sh`): non fatta.
