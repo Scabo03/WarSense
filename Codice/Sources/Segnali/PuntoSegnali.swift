@@ -32,7 +32,13 @@ public final class PuntoSegnali {
     private let preferenze: @MainActor () -> Preferenze
     private let decisore: DecisoreCanali
     private var motoreAptico: CHHapticEngine?
-    private var coda = CodaAnnunci<NSAttributedString>()
+    /// Un annuncio in coda, con l'istante in cui vi è entrato: la priorità con cui esce dipende anche da
+    /// quello (`FinestraDelFuoco.alta`; incarico 34, RDA-201).
+    private struct AnnuncioInCoda {
+        let testo: NSAttributedString
+        let accodatoA: TimeInterval
+    }
+    private var coda = CodaAnnunci<AnnuncioInCoda>()
 
     /// Gli annunci che questo punto ha emesso, dal più vecchio.
     ///
@@ -185,7 +191,8 @@ public final class PuntoSegnali {
         let attribuito = NSAttributedString(string: testo.testo, attributes: [
             .accessibilitySpeechLanguage: testo.lingua, // 00 §14.4
         ])
-        if let daDire = coda.accoda(attribuito, testo: testo.testo, interrompente: interrompente) {
+        let annuncio = AnnuncioInCoda(testo: attribuito, accodatoA: ProcessInfo.processInfo.systemUptime)
+        if let daDire = coda.accoda(annuncio, testo: testo.testo, interrompente: interrompente) {
             pubblica(daDire)
         }
     }
@@ -195,13 +202,14 @@ public final class PuntoSegnali {
     }
 
     /// Consegna al sistema l'annuncio che la coda fa uscire. La PRIORITÀ si decide qui, nell'istante in
-    /// cui esce (RDA-183): alta se uno spostamento del fuoco può ancora arrivare, predefinita
-    /// altrimenti. A quella predefinita la lettura dell'elemento su cui il fuoco arriva taglia
+    /// cui esce (RDA-183): alta se uno spostamento del fuoco può ancora arrivare, o se poteva ancora
+    /// arrivare quando l'annuncio è entrato in coda (incarico 34, RDA-201), predefinita altrimenti. A quella predefinita la lettura dell'elemento su cui il fuoco arriva taglia
     /// l'annuncio dopo 0,8 secondi, o prima ancora che cominci; a quella alta VoiceOver lo dice per
     /// intero e legge l'elemento dopo. La priorità alta lo protegge da ciò che il sistema legge da sé,
     /// non da chi gioca: ogni suo gesto di navigazione lo interrompe, come sempre (misurato).
-    private func pubblica(_ annuncio: NSAttributedString) {
-        guard Self.finestra.eAperta(a: ProcessInfo.processInfo.systemUptime) else {
+    private func pubblica(_ inCoda: AnnuncioInCoda) {
+        let annuncio = inCoda.testo
+        guard Self.finestra.alta(accodatoA: inCoda.accodatoA, esceA: ProcessInfo.processInfo.systemUptime) else {
             UIAccessibility.post(notification: .announcement, argument: annuncio)
             return
         }

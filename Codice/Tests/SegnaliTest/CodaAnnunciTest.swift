@@ -128,6 +128,22 @@ final class CodaAnnunciTest: XCTestCase {
         XCTAssertFalse(finestra.eAperta(a: 19.9), "un istante di prima della richiesta non vi cade")
     }
 
+    /// L'annuncio ACCODATO mentre la finestra è aperta esce a priorità alta anche se esce dopo che si è chiusa
+    /// (incarico 34; RDA-201): è uno dei fatti della stessa azione, accodato dietro un annuncio lungo che
+    /// accompagna il cambio di schermata. Quando quello finisce VoiceOver legge l'elemento su cui il fuoco è
+    /// arrivato, e a priorità predefinita quella lettura taglierebbe il secondo prima che cominci: le notizie
+    /// dietro l'annuncio dell'inverno cominciato e della primavera, che il tester non ha mai sentito. Resta alto
+    /// l'annuncio accodato prima e uscito a finestra aperta (RDA-183); resta predefinito quello accodato e uscito
+    /// a finestra chiusa.
+    func test_02_5_5_1_l_annuncio_accodato_a_finestra_aperta_esce_alto_anche_dopo() {
+        var finestra = FinestraDelFuoco()
+        finestra.chiesto(a: 10)
+        XCTAssertTrue(finestra.alta(accodatoA: 10.1, esceA: 24.3), "accodato con l'inverno, esce dopo l'annuncio lungo")
+        XCTAssertTrue(finestra.alta(accodatoA: 9, esceA: 10.5), "accodato prima, esce mentre il fuoco arriva")
+        XCTAssertFalse(finestra.alta(accodatoA: 15, esceA: 16), "accodato e uscito a finestra chiusa")
+        XCTAssertFalse(FinestraDelFuoco().alta(accodatoA: 1, esceA: 2), "senza richieste del fuoco, mai")
+    }
+
     // MARK: - La conferma del fuoco (incarico 32, RDA-192)
 
     /// VoiceOver ha portato il fuoco su un altro elemento della schermata: la richiesta si rinnova, una volta

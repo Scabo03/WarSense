@@ -28,7 +28,7 @@ anno; nella seconda campagna ascolta, alla chiusura che apre l'estate, l'arrivo 
 nel secondo inverno paga il mantenimento dell'addestramento; nella terza primavera rilegge le forze.
   python3 scripts/tester.py <cartella> <formato> <giornate> regno due-anni [tieni=Cervo] [solo=Corvo]
       [tieni2=…] [solo2=Falco] ["addestra=Falco: 12"] [contatto] …
-Con «presa» (incarico 32) il tester gioca UNA CAMPAGNA DEL REGNO per prendere il quartier generale avversario (01
+Con «presa» (incarico 32; dall'incarico 34 con «riordino» il primo giorno riordina un gruppo) il tester gioca UNA CAMPAGNA DEL REGNO per prendere il quartier generale avversario (01
 §5.18.3): manda avanti i gruppi armati più forti («colonne=1» quanti), che entrano nella casella del quartier generale,
 combatte le battaglie che nascono, tiene la casella e ascolta le giornate che mancano finché la campagna si conclude; poi
 legge la dichiarazione di conclusione e torna in patria.
@@ -996,6 +996,10 @@ def presa_del_quartier_generale():
         diario("osservazione_tester", testo="la campagna non si è aperta")
         return
     colonne = int(PARAMETRI.get("colonne", "1"))
+    # Con «riordino» (incarico 34) il primo giorno si riordina un gruppo dal suo pannello, come nei due anni: per primo
+    # quello con la cavalleria, il cui sciame da nove fa in battaglia il passo che spende tutto il turno.
+    if "riordino" in OPZIONI:
+        riordina_un_gruppo(1)
     battaglie = 0
     for g in range(1, GIORNATE + 1):
         if conclusa():
@@ -1115,6 +1119,8 @@ def main():
     if len(sys.argv) > 4 and sys.argv[4] == "regno":
         if "presa" in OPZIONI:
             presa_del_quartier_generale()
+            diario("conteggi", **CONTEGGI)
+            print("CONTEGGI " + json.dumps(CONTEGGI, ensure_ascii=False), flush=True)
             diario("fine", stato="presa")
         elif "richiamo" in OPZIONI:
             richiamo_dell_esercito()
