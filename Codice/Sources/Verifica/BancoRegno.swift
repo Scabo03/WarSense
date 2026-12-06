@@ -131,19 +131,31 @@ public struct SondaInvariantiRegno: Sendable {
         return (armate.reduce(0) { $0 + $1.atomiTotali }, armate.count)
     }
 
-    /// GLI UOMINI RIENTRATI SONO NELLE FORZE (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico
-    /// 34): dopo il rientro dalla campagna, i reparti di ogni gruppo che aveva lasciato il fronte perché non
-    /// formava più uno sciame sono nella formazione che l'esito dice averli accolti, o in una formazione
-    /// propria col nome del gruppo quando nessuna li accoglie. Contati qui per conto proprio, reparto per
-    /// reparto.
-    public func controllaGliUominiRientrati(esito: EsitoCampagna, dopo: StatoRegno) -> [Violazione] {
+    /// GLI UOMINI RIENTRATI SONO NELLE FORZE (01 §4.10.2, §4.10.2.1; decisione del titolare del 5 dicembre 2026;
+    /// incarico 34), contati qui per conto proprio sulla campagna conclusa e sul regno dopo il rientro. Tre cose:
+    /// gli atomi che l'esito porta al regno sono quelli dei gruppi del giocatore rimasti sul fronte, degli arrivi
+    /// mai giunti e degli uomini rientrati in patria durante la campagna — nessuno si perde fra il fronte e il
+    /// regno —; l'esito dichiara accolti tanti atomi quanti ne sono rientrati; e ogni formazione che li accoglie
+    /// ha, dopo il rientro, almeno quegli atomi della loro specie, mentre chi non è accolto da nessuno è una
+    /// formazione propria, col nome del gruppo e i suoi reparti, tenuta in patria.
+    public func controllaGliUominiRientrati(esito: EsitoCampagna, dopo: StatoRegno, campagna: StatoCampagna) -> [Violazione] {
+        func atomi(_ reparti: [Reparto]) -> Int { reparti.reduce(0) { $0 + $1.atomi } }
+        let rientrati = (campagna.rientratiInPatria ?? []).filter { $0.parte == .giocatore }.reduce(0) { $0 + $1.atomi }
+        let sulFronte = campagna.gruppiOrdinati.filter { $0.parte == .giocatore }.reduce(0) { $0 + atomi($1.composizione) }
+        let inArrivo = (campagna.arriviInAttesa ?? []).reduce(0) { $0 + atomi($1.composizione) }
+        guard Self.atomi(esito.superstiti) == sulFronte + inArrivo + rientrati,
+              (esito.rientratiInPatria ?? []).reduce(0, { $0 + atomi($1.composizione) }) == rientrati
+        else { return [.rientratiNonAccolti] }
         for rientro in esito.rientratiInPatria ?? [] {
             guard let formazione = dopo.forze.formazioni.first(where: { $0.nome == (rientro.accoltaDa ?? rientro.unita) })
             else { return [.rientratiNonAccolti] }
-            var restano = formazione.composizione
+            if rientro.accoltaDa == nil {
+                if formazione.composizione != rientro.composizione || !formazione.inPatria { return [.rientratiNonAccolti] }
+                continue
+            }
             for reparto in rientro.composizione {
-                guard let posto = restano.firstIndex(of: reparto) else { return [.rientratiNonAccolti] }
-                restano.remove(at: posto)
+                let dellaSpecie = formazione.composizione.filter { $0.specie == reparto.specie }.reduce(0) { $0 + $1.atomi }
+                if dellaSpecie < reparto.atomi { return [.rientratiNonAccolti] }
             }
         }
         return []
@@ -752,6 +764,7 @@ public struct BancoRegno: Sendable {
             var respinte = 0, primaRespinta: String?
             var repartiRientrati: [(formazione: IdentificatoreDati, reparto: Reparto)] = []
             var gruppiRientrati = 0, gruppiAvversariRientrati = 0, atomiAvversariRientratiInPatria = 0
+            var dopoIlRientro: [String: Int] = [:]
             if motoreRegno.valida(.apriCampagna(fronte: fronte.identificatore), stato: stato).eValido {
                 guard let base = scenari[fronte.scenario] else { throw Errore.fronteSenzaScenario(fronte.scenario) }
                 var prima = stato
@@ -781,7 +794,8 @@ public struct BancoRegno: Sendable {
                 giornate = partita.giornate
                 respinte = partita.proposteAvversarieRespinte ?? 0
                 primaRespinta = partita.primaPropostaRespinta
-                guard let esito = PonteRegnoCampagna.esito(da: statoCampagna, fronte: fronte.identificatore) else {
+                guard let esito = PonteRegnoCampagna.esito(da: statoCampagna, fronte: fronte.identificatore,
+                                                           assetti: motoreRegno.valori.assetti) else {
                     // La campagna non si è conclusa al banco (una battaglia oltre i tetti: difetto noto
                     // dell'incarico 29): l'anno si registra fermo e la partita finisce qui.
                     giocati.append(Anno(
@@ -803,11 +817,21 @@ public struct BancoRegno: Sendable {
                 prima = stato
                 _ = motoreRegno.applicaEsito(esito, in: &stato)
                 sorveglia(prima, .rientroDallaCampagna(esito))
-                violazioni.formUnion(sonda.controllaGliUominiRientrati(esito: esito, dopo: stato)
+                violazioni.formUnion(sonda.controllaGliUominiRientrati(esito: esito, dopo: stato, campagna: statoCampagna)
                     .map(SondaInvariantiRegno.codice(di:)))
                 let rientratiDalFronte = statoCampagna.rientratiInPatria ?? []
                 for rientro in esito.rientratiInPatria ?? [] {
                     for reparto in rientro.composizione { repartiRientrati.append((rientro.accoltaDa ?? rientro.unita, reparto)) }
+                }
+                // Gli atomi di ciascuna specie che le formazioni che li hanno accolti hanno subito dopo il rientro: in
+                // primavera devono esserci ancora (gli uomini entrano nel totale della loro specie, e non si
+                // riconoscono più a sé).
+                for (nome, reparto) in repartiRientrati {
+                    let chiave = "\(nome)|\(reparto.archetipo)|\(reparto.leva.map(String.init) ?? "")"
+                    if dopoIlRientro[chiave] == nil {
+                        dopoIlRientro[chiave] = stato.forze.formazioni.first { $0.nome == nome }?.composizione
+                            .filter { $0.archetipo == reparto.archetipo && $0.leva == reparto.leva }.reduce(0) { $0 + $1.atomi } ?? 0
+                    }
                 }
                 gruppiRientrati = rientratiDalFronte.filter { $0.parte == .giocatore }.count
                 gruppiAvversariRientrati = rientratiDalFronte.filter { $0.parte == .avversario }.count
@@ -920,18 +944,16 @@ public struct BancoRegno: Sendable {
                 annoGiocato.notizie = notizieDellInverno
             }
             if gruppiRientrati + gruppiAvversariRientrati > 0 {
-                // Gli uomini rientrati alla primavera che segue: reparto per reparto, nella formazione che li ha
-                // accolti, con lo stesso archetipo, gli stessi atomi e lo stesso anno di leva (il miglioramento
-                // può essere cambiato d'inverno, per una spesa o per un mantenimento mancato).
+                // Gli uomini rientrati alla primavera che segue: nella formazione che li ha accolti, gli atomi della
+                // loro specie — archetipo e anno di leva; il miglioramento può essere cambiato d'inverno, per una spesa
+                // o per un mantenimento mancato — sono ancora quelli che c'erano subito dopo il rientro. Se il
+                // mantenimento ne ha sciolti, mancano.
                 var inPrimavera = 0
-                var forze = stato.forze.formazioni
                 for (nome, reparto) in repartiRientrati {
-                    guard let f = forze.firstIndex(where: { $0.nome == nome }),
-                          let r = forze[f].composizione.firstIndex(where: {
-                              $0.archetipo == reparto.archetipo && $0.atomi == reparto.atomi && $0.leva == reparto.leva })
-                    else { continue }
-                    inPrimavera += reparto.atomi
-                    forze[f].composizione.remove(at: r)
+                    let chiave = "\(nome)|\(reparto.archetipo)|\(reparto.leva.map(String.init) ?? "")"
+                    let ora = stato.forze.formazioni.first { $0.nome == nome }?.composizione
+                        .filter { $0.archetipo == reparto.archetipo && $0.leva == reparto.leva }.reduce(0) { $0 + $1.atomi } ?? 0
+                    if ora >= (dopoIlRientro[chiave] ?? Int.max) { inPrimavera += reparto.atomi }
                 }
                 annoGiocato.rientratiInPatria = RientratiDellAnno(
                     gruppi: gruppiRientrati, atomi: repartiRientrati.reduce(0) { $0 + $1.reparto.atomi },

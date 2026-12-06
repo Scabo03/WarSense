@@ -1,0 +1,47 @@
+# Le copie di laboratorio con cui si è trovata la causa dell'aumento delle battaglie senza un colpo (incarico 34).
+# Copie del codice in Applicazione/build-interattivo/lab34 (fuori dal repo, non consegnate), ciascuna con UNA modifica
+# dichiarata nel sorgente col commento «LABORATORIO»; banco del regno di StrumentoVerifica, 200 partite di 5 anni per condotta.
+# Righe: copia | tattico | condotta | battaglie senza un colpo (somma dai dati grezzi banco-del-regno.jsonl, campo senza_colpi).
+#   build34-senza-divisione      codice della build 34 (93d7b19), la condotta del banco non divide i gruppi
+#   prima-stesura-senza-divisione  codice della prima stesura della regola (6c69b1c), la condotta non divide
+#   prima-stesura-senza-divisione-senza-formazione-propria  idem, e senza formazioni armate rientrate gli uomini non formano una formazione propria
+#   seconda-stesura-con-divisione / -senza-divisione  la seconda stesura (gli uomini nel totale della loro specie; formazione
+#       propria tenuta in patria) col segno «in patria» conservato anche dal ritorno al regno avversario
+#   seconda-stesura-senza-reparti-a-se  idem con la divisione, ma il reparto che non trova la sua specie non entra da nessuna parte
+
+build34-senza-divisione | di serie | competente | 0
+build34-senza-divisione | di serie | prudente | 0
+build34-senza-divisione | di serie | mirata | 0
+build34-senza-divisione | pari | competente | 0
+build34-senza-divisione | pari | prudente | 0
+build34-senza-divisione | pari | mirata | 0
+prima-stesura-senza-divisione | di serie | competente | 3
+prima-stesura-senza-divisione | di serie | prudente | 0
+prima-stesura-senza-divisione | di serie | mirata | 33
+prima-stesura-senza-divisione | pari | competente | 2
+prima-stesura-senza-divisione | pari | prudente | 14
+prima-stesura-senza-divisione | pari | mirata | 14
+prima-stesura-senza-divisione-senza-formazione-propria | di serie | competente | 0
+prima-stesura-senza-divisione-senza-formazione-propria | di serie | prudente | 0
+prima-stesura-senza-divisione-senza-formazione-propria | di serie | mirata | 0
+prima-stesura-senza-divisione-senza-formazione-propria | pari | competente | 0
+prima-stesura-senza-divisione-senza-formazione-propria | pari | prudente | 0
+prima-stesura-senza-divisione-senza-formazione-propria | pari | mirata | 0
+seconda-stesura-con-divisione | di serie | competente | 33
+seconda-stesura-con-divisione | di serie | prudente | 0
+seconda-stesura-con-divisione | di serie | mirata | 0
+seconda-stesura-con-divisione | pari | competente | 16
+seconda-stesura-con-divisione | pari | prudente | 0
+seconda-stesura-con-divisione | pari | mirata | 0
+seconda-stesura-senza-divisione | di serie | competente | 0
+seconda-stesura-senza-divisione | di serie | prudente | 0
+seconda-stesura-senza-divisione | di serie | mirata | 0
+seconda-stesura-senza-divisione | pari | competente | 0
+seconda-stesura-senza-divisione | pari | prudente | 0
+seconda-stesura-senza-divisione | pari | mirata | 0
+seconda-stesura-senza-reparti-a-se | di serie | competente | 14
+seconda-stesura-senza-reparti-a-se | di serie | prudente | 0
+seconda-stesura-senza-reparti-a-se | di serie | mirata | 0
+seconda-stesura-senza-reparti-a-se | pari | competente | 13
+seconda-stesura-senza-reparti-a-se | pari | prudente | 0
+seconda-stesura-senza-reparti-a-se | pari | mirata | 0

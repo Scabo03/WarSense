@@ -1,0 +1,7 @@
+# Il ritorno al regno avversario perdeva il segno «in patria» della formazione nata dagli uomini rientrati senza una
+# formazione armata che li accogliesse: la prova nuova, eseguita col codice di prima (mutante: la riga che ricrea la
+# formazione senza inPatria), fallisce; col codice corretto passa. (2026-12-06 01:39)
+
+MotoreTest/SuperstitiInPatriaTest.swift:202: error: -[MotoreTest.SuperstitiInPatriaTest test_01_4_10_2_nel_regno_avversario_la_formazione_senza_uno_sciame_resta_nel_suo_regno] : XCTAssertEqual failed: ("[false]") is not equal to ("[true]") 
+MotoreTest/SuperstitiInPatriaTest.swift:206: error: -[MotoreTest.SuperstitiInPatriaTest test_01_4_10_2_nel_regno_avversario_la_formazione_senza_uno_sciame_resta_nel_suo_regno] : XCTAssertFalse failed - nella primavera seguente non presidia 
+Test Case '-[MotoreTest.SuperstitiInPatriaTest test_01_4_10_2_nel_regno_avversario_la_formazione_senza_uno_sciame_resta_nel_suo_regno]' failed (0.113 seconds).

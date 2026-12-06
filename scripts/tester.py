@@ -38,6 +38,14 @@ dichiara perché non si può dare (01 §5.18.2, 02 §6.5.5), si ritira dalla bat
 prima rinuncia, poi conferma; legge la dichiarazione di conclusione e torna in patria.
   python3 scripts/tester.py <cartella> <formato> <giornate massime> regno richiamo resa
 
+Dall'incarico 34 i due anni del regno fanno anche ciò che la build 34 e la build 35 hanno portato: ascoltano le notizie
+sull'avversario a ogni schermata dell'inverno e in primavera (e le righe della patria che le portano); al primo giorno di
+ogni campagna aprono il riordino dal pannello di un gruppo — per primo quello con la cavalleria, che diventa uno sciame da
+nove — e lo confermano; in battaglia usano, appena si offre, il passo che spende tutto il volume del turno; dopo ogni
+battaglia ascoltano se un gruppo rientra in patria perché non forma più uno sciame (01 §4.10.2), ne leggono la voce nel
+registro della campagna, e a fine campagna cercano nella dichiarazione di conclusione chi ne accoglie gli uomini e, nella
+primavera seguente, quegli uomini fra le forze. Il diario chiude con i conti di ciò che è accaduto.
+
 «tieni=» le formazioni da tenere in patria il primo anno (separate da virgola); «solo=» la sola che parte;
 «tieni2=» e «solo2=» lo stesso per il secondo anno; «addestra=» l'inizio della scelta del reparto da
 addestrare (altrimenti la più costosa che lascia di che pagare la leva della quarta schermata).
@@ -172,6 +180,40 @@ def prossimo_nel_rotore(su=False):
     return sentito(tasto("su" if su else "giu", ("control", "option", "command"), 1.2))
 
 
+# ---------------------------------------------------------------- incarico 34: i conti del consolidamento
+
+# Quante volte, nella partita, sono accadute le cose che l'incarico 34 chiede di incontrare.
+CONTEGGI = {"battaglie": 0, "riordini_confermati": 0, "passi_di_tutto_il_turno": 0,
+            "rientri_in_patria_propri": 0, "rientri_avversari": 0, "notizie_annunciate": 0, "notizie_attese": 0}
+# Le frasi della dichiarazione di conclusione che dicono chi accoglie gli uomini rientrati, per cercarli in primavera.
+ACCOLTI = []
+
+
+def pronunce_intere(e):
+    """Le pronunce intere che il pilota ha letto dagli appunti, poi quelle troncate dal servizio delle prove."""
+    return [x.get("testo", "") for x in e.get("intere", []) if x.get("testo")] + e.get("ascoltate", [])
+
+
+def notizie_in_patria():
+    """Le righe delle notizie come la patria le mostra (02 §6.5.8): una per fronte, «Sul fronte …»."""
+    out = []
+    for n in etichette():
+        if n.startswith("Sul fronte ") and n not in out:
+            out.append(n)
+    return out
+
+
+def trascrivi_notizie(anno, quando, e):
+    """Ciò che VoiceOver ha pronunciato delle notizie quando sono arrivate, e le righe che la patria mostra."""
+    sentite = [p for p in pronunce_intere(e) if "Notizie sull'avversario" in p]
+    righe = notizie_in_patria()
+    CONTEGGI["notizie_attese"] += 1
+    if sentite:
+        CONTEGGI["notizie_annunciate"] += 1
+    diario("notizie", anno=anno, quando=quando, pronunciato=sentite, righe=righe,
+           esito="annunciate" if sentite else "NON ANNUNCIATE")
+
+
 # ---------------------------------------------------------------- la battaglia
 
 def evacua():
@@ -223,6 +265,10 @@ def battaglia():
             propri = []
             if ritirata:
                 evacua()
+        # Per prima la cavalleria (incarico 34): lo sciame da nove del riordino, il cui passo costa più del volume
+        # di un turno, lo fa soltanto se nel turno non si è ancora speso nulla.
+        a_cavallo = {c for c in propri for n in etichette() if n.startswith(c + ",") and "cavalleria" in n}
+        propri.sort(key=lambda c: 0 if c in a_cavallo else 1)
         for cella in propri[:4]:
             attiva(contiene=cella + ",")
             voci = etichette()
@@ -230,11 +276,20 @@ def battaglia():
             if scelta:
                 attiva(etichetta=scelta, tipo="pulsante")
             elif "Scegli la destinazione sulla griglia" in voci:
-                attiva(etichetta="Scegli la destinazione sulla griglia", tipo="pulsante")
+                designazione = attiva_e_ascolta(etichetta="Scegli la destinazione sulla griglia", tipo="pulsante", ascolto=4)
                 mete = [n for n in etichette() if re.search(r", libera, costa \d+, restano \d+$", n)]
+                # Il passo che spende tutto il volume del turno (01 §9.5.0.4; 02 §3.3.1): la cella lo dice al posto
+                # del costo e del residuo. Lo si fa la prima volta che si offre, poi soltanto se non c'è altro.
+                tutto = [n for n in etichette() if re.search(r"costa tutto il volume del turno, \d+$", n)]
                 # la meta più avanzata (riga più bassa) fra quelle raggiungibili
                 mete.sort(key=lambda n: int(re.search(r"riga (\d+)", n).group(1)))
-                if mete:
+                tutto.sort(key=lambda n: int(re.search(r"riga (\d+)", n).group(1)))
+                if tutto and (not mete or CONTEGGI["passi_di_tutto_il_turno"] == 0):
+                    e = attiva_e_ascolta(contiene=re.search(r"riga \d+, cella \d+", tutto[0]).group(0) + ",", ascolto=4)
+                    CONTEGGI["passi_di_tutto_il_turno"] += 1
+                    diario("passo_di_tutto_il_turno", cella=cella, meta=tutto[0], celle=tutto[:4],
+                           designazione=sentito_intero(designazione), sentito=sentito_intero(e))
+                elif mete:
                     attiva(contiene=re.search(r"riga \d+, cella \d+", mete[0]).group(0) + ",")
                 else:
                     attiva(contiene=cella + ",")
@@ -265,7 +320,9 @@ def battaglia():
     # Il congedo dice dove porta: «Torna sulla mappa» dalla build 33, «Torna all'inizio» prima (incarico 32).
     congedo = next((n for n in ("Torna sulla mappa", "Torna all'inizio") if n in etichette()), "Torna sulla mappa")
     diario("congedo", voce=congedo)
-    attiva(etichetta=congedo, tipo="pulsante", ascolto=3)
+    CONTEGGI["battaglie"] += 1
+    e = attiva_e_ascolta(etichetta=congedo, tipo="pulsante", ascolto=8)
+    ascoltato = [sentito_intero(e)]
     # Il ripiegamento, se lo sconfitto ha più caselle: la prima voce del pannello.
     voci = etichette()
     if "Campagna conclusa" in voci:
@@ -277,9 +334,27 @@ def battaglia():
         caselle = [v for v in voci if v.startswith("In riga ")]
         diario("ripiegamento_proposto", caselle=caselle)
         if caselle:
-            e = attiva(etichetta=caselle[0], tipo="pulsante", ascolto=3)
-            diario("ripiegamento_scelto", casella=caselle[0], sentito=sentito(e))
-    diario("ritorno_in_campagna", stato=tocco_magico())
+            e = attiva_e_ascolta(etichetta=caselle[0], tipo="pulsante", ascolto=6)
+            diario("ripiegamento_scelto", casella=caselle[0], sentito=sentito_intero(e))
+            ascoltato.append(sentito_intero(e))
+    # Un gruppo che esce dallo scontro senza atomi per uno sciame lascia la mappa e rientra in patria (01 §4.10.2;
+    # incarico 34): lo si sente dopo l'esito, col nome e gli atomi; quello avversario rientra nel suo regno.
+    tutto = " | ".join(ascoltato)
+    propri = re.findall(r"[^|]*? esc(?:e|ono) dalla battaglia con \d+ atom[oi][^|]*?rientr(?:a|ano) in patria", tutto)
+    avversari = re.findall(r"La formazione avversaria esce dalla battaglia con \d+ atom[oi][^|]*?rientra nel suo regno", tutto)
+    if propri:
+        CONTEGGI["rientri_in_patria_propri"] += len(propri)
+        attiva_e_ascolta(etichetta="Registro della campagna", tipo="pulsante", ascolto=3)
+        voci = [n for n in etichette() if n.startswith("Giorno ")]
+        diario("rientro_in_patria", parte="propria", sentito=propri,
+               registro=[v for v in voci if "rientrat" in v][:4], esito="nel registro" if any("rientrat" in v for v in voci)
+               else "NON NEL REGISTRO")
+        if "Chiudi il registro" in etichette():
+            attiva(etichetta="Chiudi il registro", tipo="pulsante", ascolto=2)
+    if avversari:
+        CONTEGGI["rientri_avversari"] += len(avversari)
+        diario("rientro_in_patria", parte="avversaria", sentito=avversari)
+    diario("ritorno_in_campagna", sentito=tutto, stato=tocco_magico())
 
 
 # ---------------------------------------------------------------- la campagna
@@ -564,6 +639,52 @@ def giorno_dallo_stato():
     return int(m.group(1)) if m else None
 
 
+def righe_del_riordino():
+    return [n for n in etichette() if n.startswith("Sciami da ") or n.startswith("Il resto")]
+
+
+def riordina_un_gruppo(anno):
+    """Il riordino dal pannello di un gruppo, confermato (01 §4.8.2; 02 §9.5, §10.3.1; incarico 34). Per primo il
+    gruppo che ha la cavalleria: sceglie uno sciame da nove (togliendo prima quelli da sei), e il resto si raggruppa
+    da sé; un altro gruppo, se quello non c'è, cambia la prima taglia che la schermata offre."""
+    candidati = [n for n in etichette() if re.search(r"riga \d+, casella \d+", n) and armato(n)]
+    candidati.sort(key=lambda n: 0 if "cavalleria" in n else 1)
+    for etichetta in candidati:
+        casella = re.search(r"riga \d+, casella \d+", etichetta).group(0)
+        attiva(contiene=casella + ",")
+        voci = etichette()
+        if "Riordina gli assetti" not in voci:
+            if PANNELLO["chiudi"] in voci:
+                attiva(etichetta=PANNELLO["chiudi"], tipo="pulsante")
+            continue
+        e = attiva_e_ascolta(etichetta="Riordina gli assetti", tipo="pulsante", ascolto=6)
+        diario("riordino_aperto", anno=anno, gruppo=etichetta, sentito=sentito_intero(e), fuoco=e.get("dopo"),
+               righe=righe_del_riordino())
+        if "Sciami da 9 atomi: nessuno" in righe_del_riordino():
+            for _ in range(4):
+                sei = next((n for n in righe_del_riordino() if n.startswith("Sciami da 6 atomi: ") and not n.endswith("nessuno")), None)
+                if not sei:
+                    break
+                attiva(etichetta=sei, tipo="pulsante", ascolto=3)
+            scelta = attiva_e_ascolta(etichetta="Sciami da 9 atomi: nessuno", tipo="pulsante", ascolto=5)
+        else:
+            riga = next((n for n in righe_del_riordino() if n.startswith("Sciami da ")), None)
+            scelta = attiva_e_ascolta(etichetta=riga, tipo="pulsante", ascolto=5) if riga else {}
+        diario("riordino_scelto", anno=anno, righe=righe_del_riordino(), sentito=sentito_intero(scelta))
+        e = attiva_e_ascolta(etichetta="Conferma il riordino: spende la giornata", tipo="pulsante", ascolto=8)
+        s = sentito_intero(e)
+        riuscito = "riordina gli assetti" in s or "riordinano gli assetti" in s
+        diario("riordino_confermato", anno=anno, gruppo=etichetta, sentito=s, fuoco=e.get("dopo"),
+               esito="riordinato" if riuscito else "NON RIORDINATO")
+        if riuscito:
+            CONTEGGI["riordini_confermati"] += 1
+            return True
+        if "Annulla il riordino" in etichette():
+            attiva(etichetta="Annulla il riordino", tipo="pulsante")
+    diario("osservazione_tester", testo="nessun gruppo ha offerto un riordino che si potesse confermare", anno=anno)
+    return False
+
+
 def campagna_dell_anno(anno):
     """La campagna di un anno: le prime giornate muovendo i gruppi, le altre chiuse col comando; la
     chiusura che apre una stagione si ascolta a lungo, perché è lì che arrivano dalla patria le reclute
@@ -579,6 +700,10 @@ def campagna_dell_anno(anno):
     if "Torna in patria" not in etichette() and not conclusa():
         diario("osservazione_tester", testo="la campagna non si è aperta", anno=anno, sentito=sentito_intero(e))
         return False
+    # Chi il giocatore ha davanti (incarico 34): al secondo anno è il presidio che l'inverno avversario ha rinforzato.
+    diario("avversari_sulla_mappa", anno=anno, caselle=[n for n in etichette()
+                                                         if re.search(r"riga \d+, casella \d+", n) and "avversari" in n])
+    riordina_un_gruppo(anno)
     battaglie = 0
     for g in range(1, GIORNATE + 1):
         if conclusa():
@@ -615,7 +740,15 @@ def campagna_dell_anno(anno):
         diario("osservazione_tester", testo="la campagna non si è conclusa nelle giornate giocate", anno=anno)
         return False
     cmd({"azione": "schermata", "nome": f"{FORMATO}-conclusione-anno-{anno}", "ascolto": 0.3})
-    diario("dichiarazione_di_conclusione", anno=anno, pronunce=letta_per_intero(), battaglie=battaglie)
+    pronunce = letta_per_intero()
+    diario("dichiarazione_di_conclusione", anno=anno, pronunce=pronunce, battaglie=battaglie)
+    # Chi accoglie gli uomini dei gruppi rientrati in patria (01 §4.10.2.1): li si cercherà nella primavera seguente.
+    accolti = [p for p in pronunce if "ne accoglie gli uomini" in p or "ne accolgono gli uomini" in p
+               or "resta una formazione a sé" in p or "restano una formazione a sé" in p]
+    ACCOLTI.extend(accolti)
+    if accolti or CONTEGGI["rientri_in_patria_propri"]:
+        diario("rientri_nella_conclusione", anno=anno, righe=accolti,
+               esito="dichiarati" if accolti else "NESSUNA VOCE DI CHI LI ACCOGLIE")
     e = attiva_e_ascolta(etichetta="Torna in patria", tipo="pulsante", ascolto=4)
     diario("ritorno_in_patria", anno=anno, fuoco=e.get("dopo"), forze=[f["riga"] for f in forze_in_patria()])
     return True
@@ -639,7 +772,9 @@ def inverno_dei_due_anni(anno):
     dell'addestramento per chi lo porta; al primo inverno l'addestramento mirato dalla scelta del reparto
     (dopo aver toccato una scelta impedita, se c'è) e, alla quarta schermata, una leva che sarà pronta in
     estate; poi la primavera. Restituisce le forze lette in primavera."""
-    e = attiva_e_ascolta(etichetta="Attendi l'inverno", tipo="pulsante", ascolto=10)
+    e = cmd({"azione": "attiva", "etichetta": "Attendi l'inverno", "tipo": "pulsante", "ascolto": 45, "quiete": 5,
+             "intere": "ogni"})
+    trascrivi_notizie(anno, "schermata 1", e)
     nomi = etichette()
     diario("inverno", anno=anno, sentito=sentito_intero(e), fuoco=e.get("dopo"),
            riserve=[n for n in nomi if RISERVA.match(n)],
@@ -698,7 +833,9 @@ def inverno_dei_due_anni(anno):
         elif PANNELLO["chiudi"] in etichette():
             attiva(etichetta=PANNELLO["chiudi"], tipo="pulsante")
     for stazione in (2, 3, 4):
-        e = attiva_e_ascolta(etichetta=f"Prosegui alla schermata {stazione} di 4", tipo="pulsante", ascolto=3.5)
+        e = cmd({"azione": "attiva", "etichetta": f"Prosegui alla schermata {stazione} di 4", "tipo": "pulsante",
+                 "ascolto": 40, "quiete": 5, "intere": "ogni"})
+        trascrivi_notizie(anno, f"schermata {stazione}", e)
         leve = []
         for n in etichette():
             if n.startswith("Leva di") and "Costa" in n and n not in leve:
@@ -711,8 +848,18 @@ def inverno_dei_due_anni(anno):
                    lavori=[n for n in etichette() if n.startswith("Leva di") and "Costa" not in n])
         else:
             diario("osservazione_tester", testo="alla quarta schermata la leva di fanteria leggera non si può ordinare")
-    e = attiva_e_ascolta(etichetta="Prosegui alla primavera", tipo="pulsante", ascolto=10)
+    e = cmd({"azione": "attiva", "etichetta": "Prosegui alla primavera", "tipo": "pulsante", "ascolto": 45, "quiete": 5,
+             "intere": "ogni"})
+    trascrivi_notizie(anno + 1, "primavera", e)
     forze = forze_in_patria()
+    # Gli uomini rientrati che la conclusione ha detto accolti: nella primavera seguente sono fra le forze.
+    for frase in ACCOLTI:
+        m = re.search(r"in patria con (.+?), e (\w+) ne accolg", frase)
+        if m:
+            riga = next((f["riga"] for f in forze if f["nome"] == m.group(2)), "")
+            diario("rientrati_in_primavera", anno=anno + 1, frase=frase, riga=riga,
+                   esito="presenti" if m.group(1) in riga else "NON TROVATI NELLA RIGA")
+    ACCOLTI.clear()
     diario("primavera", anno=anno + 1, sentito=sentito_intero(e), fuoco=e.get("dopo"),
            riserve=[n for n in etichette() if RISERVA.match(n)], forze=[f["riga"] for f in forze])
     cmd({"azione": "schermata", "nome": f"{FORMATO}-primavera-anno-{anno + 1}", "ascolto": 0.3})
@@ -974,6 +1121,8 @@ def main():
             diario("fine", stato="richiamo")
         elif "due-anni" in OPZIONI:
             due_anni_del_regno()
+            diario("conteggi", **CONTEGGI)
+            print("CONTEGGI " + json.dumps(CONTEGGI, ensure_ascii=False), flush=True)
             diario("fine", stato="due anni del regno")
         else:
             anno_del_regno()

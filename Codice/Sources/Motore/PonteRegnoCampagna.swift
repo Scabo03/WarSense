@@ -223,16 +223,18 @@ public enum PonteRegnoCampagna {
     /// in tempo a ricevere, ancora in arrivo: non erano mai partiti. E con loro tornano gli uomini dei
     /// gruppi che avevano lasciato il fronte perché non formavano più uno sciame, che si uniscono alle
     /// formazioni armate rientrate secondo la regola delle specie (`ForzeDelRegno.coiRientrati`; 01
-    /// §4.10.2; incarico 34): l'esito dice anche chi li ha accolti. Le battaglie vinte e perse si
+    /// §4.10.2; incarico 34), entrando nel totale della loro specie con gli `assetti` dati: l'esito dice anche
+    /// chi li ha accolti. Le battaglie vinte e perse si
     /// contano sul registro, che le annota tutte (01 §5.17.1).
-    public static func esito(da stato: StatoCampagna, fronte: IdentificatoreDati) -> EsitoCampagna? {
+    public static func esito(da stato: StatoCampagna, fronte: IdentificatoreDati,
+                             assetti: Assetti? = nil) -> EsitoCampagna? {
         guard let conclusione = stato.conclusione, let calendario = stato.calendario else { return nil }
         let rientrati = stato.rientratiInPatria ?? []
         let (tornati, rientri) = ForzeDelRegno.coiRientrati(
             stato.gruppiOrdinati
                 .filter { $0.parte == .giocatore }
                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
-            rientrati: rientrati.filter { $0.parte == .giocatore })
+            rientrati: rientrati.filter { $0.parte == .giocatore }, assetti: assetti)
         var superstiti = tornati
         for arrivo in stato.arriviInAttesa ?? [] {
             superstiti.append(FormazioneDelRegno(nome: arrivo.nome, categoria: arrivo.categoria,
@@ -253,7 +255,7 @@ public enum PonteRegnoCampagna {
             stato.gruppiOrdinati
                 .filter { $0.parte == .avversario }
                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
-            rientrati: rientrati.filter { $0.parte == .avversario }).formazioni
+            rientrati: rientrati.filter { $0.parte == .avversario }, assetti: assetti).formazioni
         return EsitoCampagna(fronte: fronte, anno: calendario.anno, modo: conclusione.modo,
                              vincitore: conclusione.vincitore, giornate: conclusione.giorno,
                              battaglieVinte: vinte, battagliePerse: perse,

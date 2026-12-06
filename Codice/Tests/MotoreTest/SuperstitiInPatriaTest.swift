@@ -8,9 +8,11 @@ import Contenuti
 /// uomini tornano coi superstiti a fine campagna e restano nel totale del regno, disponibili l'anno seguente coi
 /// loro tratti. Come si ricompongono lo dicono le regole della seconda tappa sulle specie e sui nomi (RDA-194):
 /// ciascun reparto si unisce alla formazione armata, fra quelle che rientrano dalla stessa campagna, che ha più
-/// atomi della sua stessa specie; se nessuna ne ha, alla più numerosa; a parità, alla prima. Il gruppo da cui
-/// venivano non esiste più, e il suo nome torna libero. Se dalla campagna non rientra alcuna formazione armata,
-/// formano una formazione propria col nome di prima. Vale identico per le due parti.
+/// atomi della sua stessa specie, ed entra nel totale di quella specie — gli sciami che la formazione aveva
+/// restano, e i nuovi si raggruppano coi suoi resti —; a parità, nella prima. I reparti la cui specie nessuna
+/// formazione armata rientrata ha restano insieme come formazione propria col nome di prima, che nasce tenuta in
+/// patria: i suoi atomi non formano uno sciame. Se tutti trovano la loro specie, il gruppo non esiste più e il suo
+/// nome torna libero. Vale identico per le due parti.
 final class SuperstitiInPatriaTest: XCTestCase {
 
     var valori: ValoriDiGioco!
@@ -82,10 +84,11 @@ final class SuperstitiInPatriaTest: XCTestCase {
                                         Mio(nome: "falco", composizione: [fl(6, leva: 1)]),
                                         Mio(nome: "orso", composizione: [fl(3)], categoria: "ricognizione")],
                                  rientrati: [corvo])
-        let esito = try XCTUnwrap(PonteRegnoCampagna.esito(da: stato, fronte: "guado"))
-        // I fanti leggeri dell'anno 1 vanno a Falco, che ne ha sei; i pesanti senza anno a Lupo, che ne ha otto.
-        XCTAssertEqual(composizione(esito.superstiti, "falco"), [fl(6, leva: 1), fl(2, leva: 1)])
-        XCTAssertEqual(composizione(esito.superstiti, "lupo"), [fl(18), fp(8), fp(3)])
+        let esito = try XCTUnwrap(PonteRegnoCampagna.esito(da: stato, fronte: "guado", assetti: valori.assetti))
+        // I fanti leggeri dell'anno 1 vanno a Falco, che ne ha sei; i pesanti senza anno a Lupo, che ne ha otto. Entrano
+        // nel totale della loro specie: un reparto solo, che la divisione non può staccare da solo.
+        XCTAssertEqual(composizione(esito.superstiti, "falco"), [fl(8, leva: 1)])
+        XCTAssertEqual(composizione(esito.superstiti, "lupo"), [fl(18), fp(11)])
         XCTAssertEqual(composizione(esito.superstiti, "orso"), [fl(3)], "gli esploratori non accolgono nessuno")
         XCTAssertNil(composizione(esito.superstiti, "corvo"), "il gruppo da cui venivano non esiste più")
         XCTAssertEqual(esito.rientratiInPatria, [
@@ -97,41 +100,74 @@ final class SuperstitiInPatriaTest: XCTestCase {
         let riga = try JSONEncoder().encode(esito)
         XCTAssertEqual(try JSONDecoder().decode(EsitoCampagna.self, from: riga), esito)
         let senza = try XCTUnwrap(PonteRegnoCampagna.esito(
-            da: try conclusa(miei: [Mio(nome: "lupo", composizione: [fl(18)])], rientrati: []), fronte: "guado"))
+            da: try conclusa(miei: [Mio(nome: "lupo", composizione: [fl(18)])], rientrati: []), fronte: "guado",
+            assetti: valori.assetti))
         XCTAssertNil(senza.rientratiInPatria)
         XCTAssertFalse(String(decoding: try JSONEncoder().encode(senza), as: UTF8.self).contains("rientrati"))
     }
 
-    func test_01_4_10_2_senza_la_loro_specie_si_uniscono_alla_formazione_armata_piu_numerosa_e_a_parita_alla_prima() throws {
-        let cavalieri = RientroInPatria(parte: .giocatore, nome: "corvo", categoria: .armato, composizione: [cav(2)])
-        let piuNumerosa = try XCTUnwrap(PonteRegnoCampagna.esito(
+    /// Entrando nel totale della propria specie gli uomini non disfano gli sciami che la formazione aveva: restano, e
+    /// i nuovi si raggruppano da sé coi resti di quella specie (01 §4.10, §4.11). Diciotto fanti in uno sciame da
+    /// diciotto, più tre: uno sciame da diciotto e uno da tre; diciannove (diciotto e un resto), più due: diciotto e
+    /// tre, nessuno fuori.
+    func test_01_4_10_2_entrando_nel_totale_gli_uomini_non_disfano_gli_sciami_della_formazione() throws {
+        let regole = RegoleDegliAssetti(valori.assetti)
+        for (prima, rientrati, attesa) in [(18, 3, [18, 3]), (19, 2, [18, 3]), (18, 2, [18])] {
+            let lupo = Reparto(archetipo: "fanteria_leggera", atomi: prima, ripartizione: [18])
+            let esito = try XCTUnwrap(PonteRegnoCampagna.esito(
+                da: try conclusa(miei: [Mio(nome: "lupo", composizione: [lupo])],
+                                 rientrati: [RientroInPatria(parte: .giocatore, nome: "corvo", categoria: .armato,
+                                                             composizione: [fl(rientrati)])]),
+                fronte: "guado", assetti: valori.assetti))
+            let tornato = try XCTUnwrap(composizione(esito.superstiti, "lupo"))
+            XCTAssertEqual(tornato.count, 1, "\(prima) più \(rientrati): un reparto solo")
+            XCTAssertEqual(tornato.first?.atomi, prima + rientrati)
+            XCTAssertEqual(tornato.first.map { regole.effettiva($0) }, attesa, "\(prima) più \(rientrati): gli sciami di Lupo restano")
+        }
+    }
+
+    /// I reparti la cui specie nessuna formazione armata rientrata ha restano una formazione propria, col nome di
+    /// prima, tenuta in patria: messi a sé dentro un'altra formazione, la divisione li avrebbe staccati da soli. A
+    /// parità di atomi della specie accoglie la prima formazione nell'ordine del regno. Le reclute ancora in arrivo e
+    /// gli esploratori non accolgono nessuno, nemmeno se hanno la stessa specie.
+    func test_01_4_10_2_senza_la_loro_specie_restano_una_formazione_propria_tenuta_in_patria() throws {
+        let cavalieri = RientroInPatria(parte: .giocatore, nome: "corvo", categoria: .armato, composizione: [cav(2), fl(1)])
+        let senzaSpecie = try XCTUnwrap(PonteRegnoCampagna.esito(
             da: try conclusa(miei: [Mio(nome: "lupo", composizione: [fl(6)]), Mio(nome: "falco", composizione: [fp(8)])],
-                             rientrati: [cavalieri]), fronte: "guado"))
-        XCTAssertEqual(piuNumerosa.rientratiInPatria, [RientroNelleForze(unita: "corvo", composizione: [cav(2)], accoltaDa: "falco")])
-        XCTAssertEqual(composizione(piuNumerosa.superstiti, "falco"), [fp(8), cav(2)])
+                             rientrati: [cavalieri]), fronte: "guado", assetti: valori.assetti))
+        XCTAssertEqual(senzaSpecie.rientratiInPatria, [
+            RientroNelleForze(unita: "corvo", composizione: [fl(1)], accoltaDa: "lupo"),
+            RientroNelleForze(unita: "corvo", composizione: [cav(2)], accoltaDa: nil)])
+        XCTAssertEqual(composizione(senzaSpecie.superstiti, "lupo"), [fl(7)])
+        XCTAssertEqual(composizione(senzaSpecie.superstiti, "falco"), [fp(8)], "la più numerosa non accoglie chi non è della sua specie")
+        XCTAssertEqual(senzaSpecie.superstiti.formazioni.last,
+                       FormazioneDelRegno(nome: "corvo", categoria: .armato, composizione: [cav(2)], inPatria: true))
+        let fanti = RientroInPatria(parte: .giocatore, nome: "corvo", categoria: .armato, composizione: [fl(2)])
         let pari = try XCTUnwrap(PonteRegnoCampagna.esito(
-            da: try conclusa(miei: [Mio(nome: "lupo", composizione: [fl(8)]), Mio(nome: "falco", composizione: [fp(8)])],
-                             rientrati: [cavalieri]), fronte: "guado"))
+            da: try conclusa(miei: [Mio(nome: "lupo", composizione: [fl(8)]), Mio(nome: "falco", composizione: [fl(8)])],
+                             rientrati: [fanti]), fronte: "guado", assetti: valori.assetti))
         XCTAssertEqual(pari.rientratiInPatria?.map(\.accoltaDa), ["lupo"], "a parità, la prima nell'ordine del regno")
-        // Chi è ancora in arrivo dalla patria non era partito, e gli esploratori non sono un gruppo armato: non
-        // accolgono nessuno, nemmeno se hanno la stessa specie.
-        let fanti = RientroInPatria(parte: .giocatore, nome: "corvo", categoria: .armato, composizione: [fl(2, leva: 1)])
+        let dellAnnoUno = RientroInPatria(parte: .giocatore, nome: "corvo", categoria: .armato, composizione: [fl(2, leva: 1)])
         let conArrivo = try XCTUnwrap(PonteRegnoCampagna.esito(
             da: try conclusa(miei: [Mio(nome: "lupo", composizione: [fp(4)]),
                                     Mio(nome: "orso", composizione: [fl(3, leva: 1)], categoria: "ricognizione")],
                              arrivi: [.init(giorno: 31, nome: "lince", composizione: [.init(archetipo: "fanteria_leggera", atomi: 6, leva: 1)])],
-                             rientrati: [fanti]), fronte: "guado"))
-        XCTAssertEqual(conArrivo.rientratiInPatria?.map(\.accoltaDa), ["lupo"])
+                             rientrati: [dellAnnoUno]), fronte: "guado", assetti: valori.assetti))
+        XCTAssertEqual(conArrivo.rientratiInPatria?.map(\.accoltaDa), [nil])
         XCTAssertEqual(composizione(conArrivo.superstiti, "lince"), [fl(6, leva: 1)])
+        XCTAssertEqual(composizione(conArrivo.superstiti, "orso"), [fl(3, leva: 1)])
     }
 
     func test_01_4_10_2_se_nessuna_formazione_armata_rientra_formano_una_formazione_propria_col_nome_di_prima() throws {
         let corvo = RientroInPatria(parte: .giocatore, nome: "corvo", categoria: .armato, composizione: [fl(2)])
         let esito = try XCTUnwrap(PonteRegnoCampagna.esito(
             da: try conclusa(miei: [Mio(nome: "orso", composizione: [fl(3)], categoria: "ricognizione")], rientrati: [corvo]),
-            fronte: "guado"))
+            fronte: "guado", assetti: valori.assetti))
         XCTAssertEqual(esito.superstiti.formazioni.map(\.nome), ["orso", "corvo"])
-        XCTAssertEqual(esito.superstiti.formazioni.last, FormazioneDelRegno(nome: "corvo", categoria: .armato, composizione: [fl(2)]))
+        // Nasce tenuta in patria: due fanti non formano uno sciame, e non scendono sul fronte da soli l'anno dopo. Il
+        // giocatore può mandarla in primavera, come ogni formazione.
+        XCTAssertEqual(esito.superstiti.formazioni.last,
+                       FormazioneDelRegno(nome: "corvo", categoria: .armato, composizione: [fl(2)], inPatria: true))
         XCTAssertEqual(esito.rientratiInPatria, [RientroNelleForze(unita: "corvo", composizione: [fl(2)], accoltaDa: nil)])
     }
 
@@ -142,10 +178,41 @@ final class SuperstitiInPatriaTest: XCTestCase {
                                  suoi: [[fl(6)], [fp(8)]],
                                  rientrati: [RientroInPatria(parte: .avversario, nome: "muflone", categoria: .armato,
                                                              composizione: [fp(2)])])
-        let esito = try XCTUnwrap(PonteRegnoCampagna.esito(da: stato, fronte: "guado"))
-        XCTAssertEqual(esito.superstitiAvversari?.formazioni.map(\.composizione), [[fl(6)], [fp(8), fp(2)]])
+        let esito = try XCTUnwrap(PonteRegnoCampagna.esito(da: stato, fronte: "guado", assetti: valori.assetti))
+        XCTAssertEqual(esito.superstitiAvversari?.formazioni.map(\.composizione), [[fl(6)], [fp(10)]])
         XCTAssertNil(esito.rientratiInPatria, "il ritorno avversario non si dichiara in patria: i suoi nomi non si dicono")
         XCTAssertEqual(composizione(esito.superstiti, "lupo"), [fl(18)], "gli uomini avversari non entrano nel regno del giocatore")
+        // Se dal fronte non rientra alcuna sua formazione armata, i suoi uomini restano nel suo regno, e non vanno al
+        // fronte: nella primavera seguente il presidio non ha un gruppo che non può combattere.
+        var annientato = try conclusa(miei: [Mio(nome: "lupo", composizione: [fl(18)])], suoi: [[fl(6)]],
+                                      rientrati: [RientroInPatria(parte: .avversario, nome: "muflone", categoria: .armato,
+                                                                  composizione: [fp(2)])])
+        for gruppo in annientato.gruppiOrdinati where gruppo.parte == .avversario { annientato.gruppi[gruppo.id] = nil }
+        let soli = try XCTUnwrap(PonteRegnoCampagna.esito(da: annientato, fronte: "guado", assetti: valori.assetti))
+        XCTAssertEqual(soli.superstitiAvversari?.formazioni.map(\.inPatria), [true])
+        XCTAssertEqual(soli.superstitiAvversari?.sulFronteInPrimavera, [], "non scende sul fronte")
+    }
+
+    /// Nel regno avversario la formazione nata dagli uomini rientrati senza una formazione armata che li accogliesse
+    /// resta nel suo regno: rientrando dal fronte conserva il segno «in patria», e l'anno dopo non presidia il fronte
+    /// (incarico 34). Prima della correzione il ritorno al regno avversario ricreava le formazioni senza quel segno, e
+    /// al banco del regno la formazione senza uno sciame tornava sul fronte: battaglie senza un colpo.
+    func test_01_4_10_2_nel_regno_avversario_la_formazione_senza_uno_sciame_resta_nel_suo_regno() throws {
+        var regno = try motore.statoIniziale()
+        regno = motore.applica(.apriCampagna(fronte: "guado"), stato: regno).0
+        let esito = EsitoCampagna(
+            fronte: "guado", anno: 1, modo: .annientamento, vincitore: .giocatore, giornate: 20,
+            battaglieVinte: 1, battagliePerse: 0, superstiti: regno.forze,
+            superstitiAvversari: .sciami(formazioni: [FormazioneDelRegno(nome: "muflone", categoria: .armato,
+                                                                         composizione: [fp(2)], inPatria: true)],
+                                         prossimoNome: 0))
+        _ = motore.applicaEsito(esito, in: &regno)
+        let rientrata = try XCTUnwrap(regno.regnoAvversario).regno.forze.formazioni.filter { $0.atomiTotali == 2 }
+        XCTAssertEqual(rientrata.map(\.inPatria), [true], "resta nel suo regno")
+        regno = motore.applicaConIlGoverno(.attendiInverno, stato: regno).0
+        for _ in 1...MomentoDellAnno.stazioniInvernali { regno = motore.applicaConIlGoverno(.prosegui, stato: regno).0 }
+        let presidio = try XCTUnwrap(regno.regnoAvversario).forze(sul: "guado").sulFronteInPrimavera
+        XCTAssertFalse(presidio.contains { $0.composizione == [fp(2)] }, "nella primavera seguente non presidia il fronte")
     }
 
     // MARK: - Nel regno: l'anno seguente
@@ -169,12 +236,12 @@ final class SuperstitiInPatriaTest: XCTestCase {
         campagna.rientratiInPatria = [RientroInPatria(parte: .giocatore, nome: "corvo", categoria: .armato,
                                                       composizione: [fl(2)])]
         campagna.conclusione = ConclusioneCampagna(modo: .inverno, vincitore: nil, giorno: 90)
-        let esito = try XCTUnwrap(PonteRegnoCampagna.esito(da: campagna, fronte: "guado"))
+        let esito = try XCTUnwrap(PonteRegnoCampagna.esito(da: campagna, fronte: "guado", assetti: valori.assetti))
         let primaDelRientro = atomi(regno.forze)
         _ = motore.applicaEsito(esito, in: &regno)
         XCTAssertNil(composizione(regno.forze, "corvo"))
         let lupo = try XCTUnwrap(composizione(regno.forze, "lupo"))
-        XCTAssertEqual(lupo.last, fl(2), "i due fanti sono con Lupo")
+        XCTAssertEqual(lupo.first { $0.archetipo == "fanteria_leggera" }?.atomi, 20, "i due fanti sono con Lupo, nel suo totale")
         XCTAssertEqual(atomi(regno.forze), primaDelRientro - 4, "dei sei fanti di Corvo ne mancano quattro: i caduti")
         XCTAssertEqual(regno.registro.last?.fatto,
                        .superstitiRientrati(RientroNelleForze(unita: "corvo", composizione: [fl(2)], accoltaDa: "lupo")))

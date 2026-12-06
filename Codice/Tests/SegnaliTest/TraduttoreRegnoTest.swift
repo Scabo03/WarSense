@@ -272,7 +272,7 @@ final class TraduttoreRegnoTest: XCTestCase {
         XCTAssertEqual(voci.count, 7, "i premi restano l'ultima voce")
         let daSola = RientroNelleForze(unita: "lince", composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 2)], accoltaDa: nil)
         XCTAssertEqual(traduttore.rientro(daSola),
-                       "Lince è rientrata in patria con 2 atomi di fanteria leggera, e resta una formazione a sé: nessuna formazione armata è rientrata dal fronte")
+                       "Lince è rientrata in patria con 2 atomi di fanteria leggera, e resta una formazione a sé, tenuta in patria: nessuna formazione rientrata ha uomini della stessa specie")
         XCTAssertEqual(traduttore.voceDiRegistro(VoceRegistroPatria(numero: 0, anno: 1, stagione: .autunno,
                                                                     fatto: .superstitiRientrati(rientri[0])), fase: .arcaica).testo,
                        "Anno 1, autunno: Corvo è rientrato in patria con 2 atomi di fanteria leggera, e Lupo ne accoglie gli uomini")

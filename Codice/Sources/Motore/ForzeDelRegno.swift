@@ -290,8 +290,10 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
             } else {
                 continue
             }
+            // Chi rientra tenuto in patria — gli uomini di un gruppo che non formava più uno sciame, quando dal
+            // fronte non rientrava alcuna formazione armata (01 §4.10.2.1; incarico 34) — resta nel suo regno.
             esito.append(FormazioneDelRegno(nome: nome, categoria: formazione.categoria,
-                                            composizione: formazione.composizione))
+                                            composizione: formazione.composizione, inPatria: formazione.inPatria))
             rientrate.append(nome)
         }
         return (.sciami(formazioni: esito, prossimoNome: prossimo), rientrate)
@@ -301,38 +303,40 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
 
     /// Le formazioni che rientrano da una campagna, con gli uomini dei gruppi che avevano lasciato il fronte
     /// perché non formavano più uno sciame (incarico 34). Le regole sono quelle della seconda tappa sulle
-    /// specie e sui nomi (RDA-194). Ciascun reparto rientrato si unisce, fra le formazioni ARMATE che
-    /// rientrano dalla stessa campagna — non quelle che il regno teneva in patria né le reclute che non vi
-    /// erano ancora arrivate, che non erano partite —, a quella che ha più atomi della sua stessa specie
-    /// (archetipo, miglioramento, anno di leva): i resti di una specie completano gli sciami della stessa
-    /// specie e di nessun'altra (S31h), e il reparto conserva i suoi tratti, che il mantenimento e i
-    /// miglioramenti distinguono. Se nessuna ha quella specie, si unisce alla più numerosa; a parità, alla
-    /// prima nell'ordine. Vi entra come reparto a sé, senza ripartizione: sul fronte i totali della stessa
-    /// specie sono uno solo, e la ripartizione che la formazione aveva dato ai propri resta. Il gruppo da cui
-    /// venivano non esiste più, e il suo nome torna libero, come quello di ogni formazione che cessa (RDA-178).
-    /// Se dalla campagna non rientra alcuna formazione armata, gli uomini formano una formazione propria col
-    /// nome e la categoria che il gruppo aveva: il nome è della formazione e vive finché essa vive (RDA-175).
-    public static func coiRientrati(_ superstiti: [FormazioneDelRegno], rientrati: [RientroInPatria])
+    /// specie e sui nomi (RDA-194). Ciascun reparto rientrato entra nel TOTALE della sua specie (archetipo,
+    /// miglioramento, anno di leva) nella formazione ARMATA che, fra quelle che rientrano dalla stessa campagna,
+    /// ne ha più atomi — a parità, la prima nell'ordine —: i resti di una specie completano gli sciami della
+    /// stessa specie e di nessun'altra (S31h), gli sciami che la formazione aveva restano e i nuovi atomi si
+    /// raggruppano coi suoi resti (01 §4.10, §4.11), e il reparto conserva i tratti che il mantenimento e i
+    /// miglioramenti distinguono. Non accolgono nessuno le formazioni tenute in patria e le reclute che non
+    /// erano arrivate, che non erano partite, né quelle che non sono armate. I reparti la cui specie nessuna
+    /// formazione armata rientrata ha restano insieme, come FORMAZIONE PROPRIA col nome e la categoria che il
+    /// gruppo aveva — il nome è della formazione e vive finché essa vive (RDA-175) —, che nasce TENUTA IN PATRIA:
+    /// i loro atomi non formano uno sciame, e da soli non lo formerebbero mai, perché nessun totale della loro
+    /// specie li attende. Il giocatore può mandarla al fronte in primavera, come ogni formazione (RDA-176); il
+    /// regno avversario non la manda. Messi a sé dentro un'altra formazione, la divisione — che stacca reparti
+    /// interi (S31j) — avrebbe potuto staccarli da soli, e rimettere sul fronte un gruppo senza uno sciame:
+    /// misurato al banco, erano battaglie senza un colpo (incarico 34). Se tutti i reparti trovano la loro specie,
+    /// il gruppo non esiste più e il suo nome torna libero, come quello di ogni formazione che cessa (RDA-178).
+    /// Senza gli assetti — i valori costruiti a mano dalle prove — il reparto entra nella formazione a sé.
+    public static func coiRientrati(_ superstiti: [FormazioneDelRegno], rientrati: [RientroInPatria],
+                                    assetti: Assetti? = nil)
         -> (formazioni: [FormazioneDelRegno], rientri: [RientroNelleForze]) {
         var formazioni = superstiti
         var rientri: [RientroNelleForze] = []
         let candidate = superstiti.indices.filter { superstiti[$0].categoria.eArmata && superstiti[$0].arrivo == nil }
         for gruppo in rientrati {
-            guard !candidate.isEmpty else {
-                formazioni.append(FormazioneDelRegno(nome: gruppo.nome, categoria: gruppo.categoria,
-                                                     composizione: gruppo.composizione))
-                rientri.append(RientroNelleForze(unita: gruppo.nome, composizione: gruppo.composizione, accoltaDa: nil))
-                continue
-            }
             var accolti: [(indice: Int, reparti: [Reparto])] = []
+            var soli: [Reparto] = []
             for reparto in gruppo.composizione {
                 func dellaSpecie(_ indice: Int) -> Int {
                     formazioni[indice].composizione.filter { $0.specie == reparto.specie }.reduce(0) { $0 + $1.atomi }
                 }
-                let misura: (Int) -> Int = candidate.contains { dellaSpecie($0) > 0 } ? dellaSpecie
-                                                                                     : { formazioni[$0].atomiTotali }
-                var scelta = candidate[0]
-                for indice in candidate.dropFirst() where misura(indice) > misura(scelta) { scelta = indice }
+                guard var scelta = candidate.first(where: { dellaSpecie($0) > 0 }) else {
+                    soli.append(reparto.con(ripartizione: nil))
+                    continue
+                }
+                for indice in candidate where dellaSpecie(indice) > dellaSpecie(scelta) { scelta = indice }
                 if let posto = accolti.firstIndex(where: { $0.indice == scelta }) {
                     accolti[posto].reparti.append(reparto)
                 } else {
@@ -340,12 +344,44 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
                 }
             }
             for (indice, reparti) in accolti {
-                formazioni[indice].composizione += reparti
+                for reparto in reparti {
+                    formazioni[indice].composizione = Self.nelTotale(reparto, di: formazioni[indice].composizione,
+                                                                      assetti: assetti)
+                }
                 rientri.append(RientroNelleForze(unita: gruppo.nome, composizione: reparti,
                                                  accoltaDa: formazioni[indice].nome))
             }
+            if !soli.isEmpty {
+                formazioni.append(FormazioneDelRegno(nome: gruppo.nome, categoria: gruppo.categoria,
+                                                     composizione: soli, inPatria: true))
+                rientri.append(RientroNelleForze(unita: gruppo.nome, composizione: soli, accoltaDa: nil))
+            }
         }
         return (formazioni, rientri)
+    }
+
+    /// La composizione con un reparto rientrato dentro il totale della sua specie (01 §4.10.2.1): nel primo reparto
+    /// di quella specie, coi suoi atomi; la ripartizione tiene gli sciami che quel reparto aveva e raggruppa da sé i
+    /// suoi resti coi nuovi atomi, sicché resta ammessa e la scelta del giocatore non si perde. Se la specie non
+    /// c'è, o se gli assetti non sono noti, il reparto entra a sé.
+    static func nelTotale(_ nuovo: Reparto, di composizione: [Reparto], assetti: Assetti?) -> [Reparto] {
+        guard let assetti, let i = composizione.firstIndex(where: { $0.specie == nuovo.specie }) else {
+            return composizione + [nuovo.con(ripartizione: nil)]
+        }
+        let regole = RegoleDegliAssetti(assetti)
+        let vecchio = composizione[i]
+        let atomi = vecchio.atomi + nuovo.atomi
+        var ripartizione: [Int]? = nil
+        if vecchio.ripartizione != nil {
+            let sciami = regole.effettiva(vecchio)
+            let liberi = atomi - sciami.reduce(0, +)
+            ripartizione = regole.canonica(sciami + regole.automatica(archetipo: vecchio.archetipo, atomi: liberi),
+                                           archetipo: vecchio.archetipo, atomi: atomi)
+        }
+        var esito = composizione
+        esito[i] = Reparto(archetipo: vecchio.archetipo, atomi: atomi, miglioramento: vecchio.miglioramento,
+                           leva: vecchio.leva, ripartizione: ripartizione)
+        return esito
     }
 
     public enum ErroreForze: Error, Equatable {

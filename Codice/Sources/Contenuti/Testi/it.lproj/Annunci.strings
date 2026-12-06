@@ -637,10 +637,10 @@
 "regno.superstiti_accolti.maschile_plurale" = "%1$@ ne accolgono gli uomini";
 "regno.superstiti_accolti.femminile_plurale" = "%1$@ ne accolgono gli uomini";
 "regno.superstiti_rientrati_e_accolti" = "%1$@, e %2$@";
-"regno.superstiti_rientrati_da_soli.maschile" = "%1$@ è rientrato in patria con %2$@, e resta una formazione a sé: nessuna formazione armata è rientrata dal fronte";
-"regno.superstiti_rientrati_da_soli.femminile" = "%1$@ è rientrata in patria con %2$@, e resta una formazione a sé: nessuna formazione armata è rientrata dal fronte";
-"regno.superstiti_rientrati_da_soli.maschile_plurale" = "%1$@ sono rientrati in patria con %2$@, e restano una formazione a sé: nessuna formazione armata è rientrata dal fronte";
-"regno.superstiti_rientrati_da_soli.femminile_plurale" = "%1$@ sono rientrate in patria con %2$@, e restano una formazione a sé: nessuna formazione armata è rientrata dal fronte";
+"regno.superstiti_rientrati_da_soli.maschile" = "%1$@ è rientrato in patria con %2$@, e resta una formazione a sé, tenuta in patria: nessuna formazione rientrata ha uomini della stessa specie";
+"regno.superstiti_rientrati_da_soli.femminile" = "%1$@ è rientrata in patria con %2$@, e resta una formazione a sé, tenuta in patria: nessuna formazione rientrata ha uomini della stessa specie";
+"regno.superstiti_rientrati_da_soli.maschile_plurale" = "%1$@ sono rientrati in patria con %2$@, e restano una formazione a sé, tenuta in patria: nessuna formazione rientrata ha uomini della stessa specie";
+"regno.superstiti_rientrati_da_soli.femminile_plurale" = "%1$@ sono rientrate in patria con %2$@, e restano una formazione a sé, tenuta in patria: nessuna formazione rientrata ha uomini della stessa specie";
 "campagna.assetti_riordinati.maschile.sintetico" = "%@ riordina";
 "campagna.assetti_riordinati.femminile.sintetico" = "%@ riordina";
 "campagna.assetti_riordinati.maschile_plurale.sintetico" = "%@ riordinano";

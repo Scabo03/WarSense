@@ -176,7 +176,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 01 §4.10 | Resti contabilizzati, non schierabili, rientro automatico | A §2.4 (resti) |
 | 01 §4.10.1 | I resti non scendono in campo e tornano coi superstiti (versione 3.13) | A §3.3.2, A §12.10; RDA-194 |
 | 01 §4.10.2 | I superstiti che non formano più uno sciame lasciano la mappa e tornano in patria coi superstiti a fine campagna, coi loro tratti, per le due parti; il gioco lo dichiara e lo annota (versione 3.14; decisione del titolare del 5 dicembre 2026, che sostituisce la dispersione della 3.13) | A §3.3.2; 02 §6.5.7; RDA-194; scostamento S31g, chiuso |
-| 01 §4.10.2.1 | Gli uomini rientrati si uniscono, reparto per reparto, alla formazione armata rientrata con più atomi della loro specie, altrimenti alla più numerosa; senza formazioni armate rientrate, una formazione propria col nome di prima (versione 3.14; scelta di costruzione) | A §3.3.2; RDA-194 |
+| 01 §4.10.2.1 | Gli uomini rientrati entrano, reparto per reparto, nel totale della loro specie nella formazione armata rientrata che ne ha di più; i reparti senza la loro specie restano una formazione propria col nome di prima, tenuta in patria (versione 3.14; scelta di costruzione) | A §3.3.2; RDA-194 |
 | 01 §4.11 | Nessuna identità fra battaglie; raggruppamento automatico minimo | A §2.4 |
 | 01 §4.11.1 | Chi non ha perso atomi conserva la ripartizione (versione 3.13) | A §3.3.2; RDA-194 |
 | 01 §4.12 | Reintegro solo con reclutamento in patria | A §3.5 (recluta) |

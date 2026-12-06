@@ -1,0 +1,32 @@
+frequenza | 1-prima-stesura-della-regola: dati grezzi identici da quelli della build 34; battaglie senza un colpo per cella: campagna_media/competente 2, campagna_piccola/competente 2
+frequenza | 2-seconda-stesura: dati grezzi identici da quelli della build 34; battaglie senza un colpo per cella: campagna_media/competente 2, campagna_piccola/competente 2
+frequenza | 3-regola-definitiva: dati grezzi identici da quelli della build 34; battaglie senza un colpo per cella: campagna_media/competente 2, campagna_piccola/competente 2
+frequenza-tattico-pari | 1-prima-stesura-della-regola: dati grezzi identici da quelli della build 34; battaglie senza un colpo per cella: 
+frequenza-tattico-pari | 2-seconda-stesura: dati grezzi identici da quelli della build 34; battaglie senza un colpo per cella: 
+frequenza-tattico-pari | 3-regola-definitiva: dati grezzi identici da quelli della build 34; battaglie senza un colpo per cella: 
+
+banco | cartella | condotta | anni | vinte | perse | battaglie | senza un colpo | uscite per stallo | ferme | anni con violazioni | anni con rientri | gruppi rientrati | atomi rientrati | atomi nella primavera seguente | gruppi avversari | atomi avversari
+regno | 4-con-il-regno-avversario | competente | 1000 | 222 | 238 | 1374 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+regno | 4-con-il-regno-avversario | prudente | 1000 | 379 | 0 | 2007 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+regno | 4-con-il-regno-avversario | mirata | 1000 | 855 | 0 | 1363 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+regno | 1-prima-stesura-della-regola | competente | 1000 | 210 | 246 | 1438 | 65 | 0 | 0 | 0 | 442 | 414 | 734 | 734 | 292 | 657
+regno | 1-prima-stesura-della-regola | prudente | 1000 | 382 | 1 | 2019 | 0 | 0 | 0 | 0 | 692 | 1151 | 2047 | 2047 | 609 | 1318
+regno | 1-prima-stesura-della-regola | mirata | 1000 | 826 | 3 | 1392 | 33 | 0 | 0 | 0 | 400 | 439 | 882 | 882 | 263 | 522
+regno | 2-seconda-stesura | competente | 1000 | 215 | 243 | 1454 | 64 | 0 | 0 | 0 | 446 | 422 | 753 | 617 | 296 | 666
+regno | 2-seconda-stesura | prudente | 1000 | 382 | 1 | 2019 | 0 | 0 | 0 | 0 | 692 | 1151 | 2047 | 1543 | 609 | 1318
+regno | 2-seconda-stesura | mirata | 1000 | 827 | 3 | 1391 | 35 | 0 | 0 | 0 | 400 | 443 | 920 | 738 | 263 | 512
+regno | 3-regola-definitiva | competente | 1000 | 215 | 243 | 1338 | 13 | 0 | 0 | 0 | 439 | 418 | 738 | 738 | 301 | 669
+regno | 3-regola-definitiva | prudente | 1000 | 385 | 1 | 2021 | 0 | 0 | 0 | 0 | 693 | 1148 | 2056 | 2056 | 604 | 1295
+regno | 3-regola-definitiva | mirata | 1000 | 854 | 0 | 1339 | 0 | 0 | 0 | 0 | 409 | 436 | 893 | 893 | 265 | 514
+regno-tattico-pari | 4-con-il-regno-avversario | competente | 1000 | 213 | 235 | 1228 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+regno-tattico-pari | 4-con-il-regno-avversario | prudente | 1000 | 487 | 2 | 1711 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+regno-tattico-pari | 4-con-il-regno-avversario | mirata | 1000 | 873 | 0 | 1292 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+regno-tattico-pari | 1-prima-stesura-della-regola | competente | 1000 | 217 | 234 | 1289 | 46 | 0 | 0 | 0 | 268 | 60 | 147 | 147 | 308 | 646
+regno-tattico-pari | 1-prima-stesura-della-regola | prudente | 1000 | 485 | 2 | 1792 | 14 | 0 | 0 | 0 | 348 | 97 | 215 | 215 | 378 | 1157
+regno-tattico-pari | 1-prima-stesura-della-regola | mirata | 1000 | 873 | 0 | 1326 | 14 | 0 | 0 | 0 | 230 | 49 | 104 | 104 | 246 | 503
+regno-tattico-pari | 2-seconda-stesura | competente | 1000 | 217 | 233 | 1280 | 44 | 0 | 0 | 0 | 266 | 59 | 144 | 103 | 307 | 644
+regno-tattico-pari | 2-seconda-stesura | prudente | 1000 | 485 | 2 | 1792 | 14 | 0 | 0 | 0 | 348 | 97 | 215 | 181 | 378 | 1157
+regno-tattico-pari | 2-seconda-stesura | mirata | 1000 | 873 | 0 | 1326 | 14 | 0 | 0 | 0 | 230 | 49 | 104 | 63 | 246 | 503
+regno-tattico-pari | 3-regola-definitiva | competente | 1000 | 213 | 233 | 1229 | 10 | 0 | 0 | 0 | 270 | 61 | 147 | 147 | 319 | 649
+regno-tattico-pari | 3-regola-definitiva | prudente | 1000 | 487 | 2 | 1711 | 0 | 0 | 0 | 0 | 330 | 97 | 217 | 217 | 367 | 1150
+regno-tattico-pari | 3-regola-definitiva | mirata | 1000 | 873 | 0 | 1292 | 0 | 0 | 0 | 0 | 229 | 50 | 107 | 107 | 246 | 508

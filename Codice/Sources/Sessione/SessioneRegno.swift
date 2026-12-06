@@ -194,7 +194,8 @@ public actor SessioneRegno {
     /// quello che la sua Sessione dà: l'esito ne è funzione pura (`PonteRegnoCampagna.esito`).
     public func riceviEsito(dalla campagna: StatoCampagna) throws -> [EventoRegno]? {
         guard let fronte = stato.campagna.fronteAperto,
-              let esito = PonteRegnoCampagna.esito(da: campagna, fronte: fronte) else { return nil }
+              let esito = PonteRegnoCampagna.esito(da: campagna, fronte: fronte, assetti: motore.valori.assetti)
+        else { return nil }
         return try concludiCampagna(esito)
     }
 

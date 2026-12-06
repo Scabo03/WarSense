@@ -350,6 +350,10 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// dei nomi dei gruppi, la stessa del fronte (`nomi-gruppi.json`). Non sta in `regno.json`: la
     /// legge il caricatore dal file che già la contiene, perché esista in un posto solo.
     public var nomiDelleUnita: [IdentificatoreDati] = []
+    /// GLI ASSETTI ammessi (`assetti.json`, 01 §4.7), contro cui il caricatore verifica le leve e le forze iniziali,
+    /// e con cui gli uomini che rientrano in patria entrano nel totale della loro specie (01 §4.10.2.1; incarico 34).
+    /// Non stanno in `regno.json`: li dà il caricatore. Nulli nei valori costruiti a mano dalle prove.
+    public var assetti: Assetti? = nil
 
     public init(giornatePerStagione: Int, quotaRiporto: Scalato, dotazioneIniziale: [String: Int],
                 renditaAnnua: [String: Int], premioBattagliaVinta: Scalato, premioCampagnaVinta: Scalato,
@@ -462,6 +466,7 @@ public enum CaricatoreRegno {
             throw ErroreDati(chiave: "errore.dati.file_malformato", file: fileDeiNomi)
         }
         valori.nomiDelleUnita = nomi.chiavi
+        valori.assetti = assetti
         try valida(valori, archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti, assetti: assetti)
         return valori
     }
