@@ -1,16 +1,18 @@
-# Corsa delle sessioni complete (scripts/esegui-sessioni-complete.sh, «sessioni-1»), avviata 04:22:27
-144 |         let esito = try XCTUnwrap(statoFinale.esito)
-145 |         let esitoRitorno = await schermata.partitaPerProva.esitoDiRitorno(battaglia, statoBattaglia: statoFinale)
-146 |         try await schermata.partitaPerProva.concludiBattaglia(battaglia, esito: esitoRitorno)
-    |                                             `- warning: result of call to 'concludiBattaglia(_:esito:)' is unused [#NoUsage]
-148 |         // «Riapri» la campagna dallo slot su disco: l'esito è tornato, e resta dopo il riavvio —
-  campagna per l'interfaccia (144): VERDE (durata prova 547.5s)
+# Corsa delle sessioni complete (scripts/esegui-sessioni-complete.sh, «sessioni-2»), 05:35:25–05:44:10, sul commit 7287f10
+== 1/2 Sessioni complete di CAMPAGNA per l'interfaccia (144) ==
+	/Users/lucascabini/Developer/WarSense/Applicazione/build/sessioni-complete-risultati.xcresult
+  campagna per l'interfaccia (144): VERDE (durata prova 517.2s)
 == 2/2 Sessioni complete HEADLESS: campagna e 32 di BATTAGLIA (Motore) ==
 Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_6_il_riepilogo_delle_sessioni_pareggia_con_il_dettaglio]' started.
-Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_6_il_riepilogo_delle_sessioni_pareggia_con_il_dettaglio]' passed (0.454 seconds).
-	 Executed 15 tests, with 0 failures (0 unexpected) in 4.389 (4.390) seconds
-	 Executed 15 tests, with 0 failures (0 unexpected) in 4.389 (4.390) seconds
-	 Executed 15 tests, with 0 failures (0 unexpected) in 4.389 (4.391) seconds
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_6_il_riepilogo_delle_sessioni_pareggia_con_il_dettaglio]' passed (0.467 seconds).
+	 Executed 15 tests, with 0 failures (0 unexpected) in 4.365 (4.366) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 4.365 (4.366) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 4.365 (4.366) seconds
   headless (campagna + 32 battaglia): VERDE
   esito scritto in esiti-sessioni-complete/esito.json: successo
 == Corsa separata: SUCCESSO ==
+
+# scripts/controlla-sessioni.py
+corsa separata delle sessioni complete: esito «successo», girata su 7287f10, codice a 7287f10 (data 2026-12-06T04:35:25Z)
+
+# La corsa precedente («sessioni-1», 04:22:27–04:31:42, su babcb48): successo

@@ -7,3 +7,5 @@ Test Suite 'All tests' failed at 2026-12-06 03:49:36.195.
 == Conteggio delle prove ospitate e d'interfaccia, dall'esecutore ==
   esecutore (xcresulttool summary): 173 prove eseguite fra ospitate e interfaccia — 173 passate, 0 fallite, 0 saltate; esito Passed
 == Collaudo completo: tutto verde ==
+
+# «collaudo-3», 04:14:14–04:22:12, commit babcb48: tutto verde, 173 prove ospitate e d'interfaccia su 173

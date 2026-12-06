@@ -1,0 +1,5 @@
+commit 6db9335, ramo incarico-34, righe di «git status --short»: 0, compilato in 2 s (date +%s) il 2026-12-06 05:19:59
+«git status --short» al momento della copia:
+
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 8776596dc469b63ef1afca50df9098ba0a7e1b0fe9c3d76816e77f27fdf6432d
+Xcode 27.2 Build version 27B52 
