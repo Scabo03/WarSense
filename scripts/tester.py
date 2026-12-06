@@ -1091,7 +1091,7 @@ def presa_del_quartier_generale():
         if ordine:
             in_marcia = [(c, e) for nome in ordine for c, e in armate
                          if re.search(r"\btu[oa] " + re.escape(nome) + r"\b", e, re.I)][:1]
-            meta = next((c for c, e in mappa.items() if c != suo and re.search(r"casella \d+, formazione avversaria,", e)),
+            meta = next((c for c, e in mappa.items() if c != suo and re.search(r"casella \d+, formazione avversaria(,|$)", e)),
                         suo)
         for c, e in in_marcia:
             if c == meta or ", in attesa" not in e or meta is None:

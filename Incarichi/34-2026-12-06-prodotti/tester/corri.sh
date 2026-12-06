@@ -24,7 +24,7 @@
 set -uo pipefail
 QUI="$(cd "$(dirname "$0")" && pwd)"
 RADICE="$(cd "$QUI/../../.." && pwd)"
-LAVORO="$RADICE/Applicazione/build/pilota-34"
+LAVORO="${TESTER_LAVORO:-$RADICE/Applicazione/build/pilota-34}"  # fuori da Applicazione/build, che il caricamento cancella, con TESTER_LAVORO
 ALBERO="$LAVORO/albero"
 DERIVATI="$LAVORO/derivati"
 APP="com.scabo.warsense"
