@@ -1,0 +1,72 @@
+# Le mutazioni della condotta ingenua e della misura di chi cerca la battaglia (incarico 35).
+# Strumento: questo script; prove: `swift test --filter CondottaIngenuaTest` (8 prove).
+# Per ogni mutazione: la riga cambiata e le prove che la rifiutano. «SOPRAVVISSUTA» vuol dire che nessuna prova la rifiuta.
+
+== M1 entra anche dove vede una formazione armata che non è sul quartier generale
+   file: Codice/Sources/Verifica/CondottaIngenua.swift
+   da:   guard casella == meta || !vedeUnArmata(casella),
+   a:    guard true,
+   UCCISA da 1 prove: test_incarico_35_l_ingenua_non_entra_dove_vede_una_formazione_armata_che_non_e_sul_quartier_generale
+     94: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_l_ingenua_non_entra_dove_vede_una_formazione_armata_che_non_e_sul_quartier_generale] : XCTAssertNil failed: "marcia(gruppo: gruppo-1, a: Motore.Cella(riga: 2, colonna: 2), giorni: 2)" - nessun'altra casella la avvicina: resta, e non atta
+     97: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_l_ingenua_non_entra_dove_vede_una_formazione_armata_che_non_e_sul_quartier_generale] : XCTAssertEqual failed: ("Optional(Motore.ComandoCampagna.marcia(gruppo: gruppo-1, a: Motore.Cella(riga: 2, colonna: 2), giorni: 2))") is not equal to 
+     97: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_l_ingenua_non_entra_dove_vede_una_formazione_armata_che_non_e_sul_quartier_generale] : XCTAssertEqual failed: ("Optional(Motore.ComandoCampagna.marcia(gruppo: gruppo-1, a: Motore.Cella(riga: 2, colonna: 2), giorni: 2))") is not equal to 
+
+== M2 senza provviste ma senza sosta dovuta continua a marciare
+   file: Codice/Sources/Verifica/CondottaIngenua.swift
+   da:   if gruppo.deveRifornirsi || gruppo.turniSenzaProvviste > 0 {
+   a:    if gruppo.deveRifornirsi {
+   UCCISA da 1 prove: test_incarico_35_l_ingenua_si_ferma_quando_le_provviste_finiscono
+     124: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_l_ingenua_si_ferma_quando_le_provviste_finiscono] : XCTAssertEqual failed: ("Optional(Motore.ComandoCampagna.marcia(gruppo: gruppo-1, a: Motore.Cella(riga: 3, colonna: 3), giorni: 1))") is not equal to ("Optional(Motore.ComandoCampagna.
+     124: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_l_ingenua_si_ferma_quando_le_provviste_finiscono] : XCTAssertEqual failed: ("Optional(Motore.ComandoCampagna.marcia(gruppo: gruppo-1, a: Motore.Cella(riga: 3, colonna: 3), giorni: 1))") is not equal to ("Optional(Motore.ComandoCampagna.
+     124: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_l_ingenua_si_ferma_quando_le_provviste_finiscono] : XCTAssertEqual failed: ("Optional(Motore.ComandoCampagna.marcia(gruppo: gruppo-1, a: Motore.Cella(riga: 3, colonna: 3), giorni: 1))") is not equal to ("Optional(Motore.ComandoCampagna.
+
+== M3 non entra nel quartier generale avversario quando lo vede difeso
+   file: Codice/Sources/Verifica/CondottaIngenua.swift
+   da:   guard casella == meta || !vedeUnArmata(casella),
+   a:    guard !vedeUnArmata(casella),
+   UCCISA da 2 prove: test_incarico_35_al_banco_del_regno_ogni_battaglia_ha_chi_l_ha_cercata, test_incarico_35_l_ingenua_marcia_dritta_verso_il_quartier_generale_avversario
+     251: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_al_banco_del_regno_ogni_battaglia_ha_chi_l_ha_cercata] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - la prova vale se qualche battaglia nasce
+     80: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_l_ingenua_marcia_dritta_verso_il_quartier_generale_avversario] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.Cella(riga: 1, colonna: 2))")
+
+== M4 marcia verso la casella che la allontana
+   file: Codice/Sources/Verifica/CondottaIngenua.swift
+   da:   guard distanza < adesso else { continue }
+   a:    guard distanza > adesso else { continue }
+   UCCISA da 4 prove: test_incarico_35_al_banco_del_regno_ogni_battaglia_ha_chi_l_ha_cercata, test_incarico_35_l_ingenua_decide_su_cio_che_vede_e_puo_cadere_in_un_agguato, test_incarico_35_l_ingenua_marcia_dritta_verso_il_quartier_generale_avversario, test_incarico_35_l_ingenua_non_entra_dove_vede_una_formazione_armata_che_non_e_sul_quartier_generale
+     251: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_al_banco_del_regno_ogni_battaglia_ha_chi_l_ha_cercata] : XCTAssertGreaterThan failed: ("0") is not greater than ("0") - la prova vale se qualche battaglia nasce
+     108: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_l_ingenua_decide_su_cio_che_vede_e_puo_cadere_in_un_agguato] : XCTAssertEqual failed: ("Optional(Motore.Cella(riga: 3, colonna: 3))") is not equal to ("Optional(Motore.Cella(riga: 2, colonna: 2))")
+     72: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_l_ingenua_marcia_dritta_verso_il_quartier_generale_avversario] : XCTAssertEqual failed: ("Optional(Motore.Cella(riga: 4, colonna: 4))") is not equal to ("Optional(Motore.Cella(riga: 3, colonna: 3))")
+
+== M5 la ricognizione non esplora
+   file: Codice/Sources/Verifica/CondottaIngenua.swift
+   da:   candidati.append(.esplorazione(gruppo: gruppo.id))
+   a:    candidati.append(.presidio(gruppo: gruppo.id))
+   UCCISA da 1 prove: test_incarico_35_la_ricognizione_esplora_e_la_formazione_non_armata_presidia
+     141: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_la_ricognizione_esplora_e_la_formazione_non_armata_presidia] : XCTAssertEqual failed: ("Optional(Motore.ComandoCampagna.presidio(gruppo: gruppo-1))") is not equal to ("Optional(Motore.ComandoCampagna.esplorazione(gruppo: gruppo-1))")
+
+== M6 chi ha cercato: il primo occupante letto al contrario
+   file: Codice/Sources/Verifica/MisuraFrequenzaBattaglie.swift
+   da:   if battaglia.primoOccupante == .avversario { return .dalGiocatore }
+   a:    if battaglia.primoOccupante == .giocatore { return .dalGiocatore }
+   UCCISA da 1 prove: test_incarico_35_chi_entra_dove_sta_l_altro_ha_cercato_la_battaglia
+     206: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_chi_entra_dove_sta_l_altro_ha_cercato_la_battaglia] : XCTAssertEqual failed: ("daEntrambi") is not equal to ("dalGiocatore")
+     214: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_chi_entra_dove_sta_l_altro_ha_cercato_la_battaglia] : XCTAssertEqual failed: ("dalGiocatore") is not equal to ("dallAvversario")
+     229: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_chi_entra_dove_sta_l_altro_ha_cercato_la_battaglia] : XCTAssertEqual failed: ("dalGiocatore") is not equal to ("daEntrambi")
+
+== M7 chi ha cercato: l'arrivo del giocatore nella stessa chiusura non si guarda
+   file: Codice/Sources/Verifica/MisuraFrequenzaBattaglie.swift
+   da:   if nellaGiornata, arrivo == battaglia.casella { return .daEntrambi }
+   a:    if nellaGiornata, arrivo == battaglia.casella { return .dallAvversario }
+   UCCISA da 1 prove: test_incarico_35_chi_entra_dove_sta_l_altro_ha_cercato_la_battaglia
+     229: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_chi_entra_dove_sta_l_altro_ha_cercato_la_battaglia] : XCTAssertEqual failed: ("dallAvversario") is not equal to ("daEntrambi")
+
+== M8 chi ha cercato: le battaglie cercate dal giocatore non si contano
+   file: Codice/Sources/Verifica/MisuraFrequenzaBattaglie.swift
+   da:   case .dalGiocatore: cercateDalGiocatore += 1
+   a:    case .dalGiocatore: cercateDalGiocatore += 0
+   UCCISA da 2 prove: test_incarico_35_al_banco_del_regno_ogni_battaglia_ha_chi_l_ha_cercata, test_incarico_35_la_stessa_partita_ingenua_due_volte_e_la_stessa
+     246: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_al_banco_del_regno_ogni_battaglia_ha_chi_l_ha_cercata] : XCTAssertEqual failed: ("0") is not equal to ("1") - ingenua/0/1
+     246: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_al_banco_del_regno_ogni_battaglia_ha_chi_l_ha_cercata] : XCTAssertEqual failed: ("0") is not equal to ("2") - ingenua/0/2
+     246: error: -[VerificaTest.CondottaIngenuaTest test_incarico_35_al_banco_del_regno_ogni_battaglia_ha_chi_l_ha_cercata] : XCTAssertEqual failed: ("0") is not equal to ("2") - ingenua/1/1
+
+mutazioni 8, uccise 8, sopravvissute 0

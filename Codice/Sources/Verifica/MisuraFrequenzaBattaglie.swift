@@ -28,12 +28,47 @@ import Motore
 /// - `mirata` (incarico 32): chi conosce la regola della presa del quartier generale (01 §5.18.3) e gioca
 ///   per quella (`CondottaMirata.swift`). Le altre due non la guardano, e restano com'erano perché le
 ///   misure degli incarichi 29 e 31 si confrontino.
+/// - `ingenua` (incarico 35): chi gioca come il tester — marcia dritta verso il quartier generale avversario,
+///   si ferma quando le provviste finiscono, e combatte soltanto quando lo raggiunge o quando viene raggiunta
+///   (`CondottaIngenua.swift`).
 ///
 /// Il seme varia SOLTANTO le scelte del giocatore: non tocca il Motore, che resta deterministico.
 public struct MisuraFrequenzaBattaglie: Sendable {
 
     public enum Condotta: String, CaseIterable, Sendable, Codable {
-        case competente, prudente, mirata
+        case competente, prudente, mirata, ingenua
+    }
+
+    /// CHI HA CERCATO UNA BATTAGLIA (incarico 35): chi è ENTRATO nella casella dove stava l'altro (01 §6.1.1:
+    /// basta la volontà di uno dei due, e chi arriva impone lo scontro). Lo dice il Motore, non lo strumento:
+    /// la battaglia in sospeso dichiara chi occupava per primo, e gli eventi della risoluzione dicono se nella
+    /// stessa chiusura il gruppo del giocatore ha compiuto una marcia verso quella casella.
+    public enum Cercata: String, Sendable {
+        /// Il gruppo del giocatore è entrato dove stava quello avversario, anche se appostato.
+        case dalGiocatore
+        /// Il gruppo avversario è entrato dove stava quello del giocatore, anche se appostato.
+        case dallAvversario
+        /// I due gruppi sono entrati nella casella nella stessa chiusura di giornata.
+        case daEntrambi
+    }
+
+    /// Chi ha cercato la battaglia in sospeso, dati gli eventi del passo che l'ha innescata.
+    static func cercata(_ battaglia: BattagliaInSospeso, eventi: [EventoCampagna]) -> Cercata {
+        if battaglia.primoOccupante == .avversario { return .dalGiocatore }
+        // Il primo occupante è il giocatore: o stava già lì, e allora è arrivato l'avversario, o sono arrivati
+        // tutti e due nella stessa chiusura (il Motore dà allora il primo turno al giocatore, S24d).
+        var nellaGiornata = false
+        for evento in eventi {
+            switch evento {
+            case .giornataChiusa(let giorno):
+                nellaGiornata = giorno == battaglia.giorno
+            case .marciaCompiuta(_, _, _, let arrivo):
+                if nellaGiornata, arrivo == battaglia.casella { return .daEntrambi }
+            default:
+                break
+            }
+        }
+        return .dallAvversario
     }
 
     public enum Fine: String, Sendable, Codable {
@@ -99,8 +134,25 @@ public struct MisuraFrequenzaBattaglie: Sendable {
         /// Com'era la battaglia che non si è conclusa e ha fermato la partita (incarico 32); nulla, e
         /// omesso dalla riga, quando la partita non si è fermata su una battaglia.
         public let diagnosi: DiagnosiBattaglia?
+        /// CHI HA CERCATO le battaglie della partita (incarico 35; `Cercata`): quante il giocatore, quante
+        /// l'avversario, quante entrambi nella stessa chiusura. La somma è il numero delle battaglie.
+        public var cercateDalGiocatore = 0
+        public var cercateDallAvversario = 0
+        public var cercateDaEntrambi = 0
+        /// Le chiusure di giornata in cui un gruppo armato del giocatore e uno dell'avversario stavano nella
+        /// stessa casella o in due caselle adiacenti senza una battaglia in sospeso (01 §6.1: due eserciti
+        /// possono restare fronte a fronte senza attaccarsi). Misura quanto a lungo nessuno dei due ha voluto.
+        public var giornateFronteAFronte = 0
+        /// Le giornate-gruppo che i gruppi armati del giocatore hanno passato senza provviste o in sosta di
+        /// rifornimento (01 §5.2.2.4), contate a ogni chiusura.
+        public var giornateSenzaProvviste = 0
         enum CodingKeys: String, CodingKey {
             case formato, condotta, seme, giornate, battaglie, vinte, perse, fine, diagnosi
+            case cercateDalGiocatore = "cercate_dal_giocatore"
+            case cercateDallAvversario = "cercate_dall_avversario"
+            case cercateDaEntrambi = "cercate_da_entrambi"
+            case giornateFronteAFronte = "giornate_fronte_a_fronte"
+            case giornateSenzaProvviste = "giornate_senza_provviste"
             case giornateDelleBattaglie = "giornate_delle_battaglie"
             case primaBattaglia = "prima_battaglia"
             case vinteSenzaPerdite = "vinte_senza_perdite"
@@ -195,6 +247,28 @@ public struct MisuraFrequenzaBattaglie: Sendable {
         /// La sonda degli invarianti dello stato, dopo ogni cambiamento dello stato; e il conteggio delle
         /// occupazioni dei quartieri generali fra uno stato e il successivo (incarico 32).
         var precedente = stato
+        var cercate: [String: Cercata] = [:]
+        var cercateDalGiocatore = 0, cercateDallAvversario = 0, cercateDaEntrambi = 0
+        var giornateFronteAFronte = 0, giornateSenzaProvviste = 0
+        /// Dopo ogni passo che può chiudere una giornata, con gli eventi che il Motore ne ha dato: chi ha
+        /// cercato le battaglie appena innescate, e — per ogni giornata chiusa — se le due parti sono rimaste
+        /// fronte a fronte e quanti gruppi armati del giocatore sono senza provviste. Si legge lo stato alla
+        /// fine del passo: se il passo ha chiuso più giornate di fila (tutti i gruppi in marcia lunga), le
+        /// posizioni sono quelle dell'ultima, e la giornata si conta una volta.
+        func osserva(_ eventi: [EventoCampagna]) {
+            for battaglia in stato.battaglieInSospeso where cercate[battaglia.identificatore] == nil {
+                cercate[battaglia.identificatore] = Self.cercata(battaglia, eventi: eventi)
+            }
+            guard eventi.contains(where: { if case .giornataChiusa = $0 { return true } else { return false } })
+            else { return }
+            let mie = stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata }
+            let sue = stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }
+            giornateSenzaProvviste += mie.filter { $0.turniSenzaProvviste > 0 || $0.sostaDovuta > 0 }.count
+            if stato.battaglieInSospeso.isEmpty, mie.contains(where: { mio in
+                sue.contains { stato.griglia.distanza(mio.posizione, $0.posizione) <= 1 } }) {
+                giornateFronteAFronte += 1
+            }
+        }
         func sorveglia() {
             let chiuse = stato.giorno - precedente.giorno + (stato.conclusione != nil && precedente.conclusione == nil ? 1 : 0)
             let viste = (sonda.controlla(stato: stato)
@@ -226,8 +300,16 @@ public struct MisuraFrequenzaBattaglie: Sendable {
                 }
                 let senzaPerdite = atomi(stato.gruppi[esito.gruppoGiocatore]?.composizione ?? []) == atomi(esito.composizioneGiocatore)
                     && atomi(stato.gruppi[esito.gruppoAvversario]?.composizione ?? []) == atomi(esito.composizioneAvversario)
-                _ = motore.applicaEsitoInCampagna(esito, in: &stato)
+                let eventiDelRitorno = motore.applicaEsitoInCampagna(esito, in: &stato)
                 sorveglia()
+                osserva(eventiDelRitorno)
+                // Si conta chi ha cercato le sole battaglie combattute: quelle che la conclusione della campagna
+                // lascia in sospeso non si combattono (01 §5.18.3.4) e non entrano in nessun conto.
+                switch cercate[battaglia.identificatore] ?? Self.cercata(battaglia, eventi: []) {
+                case .dalGiocatore: cercateDalGiocatore += 1
+                case .dallAvversario: cercateDallAvversario += 1
+                case .daEntrambi: cercateDaEntrambi += 1
+                }
                 giornateBattaglie.append(battaglia.giorno)
                 if battaglia.daImboscata { daImboscata += 1 }
                 if esito.sconfitto == .giocatore { perse += 1 } else { vinte += 1 }
@@ -266,11 +348,15 @@ public struct MisuraFrequenzaBattaglie: Sendable {
                 comando = condottaPrudente(stato: stato, vista: vista, generatore: &generatore)
             case .mirata:
                 comando = condottaMirata(stato: stato, vista: vista, seme: seme, generatore: &generatore)
+            case .ingenua:
+                comando = condottaIngenua(stato: stato, vista: vista, generatore: &generatore)
             }
             if let comando {
                 if motore.valida(comando, parte: .giocatore, stato: stato).eValido {
-                    stato = motore.applica(comando, parte: .giocatore, stato: stato).0
+                    let applicato = motore.applica(comando, parte: .giocatore, stato: stato)
+                    stato = applicato.0
                     sorveglia()
+                    osserva(applicato.1)
                 } else {
                     // Un ordine che il Motore respinge non si dà: il gruppo resta. Non accade con le due
                     // condotte (scelgono fra comandi validati), ma la misura non si ferma sull'errore.
@@ -312,18 +398,21 @@ public struct MisuraFrequenzaBattaglie: Sendable {
                     }
                     comandoAvversario = restare
                 }
-                stato = motore.applica(comandoAvversario, parte: .avversario, stato: stato).0
+                let applicato = motore.applica(comandoAvversario, parte: .avversario, stato: stato)
+                stato = applicato.0
                 sorveglia()
+                osserva(applicato.1)
             }
             // Nessuno attende e la giornata non si è chiusa: la chiude il tasto del giocatore (01 §5.6.0.6).
             if stato.gruppiInAttesa(di: .giocatore).isEmpty, stato.gruppiInAttesa(di: .avversario).isEmpty,
                stato.battaglieInSospeso.isEmpty, comando == nil {
-                _ = motore.concludiLaGiornataDelGiocatore(&stato)
+                let chiusura = motore.concludiLaGiornataDelGiocatore(&stato)
                 sorveglia()
+                osserva(chiusura.eventi)
             }
         }
         _ = passi
-        return (Partita(formato: formato, condotta: condotta, seme: seme,
+        var partita = Partita(formato: formato, condotta: condotta, seme: seme,
                        giornate: stato.giorno - giornoIniziale, battaglie: giornateBattaglie.count,
                        giornateDelleBattaglie: giornateBattaglie.map { $0 - giornoIniziale + 1 },
                        primaBattaglia: giornateBattaglie.first.map { $0 - giornoIniziale + 1 },
@@ -334,8 +423,13 @@ public struct MisuraFrequenzaBattaglie: Sendable {
                        motivoFerma: motivoFerma, violazioni: violazioni.sorted(),
                        giornoPrimaViolazione: giornoPrimaViolazione,
                        proposteAvversarieRespinte: proposteRespinte == 0 ? nil : proposteRespinte,
-                       primaPropostaRespinta: primaPropostaRespinta, diagnosi: diagnosi),
-                stato)
+                       primaPropostaRespinta: primaPropostaRespinta, diagnosi: diagnosi)
+        partita.cercateDalGiocatore = cercateDalGiocatore
+        partita.cercateDallAvversario = cercateDallAvversario
+        partita.cercateDaEntrambi = cercateDaEntrambi
+        partita.giornateFronteAFronte = giornateFronteAFronte
+        partita.giornateSenzaProvviste = giornateSenzaProvviste
+        return (partita, stato)
     }
 
     // MARK: - Le battaglie, come al banco
@@ -581,7 +675,7 @@ public enum FrequenzaBattaglieDaRigaDiComando {
         righe.append("frequenza.versione_valori=\(valori.versioneEffettiva)")
         righe.append(["frequenza.partite_per_cella=\(partite)", "giornate_massime=\(giornateMassime)",
                       "partite_giocate=\(giocate.count)", "partite_previste=\(compiti.count)"].joined(separator: ","))
-        righe.append("formato|condotta|partite|battaglie_ogni_10_giornate|battaglie_per_partita|prima_battaglia_mediana|partite_senza_battaglie|giornate_mediana|giornate_min|giornate_max|fine_avversario_senza_armati|fine_giocatore_senza_armati|fine_limite|ferma|giornate_mediane_fino_alla_fine_naturale|partite_con_violazioni|battaglie|vinte|perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi")
+        righe.append("formato|condotta|partite|battaglie_ogni_10_giornate|battaglie_per_partita|prima_battaglia_mediana|partite_senza_battaglie|giornate_mediana|giornate_min|giornate_max|fine_avversario_senza_armati|fine_giocatore_senza_armati|fine_limite|ferma|giornate_mediane_fino_alla_fine_naturale|partite_con_violazioni|battaglie|vinte|perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi|cercate_dal_giocatore|cercate_dall_avversario|cercate_da_entrambi|giornate_fronte_a_fronte|giornate_senza_provviste")
         for r in MisuraFrequenzaBattaglie.riepiloga(giocate) {
             let vinte = r.fini[.avversarioSenzaArmati, default: 0], perse = r.fini[.giocatoreSenzaArmati, default: 0]
             let alLimite = r.fini[.limite, default: 0], ferme = r.fini[.ferma, default: 0]
@@ -601,7 +695,10 @@ public enum FrequenzaBattaglieDaRigaDiComando {
                           "\(conViolazioni)",
                           somma { $0.battaglie }, somma { $0.vinte }, somma { $0.perse },
                           somma { $0.vinteSenzaPerdite }, somma { $0.perseSenzaPerdite },
-                          somma { $0.uscitePerStallo }, somma { $0.senzaColpi }].joined(separator: "|"))
+                          somma { $0.uscitePerStallo }, somma { $0.senzaColpi },
+                          somma { $0.cercateDalGiocatore }, somma { $0.cercateDallAvversario },
+                          somma { $0.cercateDaEntrambi }, somma { $0.giornateFronteAFronte },
+                          somma { $0.giornateSenzaProvviste }].joined(separator: "|"))
         }
         return Rapporto(grezzi: grezzi, testo: righe.joined(separator: "\n"), partite: giocate)
     }

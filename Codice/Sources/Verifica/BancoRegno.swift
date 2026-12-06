@@ -526,8 +526,20 @@ public struct BancoRegno: Sendable {
         /// I SUPERSTITI RIENTRATI IN PATRIA nell'anno (01 §4.10.2; incarico 34): nulli, e omessi dalla riga,
         /// negli anni in cui nessun gruppo ha lasciato il fronte perché non formava più uno sciame.
         public var rientratiInPatria: RientratiDellAnno? = nil
+        /// CHI HA CERCATO le battaglie della campagna dell'anno, e le giornate passate fronte a fronte e senza
+        /// provviste (incarico 35; `MisuraFrequenzaBattaglie.Partita`).
+        public var cercateDalGiocatore = 0
+        public var cercateDallAvversario = 0
+        public var cercateDaEntrambi = 0
+        public var giornateFronteAFronte = 0
+        public var giornateSenzaProvviste = 0
         enum CodingKeys: String, CodingKey {
             case seme, condotta, anno, fronte, conclusione, vincitore, giornate, battaglie, vinte, perse, diagnosi
+            case cercateDalGiocatore = "cercate_dal_giocatore"
+            case cercateDallAvversario = "cercate_dall_avversario"
+            case cercateDaEntrambi = "cercate_da_entrambi"
+            case giornateFronteAFronte = "giornate_fronte_a_fronte"
+            case giornateSenzaProvviste = "giornate_senza_provviste"
             // Le notizie misurate non entrano nella riga dell'anno — sono settantacinque per anno —: il
             // rapporto ne dà gli aggregati e un campione a parte.
             case avversari
@@ -770,6 +782,7 @@ public struct BancoRegno: Sendable {
             var battaglie = 0, vinte = 0, perse = 0, giornate = 0
             var vinteSenzaPerdite = 0, perseSenzaPerdite = 0, uscitePerStallo = 0, senzaColpi = 0
             var respinte = 0, primaRespinta: String?
+            var cercate = (giocatore: 0, avversario: 0, entrambi: 0), fronteAFronte = 0, senzaProvviste = 0
             var repartiRientrati: [(formazione: IdentificatoreDati, reparto: Reparto)] = []
             var gruppiRientrati = 0, gruppiAvversariRientrati = 0, atomiAvversariRientratiInPatria = 0
             var dopoIlRientro: [ChiaveDellaSpecie: Int] = [:]
@@ -800,13 +813,15 @@ public struct BancoRegno: Sendable {
                 vinteSenzaPerdite = partita.vinteSenzaPerdite; perseSenzaPerdite = partita.perseSenzaPerdite
                 uscitePerStallo = partita.uscitePerStallo; senzaColpi = partita.senzaColpi
                 giornate = partita.giornate
+                cercate = (partita.cercateDalGiocatore, partita.cercateDallAvversario, partita.cercateDaEntrambi)
+                fronteAFronte = partita.giornateFronteAFronte; senzaProvviste = partita.giornateSenzaProvviste
                 respinte = partita.proposteAvversarieRespinte ?? 0
                 primaRespinta = partita.primaPropostaRespinta
                 guard let esito = PonteRegnoCampagna.esito(da: statoCampagna, fronte: fronte.identificatore,
                                                            assetti: motoreRegno.valori.assetti) else {
                     // La campagna non si è conclusa al banco (una battaglia oltre i tetti: difetto noto
                     // dell'incarico 29): l'anno si registra fermo e la partita finisce qui.
-                    giocati.append(Anno(
+                    var fermo = Anno(
                         seme: seme, condotta: condotta, anno: stato.anno, fronte: fronte.identificatore,
                         conclusione: "ferma", vincitore: nil, giornate: giornate, battaglie: battaglie,
                         vinte: vinte, perse: perse, vinteSenzaPerdite: vinteSenzaPerdite,
@@ -819,7 +834,11 @@ public struct BancoRegno: Sendable {
                         riportato: [:], violazioni: violazioni.sorted(),
                         motivoFerma: partita.motivoFerma ?? partita.fine.rawValue,
                         proposteAvversarieRespinte: respinte, primaPropostaRespinta: primaRespinta,
-                        diagnosi: partita.diagnosi))
+                        diagnosi: partita.diagnosi)
+                    fermo.cercateDalGiocatore = cercate.giocatore; fermo.cercateDallAvversario = cercate.avversario
+                    fermo.cercateDaEntrambi = cercate.entrambi
+                    fermo.giornateFronteAFronte = fronteAFronte; fermo.giornateSenzaProvviste = senzaProvviste
+                    giocati.append(fermo)
                     return giocati
                 }
                 prima = stato
@@ -944,6 +963,9 @@ public struct BancoRegno: Sendable {
                 tenuteInPatria: tenuteInPatria, riportato: mappa(stato.riserve),
                 violazioni: violazioni.sorted(), motivoFerma: nil,
                 proposteAvversarieRespinte: respinte, primaPropostaRespinta: primaRespinta)
+            annoGiocato.cercateDalGiocatore = cercate.giocatore; annoGiocato.cercateDallAvversario = cercate.avversario
+            annoGiocato.cercateDaEntrambi = cercate.entrambi
+            annoGiocato.giornateFronteAFronte = fronteAFronte; annoGiocato.giornateSenzaProvviste = senzaProvviste
             if stato.regnoAvversario != nil {
                 annoGiocato.avversari = AvversariDellAnno(
                     atomiSulFronte: atomiAvversariSulFronte, formazioniSulFronte: formazioniAvversarieSulFronte,
@@ -1052,7 +1074,7 @@ public enum BancoRegnoDaRigaDiComando {
                       "anni_giocati=\(giocati.count)", "anni_previsti=\(anniPrevisti)",
                       "errori=\(numeroErrori)"].joined(separator: ","))
         for errore in raccolta.tuttiGliErrori() { righe.append("regno.errore=" + errore) }
-        righe.append("condotta|fronte|anni|vinte|perse|interrotte_dall_inverno|ferme|battaglie_ogni_10_giornate|giornate_mediana|battaglie_per_anno_x100|atomi_partiti_mediana|atomi_rientrati_mediana|atomi_reclutati_mediana|mantenimento_mediana|anni_con_reparti_sciolti|miglioramenti_ordinati|mantenimenti_ordinati|anni_con_arrivi_a_campagna_aperta|anni_con_formazioni_in_patria|anni_con_violazioni|anni_con_proposte_avversarie_respinte|battaglie|battaglie_vinte|battaglie_perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi|prese_del_giocatore|prese_dell_avversario|annientamenti_del_giocatore|annientamenti_dell_avversario|atomi_avversari_sul_fronte_mediana|formazioni_avversarie_sul_fronte_mediana")
+        righe.append("condotta|fronte|anni|vinte|perse|interrotte_dall_inverno|ferme|battaglie_ogni_10_giornate|giornate_mediana|battaglie_per_anno_x100|atomi_partiti_mediana|atomi_rientrati_mediana|atomi_reclutati_mediana|mantenimento_mediana|anni_con_reparti_sciolti|miglioramenti_ordinati|mantenimenti_ordinati|anni_con_arrivi_a_campagna_aperta|anni_con_formazioni_in_patria|anni_con_violazioni|anni_con_proposte_avversarie_respinte|battaglie|battaglie_vinte|battaglie_perse|vinte_senza_perdite|perse_senza_perdite|uscite_per_stallo|senza_colpi|prese_del_giocatore|prese_dell_avversario|annientamenti_del_giocatore|annientamenti_dell_avversario|atomi_avversari_sul_fronte_mediana|formazioni_avversarie_sul_fronte_mediana|cercate_dal_giocatore|cercate_dall_avversario|cercate_da_entrambi|anni_senza_battaglie|giornate_fronte_a_fronte|giornate_senza_provviste")
         for condotta in MisuraFrequenzaBattaglie.Condotta.allCases {
             let identificatori: [String] = valoriRegno.fronti.map { $0.identificatore }
             let fronti: [String] = identificatori + ["tutti"]
@@ -1095,6 +1117,11 @@ public enum BancoRegnoDaRigaDiComando {
                 colonne += [conclusioni(.annientamento, .giocatore), conclusioni(.annientamento, .avversario)]
                 colonne += [mediana(gruppo.compactMap { $0.avversari?.atomiSulFronte }),
                             mediana(gruppo.compactMap { $0.avversari?.formazioniSulFronte })]
+                // In coda (incarico 35): chi ha cercato le battaglie, gli anni senza una battaglia, e le
+                // giornate passate fronte a fronte e senza provviste.
+                colonne += [somma { $0.cercateDalGiocatore }, somma { $0.cercateDallAvversario },
+                            somma { $0.cercateDaEntrambi }, String(gruppo.filter { $0.battaglie == 0 }.count),
+                            somma { $0.giornateFronteAFronte }, somma { $0.giornateSenzaProvviste }]
                 righe.append(colonne.joined(separator: "|"))
             }
         }
