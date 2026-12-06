@@ -940,9 +940,12 @@
    leve che saranno pronte in primavera —, sempre per intervalli. Dice ciò che c'è, non ciò che sarà:
    quel che l'avversario ordina dopo non c'è. Il livello si dice a parole e ha una voce per ciascun
    livello dei dati. */
-"notizie.arrivate" = "Notizie sull'avversario.";
+"notizie.arrivate" = "Notizie sull'avversario: atomi in armi, comprese le leve per la primavera.";
 "notizia.frase" = "Sul %1$@, %2$@: l'avversario ha fra %3$d e %4$d atomi in armi, comprese le leve per la primavera";
 "notizia.frase_con_unita" = "Sul %1$@, %2$@: l'avversario ha fra %3$d e %4$d atomi in armi, comprese le leve per la primavera; le formazioni armate sono %5$@";
+/* La notizia in fila nell'annuncio (incarico 34): ciò che l'intestazione ha già detto non si ripete. */
+"notizia.in_fila" = "Sul %1$@, %2$@: fra %3$d e %4$d";
+"notizia.in_fila_con_unita" = "Sul %1$@, %2$@: fra %3$d e %4$d; le formazioni armate sono %5$@";
 "notizia.unita" = "fra %1$d e %2$d";
 "notizia.unita_due" = "%1$d o %2$d";
 "notizia.livello.1" = "per voci corse";

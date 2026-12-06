@@ -72,12 +72,30 @@ final class TraduttoreNotizieTest: XCTestCase {
         XCTAssertEqual(viste.count, valoriRegno.notizie.livelli.count, "ogni livello si dice con parole sue")
     }
 
+    private let conLeFormazioniPrima = Notizia(fronte: "guado", arrivo: 5, punti: 9, livello: 3,
+                                                misura: IntervalloDiNotizia(minimo: 24, massimo: 32),
+                                                unita: IntervalloDiNotizia(minimo: 1, massimo: 3))
+
     func test_02_6_5_8_l_arrivo_delle_notizie_si_annuncia_con_un_intestazione_e_una_frase_per_fronte() {
         let evento = EventoRegno.notizieArrivate(arrivo: 1, notizie: [
             notizia("guado", livello: 1, 16, 32), notizia("istmo", livello: 1, 32, 48),
             notizia("pianura_lunga", livello: 1, 16, 32)])
+        // Nell'annuncio ciò che ogni frase ripeteva — chi ha, che cosa conta, comprese le leve — si dice una volta,
+        // nell'intestazione, e per ciascun fronte restano il livello e gli intervalli (incarico 34, terza parte: misurato,
+        // l'annuncio di tre fronti durava venticinque secondi a voce normale). Le righe della patria e il registro restano
+        // frasi intere, che si reggono da sé.
         XCTAssertEqual(traduttore.annuncio(per: evento, fase: .arcaica)?.testo,
-                       "Notizie sull'avversario. Sul fronte del guado, per voci corse: l'avversario ha fra 16 e 32 atomi in armi, comprese le leve per la primavera. Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera. Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 16 e 32 atomi in armi, comprese le leve per la primavera.")
+                       "Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 16 e 32. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32.")
+        let conLeFormazioni = EventoRegno.notizieArrivate(arrivo: 5, notizie: [
+            Notizia(fronte: "guado", arrivo: 5, punti: 9, livello: 3, misura: IntervalloDiNotizia(minimo: 24, massimo: 32),
+                    unita: IntervalloDiNotizia(minimo: 1, massimo: 3)),
+            Notizia(fronte: "istmo", arrivo: 5, punti: 9, livello: 4, misura: IntervalloDiNotizia(minimo: 24, massimo: 30),
+                    unita: IntervalloDiNotizia(minimo: 1, massimo: 2))])
+        XCTAssertEqual(traduttore.annuncio(per: conLeFormazioni, fase: .arcaica)?.testo,
+                       "Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3. Sul fronte dell'istmo, per notizie precise: fra 24 e 30; le formazioni armate sono 1 o 2.")
+        XCTAssertEqual(traduttore.notizia(conLeFormazioniPrima).testo,
+                       "Sul fronte del guado, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3",
+                       "la riga della patria resta una frase intera")
         XCTAssertNil(traduttore.annuncio(per: .notizieArrivate(arrivo: 1, notizie: []), fase: .arcaica))
         XCTAssertNil(traduttore.significato(per: evento), "a parole: il tetto dei significati è chiuso (02 §11.5)")
         XCTAssertFalse(TraduttoreEventiRegno.cambiaSchermata(evento), "le notizie non cambiano schermata: non rubano il fuoco")

@@ -428,11 +428,13 @@ public struct TraduttoreEventiRegno: Sendable {
             return alFronte ? testi.frase("regno.unita_al_fronte", soggetto: nome)
                             : testi.frase("regno.unita_in_patria", soggetto: nome)
         case .notizieArrivate(_, let notizie):
-            // Un'intestazione e una frase per regno avversario, in fila: ciascuna è intera e si regge
-            // da sé, perché la stessa frase sta nella riga della patria e nel registro (02 §6.5.8).
+            // Un'intestazione che dice una volta che cosa le notizie contano — gli atomi in armi, comprese le leve
+            // per la primavera —, e per ciascun fronte, in fila, il livello e gli intervalli (02 §6.5.8; incarico 34:
+            // misurato, l'annuncio con la frase intera di ogni fronte durava venticinque secondi a voce normale).
+            // Le righe della patria e il registro tengono la frase intera, che si regge da sé.
             guard !notizie.isEmpty else { return nil }
             var testo = testi.frase("notizie.arrivate").testo
-            for notizia in notizie { testo += testi.frase("regno.frase_in_fila", self.notizia(notizia).testo).testo }
+            for notizia in notizie { testo += testi.frase("regno.frase_in_fila", self.notiziaInFila(notizia)).testo }
             return TestoLocalizzato(testo: testo, lingua: testi.lingua)
         }
     }
@@ -454,6 +456,21 @@ public struct TraduttoreEventiRegno: Sendable {
             : testi.frase("notizia.unita", unita.minimo, unita.massimo).testo
         return testi.frase("notizia.frase_con_unita", fronte, livello,
                            notizia.misura.minimo, notizia.misura.massimo, quante)
+    }
+
+    /// La notizia in fila nell'annuncio (02 §6.5.8; incarico 34): il fronte, il livello detto a parole, gli intervalli —
+    /// e dai livelli più alti le formazioni —, senza ciò che l'intestazione dell'annuncio ha già detto.
+    func notiziaInFila(_ notizia: Notizia) -> String {
+        let fronte = self.fronte(notizia.fronte)
+        let livello = testi.frase("notizia.livello.\(notizia.livello)").testo
+        guard let unita = notizia.unita else {
+            return testi.frase("notizia.in_fila", fronte, livello, notizia.misura.minimo, notizia.misura.massimo).testo
+        }
+        let quante = unita.massimo == unita.minimo + 1
+            ? testi.frase("notizia.unita_due", unita.minimo, unita.massimo).testo
+            : testi.frase("notizia.unita", unita.minimo, unita.massimo).testo
+        return testi.frase("notizia.in_fila_con_unita", fronte, livello,
+                           notizia.misura.minimo, notizia.misura.massimo, quante).testo
     }
 
     // MARK: - Registro della patria (01 §5.17, 02 §6.6)

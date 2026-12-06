@@ -116,11 +116,11 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
     /// delle notizie le provano `InvernoDegliAvversariInterfacciaTest` e `PatriaTest`.
     private func annunciSenzaLeNotizie(_ ambiente: Ambiente, file: StaticString = #filePath, line: UInt = #line) -> [String] {
         let tutti = ambiente.segnali.annunciPronunciati.map(\.testo)
-        for (indice, testo) in tutti.enumerated() where testo.hasPrefix("Notizie sull'avversario.") {
-            XCTAssertTrue(indice > 0 && !tutti[indice - 1].hasPrefix("Notizie sull'avversario."),
+        for (indice, testo) in tutti.enumerated() where testo.hasPrefix("Notizie sull'avversario:") {
+            XCTAssertTrue(indice > 0 && !tutti[indice - 1].hasPrefix("Notizie sull'avversario:"),
                           "le notizie seguono l'annuncio della schermata, una volta sola: \(tutti)", file: file, line: line)
         }
-        return tutti.filter { !$0.hasPrefix("Notizie sull'avversario.") }
+        return tutti.filter { !$0.hasPrefix("Notizie sull'avversario:") }
     }
 
     // MARK: - Chi parte e chi resta; i nomi (incarico 31, prima parte)

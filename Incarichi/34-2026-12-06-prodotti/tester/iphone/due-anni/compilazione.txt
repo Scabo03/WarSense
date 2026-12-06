@@ -1,0 +1,5 @@
+commit dbfeabe, ramo incarico-34, righe di «git status --short»: 0, compilato in 12 s (date +%s) il 2026-12-06 01:45:37
+«git status --short» al momento della copia:
+
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): c726f2e99f372420c15efbceb7789163183da495cf8648df88c235a05143f3ec
+Xcode 27.2 Build version 27B52 

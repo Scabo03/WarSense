@@ -1,0 +1,7 @@
+# L'annuncio delle notizie accorciato (incarico 34, terza parte): la prova nuova di TraduttoreNotizieTest, scritta col formato
+# nuovo (intestazione che dice una volta «atomi in armi, comprese le leve per la primavera»; per fronte il livello e gli
+# intervalli), eseguita sul codice che ancora ripeteva la frase intera di ogni fronte: fallisce. (2026-12-06 03:19)
+
+SegnaliTest/TraduttoreNotizieTest.swift:87: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_l_arrivo_delle_notizie_si_annuncia_con_un_intestazione_e_una_frase_per_fronte] : XCTAssertEqual failed: ("Optional("Notizie sull\
+SegnaliTest/TraduttoreNotizieTest.swift:94: error: -[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_l_arrivo_delle_notizie_si_annuncia_con_un_intestazione_e_una_frase_per_fronte] : XCTAssertEqual failed: ("Optional("Notizie sull\
+Test Case '-[SegnaliTest.TraduttoreNotizieTest test_02_6_5_8_l_arrivo_delle_notizie_si_annuncia_con_un_intestazione_e_una_frase_per_fronte]' failed (0.280 seconds).

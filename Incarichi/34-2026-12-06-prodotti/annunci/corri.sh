@@ -56,8 +56,9 @@ PID=$!
 python3 "$RADICE/scripts/interattivo.py" "$CARTELLA" --pronto 420 || { tail -20 "$CARTELLA/pilota.log"; exit 1; }
 t1=$(ora)
 cp "$LAB/compilata.txt" "$QUI/misure-grezze/compilazione.txt"
-echo "== $(date '+%Y-%m-%d %H:%M:%S') misura su $TIPO $ISTANZA ($UDID), blocchi ${*:-notizie notizie_veloce}" >> "$QUI/misure-grezze/$TIPO.log"
-python3 "$QUI/misura-annunci.py" "$CARTELLA" "$UDID" "$TIPO" dopo "$QUI/misure-grezze/$TIPO.jsonl" ${@:-notizie notizie_veloce} 2>&1 \
+blocchi=("$@"); [ ${#blocchi[@]} -eq 0 ] && blocchi=(notizie notizie_veloce)
+echo "== $(date '+%Y-%m-%d %H:%M:%S') misura su $TIPO $ISTANZA ($UDID), versione ${MISURA_VERSIONE:-dopo}, blocchi ${blocchi[*]}" >> "$QUI/misure-grezze/$TIPO.log"
+python3 "$QUI/misura-annunci.py" "$CARTELLA" "$UDID" "$TIPO" "${MISURA_VERSIONE:-dopo}" "$QUI/misure-grezze/$TIPO-${MISURA_VERSIONE:-dopo}.jsonl" "${blocchi[@]}" 2>&1 \
   | tee -a "$QUI/misure-grezze/$TIPO.log"
 t2=$(ora)
 python3 "$RADICE/scripts/interattivo.py" "$CARTELLA" '{"azione": "vo_spegni", "ascolto": 0.2}' 60 >/dev/null

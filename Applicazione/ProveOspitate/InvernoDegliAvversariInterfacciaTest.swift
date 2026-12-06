@@ -13,6 +13,16 @@ import Sessione
 @MainActor
 final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
 
+    /// L'intestazione dell'annuncio delle notizie, e la frase di un fronte in fila nell'annuncio ricavata dalla riga della
+    /// patria (02 §6.5.8; incarico 34): l'annuncio dice una volta che cosa le notizie contano, e per ciascun fronte il
+    /// livello e gli intervalli; la riga resta la frase intera.
+    static let intestazioneDelleNotizie = "Notizie sull'avversario: atomi in armi, comprese le leve per la primavera."
+    static func inFila(_ riga: String) -> String {
+        riga.replacingOccurrences(of: #"l'avversario ha fra (\d+) e (\d+) atomi in armi, comprese le leve per la primavera"#,
+                                  with: "fra $1 e $2", options: .regularExpression)
+    }
+
+
     private var finestre: [UIWindow] = []
 
     override func setUp() async throws {
@@ -95,7 +105,7 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
         ]
         try await attendi("le notizie si vedono") { self.notizie(schermata) == prime }
         let annunci = ambiente.segnali.annunciPronunciati.map(\.testo)
-        XCTAssertEqual(annunci.last, "Notizie sull'avversario. " + prime.map { $0 + "." }.joined(separator: " "),
+        XCTAssertEqual(annunci.last, Self.intestazioneDelleNotizie + " " + prime.map { Self.inFila($0) + "." }.joined(separator: " "),
                        "l'annuncio dice le stesse frasi che la patria mostra")
         XCTAssertTrue(annunci.first?.hasPrefix("Comincia l'inverno dell'anno 1.") == true, "dopo l'annuncio dell'inverno: \(annunci)")
         // Stanno dopo le forze e prima dei lavori da ordinare, sotto la propria intestazione.
@@ -116,12 +126,12 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
                 self.lettura(schermata).contains("Anno 1, inverno, schermata \(stazione) di 4")
             }
             try await attendi("arrivano le notizie della schermata \(stazione)") {
-                ambiente.segnali.annunciPronunciati.contains { $0.testo.hasPrefix("Notizie sull'avversario.") }
+                ambiente.segnali.annunciPronunciati.contains { $0.testo.hasPrefix("Notizie sull'avversario:") }
             }
             let righe = notizie(schermata)
             XCTAssertEqual(righe.count, 3)
             XCTAssertEqual(ambiente.segnali.annunciPronunciati.last?.testo,
-                           "Notizie sull'avversario. " + righe.map { $0 + "." }.joined(separator: " "))
+                           Self.intestazioneDelleNotizie + " " + righe.map { Self.inFila($0) + "." }.joined(separator: " "))
             XCTAssertEqual(Fuoco.registro, [], "le notizie si accodano: non rubano il fuoco")
             viste.append(righe)
         }
@@ -145,7 +155,7 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
         ]
         try await attendi("le notizie di primavera si vedono") { self.notizie(schermata) == diPrimavera }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.last?.testo,
-                       "Notizie sull'avversario. " + diPrimavera.map { $0 + "." }.joined(separator: " "))
+                       Self.intestazioneDelleNotizie + " " + diPrimavera.map { Self.inFila($0) + "." }.joined(separator: " "))
         let inPrimavera = lettura(schermata)
         XCTAssertLessThan(try XCTUnwrap(inPrimavera.firstIndex(of: "Notizie sull'avversario")),
                           try XCTUnwrap(inPrimavera.firstIndex(of: "Apri la campagna")),

@@ -1,0 +1,2 @@
+2026-12-06 03:15:44 annunci ipad 2 (8D3583DB-1E8D-4688-93E7-5F959B7B7D62): avvio del pilota 30 s, misura 520 s (date +%s); VoiceOver spento: sì
+2026-12-06 03:15:45 annunci iphone 2 (76DF33B6-7EA7-489D-98AD-459879B75C2D): avvio del pilota 29 s, misura 521 s (date +%s); VoiceOver spento: sì

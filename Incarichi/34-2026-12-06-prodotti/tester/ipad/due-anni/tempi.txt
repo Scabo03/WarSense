@@ -1,0 +1,1 @@
+2026-12-06 03:04:52 tester «due-anni» ipad 2 (8D3583DB-1E8D-4688-93E7-5F959B7B7D62), argomenti «piccola 12 regno due-anni contatto»: avvio 80 s, partita 4670 s, chiusura 16 s (date +%s); VoiceOver spento: sì

@@ -184,7 +184,7 @@ final class PatriaTest: XCTestCase {
             "Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini 24, metalli 30, "
             + "materiale da costruzione 30, animali 12. Mantenimento dell'esercito: monete di bronzo 27.")
         XCTAssertEqual(annunciDellInverno.count, 2, "\(annunciDellInverno)")
-        XCTAssertTrue(annunciDellInverno.last?.hasPrefix("Notizie sull'avversario. ") == true)
+        XCTAssertTrue(annunciDellInverno.last?.hasPrefix("Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. ") == true)
         // L'inverno è una schermata nuova: il fuoco va in testa, alla data.
         XCTAssertEqual(Fuoco.registro, [.schermataAperta])
         XCTAssertEqual(LettoreAccessibilita.etichetta(di: try XCTUnwrap(Fuoco.ultimoBersaglio as? NSObject)),
@@ -285,7 +285,7 @@ final class PatriaTest: XCTestCase {
             let annunci = ambiente.segnali.annunciPronunciati.map(\.testo)
             XCTAssertEqual(annunci.first, "Inverno, schermata \(stazione) di 4")
             XCTAssertEqual(annunci.count, 2, "\(annunci)")
-            XCTAssertTrue(annunci.last?.hasPrefix("Notizie sull'avversario. Sul fronte del guado, ") == true, "\(annunci)")
+            XCTAssertTrue(annunci.last?.hasPrefix("Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, ") == true, "\(annunci)")
             // La struttura non cambia da una schermata all'altra (01 §5.9.1.3): le stesse voci, tutte,
             // nello stesso ordine; cambia soltanto, con la schermata, quando ciascuna sarà pronta.
             XCTAssertEqual(voci(), vociDellaPrima)
@@ -310,7 +310,7 @@ final class PatriaTest: XCTestCase {
             + "fanteria leggera, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina.")
         // Con la primavera arrivano le notizie più nitide (01 §5.9.1.1; incarico 33).
         XCTAssertEqual(diPrimavera.count, 2, "\(diPrimavera)")
-        XCTAssertTrue(diPrimavera.last?.hasPrefix("Notizie sull'avversario. ") == true)
+        XCTAssertTrue(diPrimavera.last?.hasPrefix("Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. ") == true)
         let letta = lettura(schermata)
         XCTAssertTrue(letta.contains("monete di bronzo: 20"), "avanza un decimo dell'entrata dell'anno (01 §5.5.1.4): \(letta)")
         XCTAssertTrue(letta.contains("uomini: 2"))

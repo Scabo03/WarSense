@@ -1,0 +1,37 @@
+== 2026-12-06 03:06:55 misura su ipad 2 (8D3583DB-1E8D-4688-93E7-5F959B7B7D62), versione prima, blocchi notizie notizie_veloce
+notizie · schermata 1 dell'inverno, con le notizie
+     alta       14.17 s intera    INTERO «Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini » (175)
+     ordinaria  25.28 s intera    INTERO «Notizie sull'avversario. Sul fronte del guado, per voci corse: l'avver» (383)
+notizie · schermata 2 dell'inverno, con le notizie
+     ordinaria   2.46 s intera    INTERO «Inverno, schermata 2 di 4» (25)
+     ordinaria  25.38 s intera    INTERO «Notizie sull'avversario. Sul fronte del guado, per voci corse: l'avver» (383)
+notizie · schermata 3 dell'inverno, con le notizie
+     ordinaria   2.47 s intera    INTERO «Inverno, schermata 3 di 4» (25)
+     ordinaria  26.53 s intera    INTERO «Notizie sull'avversario. Sul fronte del guado, per notizie incerte: l'» (398)
+notizie · schermata 4 dell'inverno, con le notizie
+     ordinaria    2.7 s intera    INTERO «Inverno, schermata 4 di 4» (25)
+     ordinaria  26.53 s intera    INTERO «Notizie sull'avversario. Sul fronte del guado, per notizie incerte: l'» (398)
+notizie · primavera, con le notizie
+     alta       11.59 s intera    INTERO «Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron» (141)
+     ordinaria    0.0 s troncata  no    «Notizie sull'avversario. Sul fronte del guado, per notizie attendibili» (521)
+== blocco notizie: 267 s
+velocità della voce: 90
+notizie_veloce · schermata 1 dell'inverno, con le notizie, voce al 90 per cento
+     alta        4.05 s intera    no    «Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini » (175)
+     ordinaria   7.24 s intera    no    «Notizie sull'avversario. Sul fronte del guado, per voci corse: l'avver» (383)
+notizie_veloce · schermata 2 dell'inverno, con le notizie, voce al 90 per cento
+     ordinaria   0.71 s intera    no    «Inverno, schermata 2 di 4» (25)
+     ordinaria   7.29 s intera    no    «Notizie sull'avversario. Sul fronte del guado, per voci corse: l'avver» (383)
+notizie_veloce · schermata 3 dell'inverno, con le notizie, voce al 90 per cento
+     ordinaria   0.73 s intera    no    «Inverno, schermata 3 di 4» (25)
+     ordinaria   7.63 s intera    no    «Notizie sull'avversario. Sul fronte del guado, per notizie incerte: l'» (398)
+notizie_veloce · schermata 4 dell'inverno, con le notizie, voce al 90 per cento
+     ordinaria   0.79 s intera    no    «Inverno, schermata 4 di 4» (25)
+     ordinaria   7.62 s intera    no    «Notizie sull'avversario. Sul fronte del guado, per notizie incerte: l'» (398)
+notizie_veloce · primavera, con le notizie, voce al 90 per cento
+     alta         3.3 s intera    no    «Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron» (141)
+     ordinaria   9.56 s intera    no    «Notizie sull'avversario. Sul fronte del guado, per notizie attendibili» (521)
+velocità della voce, com'era: 50
+== blocco notizie_veloce: 253 s
+FINITO
+== 2026-12-06 03:18:56 misura su ipad 2 (8D3583DB-1E8D-4688-93E7-5F959B7B7D62), versione dopo, blocchi notizie notizie_veloce

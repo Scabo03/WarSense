@@ -1,0 +1,1055 @@
+{"azione": "avvia", "ascolto": 2, "n": 1}
+{"azione": "vo_accendi", "ascolto": 1, "n": 2}
+{"azione": "attiva", "ascolto": 5, "intere": "ogni", "etichetta": "Nuovo regno", "tipo": "pulsante", "n": 3}
+{"azione": "giro", "ascolto": 0.3, "intere": true, "n": 4}
+{"azione": "albero", "ascolto": 0.2, "n": 5}
+{"azione": "albero", "ascolto": 0.2, "n": 6}
+{"azione": "albero", "ascolto": 0.2, "n": 7}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "etichetta": "Apri la campagna", "tipo": "pulsante", "n": 8}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "prefisso": "fronte del guado", "tipo": "pulsante", "n": 9}
+{"azione": "albero", "ascolto": 0.2, "n": 10}
+{"azione": "albero", "ascolto": 0.2, "n": 11}
+{"azione": "albero", "ascolto": 0.2, "n": 12}
+{"azione": "albero", "ascolto": 0.2, "n": 13}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 4,", "n": 14}
+{"azione": "albero", "ascolto": 0.2, "n": 15}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "etichetta": "Riordina gli assetti", "tipo": "pulsante", "n": 16}
+{"azione": "albero", "ascolto": 0.2, "n": 17}
+{"azione": "albero", "ascolto": 0.2, "n": 18}
+{"azione": "albero", "ascolto": 0.2, "n": 19}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Sciami da 6 atomi: 2", "tipo": "pulsante", "n": 20}
+{"azione": "albero", "ascolto": 0.2, "n": 21}
+{"azione": "attiva", "ascolto": 5, "intere": "ogni", "etichetta": "Sciami da 9 atomi: nessuno", "tipo": "pulsante", "n": 22}
+{"azione": "albero", "ascolto": 0.2, "n": 23}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "etichetta": "Conferma il riordino: spende la giornata", "tipo": "pulsante", "n": 24}
+{"azione": "albero", "ascolto": 0.2, "n": 25}
+{"azione": "albero", "ascolto": 0.2, "n": 26}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 27}
+{"azione": "albero", "ascolto": 0.2, "n": 28}
+{"azione": "albero", "ascolto": 0.2, "n": 29}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 30}
+{"azione": "albero", "ascolto": 0.2, "n": 31}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 32}
+{"azione": "albero", "ascolto": 0.2, "n": 33}
+{"azione": "albero", "ascolto": 0.2, "n": 34}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 35}
+{"azione": "albero", "ascolto": 0.2, "n": 36}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 37}
+{"azione": "albero", "ascolto": 0.2, "n": 38}
+{"azione": "albero", "ascolto": 0.2, "n": 39}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 40}
+{"azione": "albero", "ascolto": 0.2, "n": 41}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 42}
+{"azione": "albero", "ascolto": 0.2, "n": 43}
+{"azione": "albero", "ascolto": 0.2, "n": 44}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 45}
+{"azione": "albero", "ascolto": 0.2, "n": 46}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 47}
+{"azione": "albero", "ascolto": 0.2, "n": 48}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 3, casella 3,", "n": 49}
+{"azione": "albero", "ascolto": 0.2, "n": 50}
+{"azione": "albero", "ascolto": 0.2, "n": 51}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 4,", "n": 52}
+{"azione": "albero", "ascolto": 0.2, "n": 53}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 54}
+{"azione": "albero", "ascolto": 0.2, "n": 55}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 3, casella 4,", "n": 56}
+{"azione": "albero", "ascolto": 0.2, "n": 57}
+{"azione": "albero", "ascolto": 0.2, "n": 58}
+{"azione": "albero", "ascolto": 0.2, "n": 59}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 60}
+{"azione": "albero", "ascolto": 0.2, "n": 61}
+{"azione": "albero", "ascolto": 0.2, "n": 62}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 63}
+{"azione": "albero", "ascolto": 0.2, "n": 64}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 65}
+{"azione": "albero", "ascolto": 0.2, "n": 66}
+{"azione": "albero", "ascolto": 0.2, "n": 67}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 68}
+{"azione": "albero", "ascolto": 0.2, "n": 69}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 70}
+{"azione": "albero", "ascolto": 0.2, "n": 71}
+{"azione": "albero", "ascolto": 0.2, "n": 72}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 73}
+{"azione": "albero", "ascolto": 0.2, "n": 74}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 75}
+{"azione": "albero", "ascolto": 0.2, "n": 76}
+{"azione": "albero", "ascolto": 0.2, "n": 77}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 3,", "n": 78}
+{"azione": "albero", "ascolto": 0.2, "n": 79}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 80}
+{"azione": "albero", "ascolto": 0.2, "n": 81}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 2, casella 3,", "n": 82}
+{"azione": "albero", "ascolto": 0.2, "n": 83}
+{"azione": "albero", "ascolto": 0.2, "n": 84}
+{"azione": "albero", "ascolto": 0.2, "n": 85}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 86}
+{"azione": "albero", "ascolto": 0.2, "n": 87}
+{"azione": "albero", "ascolto": 0.2, "n": 88}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 89}
+{"azione": "albero", "ascolto": 0.2, "n": 90}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 91}
+{"azione": "albero", "ascolto": 0.2, "n": 92}
+{"azione": "albero", "ascolto": 0.2, "n": 93}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 94}
+{"azione": "albero", "ascolto": 0.2, "n": 95}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 96}
+{"azione": "albero", "ascolto": 0.2, "n": 97}
+{"azione": "albero", "ascolto": 0.2, "n": 98}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 99}
+{"azione": "albero", "ascolto": 0.2, "n": 100}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 101}
+{"azione": "albero", "ascolto": 0.2, "n": 102}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 3,", "n": 103}
+{"azione": "albero", "ascolto": 0.2, "n": 104}
+{"azione": "albero", "ascolto": 0.2, "n": 105}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 106}
+{"azione": "albero", "ascolto": 0.2, "n": 107}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 108}
+{"azione": "albero", "ascolto": 0.2, "n": 109}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 2,", "n": 110}
+{"azione": "albero", "ascolto": 0.2, "n": 111}
+{"azione": "albero", "ascolto": 0.2, "n": 112}
+{"azione": "albero", "ascolto": 0.2, "n": 113}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 114}
+{"azione": "albero", "ascolto": 0.2, "n": 115}
+{"azione": "albero", "ascolto": 0.2, "n": 116}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 117}
+{"azione": "albero", "ascolto": 0.2, "n": 118}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 119}
+{"azione": "albero", "ascolto": 0.2, "n": 120}
+{"azione": "albero", "ascolto": 0.2, "n": 121}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 122}
+{"azione": "albero", "ascolto": 0.2, "n": 123}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 124}
+{"azione": "albero", "ascolto": 0.2, "n": 125}
+{"azione": "albero", "ascolto": 0.2, "n": 126}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 127}
+{"azione": "albero", "ascolto": 0.2, "n": 128}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 129}
+{"azione": "albero", "ascolto": 0.2, "n": 130}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 3,", "n": 131}
+{"azione": "albero", "ascolto": 0.2, "n": 132}
+{"azione": "albero", "ascolto": 0.2, "n": 133}
+{"azione": "albero", "ascolto": 0.2, "n": 134}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 135}
+{"azione": "albero", "ascolto": 0.2, "n": 136}
+{"azione": "albero", "ascolto": 0.2, "n": 137}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 138}
+{"azione": "albero", "ascolto": 0.2, "n": 139}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 140}
+{"azione": "albero", "ascolto": 0.2, "n": 141}
+{"azione": "albero", "ascolto": 0.2, "n": 142}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 143}
+{"azione": "albero", "ascolto": 0.2, "n": 144}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 145}
+{"azione": "albero", "ascolto": 0.2, "n": 146}
+{"azione": "albero", "ascolto": 0.2, "n": 147}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 4,", "n": 148}
+{"azione": "albero", "ascolto": 0.2, "n": 149}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 150}
+{"azione": "albero", "ascolto": 0.2, "n": 151}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 2, casella 4,", "n": 152}
+{"azione": "albero", "ascolto": 0.2, "n": 153}
+{"azione": "albero", "ascolto": 0.2, "n": 154}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 155}
+{"azione": "albero", "ascolto": 0.2, "n": 156}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 157}
+{"azione": "albero", "ascolto": 0.2, "n": 158}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 2,", "n": 159}
+{"azione": "albero", "ascolto": 0.2, "n": 160}
+{"azione": "albero", "ascolto": 0.2, "n": 161}
+{"azione": "albero", "ascolto": 0.2, "n": 162}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 163}
+{"azione": "albero", "ascolto": 0.2, "n": 164}
+{"azione": "albero", "ascolto": 0.2, "n": 165}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 166}
+{"azione": "albero", "ascolto": 0.2, "n": 167}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 168}
+{"azione": "albero", "ascolto": 0.2, "n": 169}
+{"azione": "albero", "ascolto": 0.2, "n": 170}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 171}
+{"azione": "albero", "ascolto": 0.2, "n": 172}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 173}
+{"azione": "albero", "ascolto": 0.2, "n": 174}
+{"azione": "albero", "ascolto": 0.2, "n": 175}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 2, casella 3,", "n": 176}
+{"azione": "albero", "ascolto": 0.2, "n": 177}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 178}
+{"azione": "albero", "ascolto": 0.2, "n": 179}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 1, casella 3,", "n": 180}
+{"azione": "albero", "ascolto": 0.2, "n": 181}
+{"azione": "albero", "ascolto": 0.2, "n": 182}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 183}
+{"azione": "albero", "ascolto": 0.2, "n": 184}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 185}
+{"azione": "albero", "ascolto": 0.2, "n": 186}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 3,", "n": 187}
+{"azione": "albero", "ascolto": 0.2, "n": 188}
+{"azione": "albero", "ascolto": 0.2, "n": 189}
+{"azione": "albero", "ascolto": 0.2, "n": 190}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 191}
+{"azione": "albero", "ascolto": 0.2, "n": 192}
+{"azione": "albero", "ascolto": 0.2, "n": 193}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 194}
+{"azione": "albero", "ascolto": 0.2, "n": 195}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 196}
+{"azione": "albero", "ascolto": 0.2, "n": 197}
+{"azione": "albero", "ascolto": 0.2, "n": 198}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 199}
+{"azione": "albero", "ascolto": 0.2, "n": 200}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 201}
+{"azione": "albero", "ascolto": 0.2, "n": 202}
+{"azione": "albero", "ascolto": 0.2, "n": 203}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 204}
+{"azione": "albero", "ascolto": 0.2, "n": 205}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 206}
+{"azione": "albero", "ascolto": 0.2, "n": 207}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 3, casella 3,", "n": 208}
+{"azione": "albero", "ascolto": 0.2, "n": 209}
+{"azione": "albero", "ascolto": 0.2, "n": 210}
+{"azione": "albero", "ascolto": 0.2, "n": 211}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 212}
+{"azione": "albero", "ascolto": 0.2, "n": 213}
+{"azione": "albero", "ascolto": 0.2, "n": 214}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 215}
+{"azione": "albero", "ascolto": 0.2, "n": 216}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 217}
+{"azione": "albero", "ascolto": 0.2, "n": 218}
+{"azione": "albero", "ascolto": 0.2, "n": 219}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 220}
+{"azione": "albero", "ascolto": 0.2, "n": 221}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 222}
+{"azione": "albero", "ascolto": 0.2, "n": 223}
+{"azione": "albero", "ascolto": 0.2, "n": 224}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 3,", "n": 225}
+{"azione": "albero", "ascolto": 0.2, "n": 226}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 227}
+{"azione": "albero", "ascolto": 0.2, "n": 228}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 3,", "n": 229}
+{"azione": "albero", "ascolto": 0.2, "n": 230}
+{"azione": "albero", "ascolto": 0.2, "n": 231}
+{"azione": "albero", "ascolto": 0.2, "n": 232}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 233}
+{"azione": "albero", "ascolto": 0.2, "n": 234}
+{"azione": "albero", "ascolto": 0.2, "n": 235}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 236}
+{"azione": "albero", "ascolto": 0.2, "n": 237}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 238}
+{"azione": "albero", "ascolto": 0.2, "n": 239}
+{"azione": "albero", "ascolto": 0.2, "n": 240}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 241}
+{"azione": "albero", "ascolto": 0.2, "n": 242}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 243}
+{"azione": "albero", "ascolto": 0.2, "n": 244}
+{"azione": "albero", "ascolto": 0.2, "n": 245}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 1, casella 3,", "n": 246}
+{"azione": "albero", "ascolto": 0.2, "n": 247}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 248}
+{"azione": "albero", "ascolto": 0.2, "n": 249}
+{"azione": "albero", "ascolto": 0.2, "n": 250}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 251}
+{"azione": "albero", "ascolto": 0.2, "n": 252}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 253}
+{"azione": "albero", "ascolto": 0.2, "n": 254}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 3, casella 3,", "n": 255}
+{"azione": "albero", "ascolto": 0.2, "n": 256}
+{"azione": "albero", "ascolto": 0.2, "n": 257}
+{"azione": "albero", "ascolto": 0.2, "n": 258}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 259}
+{"azione": "albero", "ascolto": 0.2, "n": 260}
+{"azione": "albero", "ascolto": 0.2, "n": 261}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 262}
+{"azione": "albero", "ascolto": 0.2, "n": 263}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 264}
+{"azione": "albero", "ascolto": 0.2, "n": 265}
+{"azione": "albero", "ascolto": 0.2, "n": 266}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 267}
+{"azione": "albero", "ascolto": 0.2, "n": 268}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 269}
+{"azione": "albero", "ascolto": 0.2, "n": 270}
+{"azione": "albero", "ascolto": 0.2, "n": 271}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 1, casella 3,", "n": 272}
+{"azione": "albero", "ascolto": 0.2, "n": 273}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Sosta con raccolta: resta fermo e raccogli provviste", "tipo": "pulsante", "n": 274}
+{"azione": "albero", "ascolto": 0.2, "n": 275}
+{"azione": "albero", "ascolto": 0.2, "n": 276}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 3,", "n": 277}
+{"azione": "albero", "ascolto": 0.2, "n": 278}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 279}
+{"azione": "albero", "ascolto": 0.2, "n": 280}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 2, casella 3,", "n": 281}
+{"azione": "albero", "ascolto": 0.2, "n": 282}
+{"azione": "albero", "ascolto": 0.2, "n": 283}
+{"azione": "albero", "ascolto": 0.2, "n": 284}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 285}
+{"azione": "albero", "ascolto": 0.2, "n": 286}
+{"azione": "albero", "ascolto": 0.2, "n": 287}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 288}
+{"azione": "albero", "ascolto": 0.2, "n": 289}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 290}
+{"azione": "albero", "ascolto": 0.2, "n": 291}
+{"azione": "albero", "ascolto": 0.2, "n": 292}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 293}
+{"azione": "albero", "ascolto": 0.2, "n": 294}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 295}
+{"azione": "albero", "ascolto": 0.2, "n": 296}
+{"azione": "albero", "ascolto": 0.2, "n": 297}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 1, casella 3,", "n": 298}
+{"azione": "albero", "ascolto": 0.2, "n": 299}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 300}
+{"azione": "albero", "ascolto": 0.2, "n": 301}
+{"azione": "albero", "ascolto": 0.2, "n": 302}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 2, casella 4,", "n": 303}
+{"azione": "albero", "ascolto": 0.2, "n": 304}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 305}
+{"azione": "albero", "ascolto": 0.2, "n": 306}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 1, casella 4,", "n": 307}
+{"azione": "albero", "ascolto": 0.2, "n": 308}
+{"azione": "albero", "ascolto": 0.2, "n": 309}
+{"azione": "albero", "ascolto": 0.2, "n": 310}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 311}
+{"azione": "albero", "ascolto": 0.2, "n": 312}
+{"azione": "albero", "ascolto": 0.2, "n": 313}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 314}
+{"azione": "albero", "ascolto": 0.2, "n": 315}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 316}
+{"azione": "albero", "ascolto": 0.2, "n": 317}
+{"azione": "albero", "ascolto": 0.2, "n": 318}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 319}
+{"azione": "albero", "ascolto": 0.2, "n": 320}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 321}
+{"azione": "albero", "ascolto": 0.2, "n": 322}
+{"azione": "albero", "ascolto": 0.2, "n": 323}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 1, casella 3,", "n": 324}
+{"azione": "albero", "ascolto": 0.2, "n": 325}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 326}
+{"azione": "albero", "ascolto": 0.2, "n": 327}
+{"azione": "albero", "ascolto": 0.2, "n": 328}
+{"azione": "albero", "ascolto": 0.2, "n": 329}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "intere": "ogni", "n": 330}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 331}
+{"azione": "albero", "ascolto": 0.2, "n": 332}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 333}
+{"azione": "albero", "ascolto": 0.2, "n": 334}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 335}
+{"azione": "albero", "ascolto": 0.2, "n": 336}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 337}
+{"azione": "albero", "ascolto": 0.2, "n": 338}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 339}
+{"azione": "albero", "ascolto": 0.2, "n": 340}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 341}
+{"azione": "albero", "ascolto": 0.2, "n": 342}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 343}
+{"azione": "albero", "ascolto": 0.2, "n": 344}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 345}
+{"azione": "albero", "ascolto": 0.2, "n": 346}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 347}
+{"azione": "albero", "ascolto": 0.2, "n": 348}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 349}
+{"azione": "albero", "ascolto": 0.2, "n": 350}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 351}
+{"azione": "albero", "ascolto": 0.2, "n": 352}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 353}
+{"azione": "albero", "ascolto": 0.2, "n": 354}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 355}
+{"azione": "albero", "ascolto": 0.2, "n": 356}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 357}
+{"azione": "albero", "ascolto": 0.2, "n": 358}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 359}
+{"azione": "albero", "ascolto": 0.2, "n": 360}
+{"azione": "albero", "ascolto": 0.2, "n": 361}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "intere": "ogni", "n": 362}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 363}
+{"azione": "albero", "ascolto": 0.2, "n": 364}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 365}
+{"azione": "albero", "ascolto": 0.2, "n": 366}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 45, "quiete": 11, "intere": "ogni", "n": 367}
+{"azione": "albero", "ascolto": 0.2, "n": 368}
+{"azione": "albero", "ascolto": 0.2, "n": 369}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 370}
+{"azione": "albero", "ascolto": 0.2, "n": 371}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 372}
+{"azione": "albero", "ascolto": 0.2, "n": 373}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 374}
+{"azione": "albero", "ascolto": 0.2, "n": 375}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 376}
+{"azione": "albero", "ascolto": 0.2, "n": 377}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 378}
+{"azione": "albero", "ascolto": 0.2, "n": 379}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 380}
+{"azione": "albero", "ascolto": 0.2, "n": 381}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 382}
+{"azione": "albero", "ascolto": 0.2, "n": 383}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 384}
+{"azione": "albero", "ascolto": 0.2, "n": 385}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 386}
+{"azione": "albero", "ascolto": 0.2, "n": 387}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 388}
+{"azione": "albero", "ascolto": 0.2, "n": 389}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 390}
+{"azione": "albero", "ascolto": 0.2, "n": 391}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 392}
+{"azione": "albero", "ascolto": 0.2, "n": 393}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 394}
+{"azione": "albero", "ascolto": 0.2, "n": 395}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 396}
+{"azione": "albero", "ascolto": 0.2, "n": 397}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 398}
+{"azione": "albero", "ascolto": 0.2, "n": 399}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 400}
+{"azione": "albero", "ascolto": 0.2, "n": 401}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 402}
+{"azione": "albero", "ascolto": 0.2, "n": 403}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 404}
+{"azione": "albero", "ascolto": 0.2, "n": 405}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 406}
+{"azione": "albero", "ascolto": 0.2, "n": 407}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 408}
+{"azione": "albero", "ascolto": 0.2, "n": 409}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 410}
+{"azione": "albero", "ascolto": 0.2, "n": 411}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 412}
+{"azione": "albero", "ascolto": 0.2, "n": 413}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 414}
+{"azione": "albero", "ascolto": 0.2, "n": 415}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 416}
+{"azione": "albero", "ascolto": 0.2, "n": 417}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 418}
+{"azione": "albero", "ascolto": 0.2, "n": 419}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 420}
+{"azione": "albero", "ascolto": 0.2, "n": 421}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 422}
+{"azione": "albero", "ascolto": 0.2, "n": 423}
+{"azione": "albero", "ascolto": 0.2, "n": 424}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "intere": "ogni", "n": 425}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 426}
+{"azione": "albero", "ascolto": 0.2, "n": 427}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 428}
+{"azione": "albero", "ascolto": 0.2, "n": 429}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 45, "quiete": 11, "intere": "ogni", "n": 430}
+{"azione": "albero", "ascolto": 0.2, "n": 431}
+{"azione": "albero", "ascolto": 0.2, "n": 432}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 433}
+{"azione": "albero", "ascolto": 0.2, "n": 434}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 435}
+{"azione": "albero", "ascolto": 0.2, "n": 436}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 437}
+{"azione": "albero", "ascolto": 0.2, "n": 438}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 439}
+{"azione": "albero", "ascolto": 0.2, "n": 440}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 441}
+{"azione": "albero", "ascolto": 0.2, "n": 442}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 443}
+{"azione": "albero", "ascolto": 0.2, "n": 444}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 445}
+{"azione": "albero", "ascolto": 0.2, "n": 446}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 447}
+{"azione": "albero", "ascolto": 0.2, "n": 448}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 449}
+{"azione": "albero", "ascolto": 0.2, "n": 450}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 451}
+{"azione": "albero", "ascolto": 0.2, "n": 452}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 453}
+{"azione": "albero", "ascolto": 0.2, "n": 454}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 455}
+{"azione": "albero", "ascolto": 0.2, "n": 456}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 457}
+{"azione": "albero", "ascolto": 0.2, "n": 458}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 459}
+{"azione": "albero", "ascolto": 0.2, "n": 460}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 461}
+{"azione": "albero", "ascolto": 0.2, "n": 462}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 463}
+{"azione": "albero", "ascolto": 0.2, "n": 464}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 465}
+{"azione": "albero", "ascolto": 0.2, "n": 466}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 467}
+{"azione": "albero", "ascolto": 0.2, "n": 468}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 469}
+{"azione": "albero", "ascolto": 0.2, "n": 470}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 471}
+{"azione": "albero", "ascolto": 0.2, "n": 472}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 473}
+{"azione": "albero", "ascolto": 0.2, "n": 474}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 475}
+{"azione": "albero", "ascolto": 0.2, "n": 476}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 477}
+{"azione": "albero", "ascolto": 0.2, "n": 478}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 479}
+{"azione": "albero", "ascolto": 0.2, "n": 480}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 481}
+{"azione": "albero", "ascolto": 0.2, "n": 482}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 483}
+{"azione": "albero", "ascolto": 0.2, "n": 484}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 485}
+{"azione": "albero", "ascolto": 0.2, "n": 486}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 487}
+{"azione": "albero", "ascolto": 0.2, "n": 488}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 489}
+{"azione": "albero", "ascolto": 0.2, "n": 490}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 491}
+{"azione": "albero", "ascolto": 0.2, "n": 492}
+{"azione": "albero", "ascolto": 0.2, "n": 493}
+{"azione": "schermata", "nome": "piccola-conclusione-anno-1", "ascolto": 0.3, "n": 494}
+{"azione": "giro", "ascolto": 0.3, "intere": true, "n": 495}
+{"azione": "attiva", "ascolto": 4, "intere": "ogni", "etichetta": "Torna in patria", "tipo": "pulsante", "n": 496}
+{"azione": "albero", "ascolto": 0.2, "n": 497}
+{"azione": "attiva", "etichetta": "Attendi l'inverno", "tipo": "pulsante", "ascolto": 45, "quiete": 5, "intere": "ogni", "n": 498}
+{"azione": "albero", "ascolto": 0.2, "n": 499}
+{"azione": "albero", "ascolto": 0.2, "n": 500}
+{"azione": "albero", "ascolto": 0.2, "n": 501}
+{"azione": "albero", "ascolto": 0.2, "n": 502}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "prefisso": "Addestramento mirato.", "tipo": "pulsante", "n": 503}
+{"azione": "giro", "ascolto": 0.3, "intere": true, "n": 504}
+{"azione": "albero", "ascolto": 0.2, "n": 505}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "prefisso": "Lupo: 18 atomi di fanteria leggera.", "tipo": "pulsante", "n": 506}
+{"azione": "albero", "ascolto": 0.2, "n": 507}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "prefisso": "Addestramento mirato.", "tipo": "pulsante", "n": 508}
+{"azione": "albero", "ascolto": 0.2, "n": 509}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "prefisso": "Falco: 12 atomi di cavalleria manovrata.", "tipo": "pulsante", "n": 510}
+{"azione": "avanti", "ascolto": 0.3, "intere": true, "n": 511}
+{"azione": "indietro", "ascolto": 0.3, "intere": true, "n": 512}
+{"azione": "albero", "ascolto": 0.2, "n": 513}
+{"azione": "albero", "ascolto": 0.2, "n": 514}
+{"azione": "attiva", "etichetta": "Prosegui alla schermata 2 di 4", "tipo": "pulsante", "ascolto": 40, "quiete": 5, "intere": "ogni", "n": 515}
+{"azione": "albero", "ascolto": 0.2, "n": 516}
+{"azione": "albero", "ascolto": 0.2, "n": 517}
+{"azione": "attiva", "etichetta": "Prosegui alla schermata 3 di 4", "tipo": "pulsante", "ascolto": 40, "quiete": 5, "intere": "ogni", "n": 518}
+{"azione": "albero", "ascolto": 0.2, "n": 519}
+{"azione": "albero", "ascolto": 0.2, "n": 520}
+{"azione": "attiva", "etichetta": "Prosegui alla schermata 4 di 4", "tipo": "pulsante", "ascolto": 40, "quiete": 5, "intere": "ogni", "n": 521}
+{"azione": "albero", "ascolto": 0.2, "n": 522}
+{"azione": "albero", "ascolto": 0.2, "n": 523}
+{"azione": "albero", "ascolto": 0.2, "n": 524}
+{"azione": "attiva", "ascolto": 5, "intere": "ogni", "prefisso": "Leva di fanteria leggera.", "tipo": "pulsante", "n": 525}
+{"azione": "albero", "ascolto": 0.2, "n": 526}
+{"azione": "attiva", "etichetta": "Prosegui alla primavera", "tipo": "pulsante", "ascolto": 45, "quiete": 5, "intere": "ogni", "n": 527}
+{"azione": "albero", "ascolto": 0.2, "n": 528}
+{"azione": "albero", "ascolto": 0.2, "n": 529}
+{"azione": "albero", "ascolto": 0.2, "n": 530}
+{"azione": "schermata", "nome": "piccola-primavera-anno-2", "ascolto": 0.3, "n": 531}
+{"azione": "albero", "ascolto": 0.2, "n": 532}
+{"azione": "albero", "ascolto": 0.2, "n": 533}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "etichetta": "Apri la campagna", "tipo": "pulsante", "n": 534}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "prefisso": "fronte del guado", "tipo": "pulsante", "n": 535}
+{"azione": "albero", "ascolto": 0.2, "n": 536}
+{"azione": "albero", "ascolto": 0.2, "n": 537}
+{"azione": "albero", "ascolto": 0.2, "n": 538}
+{"azione": "albero", "ascolto": 0.2, "n": 539}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 4,", "n": 540}
+{"azione": "albero", "ascolto": 0.2, "n": 541}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "etichetta": "Riordina gli assetti", "tipo": "pulsante", "n": 542}
+{"azione": "albero", "ascolto": 0.2, "n": 543}
+{"azione": "albero", "ascolto": 0.2, "n": 544}
+{"azione": "albero", "ascolto": 0.2, "n": 545}
+{"azione": "attiva", "ascolto": 5, "intere": "ogni", "etichetta": "Sciami da 16 atomi: nessuno", "tipo": "pulsante", "n": 546}
+{"azione": "albero", "ascolto": 0.2, "n": 547}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "etichetta": "Conferma il riordino: spende la giornata", "tipo": "pulsante", "n": 548}
+{"azione": "albero", "ascolto": 0.2, "n": 549}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Annulla il riordino", "tipo": "pulsante", "n": 550}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 551}
+{"azione": "albero", "ascolto": 0.2, "n": 552}
+{"azione": "attiva", "ascolto": 6, "intere": "ogni", "etichetta": "Riordina gli assetti", "tipo": "pulsante", "n": 553}
+{"azione": "albero", "ascolto": 0.2, "n": 554}
+{"azione": "albero", "ascolto": 0.2, "n": 555}
+{"azione": "albero", "ascolto": 0.2, "n": 556}
+{"azione": "attiva", "ascolto": 5, "intere": "ogni", "etichetta": "Sciami da 6 atomi: 1", "tipo": "pulsante", "n": 557}
+{"azione": "albero", "ascolto": 0.2, "n": 558}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "etichetta": "Conferma il riordino: spende la giornata", "tipo": "pulsante", "n": 559}
+{"azione": "albero", "ascolto": 0.2, "n": 560}
+{"azione": "albero", "ascolto": 0.2, "n": 561}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 562}
+{"azione": "albero", "ascolto": 0.2, "n": 563}
+{"azione": "albero", "ascolto": 0.2, "n": 564}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 565}
+{"azione": "albero", "ascolto": 0.2, "n": 566}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 567}
+{"azione": "albero", "ascolto": 0.2, "n": 568}
+{"azione": "albero", "ascolto": 0.2, "n": 569}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 570}
+{"azione": "albero", "ascolto": 0.2, "n": 571}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 572}
+{"azione": "albero", "ascolto": 0.2, "n": 573}
+{"azione": "albero", "ascolto": 0.2, "n": 574}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 575}
+{"azione": "albero", "ascolto": 0.2, "n": 576}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 577}
+{"azione": "albero", "ascolto": 0.2, "n": 578}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 3, casella 3,", "n": 579}
+{"azione": "albero", "ascolto": 0.2, "n": 580}
+{"azione": "albero", "ascolto": 0.2, "n": 581}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 4,", "n": 582}
+{"azione": "albero", "ascolto": 0.2, "n": 583}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 584}
+{"azione": "albero", "ascolto": 0.2, "n": 585}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 3, casella 4,", "n": 586}
+{"azione": "albero", "ascolto": 0.2, "n": 587}
+{"azione": "albero", "ascolto": 0.2, "n": 588}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 589}
+{"azione": "albero", "ascolto": 0.2, "n": 590}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 591}
+{"azione": "albero", "ascolto": 0.2, "n": 592}
+{"azione": "albero", "ascolto": 0.2, "n": 593}
+{"azione": "albero", "ascolto": 0.2, "n": 594}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 595}
+{"azione": "albero", "ascolto": 0.2, "n": 596}
+{"azione": "albero", "ascolto": 0.2, "n": 597}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 598}
+{"azione": "albero", "ascolto": 0.2, "n": 599}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 600}
+{"azione": "albero", "ascolto": 0.2, "n": 601}
+{"azione": "albero", "ascolto": 0.2, "n": 602}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 603}
+{"azione": "albero", "ascolto": 0.2, "n": 604}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 605}
+{"azione": "albero", "ascolto": 0.2, "n": 606}
+{"azione": "albero", "ascolto": 0.2, "n": 607}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 3,", "n": 608}
+{"azione": "albero", "ascolto": 0.2, "n": 609}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 610}
+{"azione": "albero", "ascolto": 0.2, "n": 611}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 2, casella 3,", "n": 612}
+{"azione": "albero", "ascolto": 0.2, "n": 613}
+{"azione": "albero", "ascolto": 0.2, "n": 614}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 615}
+{"azione": "albero", "ascolto": 0.2, "n": 616}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 617}
+{"azione": "albero", "ascolto": 0.2, "n": 618}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 3,", "n": 619}
+{"azione": "albero", "ascolto": 0.2, "n": 620}
+{"azione": "albero", "ascolto": 0.2, "n": 621}
+{"azione": "albero", "ascolto": 0.2, "n": 622}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 623}
+{"azione": "albero", "ascolto": 0.2, "n": 624}
+{"azione": "albero", "ascolto": 0.2, "n": 625}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 626}
+{"azione": "albero", "ascolto": 0.2, "n": 627}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 628}
+{"azione": "albero", "ascolto": 0.2, "n": 629}
+{"azione": "albero", "ascolto": 0.2, "n": 630}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 631}
+{"azione": "albero", "ascolto": 0.2, "n": 632}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 633}
+{"azione": "albero", "ascolto": 0.2, "n": 634}
+{"azione": "albero", "ascolto": 0.2, "n": 635}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 636}
+{"azione": "albero", "ascolto": 0.2, "n": 637}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 638}
+{"azione": "albero", "ascolto": 0.2, "n": 639}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 2,", "n": 640}
+{"azione": "albero", "ascolto": 0.2, "n": 641}
+{"azione": "albero", "ascolto": 0.2, "n": 642}
+{"azione": "albero", "ascolto": 0.2, "n": 643}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 644}
+{"azione": "albero", "ascolto": 0.2, "n": 645}
+{"azione": "albero", "ascolto": 0.2, "n": 646}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 647}
+{"azione": "albero", "ascolto": 0.2, "n": 648}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 649}
+{"azione": "albero", "ascolto": 0.2, "n": 650}
+{"azione": "albero", "ascolto": 0.2, "n": 651}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 652}
+{"azione": "albero", "ascolto": 0.2, "n": 653}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 654}
+{"azione": "albero", "ascolto": 0.2, "n": 655}
+{"azione": "albero", "ascolto": 0.2, "n": 656}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 4,", "n": 657}
+{"azione": "albero", "ascolto": 0.2, "n": 658}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 659}
+{"azione": "albero", "ascolto": 0.2, "n": 660}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 2, casella 4,", "n": 661}
+{"azione": "albero", "ascolto": 0.2, "n": 662}
+{"azione": "albero", "ascolto": 0.2, "n": 663}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 664}
+{"azione": "albero", "ascolto": 0.2, "n": 665}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 666}
+{"azione": "albero", "ascolto": 0.2, "n": 667}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 3,", "n": 668}
+{"azione": "albero", "ascolto": 0.2, "n": 669}
+{"azione": "albero", "ascolto": 0.2, "n": 670}
+{"azione": "albero", "ascolto": 0.2, "n": 671}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 672}
+{"azione": "albero", "ascolto": 0.2, "n": 673}
+{"azione": "albero", "ascolto": 0.2, "n": 674}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 675}
+{"azione": "albero", "ascolto": 0.2, "n": 676}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 677}
+{"azione": "albero", "ascolto": 0.2, "n": 678}
+{"azione": "albero", "ascolto": 0.2, "n": 679}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 680}
+{"azione": "albero", "ascolto": 0.2, "n": 681}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 682}
+{"azione": "albero", "ascolto": 0.2, "n": 683}
+{"azione": "albero", "ascolto": 0.2, "n": 684}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 685}
+{"azione": "albero", "ascolto": 0.2, "n": 686}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 687}
+{"azione": "albero", "ascolto": 0.2, "n": 688}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 2,", "n": 689}
+{"azione": "albero", "ascolto": 0.2, "n": 690}
+{"azione": "albero", "ascolto": 0.2, "n": 691}
+{"azione": "albero", "ascolto": 0.2, "n": 692}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 693}
+{"azione": "albero", "ascolto": 0.2, "n": 694}
+{"azione": "albero", "ascolto": 0.2, "n": 695}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 696}
+{"azione": "albero", "ascolto": 0.2, "n": 697}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 698}
+{"azione": "albero", "ascolto": 0.2, "n": 699}
+{"azione": "albero", "ascolto": 0.2, "n": 700}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 701}
+{"azione": "albero", "ascolto": 0.2, "n": 702}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 703}
+{"azione": "albero", "ascolto": 0.2, "n": 704}
+{"azione": "albero", "ascolto": 0.2, "n": 705}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 2, casella 3,", "n": 706}
+{"azione": "albero", "ascolto": 0.2, "n": 707}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 708}
+{"azione": "albero", "ascolto": 0.2, "n": 709}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 1, casella 3,", "n": 710}
+{"azione": "albero", "ascolto": 0.2, "n": 711}
+{"azione": "albero", "ascolto": 0.2, "n": 712}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 2,", "n": 713}
+{"azione": "albero", "ascolto": 0.2, "n": 714}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 715}
+{"azione": "albero", "ascolto": 0.2, "n": 716}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 3,", "n": 717}
+{"azione": "albero", "ascolto": 0.2, "n": 718}
+{"azione": "albero", "ascolto": 0.2, "n": 719}
+{"azione": "albero", "ascolto": 0.2, "n": 720}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 721}
+{"azione": "albero", "ascolto": 0.2, "n": 722}
+{"azione": "albero", "ascolto": 0.2, "n": 723}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 724}
+{"azione": "albero", "ascolto": 0.2, "n": 725}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 726}
+{"azione": "albero", "ascolto": 0.2, "n": 727}
+{"azione": "albero", "ascolto": 0.2, "n": 728}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 729}
+{"azione": "albero", "ascolto": 0.2, "n": 730}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 731}
+{"azione": "albero", "ascolto": 0.2, "n": 732}
+{"azione": "albero", "ascolto": 0.2, "n": 733}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 734}
+{"azione": "albero", "ascolto": 0.2, "n": 735}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 736}
+{"azione": "albero", "ascolto": 0.2, "n": 737}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 3, casella 3,", "n": 738}
+{"azione": "albero", "ascolto": 0.2, "n": 739}
+{"azione": "albero", "ascolto": 0.2, "n": 740}
+{"azione": "albero", "ascolto": 0.2, "n": 741}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 742}
+{"azione": "albero", "ascolto": 0.2, "n": 743}
+{"azione": "albero", "ascolto": 0.2, "n": 744}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 745}
+{"azione": "albero", "ascolto": 0.2, "n": 746}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 747}
+{"azione": "albero", "ascolto": 0.2, "n": 748}
+{"azione": "albero", "ascolto": 0.2, "n": 749}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 750}
+{"azione": "albero", "ascolto": 0.2, "n": 751}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 752}
+{"azione": "albero", "ascolto": 0.2, "n": 753}
+{"azione": "albero", "ascolto": 0.2, "n": 754}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 3,", "n": 755}
+{"azione": "albero", "ascolto": 0.2, "n": 756}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 757}
+{"azione": "albero", "ascolto": 0.2, "n": 758}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 4, casella 3,", "n": 759}
+{"azione": "albero", "ascolto": 0.2, "n": 760}
+{"azione": "albero", "ascolto": 0.2, "n": 761}
+{"azione": "albero", "ascolto": 0.2, "n": 762}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 763}
+{"azione": "albero", "ascolto": 0.2, "n": 764}
+{"azione": "albero", "ascolto": 0.2, "n": 765}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 766}
+{"azione": "albero", "ascolto": 0.2, "n": 767}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 768}
+{"azione": "albero", "ascolto": 0.2, "n": 769}
+{"azione": "albero", "ascolto": 0.2, "n": 770}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 771}
+{"azione": "albero", "ascolto": 0.2, "n": 772}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 773}
+{"azione": "albero", "ascolto": 0.2, "n": 774}
+{"azione": "albero", "ascolto": 0.2, "n": 775}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 1, casella 3,", "n": 776}
+{"azione": "albero", "ascolto": 0.2, "n": 777}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 778}
+{"azione": "albero", "ascolto": 0.2, "n": 779}
+{"azione": "albero", "ascolto": 0.2, "n": 780}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 3,", "n": 781}
+{"azione": "albero", "ascolto": 0.2, "n": 782}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 783}
+{"azione": "albero", "ascolto": 0.2, "n": 784}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 3, casella 3,", "n": 785}
+{"azione": "albero", "ascolto": 0.2, "n": 786}
+{"azione": "albero", "ascolto": 0.2, "n": 787}
+{"azione": "albero", "ascolto": 0.2, "n": 788}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 789}
+{"azione": "albero", "ascolto": 0.2, "n": 790}
+{"azione": "albero", "ascolto": 0.2, "n": 791}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 792}
+{"azione": "albero", "ascolto": 0.2, "n": 793}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 794}
+{"azione": "albero", "ascolto": 0.2, "n": 795}
+{"azione": "albero", "ascolto": 0.2, "n": 796}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 797}
+{"azione": "albero", "ascolto": 0.2, "n": 798}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 799}
+{"azione": "albero", "ascolto": 0.2, "n": 800}
+{"azione": "albero", "ascolto": 0.2, "n": 801}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 1, casella 3,", "n": 802}
+{"azione": "albero", "ascolto": 0.2, "n": 803}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Sosta con raccolta: resta fermo e raccogli provviste", "tipo": "pulsante", "n": 804}
+{"azione": "albero", "ascolto": 0.2, "n": 805}
+{"azione": "albero", "ascolto": 0.2, "n": 806}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 2, casella 4,", "n": 807}
+{"azione": "albero", "ascolto": 0.2, "n": 808}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 809}
+{"azione": "albero", "ascolto": 0.2, "n": 810}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 1, casella 4,", "n": 811}
+{"azione": "albero", "ascolto": 0.2, "n": 812}
+{"azione": "albero", "ascolto": 0.2, "n": 813}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 3,", "n": 814}
+{"azione": "albero", "ascolto": 0.2, "n": 815}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Marcia: scegli la casella sulla mappa", "tipo": "pulsante", "n": 816}
+{"azione": "albero", "ascolto": 0.2, "n": 817}
+{"azione": "attiva", "ascolto": 2.5, "contiene": "riga 2, casella 3,", "n": 818}
+{"azione": "albero", "ascolto": 0.2, "n": 819}
+{"azione": "albero", "ascolto": 0.2, "n": 820}
+{"azione": "albero", "ascolto": 0.2, "n": 821}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 822}
+{"azione": "albero", "ascolto": 0.2, "n": 823}
+{"azione": "albero", "ascolto": 0.2, "n": 824}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 825}
+{"azione": "albero", "ascolto": 0.2, "n": 826}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 827}
+{"azione": "albero", "ascolto": 0.2, "n": 828}
+{"azione": "albero", "ascolto": 0.2, "n": 829}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 830}
+{"azione": "albero", "ascolto": 0.2, "n": 831}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 832}
+{"azione": "albero", "ascolto": 0.2, "n": 833}
+{"azione": "albero", "ascolto": 0.2, "n": 834}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 1, casella 3,", "n": 835}
+{"azione": "albero", "ascolto": 0.2, "n": 836}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 837}
+{"azione": "albero", "ascolto": 0.2, "n": 838}
+{"azione": "albero", "ascolto": 0.2, "n": 839}
+{"azione": "albero", "ascolto": 0.2, "n": 840}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "n": 841}
+{"azione": "albero", "ascolto": 0.2, "n": 842}
+{"azione": "albero", "ascolto": 0.2, "n": 843}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 3, casella 2,", "n": 844}
+{"azione": "albero", "ascolto": 0.2, "n": 845}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 846}
+{"azione": "albero", "ascolto": 0.2, "n": 847}
+{"azione": "albero", "ascolto": 0.2, "n": 848}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 4, casella 1,", "n": 849}
+{"azione": "albero", "ascolto": 0.2, "n": 850}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Esplora la zona", "tipo": "pulsante", "n": 851}
+{"azione": "albero", "ascolto": 0.2, "n": 852}
+{"azione": "albero", "ascolto": 0.2, "n": 853}
+{"azione": "attiva", "ascolto": 2.0, "contiene": "riga 1, casella 3,", "n": 854}
+{"azione": "albero", "ascolto": 0.2, "n": 855}
+{"azione": "attiva", "ascolto": 2.0, "etichetta": "Presidia: resta fermo in guardia", "tipo": "pulsante", "n": 856}
+{"azione": "albero", "ascolto": 0.2, "n": 857}
+{"azione": "albero", "ascolto": 0.2, "n": 858}
+{"azione": "albero", "ascolto": 0.2, "n": 859}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "intere": "ogni", "n": 860}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 861}
+{"azione": "albero", "ascolto": 0.2, "n": 862}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 863}
+{"azione": "albero", "ascolto": 0.2, "n": 864}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 865}
+{"azione": "albero", "ascolto": 0.2, "n": 866}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 867}
+{"azione": "albero", "ascolto": 0.2, "n": 868}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 869}
+{"azione": "albero", "ascolto": 0.2, "n": 870}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 871}
+{"azione": "albero", "ascolto": 0.2, "n": 872}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 873}
+{"azione": "albero", "ascolto": 0.2, "n": 874}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 875}
+{"azione": "albero", "ascolto": 0.2, "n": 876}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 877}
+{"azione": "albero", "ascolto": 0.2, "n": 878}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 879}
+{"azione": "albero", "ascolto": 0.2, "n": 880}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 881}
+{"azione": "albero", "ascolto": 0.2, "n": 882}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 883}
+{"azione": "albero", "ascolto": 0.2, "n": 884}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 885}
+{"azione": "albero", "ascolto": 0.2, "n": 886}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 887}
+{"azione": "albero", "ascolto": 0.2, "n": 888}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 889}
+{"azione": "albero", "ascolto": 0.2, "n": 890}
+{"azione": "albero", "ascolto": 0.2, "n": 891}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "intere": "ogni", "n": 892}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 893}
+{"azione": "albero", "ascolto": 0.2, "n": 894}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 895}
+{"azione": "albero", "ascolto": 0.2, "n": 896}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 45, "quiete": 11, "intere": "ogni", "n": 897}
+{"azione": "albero", "ascolto": 0.2, "n": 898}
+{"azione": "albero", "ascolto": 0.2, "n": 899}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 900}
+{"azione": "albero", "ascolto": 0.2, "n": 901}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 902}
+{"azione": "albero", "ascolto": 0.2, "n": 903}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 904}
+{"azione": "albero", "ascolto": 0.2, "n": 905}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 906}
+{"azione": "albero", "ascolto": 0.2, "n": 907}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 908}
+{"azione": "albero", "ascolto": 0.2, "n": 909}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 910}
+{"azione": "albero", "ascolto": 0.2, "n": 911}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 912}
+{"azione": "albero", "ascolto": 0.2, "n": 913}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 914}
+{"azione": "albero", "ascolto": 0.2, "n": 915}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 916}
+{"azione": "albero", "ascolto": 0.2, "n": 917}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 918}
+{"azione": "albero", "ascolto": 0.2, "n": 919}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 920}
+{"azione": "albero", "ascolto": 0.2, "n": 921}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 922}
+{"azione": "albero", "ascolto": 0.2, "n": 923}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 924}
+{"azione": "albero", "ascolto": 0.2, "n": 925}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 926}
+{"azione": "albero", "ascolto": 0.2, "n": 927}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 928}
+{"azione": "albero", "ascolto": 0.2, "n": 929}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 930}
+{"azione": "albero", "ascolto": 0.2, "n": 931}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 932}
+{"azione": "albero", "ascolto": 0.2, "n": 933}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 934}
+{"azione": "albero", "ascolto": 0.2, "n": 935}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 936}
+{"azione": "albero", "ascolto": 0.2, "n": 937}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 938}
+{"azione": "albero", "ascolto": 0.2, "n": 939}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 940}
+{"azione": "albero", "ascolto": 0.2, "n": 941}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 942}
+{"azione": "albero", "ascolto": 0.2, "n": 943}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 944}
+{"azione": "albero", "ascolto": 0.2, "n": 945}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 946}
+{"azione": "albero", "ascolto": 0.2, "n": 947}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 948}
+{"azione": "albero", "ascolto": 0.2, "n": 949}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 950}
+{"azione": "albero", "ascolto": 0.2, "n": 951}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 952}
+{"azione": "albero", "ascolto": 0.2, "n": 953}
+{"azione": "albero", "ascolto": 0.2, "n": 954}
+{"azione": "multi_tocco", "tocchi": 2, "dita": 2, "etichetta": "Registro della campagna", "tipo": "pulsante", "ascolto": 3.0, "intere": "ogni", "n": 955}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 956}
+{"azione": "albero", "ascolto": 0.2, "n": 957}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 958}
+{"azione": "albero", "ascolto": 0.2, "n": 959}
+{"azione": "attiva", "etichetta": "Chiudi la giornata", "tipo": "pulsante", "ascolto": 45, "quiete": 11, "intere": "ogni", "n": 960}
+{"azione": "albero", "ascolto": 0.2, "n": 961}
+{"azione": "albero", "ascolto": 0.2, "n": 962}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 963}
+{"azione": "albero", "ascolto": 0.2, "n": 964}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 965}
+{"azione": "albero", "ascolto": 0.2, "n": 966}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 967}
+{"azione": "albero", "ascolto": 0.2, "n": 968}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 969}
+{"azione": "albero", "ascolto": 0.2, "n": 970}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 971}
+{"azione": "albero", "ascolto": 0.2, "n": 972}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 973}
+{"azione": "albero", "ascolto": 0.2, "n": 974}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 975}
+{"azione": "albero", "ascolto": 0.2, "n": 976}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 977}
+{"azione": "albero", "ascolto": 0.2, "n": 978}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 979}
+{"azione": "albero", "ascolto": 0.2, "n": 980}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 981}
+{"azione": "albero", "ascolto": 0.2, "n": 982}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 983}
+{"azione": "albero", "ascolto": 0.2, "n": 984}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 985}
+{"azione": "albero", "ascolto": 0.2, "n": 986}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 987}
+{"azione": "albero", "ascolto": 0.2, "n": 988}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 989}
+{"azione": "albero", "ascolto": 0.2, "n": 990}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 991}
+{"azione": "albero", "ascolto": 0.2, "n": 992}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 993}
+{"azione": "albero", "ascolto": 0.2, "n": 994}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 995}
+{"azione": "albero", "ascolto": 0.2, "n": 996}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 997}
+{"azione": "albero", "ascolto": 0.2, "n": 998}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 999}
+{"azione": "albero", "ascolto": 0.2, "n": 1000}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1001}
+{"azione": "albero", "ascolto": 0.2, "n": 1002}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1003}
+{"azione": "albero", "ascolto": 0.2, "n": 1004}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1005}
+{"azione": "albero", "ascolto": 0.2, "n": 1006}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1007}
+{"azione": "albero", "ascolto": 0.2, "n": 1008}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1009}
+{"azione": "albero", "ascolto": 0.2, "n": 1010}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1011}
+{"azione": "albero", "ascolto": 0.2, "n": 1012}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1013}
+{"azione": "albero", "ascolto": 0.2, "n": 1014}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1015}
+{"azione": "albero", "ascolto": 0.2, "n": 1016}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1017}
+{"azione": "albero", "ascolto": 0.2, "n": 1018}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1019}
+{"azione": "albero", "ascolto": 0.2, "n": 1020}
+{"azione": "attiva", "ascolto": 3, "etichetta": "Chiudi la giornata", "tipo": "pulsante", "n": 1021}
+{"azione": "albero", "ascolto": 0.2, "n": 1022}
+{"azione": "albero", "ascolto": 0.2, "n": 1023}
+{"azione": "schermata", "nome": "piccola-conclusione-anno-2", "ascolto": 0.3, "n": 1024}
+{"azione": "giro", "ascolto": 0.3, "intere": true, "n": 1025}
+{"azione": "attiva", "ascolto": 4, "intere": "ogni", "etichetta": "Torna in patria", "tipo": "pulsante", "n": 1026}
+{"azione": "albero", "ascolto": 0.2, "n": 1027}
+{"azione": "attiva", "etichetta": "Attendi l'inverno", "tipo": "pulsante", "ascolto": 45, "quiete": 5, "intere": "ogni", "n": 1028}
+{"azione": "albero", "ascolto": 0.2, "n": 1029}
+{"azione": "albero", "ascolto": 0.2, "n": 1030}
+{"azione": "albero", "ascolto": 0.2, "n": 1031}
+{"azione": "albero", "ascolto": 0.2, "n": 1032}
+{"azione": "attiva", "ascolto": 3, "intere": "ogni", "prefisso": "Mantenimento dell'addestramento mirato.", "tipo": "pulsante", "n": 1033}
+{"azione": "albero", "ascolto": 0.2, "n": 1034}
+{"azione": "attiva", "ascolto": 8, "intere": "ogni", "prefisso": "Falco: 12 atomi di cavalleria manovrata con addestramento mirato.", "tipo": "pulsante", "n": 1035}
+{"azione": "albero", "ascolto": 0.2, "n": 1036}
+{"azione": "albero", "ascolto": 0.2, "n": 1037}
+{"azione": "attiva", "etichetta": "Prosegui alla schermata 2 di 4", "tipo": "pulsante", "ascolto": 40, "quiete": 5, "intere": "ogni", "n": 1038}
+{"azione": "albero", "ascolto": 0.2, "n": 1039}
+{"azione": "albero", "ascolto": 0.2, "n": 1040}
+{"azione": "attiva", "etichetta": "Prosegui alla schermata 3 di 4", "tipo": "pulsante", "ascolto": 40, "quiete": 5, "intere": "ogni", "n": 1041}
+{"azione": "albero", "ascolto": 0.2, "n": 1042}
+{"azione": "albero", "ascolto": 0.2, "n": 1043}
+{"azione": "attiva", "etichetta": "Prosegui alla schermata 4 di 4", "tipo": "pulsante", "ascolto": 40, "quiete": 5, "intere": "ogni", "n": 1044}
+{"azione": "albero", "ascolto": 0.2, "n": 1045}
+{"azione": "albero", "ascolto": 0.2, "n": 1046}
+{"azione": "attiva", "etichetta": "Prosegui alla primavera", "tipo": "pulsante", "ascolto": 45, "quiete": 5, "intere": "ogni", "n": 1047}
+{"azione": "albero", "ascolto": 0.2, "n": 1048}
+{"azione": "albero", "ascolto": 0.2, "n": 1049}
+{"azione": "albero", "ascolto": 0.2, "n": 1050}
+{"azione": "schermata", "nome": "piccola-primavera-anno-3", "ascolto": 0.3, "n": 1051}
+{"azione": "orientamento", "verso": "verticale", "ascolto": 0.2, "n": 1052}
+{"azione": "vo_spegni", "ascolto": 0.2, "n": 1053}
+{"azione": "termina", "ascolto": 0.2, "n": 1054}
+{"azione": "fine", "n": 1055}

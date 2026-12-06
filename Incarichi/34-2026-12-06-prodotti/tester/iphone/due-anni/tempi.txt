@@ -1,0 +1,1 @@
+2026-12-06 03:04:13 tester «due-anni» iphone 2 (76DF33B6-7EA7-489D-98AD-459879B75C2D), argomenti «piccola 12 regno due-anni contatto»: avvio 76 s, partita 4626 s, chiusura 26 s (date +%s); VoiceOver spento: sì

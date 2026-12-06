@@ -1,0 +1,114 @@
+== Incarichi/34-2026-12-06-prodotti/tester/iphone/due-anni/diario-piccola.jsonl: 703 righe, dalle 01:46:53 alle 03:03:47
+  avversari sulla mappa all'apertura, anno 1: ['riga 1, casella 2, formazione avversaria, quartier generale avversario, strada battuta']
+  riordino_aperto, anno 1: Riordina gli assetti Pulsante | Riordina Falco Intestazione | Riordina gli assetti Pulsante | Riordina Falco Intestazione | fuoco: Riordina Falco Intestazione
+  riordino_confermato, anno 1: Falco riordina gli assetti: 4 sciami, nessun atomo fuori | riga 4, casella 4, tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata | Conferma il riordino: s | fuoco: riga 4, casella 4, tuo Falco, in attesa, composta da 24 atomi di
+  conclusione dell'anno 1, battaglie 0: Campagna conclusa Intestazione | L'inverno ha interrotto la campagna sul fronte del guado: nessun vincitore | Durata: 90 giornate | Battaglie vinte: 0. Battaglie perse: 0 | Rientrano in patria: 5 formazioni | Nessun premio: quest'inverno arriva la sola rendita | Torna in patria Pulsante
+  notizie, anno 1, schermata 1: NON ANNUNCIATE
+     riga in patria: Sul fronte del guado, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+     riga in patria: Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera
+     riga in patria: Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 16 e 32 atomi in armi, comprese le leve per la primavera
+  notizie, anno 1, schermata 2: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3.
+     sentito: Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera.
+     sentito: Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 16 e 32 atomi in armi, comprese le leve per la primavera.
+  notizie, anno 1, schermata 3: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2.
+     sentito: Sul fronte dell'istmo, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera.
+     sentito: Sul fronte della pianura lunga, per notizie incerte: l'avversario ha fra 24 e 36 atomi in armi, comprese le leve per la primavera.
+  notizie, anno 1, schermata 4: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2.
+     sentito: Sul fronte dell'istmo, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera.
+     sentito: Sul fronte della pianura lunga, per notizie incerte: l'avversario ha fra 24 e 36 atomi in armi, comprese le leve per la primavera.
+  notizie, anno 2, primavera: NON ANNUNCIATE
+     riga in patria: Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2
+     riga in patria: Sul fronte dell'istmo, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+     riga in patria: Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+  nomi: {"dalla_primavera": 1, "alla_primavera": 2, "scorsi": [], "esito": "ogni nome è rimasto alla sua formazione"}
+  avversari sulla mappa all'apertura, anno 2: ['riga 1, casella 2, formazione avversaria, quartier generale avversario, strada battuta']
+  riordino_aperto, anno 2: Riordina gli assetti Pulsante | Riordina Falco Intestazione | Riordina gli assetti Pulsante | Riordina Falco Intestazione | fuoco: Riordina Falco Intestazione
+  riordino_confermato, anno 2: Nessun cambiamento: gli sciami sono già questi | Nessun cambiamento: gli sciami sono già questi | fuoco: Nessun cambiamento: gli sciami sono già questi
+  riordino_aperto, anno 2: Riordina gli assetti Pulsante | Riordina Corvo Intestazione | Riordina gli assetti Pulsante | Riordina Corvo Intestazione | fuoco: Riordina Corvo Intestazione
+  riordino_confermato, anno 2: Corvo riordina gli assetti: 2 sciami, nessun atomo fuori | riga 4, casella 2, tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera, tuo quartier generale, strada battuta | Conferma il riordin | fuoco: riga 4, casella 2, tuo Corvo, in attesa, composta da 6 atomi di 
+  conclusione dell'anno 2, battaglie 0: Campagna conclusa Intestazione | L'inverno ha interrotto la campagna sul fronte del guado: nessun vincitore | Durata: 90 giornate | Battaglie vinte: 0. Battaglie perse: 0 | Rientrano in patria: 6 formazioni | Nessun premio: quest'inverno arriva la sola rendita | Torna in patria Pulsante
+  notizie, anno 2, schermata 1: NON ANNUNCIATE
+     riga in patria: Sul fronte del guado, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+     riga in patria: Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera
+     riga in patria: Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera
+  notizie, anno 2, schermata 2: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3.
+     sentito: Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera.
+     sentito: Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera.
+  notizie, anno 2, schermata 3: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2.
+     sentito: Sul fronte dell'istmo, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera.
+     sentito: Sul fronte della pianura lunga, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera.
+  notizie, anno 2, schermata 4: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2.
+     sentito: Sul fronte dell'istmo, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera.
+     sentito: Sul fronte della pianura lunga, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi, comprese le leve per la primavera.
+  notizie, anno 3, primavera: NON ANNUNCIATE
+     riga in patria: Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2
+     riga in patria: Sul fronte dell'istmo, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+     riga in patria: Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+  nomi: {"dalla_primavera": 2, "alla_primavera": 3, "scorsi": [], "esito": "ogni nome è rimasto alla sua formazione"}
+  nomi: {"dalla_primavera": 1, "alla_primavera": 3, "scorsi": [], "esito": "ogni nome è rimasto alla sua formazione"}
+  conteggi: {"battaglie": 0, "riordini_confermati": 2, "passi_di_tutto_il_turno": 0, "rientri_in_patria_propri": 0, "rientri_avversari": 0, "notizie_annunciate": 6, "notizie_attese": 10}
+  pronunce di sistema sentite (non del gioco), con quante volte: {'Avviso!': 81}
+
+== Incarichi/34-2026-12-06-prodotti/tester/ipad/due-anni/diario-piccola.jsonl: 703 righe, dalle 01:46:58 alle 03:04:36
+  avversari sulla mappa all'apertura, anno 1: ['riga 1, casella 2, formazione avversaria, quartier generale avversario, strada battuta']
+  riordino_aperto, anno 1: Ridimensiona WarSense In basso a destra Tocca due volte e tieni  | Tastiera visibile | Sciami da 8 atomi: nessuno Pulsante Attiva per cambiare il numer | Riordina Falco Intestazione | fuoco: Riordina Falco Intestazione
+  riordino_confermato, anno 1: Conferma il riordino: spende la giornata Pulsante Attiva per rio | Falco riordina gli assetti: 4 sciami, nessun atomo fuori | riga 4, casella 4, tuo Falco, in attesa, composta da 24 atomi di | fuoco: riga 4, casella 4, tuo Falco, in attesa, composta da 24 atomi di
+  conclusione dell'anno 1, battaglie 0: Campagna conclusa Intestazione | L'inverno ha interrotto la campagna sul fronte del guado: nessun | Durata: 90 giornate | Battaglie vinte: 0. Battaglie perse: 0 | Rientrano in patria: 5 formazioni | Nessun premio: quest'inverno arriva la sola rendita | Torna in patria Pulsante
+  notizie, anno 1, schermata 1: NON ANNUNCIATE
+     riga in patria: Sul fronte del guado, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+     riga in patria: Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera
+     riga in patria: Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 16 e 32 atomi in armi, comprese le leve per la primavera
+  notizie, anno 1, schermata 2: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie atten
+  notizie, anno 1, schermata 3: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie preci
+  notizie, anno 1, schermata 4: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie preci
+  notizie, anno 2, primavera: NON ANNUNCIATE
+     riga in patria: Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2
+     riga in patria: Sul fronte dell'istmo, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+     riga in patria: Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+  nomi: {"dalla_primavera": 1, "alla_primavera": 2, "scorsi": [], "esito": "ogni nome è rimasto alla sua formazione"}
+  avversari sulla mappa all'apertura, anno 2: ['riga 1, casella 2, formazione avversaria, quartier generale avversario, strada battuta']
+  riordino_aperto, anno 2: Riordina gli assetti Pulsante | riga 4, casella 4, tuo Falco, in attesa, composta da 24 atomi di | Riordina Falco Intestazione | fuoco: Riordina Falco Intestazione
+  riordino_confermato, anno 2: Nessun cambiamento: gli sciami sono già questi | fuoco: Nessun cambiamento: gli sciami sono già questi
+  riordino_aperto, anno 2: Riordina gli assetti Pulsante | riga 4, casella 2, tuo Corvo, in attesa, composta da 6 atomi di  | Riordina Corvo Intestazione | fuoco: Riordina Corvo Intestazione
+  riordino_confermato, anno 2: Conferma il riordino: spende la giornata Pulsante Attiva per rio | Corvo riordina gli assetti: 2 sciami, nessun atomo fuori | riga 4, casella 2, tuo Corvo, in attesa, composta da 6 atomi di  | fuoco: riga 4, casella 2, tuo Corvo, in attesa, composta da 6 atomi di 
+  conclusione dell'anno 2, battaglie 0: Campagna conclusa Intestazione | L'inverno ha interrotto la campagna sul fronte del guado: nessun | Durata: 90 giornate | Battaglie vinte: 0. Battaglie perse: 0 | Rientrano in patria: 6 formazioni | Nessun premio: quest'inverno arriva la sola rendita | Torna in patria Pulsante
+  notizie, anno 2, schermata 1: NON ANNUNCIATE
+     riga in patria: Sul fronte del guado, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+     riga in patria: Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera
+     riga in patria: Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 32 e 48 atomi in armi, comprese le leve per la primavera
+  notizie, anno 2, schermata 2: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie atten
+  notizie, anno 2, schermata 3: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie preci
+  notizie, anno 2, schermata 4: annunciate
+     sentito: Notizie sull'avversario.
+     sentito: Sul fronte del guado, per notizie preci
+  notizie, anno 3, primavera: NON ANNUNCIATE
+     riga in patria: Sul fronte del guado, per notizie precise: l'avversario ha fra 36 e 42 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2
+     riga in patria: Sul fronte dell'istmo, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+     riga in patria: Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+  nomi: {"dalla_primavera": 2, "alla_primavera": 3, "scorsi": [], "esito": "ogni nome è rimasto alla sua formazione"}
+  nomi: {"dalla_primavera": 1, "alla_primavera": 3, "scorsi": [], "esito": "ogni nome è rimasto alla sua formazione"}
+  conteggi: {"battaglie": 0, "riordini_confermati": 2, "passi_di_tutto_il_turno": 0, "rientri_in_patria_propri": 0, "rientri_avversari": 0, "notizie_annunciate": 6, "notizie_attese": 10}
+  pronunce di sistema sentite (non del gioco), con quante volte: {'Ridimensiona WarSense In basso a destra Tocca due volte e tieni ': 2, 'Tastiera visibile': 2, 'Avviso!': 84}
+
