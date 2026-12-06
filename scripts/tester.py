@@ -772,7 +772,10 @@ def inverno_dei_due_anni(anno):
     dell'addestramento per chi lo porta; al primo inverno l'addestramento mirato dalla scelta del reparto
     (dopo aver toccato una scelta impedita, se c'è) e, alla quarta schermata, una leva che sarà pronta in
     estate; poi la primavera. Restituisce le forze lette in primavera."""
-    e = cmd({"azione": "attiva", "etichetta": "Attendi l'inverno", "tipo": "pulsante", "ascolto": 45, "quiete": 5,
+    # La quiete si misura sulle pronunce NUOVE: l'annuncio dell'inverno che comincia dura 14 secondi a voce normale, e
+    # con cinque secondi di quiete l'ascolto si chiudeva a metà, prima delle notizie che lo seguono (incarico 34: le
+    # notizie «non annunciate» della prima schermata e della primavera erano questo). Si ascolta finché tace davvero.
+    e = cmd({"azione": "attiva", "etichetta": "Attendi l'inverno", "tipo": "pulsante", "ascolto": 60, "quiete": 16,
              "intere": "ogni"})
     trascrivi_notizie(anno, "schermata 1", e)
     nomi = etichette()
@@ -848,7 +851,7 @@ def inverno_dei_due_anni(anno):
                    lavori=[n for n in etichette() if n.startswith("Leva di") and "Costa" not in n])
         else:
             diario("osservazione_tester", testo="alla quarta schermata la leva di fanteria leggera non si può ordinare")
-    e = cmd({"azione": "attiva", "etichetta": "Prosegui alla primavera", "tipo": "pulsante", "ascolto": 45, "quiete": 5,
+    e = cmd({"azione": "attiva", "etichetta": "Prosegui alla primavera", "tipo": "pulsante", "ascolto": 60, "quiete": 16,
              "intere": "ogni"})
     trascrivi_notizie(anno + 1, "primavera", e)
     forze = forze_in_patria()
@@ -1018,7 +1021,9 @@ def prepara_come_chi_tara():
     punto i valori (00 §15.4)."""
     udid = os.environ.get("TESTER_UDID")
     piccolo = PARAMETRI.get("piccolo") or ("corvo" if "piccolo" in OPZIONI else None)
-    if not udid or not ("vicino" in OPZIONI or piccolo or "presidio" in PARAMETRI or "rinforzo" in PARAMETRI):
+    vicino = tuple(int(x) for x in PARAMETRI["vicino"].split(",")) if "vicino" in PARAMETRI else (
+        (3, 3) if "vicino" in OPZIONI else None)  # «vicino=3,4»: la casella del presidio
+    if not udid or not (vicino or piccolo or "presidio" in PARAMETRI or "rinforzo" in PARAMETRI):
         return
     import subprocess
     cmd({"azione": "termina", "ascolto": 0.3})
@@ -1026,15 +1031,15 @@ def prepara_come_chi_tara():
                           capture_output=True, text=True, timeout=60).stdout.strip()
     valori = pathlib.Path(base) / "Documents" / "Valori"
     fatto = {}
-    if "vicino" in OPZIONI or "presidio" in PARAMETRI or "rinforzo" in PARAMETRI:
+    if vicino or "presidio" in PARAMETRI or "rinforzo" in PARAMETRI:
         f = valori / "scenari-campagna.json"
         d = json.loads(f.read_text(encoding="utf-8"))
         gruppi = d["campagna_piccola"]["gruppi_avversario"]
         armati = [g for g in gruppi if g.get("categoria", "armato") == "armato"]
         originale = json.loads(json.dumps(armati[0]["composizione"]))
         for g in armati:
-            if "vicino" in OPZIONI:
-                g["riga"], g["colonna"] = 3, 3
+            if vicino:
+                g["riga"], g["colonna"] = vicino
             if "presidio" in PARAMETRI:
                 archetipo, atomi = PARAMETRI["presidio"].split("/")
                 g["composizione"] = [{"archetipo": archetipo, "atomi": int(atomi)}]

@@ -8,7 +8,7 @@ Che cosa cambia per chi gioca.
 
 **Le battaglie senza un colpo restano quelle di prima.** La prima versione della regola le faceva aumentare al banco del regno: i pochi uomini rientrati, tenuti come reparto a sé, potevano essere staccati da soli con una divisione, e una formazione senza uno sciame andava al fronte l'anno dopo. Corretto prima della build: ora al banco sono quante erano, e alla misura della frequenza nulla cambia.
 
-**Le notizie sull'avversario si sentono sempre, e sono più brevi.** Il tester, che ha giocato due anni del regno su iPhone e su iPad ascoltando con VoiceOver, non sentiva mai le notizie all'inizio dell'inverno e in primavera: le toglieva la lettura della schermata nuova. Corretto: ora si sentono sempre per intero, e l'annuncio dice una volta ciò che prima ogni frase ripeteva, per ciascun fronte soltanto il livello e gli intervalli. Le righe in patria restano frasi intere.
+**Le notizie sull'avversario si sentono sempre, e sono più brevi.** In primavera l'annuncio delle notizie si perdeva prima di cominciare: lo toglieva la lettura della schermata nuova, e all'inizio dell'inverno correva lo stesso rischio. Corretto: ora si sentono sempre per intero, e l'annuncio dice una volta ciò che prima ogni frase ripeteva, per ciascun fronte soltanto il livello e gli intervalli. Le righe in patria restano frasi intere.
 
 **Il resoconto di una battaglia persa dice chi si è ritirato.** «Sconfitta: le tue forze si sono ritirate»: il tester sentiva «Sconfitta: si è ritirato», senza soggetto.
 
