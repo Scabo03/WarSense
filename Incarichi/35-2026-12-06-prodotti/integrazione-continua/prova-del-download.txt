@@ -1,0 +1,72 @@
+# Il blocco estratto da .github/workflows/collaudo.yml:
+#   indirizzo=https://github.com/yonaskolb/XcodeGen/releases/download/2.45.4/xcodegen.zip
+#   impronta=090ec29491aad50aec10631bf6e62253fed733c50f3aab0f5ffc86bc170bdbef
+#   attesa=10
+#   scaricato=0
+#   for tentativo in 1 2 3 4 5; do
+#     uscita=0
+#     curl -fsSL --connect-timeout 30 --max-time 300 -o "$RUNNER_TEMP/xcodegen.zip" "$indirizzo" || uscita=$?
+#     if [ "$uscita" = 0 ] && echo "$impronta  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -; then
+#       scaricato=1
+#       break
+#     fi
+#     echo "xcodegen: tentativo $tentativo di 5 fallito (uscita di curl $uscita)"
+#     rm -f "$RUNNER_TEMP/xcodegen.zip"
+#     if [ "$tentativo" -lt 5 ]; then sleep $(( tentativo * attesa )); fi
+#   done
+#   if [ "$scaricato" != 1 ]; then
+#     echo "xcodegen: non scaricato dopo cinque tentativi"
+#     exit 1
+#   fi
+
+== A. il servitore non risponde mai bene (503): cinque tentativi, poi il passo fallisce
+   risposte del servitore: [503, 503, 503, 503, 503]
+   uscita del blocco: 1 (attesa 1); archivio rimasto: no
+   | xcodegen: tentativo 1 di 5 fallito (uscita di curl 22)
+   | xcodegen: tentativo 2 di 5 fallito (uscita di curl 22)
+   | xcodegen: tentativo 3 di 5 fallito (uscita di curl 22)
+   | xcodegen: tentativo 4 di 5 fallito (uscita di curl 22)
+   | xcodegen: tentativo 5 di 5 fallito (uscita di curl 22)
+   | xcodegen: non scaricato dopo cinque tentativi
+   | curl: (22) The requested URL returned error: 503
+   | curl: (22) The requested URL returned error: 503
+   | curl: (22) The requested URL returned error: 503
+   | curl: (22) The requested URL returned error: 503
+   | curl: (22) The requested URL returned error: 503
+   COME ATTESO
+== B. due risposte 503 e poi l'archivio giusto: il terzo tentativo riesce
+   risposte del servitore: [503, 503, 200]
+   uscita del blocco: 0 (attesa 0); archivio rimasto: sì
+   | xcodegen: tentativo 1 di 5 fallito (uscita di curl 22)
+   | xcodegen: tentativo 2 di 5 fallito (uscita di curl 22)
+   | $RUNNER_TEMP/xcodegen.zip: OK
+   | curl: (22) The requested URL returned error: 503
+   | curl: (22) The requested URL returned error: 503
+   COME ATTESO
+== C. l'archivio arriva ma l'impronta non è quella verificata: rifiutato cinque volte, il passo fallisce
+   risposte del servitore: [200, 200, 200, 200, 200]
+   uscita del blocco: 1 (attesa 1); archivio rimasto: no
+   | $RUNNER_TEMP/xcodegen.zip: FAILED
+   | xcodegen: tentativo 1 di 5 fallito (uscita di curl 0)
+   | $RUNNER_TEMP/xcodegen.zip: FAILED
+   | xcodegen: tentativo 2 di 5 fallito (uscita di curl 0)
+   | $RUNNER_TEMP/xcodegen.zip: FAILED
+   | xcodegen: tentativo 3 di 5 fallito (uscita di curl 0)
+   | $RUNNER_TEMP/xcodegen.zip: FAILED
+   | xcodegen: tentativo 4 di 5 fallito (uscita di curl 0)
+   | $RUNNER_TEMP/xcodegen.zip: FAILED
+   | xcodegen: tentativo 5 di 5 fallito (uscita di curl 0)
+   | xcodegen: non scaricato dopo cinque tentativi
+   | shasum: WARNING: 1 computed checksum did NOT match
+   | shasum: WARNING: 1 computed checksum did NOT match
+   | shasum: WARNING: 1 computed checksum did NOT match
+   | shasum: WARNING: 1 computed checksum did NOT match
+   | shasum: WARNING: 1 computed checksum did NOT match
+   COME ATTESO
+== D. l'archivio giusto al primo tentativo: una sola richiesta
+   risposte del servitore: [200]
+   uscita del blocco: 0 (attesa 0); archivio rimasto: sì
+   | $RUNNER_TEMP/xcodegen.zip: OK
+   COME ATTESO
+
+casi 4, come attesi 4

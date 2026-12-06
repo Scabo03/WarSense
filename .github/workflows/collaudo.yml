@@ -39,9 +39,31 @@ jobs:
         # cambiano le impostazioni predefinite dei progetti generati, e il progetto
         # deve uscire identico in locale e qui. L'impronta rifiuta un archivio
         # diverso da quello verificato all'incarico 27.
+        # Fino a cinque tentativi (incarico 35): la corsa #77 è fallita qui per un
+        # collegamento interrotto (uscita 28 di curl). Ogni tentativo riscarica da
+        # capo, con un tempo massimo, e vale soltanto se l'impronta è quella
+        # verificata; fra un tentativo e l'altro l'attesa cresce. Dopo il quinto il
+        # passo fallisce, dicendo perché.
         run: |
-          curl -sSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.45.4/xcodegen.zip
-          echo "090ec29491aad50aec10631bf6e62253fed733c50f3aab0f5ffc86bc170bdbef  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          indirizzo=https://github.com/yonaskolb/XcodeGen/releases/download/2.45.4/xcodegen.zip
+          impronta=090ec29491aad50aec10631bf6e62253fed733c50f3aab0f5ffc86bc170bdbef
+          attesa=10
+          scaricato=0
+          for tentativo in 1 2 3 4 5; do
+            uscita=0
+            curl -fsSL --connect-timeout 30 --max-time 300 -o "$RUNNER_TEMP/xcodegen.zip" "$indirizzo" || uscita=$?
+            if [ "$uscita" = 0 ] && echo "$impronta  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -; then
+              scaricato=1
+              break
+            fi
+            echo "xcodegen: tentativo $tentativo di 5 fallito (uscita di curl $uscita)"
+            rm -f "$RUNNER_TEMP/xcodegen.zip"
+            if [ "$tentativo" -lt 5 ]; then sleep $(( tentativo * attesa )); fi
+          done
+          if [ "$scaricato" != 1 ]; then
+            echo "xcodegen: non scaricato dopo cinque tentativi"
+            exit 1
+          fi
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" --version
