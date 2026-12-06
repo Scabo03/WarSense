@@ -204,7 +204,7 @@ case "${1:-}" in
     python3 "$RADICE/scripts/interattivo.py" "$cartella" '{"azione": "vo_accendi", "ascolto": 1}' 120 >/dev/null
     cp "$LAVORO/compilazione.txt" "$prodotti/compilazione.txt"
     t1=$(ora)
-    TESTER_DIARIO="$prodotti/diario-$1.jsonl" python3 "$RADICE/scripts/tester.py" "$cartella" "$@" 2>&1 | tee "$prodotti/tester.log"
+    TESTER_UDID="$udid" TESTER_DIARIO="$prodotti/diario-$1.jsonl" python3 "$RADICE/scripts/tester.py" "$cartella" "$@" 2>&1 | tee "$prodotti/tester.log"
     t2=$(ora)
     chiudi_pilota "$udid" "$cartella"; vo=$?
     spegni "$udid"

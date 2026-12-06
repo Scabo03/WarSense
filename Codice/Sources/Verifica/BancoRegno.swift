@@ -575,6 +575,14 @@ public struct BancoRegno: Sendable {
         }
     }
 
+    /// Una formazione e una specie senza il miglioramento (che può cambiare d'inverno): la chiave con cui si contano gli
+    /// uomini rientrati dal rientro alla primavera seguente (incarico 34).
+    struct ChiaveDellaSpecie: Hashable {
+        let formazione: IdentificatoreDati
+        let archetipo: IdentificatoreDati
+        let leva: Int?
+    }
+
     /// Che cosa il regno avversario ha avuto e fatto nell'anno (incarico 33).
     public struct AvversariDellAnno: Sendable, Codable {
         /// Gli atomi armati e le formazioni armate che il fronte dell'anno si è trovato davanti.
@@ -764,7 +772,7 @@ public struct BancoRegno: Sendable {
             var respinte = 0, primaRespinta: String?
             var repartiRientrati: [(formazione: IdentificatoreDati, reparto: Reparto)] = []
             var gruppiRientrati = 0, gruppiAvversariRientrati = 0, atomiAvversariRientratiInPatria = 0
-            var dopoIlRientro: [String: Int] = [:]
+            var dopoIlRientro: [ChiaveDellaSpecie: Int] = [:]
             if motoreRegno.valida(.apriCampagna(fronte: fronte.identificatore), stato: stato).eValido {
                 guard let base = scenari[fronte.scenario] else { throw Errore.fronteSenzaScenario(fronte.scenario) }
                 var prima = stato
@@ -827,7 +835,7 @@ public struct BancoRegno: Sendable {
                 // primavera devono esserci ancora (gli uomini entrano nel totale della loro specie, e non si
                 // riconoscono più a sé).
                 for (nome, reparto) in repartiRientrati {
-                    let chiave = "\(nome)|\(reparto.archetipo)|\(reparto.leva.map(String.init) ?? "")"
+                    let chiave = ChiaveDellaSpecie(formazione: nome, archetipo: reparto.archetipo, leva: reparto.leva)
                     if dopoIlRientro[chiave] == nil {
                         dopoIlRientro[chiave] = stato.forze.formazioni.first { $0.nome == nome }?.composizione
                             .filter { $0.archetipo == reparto.archetipo && $0.leva == reparto.leva }.reduce(0) { $0 + $1.atomi } ?? 0
@@ -950,7 +958,7 @@ public struct BancoRegno: Sendable {
                 // mantenimento ne ha sciolti, mancano.
                 var inPrimavera = 0
                 for (nome, reparto) in repartiRientrati {
-                    let chiave = "\(nome)|\(reparto.archetipo)|\(reparto.leva.map(String.init) ?? "")"
+                    let chiave = ChiaveDellaSpecie(formazione: nome, archetipo: reparto.archetipo, leva: reparto.leva)
                     let ora = stato.forze.formazioni.first { $0.nome == nome }?.composizione
                         .filter { $0.archetipo == reparto.archetipo && $0.leva == reparto.leva }.reduce(0) { $0 + $1.atomi } ?? 0
                     if ora >= (dopoIlRientro[chiave] ?? Int.max) { inPrimavera += reparto.atomi }

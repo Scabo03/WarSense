@@ -906,8 +906,20 @@ def atomi_in(etichetta):
 
 
 def proprie_armate(mappa):
-    """I gruppi armati propri: casella -> etichetta, dal più forte."""
-    mie = {c: e for c, e in mappa.items() if PROPRIO.match(e) and "ricognizione" not in e and "non armata" not in e}
+    """I gruppi armati propri: casella -> etichetta, dal più forte. Il proprio gruppo si cerca in tutta l'etichetta (incarico
+    34): in una casella che ospita anche una formazione avversaria l'etichetta comincia da quella, e fino all'incarico 33
+    il tester, cercandolo soltanto in testa, perdeva di vista i gruppi arrivati accanto al quartier generale avversario. La
+    categoria è quella del proprio gruppo, nella voce che segue il suo nome."""
+    mie = {}
+    for c, e in mappa.items():
+        m = PROPRIO.search(e)
+        if not m:
+            continue
+        proprio = e[m.start():]
+        parti = proprio.split(", ")
+        if len(parti) > 1 and parti[1].startswith("formazione"):
+            continue  # esploratori e formazioni non armate
+        mie[c] = proprio
     return sorted(mie.items(), key=lambda x: -atomi_in(x[1]))
 
 
@@ -991,7 +1003,42 @@ def dichiarazione_e_ritorno(nome):
     return pronunce
 
 
+def prepara_come_chi_tara():
+    """Prepara le situazioni che le partite non avevano fatto nascere, come fa chi tara, dalla cartella Documenti del
+    simulatore (incarico 34; lo si dichiara nel diario): con «vicino» il presidio armato avversario del guado comincia in
+    riga 3, casella 3, sulla via fra le formazioni del giocatore e il quartier generale avversario; con «piccolo» la prima
+    formazione del regno, Corvo, ha quattro fanti leggeri invece di sei, sicché una battaglia perduta la lascia senza uno
+    sciame. L'app si chiude, i file si scrivono, l'app si riapre: è la via con cui si mettono a punto i valori (00 §15.4)."""
+    udid = os.environ.get("TESTER_UDID")
+    if not udid or not ({"vicino", "piccolo"} & OPZIONI):
+        return
+    import subprocess
+    cmd({"azione": "termina", "ascolto": 0.3})
+    base = subprocess.run(["xcrun", "simctl", "get_app_container", udid, "com.scabo.warsense", "data"],
+                          capture_output=True, text=True, timeout=60).stdout.strip()
+    valori = pathlib.Path(base) / "Documents" / "Valori"
+    fatto = {}
+    if "vicino" in OPZIONI:
+        f = valori / "scenari-campagna.json"
+        d = json.loads(f.read_text(encoding="utf-8"))
+        for g in d["campagna_piccola"]["gruppi_avversario"]:
+            if g.get("categoria", "armato") == "armato":
+                g["riga"], g["colonna"] = 3, 3
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        fatto["vicino"] = d["campagna_piccola"]["gruppi_avversario"]
+    if "piccolo" in OPZIONI:
+        f = valori / "regno.json"
+        d = json.loads(f.read_text(encoding="utf-8"))
+        d["forze_iniziali"][0]["composizione"] = [{"archetipo": "fanteria_leggera", "atomi": 4}]
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        fatto["piccolo"] = d["forze_iniziali"][0]
+    cmd({"azione": "avvia", "ascolto": 2})
+    cmd({"azione": "vo_accendi", "ascolto": 1})
+    diario("preparato_come_chi_tara", opzioni=sorted({"vicino", "piccolo"} & OPZIONI), file=fatto)
+
+
 def presa_del_quartier_generale():
+    prepara_come_chi_tara()
     if not apri_la_campagna_del_regno():
         diario("osservazione_tester", testo="la campagna non si è aperta")
         return
