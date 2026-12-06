@@ -732,6 +732,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 03 §10.12 | Le misure degli assetti e del riordino (versione 2.10) | A §12.10; RDA-194 |
 | 03 §4.13 | Il regno avversario e le notizie nei dati: la quota dell'entrata, i livelli, i punti, il rifiuto della notizia certa (versione 2.10) | A §7.5, A §7.8, A §5.4.1; RDA-196, RDA-197 |
 | 03 §10.13 | Le misure dell'inverno dell'avversario e delle notizie, con e senza torri e ricognizione (versione 2.10) | A §12.11; RDA-196, RDA-197, RDA-198 |
+| 03 §10.15 | La condotta ingenua del giocatore al banco e il conto di chi ha cercato ogni battaglia (versione 2.12) | A §12.12; RDA-202 |
 | 03 §9.3 | Forma delle voci: base, coefficiente, intervallo con variazione | A §7.3, A §7.4 |
 | 03 §9.4 | Elenco dei file dei valori e corrispondenze | A §7.5, A §7.6 |
 | 03 §9.5 | Testi: pacchetti per lingua, vocabolario chiuso, manifest | A §8.1, A §8.2, A §8.3, A §8.4, A §8.6 |
