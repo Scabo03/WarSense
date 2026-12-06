@@ -1,0 +1,9 @@
+# Il collaudo precedente sullo stesso ramo («collaudo-2», 03:48:27), fallito alle prove del pacchetto:
+/Users/lucascabini/Developer/WarSense/Codice/Tests/ConfiniTest/ConfiniTest.swift:96: error: -[ConfiniTest.ConfiniTest test_00_14_1_nessuna_stringa_di_testo_utente_nel_codice] : XCTAssertFalse failed - possibile testo utente nel codice di Verifica/BancoRegno.swift: \(nome)|\(reparto.archetipo)|\(reparto.leva.map(String.init) ??  (00 §14.1)
+/Users/lucascabini/Developer/WarSense/Codice/Tests/ConfiniTest/ConfiniTest.swift:96: error: -[ConfiniTest.ConfiniTest test_00_14_1_nessuna_stringa_di_testo_utente_nel_codice] : XCTAssertFalse failed - possibile testo utente nel codice di Verifica/BancoRegno.swift: \(nome)|\(reparto.archetipo)|\(reparto.leva.map(String.init) ??  (00 §14.1)
+Test Suite 'All tests' failed at 2026-12-06 03:49:36.195.
+
+# Il primo («collaudo-1», 01:22:29, commit 6c69b1c): verde
+== Conteggio delle prove ospitate e d'interfaccia, dall'esecutore ==
+  esecutore (xcresulttool summary): 173 prove eseguite fra ospitate e interfaccia — 173 passate, 0 fallite, 0 saltate; esito Passed
+== Collaudo completo: tutto verde ==

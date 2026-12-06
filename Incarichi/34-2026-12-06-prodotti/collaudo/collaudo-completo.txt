@@ -1,0 +1,95 @@
+# Collaudo completo (scripts/collaudo-completo.sh, avviato con scripts/corse.py come «collaudo-3»), 04:14:14, albero al commit babcb48 per il codice
+== 0/3 Cancello dei simboli d'archetipo (biiezione archetipi <-> simboli, RDA-97) ==
+== 0b/3 Cancello delle impronte dei Contenuti (RDA-105) ==
+== 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfaccia (incarico 30) ==
+== 1/3 Collaudo del pacchetto (Motore, Dati, Sessione, Segnali, Verifica, Confini) ==
+	 Executed 13 tests, with 0 failures (0 unexpected) in 19.534 (19.536) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.314 (0.314) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 21.059 (21.060) seconds
+	 Executed 40 tests, with 0 failures (0 unexpected) in 5.731 (5.734) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.456 (0.456) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.250 (2.251) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 4.621 (4.622) seconds
+	 Executed 97 tests, with 0 failures (0 unexpected) in 53.978 (53.986) seconds
+	 Executed 97 tests, with 0 failures (0 unexpected) in 53.978 (53.988) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.165 (0.166) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.068 (0.068) seconds
+	 Executed 3 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.076 (0.076) seconds
+	 Executed 2 tests, with 2 tests skipped and 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.078 (0.078) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.144 (0.145) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.176 (0.176) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.030 (0.030) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.028 (0.029) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.119 (0.119) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.126 (0.127) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.121 (0.121) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.076 (0.077) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.153 (0.154) seconds
+	 Executed 92 tests, with 5 tests skipped and 0 failures (0 unexpected) in 1.396 (1.404) seconds
+	 Executed 92 tests, with 5 tests skipped and 0 failures (0 unexpected) in 1.396 (1.405) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.606 (0.607) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.266 (0.267) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.244 (0.245) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.803 (0.804) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.481 (0.482) seconds
+	 Executed 81 tests, with 0 failures (0 unexpected) in 2.403 (2.408) seconds
+	 Executed 81 tests, with 0 failures (0 unexpected) in 2.403 (2.409) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.135 (0.136) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.041 (0.042) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.215 (0.216) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.136 (0.137) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.055 (0.056) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.015 (0.015) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.158 (0.159) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.045 (0.045) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.031 (0.031) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.115 (0.116) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.038 (0.039) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.064 (0.064) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.097 (0.098) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.106 (0.106) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.183 (0.183) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.122 (0.122) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.112 (0.113) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.287 (0.289) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.233 (0.235) seconds
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.029 (0.031) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.271 (0.273) seconds
+	 Executed 30 tests, with 0 failures (0 unexpected) in 0.328 (0.330) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.125 (0.126) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.122 (0.123) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.145 (0.146) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.043 (0.043) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.060 (0.061) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.030 (0.031) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.017 (0.018) seconds
+	 Executed 386 tests, with 0 failures (0 unexpected) in 3.411 (3.435) seconds
+	 Executed 386 tests, with 0 failures (0 unexpected) in 3.411 (3.436) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.071 (0.071) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.178 (0.179) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.070 (0.071) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.407 (0.408) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.276 (0.276) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.026 (0.027) seconds
+	 Executed 72 tests, with 0 failures (0 unexpected) in 1.142 (1.147) seconds
+	 Executed 72 tests, with 0 failures (0 unexpected) in 1.142 (1.147) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.206 (0.206) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.206 (0.206) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.206 (0.207) seconds
+== 2/3 Generazione del progetto applicativo dalla sua sorgente di verità ==
+== 3/3 Prove ospitate e d'interfaccia sul simulatore ==
+== Conteggio delle prove ospitate e d'interfaccia, dall'esecutore ==
+  esecutore (xcresulttool summary): 173 prove eseguite fra ospitate e interfaccia — 173 passate, 0 fallite, 0 saltate; esito Passed
+    per bersaglio: WarSenseTest = 156
+    per bersaglio: WarSenseUITest = 17
+== Collaudo completo: tutto verde ==

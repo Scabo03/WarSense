@@ -1,0 +1,9 @@
+commit 21eb1d2, ramo incarico-34, righe di «git status --short»: 5, compilato in 2 s (date +%s) il 2026-12-06 04:14:12
+«git status --short» al momento della copia:
+ M Codice/Sources/Verifica/BancoRegno.swift
+ M Incarichi/34-2026-12-06-prodotti/tester/corri.sh
+ M scripts/tester.py
+?? Incarichi/34-2026-12-06-prodotti/tester/ipad/presa/
+?? Incarichi/34-2026-12-06-prodotti/tester/iphone/presa/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 04ff9f6ef721585dd27a8ab6b21547dfe2e672b87fe55b8c58abd9609b096852
+Xcode 27.2 Build version 27B52 

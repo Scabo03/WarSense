@@ -1,0 +1,1 @@
+2026-12-06 05:12:10 tester «presa-preparata» ipad 2 (8D3583DB-1E8D-4688-93E7-5F959B7B7D62), argomenti «piccola 40 regno presa riordino colonne=3 vicino piccolo»: avvio 51 s, partita 3409 s, chiusura 18 s (date +%s); VoiceOver spento: sì
