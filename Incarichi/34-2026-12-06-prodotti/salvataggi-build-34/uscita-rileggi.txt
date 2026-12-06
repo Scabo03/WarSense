@@ -1,0 +1,14 @@
+  si  l'avvio offre di riprendere il regno, la campagna e lo scontro
+  si  il regno si riapre in patria
+  si  le formazioni sono quelle, e dicono dove sono adesso
+  si  la campagna del regno è dov'era
+  si  il richiamo si offre anche qui
+  si  e la giornata si chiude
+  si  la campagna di prova è dov'era
+  si  e non ha il richiamo
+  si  e la giornata si chiude
+  si  lo scontro è dov'era
+  si  e il turno si chiude
+  si  i giornali restano quelli, scritti coi valori 0.17.0 della build 34, e proseguono
+  si  il giornale del regno resta quello della build 34, coi valori 0.17.0
+controlli: 13 su 13

@@ -8,6 +8,8 @@ Che cosa cambia per chi gioca.
 
 **Le battaglie senza un colpo restano quelle di prima.** La prima versione della regola le faceva aumentare al banco del regno: i pochi uomini rientrati, tenuti come reparto a sé, potevano essere staccati da soli con una divisione, e una formazione senza uno sciame andava al fronte l'anno dopo. Corretto prima della build: ora al banco sono quante erano, e alla misura della frequenza nulla cambia.
 
+**Le notizie sull'avversario si sentono sempre, e sono più brevi.** Il tester, che ha giocato due anni del regno su iPhone e su iPad ascoltando con VoiceOver, non sentiva mai le notizie all'inizio dell'inverno e in primavera: le toglieva la lettura della schermata nuova. Corretto: ora si sentono sempre per intero, e l'annuncio dice una volta ciò che prima ogni frase ripeteva, per ciascun fronte soltanto il livello e gli intervalli. Le righe in patria restano frasi intere.
+
 **Le tue due decisioni sui valori.** La quota di mantenimento resta quella di oggi, e se ne deciderà dopo aver giocato. Le giornate della presa del quartier generale restano tre.
 
 **Le partite salvate.** Scontri, campagne e regni della build precedente si riaprono e proseguono, ora con la regola nuova.

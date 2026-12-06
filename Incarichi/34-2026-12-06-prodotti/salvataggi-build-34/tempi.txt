@@ -1,0 +1,1 @@
+2026-12-06 03:48:09 salvataggi della build 34 su iphone 3 (E2C6F42C-A154-485C-B504-DB8BB5C3FFA4): compilazione dell'app della build 34 30 s, scrittura 308 s, app nuova e rilettura 188 s (date +%s); VoiceOver spento: sì
