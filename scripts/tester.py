@@ -1008,9 +1008,12 @@ def prepara_come_chi_tara():
     simulatore (incarico 34; lo si dichiara nel diario): con «vicino» il presidio armato avversario del guado comincia in
     riga 3, casella 3, sulla via fra le formazioni del giocatore e il quartier generale avversario; con «piccolo» la prima
     formazione del regno, Corvo, ha quattro fanti leggeri invece di sei, sicché una battaglia perduta la lascia senza uno
-    sciame. L'app si chiude, i file si scrivono, l'app si riapre: è la via con cui si mettono a punto i valori (00 §15.4)."""
+    sciame. Con «piccolo=lupo» la formazione piccola è un'altra, per nome: Corvo comincia sul proprio quartier generale,
+    stretto fra le altre formazioni, e non ha una casella in cui marciare. L'app si chiude, i file si scrivono, l'app si
+    riapre: è la via con cui si mettono a punto i valori (00 §15.4)."""
     udid = os.environ.get("TESTER_UDID")
-    if not udid or not ({"vicino", "piccolo"} & OPZIONI):
+    piccolo = PARAMETRI.get("piccolo") or ("corvo" if "piccolo" in OPZIONI else None)
+    if not udid or not ("vicino" in OPZIONI or piccolo):
         return
     import subprocess
     cmd({"azione": "termina", "ascolto": 0.3})
@@ -1026,15 +1029,17 @@ def prepara_come_chi_tara():
                 g["riga"], g["colonna"] = 3, 3
         f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
         fatto["vicino"] = d["campagna_piccola"]["gruppi_avversario"]
-    if "piccolo" in OPZIONI:
+    if piccolo:
+        # le forze iniziali prendono i nomi nell'ordine in cui il regno li assegna
+        i = ["corvo", "lupo", "falco", "orso", "cervo"].index(piccolo.lower())
         f = valori / "regno.json"
         d = json.loads(f.read_text(encoding="utf-8"))
-        d["forze_iniziali"][0]["composizione"] = [{"archetipo": "fanteria_leggera", "atomi": 4}]
+        d["forze_iniziali"][i]["composizione"] = [{"archetipo": "fanteria_leggera", "atomi": 4}]
         f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-        fatto["piccolo"] = d["forze_iniziali"][0]
+        fatto["piccolo"] = {"formazione": piccolo, **d["forze_iniziali"][i]}
     cmd({"azione": "avvia", "ascolto": 2})
     cmd({"azione": "vo_accendi", "ascolto": 1})
-    diario("preparato_come_chi_tara", opzioni=sorted({"vicino", "piccolo"} & OPZIONI), file=fatto)
+    diario("preparato_come_chi_tara", opzioni=sorted({"vicino", "piccolo"} & OPZIONI), piccolo=piccolo, file=fatto)
 
 
 def presa_del_quartier_generale():
@@ -1060,10 +1065,21 @@ def presa_del_quartier_generale():
         if any("battaglia in sospeso" in e for e in mappa.values()) and combatti_se_serve(mappa):
             battaglie += 1
             continue
-        for c, e in armate[:colonne]:
-            if c == suo or ", in attesa" not in e or suo is None:
+        # Con «marciano=lupo,falco» (incarico 34) marcia soltanto il primo dei gruppi nominati ancora sulla mappa, verso
+        # la formazione armata avversaria che si vede, se c'è, altrimenti verso il quartier generale: così vanno in
+        # battaglia, uno dopo l'altro, il gruppo piccolo (il rientro in patria) e quello con la cavalleria (il passo che
+        # spende tutto il turno).
+        ordine = [n.strip() for n in PARAMETRI.get("marciano", "").split(",") if n.strip()]
+        meta, in_marcia = suo, armate[:colonne]
+        if ordine:
+            in_marcia = [(c, e) for nome in ordine for c, e in armate
+                         if re.search(r"\btu[oa] " + re.escape(nome) + r"\b", e, re.I)][:1]
+            meta = next((c for c, e in mappa.items() if c != suo and re.search(r"casella \d+, formazione avversaria,", e)),
+                        suo)
+        for c, e in in_marcia:
+            if c == meta or ", in attesa" not in e or meta is None:
                 continue  # chi è sul quartier generale lo tiene: la chiusura lo lascia fermo
-            marcia_verso(c, suo, evita=set())
+            marcia_verso(c, meta, evita=set())
             if conclusa():
                 break
         if conclusa():
