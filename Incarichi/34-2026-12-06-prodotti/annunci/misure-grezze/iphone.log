@@ -35,3 +35,74 @@ velocità della voce, com'era: 50
 == blocco notizie_veloce: 253 s
 FINITO
 == 2026-12-06 03:18:57 misura su iphone 2 (76DF33B6-7EA7-489D-98AD-459879B75C2D), versione dopo, blocchi notizie notizie_veloce
+notizie · schermata 1 dell'inverno, con le notizie
+     alta       14.14 s intera    INTERO «Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini » (175)
+     ordinaria  17.61 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (238)
+notizie · schermata 2 dell'inverno, con le notizie
+     ordinaria   2.47 s intera    INTERO «Inverno, schermata 2 di 4» (25)
+     ordinaria  18.34 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (238)
+notizie · schermata 3 dell'inverno, con le notizie
+     ordinaria   2.59 s intera    INTERO «Inverno, schermata 3 di 4» (25)
+     ordinaria   19.5 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (253)
+notizie · schermata 4 dell'inverno, con le notizie
+     ordinaria   2.71 s intera    INTERO «Inverno, schermata 4 di 4» (25)
+     ordinaria  19.54 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (253)
+notizie · primavera, con le notizie
+     alta       11.58 s intera    INTERO «Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron» (141)
+     ordinaria  26.27 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (376)
+== blocco notizie: 266 s
+velocità della voce: 90
+notizie_veloce · schermata 1 dell'inverno, con le notizie, voce al 90 per cento
+     alta        4.25 s intera    no    «Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini » (175)
+     ordinaria   4.83 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (238)
+notizie_veloce · schermata 2 dell'inverno, con le notizie, voce al 90 per cento
+     ordinaria   0.86 s intera    INTERO «Inverno, schermata 2 di 4» (25)
+     ordinaria   5.25 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (238)
+notizie_veloce · schermata 3 dell'inverno, con le notizie, voce al 90 per cento
+     ordinaria   0.52 s intera    no    «Inverno, schermata 3 di 4» (25)
+     ordinaria   5.65 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (253)
+notizie_veloce · schermata 4 dell'inverno, con le notizie, voce al 90 per cento
+     ordinaria   0.79 s intera    no    «Inverno, schermata 4 di 4» (25)
+     ordinaria   5.56 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (253)
+notizie_veloce · primavera, con le notizie, voce al 90 per cento
+     alta         3.3 s intera    no    «Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron» (141)
+     ordinaria   7.52 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (376)
+velocità della voce, com'era: 50
+== blocco notizie_veloce: 256 s
+FINITO
+== 2026-12-06 03:29:44 misura su iphone 2 (76DF33B6-7EA7-489D-98AD-459879B75C2D), versione dopo, blocchi notizie notizie_veloce
+notizie · schermata 1 dell'inverno, con le notizie
+     alta       14.16 s intera    INTERO «Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini » (175)
+     alta       17.72 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (238)
+notizie · schermata 2 dell'inverno, con le notizie
+     ordinaria   2.47 s intera    INTERO «Inverno, schermata 2 di 4» (25)
+     ordinaria  18.34 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (238)
+notizie · schermata 3 dell'inverno, con le notizie
+     ordinaria   2.57 s intera    INTERO «Inverno, schermata 3 di 4» (25)
+     ordinaria  19.47 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (253)
+notizie · schermata 4 dell'inverno, con le notizie
+     ordinaria   2.72 s intera    INTERO «Inverno, schermata 4 di 4» (25)
+     ordinaria  19.51 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (253)
+notizie · primavera, con le notizie
+     alta       11.58 s intera    INTERO «Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron» (141)
+     alta        26.3 s intera    INTERO «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (376)
+== blocco notizie: 266 s
+velocità della voce: 90
+notizie_veloce · schermata 1 dell'inverno, con le notizie, voce al 90 per cento
+     alta        3.94 s intera    no    «Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini » (175)
+     alta        5.16 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (238)
+notizie_veloce · schermata 2 dell'inverno, con le notizie, voce al 90 per cento
+     ordinaria   0.71 s intera    no    «Inverno, schermata 2 di 4» (25)
+     ordinaria   5.25 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (238)
+notizie_veloce · schermata 3 dell'inverno, con le notizie, voce al 90 per cento
+     ordinaria   0.72 s intera    no    «Inverno, schermata 3 di 4» (25)
+     ordinaria   5.61 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (253)
+notizie_veloce · schermata 4 dell'inverno, con le notizie, voce al 90 per cento
+     ordinaria   0.79 s intera    no    «Inverno, schermata 4 di 4» (25)
+     ordinaria   5.61 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (253)
+notizie_veloce · primavera, con le notizie, voce al 90 per cento
+     alta        3.32 s intera    no    «Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron» (141)
+     alta        7.54 s intera    no    «Notizie sull'avversario: atomi in armi, comprese le leve per la primav» (376)
+velocità della voce, com'era: 50
+== blocco notizie_veloce: 256 s
+FINITO

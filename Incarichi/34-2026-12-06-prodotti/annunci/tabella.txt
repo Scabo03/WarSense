@@ -1,0 +1,121 @@
+apparecchio | versione | passo | annuncio | priorità | caratteri | voce, secondi | fine della voce | detto per intero | caratteri al secondo
+iphone | prima | schermata 1 dell'inverno, con le notizie | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 14.18 | intera | sì | 12.3
+iphone | prima | schermata 1 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per voci cors…) | ordinaria | 383 | 25.28 | intera | sì | 15.2
+iphone | prima | schermata 2 dell'inverno, con le notizie | Inverno, schermata 2 di 4 | ordinaria | 25 | 2.5 | intera | sì | 10.0
+iphone | prima | schermata 2 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per voci cors…) | ordinaria | 383 | 25.36 | intera | sì | 15.1
+iphone | prima | schermata 3 dell'inverno, con le notizie | Inverno, schermata 3 di 4 | ordinaria | 25 | 2.49 | intera | sì | 10.0
+iphone | prima | schermata 3 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie i…) | ordinaria | 398 | 26.53 | intera | sì | 15.0
+iphone | prima | schermata 4 dell'inverno, con le notizie | Inverno, schermata 4 di 4 | ordinaria | 25 | 2.7 | intera | sì | 9.3
+iphone | prima | schermata 4 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie i…) | ordinaria | 398 | 26.54 | intera | sì | 15.0
+iphone | prima | primavera, con le notizie | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 11.03 | intera | sì | 12.8
+iphone | prima | primavera, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie a…) | ordinaria | 521 | 0.0 | troncata | NO | -
+iphone | prima | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 4.05 | intera | NO | 43.2
+iphone | prima | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per voci cors…) | ordinaria | 383 | 7.24 | intera | NO | 52.9
+iphone | prima | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 2 di 4 | ordinaria | 25 | 0.72 | intera | NO | 34.7
+iphone | prima | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per voci cors…) | ordinaria | 383 | 7.27 | intera | NO | 52.7
+iphone | prima | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 3 di 4 | ordinaria | 25 | 0.7 | intera | NO | 35.7
+iphone | prima | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie i…) | ordinaria | 398 | 7.63 | intera | NO | 52.2
+iphone | prima | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 4 di 4 | ordinaria | 25 | 0.79 | intera | NO | 31.6
+iphone | prima | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie i…) | ordinaria | 398 | 7.62 | intera | NO | 52.2
+iphone | prima | primavera, con le notizie, voce al 90 per cento | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 3.31 | intera | NO | 42.6
+iphone | prima | primavera, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie a…) | ordinaria | 521 | 9.58 | intera | NO | 54.4
+ipad | prima | schermata 1 dell'inverno, con le notizie | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 14.17 | intera | sì | 12.4
+ipad | prima | schermata 1 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per voci cors…) | ordinaria | 383 | 25.28 | intera | sì | 15.2
+ipad | prima | schermata 2 dell'inverno, con le notizie | Inverno, schermata 2 di 4 | ordinaria | 25 | 2.46 | intera | sì | 10.2
+ipad | prima | schermata 2 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per voci cors…) | ordinaria | 383 | 25.38 | intera | sì | 15.1
+ipad | prima | schermata 3 dell'inverno, con le notizie | Inverno, schermata 3 di 4 | ordinaria | 25 | 2.47 | intera | sì | 10.1
+ipad | prima | schermata 3 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie i…) | ordinaria | 398 | 26.53 | intera | sì | 15.0
+ipad | prima | schermata 4 dell'inverno, con le notizie | Inverno, schermata 4 di 4 | ordinaria | 25 | 2.7 | intera | sì | 9.3
+ipad | prima | schermata 4 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie i…) | ordinaria | 398 | 26.53 | intera | sì | 15.0
+ipad | prima | primavera, con le notizie | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 11.59 | intera | sì | 12.2
+ipad | prima | primavera, con le notizie | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie a…) | ordinaria | 521 | 0.0 | troncata | NO | -
+ipad | prima | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 4.05 | intera | NO | 43.2
+ipad | prima | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per voci cors…) | ordinaria | 383 | 7.24 | intera | NO | 52.9
+ipad | prima | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 2 di 4 | ordinaria | 25 | 0.71 | intera | NO | 35.2
+ipad | prima | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per voci cors…) | ordinaria | 383 | 7.29 | intera | NO | 52.5
+ipad | prima | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 3 di 4 | ordinaria | 25 | 0.73 | intera | NO | 34.2
+ipad | prima | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie i…) | ordinaria | 398 | 7.63 | intera | NO | 52.2
+ipad | prima | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 4 di 4 | ordinaria | 25 | 0.79 | intera | NO | 31.6
+ipad | prima | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie i…) | ordinaria | 398 | 7.62 | intera | NO | 52.2
+ipad | prima | primavera, con le notizie, voce al 90 per cento | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 3.3 | intera | NO | 42.7
+ipad | prima | primavera, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario. Sul fronte del guado, per notizie a…) | ordinaria | 521 | 9.56 | intera | NO | 54.5
+iphone | dopo | schermata 1 dell'inverno, con le notizie | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 14.14 | intera | sì | 12.4
+iphone | dopo | schermata 1 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 17.61 | intera | sì | 13.5
+iphone | dopo | schermata 2 dell'inverno, con le notizie | Inverno, schermata 2 di 4 | ordinaria | 25 | 2.47 | intera | sì | 10.1
+iphone | dopo | schermata 2 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 18.34 | intera | sì | 13.0
+iphone | dopo | schermata 3 dell'inverno, con le notizie | Inverno, schermata 3 di 4 | ordinaria | 25 | 2.59 | intera | sì | 9.7
+iphone | dopo | schermata 3 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 19.5 | intera | sì | 13.0
+iphone | dopo | schermata 4 dell'inverno, con le notizie | Inverno, schermata 4 di 4 | ordinaria | 25 | 2.71 | intera | sì | 9.2
+iphone | dopo | schermata 4 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 19.54 | intera | sì | 12.9
+iphone | dopo | primavera, con le notizie | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 11.58 | intera | sì | 12.2
+iphone | dopo | primavera, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 376 | 26.27 | intera | sì | 14.3
+iphone | dopo | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 4.25 | intera | NO | 41.2
+iphone | dopo | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 4.83 | intera | NO | 49.3
+iphone | dopo | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 2 di 4 | ordinaria | 25 | 0.86 | intera | sì | 29.1
+iphone | dopo | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 5.25 | intera | NO | 45.3
+iphone | dopo | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 3 di 4 | ordinaria | 25 | 0.52 | intera | NO | 48.1
+iphone | dopo | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 5.65 | intera | NO | 44.8
+iphone | dopo | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 4 di 4 | ordinaria | 25 | 0.79 | intera | NO | 31.6
+iphone | dopo | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 5.56 | intera | NO | 45.5
+iphone | dopo | primavera, con le notizie, voce al 90 per cento | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 3.3 | intera | NO | 42.7
+iphone | dopo | primavera, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 376 | 7.52 | intera | NO | 50.0
+ipad | dopo | schermata 1 dell'inverno, con le notizie | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 14.3 | intera | sì | 12.2
+ipad | dopo | schermata 1 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 17.56 | intera | sì | 13.6
+ipad | dopo | schermata 2 dell'inverno, con le notizie | Inverno, schermata 2 di 4 | ordinaria | 25 | 2.47 | intera | sì | 10.1
+ipad | dopo | schermata 2 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 18.34 | intera | sì | 13.0
+ipad | dopo | schermata 3 dell'inverno, con le notizie | Inverno, schermata 3 di 4 | ordinaria | 25 | 2.42 | intera | sì | 10.3
+ipad | dopo | schermata 3 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 19.54 | intera | sì | 12.9
+ipad | dopo | schermata 4 dell'inverno, con le notizie | Inverno, schermata 4 di 4 | ordinaria | 25 | 2.74 | intera | sì | 9.1
+ipad | dopo | schermata 4 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 19.48 | intera | sì | 13.0
+ipad | dopo | primavera, con le notizie | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 11.56 | intera | sì | 12.2
+ipad | dopo | primavera, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 376 | 26.3 | intera | sì | 14.3
+ipad | dopo | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 4.04 | intera | NO | 43.3
+ipad | dopo | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 5.19 | intera | NO | 45.9
+ipad | dopo | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 2 di 4 | ordinaria | 25 | 0.7 | intera | NO | 35.7
+ipad | dopo | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 5.3 | intera | NO | 44.9
+ipad | dopo | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 3 di 4 | ordinaria | 25 | 0.72 | intera | NO | 34.7
+ipad | dopo | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 5.59 | intera | NO | 45.3
+ipad | dopo | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 4 di 4 | ordinaria | 25 | 0.75 | intera | NO | 33.3
+ipad | dopo | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 5.62 | intera | NO | 45.0
+ipad | dopo | primavera, con le notizie, voce al 90 per cento | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 3.32 | intera | NO | 42.5
+ipad | dopo | primavera, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 376 | 7.51 | intera | NO | 50.1
+iphone | dopo | schermata 1 dell'inverno, con le notizie | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 14.16 | intera | sì | 12.4
+iphone | dopo | schermata 1 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | alta | 238 | 17.72 | intera | sì | 13.4
+iphone | dopo | schermata 2 dell'inverno, con le notizie | Inverno, schermata 2 di 4 | ordinaria | 25 | 2.47 | intera | sì | 10.1
+iphone | dopo | schermata 2 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 18.34 | intera | sì | 13.0
+iphone | dopo | schermata 3 dell'inverno, con le notizie | Inverno, schermata 3 di 4 | ordinaria | 25 | 2.57 | intera | sì | 9.7
+iphone | dopo | schermata 3 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 19.47 | intera | sì | 13.0
+iphone | dopo | schermata 4 dell'inverno, con le notizie | Inverno, schermata 4 di 4 | ordinaria | 25 | 2.72 | intera | sì | 9.2
+iphone | dopo | schermata 4 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 19.51 | intera | sì | 13.0
+iphone | dopo | primavera, con le notizie | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 11.58 | intera | sì | 12.2
+iphone | dopo | primavera, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | alta | 376 | 26.3 | intera | sì | 14.3
+iphone | dopo | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 3.94 | intera | NO | 44.4
+iphone | dopo | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | alta | 238 | 5.16 | intera | NO | 46.1
+iphone | dopo | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 2 di 4 | ordinaria | 25 | 0.71 | intera | NO | 35.2
+iphone | dopo | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 5.25 | intera | NO | 45.3
+iphone | dopo | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 3 di 4 | ordinaria | 25 | 0.72 | intera | NO | 34.7
+iphone | dopo | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 5.61 | intera | NO | 45.1
+iphone | dopo | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 4 di 4 | ordinaria | 25 | 0.79 | intera | NO | 31.6
+iphone | dopo | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 5.61 | intera | NO | 45.1
+iphone | dopo | primavera, con le notizie, voce al 90 per cento | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 3.32 | intera | NO | 42.5
+iphone | dopo | primavera, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | alta | 376 | 7.54 | intera | NO | 49.9
+ipad | dopo | schermata 1 dell'inverno, con le notizie | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 14.15 | intera | sì | 12.4
+ipad | dopo | schermata 1 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | alta | 238 | 18.02 | intera | sì | 13.2
+ipad | dopo | schermata 2 dell'inverno, con le notizie | Inverno, schermata 2 di 4 | ordinaria | 25 | 2.46 | intera | sì | 10.2
+ipad | dopo | schermata 2 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 18.36 | intera | sì | 13.0
+ipad | dopo | schermata 3 dell'inverno, con le notizie | Inverno, schermata 3 di 4 | ordinaria | 25 | 2.44 | intera | sì | 10.2
+ipad | dopo | schermata 3 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 19.53 | intera | sì | 13.0
+ipad | dopo | schermata 4 dell'inverno, con le notizie | Inverno, schermata 4 di 4 | ordinaria | 25 | 2.7 | intera | sì | 9.3
+ipad | dopo | schermata 4 dell'inverno, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 19.56 | intera | sì | 12.9
+ipad | dopo | primavera, con le notizie | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 11.57 | intera | sì | 12.2
+ipad | dopo | primavera, con le notizie | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | alta | 376 | 26.49 | intera | sì | 14.2
+ipad | dopo | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini  | alta | 175 | 4.05 | intera | NO | 43.2
+ipad | dopo | schermata 1 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | alta | 238 | 5.18 | intera | NO | 45.9
+ipad | dopo | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 2 di 4 | ordinaria | 25 | 0.71 | intera | NO | 35.2
+ipad | dopo | schermata 2 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 238 | 5.25 | intera | NO | 45.3
+ipad | dopo | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 3 di 4 | ordinaria | 25 | 0.73 | intera | NO | 34.2
+ipad | dopo | schermata 3 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 5.61 | intera | NO | 45.1
+ipad | dopo | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | Inverno, schermata 4 di 4 | ordinaria | 25 | 0.79 | intera | NO | 31.6
+ipad | dopo | schermata 4 dell'inverno, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | ordinaria | 253 | 5.61 | intera | NO | 45.1
+ipad | dopo | primavera, con le notizie, voce al 90 per cento | Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bron | alta | 141 | 3.32 | intera | NO | 42.5
+ipad | dopo | primavera, con le notizie, voce al 90 per cento | NOTIZIE (Notizie sull'avversario: atomi in armi, comprese le leve per…) | alta | 376 | 7.54 | intera | NO | 49.9

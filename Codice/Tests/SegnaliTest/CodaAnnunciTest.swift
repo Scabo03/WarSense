@@ -138,10 +138,18 @@ final class CodaAnnunciTest: XCTestCase {
     func test_02_5_5_1_l_annuncio_accodato_a_finestra_aperta_esce_alto_anche_dopo() {
         var finestra = FinestraDelFuoco()
         finestra.chiesto(a: 10)
-        XCTAssertTrue(finestra.alta(accodatoA: 10.1, esceA: 24.3), "accodato con l'inverno, esce dopo l'annuncio lungo")
-        XCTAssertTrue(finestra.alta(accodatoA: 9, esceA: 10.5), "accodato prima, esce mentre il fuoco arriva")
-        XCTAssertFalse(finestra.alta(accodatoA: 15, esceA: 16), "accodato e uscito a finestra chiusa")
-        XCTAssertFalse(FinestraDelFuoco().alta(accodatoA: 1, esceA: 2), "senza richieste del fuoco, mai")
+        // Ciò che conta è se la finestra era aperta QUANDO l'annuncio è entrato in coda: lo si decide allora, perché
+        // dopo il gioco chiede il fuoco ancora — la conferma alla comparsa della schermata (RDA-192) — e la finestra
+        // ricorda soltanto l'ultima richiesta. Misurato: decidendolo all'uscita con l'istante d'ingresso, le notizie
+        // della primavera uscivano ordinarie lo stesso.
+        let conLInverno = finestra.eAperta(a: 10.1)
+        finestra.chiesto(a: 10.9)
+        XCTAssertTrue(finestra.alta(apertaAllIngresso: conLInverno, esceA: 24.3),
+                      "accodato con l'inverno, esce dopo l'annuncio lungo e dopo la conferma del fuoco")
+        XCTAssertTrue(finestra.alta(apertaAllIngresso: finestra.eAperta(a: 9), esceA: 11.5),
+                      "accodato prima, esce mentre il fuoco arriva")
+        XCTAssertFalse(finestra.alta(apertaAllIngresso: finestra.eAperta(a: 15), esceA: 16), "accodato e uscito a finestra chiusa")
+        XCTAssertFalse(FinestraDelFuoco().alta(apertaAllIngresso: false, esceA: 2), "senza richieste del fuoco, mai")
     }
 
     // MARK: - La conferma del fuoco (incarico 32, RDA-192)

@@ -1,1 +1,1 @@
-copia strumentata del commit 0f6d7ed (righe di «git status --short»: 14), compilata in 6 s il 2026-12-06 03:18:26; Xcode 27.2 Build version 27B52 
+copia strumentata del commit b4af3c8 (righe di «git status --short»: 9), compilata in 4 s il 2026-12-06 03:29:16; Xcode 27.2 Build version 27B52 

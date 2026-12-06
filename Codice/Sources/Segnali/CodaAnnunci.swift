@@ -97,12 +97,14 @@ struct FinestraDelFuoco {
     }
 
     /// La priorità con cui esce un annuncio: alta se la finestra è aperta quando esce (RDA-183), oppure se lo
-    /// era quando è stato ACCODATO (incarico 34, RDA-201). Il secondo caso è un fatto della stessa azione
-    /// accodato dietro un annuncio lungo che accompagna il cambio di schermata: quando quello finisce,
-    /// VoiceOver legge l'elemento su cui il fuoco è arrivato, e a priorità predefinita quella lettura taglia
-    /// l'annuncio che esce in quell'istante, prima ancora che cominci.
-    func alta(accodatoA: TimeInterval, esceA: TimeInterval) -> Bool {
-        eAperta(a: accodatoA) || eAperta(a: esceA)
+    /// era quando è stato ACCODATO (incarico 34, RDA-201) — e questo lo dice chi accoda, nell'istante in cui accoda,
+    /// perché dopo il gioco può chiedere il fuoco ancora (la conferma di RDA-192) e la finestra ricorda soltanto
+    /// l'ultima richiesta. Il secondo caso è un fatto della stessa azione accodato dietro un annuncio lungo che
+    /// accompagna il cambio di schermata: quando quello finisce, VoiceOver legge l'elemento su cui il fuoco è
+    /// arrivato, e a priorità predefinita quella lettura taglia l'annuncio che esce in quell'istante, prima ancora
+    /// che cominci.
+    func alta(apertaAllIngresso: Bool, esceA: TimeInterval) -> Bool {
+        apertaAllIngresso || eAperta(a: esceA)
     }
 }
 

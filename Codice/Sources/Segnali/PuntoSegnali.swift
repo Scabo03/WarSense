@@ -32,11 +32,11 @@ public final class PuntoSegnali {
     private let preferenze: @MainActor () -> Preferenze
     private let decisore: DecisoreCanali
     private var motoreAptico: CHHapticEngine?
-    /// Un annuncio in coda, con l'istante in cui vi è entrato: la priorità con cui esce dipende anche da
-    /// quello (`FinestraDelFuoco.alta`; incarico 34, RDA-201).
+    /// Un annuncio in coda, e se quando vi è entrato uno spostamento del fuoco poteva ancora arrivare: la priorità
+    /// con cui esce dipende anche da quello (`FinestraDelFuoco.alta`; incarico 34, RDA-201).
     private struct AnnuncioInCoda {
         let testo: NSAttributedString
-        let accodatoA: TimeInterval
+        let apertaAllIngresso: Bool
     }
     private var coda = CodaAnnunci<AnnuncioInCoda>()
 
@@ -191,7 +191,8 @@ public final class PuntoSegnali {
         let attribuito = NSAttributedString(string: testo.testo, attributes: [
             .accessibilitySpeechLanguage: testo.lingua, // 00 §14.4
         ])
-        let annuncio = AnnuncioInCoda(testo: attribuito, accodatoA: ProcessInfo.processInfo.systemUptime)
+        let annuncio = AnnuncioInCoda(testo: attribuito,
+                                      apertaAllIngresso: Self.finestra.eAperta(a: ProcessInfo.processInfo.systemUptime))
         if let daDire = coda.accoda(annuncio, testo: testo.testo, interrompente: interrompente) {
             pubblica(daDire)
         }
@@ -209,7 +210,7 @@ public final class PuntoSegnali {
     /// non da chi gioca: ogni suo gesto di navigazione lo interrompe, come sempre (misurato).
     private func pubblica(_ inCoda: AnnuncioInCoda) {
         let annuncio = inCoda.testo
-        guard Self.finestra.alta(accodatoA: inCoda.accodatoA, esceA: ProcessInfo.processInfo.systemUptime) else {
+        guard Self.finestra.alta(apertaAllIngresso: inCoda.apertaAllIngresso, esceA: ProcessInfo.processInfo.systemUptime) else {
             UIAccessibility.post(notification: .announcement, argument: annuncio)
             return
         }
