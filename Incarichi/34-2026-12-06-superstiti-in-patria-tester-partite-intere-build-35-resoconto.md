@@ -150,6 +150,34 @@ La misura «dopo, prima stesura» (`*-dopo-prima-stesura.jsonl`) ha smentito la 
 4. **La chiave di testo nel banco del regno** che `ConfiniTest` rifiutava (collaudo, `babcb48`): una struttura.
 5. **«Sconfitta: si è ritirato»**, una frase senza soggetto (seconda parte, tester): «Sconfitta: le tue forze si sono ritirate», «… sono state annientate» (`7287f10`). Vista fallire: `P/cancelli-visti-fallire/resoconto-della-sconfitta-senza-soggetto-prima.txt`; la prova è `AnnunciEFuocoTest.test_01_15_3_1_la_sconfitta_dice_chi_si_e_ritirato`, ospitata.
 
+## La build 35
+
+- **Valori 0.18.0**, con la 0.17.0 fra le compatibili (RDA-200): la regola dei superstiti cambia l'esito di una battaglia di una campagna in corso, e una partita salvata con la build 34 prosegue con la regola nuova (regola 5). Le righe già scritte con la 0.17.0 si rigiocano com'erano: lo provano `AssettiInBattagliaTest.test_01_4_10_2_una_riga_della_build_34_senza_i_reparti_si_rigioca_com_era` e i salvataggi dal vivo (terza parte).
+- **Testi 0.1.1**, fermi come vuole la regola; le impronte rigenerate con `scripts/rigenera-impronte.py` a ogni modifica dei Contenuti.
+- **Schemi: scontro 2, campagna 9, regno 3, invariati.** I campi nuovi (`rientratiGiocatore`, `rientratiAvversario`, `rientratiInPatria`, il fatto `superstitiRientrati` del registro e della patria) sono facoltativi e si scrivono soltanto quando ci sono: una riga della build 34 si legge senza conversione (`CompatibilitaGiornaleTest`, righe 46 e 47 dei campioni; i salvataggi dal vivo), e una riga senza rientri è byte per byte quella di prima.
+- **Versione di marketing** invariata (nessuna richiesta del titolare); **numero di build** dato da `scripts/carica-testflight.sh`.
+- Collaudo completo sul commit della build (`7287f10`, poi `c5c83f3` che aggiunge soltanto prodotti, resoconto e lo script del tester): tutto verde, 174 prove ospitate e d'interfaccia su 174, pacchetto verde (`P/collaudo/collaudo-completo.txt`); corsa delle sessioni complete: successo, «girata su 7287f10, codice a 7287f10» (`scripts/controlla-sessioni.py`; `P/collaudo/sessioni-complete.txt`); `scripts/controlla-note.py`: «i documenti consegnati reggono a tutti i controlli».
+<!-- CARICAMENTO -->
+
+## Le decisioni prese da solo, e perché
+
+1. **Dove entrano gli uomini rientrati** (la scelta che l'incarico lasciava): nel totale della propria specie, nella formazione armata rientrata dalla stessa campagna che ne ha di più; i reparti la cui specie nessuna formazione rientrata ha restano una formazione a sé, col nome di prima, tenuta in patria. Perché le regole della seconda tappa vogliono il nome legato alla formazione e la specie legata al reparto, e perché la misura ha mostrato che un reparto minuscolo tenuto a sé dentro un gruppo, o una formazione senza uno sciame mandata al fronte, fanno battaglie senza un colpo (prima parte).
+2. **La formazione avversaria rientrata conserva il segno «in patria»** che aveva: era il difetto della seconda stesura, e la regola chiede lo stesso trattamento per le due parti.
+3. **L'avversario senza nome e senza voce del registro**: la frase del ritorno avversario non dice il nome (02 §6.4.1: il giocatore non conosce i nomi delle formazioni avversarie) e si annuncia soltanto, senza voce nel registro della campagna, che tiene i fatti dei propri gruppi (02 §6.5.7).
+4. **Le righe scritte con la build 34 si rigiocano com'erano**: una dispersione già avvenuta resta tale, perché un giornale rigiocato deve dare la stessa partita.
+5. **La priorità delle notizie decisa quando l'annuncio entra in coda** (RDA-201), e non quando esce: la prima forma della correzione, misurata, non bastava in primavera.
+6. **L'annuncio delle notizie accorciato** (consentito dall'incarico se non cambia ciò che dice): l'intestazione dice una volta «atomi in armi, comprese le leve per la primavera», e ogni fronte conserva livello, intervalli e formazioni; le righe in patria e il registro restano frasi intere. Lo controlla `TraduttoreNotizieTest`.
+7. **La sconfitta col soggetto «le tue forze»**, al femminile plurale, per non presumere il genere di chi gioca.
+8. **La preparazione dalla cartella Documenti** del simulatore per far nascere battaglie, presidi piccoli e gruppi piccoli (seconda parte), dichiarata nel diario di ogni sessione.
+9. **Le sessioni mirate fermate a metà** quando non potevano più dare ciò che cercavano (seconda parte), per liberare i simulatori senza superarne quattro accesi.
+
+## Ciò che non è verificato
+
+- Che l'annuncio della conclusione copra anche la frase di un ritorno in patria quando lo scontro conclude la campagna: lo dice il codice (`SignificatiCampagna.supera`, 05 §11.6) e l'ho visto per l'esito di una battaglia, non per un ritorno.
+- La causa delle poche pronunce intere sull'iPad (cronaca, punto 9).
+- Lo stato dei nomi e delle voci di VoiceOver sui dispositivi veri: tutto è sul simulatore.
+<!-- NON VERIFICATO, SEGUITO -->
+
 ## Che cosa è successo durante l'esecuzione
 
 Le ore sono quelle della macchina (`date`, i registri di `scripts/corse.py`, i `tempi.txt`).

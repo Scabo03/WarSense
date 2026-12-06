@@ -1,0 +1,15 @@
+# Verifica su App Store Connect della build 35, 2026-12-06 06:00:10, con scripts/asc_api.py (le tre build più recenti) e scripts/controlla-build.py
+build 35, versione 1.1.0, stato VALID, non scaduta, caricata 2026-12-05T20:57:52-08:00, gruppi ['WarLab'], prova interna IN_BETA_TESTING, esterna READY_FOR_BETA_SUBMISSION
+build 34, versione 1.1.0, stato VALID, non scaduta, caricata 2026-12-04T18:11:01-08:00, gruppi [], prova interna IN_BETA_TESTING, esterna READY_FOR_BETA_SUBMISSION
+build 33, versione 1.1.0, stato VALID, non scaduta, caricata 2026-11-24T15:51:37-08:00, gruppi ['WarLab'], prova interna IN_BETA_TESTING, esterna READY_FOR_BETA_SUBMISSION
+
+# la nota per i tester (betaBuildLocalizations della build 35)
+it 3089 caratteri; uguale a note-di-rilascio.txt: True
+  inizio: Questa build porta una regola nuova, decisa dal titolare: i superstiti che non formano più uno sciame non si disperdono, tornano in patria. E le notizie sull'av
+
+# scripts/controlla-build.py
+registro e App Store Connect concordano: 35 build, la più alta è la 35
+
+# le build del gruppo WarLab (/v1/betaGroups/{id}/builds), 06:00:37
+nel gruppo: [30, 31, 32, 33, 34, 35] (le più alte); la 35 c'è: True ; la 34 c'è: True
+(la build 34 senza gruppi nella seconda interrogazione è un difetto della lista inclusa, troncata: il gruppo la contiene)

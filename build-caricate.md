@@ -53,6 +53,7 @@ come tale. Dalla 14 in poi la riga è scritta dallo script al momento stesso.
 | 32 | 2026-11-24 07:27:15 | 1.1.0 | `7033195` | scritta dallo script al caricamento |
 | 33 | 2026-11-24 23:51:37 | 1.1.0 | `d2cc8a8` | scritta dallo script al caricamento |
 | 34 | 2026-12-05 02:11:01 | 1.1.0 | `08125a2` | scritta dallo script al caricamento |
+| 35 | 2026-12-06 04:57:52 | 1.1.0 | `c5c83f3` | scritta dallo script al caricamento |
 
 ## La build 13, accertata
 
