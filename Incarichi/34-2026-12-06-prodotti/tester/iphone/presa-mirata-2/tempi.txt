@@ -1,0 +1,1 @@
+2026-12-06 06:20:04 tester «presa-mirata-2» iphone 2 (76DF33B6-7EA7-489D-98AD-459879B75C2D), argomenti «piccola 40 regno presa riordino colonne=3 vicino piccolo=lupo marciano=lupo,falco»: avvio 13 s, partita 1963 s, chiusura 19 s (date +%s); VoiceOver spento: sì

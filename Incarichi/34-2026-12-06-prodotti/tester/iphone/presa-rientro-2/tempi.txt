@@ -1,0 +1,1 @@
+2026-12-06 05:59:17 tester «presa-rientro-2» iphone 3 (E2C6F42C-A154-485C-B504-DB8BB5C3FFA4), argomenti «piccola 40 regno presa riordino colonne=3 presidio=fanteria_leggera/3 piccolo=lupo/fanteria_pesante/4 marciano=lupo,falco»: avvio 25 s, partita 792 s, chiusura 21 s (date +%s); VoiceOver spento: sì

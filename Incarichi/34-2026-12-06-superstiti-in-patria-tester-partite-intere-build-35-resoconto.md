@@ -2,11 +2,13 @@
 
 `P/` sta per `Incarichi/34-2026-12-06-prodotti/`. Ramo di lavoro `incarico-34`, partito da `principale` a `93d7b19`.
 
-<!-- STESURA IN CORSO: le sezioni segnate «IN CORSO» si completano a fine sessione. -->
-
 ## In testa
 
-IN CORSO
+- **Build 35 caricata e verificata**: valida, treno 1.1.0, gruppo WarLab, nota allegata uguale a `note-di-rilascio.txt`, registro concorde. Collaudo completo e corsa delle sessioni verdi sul commit della build; `principale` = `origin/principale`.
+- **Prima parte fatta.** I superstiti che non formano più uno sciame rientrano in patria per le due parti; gli uomini entrano nel totale della propria specie nella formazione rientrata che ne ha di più, o restano una formazione a sé tenuta in patria. La prima stesura faceva crescere le battaglie senza un colpo: trovato con la misura, corretto, misurato di nuovo (13, 0, 0 col tattico di serie, erano 14, 0, 0). Le due decisioni del 5 dicembre sono in RDA-198.
+- **Seconda parte fatta in parte.** Due anni interi con VoiceOver su iPhone e iPad, notizie a ogni schermata, la seconda campagna contro il presidio rinforzato fino alla fine, il riordino dal pannello: sì. Battaglie fino alla fine: dieci, nelle sessioni di una campagna, nessuna nei due anni. Un gruppo che rientra in patria: incontrato una volta, preparato dalla cartella Documenti, nella dichiarazione di conclusione («Lupo è rientrato in patria con 3 atomi di fanteria pesante, e Falco ne accoglie gli uomini»). Il passo di tutto il turno: non nato (limite del tester sul quartier generale avversario). Un ritorno avversario: non nato.
+- **Terza parte fatta.** Le notizie di primavera erano tolte dopo 0,0 secondi, ora escono a priorità alta e si sentono per intero sui due apparecchi, anche con la voce veloce; l'annuncio è accorciato da 25 a 18 secondi a voce normale senza cambiare ciò che dice. Salvataggi dal vivo della build 34: 13 controlli su 13.
+- **Quarta parte fatta**: cinque correzioni, ciascuna con la prova vista fallire. Le notizie «non sentite» del tester alla prima schermata erano un suo ascolto troppo breve, non il gioco: lo dichiaro dove l'avevo scritto (RDA-201, corretta).
 
 ## Lo stato di partenza
 
@@ -22,11 +24,11 @@ macOS 27.0.1 (26A434), Xcode 27.2 (27B52), Swift 6.4.2 (`sw_vers`, `xcodebuild -
 |---|---|---|
 | Prima — i superstiti che tornano in patria | `6c69b1c` (prima stesura), `dbfeabe` (regola definitiva con le correzioni), `babcb48` (la chiave del banco) | `AssettiInBattagliaTest` (tre prove `01_4_10_2`), `SuperstitiInPatriaTest` (sette), `TraduttoreCampagnaTest.test_incarico_34_…`, `TraduttoreRegnoTest.test_incarico_34_…`, `InvariantiCampagnaTest` (la conservazione che conta i rientrati, coi due mutanti), `BancoRegnoTest.test_incarico_34_…` (l'invariante `rientrati_non_accolti`, tre mutanti), `CompatibilitaGiornaleTest` (righe 46 e 47 dei campioni), `PassaggioBattagliaInterfacciaTest` (ospitata); viste fallire: `P/cancelli-visti-fallire/superstiti-in-patria-prima-della-regola.txt`; misure in `P/misure/` |
 | Prima — le decisioni sulla quota e sulla presa | `6c69b1c` | RDA-198, nessun valore cambiato |
-| Seconda — il tester sulle partite intere | `dbfeabe` (tester adattato), `0f6d7ed`, `babcb48` (tester corretto e preparazione) | `P/tester/`: diari, `sintesi-due-anni.txt` |
+| Seconda — il tester sulle partite intere | `dbfeabe` (tester adattato), `0f6d7ed`, `babcb48`, `6db9335`, `f72732f`, `953b23d`, `777057c` (tester corretto e preparazioni) | `P/tester/`: diari delle nove sessioni, `sintesi-due-anni.txt` |
 | Terza — la durata degli annunci delle notizie | `561174e` (strumento), `b4af3c8`, `431a86d` (misure e correzioni) | `P/annunci/tabella.txt`, dati grezzi in `P/annunci/misure-grezze/` |
 | Terza — i salvataggi dal vivo | `561174e` (strumento), `21eb1d2` (esito) | `P/salvataggi-build-34/`: 13 controlli su 13 |
-| Quarta — le correzioni | `dbfeabe`, `0f6d7ed`, `b4af3c8`, `431a86d`, `babcb48` | `CodaAnnunciTest.test_02_5_5_1_…`, `TraduttoreNotizieTest`, `SuperstitiInPatriaTest`; viste fallire in `P/cancelli-visti-fallire/` |
-| Versioni, note, build 35 | `561174e`, `21eb1d2`, il commit finale | RDA-200; `SalvataggiBuild33Test.test_incarico_34_alla_build_35_…`; `scripts/controlla-note.py` |
+| Quarta — le correzioni | `dbfeabe`, `0f6d7ed`, `b4af3c8`, `431a86d`, `babcb48`, `7287f10` | `CodaAnnunciTest.test_02_5_5_1_…`, `TraduttoreNotizieTest`, `SuperstitiInPatriaTest`, `AnnunciEFuocoTest.test_01_15_3_1_la_sconfitta_dice_chi_si_e_ritirato`; viste fallire in `P/cancelli-visti-fallire/` |
+| Versioni, note, build 35 | `561174e`, `21eb1d2`, `c5c83f3` (caricata), `8438be7` (verificata) | RDA-200; `SalvataggiBuild33Test.test_incarico_34_alla_build_35_…`; `scripts/controlla-note.py`; `P/build-35/` |
 
 ## Una riga per modifica
 
@@ -39,7 +41,15 @@ macOS 27.0.1 (26A434), Xcode 27.2 (27B52), Swift 6.4.2 (`sw_vers`, `xcodebuild -
 - `431a86d` — `Codice/Sources/Segnali/CodaAnnunci.swift`, `Codice/Sources/Segnali/PuntoSegnali.swift`, `Codice/Tests/SegnaliTest/CodaAnnunciTest.swift`, `Fondamenta/registro-decisioni-architetturali.md`, `P/annunci/misure-grezze/`, `P/annunci/tabella.txt`, `P/cancelli-visti-fallire/notizie-dietro-l-annuncio-lungo-seconda-stesura.txt`
 - `21eb1d2` — `nota-per-il-titolare-superstiti-in-patria.md`, `note-di-rilascio.txt`, `P/salvataggi-build-34/compilazione-dell-app-nuova.txt`, `P/salvataggi-build-34/diario.jsonl`, `P/salvataggi-build-34/stato-scritto.json`, `P/salvataggi-build-34/tempi.txt`, `P/salvataggi-build-34/uscita-rileggi.txt`, `P/salvataggi-build-34/uscita-scrivi.txt`
 - `babcb48` — `Codice/Sources/Verifica/BancoRegno.swift`, `P/tester/corri.sh`, `P/tester/ipad/`, `P/tester/iphone/`, `scripts/tester.py`
-- il commit che porta questo resoconto nella sua forma finale — vedi «In testa»
+- `0a8f57e` — `Incarichi/34-2026-12-06-superstiti-in-patria-tester-partite-intere-build-35-resoconto.md`, `nota-per-il-titolare-superstiti-in-patria.md`, `note-di-rilascio.txt`, `P/collaudo/collaudi-precedenti.txt`, `P/collaudo/collaudo-completo.txt`, `P/collaudo/sessioni-complete.txt`, `P/tester/ipad/`, `P/tester/iphone/`
+- `6db9335` — `scripts/tester.py`
+- `f72732f` — `scripts/tester.py`
+- `7287f10` — `Applicazione/ProveOspitate/AnnunciEFuocoTest.swift`, `Applicazione/Sorgenti/CostruttoreAnnunci.swift`, `Codice/Sources/Contenuti/Testi/it.lproj/Annunci.strings`, `Codice/Sources/Contenuti/Testi/manifest.json`, `Fondamenta/02-accessibilita.md`, `nota-per-il-titolare-superstiti-in-patria.md`, `note-di-rilascio.txt`, `P/cancelli-visti-fallire/resoconto-della-sconfitta-senza-soggetto-prima.txt`
+- `953b23d` — `P/tester/corri.sh`, `scripts/tester.py`
+- `c5c83f3` — `Incarichi/34-2026-12-06-superstiti-in-patria-tester-partite-intere-build-35-resoconto.md`, `P/collaudo/collaudi-precedenti.txt`, `P/collaudo/collaudo-completo.txt`, `P/collaudo/sessioni-complete.txt`, `P/README.md`, `P/tester/compilazione-dell-app-del-tester.txt`, `P/tester/ipad/`, `P/tester/iphone/`
+- `8438be7` — `build-caricate.md`, `Incarichi/34-2026-12-06-superstiti-in-patria-tester-partite-intere-build-35-resoconto.md`, `P/build-35/app-store-connect.txt`, `P/build-35/caricamento.txt`
+- `777057c` — `Fondamenta/02-accessibilita.md`, `Fondamenta/registro-decisioni-architetturali.md`, `Incarichi/34-2026-12-06-superstiti-in-patria-tester-partite-intere-build-35-resoconto.md`, `nota-per-il-titolare-superstiti-in-patria.md`, `scripts/tester.py`
+- il commit che porta questo resoconto nella sua forma finale, l'indice e il README dei prodotti
 
 ## La prima parte: i superstiti che tornano in patria
 
@@ -78,7 +88,10 @@ Con la prima stesura le battaglie senza un colpo salivano (tabella qui sopra). L
 | `presa-mirata` | iPhone 2, iPad 2 | una campagna, fermata da me alle 05:46, a metà della seconda battaglia | 1 finita, la seconda interrotta | 26 minuti, senza `tempi.txt` |
 | `presa-rientro` | iPhone 3 | una campagna, fermata da me alle 05:44 dopo la prima battaglia | 1 | 21 minuti, senza `tempi.txt` |
 | `presa-rientro-2` | iPhone 3 | una campagna, conclusa in 8 giornate con la vittoria | 1 | 792 s |
-<!-- SESSIONI MIRATE -->
+| `presa-mirata-2` | iPhone 2 | una campagna, conclusa in 31 giornate con la vittoria | 2 | 1963 s |
+| `presa-passo` | iPhone 2 | fermata da me dopo 6 minuti: il presidio non era più sulla via di Falco | 0 | 6 minuti, senza `tempi.txt` |
+| `due-anni-bis` | iPad 2 | il primo anno e la primavera del secondo, col codice della build; fermata da me | 0 | 40 minuti, senza `tempi.txt` |
+| `due-anni-bis` | iPhone 3 | parte del primo anno; fermata da me | 0 | 25 minuti, senza `tempi.txt` |
 
 **Perché i due anni e la prima «presa» non hanno avuto battaglie.** Il tester perdeva di vista i propri gruppi arrivati in una casella dove stava anche una formazione avversaria non armata o di ricognizione: l'etichetta della casella comincia da quella, e il tester cercava il proprio gruppo soltanto in testa (`proprie_armate`). I gruppi restavano fermi accanto al quartier generale avversario fino all'inverno. Corretto in `babcb48`; la riprova sono le battaglie della sessione preparata. Non è un difetto del gioco: l'etichetta dice entrambe le formazioni, e chi ascolta sente il proprio gruppo.
 
@@ -92,7 +105,9 @@ Con la prima stesura le battaglie senza un colpo salivano (tabella qui sopra). L
 - `presa-rientro` (iPhone 3; presidio di tre fanti leggeri in riga 3, casella 3, rinforzo in riga 2, casella 3, Lupo con quattro fanti pesanti). Quando Lupo è arrivato, i due presidi erano già tornati sul quartier generale; lì Lupo è stato annientato in 6 turni, perdite 560 su 560.
 - `presa-rientro-2` (iPhone 3; il solo presidio di tre fanti leggeri, sul quartier generale; Lupo con quattro fanti pesanti). Lupo ha vinto in 9 turni, «Vittoria: l'avversario è stato annientato», perdite 75 punti su 560: gli restano 3 fanti pesanti, meno della taglia più piccola (4), e rientra in patria. Il presidio era l'ultimo gruppo armato avversario e la battaglia ha concluso la campagna: il tester ha sentito «Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto», e non la frase del ritorno, che la conclusione supera come ogni fatto del fronte non ancora pronunciato (02 §6.5.7, 05 §11.6). La dichiarazione di conclusione, letta voce per voce: «Rientrano in patria: 4 formazioni», «Lupo è rientrato in patria con 3 atomi di fanteria pesante, e Falco ne accoglie gli uomini». In patria la riga di Falco: «Falco, gruppo armato: 27 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte per il fronte» (erano 24). Nel giornale del regno scritto nel simulatore (`Documents/Partite/regno/giornale.jsonl` dell'iPhone 3): `"rientratiInPatria":[{"accoltaDa":"falco","composizione":[{"archetipo":"fanteria_pesante","atomi":3}],"unita":"lupo"}]`.
 - `presa-mirata-2` (iPhone 2; come la prima mirata, col tester corretto): Lupo annientato in 5 turni, e il tester ha sentito la frase corretta, «Sconfitta: le tue forze sono state annientate»; Falco di nuovo sul quartier generale, dove il presidio si era ritirato.
-<!-- SESSIONI MIRATE, SEGUITO -->
+  Falco ha poi vinto sul quartier generale in 12 turni, «Vittoria: l'avversario si è ritirato», perdite 388 punti su 1680 impegnati (le due fanterie; la cavalleria mai schierata), e la campagna si è conclusa in 31 giornate. Il presidio che si ritirava non è rientrato nel suo regno: nel giornale del regno dell'iPhone 2 i superstiti avversari sono la ricognizione e la formazione non armata, senza una formazione armata «in patria». Le battaglie giocate fino alla fine nelle sessioni di una campagna sono dieci: quattro della preparata, due della prima mirata, una del primo rientro, una del secondo, due della mirata-2.
+- `presa-passo` (iPhone 2; presidio intero in riga 3, casella 4, la prima casella della marcia di Falco; marcia soltanto Falco): quando Falco è arrivato, il presidio era tornato sul quartier generale. Fermata.
+- `due-anni-bis` (iPad 2 e iPhone 3; i due anni col codice della build): nessuna battaglia nel primo anno nemmeno col tester corretto — i gruppi arrivano accanto al quartier generale avversario senza provviste e restano in sosta di rifornimento —; le notizie sull'iPad le riporto sotto. Fermate quando ho visto che le mancanze alle schermate erano l'ascolto del tester.
 
 **Perché il passo di tutto il turno non è nato.** Lo fa lo sciame di nove cavalieri che il riordino dà a Falco, quando nel turno non si è ancora speso nulla. Falco ha combattuto soltanto sul quartier generale avversario, e lì il campo d'ingresso di chi attacca ha una sola cella libera: il tester vi schiera il primo sciame di fanteria, al tentativo seguente non trova celle libere, e la tessera resta scelta, sicché il tocco sulla cella del proprio reparto risponde «occupata» invece di aprirne il pannello. Il reparto non esce dalla cella d'ingresso, la cavalleria resta di riserva per tutta la battaglia («Volume residuo 330» a ogni turno). È un limite del tester, non del gioco: il passo lo coprono le prove ospitate `PassoSemprePossibileInterfacciaTest` (la cella che lo dichiara, 02 §3.3.1; il reparto ingombrante che lo fa sulla schermata, 01 §9.5.0.4), verdi nel collaudo della build. Le battaglie in campo aperto le hanno combattute Lupo, senza cavalleria.
 
@@ -192,7 +207,6 @@ La misura «dopo, prima stesura» (`*-dopo-prima-stesura.jsonl`) ha smentito la 
 - Il passo di tutto il turno con VoiceOver nelle partite del tester (seconda parte).
 - La causa delle poche pronunce intere sull'iPad (cronaca, punto 9).
 - Lo stato dei nomi e delle voci di VoiceOver sui dispositivi veri: tutto è sul simulatore.
-<!-- NON VERIFICATO, SEGUITO -->
 
 ## Che cosa è successo durante l'esecuzione
 
@@ -220,4 +234,30 @@ Le ore sono quelle della macchina (`date`, i registri di `scripts/corse.py`, i `
 20. 05:58, la seconda sessione del rientro: Lupo vince, rientra in patria con 3 fanti pesanti, Falco ne accoglie gli uomini (seconda parte). Il giornale del regno letto nel contenitore dell'app dell'iPhone 3.
 21. 06:00–06:20, i due anni rifatti anche sull'iPhone 3; la mirata-2 finita (Falco vince sul quartier generale, la cavalleria mai schierata); la sessione del passo sull'iPhone 2, col presidio sulla prima casella della marcia di Falco («vicino=3,4»): il presidio era già tornato sul quartier generale quando Falco è arrivato.
 22. 06:23–06:27, i due anni rifatti sull'iPad: nessuna battaglia nel primo anno — i gruppi arrivano accanto al quartier generale avversario in sosta di rifornimento, senza provviste per proseguire —, e le notizie della prima e della seconda schermata non catturate. Rilette le durate degli ascolti di entrambe le corse dei due anni: l'ascolto si chiudeva dopo 6,1–6,4 secondi (seconda parte). Fermate le tre corse che non potevano più dare nulla (i due anni rifatti, il passo), spento VoiceOver e spenti i tre simulatori del tester; corretti il tester, RDA-201, il punto delle novità di 02, la nota per il titolare.
-<!-- CRONACA, SEGUITO -->
+
+---
+
+## Fatto senza che fosse chiesto
+
+- In 02 §6.5.7 la frase sul caso dello scontro che conclude la campagna (la conclusione supera anche la frase del ritorno), che il tester ha poi incontrato.
+- Il lanciatore del tester accetta `TESTER_LAVORO`, per compilare fuori da `Applicazione/build` e far girare il tester durante il caricamento; il tester ha le preparazioni «piccolo», «presidio», «rinforzo», «vicino=r,c» e «marciano».
+- La lettura dei giornali scritti nei contenitori dell'app dei simulatori, per verificare che cosa era successo dove il tester non poteva sentirlo.
+- Lo spegnimento del simulatore del collaudo quando era inattivo, per non superare quattro simulatori accesi.
+
+## Chiesto e non fatto
+
+- **Il passo di tutto il turno nelle partite del tester.** Tentato in quattro sessioni (`presa-mirata`, `presa-mirata-2`, `presa-passo`, e il primo rientro): Falco ha combattuto soltanto sul quartier generale avversario, dove il tester non schiera la cavalleria (seconda parte); i presidi spostati con i valori tornano sul quartier generale prima che Falco li raggiunga. Il passo lo coprono le prove ospitate di `PassoSemprePossibileInterfacciaTest`.
+- **Le battaglie nei due anni.** Nessuna, nemmeno ripetendo i due anni col tester corretto: le battaglie fino alla fine sono dieci, tutte nelle sessioni di una campagna. La seconda campagna contro il presidio rinforzato è stata giocata fino alla fine, l'inverno, senza battaglie.
+- **Un ritorno in patria avversario**: non è nato in nessuna partita; la frase la prova `TraduttoreCampagnaTest`.
+- **La frase del ritorno subito dopo l'esito e la voce del registro della patria, sentite dal tester**: nell'unico rientro la battaglia ha concluso la campagna (seconda parte, «Ciò che non è verificato»).
+- **Una nuova corsa dei due anni col tester che ascolta fino a sedici secondi di quiete**: non fatta; le notizie corrette le misura lo strumento degli annunci sui due apparecchi.
+
+## Tempi
+
+Dalle ore dei registri (`scripts/corse.py`, `tempi.txt`, `date +%s`).
+
+- **Compilazione**: `StrumentoVerifica` in release 29 s; l'app della build 34 per i salvataggi 30 s; l'app e il pilota del tester 12 s (`dbfeabe`), 25 s (`0f6d7ed`), 12 s (`953b23d`, fuori da `Applicazione/build`); le copie strumentate per gli annunci, incrementali, 4 s (`P/annunci/misure-grezze/compilazione.txt`).
+- **Collaudo completo**: 7 min 51 s (01:22–01:30, verde), 1 min 9 s (03:48, fermo alle prove del pacchetto), 7 min 58 s (04:14–04:22, verde), 7 min 16 s (05:27–05:34, verde, sul commit della build). **Corsa delle sessioni complete**: 9 min 15 s e 8 min 45 s, successo.
+- **Simulatore**: tester, due anni 4626 s e 4670 s di partita; «presa» 2013 s e 2021 s; preparata 3400 s e 3409 s; mirata circa 26 minuti per apparecchio; primo rientro 21 minuti; secondo rientro 792 s; mirata-2 1963 s; due anni rifatti 40 e 25 minuti; passo 6 minuti. Annunci: sei corse di 520–524 s di misura più 28–31 s d'avvio. Salvataggi dal vivo: scrittura 308 s, app nuova e rilettura 188 s.
+- **Caricamento**: 11 min 13 s (05:47:52–05:59:05).
+- **Esplorazione**: quella del tester, sopra. L'intera sessione dalle 00:54 alle 06:50 circa.

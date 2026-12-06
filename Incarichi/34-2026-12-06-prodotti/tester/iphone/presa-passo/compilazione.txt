@@ -1,0 +1,13 @@
+commit 953b23d, ramo incarico-34, righe di «git status --short»: 8, compilato in 12 s (date +%s) il 2026-12-06 05:45:31
+«git status --short» al momento della copia:
+ M Incarichi/34-2026-12-06-prodotti/README.md
+ M Incarichi/34-2026-12-06-prodotti/collaudo/collaudi-precedenti.txt
+ M Incarichi/34-2026-12-06-prodotti/collaudo/collaudo-completo.txt
+ M Incarichi/34-2026-12-06-prodotti/collaudo/sessioni-complete.txt
+ M Incarichi/34-2026-12-06-superstiti-in-patria-tester-partite-intere-build-35-resoconto.md
+?? Incarichi/34-2026-12-06-prodotti/tester/ipad/presa-mirata/
+?? Incarichi/34-2026-12-06-prodotti/tester/iphone/presa-mirata/
+?? Incarichi/34-2026-12-06-prodotti/tester/iphone/presa-rientro/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 32aa6b9bbfdbaacab291188d4a8004874f79918cfbadb784127866230dc93df7
+Xcode 27.2 Build version 27B52 
+anche al commit 8438be7 (2026-12-06 06:00:58) ciò da cui dipendono app e pilota ha la stessa impronta: nessuna ricompilazione
