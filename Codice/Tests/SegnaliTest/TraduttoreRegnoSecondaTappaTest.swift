@@ -74,8 +74,9 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
     func test_incarico_31_ogni_fatto_della_patria_ha_la_propria_frase_risolta() {
         // Quattordici dall'incarico 31, più i tre modi nuovi in cui una campagna si conclude (incarico 32),
         // più la notizia d'inverno, col livello che non dichiara le formazioni e con quello che le dichiara
-        // (incarico 33).
-        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 19)
+        // (incarico 33), più gli uomini rientrati, accolti da una formazione o rimasti una formazione a sé
+        // (incarico 34).
+        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 21)
         var frasi = Set<String>()
         for fatto in FattoDiPatria.casiDiRiferimento {
             for stagione in Stagione.allCases {

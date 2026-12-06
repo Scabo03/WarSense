@@ -77,6 +77,10 @@ public struct SondaInvariantiRegno: Sendable {
         case notiziaFalsa(IdentificatoreDati)
         /// Una notizia dichiara un numero solo: ha raggiunto la certezza (01 §5.9.1.7).
         case notiziaCerta(IdentificatoreDati)
+        /// Gli uomini di un gruppo che aveva lasciato il fronte perché non formava più uno sciame non sono,
+        /// dopo il rientro, nella formazione che l'esito dice averli accolti — o, se nessuna li accoglie, in
+        /// una formazione propria col nome del gruppo — (01 §4.10.2; incarico 34).
+        case rientratiNonAccolti
     }
 
     public init() {}
@@ -112,6 +116,7 @@ public struct SondaInvariantiRegno: Sendable {
         case .ritornoAvversarioNonConservato: return "ritorno_avversario_non_conservato"
         case .notiziaFalsa: return "notizia_falsa"
         case .notiziaCerta: return "notizia_certa"
+        case .rientratiNonAccolti: return "rientrati_non_accolti"
         }
     }
 
@@ -124,6 +129,24 @@ public struct SondaInvariantiRegno: Sendable {
             $0.categoria.eArmata && !$0.inPatria && ($0.arrivo == nil || $0.arrivo == .primavera)
         }
         return (armate.reduce(0) { $0 + $1.atomiTotali }, armate.count)
+    }
+
+    /// GLI UOMINI RIENTRATI SONO NELLE FORZE (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico
+    /// 34): dopo il rientro dalla campagna, i reparti di ogni gruppo che aveva lasciato il fronte perché non
+    /// formava più uno sciame sono nella formazione che l'esito dice averli accolti, o in una formazione
+    /// propria col nome del gruppo quando nessuna li accoglie. Contati qui per conto proprio, reparto per
+    /// reparto.
+    public func controllaGliUominiRientrati(esito: EsitoCampagna, dopo: StatoRegno) -> [Violazione] {
+        for rientro in esito.rientratiInPatria ?? [] {
+            guard let formazione = dopo.forze.formazioni.first(where: { $0.nome == (rientro.accoltaDa ?? rientro.unita) })
+            else { return [.rientratiNonAccolti] }
+            var restano = formazione.composizione
+            for reparto in rientro.composizione {
+                guard let posto = restano.firstIndex(of: reparto) else { return [.rientratiNonAccolti] }
+                restano.remove(at: posto)
+            }
+        }
+        return []
     }
 
     /// Il regno avversario non è mai in debito: il governo spende ciò che ha, come il giocatore.
@@ -488,11 +511,15 @@ public struct BancoRegno: Sendable {
         public var avversari: AvversariDellAnno?
         /// LE NOTIZIE dell'inverno dell'anno, misurate contro ciò che la primavera ha poi mostrato.
         public var notizie: [NotiziaMisurata]? = nil
+        /// I SUPERSTITI RIENTRATI IN PATRIA nell'anno (01 §4.10.2; incarico 34): nulli, e omessi dalla riga,
+        /// negli anni in cui nessun gruppo ha lasciato il fronte perché non formava più uno sciame.
+        public var rientratiInPatria: RientratiDellAnno? = nil
         enum CodingKeys: String, CodingKey {
             case seme, condotta, anno, fronte, conclusione, vincitore, giornate, battaglie, vinte, perse, diagnosi
             // Le notizie misurate non entrano nella riga dell'anno — sono settantacinque per anno —: il
             // rapporto ne dà gli aggregati e un campione a parte.
             case avversari
+            case rientratiInPatria = "rientrati_in_patria"
             case vinteSenzaPerdite = "vinte_senza_perdite"
             case perseSenzaPerdite = "perse_senza_perdite"
             case uscitePerStallo = "uscite_per_stallo"
@@ -515,6 +542,24 @@ public struct BancoRegno: Sendable {
             case motivoFerma = "motivo_ferma"
             case proposteAvversarieRespinte = "proposte_avversarie_respinte"
             case primaPropostaRespinta = "prima_proposta_respinta"
+        }
+    }
+
+    /// I gruppi che nell'anno hanno lasciato il fronte perché non formavano più uno sciame, e i loro uomini
+    /// (01 §4.10.2; incarico 34): quanti del giocatore, con quanti atomi; quanti di quegli atomi sono ancora
+    /// fra le forze alla primavera che segue, contati reparto per reparto nella formazione che li ha accolti
+    /// — se il mantenimento ne scioglie, mancano —; e quanti atomi avversari sono rientrati nel loro regno.
+    public struct RientratiDellAnno: Sendable, Codable {
+        public let gruppi: Int
+        public let atomi: Int
+        public let atomiInPrimavera: Int
+        public let gruppiAvversari: Int
+        public let atomiAvversari: Int
+        enum CodingKeys: String, CodingKey {
+            case gruppi, atomi
+            case atomiInPrimavera = "atomi_in_primavera"
+            case gruppiAvversari = "gruppi_avversari"
+            case atomiAvversari = "atomi_avversari"
         }
     }
 
@@ -705,6 +750,8 @@ public struct BancoRegno: Sendable {
             var battaglie = 0, vinte = 0, perse = 0, giornate = 0
             var vinteSenzaPerdite = 0, perseSenzaPerdite = 0, uscitePerStallo = 0, senzaColpi = 0
             var respinte = 0, primaRespinta: String?
+            var repartiRientrati: [(formazione: IdentificatoreDati, reparto: Reparto)] = []
+            var gruppiRientrati = 0, gruppiAvversariRientrati = 0, atomiAvversariRientratiInPatria = 0
             if motoreRegno.valida(.apriCampagna(fronte: fronte.identificatore), stato: stato).eValido {
                 guard let base = scenari[fronte.scenario] else { throw Errore.fronteSenzaScenario(fronte.scenario) }
                 var prima = stato
@@ -756,6 +803,16 @@ public struct BancoRegno: Sendable {
                 prima = stato
                 _ = motoreRegno.applicaEsito(esito, in: &stato)
                 sorveglia(prima, .rientroDallaCampagna(esito))
+                violazioni.formUnion(sonda.controllaGliUominiRientrati(esito: esito, dopo: stato)
+                    .map(SondaInvariantiRegno.codice(di:)))
+                let rientratiDalFronte = statoCampagna.rientratiInPatria ?? []
+                for rientro in esito.rientratiInPatria ?? [] {
+                    for reparto in rientro.composizione { repartiRientrati.append((rientro.accoltaDa ?? rientro.unita, reparto)) }
+                }
+                gruppiRientrati = rientratiDalFronte.filter { $0.parte == .giocatore }.count
+                gruppiAvversariRientrati = rientratiDalFronte.filter { $0.parte == .avversario }.count
+                atomiAvversariRientratiInPatria = rientratiDalFronte.filter { $0.parte == .avversario }
+                    .reduce(0) { $0 + $1.atomi }
                 violazioni.formUnion(sonda.controllaIlRitornoAvversario(prima: prima, dopo: stato, esito: esito)
                     .map(SondaInvariantiRegno.codice(di:)))
                 atomiAvversariRientrati = esito.superstitiAvversari.map(SondaInvariantiRegno.atomi) ?? 0
@@ -861,6 +918,25 @@ public struct BancoRegno: Sendable {
                     atomiRientrati: atomiAvversariRientrati, ordiniDelGoverno: ordiniDelGoverno,
                     atomiInPrimavera: atomiInPrimavera, formazioniInPrimavera: formazioniInPrimavera)
                 annoGiocato.notizie = notizieDellInverno
+            }
+            if gruppiRientrati + gruppiAvversariRientrati > 0 {
+                // Gli uomini rientrati alla primavera che segue: reparto per reparto, nella formazione che li ha
+                // accolti, con lo stesso archetipo, gli stessi atomi e lo stesso anno di leva (il miglioramento
+                // può essere cambiato d'inverno, per una spesa o per un mantenimento mancato).
+                var inPrimavera = 0
+                var forze = stato.forze.formazioni
+                for (nome, reparto) in repartiRientrati {
+                    guard let f = forze.firstIndex(where: { $0.nome == nome }),
+                          let r = forze[f].composizione.firstIndex(where: {
+                              $0.archetipo == reparto.archetipo && $0.atomi == reparto.atomi && $0.leva == reparto.leva })
+                    else { continue }
+                    inPrimavera += reparto.atomi
+                    forze[f].composizione.remove(at: r)
+                }
+                annoGiocato.rientratiInPatria = RientratiDellAnno(
+                    gruppi: gruppiRientrati, atomi: repartiRientrati.reduce(0) { $0 + $1.reparto.atomi },
+                    atomiInPrimavera: inPrimavera, gruppiAvversari: gruppiAvversariRientrati,
+                    atomiAvversari: atomiAvversariRientratiInPatria)
             }
             giocati.append(annoGiocato)
         }
@@ -1013,6 +1089,20 @@ public enum BancoRegnoDaRigaDiComando {
                     righe.append(colonne.joined(separator: "|"))
                 }
             }
+        }
+        // I SUPERSTITI RIENTRATI IN PATRIA (01 §4.10.2; incarico 34): per condotta, gli anni in cui qualche gruppo ha
+        // lasciato il fronte perché non formava più uno sciame; quanti gruppi del giocatore, con quanti atomi;
+        // quanti di quegli atomi sono fra le forze alla primavera che segue; e i gruppi e gli atomi avversari
+        // rientrati nel loro regno.
+        righe.append("rientrati.condotta|anni|anni_con_rientri|gruppi|atomi|atomi_in_primavera|gruppi_avversari|atomi_avversari")
+        for condotta in MisuraFrequenzaBattaglie.Condotta.allCases {
+            let gruppo = giocati.filter { $0.condotta == condotta }
+            let conRientri = gruppo.compactMap(\.rientratiInPatria)
+            righe.append([condotta.rawValue, String(gruppo.count), String(conRientri.count),
+                          String(conRientri.reduce(0) { $0 + $1.gruppi }), String(conRientri.reduce(0) { $0 + $1.atomi }),
+                          String(conRientri.reduce(0) { $0 + $1.atomiInPrimavera }),
+                          String(conRientri.reduce(0) { $0 + $1.gruppiAvversari }),
+                          String(conRientri.reduce(0) { $0 + $1.atomiAvversari })].joined(separator: "|"))
         }
         // LE NOTIZIE (incarico 33): per ogni configurazione e per ogni arrivo — le quattro schermate
         // dell'inverno e la primavera —, sul fronte combattuto quell'anno e sugli altri, di quanto la

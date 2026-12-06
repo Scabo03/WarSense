@@ -220,13 +220,20 @@ public enum PonteRegnoCampagna {
     /// dichiara un calendario. I superstiti sono i gruppi del giocatore com'erano alla conclusione,
     /// nell'ordine dei loro identificatori: tornano come formazioni, col NOME che portavano sul
     /// fronte (incarico 31). Con loro tornano gli arrivi dalla patria che la campagna non ha fatto
-    /// in tempo a ricevere, ancora in arrivo: non erano mai partiti. Le battaglie vinte e perse si
+    /// in tempo a ricevere, ancora in arrivo: non erano mai partiti. E con loro tornano gli uomini dei
+    /// gruppi che avevano lasciato il fronte perché non formavano più uno sciame, che si uniscono alle
+    /// formazioni armate rientrate secondo la regola delle specie (`ForzeDelRegno.coiRientrati`; 01
+    /// §4.10.2; incarico 34): l'esito dice anche chi li ha accolti. Le battaglie vinte e perse si
     /// contano sul registro, che le annota tutte (01 §5.17.1).
     public static func esito(da stato: StatoCampagna, fronte: IdentificatoreDati) -> EsitoCampagna? {
         guard let conclusione = stato.conclusione, let calendario = stato.calendario else { return nil }
-        var superstiti = stato.gruppiOrdinati
-            .filter { $0.parte == .giocatore }
-            .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) }
+        let rientrati = stato.rientratiInPatria ?? []
+        let (tornati, rientri) = ForzeDelRegno.coiRientrati(
+            stato.gruppiOrdinati
+                .filter { $0.parte == .giocatore }
+                .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
+            rientrati: rientrati.filter { $0.parte == .giocatore })
+        var superstiti = tornati
         for arrivo in stato.arriviInAttesa ?? [] {
             superstiti.append(FormazioneDelRegno(nome: arrivo.nome, categoria: arrivo.categoria,
                                                  composizione: arrivo.composizione,
@@ -240,15 +247,20 @@ public enum PonteRegnoCampagna {
         }
         // I SUPERSTITI AVVERSARI (incarico 33): i gruppi dell'altra parte com'erano alla conclusione,
         // di ogni categoria. Tornano al regno avversario di quel fronte, che li rinomina per posizione.
-        let avversari = stato.gruppiOrdinati
-            .filter { $0.parte == .avversario }
-            .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) }
+        // Coi loro uomini che avevano lasciato il fronte, con la stessa regola (01 §4.10.2): rientrano nel
+        // regno avversario, e chi li accoglie non si dichiara, perché i nomi avversari non si dicono.
+        let avversari = ForzeDelRegno.coiRientrati(
+            stato.gruppiOrdinati
+                .filter { $0.parte == .avversario }
+                .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
+            rientrati: rientrati.filter { $0.parte == .avversario }).formazioni
         return EsitoCampagna(fronte: fronte, anno: calendario.anno, modo: conclusione.modo,
                              vincitore: conclusione.vincitore, giornate: conclusione.giorno,
                              battaglieVinte: vinte, battagliePerse: perse,
                              superstiti: .sciami(formazioni: superstiti, prossimoNome: 0),
                              superstitiAvversari: .sciami(formazioni: avversari, prossimoNome: 0),
-                             conoscenza: conoscenza(da: stato, conclusione: conclusione))
+                             conoscenza: conoscenza(da: stato, conclusione: conclusione),
+                             rientratiInPatria: rientri.isEmpty ? nil : rientri)
     }
 
     /// CIÒ CHE LA CAMPAGNA HA FATTO SAPERE del regno avversario (01 §5.9.1.7), letto sullo stato alla

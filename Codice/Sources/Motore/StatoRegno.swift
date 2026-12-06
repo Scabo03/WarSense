@@ -105,11 +105,18 @@ public struct EsitoCampagna: Hashable, Codable, Sendable {
     /// dell'inverno che segue. Nullo, come i superstiti avversari, nell'esito di una campagna senza
     /// regno avversario e nelle righe scritte prima dell'incarico 33, che così si rileggono identiche.
     public let conoscenza: ConoscenzaDelFronte?
+    /// Gli uomini dei gruppi del giocatore che hanno lasciato il fronte perché non formavano più uno sciame e
+    /// che rientrano coi superstiti (01 §4.10.2; incarico 34): sono già dentro `superstiti`, nella formazione
+    /// che li accoglie; qui c'è chi li accoglie, per la dichiarazione di conclusione e il registro della
+    /// patria. Nulli se nessuno rientra così, e nelle righe scritte prima, che si rileggono identiche.
+    public let rientratiInPatria: [RientroNelleForze]?
 
     public init(fronte: IdentificatoreDati, anno: Int, modo: ConclusioneCampagna.Modo, vincitore: Parte?,
                 giornate: Int, battaglieVinte: Int, battagliePerse: Int, superstiti: ForzeDelRegno,
-                superstitiAvversari: ForzeDelRegno? = nil, conoscenza: ConoscenzaDelFronte? = nil) {
+                superstitiAvversari: ForzeDelRegno? = nil, conoscenza: ConoscenzaDelFronte? = nil,
+                rientratiInPatria: [RientroNelleForze]? = nil) {
         self.superstitiAvversari = superstitiAvversari; self.conoscenza = conoscenza
+        self.rientratiInPatria = rientratiInPatria
         self.fronte = fronte; self.anno = anno; self.modo = modo; self.vincitore = vincitore
         self.giornate = giornate; self.battaglieVinte = battaglieVinte
         self.battagliePerse = battagliePerse; self.superstiti = superstiti
@@ -183,6 +190,9 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     /// È arrivata una NOTIZIA su un regno avversario (01 §5.9.1.7; incarico 33): un fatto che il
     /// giocatore non ha deciso, e che il registro conserva perché lo si possa rileggere.
     case notiziaArrivata(Notizia)
+    /// Gli uomini di un gruppo che aveva lasciato il fronte perché non formava più uno sciame sono rientrati
+    /// coi superstiti, e dove (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico 34).
+    case superstitiRientrati(RientroNelleForze)
 
     /// Un esemplare per ciascun caso, perché il collaudo pretenda una frase per ogni fatto.
     public static let casiDiRiferimento: [FattoDiPatria] = [
@@ -208,6 +218,8 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
         .notiziaArrivata(Notizia(fronte: "guado", arrivo: 5, punti: 9, livello: 5,
                                  misura: IntervalloDiNotizia(minimo: 36, massimo: 40),
                                  unita: IntervalloDiNotizia(minimo: 1, massimo: 2))),
+        .superstitiRientrati(Esemplari.rientroAccolto),
+        .superstitiRientrati(Esemplari.rientroDaSolo),
     ]
 }
 

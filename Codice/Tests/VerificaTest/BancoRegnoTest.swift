@@ -684,6 +684,7 @@ final class BancoRegnoTest: XCTestCase {
         case mantenimentoNonConservato, mantenimentoErrato, scioltoSenzaNecessita, scioltoFuoriOrdine
         case miglioramentoFuoriRegola, prontoFuoriRegola
         case avversarioInDebito, forzeAvversarieNonPortate, ritornoAvversarioNonConservato, notiziaFalsa, notiziaCerta
+        case rientratiNonAccolti
     }
 
     private func specie(di violazione: SondaInvariantiRegno.Violazione) -> SpecieDiViolazione {
@@ -716,6 +717,7 @@ final class BancoRegnoTest: XCTestCase {
         case .ritornoAvversarioNonConservato: return .ritornoAvversarioNonConservato
         case .notiziaFalsa: return .notiziaFalsa
         case .notiziaCerta: return .notiziaCerta
+        case .rientratiNonAccolti: return .rientratiNonAccolti
         }
     }
 
@@ -749,6 +751,7 @@ final class BancoRegnoTest: XCTestCase {
         case .ritornoAvversarioNonConservato: return .ritornoAvversarioNonConservato
         case .notiziaFalsa: return .notiziaFalsa("guado")
         case .notiziaCerta: return .notiziaCerta("guado")
+        case .rientratiNonAccolti: return .rientratiNonAccolti
         }
     }
 
@@ -904,17 +907,53 @@ final class BancoRegnoTest: XCTestCase {
         XCTAssertTrue(diPrima.allSatisfy { $0.avversari == nil && $0.notizie == nil && $0.violazioni.isEmpty })
     }
 
+    // MARK: - Incarico 34: i superstiti che tornano in patria
+
+    static let invariantiDeiSuperstitiRientrati: Set<String> = ["rientrati_non_accolti"]
+
+    /// Gli uomini dei gruppi che avevano lasciato il fronte sono, dopo il rientro, nella formazione che l'esito
+    /// dice averli accolti (01 §4.10.2; decisione del titolare del 5 dicembre 2026): la sonda tace sul rientro
+    /// vero e riferisce il mutante in cui la formazione non li ha, o non esiste.
+    func test_incarico_34_l_invariante_degli_uomini_rientrati_violato_di_proposito_e_riferito() throws {
+        let motore = MotoreRegno(valori: valoriRegno, fronti: try MotoreRegno.fronti(di: valoriRegno, scenari: try scenari()))
+        let aperta = motore.applica(.apriCampagna(fronte: "guado"), stato: try motore.statoIniziale()).0
+        let due = Reparto(archetipo: "fanteria_leggera", atomi: 2)
+        let conIDue = aperta.forze.formazioni.map { f -> FormazioneDelRegno in
+            var nuova = f; if f.nome == "lupo" { nuova.composizione.append(due) }; return nuova }
+        func esito(_ formazioni: [FormazioneDelRegno], accoltaDa: IdentificatoreDati?) -> EsitoCampagna {
+            EsitoCampagna(fronte: "guado", anno: 1, modo: .inverno, vincitore: nil, giornate: 90,
+                          battaglieVinte: 0, battagliePerse: 0, superstiti: .sciami(formazioni: formazioni, prossimoNome: 0),
+                          rientratiInPatria: [RientroNelleForze(unita: "corvo", composizione: [due], accoltaDa: accoltaDa)])
+        }
+        func rientrato(_ esito: EsitoCampagna) -> StatoRegno { var s = aperta; _ = motore.applicaEsito(esito, in: &s); return s }
+        func codici(_ violazioni: [SondaInvariantiRegno.Violazione]) -> Set<String> {
+            Set(violazioni.map(SondaInvariantiRegno.codice(di:)))
+        }
+        let giusto = esito(conIDue, accoltaDa: "lupo")
+        XCTAssertEqual(sonda.controllaGliUominiRientrati(esito: giusto, dopo: rientrato(giusto)), [])
+        let senza = esito(aperta.forze.formazioni, accoltaDa: "lupo")
+        XCTAssertEqual(codici(sonda.controllaGliUominiRientrati(esito: senza, dopo: rientrato(senza))),
+                       ["rientrati_non_accolti"], "Lupo non ha i due fanti che l'esito dice accolti")
+        let altrove = esito(conIDue, accoltaDa: "falco")
+        XCTAssertEqual(codici(sonda.controllaGliUominiRientrati(esito: altrove, dopo: rientrato(altrove))),
+                       ["rientrati_non_accolti"], "i due fanti sono con Lupo, non con Falco")
+        let daSoli = esito(aperta.forze.formazioni.filter { $0.nome != "corvo" }, accoltaDa: nil)
+        XCTAssertEqual(codici(sonda.controllaGliUominiRientrati(esito: daSoli, dopo: rientrato(daSoli))),
+                       ["rientrati_non_accolti"], "nessuno li accoglie, e nessuna formazione porta il nome di Corvo")
+        print("SONDA-REGNO-34 invarianti=\(Self.invariantiDeiSuperstitiRientrati.count) mutanti_riferiti=3")
+    }
+
     func test_incarico_31_ogni_violazione_della_sonda_ha_il_proprio_mutante() {
         for specieAttesa in SpecieDiViolazione.allCases {
             XCTAssertEqual(specie(di: esemplare(di: specieAttesa)), specieAttesa)
         }
         let codici = SpecieDiViolazione.allCases.map { SondaInvariantiRegno.codice(di: esemplare(di: $0)) }
         XCTAssertEqual(Set(codici).count, codici.count, "due violazioni hanno lo stesso codice")
-        XCTAssertEqual(codici.count, 28, "le tredici della prima tappa, le dieci della seconda e le cinque della terza")
+        XCTAssertEqual(codici.count, 29, "le tredici della prima tappa, le dieci della seconda, le cinque della terza e quella dei superstiti rientrati")
         XCTAssertTrue(Self.invariantiDellaPrimaTappa.isDisjoint(with: Self.invariantiDellaSecondaTappa))
         XCTAssertTrue(Self.invariantiDellaTerzaTappa.isDisjoint(with: Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)))
         XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)
-                        .union(Self.invariantiDellaTerzaTappa),
+                        .union(Self.invariantiDellaTerzaTappa).union(Self.invariantiDeiSuperstitiRientrati),
                        "una violazione della sonda è priva di mutante, oppure un mutante attende un codice che non esiste")
     }
 }

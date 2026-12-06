@@ -76,8 +76,9 @@ public enum PonteCampagnaBattaglia {
     /// (atomi presenti) e riserve non scese nel deck — si raggruppano per archetipo (01 §15.7,
     /// §4.11), coi resti che non erano scesi in campo (01 §4.10); una parte senza superstiti è
     /// annientata (composizione vuota), e così quella i cui superstiti non bastano più a formare uno
-    /// sciame, che l'esito dichiara DISPERSI col loro numero. Le caselle: il vincitore resta nella
-    /// contesa (01 §15.5), lo sconfitto ripiega verso casa (01 §10.6), l'annientato non ne ha.
+    /// sciame, che lascia la mappa: l'esito ne dichiara il numero e i reparti, che RIENTRANO IN PATRIA
+    /// coi loro tratti (01 §4.10.2; decisione del titolare del 5 dicembre 2026). Le caselle: il vincitore
+    /// resta nella contesa (01 §15.5), lo sconfitto ripiega verso casa (01 §10.6), l'annientato non ne ha.
     public static func esito(da battaglia: StatoBattaglia, per inSospeso: BattagliaInSospeso,
                              stato: StatoCampagna, valori: ValoriDiGioco) -> EsitoInCampagna {
         guard let esito = battaglia.esito else {
@@ -90,7 +91,7 @@ public enum PonteCampagnaBattaglia {
         // sempre: un reparto per archetipo, nell'ordine delle chiavi.
         typealias Specie = Reparto.Specie
         let regole = RegoleDegliAssetti(valori.assetti)
-        func composizione(di parte: Parte) -> (reparti: [Reparto], dispersi: Int?) {
+        func composizione(di parte: Parte) -> (reparti: [Reparto], dispersi: Int?, rientrati: [Reparto]?) {
             var perSpecie: [Specie: Int] = [:]
             // Gli sciami rimasti in campo e quelli EVACUATI durante la ritirata, che sono salvi e
             // ricompaiono sulla mappa (01 §10.4, §10.6): fino alla build 32 questi ultimi andavano
@@ -111,7 +112,7 @@ public enum PonteCampagnaBattaglia {
             // lui (01 §4.10, §15.2.3; incarico 33): i resti non scendono in campo, e non tengono vivo
             // un gruppo che ha perduto ogni sciame. Non è una dispersione di superstiti: nessuno è
             // tornato dal campo, e l'esito non ne dichiara.
-            guard perSpecie.values.contains(where: { $0 > 0 }) else { return ([], nil) }
+            guard perSpecie.values.contains(where: { $0 > 0 }) else { return ([], nil, nil) }
             // I RESTI tornano nei totali (01 §4.10): erano contati e non schierati. Si contano sui
             // totali per specie, come gli sciami che sono scesi.
             let prima = regole.totali(di: stato.gruppi[inSospeso.gruppo(di: parte)]?.composizione ?? [])
@@ -137,16 +138,20 @@ public enum PonteCampagnaBattaglia {
                                miglioramento: specie.miglioramento, leva: specie.leva, ripartizione: conservata)
             }
             // E chi torna con atomi che non bastano più a formare NEMMENO UNO sciame non è più un
-            // gruppo (01 §4.10, §15.2.3; incarico 33; RDA-194, scostamento S31g): i pochi rimasti si
-            // DISPERDONO, e l'esito dichiara quanti erano perché la campagna lo dica a chi gioca. Un
-            // gruppo armato che non può schierare nulla non combatterebbe più, e resterebbe sulla mappa
-            // da inseguire o da portarsi dietro: misurato al banco, erano battaglie chiuse al primo
-            // comando senza un colpo.
-            guard regole.schierabili(tornati) > 0 else { return ([], tornati.reduce(0) { $0 + $1.atomi }) }
-            return (tornati, nil)
+            // gruppo, e LASCIA SUBITO LA MAPPA (01 §4.10.2; RDA-194): un gruppo armato che non può
+            // schierare nulla non combatterebbe più, e resterebbe sulla mappa da inseguire o da portarsi
+            // dietro — misurato al banco, erano battaglie chiuse al primo comando senza un colpo (S31g).
+            // I suoi uomini però non sono perduti (decisione del titolare del 5 dicembre 2026; incarico
+            // 34): l'esito ne dichiara il numero, perché la campagna lo dica a chi gioca, e i reparti coi
+            // loro tratti — archetipo, miglioramento, anno di leva —, che rientrano in patria a fine
+            // campagna. Senza ripartizione: quegli atomi non formano uno sciame.
+            guard regole.schierabili(tornati) > 0 else {
+                return ([], tornati.reduce(0) { $0 + $1.atomi }, tornati.map { $0.con(ripartizione: nil) })
+            }
+            return (tornati, nil, nil)
         }
-        let (compGiocatore, dispersiGiocatore) = composizione(di: .giocatore)
-        let (compAvversario, dispersiAvversario) = composizione(di: .avversario)
+        let (compGiocatore, dispersiGiocatore, rientratiGiocatore) = composizione(di: .giocatore)
+        let (compAvversario, dispersiAvversario, rientratiAvversario) = composizione(di: .avversario)
         let vincitore = esito.sconfitto.avversaria
         func posizione(di parte: Parte, composizione: [Reparto]) -> Cella? {
             if composizione.isEmpty { return nil }                 // annientato: sparisce (01 §15.2.3)
@@ -169,7 +174,8 @@ public enum PonteCampagnaBattaglia {
             composizioneGiocatore: compGiocatore, composizioneAvversario: compAvversario,
             posizioneGiocatore: posizione(di: .giocatore, composizione: compGiocatore),
             posizioneAvversario: posizione(di: .avversario, composizione: compAvversario),
-            dispersiGiocatore: dispersiGiocatore, dispersiAvversario: dispersiAvversario)
+            dispersiGiocatore: dispersiGiocatore, dispersiAvversario: dispersiAvversario,
+            rientratiGiocatore: rientratiGiocatore, rientratiAvversario: rientratiAvversario)
     }
 
     /// Le CASELLE DI RIPIEGAMENTO dello sconfitto (01 §10.6, §15.6): le caselle ALLE SPALLE della

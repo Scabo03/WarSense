@@ -106,6 +106,8 @@ extension FattoRegistrato: CodificabileCanonico {
             c.testo(stagione.rawValue)
         case .arrivoDallaPatria(let gruppo, let casella), .superstitiDispersi(let gruppo, let casella):
             c.testo(gruppo); casella.codifica(in: &c)
+        case .superstitiRientrati(let gruppo, let casella, let atomi):
+            c.testo(gruppo); casella.codifica(in: &c); c.intero(Int64(atomi))
         case .quartierGeneraleOccupato(let casella), .quartierGeneraleLiberato(let casella),
              .quartierGeneralePreso(let casella, _): // la chiave del testo dice già chi l'ha preso
             casella.codifica(in: &c)
@@ -297,6 +299,18 @@ extension StatoCampagna {
                 case .nonArmata(let carico, let sogliaProtezione):
                     c.testo("non_armata"); c.intero(Int64(carico)); c.intero(Int64(sogliaProtezione))
                 }
+            }
+        }
+        // I superstiti che rientrano in patria (incarico 34): due campagne che differiscono per gli uomini
+        // che riporteranno al regno non sono lo stesso stato. OMESSI quando nulli, come sopra.
+        if let rientratiInPatria {
+            c.testo("rientrati_in_patria")
+            c.intero(Int64(rientratiInPatria.count))
+            for rientro in rientratiInPatria {
+                c.testo(rientro.parte.rawValue); c.testo(rientro.nome)
+                rientro.categoria.codifica(in: &c)
+                c.intero(Int64(rientro.composizione.count))
+                for reparto in rientro.composizione { reparto.codifica(in: &c) }
             }
         }
         return SHA256.improntaEsadecimale(c.byte)

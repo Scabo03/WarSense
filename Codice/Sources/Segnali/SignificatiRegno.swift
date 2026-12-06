@@ -191,6 +191,21 @@ public struct TraduttoreEventiRegno: Sendable {
         }
     }
 
+    /// La frase degli uomini che rientrano da un gruppo che non formava più uno sciame (01 §4.10.2; incarico
+    /// 34): due proposizioni, ciascuna col proprio soggetto e le sue forme accordate (02 §4.6) — il gruppo da
+    /// cui venivano, che è rientrato coi suoi reparti, e la formazione che ne accoglie gli uomini —; oppure, se
+    /// nessuna formazione armata è rientrata con loro, il gruppo stesso, che resta una formazione a sé.
+    public func rientro(_ rientro: RientroNelleForze) -> String {
+        let reparti = composizione(rientro.composizione)
+        let gruppo = testi.soggetto(.gruppo, rientro.unita)
+        guard let accolti = rientro.accoltaDa else {
+            return testi.frase("regno.superstiti_rientrati_da_soli", soggetto: gruppo, reparti).testo
+        }
+        return testi.frase("regno.superstiti_rientrati_e_accolti",
+                           testi.frase("regno.superstiti_rientrati", soggetto: gruppo, reparti).testo,
+                           testi.frase("regno.superstiti_accolti", soggetto: testi.soggetto(.gruppo, accolti)).testo).testo
+    }
+
     /// La frase di ciò che il mantenimento ha sciolto (01 §4.14.1.1).
     public func sciolto(_ elemento: ElementoDelleForze) -> String {
         testi.frase("regno.reparto_sciolto", soggetto: testi.soggetto(.gruppo, elemento.unita),
@@ -485,14 +500,18 @@ public struct TraduttoreEventiRegno: Sendable {
             return datato(miglioramentoPerduto(elemento))
         case .notiziaArrivata(let notizia):
             return datato(self.notizia(notizia).testo)
+        case .superstitiRientrati(let rientro):
+            return datato(self.rientro(rientro))
         }
     }
 
     // MARK: - La dichiarazione di conclusione della campagna (05 §9.3)
 
     /// Le voci della dichiarazione di conclusione, in ordine fisso, ciascuna una frase (02 §10.3):
-    /// l'esito e il modo; la durata; le battaglie; ciò che rientra; i premi che l'esito aggiunge
-    /// alla rendita, o che non ce ne sono. I premi li calcola il Motore, non questa struttura.
+    /// l'esito e il modo; la durata; le battaglie; ciò che rientra, e — per ogni gruppo che aveva lasciato il
+    /// fronte perché non formava più uno sciame — chi ne accoglie gli uomini (01 §4.10.2; incarico 34); i
+    /// premi che l'esito aggiunge alla rendita, o che non ce ne sono. I premi li calcola il Motore, non
+    /// questa struttura.
     public func dichiarazioneDiConclusione(_ esito: EsitoCampagna, premi: Riserve, fase: Fase) -> [String] {
         let nome = fronte(esito.fronte)
         var voci: [String] = []
@@ -511,6 +530,7 @@ public struct TraduttoreEventiRegno: Sendable {
         let rientrano = esito.superstiti.numeroDiUnita
         voci.append(rientrano == 0 ? testi.frase("conclusione.nessun_rientro").testo
                                    : testi.frase("conclusione.rientro", rientrano).testo)
+        for rientro in esito.rientratiInPatria ?? [] { voci.append(self.rientro(rientro)) }
         voci.append(premi.sonoVuote ? testi.frase("conclusione.nessun_premio").testo
                                     : testi.frase("conclusione.premio", elenco(premi, fase: fase)).testo)
         return voci

@@ -637,6 +637,160 @@
       <key>other</key><string>%1$d atomi, che non bastano a formare uno sciame,</string>
     </dict>
   </dict>
+  <key>campagna.superstiti_rientrati.maschile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ esce dalla battaglia con %2$#@atomi@ e rientra in patria</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_rientrati.maschile.sintetico</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ rientra in patria con %2$#@atomi@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo</string>
+      <key>other</key><string>%2$d atomi</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_rientrati.femminile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ esce dalla battaglia con %2$#@atomi@ e rientra in patria</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_rientrati.femminile.sintetico</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ rientra in patria con %2$#@atomi@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo</string>
+      <key>other</key><string>%2$d atomi</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_rientrati.maschile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ escono dalla battaglia con %2$#@atomi@ e rientrano in patria</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_rientrati.maschile_plurale.sintetico</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ rientrano in patria con %2$#@atomi@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo</string>
+      <key>other</key><string>%2$d atomi</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_rientrati.femminile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ escono dalla battaglia con %2$#@atomi@ e rientrano in patria</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_rientrati.femminile_plurale.sintetico</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ rientrano in patria con %2$#@atomi@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo</string>
+      <key>other</key><string>%2$d atomi</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_avversari_rientrati</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>La formazione avversaria esce dalla battaglia con %1$#@atomi@ e rientra nel suo regno</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%1$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.superstiti_avversari_rientrati.sintetico</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>La formazione avversaria rientra nel suo regno con %1$#@atomi@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d atomo</string>
+      <key>other</key><string>%1$d atomi</string>
+    </dict>
+  </dict>
+  <key>registro.superstiti_rientrati.maschile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Giorno %2$d: %1$@ è rientrato in patria con %5$#@atomi@ dopo la battaglia in riga %3$d, casella %4$d</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%5$d atomo, che non bastava a formare uno sciame,</string>
+      <key>other</key><string>%5$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>registro.superstiti_rientrati.femminile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Giorno %2$d: %1$@ è rientrata in patria con %5$#@atomi@ dopo la battaglia in riga %3$d, casella %4$d</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%5$d atomo, che non bastava a formare uno sciame,</string>
+      <key>other</key><string>%5$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>registro.superstiti_rientrati.maschile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Giorno %2$d: %1$@ sono rientrati in patria con %5$#@atomi@ dopo la battaglia in riga %3$d, casella %4$d</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%5$d atomo, che non bastava a formare uno sciame,</string>
+      <key>other</key><string>%5$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>registro.superstiti_rientrati.femminile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Giorno %2$d: %1$@ sono rientrate in patria con %5$#@atomi@ dopo la battaglia in riga %3$d, casella %4$d</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%5$d atomo, che non bastava a formare uno sciame,</string>
+      <key>other</key><string>%5$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
   <key>campagna.assetti_riordinati.maschile</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key><string>%1$@ riordina gli assetti: %2$#@sciami@, %3$#@fuori@</string>

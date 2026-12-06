@@ -254,6 +254,38 @@ final class TraduttoreRegnoTest: XCTestCase {
         XCTAssertEqual(voci[3], "Nessuna formazione rientra in patria")
     }
 
+    /// Gli uomini dei gruppi che avevano lasciato il fronte perché non formavano più uno sciame (01 §4.10.2;
+    /// decisione del titolare del 5 dicembre 2026; incarico 34): la dichiarazione di conclusione dice, dopo ciò
+    /// che rientra, chi ne accoglie gli uomini, una frase per gruppo e per formazione che li accoglie; il
+    /// registro della patria lo conserva con l'anno e la stagione.
+    func test_incarico_34_la_conclusione_e_il_registro_dicono_chi_accoglie_gli_uomini_rientrati() throws {
+        let forze = try forzeIniziali()
+        let rientri = [RientroNelleForze(unita: "corvo", composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 2)], accoltaDa: "lupo"),
+                       RientroNelleForze(unita: "corvo", composizione: [Reparto(archetipo: "fanteria_pesante", atomi: 3)], accoltaDa: "falco")]
+        let esito = EsitoCampagna(fronte: "guado", anno: 1, modo: .inverno, vincitore: nil, giornate: 90,
+                                  battaglieVinte: 1, battagliePerse: 1, superstiti: forze, rientratiInPatria: rientri)
+        let voci = traduttore.dichiarazioneDiConclusione(esito, premi: motore.premi(per: esito), fase: .arcaica)
+        XCTAssertEqual(Array(voci[3...5]), [
+            "Rientrano in patria: 5 formazioni",
+            "Corvo è rientrato in patria con 2 atomi di fanteria leggera, e Lupo ne accoglie gli uomini",
+            "Corvo è rientrato in patria con 3 atomi di fanteria pesante, e Falco ne accoglie gli uomini"])
+        XCTAssertEqual(voci.count, 7, "i premi restano l'ultima voce")
+        let daSola = RientroNelleForze(unita: "lince", composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 2)], accoltaDa: nil)
+        XCTAssertEqual(traduttore.rientro(daSola),
+                       "Lince è rientrata in patria con 2 atomi di fanteria leggera, e resta una formazione a sé: nessuna formazione armata è rientrata dal fronte")
+        XCTAssertEqual(traduttore.voceDiRegistro(VoceRegistroPatria(numero: 0, anno: 1, stagione: .autunno,
+                                                                    fatto: .superstitiRientrati(rientri[0])), fase: .arcaica).testo,
+                       "Anno 1, autunno: Corvo è rientrato in patria con 2 atomi di fanteria leggera, e Lupo ne accoglie gli uomini")
+        // Ogni nome della lista, come gruppo rientrato e come formazione che accoglie: una frase compiuta.
+        let valori = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
+        for nome in valori.nomiGruppi {
+            for accolto in [nil, "lupo", nome] as [IdentificatoreDati?] {
+                risolta(traduttore.rientro(RientroNelleForze(unita: nome, composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 1)],
+                                                             accoltaDa: accolto)), "\(nome) accolto da \(accolto ?? "nessuno")")
+            }
+        }
+    }
+
     // MARK: - La campagna del regno
 
     func test_gli_annunci_della_stagione_e_della_conclusione_della_campagna() {

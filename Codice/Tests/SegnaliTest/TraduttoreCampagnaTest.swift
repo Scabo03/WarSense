@@ -157,44 +157,54 @@ final class TraduttoreCampagnaTest: XCTestCase {
         }
     }
 
-    /// La dispersione dei superstiti si dice a parole, dopo l'esito della battaglia (01 §4.10; incarico
-    /// 33): il proprio gruppo col suo nome e quanti erano, quello avversario senza nome; e quella del
-    /// proprio entra nel registro col giorno e il luogo.
-    func test_incarico_33_la_dispersione_dei_superstiti_si_annuncia_ed_entra_nel_registro() throws {
+    /// Il ritorno in patria dei superstiti che non formano più uno sciame si dice a parole, subito dopo l'esito
+    /// della battaglia (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico 34): il proprio gruppo
+    /// col suo nome, il numero degli atomi e il fatto che rientra in patria; quello avversario senza nome, che
+    /// rientra nel suo regno. Quello del proprio entra nel registro col giorno, il luogo e gli atomi.
+    func test_incarico_34_il_ritorno_in_patria_dei_superstiti_si_annuncia_ed_entra_nel_registro() throws {
         let casella = Cella(riga: 3, colonna: 2)
-        func dispersi(_ nome: String, _ parte: Parte, _ atomi: Int) -> EventoCampagna {
-            .superstitiDispersi(gruppo: IdGruppo(1), nome: IdentificatoreDati(nome), parte: parte, casella: casella, atomi: atomi)
+        func rientrati(_ nome: String, _ parte: Parte, _ atomi: Int) -> EventoCampagna {
+            .superstitiRientrati(gruppo: IdGruppo(1), nome: IdentificatoreDati(nome), parte: parte, casella: casella, atomi: atomi)
         }
         func detto(_ evento: EventoCampagna, _ verbosita: Verbosita = .normale) -> String {
             traduttore.annuncio(per: evento, verbosita: verbosita)?.testo ?? ""
         }
-        XCTAssertEqual(detto(dispersi("corvo", .giocatore, 3)),
-                       "Corvo esce dalla battaglia con 3 atomi, che non bastano a formare uno sciame, e si disperde")
-        XCTAssertEqual(detto(dispersi("lince", .giocatore, 1)),
-                       "Lince esce dalla battaglia con 1 atomo, che non basta a formare uno sciame, e si disperde")
-        XCTAssertEqual(detto(dispersi("corvo", .giocatore, 3), .sintetico), "Corvo si disperde")
-        XCTAssertEqual(detto(dispersi("corvo", .avversario, 2)),
-                       "La formazione avversaria esce dalla battaglia con 2 atomi, che non bastano a formare uno sciame, e si disperde",
+        XCTAssertEqual(detto(rientrati("corvo", .giocatore, 3)),
+                       "Corvo esce dalla battaglia con 3 atomi, che non bastano a formare uno sciame, e rientra in patria")
+        XCTAssertEqual(detto(rientrati("lince", .giocatore, 1)),
+                       "Lince esce dalla battaglia con 1 atomo, che non basta a formare uno sciame, e rientra in patria")
+        XCTAssertEqual(detto(rientrati("corvo", .giocatore, 3), .sintetico), "Corvo rientra in patria con 3 atomi")
+        XCTAssertEqual(detto(rientrati("corvo", .avversario, 2)),
+                       "La formazione avversaria esce dalla battaglia con 2 atomi, che non bastano a formare uno sciame, e rientra nel suo regno",
                        "il nome di un gruppo avversario non si dice (02 §6.4.1)")
-        XCTAssertEqual(detto(dispersi("corvo", .avversario, 2), .sintetico), "La formazione avversaria si disperde")
-        XCTAssertNil(traduttore.significato(per: dispersi("corvo", .giocatore, 3)), "a parole: il tetto dei significati è chiuso (02 §11.5)")
-        // Nel registro, col giorno davanti e il luogo, accordato al genere del nome.
-        func voce(_ nome: String) -> VoceRegistro {
-            VoceRegistro(numero: 0, giorno: 12, fatto: .superstitiDispersi(gruppo: IdentificatoreDati(nome), casella: casella))
+        XCTAssertEqual(detto(rientrati("corvo", .avversario, 2), .sintetico), "La formazione avversaria rientra nel suo regno con 2 atomi")
+        XCTAssertNil(traduttore.significato(per: rientrati("corvo", .giocatore, 3)), "a parole: il tetto dei significati è chiuso (02 §11.5)")
+        // Nel registro, col giorno davanti, il luogo e gli atomi, accordato al genere del nome.
+        func voce(_ nome: String, _ atomi: Int = 3) -> VoceRegistro {
+            VoceRegistro(numero: 0, giorno: 12, fatto: .superstitiRientrati(gruppo: IdentificatoreDati(nome), casella: casella, atomi: atomi))
         }
-        XCTAssertEqual(traduttore.voceDiRegistro(voce("corvo")).testo, "Giorno 12: Corvo si è disperso dopo la battaglia in riga 3, casella 2")
-        XCTAssertEqual(traduttore.voceDiRegistro(voce("lince")).testo, "Giorno 12: Lince si è dispersa dopo la battaglia in riga 3, casella 2")
+        XCTAssertEqual(traduttore.voceDiRegistro(voce("corvo")).testo,
+                       "Giorno 12: Corvo è rientrato in patria con 3 atomi, che non bastavano a formare uno sciame, dopo la battaglia in riga 3, casella 2")
+        XCTAssertEqual(traduttore.voceDiRegistro(voce("lince", 1)).testo,
+                       "Giorno 12: Lince è rientrata in patria con 1 atomo, che non bastava a formare uno sciame, dopo la battaglia in riga 3, casella 2")
         XCTAssertEqual(voce("corvo").luogo, casella, "dal registro si può andare alla casella")
+        // La voce di una partita della build 34, quando i superstiti si disperdevano, si legge com'era stata scritta.
+        let vecchia = VoceRegistro(numero: 0, giorno: 12, fatto: .superstitiDispersi(gruppo: "corvo", casella: casella))
+        XCTAssertEqual(traduttore.voceDiRegistro(vecchia).testo, "Giorno 12: Corvo si è disperso dopo la battaglia in riga 3, casella 2")
         let valori = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
         for nome in valori.nomiGruppi {
             for verbosita in Verbosita.allCases {
                 for atomi in [1, 2] {
-                    let frase = detto(dispersi(nome, .giocatore, atomi), verbosita)
-                    XCTAssertFalse(frase.isEmpty || frase.contains(Testi.segnaposto) || frase.contains("%"), "\(nome) a \(verbosita): «\(frase)»")
+                    for parte in Parte.allCases {
+                        let frase = detto(rientrati(nome, parte, atomi), verbosita)
+                        XCTAssertFalse(frase.isEmpty || frase.contains(Testi.segnaposto) || frase.contains("%"), "\(nome) a \(verbosita): «\(frase)»")
+                    }
                 }
             }
-            let riga = traduttore.voceDiRegistro(voce(nome)).testo
-            XCTAssertFalse(riga.contains(Testi.segnaposto) || riga.contains("%"), "\(nome): «\(riga)»")
+            for atomi in [1, 2] {
+                let riga = traduttore.voceDiRegistro(voce(nome, atomi)).testo
+                XCTAssertFalse(riga.contains(Testi.segnaposto) || riga.contains("%"), "\(nome): «\(riga)»")
+            }
         }
     }
 

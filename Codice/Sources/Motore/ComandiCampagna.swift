@@ -307,11 +307,12 @@ public enum EventoCampagna: Hashable, Codable, Sendable {
     /// Una BATTAGLIA nata dalla campagna si è CONCLUSA (01 §15, incarico 24): il risultato è tornato
     /// sulla mappa. `giocatoreSconfitto` dice se a soccombere è stato il giocatore. Sempre consegnato.
     case battagliaConclusa(casella: Cella, giocatoreSconfitto: Bool)
-    /// I SUPERSTITI di un gruppo, tornati dalla battaglia troppo pochi per formare uno sciame, si sono
-    /// DISPERSI (01 §4.10; incarico 33): il gruppo non è più sulla mappa. `parte` è quella del gruppo,
-    /// `atomi` quanti erano. Segue sempre la conclusione di una battaglia, di cui il giocatore è parte:
+    /// I SUPERSTITI di un gruppo, tornati dalla battaglia con atomi che non bastano più a formare uno
+    /// sciame, hanno lasciato la mappa e RIENTRANO IN PATRIA — quelli avversari nel loro regno — (01
+    /// §4.10.2; decisione del titolare del 5 dicembre 2026; incarico 34). `parte` è quella del gruppo,
+    /// `atomi` quanti rientrano. Segue sempre la conclusione di una battaglia, di cui il giocatore è parte:
     /// sempre consegnato, perché un gruppo — suo o avversario — non sparisca in silenzio.
-    case superstitiDispersi(gruppo: IdGruppo, nome: IdentificatoreDati, parte: Parte, casella: Cella, atomi: Int)
+    case superstitiRientrati(gruppo: IdGruppo, nome: IdentificatoreDati, parte: Parte, casella: Cella, atomi: Int)
     /// La STAGIONE è cambiata all'apertura della giornata (01 §5.9, §5.17.1; incarico 30). Soltanto
     /// nella campagna che dichiara un calendario. Fatto non deciso dal giocatore: sempre consegnato.
     case stagioneCambiata(stagione: Stagione)

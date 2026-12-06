@@ -994,7 +994,7 @@ public struct SondaInvariantiCampagna: Sendable {
                  .rifornimentoInterrotto(let g, _), .sostaDiRifornimento(let g, _),
                  .rifornimentoRipreso(let g, _),
                  .esploratoriPerduti(let g, _), .esploratoriNotati(let g, _),
-                 .arrivoDallaPatria(let g, _), .superstitiDispersi(let g, _):
+                 .arrivoDallaPatria(let g, _), .superstitiDispersi(let g, _), .superstitiRientrati(let g, _, _):
                 // Fatti che portano il nome di una formazione: devono riguardare un gruppo del
                 // giocatore. Gli esploratori dell'AVVERSARIO che si perdono o si fanno notare
                 // restano nel suo perimetro e non entrano nel registro del giocatore.
@@ -1165,21 +1165,25 @@ public struct SondaInvariantiCampagna: Sendable {
     /// assetti non hanno raggruppato in sciami e che non sono scesi in campo, contati anch'essi dal
     /// banco — gli atomi del gruppo meno quelli entrati nel mazzo. Tornano con chi ha ancora
     /// qualcosa di schierabile; chi non ha superstiti è annientato, e i suoi resti con lui. E chi torna
-    /// con atomi che non bastano più a formare nemmeno uno sciame è annientato allo stesso modo: il
-    /// banco dice, contandolo per conto proprio sulle taglie degli assetti, se i superstiti coi resti
-    /// ne formano ancora uno (`formanoUnoSciame`; in sua assenza si assume di sì).
+    /// con atomi che non bastano più a formare nemmeno uno sciame lascia la mappa, ma i suoi uomini
+    /// RIENTRANO IN PATRIA (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico 34): non
+    /// tornano sulla mappa, e l'esito li porta tutti fra i rientrati. Il banco dice, contandolo per conto
+    /// proprio sulle taglie degli assetti, se i superstiti coi resti ne formano ancora uno
+    /// (`formanoUnoSciame`; in sua assenza si assume di sì).
     public func controllaConservazioneForze(esito: EsitoInCampagna,
                                             superstiti: [Parte: Int],
                                             resti: [Parte: Int] = [:],
                                             formanoUnoSciame: [Parte: Bool] = [:]) -> [Violazione] {
         var violazioni: [Violazione] = []
         for parte in Parte.allCases {
-            let riportata = esito.composizione(di: parte).reduce(0) { $0 + $1.atomi }
+            let sullaMappa = esito.composizione(di: parte).reduce(0) { $0 + $1.atomi }
+            let inPatria = (esito.rientrati(di: parte) ?? []).reduce(0) { $0 + $1.atomi }
             let vivi = superstiti[parte] ?? 0
-            let attesi = vivi == 0 || formanoUnoSciame[parte] == false ? 0 : vivi + (resti[parte] ?? 0)
-            if riportata != attesi {
+            let attesi = vivi == 0 ? 0 : vivi + (resti[parte] ?? 0)
+            let rientrano = formanoUnoSciame[parte] == false
+            if sullaMappa + inPatria != attesi || (rientrano ? sullaMappa : inPatria) != 0 {
                 violazioni.append(.forzaNonConservataNelPassaggio(
-                    parte: parte.rawValue, superstiti: attesi, riportata: riportata))
+                    parte: parte.rawValue, superstiti: attesi, riportata: sullaMappa + inPatria))
             }
         }
         return violazioni

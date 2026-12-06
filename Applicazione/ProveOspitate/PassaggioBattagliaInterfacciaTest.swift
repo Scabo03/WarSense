@@ -514,13 +514,15 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
         }
         let giornoIniziale = schermata.statoPerProva?.giorno ?? 0
         var battaglie = 0
-        // Le dispersioni dei superstiti incontrate giocando (incarico 33): quelle dei propri gruppi, che il
-        // registro annota, e quelle avversarie, che si annunciano soltanto. Un gruppo non sparisce in silenzio.
-        var dispersioniProprie = 0
+        // I gruppi che rientrano in patria perché non formano più uno sciame, incontrati giocando (01 §4.10.2;
+        // decisione del titolare del 5 dicembre 2026; incarico 34): quelli propri, che il registro annota, e quelli
+        // avversari, che si annunciano soltanto. Un gruppo non sparisce in silenzio.
+        var rientriPropri = 0
         func conLeDispersioni(_ esito: String) -> String {
             let avversarie = ambiente.segnali.annunciPronunciati.filter {
-                $0.testo.hasPrefix("La formazione avversaria esce dalla battaglia con") }.count
-            return esito + "; dispersioni dichiarate: \(dispersioniProprie) proprie, \(avversarie) avversarie"
+                $0.testo.hasPrefix("La formazione avversaria esce dalla battaglia con")
+                    && $0.testo.hasSuffix("e rientra nel suo regno") }.count
+            return esito + "; ritorni in patria dichiarati: \(rientriPropri) propri, \(avversarie) avversari"
         }
         while true {
             guard let s = schermata.statoPerProva else { break }
@@ -536,17 +538,26 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
                     XCTFail("IL GIOCO SI È FERMATO — formato \(taglia.rawValue), giorno \(s.giorno): la battaglia in riga \(b.casella.riga) casella \(b.casella.colonna) è conclusa e congedata ma resta in sospeso, l'esito non è tornato in campagna")
                     return "fermata: esito non tornato in campagna"
                 }
-                // Se la battaglia ha disperso i superstiti di un gruppo del giocatore, il registro lo porta e la
-                // frase è stata pronunciata: sulla mappa il gruppo non c'è più, e chi ascolta deve saperlo.
-                let disperse = (schermata.statoPerProva?.registro ?? []).filter { voce in
-                    if case .superstitiDispersi = voce.fatto { return voce.numero >= s.prossimoNumeroVoce } else { return false }
+                // Se un gruppo del giocatore è rientrato in patria, il registro lo porta e la frase è stata
+                // pronunciata, col nome, gli atomi e il ritorno: sulla mappa il gruppo non c'è più, e chi ascolta
+                // deve saperlo. Nessuna voce della regola di prima, che li disperdeva.
+                let nuove = (schermata.statoPerProva?.registro ?? []).filter { $0.numero >= s.prossimoNumeroVoce }
+                let rientrati = nuove.compactMap { voce -> (IdentificatoreDati, Int)? in
+                    if case .superstitiRientrati(let nome, _, let atomi) = voce.fatto { return (nome, atomi) } else { return nil }
                 }
-                if !disperse.isEmpty {
-                    dispersioniProprie += disperse.count
+                XCTAssertFalse(nuove.contains { if case .superstitiDispersi = $0.fatto { return true } else { return false } },
+                               "formato \(taglia.rawValue), giorno \(s.giorno): un gruppo si è disperso con la regola della build 34")
+                if !rientrati.isEmpty {
+                    rientriPropri += rientrati.count
                     try? await Task.sleep(nanoseconds: 300_000_000)
                     let frasi = ambiente.segnali.annunciPronunciati.map(\.testo)
-                    XCTAssertTrue(frasi.contains { $0.contains("esce dalla battaglia con") || $0.contains("escono dalla battaglia con") },
-                                  "formato \(taglia.rawValue), giorno \(s.giorno): un gruppo si è disperso e nessun annuncio l'ha detto: \(frasi.suffix(6))")
+                    for (_, atomi) in rientrati {
+                        XCTAssertTrue(frasi.contains { ($0.contains("esce dalla battaglia con \(atomi) atom") || $0.contains("escono dalla battaglia con \(atomi) atom"))
+                                                       && $0.hasSuffix("in patria") },
+                                      "formato \(taglia.rawValue), giorno \(s.giorno): un gruppo è rientrato in patria con \(atomi) atomi e nessun annuncio l'ha detto: \(frasi.suffix(6))")
+                    }
+                    XCTAssertTrue((schermata.statoPerProva?.rientratiInPatria ?? []).contains { $0.parte == .giocatore },
+                                  "i suoi uomini restano nella campagna, per tornare con la conclusione")
                 }
                 continue
             }

@@ -623,6 +623,24 @@
 "registro.superstiti_dispersi.femminile" = "Giorno %2$d: %1$@ si è dispersa dopo la battaglia in riga %3$d, casella %4$d";
 "registro.superstiti_dispersi.maschile_plurale" = "Giorno %2$d: %1$@ si sono dispersi dopo la battaglia in riga %3$d, casella %4$d";
 "registro.superstiti_dispersi.femminile_plurale" = "Giorno %2$d: %1$@ si sono disperse dopo la battaglia in riga %3$d, casella %4$d";
+/* Il ritorno in patria dei superstiti (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico 34): un
+   gruppo che esce da una battaglia con atomi che non bastano più a formare uno sciame lascia la mappa, e i suoi
+   uomini rientrano in patria — quelli avversari nel loro regno. Le frasi dicono il numero degli atomi, e stanno
+   nel file dei plurali; le voci «superstiti_dispersi» qui sopra restano per i registri scritti dalla build 34.
+   In patria, la formazione che li accoglie. */
+"regno.superstiti_rientrati.maschile" = "%1$@ è rientrato in patria con %2$@";
+"regno.superstiti_rientrati.femminile" = "%1$@ è rientrata in patria con %2$@";
+"regno.superstiti_rientrati.maschile_plurale" = "%1$@ sono rientrati in patria con %2$@";
+"regno.superstiti_rientrati.femminile_plurale" = "%1$@ sono rientrate in patria con %2$@";
+"regno.superstiti_accolti.maschile" = "%1$@ ne accoglie gli uomini";
+"regno.superstiti_accolti.femminile" = "%1$@ ne accoglie gli uomini";
+"regno.superstiti_accolti.maschile_plurale" = "%1$@ ne accolgono gli uomini";
+"regno.superstiti_accolti.femminile_plurale" = "%1$@ ne accolgono gli uomini";
+"regno.superstiti_rientrati_e_accolti" = "%1$@, e %2$@";
+"regno.superstiti_rientrati_da_soli.maschile" = "%1$@ è rientrato in patria con %2$@, e resta una formazione a sé: nessuna formazione armata è rientrata dal fronte";
+"regno.superstiti_rientrati_da_soli.femminile" = "%1$@ è rientrata in patria con %2$@, e resta una formazione a sé: nessuna formazione armata è rientrata dal fronte";
+"regno.superstiti_rientrati_da_soli.maschile_plurale" = "%1$@ sono rientrati in patria con %2$@, e restano una formazione a sé: nessuna formazione armata è rientrata dal fronte";
+"regno.superstiti_rientrati_da_soli.femminile_plurale" = "%1$@ sono rientrate in patria con %2$@, e restano una formazione a sé: nessuna formazione armata è rientrata dal fronte";
 "campagna.assetti_riordinati.maschile.sintetico" = "%@ riordina";
 "campagna.assetti_riordinati.femminile.sintetico" = "%@ riordina";
 "campagna.assetti_riordinati.maschile_plurale.sintetico" = "%@ riordinano";

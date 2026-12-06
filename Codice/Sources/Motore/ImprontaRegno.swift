@@ -88,6 +88,20 @@ extension EsitoCampagna: CodificabileCanonico {
             c.testo("avversari"); superstitiAvversari.codifica(in: &c)
             (conoscenza ?? .nessuna).codifica(in: &c)
         }
+        // Gli uomini rientrati dai gruppi che non formavano più uno sciame (incarico 34), soltanto quando ci sono.
+        if let rientratiInPatria {
+            c.testo("rientrati_in_patria"); c.intero(Int64(rientratiInPatria.count))
+            for rientro in rientratiInPatria { rientro.codifica(in: &c) }
+        }
+    }
+}
+
+extension RientroNelleForze: CodificabileCanonico {
+    public func codifica(in c: inout CodificatoreCanonico) {
+        c.testo(unita)
+        c.intero(Int64(composizione.count))
+        for reparto in composizione { reparto.codifica(in: &c) }
+        c.testo(accoltaDa ?? "")
     }
 }
 
@@ -127,6 +141,8 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo("miglioramento_perduto"); perduto.codifica(in: &c)
         case .notiziaArrivata(let notizia):
             c.testo("notizia_arrivata"); notizia.codifica(in: &c)
+        case .superstitiRientrati(let rientro):
+            c.testo("superstiti_rientrati"); rientro.codifica(in: &c)
         }
     }
 }

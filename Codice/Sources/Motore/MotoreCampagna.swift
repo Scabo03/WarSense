@@ -549,10 +549,10 @@ public struct MotoreCampagna: Sendable {
                  .imboscataOrdinata(let g, _, _), .sabotaggioCompiuto(let g, _, _, _),
                  .studioCompiuto(let g, _, _), .assettiRiordinati(let g, _, _, _, _):
                 return diGiocatore(g)
-            case .superstitiDispersi:
-                // La dispersione dei superstiti segue una battaglia, di cui il giocatore è sempre parte
-                // (incarico 33): si consegna anche quella dei superstiti avversari, perché un gruppo che
-                // il giocatore aveva davanti non sparisca in silenzio.
+            case .superstitiRientrati:
+                // Il ritorno in patria dei superstiti segue una battaglia, di cui il giocatore è sempre parte
+                // (incarico 34): si consegna anche quello dei superstiti avversari, perché un gruppo che il
+                // giocatore aveva davanti non sparisca in silenzio.
                 return true
             case .esplorazioneCompiuta(let p, _, _, _, _), .imboscataScoperta(let p, _):
                 // L'esplorazione (il gruppo può essere stato rimosso, esito perduti) e la scoperta
@@ -1292,18 +1292,29 @@ public struct MotoreCampagna: Sendable {
     /// l'esito, sicché chi torna sulla mappa sa com'è andata anche riaprendo la campagna.
     public func applicaEsitoInCampagna(_ esito: EsitoInCampagna,
                                        in stato: inout StatoCampagna) -> [EventoCampagna] {
-        // I superstiti troppo pochi per formare uno sciame, che l'esito dichiara dispersi (01 §4.10;
-        // incarico 33): il gruppo sparisce come l'annientato, ma lo si dice, perché non lo è stato.
-        var dispersi: [EventoCampagna] = []
-        var nomiDeiDispersi: [IdentificatoreDati] = []
+        // I superstiti troppo pochi per formare uno sciame (01 §4.10.2; decisione del titolare del 5 dicembre
+        // 2026; incarico 34): il gruppo lascia subito la mappa come l'annientato, ma lo si dice, perché non lo è
+        // stato, e i suoi uomini restano nella campagna fino alla conclusione, quando rientrano coi superstiti.
+        // Una riga scritta dalla build 34 porta il solo numero dei dispersi e non i reparti: rigiocata, dà la
+        // campagna di allora — il registro dice che il gruppo si è disperso, e nessun uomo resta da riportare.
+        var rientri: [EventoCampagna] = []
+        var registroDeiRientri: [FattoRegistrato] = []
         for parte in [Parte.giocatore, .avversario] {
             let id = esito.gruppo(di: parte)
             let composizione = esito.composizione(di: parte)
             if composizione.isEmpty {
-                if let atomi = esito.dispersi(di: parte), let gruppo = stato.gruppi[id] {
-                    dispersi.append(.superstitiDispersi(gruppo: id, nome: gruppo.nome, parte: parte,
-                                                        casella: esito.casella, atomi: atomi))
-                    if parte == .giocatore { nomiDeiDispersi.append(gruppo.nome) }
+                if let gruppo = stato.gruppi[id], let reparti = esito.rientrati(di: parte), !reparti.isEmpty {
+                    let rientro = RientroInPatria(parte: parte, nome: gruppo.nome, categoria: gruppo.categoria,
+                                                  composizione: reparti)
+                    stato.rientratiInPatria = (stato.rientratiInPatria ?? []) + [rientro]
+                    rientri.append(.superstitiRientrati(gruppo: id, nome: gruppo.nome, parte: parte,
+                                                        casella: esito.casella, atomi: rientro.atomi))
+                    if parte == .giocatore {
+                        registroDeiRientri.append(.superstitiRientrati(gruppo: gruppo.nome, casella: esito.casella,
+                                                                       atomi: rientro.atomi))
+                    }
+                } else if esito.dispersi(di: parte) != nil, let gruppo = stato.gruppi[id], parte == .giocatore {
+                    registroDeiRientri.append(.superstitiDispersi(gruppo: gruppo.nome, casella: esito.casella))
                 }
                 stato.gruppi.removeValue(forKey: id) // annientato: sparisce dalla mappa (01 §15.2.3)
             } else if stato.gruppi[id] != nil {
@@ -1327,10 +1338,11 @@ public struct MotoreCampagna: Sendable {
                                   giocatoreSconfitto: esito.sconfitto == .giocatore), in: &stato)
         var eventi: [EventoCampagna] = [.battagliaConclusa(casella: esito.casella,
                                                            giocatoreSconfitto: esito.sconfitto == .giocatore)]
-        // La dispersione dei propri superstiti è un fatto che il giocatore non ha deciso: entra nel
-        // registro col nome del gruppo (01 §5.17.1). Quella dei superstiti avversari si annuncia soltanto.
-        for nome in nomiDeiDispersi { annota(.superstitiDispersi(gruppo: nome, casella: esito.casella), in: &stato) }
-        eventi.append(contentsOf: dispersi)
+        // Il ritorno in patria dei propri superstiti è un fatto che il giocatore non ha deciso: entra nel
+        // registro col nome del gruppo e gli atomi (01 §5.17.1). Quello dei superstiti avversari si annuncia
+        // soltanto (02 §6.5.7).
+        for fatto in registroDeiRientri { annota(fatto, in: &stato) }
+        eventi.append(contentsOf: rientri)
         // L'ANNIENTAMENTO (incarico 30, RDA-164): se la battaglia ha tolto a una parte l'ultimo
         // gruppo armato, la campagna del regno si conclude qui e nulla più avanza.
         if concludiPerAnnientamentoSeServe(&stato, &eventi) { return eventi }

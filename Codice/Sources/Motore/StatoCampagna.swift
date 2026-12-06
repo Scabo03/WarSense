@@ -554,9 +554,15 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
     /// altro (01 §5.14.3.2).
     case quartierGeneralePreso(casella: Cella, dalGiocatore: Bool)
     /// I SUPERSTITI di un gruppo del giocatore, tornati da una battaglia troppo pochi per formare uno
-    /// sciame, si sono DISPERSI (01 §4.10; incarico 33): il gruppo non è più sulla mappa. Fatto che il
-    /// giocatore non ha deciso, col nome del gruppo e il luogo della battaglia.
+    /// sciame, si sono DISPERSI (incarico 33): la regola della build 34, che la decisione del titolare del 5
+    /// dicembre 2026 ha sostituito. Resta per le voci scritte allora, che si rileggono e si rigiocano come
+    /// furono; il gioco di oggi non la scrive più.
     case superstitiDispersi(gruppo: IdentificatoreDati, casella: Cella)
+    /// I SUPERSTITI di un gruppo del giocatore, tornati da una battaglia con atomi che non bastano più a
+    /// formare uno sciame, hanno lasciato la mappa e RIENTRANO IN PATRIA (01 §4.10.2; decisione del titolare
+    /// del 5 dicembre 2026; incarico 34). Fatto che il giocatore non ha deciso, col nome del gruppo, il luogo
+    /// della battaglia e gli atomi che rientrano.
+    case superstitiRientrati(gruppo: IdentificatoreDati, casella: Cella, atomi: Int)
 
     /// Un esemplare per ciascun caso, in ordine fisso. Serve al collaudo per
     /// pretendere che OGNI fatto abbia la propria frase compiuta: con i valori
@@ -587,6 +593,8 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         .quartierGeneralePreso(casella: Cella(riga: 1, colonna: 1), dalGiocatore: true),
         .quartierGeneralePreso(casella: Cella(riga: 1, colonna: 1), dalGiocatore: false),
         .superstitiDispersi(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
+        .superstitiRientrati(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), atomi: 1),
+        .superstitiRientrati(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), atomi: 3),
     ]
 
     /// La chiave del testo che compone la frase della voce (00 §14.1): il fatto
@@ -617,6 +625,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .quartierGeneralePreso(_, let dalGiocatore):
             return dalGiocatore ? "registro.quartier_generale_preso" : "registro.quartier_generale_perduto"
         case .superstitiDispersi: return "registro.superstiti_dispersi"
+        case .superstitiRientrati: return "registro.superstiti_rientrati"
         }
     }
 
@@ -644,6 +653,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .quartierGeneraleLiberato(let casella): return casella
         case .quartierGeneralePreso(let casella, _): return casella
         case .superstitiDispersi(_, let casella): return casella
+        case .superstitiRientrati(_, let casella, _): return casella
         case .ordineAnnullato, .giornataAzzerata, .stagioneCambiata: return nil
         }
     }
@@ -751,13 +761,23 @@ public struct EsitoInCampagna: Hashable, Codable, Sendable {
     public let dispersiGiocatore: Int?
     /// Gli atomi del gruppo avversario tornati dal campo e dispersi, allo stesso modo.
     public let dispersiAvversario: Int?
+    /// I REPARTI dei superstiti del gruppo del giocatore che, non bastando più a formare uno sciame, lasciano
+    /// la mappa e RIENTRANO IN PATRIA coi loro tratti — archetipo, miglioramento, anno di leva —, senza
+    /// ripartizione (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico 34). Accompagna
+    /// `dispersiGiocatore`, che ne dice il numero. Nulli in ogni altro caso, e nelle righe scritte dalla build
+    /// 34, che portano il solo numero: rigiocate, quegli uomini restano perduti com'erano.
+    public let rientratiGiocatore: [Reparto]?
+    /// I reparti dei superstiti del gruppo avversario che rientrano nel suo regno, allo stesso modo.
+    public let rientratiAvversario: [Reparto]?
 
     public init(identificatore: String, casella: Cella, sconfitto: Parte,
                 modo: EsitoBattaglia.Modo, gruppoGiocatore: IdGruppo, gruppoAvversario: IdGruppo,
                 composizioneGiocatore: [Reparto], composizioneAvversario: [Reparto],
                 posizioneGiocatore: Cella?, posizioneAvversario: Cella?,
-                dispersiGiocatore: Int? = nil, dispersiAvversario: Int? = nil) {
+                dispersiGiocatore: Int? = nil, dispersiAvversario: Int? = nil,
+                rientratiGiocatore: [Reparto]? = nil, rientratiAvversario: [Reparto]? = nil) {
         self.dispersiGiocatore = dispersiGiocatore; self.dispersiAvversario = dispersiAvversario
+        self.rientratiGiocatore = rientratiGiocatore; self.rientratiAvversario = rientratiAvversario
         self.identificatore = identificatore; self.casella = casella
         self.sconfitto = sconfitto; self.modo = modo
         self.gruppoGiocatore = gruppoGiocatore; self.gruppoAvversario = gruppoAvversario
@@ -780,6 +800,10 @@ public struct EsitoInCampagna: Hashable, Codable, Sendable {
     public func dispersi(di parte: Parte) -> Int? {
         parte == .giocatore ? dispersiGiocatore : dispersiAvversario
     }
+    /// I reparti dei superstiti di una parte che rientrano in patria (01 §4.10.2): nulli se non ce ne sono.
+    public func rientrati(di parte: Parte) -> [Reparto]? {
+        parte == .giocatore ? rientratiGiocatore : rientratiAvversario
+    }
     /// Una copia con la casella di ripiegamento del GIOCATORE scelta dal giocatore (incarico 25):
     /// la scelta avviene a battaglia conclusa e va iscritta nell'esito, che il giornale registra.
     public func conPosizioneGiocatore(_ cella: Cella) -> EsitoInCampagna {
@@ -787,8 +811,28 @@ public struct EsitoInCampagna: Hashable, Codable, Sendable {
                         modo: modo, gruppoGiocatore: gruppoGiocatore, gruppoAvversario: gruppoAvversario,
                         composizioneGiocatore: composizioneGiocatore, composizioneAvversario: composizioneAvversario,
                         posizioneGiocatore: cella, posizioneAvversario: posizioneAvversario,
-                        dispersiGiocatore: dispersiGiocatore, dispersiAvversario: dispersiAvversario)
+                        dispersiGiocatore: dispersiGiocatore, dispersiAvversario: dispersiAvversario,
+                        rientratiGiocatore: rientratiGiocatore, rientratiAvversario: rientratiAvversario)
     }
+}
+
+/// I superstiti di un gruppo che ha lasciato la mappa per RIENTRARE IN PATRIA (01 §4.10.2; decisione del
+/// titolare del 5 dicembre 2026; incarico 34): uscito da uno scontro con atomi che, resti compresi, non bastano
+/// più a formare uno sciame, il gruppo non è più sulla mappa, ma i suoi uomini non sono perduti. La campagna li
+/// tiene fino alla conclusione, quando tornano al regno della loro parte coi superstiti (`PonteRegnoCampagna
+/// .esito`). Porta la parte, il nome che il gruppo aveva, la sua categoria e i reparti coi loro tratti.
+public struct RientroInPatria: Hashable, Codable, Sendable {
+    public let parte: Parte
+    public let nome: IdentificatoreDati
+    public let categoria: CategoriaFormazione
+    public let composizione: [Reparto]
+
+    public init(parte: Parte, nome: IdentificatoreDati, categoria: CategoriaFormazione, composizione: [Reparto]) {
+        self.parte = parte; self.nome = nome; self.categoria = categoria; self.composizione = composizione
+    }
+
+    /// Gli atomi che rientrano.
+    public var atomi: Int { composizione.reduce(0) { $0 + $1.atomi } }
 }
 
 /// Un ARRIVO DALLA PATRIA non ancora giunto (01 §5.2.1; incarico 31): la formazione che il regno ha
@@ -996,6 +1040,11 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     /// Le FORTEZZE, che valgono come quartieri generali (01 §5.14.3): nulle in gioco, dove le opere non
     /// esistono ancora.
     public var fortezze: [Fortezza]?
+    /// I SUPERSTITI CHE RIENTRANO IN PATRIA (01 §4.10.2; incarico 34): i gruppi, delle due parti, che hanno
+    /// lasciato la mappa dopo uno scontro perché non formavano più uno sciame, nell'ordine in cui l'hanno
+    /// lasciata. Tornano al regno della loro parte con la conclusione. Nulli finché nessuno rientra;
+    /// facoltativi, come il calendario, per le istantanee scritte prima.
+    public var rientratiInPatria: [RientroInPatria]?
 
     public init(mappa: MappaCampagna, giorno: Int, gruppi: [IdGruppo: Gruppo],
                 prossimoIdGruppo: Int, prossimoIndiceNome: Int,
@@ -1014,7 +1063,8 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
                 arriviInAttesa: [ArrivoInAttesa]? = nil,
                 regole: RegoleDiCampagna? = nil,
                 occupazioni: [OccupazioneDelQuartierGenerale]? = nil,
-                quartieriGeneraliPresi: [Cella]? = nil, fortezze: [Fortezza]? = nil) {
+                quartieriGeneraliPresi: [Cella]? = nil, fortezze: [Fortezza]? = nil,
+                rientratiInPatria: [RientroInPatria]? = nil) {
         self.mappa = mappa; self.giorno = giorno; self.gruppi = gruppi
         self.prossimoIdGruppo = prossimoIdGruppo
         self.prossimoIndiceNome = prossimoIndiceNome
@@ -1035,6 +1085,7 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
         self.occupazioni = occupazioni
         self.quartieriGeneraliPresi = quartieriGeneraliPresi
         self.fortezze = fortezze
+        self.rientratiInPatria = rientratiInPatria
     }
 
     /// La data della giornata in corso, se la campagna dichiara un calendario (01 §5.6.10.2).

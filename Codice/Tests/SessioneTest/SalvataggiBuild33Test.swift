@@ -53,11 +53,15 @@ final class SalvataggiBuild33Test: XCTestCase {
         try String(contentsOf: url.appendingPathComponent("giornale.jsonl"), encoding: .utf8).split(separator: "\n").map(String.init)
     }
 
-    // MARK: - Le versioni alla build 34 (RDA-199)
+    // MARK: - Le versioni (RDA-199; dalla build 35, RDA-200)
 
-    func test_incarico_33_alla_build_34_i_valori_sono_0_17_0_e_gli_schemi_2_9_e_3() throws {
-        XCTAssertEqual(valori.versione, "0.17.0")
+    /// Alla build 35 (incarico 34) i valori salgono a 0.18.0 — i superstiti che non formano più uno sciame
+    /// tornano in patria, e una campagna o un regno in corso proseguono diversamente —, con la 0.17.0 della
+    /// build 34 e la 0.16.0 della build 33 fra le compatibili; gli schemi dei tre giornali non cambiano.
+    func test_incarico_34_alla_build_35_i_valori_sono_0_18_0_e_gli_schemi_2_9_e_3() throws {
+        XCTAssertEqual(valori.versione, "0.18.0")
         XCTAssertEqual(valori.versioneEffettiva, valori.versione, "la fabbrica coincide con le proprie impronte")
+        XCTAssertTrue(valori.versioniCompatibili.contains("0.17.0"), "la 0.17.0 della build 34 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains(CopioniBuild33.versione), "la 0.16.0 della build 33 è fra le compatibili")
         XCTAssertFalse(valori.versioniCompatibili.contains(valori.versione), "la versione corrente non si dichiara compatibile con sé stessa")
         XCTAssertEqual(Fondazione.schemaCorrente, 2, "lo schema del giornale di battaglia non è cambiato")

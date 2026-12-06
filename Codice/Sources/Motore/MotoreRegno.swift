@@ -425,6 +425,9 @@ public struct MotoreRegno: Sendable {
         }
         annota(.campagnaConclusa(fronte: esito.fronte, modo: esito.modo, vincitore: esito.vincitore),
                in: &stato)
+        // Gli uomini dei gruppi che avevano lasciato il fronte perché non formavano più uno sciame sono
+        // rientrati coi superstiti (01 §4.10.2; incarico 34): sono già nelle forze, e il registro dice dove.
+        for rientro in esito.rientratiInPatria ?? [] { annota(.superstitiRientrati(rientro), in: &stato) }
         return [.campagnaConclusa(esito: esito)]
     }
 

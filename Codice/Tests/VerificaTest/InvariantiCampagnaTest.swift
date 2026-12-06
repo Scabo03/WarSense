@@ -1015,6 +1015,18 @@ final class InvariantiCampagnaTest: XCTestCase {
                 let esito = Self.esitoDiProva(ids: ids, composizioneGiocatore: [Reparto(archetipo: "fanteria_leggera", atomi: 5)])
                 return sonda.controllaConservazioneForze(esito: esito, superstiti: [.giocatore: 3, .avversario: 0])
             }),
+            // Incarico 34 — chi torna troppo pochi per uno sciame rientra in patria: un esito che li perde, o
+            // che li lascia sulla mappa, non conserva le forze.
+            ("forza_non_conservata_nel_passaggio", {
+                let perduti = Self.esitoDiProva(ids: ids, composizioneGiocatore: [])
+                return sonda.controllaConservazioneForze(esito: perduti, superstiti: [.giocatore: 3, .avversario: 3],
+                                                         formanoUnoSciame: [.giocatore: false])
+            }),
+            ("forza_non_conservata_nel_passaggio", {
+                let sullaMappa = Self.esitoDiProva(ids: ids, composizioneGiocatore: [Reparto(archetipo: "fanteria_leggera", atomi: 2)])
+                return sonda.controllaConservazioneForze(esito: sullaMappa, superstiti: [.giocatore: 2, .avversario: 3],
+                                                         formanoUnoSciame: [.giocatore: false])
+            }),
             ("ritorno_in_campagna_scorretto", {
                 // L'esito dichiara il gruppo del giocatore ANNIENTATO (composizione vuota), ma sullo
                 // stato dopo il ritorno il gruppo è ancora sulla mappa: annientato non sparito.
@@ -1081,6 +1093,19 @@ final class InvariantiCampagnaTest: XCTestCase {
 
     /// Un esito di prova: il giocatore sconfitto e annientato salvo `composizioneGiocatore`,
     /// l'avversario vincitore con un reparto superstite nella casella contesa.
+    /// Il conto giusto non dà violazioni (incarico 34): chi torna troppo pochi per uno sciame non è sulla mappa,
+    /// e i suoi atomi — superstiti e resti — sono tutti fra quelli che rientrano in patria.
+    func test_01_4_10_2_la_conservazione_conta_gli_uomini_che_rientrano_in_patria() throws {
+        let ids = try stato(gruppi: [(10, 6), (10, 5)]).gruppiOrdinati.map(\.id)
+        let giusto = EsitoInCampagna(identificatore: "battaglia-1-1-1", casella: Cella(riga: 1, colonna: 1),
+                                     sconfitto: .giocatore, modo: .annientamento, gruppoGiocatore: ids[0], gruppoAvversario: ids[1],
+                                     composizioneGiocatore: [], composizioneAvversario: [Reparto(archetipo: "fanteria_leggera", atomi: 3)],
+                                     posizioneGiocatore: nil, posizioneAvversario: Cella(riga: 1, colonna: 1),
+                                     dispersiGiocatore: 3, rientratiGiocatore: [Reparto(archetipo: "fanteria_leggera", atomi: 3)])
+        XCTAssertEqual(sonda.controllaConservazioneForze(esito: giusto, superstiti: [.giocatore: 2, .avversario: 3],
+                                                         resti: [.giocatore: 1], formanoUnoSciame: [.giocatore: false]), [])
+    }
+
     static func esitoDiProva(ids: [IdGruppo], composizioneGiocatore: [Reparto]) -> EsitoInCampagna {
         EsitoInCampagna(identificatore: "battaglia-1-1-1", casella: Cella(riga: 1, colonna: 1),
                         sconfitto: .giocatore, modo: .annientamento,

@@ -175,7 +175,8 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 01 §4.9.1 | Il reparto porta totale e ripartizione; sciami sui totali per specie (versione 3.13) | A §2.6.2.1, A §3.3.2; RDA-194 |
 | 01 §4.10 | Resti contabilizzati, non schierabili, rientro automatico | A §2.4 (resti) |
 | 01 §4.10.1 | I resti non scendono in campo e tornano coi superstiti (versione 3.13) | A §3.3.2, A §12.10; RDA-194 |
-| 01 §4.10.2 | I superstiti che non bastano a uno sciame si disperdono, e il gioco lo dichiara (versione 3.13; scelta di costruzione) | A §3.3.2; 02 §6.5.7; RDA-194; scostamento S31g |
+| 01 §4.10.2 | I superstiti che non formano più uno sciame lasciano la mappa e tornano in patria coi superstiti a fine campagna, coi loro tratti, per le due parti; il gioco lo dichiara e lo annota (versione 3.14; decisione del titolare del 5 dicembre 2026, che sostituisce la dispersione della 3.13) | A §3.3.2; 02 §6.5.7; RDA-194; scostamento S31g, chiuso |
+| 01 §4.10.2.1 | Gli uomini rientrati si uniscono, reparto per reparto, alla formazione armata rientrata con più atomi della loro specie, altrimenti alla più numerosa; senza formazioni armate rientrate, una formazione propria col nome di prima (versione 3.14; scelta di costruzione) | A §3.3.2; RDA-194 |
 | 01 §4.11 | Nessuna identità fra battaglie; raggruppamento automatico minimo | A §2.4 |
 | 01 §4.11.1 | Chi non ha perso atomi conserva la ripartizione (versione 3.13) | A §3.3.2; RDA-194 |
 | 01 §4.12 | Reintegro solo con reclutamento in patria | A §3.5 (recluta) |
@@ -564,7 +565,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 02 §6.5.4.7 | A campagna aperta la riga dice dov'è la formazione (versione 2.11) | A §2.12.1, A §10.7; RDA-186 |
 | 02 §6.5.5 | Il comando di richiamo dichiara perché non si può (versione 2.11) | A §3.2, A §9.4; RDA-185 |
 | 02 §6.5.6 | Gli annunci della presa, per chi occupa e per chi è occupato (versione 2.11) | A §10.7, A §11.6; RDA-184 |
-| 02 §6.5.7 | La dispersione dei superstiti si dichiara dopo l'esito dello scontro, col nome per i propri e senza per gli avversari, ed entra nel registro (versione 2.12) | A §3.3.2, A §10.7; RDA-194 |
+| 02 §6.5.7 | Il ritorno in patria dei superstiti si dichiara dopo l'esito dello scontro, col nome per i propri e senza per gli avversari, con gli atomi; quello dei propri entra nel registro; la dichiarazione di conclusione e il registro della patria dicono chi ne accoglie gli uomini (versione 2.13, che sostituisce la dispersione della 2.12) | A §3.3.2, A §10.7; RDA-194 |
 | 02 §6.5.8 | Le notizie d'inverno: una frase per fronte col livello a parole, annunciate, in patria e nel registro (versione 2.12) | A §10.7, A §2.12.2; RDA-197 |
 | 02 §6.6.3 | Arrivo dalla patria annunciato senza rubare il fuoco e annotato nel registro della campagna col luogo; fatti delle forze nel registro della patria (versione 2.10) | A §2.6 (arrivi in attesa), A §2.12.1 (registro della patria), A §3.7, A §10.13; RDA-177, RDA-178, RDA-180 |
 | 02 §6.5.2 | Stato dichiara stagione e sospensione invernale | A §10.9, A §2.3 |

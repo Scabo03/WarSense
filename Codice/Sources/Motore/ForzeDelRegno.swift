@@ -70,6 +70,21 @@ public struct IngressoNelleForze: Hashable, Codable, Sendable {
     public let confluite: Bool
 }
 
+/// Gli uomini di un gruppo che ha lasciato il fronte perché non formava più uno sciame, e che con la conclusione
+/// della campagna RIENTRANO nelle forze (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico 34):
+/// il nome che il gruppo aveva, i reparti che rientrano coi loro tratti, e la formazione che li accoglie — nulla
+/// quando non ce n'è una e il gruppo torna come formazione propria, col suo nome. È ciò che la dichiarazione di
+/// conclusione e il registro della patria dicono.
+public struct RientroNelleForze: Hashable, Codable, Sendable {
+    public let unita: IdentificatoreDati
+    public let composizione: [Reparto]
+    public let accoltaDa: IdentificatoreDati?
+
+    public init(unita: IdentificatoreDati, composizione: [Reparto], accoltaDa: IdentificatoreDati?) {
+        self.unita = unita; self.composizione = composizione; self.accoltaDa = accoltaDa
+    }
+}
+
 /// Un elemento delle forze nominato in un fatto del regno — ciò che il mantenimento ha sciolto, ciò
 /// che ha ricevuto un miglioramento, ciò che lo ha perduto (01 §4.13–4.14.1): nella modalità a sciami
 /// un reparto, con la formazione cui appartiene. Il fatto lo porta per intero, perché il registro
@@ -282,6 +297,57 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         return (.sciami(formazioni: esito, prossimoNome: prossimo), rientrate)
     }
 
+    // MARK: - I superstiti che rientrano in patria (01 §4.10.2; decisione del titolare del 5 dicembre 2026)
+
+    /// Le formazioni che rientrano da una campagna, con gli uomini dei gruppi che avevano lasciato il fronte
+    /// perché non formavano più uno sciame (incarico 34). Le regole sono quelle della seconda tappa sulle
+    /// specie e sui nomi (RDA-194). Ciascun reparto rientrato si unisce, fra le formazioni ARMATE che
+    /// rientrano dalla stessa campagna — non quelle che il regno teneva in patria né le reclute che non vi
+    /// erano ancora arrivate, che non erano partite —, a quella che ha più atomi della sua stessa specie
+    /// (archetipo, miglioramento, anno di leva): i resti di una specie completano gli sciami della stessa
+    /// specie e di nessun'altra (S31h), e il reparto conserva i suoi tratti, che il mantenimento e i
+    /// miglioramenti distinguono. Se nessuna ha quella specie, si unisce alla più numerosa; a parità, alla
+    /// prima nell'ordine. Vi entra come reparto a sé, senza ripartizione: sul fronte i totali della stessa
+    /// specie sono uno solo, e la ripartizione che la formazione aveva dato ai propri resta. Il gruppo da cui
+    /// venivano non esiste più, e il suo nome torna libero, come quello di ogni formazione che cessa (RDA-178).
+    /// Se dalla campagna non rientra alcuna formazione armata, gli uomini formano una formazione propria col
+    /// nome e la categoria che il gruppo aveva: il nome è della formazione e vive finché essa vive (RDA-175).
+    public static func coiRientrati(_ superstiti: [FormazioneDelRegno], rientrati: [RientroInPatria])
+        -> (formazioni: [FormazioneDelRegno], rientri: [RientroNelleForze]) {
+        var formazioni = superstiti
+        var rientri: [RientroNelleForze] = []
+        let candidate = superstiti.indices.filter { superstiti[$0].categoria.eArmata && superstiti[$0].arrivo == nil }
+        for gruppo in rientrati {
+            guard !candidate.isEmpty else {
+                formazioni.append(FormazioneDelRegno(nome: gruppo.nome, categoria: gruppo.categoria,
+                                                     composizione: gruppo.composizione))
+                rientri.append(RientroNelleForze(unita: gruppo.nome, composizione: gruppo.composizione, accoltaDa: nil))
+                continue
+            }
+            var accolti: [(indice: Int, reparti: [Reparto])] = []
+            for reparto in gruppo.composizione {
+                func dellaSpecie(_ indice: Int) -> Int {
+                    formazioni[indice].composizione.filter { $0.specie == reparto.specie }.reduce(0) { $0 + $1.atomi }
+                }
+                let misura: (Int) -> Int = candidate.contains { dellaSpecie($0) > 0 } ? dellaSpecie
+                                                                                     : { formazioni[$0].atomiTotali }
+                var scelta = candidate[0]
+                for indice in candidate.dropFirst() where misura(indice) > misura(scelta) { scelta = indice }
+                if let posto = accolti.firstIndex(where: { $0.indice == scelta }) {
+                    accolti[posto].reparti.append(reparto)
+                } else {
+                    accolti.append((scelta, [reparto]))
+                }
+            }
+            for (indice, reparti) in accolti {
+                formazioni[indice].composizione += reparti
+                rientri.append(RientroNelleForze(unita: gruppo.nome, composizione: reparti,
+                                                 accoltaDa: formazioni[indice].nome))
+            }
+        }
+        return (formazioni, rientri)
+    }
+
     public enum ErroreForze: Error, Equatable {
         /// Una formazione iniziale con una categoria ignota, dati di un'altra categoria, o vuota.
         case formazioneIncoerente
@@ -481,6 +547,10 @@ public enum Esemplari {
     public static let migliorato = ElementoDelleForze(
         unita: "lupo", reparto: Reparto(archetipo: "fanteria_pesante", atomi: 8,
                                         miglioramento: "addestramento_mirato"))
+    public static let rientroAccolto = RientroNelleForze(unita: "corvo", composizione: [
+        Reparto(archetipo: "fanteria_leggera", atomi: 2)], accoltaDa: "lupo")
+    public static let rientroDaSolo = RientroNelleForze(unita: "corvo", composizione: [
+        Reparto(archetipo: "fanteria_leggera", atomi: 2)], accoltaDa: nil)
     public static func ingresso(_ arrivo: Stagione, confluite: Bool) -> IngressoNelleForze {
         IngressoNelleForze(unita: "lince", categoria: .armato,
                            composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 6, leva: 1)],

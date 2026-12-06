@@ -218,9 +218,11 @@ final class AssettiInBattagliaTest: XCTestCase {
         XCTAssertNil(esito.dispersi(di: .avversario))
     }
 
-    /// Chi torna dalla battaglia con atomi che non bastano più a formare nemmeno uno sciame è annientato: i
-    /// pochi rimasti si disperdono, e non resta sulla mappa un gruppo armato che non può combattere.
-    func test_01_15_2_3_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_e_annientato() throws {
+    /// Chi torna dalla battaglia con atomi che non bastano più a formare nemmeno uno sciame lascia la mappa:
+    /// non resta sulla mappa un gruppo armato che non può combattere. I suoi uomini però non sono perduti
+    /// (01 §4.10.2, decisione del titolare del 5 dicembre 2026; incarico 34): l'esito porta i loro reparti,
+    /// coi loro tratti, perché rientrino in patria.
+    func test_01_4_10_2_chi_torna_senza_atomi_a_sufficienza_per_uno_sciame_lascia_la_mappa_e_i_suoi_uomini_rientrano() throws {
         let (stato, battaglia) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 8)],
                                               suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
         // Al giocatore resta in campo uno sciame ridotto a tre atomi: meno dell'assetto più piccolo, quattro.
@@ -241,9 +243,33 @@ final class AssettiInBattagliaTest: XCTestCase {
         XCTAssertEqual(try esito(atomiRimasti: 3, sconfitto: .giocatore).dispersi(di: .giocatore), 3)
         XCTAssertEqual(try esito(atomiRimasti: 3, sconfitto: .avversario).dispersi(di: .giocatore), 3)
         XCTAssertNil(try esito(atomiRimasti: 3, sconfitto: .avversario).dispersi(di: .avversario))
+        // E porta i loro REPARTI, che rientrano in patria: la composizione è vuota, gli uomini no.
+        XCTAssertEqual(try esito(atomiRimasti: 3, sconfitto: .giocatore).rientrati(di: .giocatore),
+                       [Reparto(archetipo: "fanteria_pesante", atomi: 3)])
+        XCTAssertEqual(try esito(atomiRimasti: 3, sconfitto: .avversario).rientrati(di: .giocatore),
+                       [Reparto(archetipo: "fanteria_pesante", atomi: 3)], "anche per chi ha vinto")
+        XCTAssertNil(try esito(atomiRimasti: 3, sconfitto: .avversario).rientrati(di: .avversario))
         XCTAssertEqual(try esito(atomiRimasti: 4, sconfitto: .giocatore).composizione(di: .giocatore),
                        [Reparto(archetipo: "fanteria_pesante", atomi: 4)], "quattro bastano a uno sciame")
         XCTAssertNil(try esito(atomiRimasti: 4, sconfitto: .giocatore).dispersi(di: .giocatore))
+        XCTAssertNil(try esito(atomiRimasti: 4, sconfitto: .giocatore).rientrati(di: .giocatore))
+        // Coi loro TRATTI: il miglioramento e l'anno di leva restano, perché in patria il mantenimento e i
+        // miglioramenti li distinguono; la ripartizione no, perché quegli atomi non formano uno sciame.
+        let (veterani, quarta) = try campagna(
+            mio: [Reparto(archetipo: "fanteria_pesante", atomi: 8, miglioramento: "addestramento_mirato", leva: 2,
+                          ripartizione: [8])],
+            suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
+        let coiTratti = try ritorno(veterani, quarta, sconfitto: .giocatore) { sb in
+            sb.deck[.giocatore] = []
+            sb.sciami[IdSciame(90)] = Sciame(id: IdSciame(90), parte: .giocatore, archetipo: "fanteria_pesante",
+                                             protezione: .antiSaturazione, lettera: 1, atomiIniziali: 8,
+                                             serbatoio: 2 * 140, munizioni: 0,
+                                             posizione: Cella(riga: 10, colonna: 5), azioneSpesa: false, rinforzo: false,
+                                             miglioramento: "addestramento_mirato", leva: 2)
+        }
+        XCTAssertEqual(coiTratti.composizione(di: .giocatore), [])
+        XCTAssertEqual(coiTratti.rientrati(di: .giocatore),
+                       [Reparto(archetipo: "fanteria_pesante", atomi: 2, miglioramento: "addestramento_mirato", leva: 2)])
         // Chi ha un altro reparto che forma sciami conserva anche i pochi dell'altro, come resti.
         let (misto, altra) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 8),
                                                 Reparto(archetipo: "fanteria_leggera", atomi: 6)],
@@ -258,6 +284,7 @@ final class AssettiInBattagliaTest: XCTestCase {
         XCTAssertEqual(tornato.composizione(di: .giocatore), [Reparto(archetipo: "fanteria_leggera", atomi: 6),
                                                               Reparto(archetipo: "fanteria_pesante", atomi: 2)])
         XCTAssertNil(tornato.dispersi(di: .giocatore))
+        XCTAssertNil(tornato.rientrati(di: .giocatore), "chi resta un gruppo tiene con sé i propri resti")
         // I superstiti si contano coi resti: uno sciame ridotto a un atomo e tre atomi rimasti fuori sono
         // quattro, e bastano a uno sciame.
         let (coiResti, terza) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 7)],
@@ -273,11 +300,11 @@ final class AssettiInBattagliaTest: XCTestCase {
         XCTAssertNil(insieme.dispersi(di: .giocatore))
     }
 
-    /// La campagna applica la dispersione dicendola (incarico 33): il gruppo sparisce dalla mappa come
-    /// l'annientato, ma un evento lo dichiara dopo l'esito della battaglia, e quella di un gruppo del
-    /// giocatore entra nel registro col suo nome. Prima di questa prova un gruppo vincitore ridotto a tre
-    /// fanti spariva in silenzio, dopo «Battaglia vinta».
-    func test_01_4_10_la_dispersione_dei_superstiti_si_dichiara_e_quella_dei_propri_entra_nel_registro() throws {
+    /// La campagna applica il ritorno in patria dicendolo (01 §4.10.2; decisione del titolare del 5 dicembre
+    /// 2026; incarico 34): il gruppo lascia subito la mappa, un evento lo dichiara dopo l'esito della battaglia
+    /// col nome, gli atomi e il ritorno, quello di un gruppo del giocatore entra nel registro, e i suoi uomini
+    /// restano nello stato della campagna fino alla conclusione, quando tornano coi superstiti.
+    func test_01_4_10_2_il_ritorno_in_patria_si_dichiara_dopo_l_esito_e_quello_dei_propri_entra_nel_registro() throws {
         let (stato, battaglia) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 8)],
                                               suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
         let campagna = MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna)
@@ -287,8 +314,8 @@ final class AssettiInBattagliaTest: XCTestCase {
             let eventi = campagna.applicaEsitoInCampagna(esito, in: &dopo)
             return (dopo, eventi)
         }
-        func dispersioni(_ eventi: [EventoCampagna]) -> [EventoCampagna] {
-            eventi.filter { if case .superstitiDispersi = $0 { return true } else { return false } }
+        func ritorni(_ eventi: [EventoCampagna]) -> [EventoCampagna] {
+            eventi.filter { if case .superstitiRientrati = $0 { return true } else { return false } }
         }
         func esito(mioRimasti: Int64, suoiRimasti: Int64) throws -> EsitoInCampagna {
             try ritorno(stato, battaglia, sconfitto: .avversario) { sb in
@@ -305,33 +332,71 @@ final class AssettiInBattagliaTest: XCTestCase {
                 }
             }
         }
-        // Il giocatore vince con tre fanti pesanti: si disperdono, e lo si dice dopo l'esito.
+        // Il giocatore vince con tre fanti pesanti: lascia la mappa e rientra in patria, e lo si dice dopo l'esito.
         let (dopo, eventi) = applica(try esito(mioRimasti: 3, suoiRimasti: 3))
-        XCTAssertNil(dopo.gruppi[mio.id])
+        XCTAssertNil(dopo.gruppi[mio.id], "lascia subito la mappa")
         XCTAssertNotNil(dopo.gruppi[suo.id], "tre fanti leggeri sono uno sciame: l'avversario ripiega")
         XCTAssertEqual(Array(eventi.prefix(2)), [
             .battagliaConclusa(casella: battaglia.casella, giocatoreSconfitto: false),
-            .superstitiDispersi(gruppo: mio.id, nome: mio.nome, parte: .giocatore, casella: battaglia.casella, atomi: 3)])
+            .superstitiRientrati(gruppo: mio.id, nome: mio.nome, parte: .giocatore, casella: battaglia.casella, atomi: 3)])
+        XCTAssertEqual(dopo.registro.map(\.fatto), [
+            .battagliaConclusa(casella: battaglia.casella, giocatoreSconfitto: false),
+            .superstitiRientrati(gruppo: mio.nome, casella: battaglia.casella, atomi: 3)])
+        // I suoi uomini non sono perduti: restano nella campagna, col nome del gruppo e i loro tratti, finché
+        // la conclusione non li riporta al regno coi superstiti.
+        XCTAssertEqual(dopo.rientratiInPatria, [
+            RientroInPatria(parte: .giocatore, nome: mio.nome, categoria: .armato,
+                            composizione: [Reparto(archetipo: "fanteria_pesante", atomi: 3)])])
+        XCTAssertNotEqual(dopo.impronta(), {
+            var senza = dopo; senza.rientratiInPatria = nil; return senza.impronta() }(),
+            "due campagne che differiscono per gli uomini che rientrano non sono lo stesso stato")
+        // I superstiti avversari troppo pochi: l'evento c'è e arriva al giocatore, il registro non lo annota, e
+        // i suoi uomini rientrano nel suo regno.
+        let (dopoSuo, eventiSuo) = applica(try esito(mioRimasti: 4, suoiRimasti: 2))
+        XCTAssertNil(dopoSuo.gruppi[suo.id])
+        XCTAssertEqual(ritorni(eventiSuo), [
+            .superstitiRientrati(gruppo: suo.id, nome: suo.nome, parte: .avversario, casella: battaglia.casella, atomi: 2)])
+        XCTAssertEqual(ritorni(campagna.proiettaPerIlGiocatore(eventiSuo, stato: dopoSuo)).count, 1,
+                       "un gruppo avversario non sparisce in silenzio davanti al giocatore")
+        XCTAssertEqual(dopoSuo.registro.map(\.fatto), [.battagliaConclusa(casella: battaglia.casella, giocatoreSconfitto: false)])
+        XCTAssertEqual(dopoSuo.rientratiInPatria, [
+            RientroInPatria(parte: .avversario, nome: suo.nome, categoria: .armato,
+                            composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 2)])])
+        // Chi è annientato sul campo non rientra: nessun evento in più, nessun uomo da riportare.
+        let (dopoAnnientato, eventiAnnientato) = applica(try esito(mioRimasti: 4, suoiRimasti: 0))
+        XCTAssertEqual(ritorni(eventiAnnientato), [])
+        XCTAssertNil(dopoAnnientato.rientratiInPatria)
+        // E l'esito si rigioca: la riga del giornale porta i reparti, e una riga senza ritorno non porta nulla.
+        let riga = try JSONEncoder().encode(try esito(mioRimasti: 3, suoiRimasti: 3))
+        let riletta = try JSONDecoder().decode(EsitoInCampagna.self, from: riga)
+        XCTAssertEqual(riletta.dispersi(di: .giocatore), 3)
+        XCTAssertEqual(riletta.rientrati(di: .giocatore), [Reparto(archetipo: "fanteria_pesante", atomi: 3)])
+        let senza = String(decoding: try JSONEncoder().encode(try esito(mioRimasti: 4, suoiRimasti: 3)), as: UTF8.self)
+        XCTAssertFalse(senza.contains("dispersi") || senza.contains("rientrati"),
+                       "senza ritorno la riga è quella di sempre, campo per campo")
+    }
+
+    /// Una riga di esito scritta dalla build 34, quando i superstiti troppo pochi si disperdevano, porta il solo
+    /// numero dei dispersi e non i loro reparti: rigiocata, dà la campagna di allora — il gruppo lascia la
+    /// mappa, il registro dice che si è disperso, e nessun uomo resta da riportare —, sicché un giornale della
+    /// build 34 si rigioca identico (lo schema del giornale di campagna resta 9).
+    func test_01_4_10_2_una_riga_della_build_34_senza_i_reparti_si_rigioca_com_era() throws {
+        let (stato, battaglia) = try campagna(mio: [Reparto(archetipo: "fanteria_pesante", atomi: 8)],
+                                              suo: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])
+        let mio = stato.gruppi[battaglia.gruppoGiocatore]!, suo = stato.gruppi[battaglia.gruppoAvversario]!
+        let rigaDellaBuild34 = EsitoInCampagna(
+            identificatore: battaglia.identificatore, casella: battaglia.casella, sconfitto: .avversario,
+            modo: .ritirataCompiuta, gruppoGiocatore: mio.id, gruppoAvversario: suo.id,
+            composizioneGiocatore: [], composizioneAvversario: [Reparto(archetipo: "fanteria_leggera", atomi: 3)],
+            posizioneGiocatore: nil, posizioneAvversario: battaglia.casella, dispersiGiocatore: 3)
+        var dopo = stato
+        let eventi = MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna).applicaEsitoInCampagna(rigaDellaBuild34, in: &dopo)
+        XCTAssertNil(dopo.gruppi[mio.id])
         XCTAssertEqual(dopo.registro.map(\.fatto), [
             .battagliaConclusa(casella: battaglia.casella, giocatoreSconfitto: false),
             .superstitiDispersi(gruppo: mio.nome, casella: battaglia.casella)])
-        // I superstiti avversari troppo pochi: l'evento c'è e arriva al giocatore, il registro non lo annota.
-        let (dopoSuo, eventiSuo) = applica(try esito(mioRimasti: 4, suoiRimasti: 2))
-        XCTAssertNil(dopoSuo.gruppi[suo.id])
-        XCTAssertEqual(dispersioni(eventiSuo), [
-            .superstitiDispersi(gruppo: suo.id, nome: suo.nome, parte: .avversario, casella: battaglia.casella, atomi: 2)])
-        XCTAssertEqual(dispersioni(campagna.proiettaPerIlGiocatore(eventiSuo, stato: dopoSuo)).count, 1,
-                       "un gruppo avversario non sparisce in silenzio davanti al giocatore")
-        XCTAssertEqual(dopoSuo.registro.map(\.fatto), [.battagliaConclusa(casella: battaglia.casella, giocatoreSconfitto: false)])
-        // Chi è annientato sul campo non è disperso: nessun evento in più.
-        let (_, eventiAnnientato) = applica(try esito(mioRimasti: 4, suoiRimasti: 0))
-        XCTAssertEqual(dispersioni(eventiAnnientato), [])
-        // E l'esito dichiarato si rigioca: la riga del giornale lo porta, e una riga di prima non lo porta.
-        let riga = try JSONEncoder().encode(try esito(mioRimasti: 3, suoiRimasti: 3))
-        XCTAssertEqual(try JSONDecoder().decode(EsitoInCampagna.self, from: riga).dispersi(di: .giocatore), 3)
-        let senza = try JSONEncoder().encode(try esito(mioRimasti: 4, suoiRimasti: 3))
-        XCTAssertFalse(String(decoding: senza, as: UTF8.self).contains("dispersi"),
-                       "senza dispersione la riga è quella di sempre, campo per campo")
+        XCTAssertNil(dopo.rientratiInPatria, "la build 34 non li riportava")
+        XCTAssertFalse(eventi.contains { if case .superstitiRientrati = $0 { return true } else { return false } })
     }
 
     /// Un gruppo che non può formare nemmeno uno sciame, costretto a battaglia, è annientato al primo

@@ -233,6 +233,18 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         composizioneAvversario: [],
         posizioneGiocatore: Cella(riga: 1, colonna: 1), posizioneAvversario: nil)
 
+    /// L'esito di una battaglia da cui un gruppo del giocatore rientra in patria (01 §4.10.2; incarico 34): il
+    /// numero degli atomi e i loro reparti, coi tratti. La sua codifica si fissa qui, col proprio campione.
+    static let esitoInCampagnaConIRientrati = EsitoInCampagna(
+        identificatore: "battaglia-2-1-1", casella: Cella(riga: 1, colonna: 1),
+        sconfitto: .avversario, modo: .ritirataCompiuta,
+        gruppoGiocatore: IdGruppo(1), gruppoAvversario: IdGruppo(2),
+        composizioneGiocatore: [], composizioneAvversario: [Reparto(archetipo: "fanteria_leggera", atomi: 3)],
+        posizioneGiocatore: nil, posizioneAvversario: Cella(riga: 2, colonna: 1),
+        dispersiGiocatore: 3,
+        rientratiGiocatore: [Reparto(archetipo: "fanteria_pesante", atomi: 2, leva: 1),
+                             Reparto(archetipo: "fanteria_leggera", atomi: 1, miglioramento: "addestramento_mirato")])
+
     static let fondazioneCampagnaDiProva = FondazioneCampagna(
         versioneSchema: FondazioneCampagna.schemaCorrente, versioneValori: "0.0.0",
         versioneTesti: "0.0.0", seme: 1, identificatore: "specie",
@@ -266,6 +278,13 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         EsitoCampagna(fronte: "guado", anno: 1, modo: modo, vincitore: .avversario, giornate: 12,
                       battaglieVinte: 1, battagliePerse: 0, superstiti: forzeDiProva)
     }
+
+    /// L'esito di una campagna da cui rientrano gli uomini di gruppi che avevano lasciato il fronte (01 §4.10.2;
+    /// incarico 34): uno accolto da una formazione, uno che resta una formazione a sé. Col proprio campione.
+    static let esitoConIRientrati = EsitoCampagna(
+        fronte: "guado", anno: 2, modo: .inverno, vincitore: nil, giornate: 90,
+        battaglieVinte: 1, battagliePerse: 1, superstiti: forzeDiProva,
+        rientratiInPatria: [Esemplari.rientroAccolto, Esemplari.rientroDaSolo])
 
     /// I fatti della patria del campione della fondazione: un esemplare per ciascun caso. I modi nuovi di
     /// conclusione hanno il proprio campione qui sopra, e il campione della fondazione resta com'era.
@@ -355,6 +374,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         var destinazioni = Set<Bool>()
         var fondazioniDelRegno: [FondazioneRegno] = []
         var esitiNelRegno: [EsitoCampagna] = []
+        var esitiDiBattaglia: [EsitoInCampagna] = []
         for riga in righe {
             let dati = Data(riga.utf8)
             let voce: RigaGiornale
@@ -384,6 +404,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
             }
             if case .fondazioneRegno(let fondazione) = voce.voce { fondazioniDelRegno.append(fondazione) }
             if case .campagnaConclusaNelRegno(let esito) = voce.voce { esitiNelRegno.append(esito) }
+            if case .battagliaConclusa(let esito) = voce.voce { esitiDiBattaglia.append(esito) }
             casiVoce.formUnion(try chiaviDiPrimoLivelloDellaVoce(dati))
         }
 
@@ -414,15 +435,18 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         XCTAssertEqual(fondazioniDelRegno.map(\.versioneSchema), [FondazioneRegno.schemaCorrente])
         XCTAssertEqual(fondazioniDelRegno.first?.statoIniziale, Self.fondazioneRegnoDiProva.statoIniziale,
                        "il campione della fondazione del regno non è l'esemplare di questa prova: va rigenerato")
-        XCTAssertEqual(esitiNelRegno, [Self.esitoCampagnaDiProva] + Self.esitiDeiModiNuovi,
+        XCTAssertEqual(esitiNelRegno, [Self.esitoCampagnaDiProva] + Self.esitiDeiModiNuovi + [Self.esitoConIRientrati],
                        "il campione dell'esito della campagna nel regno non è l'esemplare di questa prova")
+        // Incarico 34: l'esito della battaglia con gli uomini che rientrano in patria ha il proprio campione.
+        XCTAssertTrue(esitiDiBattaglia.contains(Self.esitoInCampagnaConIRientrati),
+                      "manca il campione dell'esito di battaglia coi superstiti che rientrano in patria")
         // E l'esemplare porta ogni caso dei fatti della patria e ogni gancio d'effetto.
         let fattiNelCampione = Set(try (fondazioniDelRegno.first?.statoIniziale.registro ?? []).map {
             try chiaveDelCaso($0.fatto)
         })
         XCTAssertEqual(fattiNelCampione, Set(try FattoDiPatria.casiDiRiferimento.map { try chiaveDelCaso($0) }),
                        "un fatto della patria è privo di campione")
-        XCTAssertEqual(fattiNelCampione.count, 9, "gli otto fatti della patria della seconda tappa e la notizia d'inverno (incarico 33)")
+        XCTAssertEqual(fattiNelCampione.count, 10, "gli otto fatti della patria della seconda tappa, la notizia d'inverno (incarico 33) e gli uomini rientrati (incarico 34)")
         XCTAssertEqual(Set((fondazioniDelRegno.first?.statoIniziale.lavori ?? []).map(\.effetto.gancio)),
                        ["recluta_reparto", "migliora_reparto", "mantieni_miglioramento"],
                        "un gancio d'effetto è privo di campione")
