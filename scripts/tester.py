@@ -1009,11 +1009,16 @@ def prepara_come_chi_tara():
     riga 3, casella 3, sulla via fra le formazioni del giocatore e il quartier generale avversario; con «piccolo» la prima
     formazione del regno, Corvo, ha quattro fanti leggeri invece di sei, sicché una battaglia perduta la lascia senza uno
     sciame. Con «piccolo=lupo» la formazione piccola è un'altra, per nome: Corvo comincia sul proprio quartier generale,
-    stretto fra le altre formazioni, e non ha una casella in cui marciare. L'app si chiude, i file si scrivono, l'app si
-    riapre: è la via con cui si mettono a punto i valori (00 §15.4)."""
+    stretto fra le altre formazioni, e non ha una casella in cui marciare; «piccolo=lupo/fanteria_pesante/4» ne dice anche
+    la composizione. Il gruppo che perde ogni sciame è annientato coi suoi resti (01 §4.10.1): rientra in patria chi esce
+    dallo scontro con qualche sciame ridotto sotto la taglia più piccola, e per questo il gruppo piccolo deve poter
+    vincere perdendo atomi. «presidio=fanteria_leggera/3» dà quella composizione al presidio armato spostato da «vicino»;
+    «rinforzo=2,3» aggiunge in quella casella un secondo presidio armato con la composizione originale, per la battaglia
+    della cavalleria in campo aperto. L'app si chiude, i file si scrivono, l'app si riapre: è la via con cui si mettono a
+    punto i valori (00 §15.4)."""
     udid = os.environ.get("TESTER_UDID")
     piccolo = PARAMETRI.get("piccolo") or ("corvo" if "piccolo" in OPZIONI else None)
-    if not udid or not ("vicino" in OPZIONI or piccolo):
+    if not udid or not ("vicino" in OPZIONI or piccolo or "presidio" in PARAMETRI or "rinforzo" in PARAMETRI):
         return
     import subprocess
     cmd({"azione": "termina", "ascolto": 0.3})
@@ -1021,25 +1026,37 @@ def prepara_come_chi_tara():
                           capture_output=True, text=True, timeout=60).stdout.strip()
     valori = pathlib.Path(base) / "Documents" / "Valori"
     fatto = {}
-    if "vicino" in OPZIONI:
+    if "vicino" in OPZIONI or "presidio" in PARAMETRI or "rinforzo" in PARAMETRI:
         f = valori / "scenari-campagna.json"
         d = json.loads(f.read_text(encoding="utf-8"))
-        for g in d["campagna_piccola"]["gruppi_avversario"]:
-            if g.get("categoria", "armato") == "armato":
+        gruppi = d["campagna_piccola"]["gruppi_avversario"]
+        armati = [g for g in gruppi if g.get("categoria", "armato") == "armato"]
+        originale = json.loads(json.dumps(armati[0]["composizione"]))
+        for g in armati:
+            if "vicino" in OPZIONI:
                 g["riga"], g["colonna"] = 3, 3
+            if "presidio" in PARAMETRI:
+                archetipo, atomi = PARAMETRI["presidio"].split("/")
+                g["composizione"] = [{"archetipo": archetipo, "atomi": int(atomi)}]
+        if "rinforzo" in PARAMETRI:
+            riga, colonna = (int(x) for x in PARAMETRI["rinforzo"].split(","))
+            gruppi.append({"riga": riga, "colonna": colonna, "composizione": originale})
         f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-        fatto["vicino"] = d["campagna_piccola"]["gruppi_avversario"]
+        fatto["presidi"] = gruppi
     if piccolo:
         # le forze iniziali prendono i nomi nell'ordine in cui il regno li assegna
-        i = ["corvo", "lupo", "falco", "orso", "cervo"].index(piccolo.lower())
+        nome, archetipo, atomi = (piccolo.split("/") + ["fanteria_leggera", "4"])[:3]
+        piccolo = nome
+        i = ["corvo", "lupo", "falco", "orso", "cervo"].index(nome.lower())
         f = valori / "regno.json"
         d = json.loads(f.read_text(encoding="utf-8"))
-        d["forze_iniziali"][i]["composizione"] = [{"archetipo": "fanteria_leggera", "atomi": 4}]
+        d["forze_iniziali"][i]["composizione"] = [{"archetipo": archetipo, "atomi": int(atomi)}]
         f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
         fatto["piccolo"] = {"formazione": piccolo, **d["forze_iniziali"][i]}
     cmd({"azione": "avvia", "ascolto": 2})
     cmd({"azione": "vo_accendi", "ascolto": 1})
-    diario("preparato_come_chi_tara", opzioni=sorted({"vicino", "piccolo"} & OPZIONI), piccolo=piccolo, file=fatto)
+    diario("preparato_come_chi_tara", opzioni=sorted({"vicino", "piccolo"} & OPZIONI), piccolo=piccolo,
+           presidio=PARAMETRI.get("presidio"), rinforzo=PARAMETRI.get("rinforzo"), file=fatto)
 
 
 def presa_del_quartier_generale():
