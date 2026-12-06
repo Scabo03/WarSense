@@ -275,8 +275,16 @@ struct CostruttoreAnnunci {
     func vociResoconto() -> [String] {
         guard let esito = stato.esito else { return [] }
         var voci: [String] = []
-        let modo = testi.frase(esito.modo == .annientamento
-                               ? "resoconto.modo_annientamento" : "resoconto.modo_ritirata_compiuta").testo
+        // Il modo ha per soggetto lo sconfitto: l'avversario nella vittoria, le forze del giocatore nella sconfitta
+        // (incarico 34: la sconfitta diceva «si è ritirato», senza soggetto).
+        let chiave: String
+        switch (esito.sconfitto, esito.modo) {
+        case (.giocatore, .annientamento): chiave = "resoconto.modo_annientamento_proprie"
+        case (.giocatore, .ritirataCompiuta): chiave = "resoconto.modo_ritirata_compiuta_proprie"
+        case (_, .annientamento): chiave = "resoconto.modo_annientamento"
+        case (_, .ritirataCompiuta): chiave = "resoconto.modo_ritirata_compiuta"
+        }
+        let modo = testi.frase(chiave).testo
         voci.append(esito.sconfitto == .giocatore
                     ? testi.frase("resoconto.esito_sconfitta", modo).testo
                     : testi.frase("resoconto.esito_vittoria", modo).testo)

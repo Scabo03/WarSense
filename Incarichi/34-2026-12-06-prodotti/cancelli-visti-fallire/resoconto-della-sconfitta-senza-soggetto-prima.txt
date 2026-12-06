@@ -1,0 +1,6 @@
+# AnnunciEFuocoTest.test_01_15_3_1_la_sconfitta_dice_chi_si_e_ritirato sul codice di 6db9335 (prima della correzione), 2026-12-06 05:25, xcodebuild test -only-testing, simulatore del collaudo; 35 s
+
+test_01_15_3_1_il_resoconto_ha_le_voci_in_ordine_fisso() Passed
+test_01_15_3_1_la_sconfitta_dice_chi_si_e_ritirato() Failed
+    XCTAssertEqual failed: ("Optional("Sconfitta: si è ritirato")") is not equal to ("Optional("Sconfitta: le tue forze si sono ritirate")")
+    XCTAssertEqual failed: ("Optional("Sconfitta: è stato annientato")") is not equal to ("Optional("Sconfitta: le tue forze sono state annientate")")

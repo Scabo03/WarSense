@@ -10,6 +10,8 @@ Che cosa cambia per chi gioca.
 
 **Le notizie sull'avversario si sentono sempre, e sono più brevi.** Il tester, che ha giocato due anni del regno su iPhone e su iPad ascoltando con VoiceOver, non sentiva mai le notizie all'inizio dell'inverno e in primavera: le toglieva la lettura della schermata nuova. Corretto: ora si sentono sempre per intero, e l'annuncio dice una volta ciò che prima ogni frase ripeteva, per ciascun fronte soltanto il livello e gli intervalli. Le righe in patria restano frasi intere.
 
+**Il resoconto di una battaglia persa dice chi si è ritirato.** «Sconfitta: le tue forze si sono ritirate»: il tester sentiva «Sconfitta: si è ritirato», senza soggetto.
+
 **Che cosa ha incontrato il tester.** Due anni del regno su iPhone e su iPad, ascoltando con VoiceOver, senza una battaglia: i gruppi non arrivavano a contatto con l'avversario. Le battaglie le ho fatte nascere preparando il fronte, come fa chi tara, e il tester ne ha combattute due per apparecchio fino alla fine. Un gruppo che rientra in patria non l'ha incontrato: la regola la provano le prove automatiche e le misure al banco, non un ascolto.
 
 **Le tue due decisioni sui valori.** La quota di mantenimento resta quella di oggi, e se ne deciderà dopo aver giocato. Le giornate della presa del quartier generale restano tre.

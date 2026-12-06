@@ -126,6 +126,10 @@
 "resoconto.esito_sconfitta" = "Sconfitta: %@";
 "resoconto.modo_ritirata_compiuta" = "si è ritirato";
 "resoconto.modo_annientamento" = "è stato annientato";
+/* La sconfitta ha per soggetto le forze del giocatore, al femminile plurale, che non presume il genere di chi gioca
+   (incarico 34: fino alla build 34 diceva «Sconfitta: si è ritirato», senza soggetto). */
+"resoconto.modo_ritirata_compiuta_proprie" = "le tue forze si sono ritirate";
+"resoconto.modo_annientamento_proprie" = "le tue forze sono state annientate";
 "resoconto.durata" = "Durata: %#@turni@";
 "resoconto.perdite_proprie" = "Perdite tue: %d punti su %d impegnati";
 "resoconto.perdite_inflitte" = "Perdite inflitte: %d punti";

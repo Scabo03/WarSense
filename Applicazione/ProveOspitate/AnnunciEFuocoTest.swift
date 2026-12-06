@@ -93,6 +93,20 @@ final class AnnunciEFuocoTest: XCTestCase {
         }
     }
 
+    /// La sconfitta dice chi si è ritirato o è stato annientato (incarico 34): fino alla build 34 il resoconto diceva
+    /// «Sconfitta: si è ritirato», una frase senza soggetto, che il tester ha sentito alla fine di una battaglia persa
+    /// con la resa. Il soggetto sono le forze del giocatore, al femminile plurale, che non presume il genere di chi gioca.
+    func test_01_15_3_1_la_sconfitta_dice_chi_si_e_ritirato() throws {
+        var stato = try statoDiProva()
+        stato.esito = EsitoBattaglia(sconfitto: .giocatore, modo: .ritirataCompiuta, turni: 25)
+        XCTAssertEqual(costruttore(stato, .normale).vociResoconto().first, "Sconfitta: le tue forze si sono ritirate")
+        stato.esito = EsitoBattaglia(sconfitto: .giocatore, modo: .annientamento, turni: 9)
+        XCTAssertEqual(costruttore(stato, .normale).vociResoconto().first, "Sconfitta: le tue forze sono state annientate")
+        // la vittoria resta com'era: il soggetto è l'avversario
+        stato.esito = EsitoBattaglia(sconfitto: .avversario, modo: .ritirataCompiuta, turni: 12)
+        XCTAssertEqual(costruttore(stato, .normale).vociResoconto().first, "Vittoria: l'avversario si è ritirato")
+    }
+
     // MARK: - Elementi persistenti e fuoco (00 §11, RDA-03)
 
     func test_00_11_1_elementi_persistenti_e_fuoco_mai_mosso_senza_richiesta() async throws {
