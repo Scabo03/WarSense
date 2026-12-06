@@ -1894,3 +1894,15 @@ Nella misura della frequenza 33 partite su 1200 e nel banco del regno 78 anni su
 **Regno, schema 3.** Le reclute nascono con la propria ripartizione e le forze iniziali partono organizzate (RDA-194); il regno nasce col regno avversario, il giornale porta gli ordini del governo e l'esito i superstiti avversari (RDA-196). Rigiocare un giornale di schema 2 con le regole di oggi darebbe forze diverse da quelle con cui il giocatore ha giocato, e nessun regno avversario: il regno della build 33 è dichiarato di un formato precedente, non si apre, e il file resta com'era. Lo dicono il gioco, all'avvio, e la nota.
 
 **Cancelli.** `SalvataggiBuild33Test`, sui salvataggi scritti dal codice della build 33; `CompatibilitaGiornaleTest` coi campioni; la prova ospitata dell'avvio col regno di formato precedente.
+
+### RDA-200 — Le versioni alla build 35: i valori a 0.18.0 con la 0.17.0 e la 0.16.0 compatibili; gli schemi dei tre giornali fermi a 2, 9 e 3 (03 §9.2.1, §9.2.1.7; 00 §15.2; incarico 34)
+
+**I valori.** Salgono da 0.17.0 a 0.18.0: con la regola dei superstiti che tornano in patria (01 §4.10.2; RDA-194) una campagna o un regno in corso proseguono diversamente — chi esce da uno scontro troppo pochi per uno sciame non perde più i suoi uomini (regola 5). La 0.17.0 della build 34 e la 0.16.0 della build 33 restano fra le compatibili: uno scontro, una campagna e un regno salvati con quelle build si riaprono e proseguono con la regola nuova. La versione dei testi resta 0.1.1; le impronte di entrambi i manifest sono rigenerate.
+
+**Battaglia, schema 2.** Nessun comando, nessun campo nuovo: la battaglia non sa nulla del ritorno in patria.
+
+**Campagna, schema 9.** L'esito di una battaglia porta in più, quando c'è un ritorno, i reparti di chi rientra (`rientratiGiocatore`, `rientratiAvversario`), facoltativi e omessi quando non ci sono; lo stato porta i rientrati in patria, facoltativi. Un giornale della build 34 si decodifica e si rigioca identico: le sue righe di esito portano al più il numero dei dispersi, e rigiocate danno la campagna di allora, col fatto del registro di allora (`superstitiDispersi`) e nessun uomo da riportare (`AssettiInBattagliaTest.test_01_4_10_2_una_riga_della_build_34_senza_i_reparti_si_rigioca_com_era`). La riga nuova ha il suo campione (`CompatibilitaGiornaleTest`, riga 46).
+
+**Regno, schema 3.** L'esito di una campagna porta in più, quando ci sono, chi ha accolto gli uomini rientrati (`rientratiInPatria`), facoltativo; il registro della patria ha un fatto nuovo (`superstitiRientrati`). Un giornale del regno della build 34 si rigioca identico: nessuna sua riga porta il campo nuovo. Il campione dell'esito nuovo è la riga 47; quello della fondazione del regno, che porta ogni fatto della patria, è rigenerato con la sua rigenerazione esplicita e differisce dal precedente soltanto per le due voci nuove del registro.
+
+**Cancelli.** `SalvataggiBuild33Test.test_incarico_34_alla_build_35_i_valori_sono_0_18_0_e_gli_schemi_2_9_e_3`; `CompatibilitaGiornaleTest` coi campioni; la prova dal vivo coi salvataggi scritti dall'app della build 34 (`Incarichi/34-2026-12-06-prodotti/salvataggi-build-34/`).
