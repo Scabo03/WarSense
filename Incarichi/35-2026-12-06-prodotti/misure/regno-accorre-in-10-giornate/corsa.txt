@@ -1,0 +1,1 @@
+variante=regno-accorre-in-10-giornate opzioni=accorre=10 binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=55 quando=2026-12-06 15:59:53

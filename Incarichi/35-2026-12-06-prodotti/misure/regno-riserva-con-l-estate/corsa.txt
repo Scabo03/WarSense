@@ -1,0 +1,1 @@
+variante=regno-riserva-con-l-estate opzioni=distribuzione=riserva,riserva_giorni=30 binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=44 quando=2026-12-06 15:56:29

@@ -1,0 +1,1 @@
+variante=banco-fronte-stesso opzioni=fronte=stesso binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=42 quando=2026-12-06 15:45:05

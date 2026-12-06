@@ -1,0 +1,1 @@
+variante=campagna-sortita-1-contro-chi-non-lo-supera opzioni=sortita=1,sortita_forza=100 binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=35 quando=2026-12-06 15:47:28

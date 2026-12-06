@@ -1,0 +1,1 @@
+variante=regno-riserva-in-5-giornate-fronte-debole opzioni=fronte=debole,distribuzione=riserva,riserva_giorni=5 binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=53 quando=2026-12-06 15:57:22

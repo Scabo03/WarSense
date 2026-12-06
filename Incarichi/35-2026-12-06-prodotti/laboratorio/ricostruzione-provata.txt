@@ -1,0 +1,6 @@
+# La copia di laboratorio ricostruita da ricostruisci.sh (commit di base più differenza.diff), compilata, e una variante rifatta con quel binario:
+# il banco del regno di «insieme-consigliato», tattico di serie, confrontato byte per byte coi dati grezzi consegnati.
+Build complete! (33,00 s)
+copia ricostruita da 79c14b0 in /Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35-ricostruita
+banco-del-regno.jsonl: identico byte per byte a quello consegnato (5000 righe)
+banco-del-regno.txt: identico byte per byte a quello consegnato

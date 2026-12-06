@@ -1,0 +1,1 @@
+variante=oggi-con-la-condotta-in-attesa opzioni=nessuna binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=40 quando=2026-12-06 15:44:23

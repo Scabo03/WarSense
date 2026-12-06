@@ -1,0 +1,1 @@
+variante=insieme-riserva-senza-conoscere-la-forza opzioni=distribuzione=riserva,riserva_giorni=5,leve_tardive=1,sortita=3,sortita_conta=1,qg=1 binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=35 quando=2026-12-06 16:03:50

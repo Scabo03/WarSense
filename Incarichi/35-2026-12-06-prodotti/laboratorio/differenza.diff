@@ -1,0 +1,765 @@
+diff -ruN a/Codice/Package.swift b/Codice/Package.swift
+--- a/Codice/Package.swift	2026-12-06 14:37:12
++++ b/Codice/Package.swift	2026-12-06 14:42:10
+@@ -38,7 +38,7 @@
+         // come qualunque altro bersaglio (05 §14.7, RDA-58); l'eseguibile è il solo
+         // guscio da riga di comando.
+         .target(name: "Verifica", dependencies: ["Sessione", "Motore", "Dati", "Contenuti"]),
+-        .executableTarget(name: "StrumentoVerifica", dependencies: ["Verifica"]),
++        .executableTarget(name: "StrumentoVerifica", dependencies: ["Verifica", "Motore"]),
+         // Collaudo.
+         .testTarget(name: "DatiTest", dependencies: ["Dati", "Contenuti"]),
+         .testTarget(name: "MotoreTest", dependencies: ["Motore", "Dati", "Contenuti"]),
+diff -ruN a/Codice/Sources/Motore/CondottaAvversaria.swift b/Codice/Sources/Motore/CondottaAvversaria.swift
+--- a/Codice/Sources/Motore/CondottaAvversaria.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Motore/CondottaAvversaria.swift	2026-12-06 15:43:30
+@@ -29,6 +29,10 @@
+     /// Ciò che sa della presa dei quartieri generali (01 §5.18.3; incarico 32): nulla se la campagna non
+     /// dichiara la regola.
+     public let presa: Presa?
++    /// LABORATORIO(sortita_forza): gli atomi delle formazioni armate del giocatore che l'avversario OSSERVA,
++    /// per casella. Oggi l'avversario non li conosce, come il giocatore non conosce i suoi (02 §6.4.1): la
++    /// variante misura che cosa cambierebbe se li conoscesse.
++    public var atomiNoti: [Cella: Int] = [:]
+ 
+     /// Ciò che l'avversario conosce della presa: i due conteggi — il proprio quartier generale occupato,
+     /// che sa sempre, e la propria occupazione di quello del giocatore — e quali delle formazioni note
+@@ -168,6 +172,8 @@
+         if let presa = vista.presa, let comando = comandoPerLaPresa(gruppo, vista: vista, presa: presa) {
+             return comando
+         }
++        // LABORATORIO(sortita): uscire a cercare la battaglia viene prima dei punteggi.
++        if let comando = sortita(gruppo, vista: vista) { return comando }
+ 
+         let c = vista.condotta
+         let noti = vista.formazioniGiocatoreNote
+@@ -239,6 +245,49 @@
+         // Altrimenti PRESIDIA (incarico 18): continua ad avanzare quando conviene, e non si ferma a
+         // vuoto in modo da smettere di premere.
+         return miglioreComando
++    }
++
++    /// LABORATORIO(sortita=R, guardia=0|1). LA SORTITA: un gruppo armato esce contro la formazione ARMATA nota
++    /// più vicina al proprio quartier generale — la più pericolosa —, se quella è entro R caselle dal quartier
++    /// generale; marcia per la via più breve in giornate ed entra nella sua casella, imponendo lo scontro (01
++    /// §6.1.1). Decide su ciò che sa: le formazioni armate che osserva (`armateNote`). Oltre il raggio non
++    /// insegue, e valgono i punteggi di sempre, con la difesa che lo riporta sul quartier generale. Con la
++    /// guardia, chi sta sul proprio quartier generale non esce se nessun altro suo gruppo armato è lì accanto.
++    private func sortita(_ gruppo: Gruppo, vista: VistaAvversario) -> ComandoCampagna? {
++        let raggio = Laboratorio.intero("sortita")
++        guard raggio > 0 else { return nil }
++        let griglia = vista.griglia, qg = vista.qgProprio
++        let armate = vista.presa?.armateNote ?? vista.formazioniGiocatoreNote
++        // LABORATORIO(sortita_conta): non esce chi vede più formazioni armate di quanti gruppi armati ha.
++        if Laboratorio.acceso("sortita_conta"),
++           vista.gruppiPropri.filter({ $0.categoria.eArmata }).count < armate.count { return nil }
++        let soglia = Laboratorio.intero("sortita_forza")
++        let propri = gruppo.composizione.reduce(0) { $0 + $1.atomi }
++        let vicine = armate.filter { casella in
++            guard griglia.distanza(casella, qg) <= raggio, casella != gruppo.posizione else { return false }
++            guard soglia > 0 else { return true }
++            guard let suoi = vista.atomiNoti[casella] else { return false }
++            return propri * 100 >= suoi * soglia
++        }
++        guard let bersaglio = vicine.min(by: {
++            let a = griglia.distanza($0, qg), b = griglia.distanza($1, qg)
++            return a == b ? $0 < $1 : a < b
++        }) else { return nil }
++        if Laboratorio.acceso("guardia"), gruppo.posizione == qg,
++           !vista.gruppiPropri.contains(where: { $0.id != gruppo.id && $0.categoria.eArmata
++               && griglia.distanza($0.posizione, qg) <= 1 }) {
++            return nil
++        }
++        let giornate = MotoreCampagna.giornate(
++            verso: bersaglio, volumeColonna: vista.volumi[gruppo.id] ?? 0, mappa: vista.mappa, marcia: vista.marcia,
++            evitando: vista.formazioniGiocatoreNote.subtracting([bersaglio, gruppo.posizione]))
++        var migliore: (comando: ComandoCampagna, giornate: Int)?
++        for casella in griglia.vicini(di: gruppo.posizione).sorted() {
++            guard let resto = giornate[casella], let comando = vista.comandoDiMarcia(di: gruppo, a: casella) else { continue }
++            let totale = vista.costoInGiorni(di: gruppo, a: casella) + resto
++            if migliore.map({ totale < $0.giornate }) ?? true { migliore = (comando, totale) }
++        }
++        return migliore?.comando
+     }
+ 
+     /// Le due decisioni della presa (01 §5.18.3), nell'ordine in cui il giocatore le leggerà nel
+diff -ruN a/Codice/Sources/Motore/Laboratorio.swift b/Codice/Sources/Motore/Laboratorio.swift
+--- a/Codice/Sources/Motore/Laboratorio.swift	1970-01-01 01:00:00
++++ b/Codice/Sources/Motore/Laboratorio.swift	2026-12-06 15:43:30
+@@ -0,0 +1,53 @@
++import Foundation
++
++/// LABORATORIO (incarico 35) — NON FA PARTE DEL GIOCO e non si fonde nel principale. Le opzioni con cui lo
++/// strumento di verifica accende le varianti provate (`StrumentoVerifica --lab chiave=valore,…`). Senza
++/// opzioni il codice gioca come il principale da cui la copia è presa.
++///
++///   sortita=R         la condotta di campagna: un gruppo armato avversario esce contro la formazione armata nota
++///                     più vicina al proprio quartier generale, se è entro R caselle da quello (0: come oggi)
++///   guardia=1         con la sortita: chi sta sul proprio quartier generale non esce se nessun altro suo gruppo
++///                     armato gli sta accanto a tenerlo
++///   sortita_conta=1   con la sortita: esce soltanto se i propri gruppi armati sul fronte sono almeno quante le
++///                     formazioni armate del giocatore che osserva. Usa soltanto ciò che l'avversario sa già oggi
++///   sortita_forza=P   con la sortita: esce soltanto contro una formazione di cui conosce la consistenza e che
++///                     non lo supera — i propri atomi sono almeno P centesimi dei suoi (100: pari o più debole).
++///                     Presuppone che l'avversario conosca la consistenza delle formazioni armate che osserva
++///   fronte=stesso     il banco: il giocatore apre la campagna ogni anno sullo stesso fronte (quello del seme),
++///                     come il tester dei due anni; senza opzione ruota i fronti, uno diverso ogni anno (S31r)
++///   fronte=debole     il banco: il giocatore apre la campagna sul fronte dove le ultime notizie danno
++///                     l'avversario più debole (il centro dell'intervallo); il primo anno su quello del seme
++///   senza_taglio=1    la campagna: i gruppi del GIOCATORE non patiscono mai il taglio del rifornimento. Non è
++///                     una regola proposta: è il limite superiore di ciò che qualunque aiuto al rifornimento
++///                     — le scorte della tappa 4 comprese — potrebbe dare
++///   qg=1              l'apertura della campagna: la formazione armata avversaria con più atomi comincia sul
++///                     proprio quartier generale. Nel principale le formazioni entrano nelle caselle dello
++///                     scenario nell'ordine in cui il regno le conserva, e quando il presidio originario è
++///                     caduto sul quartier generale comincia la ricognizione
++///   distribuzione=minaccia   il regno: ciò che si recluta va al fronte attaccato per ultimo
++///   sposta=1          con «minaccia»: in primavera le formazioni armate oltre la prima di ogni altro fronte
++///                     passano al fronte attaccato per ultimo
++///   distribuzione=riserva    il regno: ogni fronte tiene una formazione armata, tutte le altre sono una riserva
++///                     che raggiunge il fronte su cui il giocatore apre la campagna
++///   riserva_meta=1    con «riserva»: la riserva è la metà. I presidi restano quelli che sono, e ciò che si
++///                     recluta va in riserva finché la riserva ha meno atomi di quanti i presidi ne hanno oltre
++///                     la prima formazione armata di ciascun fronte; poi al fronte più debole
++///   riserva_giorni=D  con «riserva»: la riserva arriva al quartier generale avversario all'apertura della
++///                     giornata D+1 (0: è già sul fronte dalla prima giornata)
++///   accorre=D         il regno: quando il giocatore apre la campagna su un fronte, le formazioni armate che il
++///                     regno avversario ha sugli altri fronti lo raggiungono, entrando dal suo quartier generale
++///                     all'apertura della giornata D+1 (D almeno 1); la distribuzione resta quella del
++///                     principale, e a campagna conclusa chi è accorso torna dove il regno è più debole
++///   leve_tardive=1    le reclute avversarie pronte in estate e in autunno raggiungono il fronte aperto alla
++///                     prima giornata di quella stagione, come quelle del giocatore (S31m)
++public enum Laboratorio {
++    nonisolated(unsafe) public static var opzioni: [String: String] = [:]
++    public static func testo(_ chiave: String) -> String? { opzioni[chiave] }
++    public static func intero(_ chiave: String) -> Int { opzioni[chiave].flatMap { Int($0) } ?? 0 }
++    public static func acceso(_ chiave: String) -> Bool { intero(chiave) != 0 }
++    public static func vale(_ chiave: String, _ valore: String) -> Bool { opzioni[chiave] == valore }
++    /// La riga che i rapporti portano in testa.
++    public static var descrizione: String {
++        opzioni.isEmpty ? "nessuna" : opzioni.keys.sorted().map { $0 + "=" + (opzioni[$0] ?? "") }.joined(separator: ",")
++    }
++}
+diff -ruN a/Codice/Sources/Motore/MotoreCampagna.swift b/Codice/Sources/Motore/MotoreCampagna.swift
+--- a/Codice/Sources/Motore/MotoreCampagna.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Motore/MotoreCampagna.swift	2026-12-06 14:51:17
+@@ -494,10 +494,18 @@
+                 note.insert(g.posizione)
+             }
+         }
+-        return VistaAvversario(mappa: stato.mappa, marcia: valoriCampagna.marcia,
+-                               condotta: valoriCampagna.condotta,
+-                               gruppiPropri: propri, volumi: volumi,
+-                               formazioniGiocatoreNote: note, presa: presaNota(stato, note: note))
++        var vista = VistaAvversario(mappa: stato.mappa, marcia: valoriCampagna.marcia,
++                                    condotta: valoriCampagna.condotta,
++                                    gruppiPropri: propri, volumi: volumi,
++                                    formazioniGiocatoreNote: note, presa: presaNota(stato, note: note))
++        // LABORATORIO(sortita_forza): la consistenza delle formazioni armate osservate.
++        if Laboratorio.intero("sortita_forza") > 0 {
++            for casella in note {
++                guard let g = stato.occupante(di: casella, parte: .giocatore), g.categoria.eArmata else { continue }
++                vista.atomiNoti[casella] = g.composizione.reduce(0) { $0 + $1.atomi }
++            }
++        }
++        return vista
+     }
+ 
+     /// Ciò che l'avversario sa della presa dei quartieri generali (01 §5.18.3): il proprio occupato, e il
+@@ -1048,6 +1056,23 @@
+         var eventi: [EventoCampagna] = []
+         var restano: [ArrivoInAttesa] = []
+         for arrivo in attesa {
++            // LABORATORIO: l'arrivo avversario entra nella casella libera più vicina al SUO quartier generale,
++            // con la stessa regola (01 §5.2.1.1); non entra nel registro del giocatore e non gli si annuncia.
++            if arrivo.avversario {
++                var occupate = Set(stato.gruppi.values.map(\.posizione))
++                for gruppo in stato.gruppi.values where gruppo.parte == .avversario {
++                    if let meta = gruppo.marcia?.destinazione { occupate.insert(meta) }
++                }
++                guard arrivo.giorno <= stato.giorno,
++                      let casella = stato.mappa.caselleDallaPatria(di: .avversario).first(where: { !occupate.contains($0) })
++                else { restano.append(arrivo); continue }
++                let id = IdGruppo(stato.prossimoIdGruppo)
++                stato.gruppi[id] = Gruppo(id: id, parte: .avversario, nome: arrivo.nome, posizione: casella,
++                                          composizione: arrivo.composizione, categoria: arrivo.categoria,
++                                          azioneSpesa: false)
++                stato.prossimoIdGruppo += 1
++                continue
++            }
+             guard arrivo.giorno <= stato.giorno, let casella = casellaDiArrivo(stato) else {
+                 restano.append(arrivo)
+                 continue
+@@ -1535,6 +1560,8 @@
+             // autonomia, il loro costo è il rischio (01 §5.4). Si saltano, e i loro contatori
+             // di rifornimento restano a zero (invariante `rifornimento_fuori_intervallo`).
+             guard !gruppo.esenteDalTaglio else { continue }
++            // LABORATORIO(senza_taglio): il giocatore come se il rifornimento non gli mancasse mai.
++            if Laboratorio.acceso("senza_taglio"), gruppo.parte == .giocatore { continue }
+             let casella = gruppo.posizione
+             // Il rifornimento dell'AVVERSARIO segue le stesse regole (nessuna asimmetria,
+             // 01 §5.2.2), ma i suoi fatti NON raggiungono il giocatore: non entrano nel
+diff -ruN a/Codice/Sources/Motore/MotoreRegno.swift b/Codice/Sources/Motore/MotoreRegno.swift
+--- a/Codice/Sources/Motore/MotoreRegno.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Motore/MotoreRegno.swift	2026-12-06 15:03:34
+@@ -251,6 +251,21 @@
+         case .apriCampagna(let fronte):
+             nuovo.campagna = .aperta(fronte: fronte)
+             nuovo.regnoAvversario?.regno.campagna = .aperta(fronte: fronte)
++            // LABORATORIO(distribuzione=riserva, riserva_giorni=0): la riserva è già sul fronte attaccato.
++            if var avversario = nuovo.regnoAvversario {
++                avversario.armateDelPresidio = avversario.forze(sul: fronte).sulFronteInPrimavera
++                    .filter { $0.categoria.eArmata }.count
++                if Laboratorio.vale("distribuzione", "riserva"), Laboratorio.intero("riserva_giorni") == 0 {
++                    for (nome, dove) in avversario.presidi where dove == Self.riserva {
++                        guard let unita = avversario.regno.forze.formazioni.first(where: { $0.nome == nome }),
++                              unita.arrivo == nil || unita.arrivo == .primavera else { continue }
++                        avversario.presidi[nome] = fronte
++                    }
++                }
++                avversario.inviate = avversario.forze(sul: fronte).sulFronteInPrimavera.map(\.nome)
++                    + arriviAvversari(sul: fronte, avversario: avversario).map(\.formazione.nome)
++                nuovo.regnoAvversario = avversario
++            }
+             eventi.append(.campagnaAperta(fronte: fronte))
+ 
+         case .attendiInverno:
+@@ -413,13 +428,25 @@
+         // l'entrata che quell'esito comporta, con la regola del giocatore. Ciò che la campagna ha fatto
+         // sapere di lui su quel fronte vale per le notizie dell'inverno che segue (01 §5.9.1.7).
+         if var avversario = stato.regnoAvversario, let tornano = esito.superstitiAvversari {
+-            let partite = Set(avversario.forze(sul: esito.fronte).sulFronteInPrimavera.map(\.nome))
++            // LABORATORIO: sono partite anche le unità arrivate a campagna aperta.
++            let partite = Set(avversario.inviate ?? avversario.forze(sul: esito.fronte).sulFronteInPrimavera.map(\.nome))
++            avversario.ultimoAttacco = esito.fronte
++            avversario.inviate = nil
+             let dopo = avversario.regno.forze.dopoLaCampagnaAvversaria(partite: partite, rientrano: tornano,
+                                                                       nomi: nomiAvversari)
+             avversario.regno.campagna = .conclusa(esito.perLAvversario)
+             avversario.regno.forze = dopo.forze
+             for nome in partite { avversario.presidi[nome] = nil }
+             for nome in dopo.rientrate { avversario.presidi[nome] = esito.fronte }
++            // LABORATORIO(distribuzione=riserva): di ciò che rientra, il fronte tiene tante formazioni armate
++            // quante ne aveva il suo presidio, almeno una; le altre tornano in riserva.
++            if Laboratorio.vale("distribuzione", "riserva") || Laboratorio.intero("accorre") > 0 {
++                let armate = dopo.rientrate.filter { armata($0, avversario) }
++                for nome in armate.dropFirst(max(1, avversario.armateDelPresidio ?? 1)) {
++                    avversario.presidi[nome] = Self.riserva
++                }
++            }
++            avversario.armateDelPresidio = nil
+             avversario.conoscenza[esito.fronte] = esito.conoscenza ?? .nessuna
+             stato.regnoAvversario = avversario
+         }
+@@ -503,6 +530,16 @@
+         Self.riallinea(&avversario)
+         let fronti = valori.fronti.map(\.identificatore).filter { self.fronti[$0] != nil }
+         guard !fronti.isEmpty else { return }
++        // LABORATORIO(distribuzione): le due varianti; senza opzione, la regola del principale qui sotto.
++        if Laboratorio.vale("distribuzione", "riserva") { return assegnaConLaRiserva(&avversario, fronti: fronti) }
++        // LABORATORIO(accorre): chi è accorso e sta a disposizione riprende un fronte con la regola del principale.
++        if Laboratorio.intero("accorre") > 0 {
++            for (nome, dove) in avversario.presidi where dove == Self.riserva { avversario.presidi[nome] = nil }
++        }
++        if Laboratorio.vale("distribuzione", "minaccia"), let attaccato = avversario.ultimoAttacco,
++           fronti.contains(attaccato) {
++            return assegnaVersoLaMinaccia(&avversario, fronti: fronti, attaccato: attaccato)
++        }
+         for nome in avversario.regno.forze.nomiDelleUnita where avversario.presidi[nome] == nil {
+             var scelto = fronti[0]
+             var minima = Int.max
+@@ -512,6 +549,111 @@
+             }
+             avversario.presidi[nome] = scelto
+         }
++    }
++
++    /// LABORATORIO: il nome del luogo in cui sta la riserva, che non è un fronte.
++    public static let riserva: IdentificatoreDati = "riserva"
++
++    private func armata(_ nome: IdentificatoreDati, _ avversario: RegnoAvversario) -> Bool {
++        avversario.regno.forze.formazioni.first { $0.nome == nome }.map { $0.categoria.eArmata && !$0.inPatria } ?? false
++    }
++
++    /// LABORATORIO(distribuzione=minaccia, sposta=0|1). SEGUE LA MINACCIA: ciò che il regno recluta va al fronte
++    /// su cui il giocatore ha condotto l'ultima campagna; con `sposta`, vi passano in primavera anche le
++    /// formazioni armate che gli altri fronti hanno oltre la prima. Il regno decide su ciò che sa: dove è stato
++    /// attaccato. Ogni fronte conserva almeno una formazione armata.
++    private func assegnaVersoLaMinaccia(_ avversario: inout RegnoAvversario, fronti: [IdentificatoreDati],
++                                        attaccato: IdentificatoreDati) {
++        for nome in avversario.regno.forze.nomiDelleUnita where avversario.presidi[nome] == nil {
++            avversario.presidi[nome] = attaccato
++        }
++        // Un fronte rimasto senza formazioni armate ne riceve una da quello attaccato, se ne ha più d'una.
++        for fronte in fronti where fronte != attaccato {
++            let sue = avversario.regno.forze.nomiDelleUnita.filter { avversario.presidi[$0] == fronte && armata($0, avversario) }
++            if sue.isEmpty {
++                let altre = avversario.regno.forze.nomiDelleUnita.filter { avversario.presidi[$0] == attaccato && armata($0, avversario) }
++                if altre.count > 1, let ultima = altre.last { avversario.presidi[ultima] = fronte }
++            } else if Laboratorio.acceso("sposta") {
++                for nome in sue.dropFirst() { avversario.presidi[nome] = attaccato }
++            }
++        }
++    }
++
++    /// LABORATORIO(distribuzione=riserva). LA RISERVA: ogni fronte tiene la sua prima formazione armata, con la
++    /// ricognizione e le formazioni non armate che ha; ogni altra formazione armata del regno sta in riserva, e
++    /// vi entra ciò che si recluta. Un fronte rimasto senza formazioni armate ne riceve una dalla riserva.
++    private func assegnaConLaRiserva(_ avversario: inout RegnoAvversario, fronti: [IdentificatoreDati]) {
++        func atomi(_ nome: IdentificatoreDati) -> Int {
++            avversario.regno.forze.formazioni.first { $0.nome == nome }?.atomiTotali ?? 0
++        }
++        if Laboratorio.acceso("riserva_meta") {
++            // LABORATORIO(riserva_meta): metà in riserva, metà sui fronti; chi sta su un fronte vi resta.
++            for nome in avversario.regno.forze.nomiDelleUnita where avversario.presidi[nome] == nil {
++                let inRiserva = avversario.regno.forze.nomiDelleUnita
++                    .filter { avversario.presidi[$0] == Self.riserva && armata($0, avversario) }.reduce(0) { $0 + atomi($1) }
++                var oltreLaPrima = 0
++                for fronte in fronti {
++                    let sue = avversario.regno.forze.nomiDelleUnita.filter { avversario.presidi[$0] == fronte && armata($0, avversario) }
++                    oltreLaPrima += sue.dropFirst().reduce(0) { $0 + atomi($1) }
++                }
++                if inRiserva <= oltreLaPrima {
++                    avversario.presidi[nome] = Self.riserva
++                } else {
++                    var scelto = fronti[0], minima = Int.max
++                    for fronte in fronti {
++                        let misura = avversario.forze(sul: fronte).consistenzaInPrimavera.misura
++                        if misura < minima { minima = misura; scelto = fronte }
++                    }
++                    avversario.presidi[nome] = scelto
++                }
++            }
++        } else {
++            for nome in avversario.regno.forze.nomiDelleUnita where avversario.presidi[nome] == nil {
++                avversario.presidi[nome] = Self.riserva
++            }
++            for fronte in fronti {
++                let sue = avversario.regno.forze.nomiDelleUnita.filter { avversario.presidi[$0] == fronte && armata($0, avversario) }
++                for nome in sue.dropFirst() { avversario.presidi[nome] = Self.riserva }
++            }
++        }
++        for fronte in fronti {
++            let sue = avversario.regno.forze.nomiDelleUnita.filter { avversario.presidi[$0] == fronte && armata($0, avversario) }
++            guard sue.isEmpty else { continue }
++            let pronte = avversario.regno.forze.formazioni.filter {
++                avversario.presidi[$0.nome] == Self.riserva && $0.categoria.eArmata && !$0.inPatria
++                    && ($0.arrivo == nil || $0.arrivo == .primavera)
++            }
++            if let prima = pronte.first { avversario.presidi[prima.nome] = fronte }
++        }
++    }
++
++    /// LABORATORIO(riserva_giorni, leve_tardive). GLI ARRIVI AVVERSARI sul fronte della campagna che si apre:
++    /// la riserva, se deve ancora arrivare, all'apertura della giornata `riserva_giorni + 1`; e le reclute
++    /// pronte in estate e in autunno, alla prima giornata di quella stagione, come quelle del giocatore (01
++    /// §5.2.1). Le reclute tardive sono quelle assegnate a quel fronte o, con la riserva, alla riserva.
++    public func arriviAvversari(sul fronte: IdentificatoreDati,
++                                avversario: RegnoAvversario) -> [(giorno: Int, formazione: FormazioneDelRegno)] {
++        var arrivi: [(giorno: Int, formazione: FormazioneDelRegno)] = []
++        let conRiserva = Laboratorio.vale("distribuzione", "riserva")
++        let accorre = Laboratorio.intero("accorre")
++        for unita in avversario.regno.forze.formazioni where !unita.inPatria {
++            let dove = avversario.presidi[unita.nome]
++            let pronta = unita.arrivo == nil || unita.arrivo == .primavera
++            // LABORATORIO(accorre): le formazioni armate degli altri fronti, e della riserva se c'è.
++            if accorre > 0, unita.categoria.eArmata, pronta, dove != fronte,
++               !(conRiserva && dove == Self.riserva) {
++                arrivi.append((accorre + 1, unita))
++                continue
++            }
++            if conRiserva, dove == Self.riserva, pronta, Laboratorio.intero("riserva_giorni") > 0 {
++                arrivi.append((Laboratorio.intero("riserva_giorni") + 1, unita))
++            } else if Laboratorio.acceso("leve_tardive"), let stagione = unita.arrivo,
++                      let posizione = Stagione.operative.firstIndex(of: stagione), posizione > 0,
++                      dove == fronte || (conRiserva && dove == Self.riserva) {
++                arrivi.append((posizione * valori.giornatePerStagione + 1, unita))
++            }
++        }
++        return arrivi
+     }
+ 
+     /// Toglie dai presidi le unità che il regno non ha più (sciolte dal mantenimento, o confluite).
+diff -ruN a/Codice/Sources/Motore/PonteRegnoCampagna.swift b/Codice/Sources/Motore/PonteRegnoCampagna.swift
+--- a/Codice/Sources/Motore/PonteRegnoCampagna.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Motore/PonteRegnoCampagna.swift	2026-12-06 15:10:00
+@@ -64,6 +64,7 @@
+     /// (`avversarie` nullo) lo scenario resta com'era.
+     public static func scenario(delFronte base: ScenarioCampagna, forze: ForzeDelRegno,
+                                 avversarie: ForzeDelRegno? = nil,
++                                avversarieInArrivo: [(giorno: Int, formazione: FormazioneDelRegno)] = [],
+                                 calendario: CalendarioDiCampagna,
+                                 valori: ValoriCampagna) throws -> ScenarioCampagna {
+         guard case .sciami(let tutte, _) = forze else { throw Errore.forzeDiAltraModalita }
+@@ -168,6 +169,17 @@
+                                 sogliaProtezione: soglia))
+         }
+ 
++        // LABORATORIO: gli arrivi avversari, col nome interno del loro regno, che non si dice a nessuno.
++        for (giorno, formazione) in avversarieInArrivo {
++            let (categoria, competenza, carico, soglia) = dichiarata(formazione.categoria)
++            var arrivo = ScenarioCampagna.ArrivoProgrammato(
++                giorno: giorno, nome: "avversario_" + formazione.nome,
++                composizione: formazione.composizione.map(ScenarioCampagna.RepartoIniziale.init),
++                categoria: categoria, competenza: competenza, carico: carico, sogliaProtezione: soglia)
++            arrivo.avversario = true
++            arrivi.append(arrivo)
++        }
++
+         // I gruppi avversari: quelli del regno avversario, se c'è, nelle caselle dello scenario e poi
+         // nelle libere dalla parte della sua patria; mai in una casella che il giocatore occupa. Non
+         // portano un nome: glielo dà la fabbrica fra quelli liberi, e non lo si dice (02 §6.4.1).
+@@ -183,7 +195,15 @@
+             // bastassero, le armate avversarie confluiscono anziché sparire.
+             while (self_nemiche() ?? []).count > caselleAvversarie.count, confluisconoLeAvversarie() {}
+             gruppiAvversari = []
+-            for (indice, formazione) in (self_nemiche() ?? nemiche).enumerated() where indice < caselleAvversarie.count {
++            // LABORATORIO(qg): la formazione armata con più atomi per prima, cioè sul quartier generale.
++            var schierate = self_nemiche() ?? nemiche
++            if Laboratorio.acceso("qg"),
++               let forte = schierate.indices.filter({ schierate[$0].categoria.eArmata })
++                   .max(by: { schierate[$0].atomiTotali == schierate[$1].atomiTotali ? $0 > $1
++                                                                                   : schierate[$0].atomiTotali < schierate[$1].atomiTotali }) {
++                schierate.insert(schierate.remove(at: forte), at: 0)
++            }
++            for (indice, formazione) in schierate.enumerated() where indice < caselleAvversarie.count {
+                 let casella = caselleAvversarie[indice]
+                 let (categoria, competenza, carico, soglia) = dichiarata(formazione.categoria)
+                 gruppiAvversari.append(.init(riga: casella.riga, colonna: casella.colonna,
+@@ -236,7 +256,7 @@
+                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
+             rientrati: rientrati.filter { $0.parte == .giocatore }, assetti: assetti)
+         var superstiti = tornati
+-        for arrivo in stato.arriviInAttesa ?? [] {
++        for arrivo in stato.arriviInAttesa ?? [] where !arrivo.avversario {
+             superstiti.append(FormazioneDelRegno(nome: arrivo.nome, categoria: arrivo.categoria,
+                                                  composizione: arrivo.composizione,
+                                                  arrivo: calendario.stagione(del: arrivo.giorno)))
+@@ -251,11 +271,16 @@
+         // di ogni categoria. Tornano al regno avversario di quel fronte, che li rinomina per posizione.
+         // Coi loro uomini che avevano lasciato il fronte, con la stessa regola (01 §4.10.2): rientrano nel
+         // regno avversario, e chi li accoglie non si dichiara, perché i nomi avversari non si dicono.
+-        let avversari = ForzeDelRegno.coiRientrati(
++        var avversari = ForzeDelRegno.coiRientrati(
+             stato.gruppiOrdinati
+                 .filter { $0.parte == .avversario }
+                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
+             rientrati: rientrati.filter { $0.parte == .avversario }, assetti: assetti).formazioni
++        // LABORATORIO: gli arrivi avversari mai giunti tornano al loro regno, come quelli del giocatore.
++        for arrivo in stato.arriviInAttesa ?? [] where arrivo.avversario {
++            avversari.append(FormazioneDelRegno(nome: arrivo.nome, categoria: arrivo.categoria,
++                                                composizione: arrivo.composizione))
++        }
+         return EsitoCampagna(fronte: fronte, anno: calendario.anno, modo: conclusione.modo,
+                              vincitore: conclusione.vincitore, giornate: conclusione.giorno,
+                              battaglieVinte: vinte, battagliePerse: perse,
+diff -ruN a/Codice/Sources/Motore/ScenarioCampagna.swift b/Codice/Sources/Motore/ScenarioCampagna.swift
+--- a/Codice/Sources/Motore/ScenarioCampagna.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Motore/ScenarioCampagna.swift	2026-12-06 14:42:10
+@@ -60,6 +60,8 @@
+         public let competenza: Int?
+         public let carico: Int?
+         public let sogliaProtezione: Int?
++        /// LABORATORIO: vero per un arrivo della parte avversaria, che raggiunge il SUO quartier generale.
++        public var avversario: Bool = false
+ 
+         public init(giorno: Int, nome: IdentificatoreDati, composizione: [RepartoIniziale],
+                     categoria: String = "armato", competenza: Int? = nil,
+@@ -492,9 +494,11 @@
+                                             ripartizione: reparto.ripartizione))
+             }
+             let quartierGenerale = mappa.quartierGenerale(di: .giocatore)
+-            arrivi.append(ArrivoInAttesa(giorno: dichiarato.giorno, nome: dichiarato.nome,
+-                                         composizione: composizione,
+-                                         categoria: try categoria(di: dichiarato.comeGruppo(in: quartierGenerale))))
++            var atteso = ArrivoInAttesa(giorno: dichiarato.giorno, nome: dichiarato.nome,
++                                        composizione: composizione,
++                                        categoria: try categoria(di: dichiarato.comeGruppo(in: quartierGenerale)))
++            atteso.avversario = dichiarato.avversario
++            arrivi.append(atteso)
+         }
+         let inOrdine = arrivi.enumerated()
+             .sorted { $0.element.giorno == $1.element.giorno ? $0.offset < $1.offset
+diff -ruN a/Codice/Sources/Motore/StatoCampagna.swift b/Codice/Sources/Motore/StatoCampagna.swift
+--- a/Codice/Sources/Motore/StatoCampagna.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Motore/StatoCampagna.swift	2026-12-06 14:42:10
+@@ -844,6 +844,8 @@
+     public let nome: IdentificatoreDati
+     public let composizione: [Reparto]
+     public let categoria: CategoriaFormazione
++    /// LABORATORIO: vero per un arrivo della parte avversaria.
++    public var avversario: Bool = false
+ 
+     public init(giorno: Int, nome: IdentificatoreDati, composizione: [Reparto],
+                 categoria: CategoriaFormazione) {
+diff -ruN a/Codice/Sources/Motore/StatoRegno.swift b/Codice/Sources/Motore/StatoRegno.swift
+--- a/Codice/Sources/Motore/StatoRegno.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Motore/StatoRegno.swift	2026-12-06 14:55:18
+@@ -315,6 +315,13 @@
+     public var presidi: [IdentificatoreDati: IdentificatoreDati]
+     /// Ciò che la campagna dell'anno ha fatto sapere di lui, fronte per fronte (01 §5.9.1.7).
+     public var conoscenza: [IdentificatoreDati: ConoscenzaDelFronte]
++    /// LABORATORIO: il fronte su cui il giocatore ha condotto l'ultima campagna — il regno avversario lo sa,
++    /// perché vi è stato attaccato —, e le unità mandate al fronte della campagna aperta, presidio e arrivi.
++    public var ultimoAttacco: IdentificatoreDati? = nil
++    public var inviate: [IdentificatoreDati]? = nil
++    /// LABORATORIO: quante formazioni armate aveva il presidio del fronte aperto prima che la riserva lo
++    /// raggiungesse; a campagna conclusa, ciò che rientra oltre quel numero torna in riserva.
++    public var armateDelPresidio: Int? = nil
+ 
+     public init(regno: StatoRegno, presidi: [IdentificatoreDati: IdentificatoreDati],
+                 conoscenza: [IdentificatoreDati: ConoscenzaDelFronte] = [:]) {
+diff -ruN a/Codice/Sources/StrumentoVerifica/main.swift b/Codice/Sources/StrumentoVerifica/main.swift
+--- a/Codice/Sources/StrumentoVerifica/main.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/StrumentoVerifica/main.swift	2026-12-06 14:42:10
+@@ -1,5 +1,6 @@
+ import Foundation
+ import Verifica
++import Motore
+ 
+ // Il guscio da riga di comando del programma di verifica (05 §12.1). Tutta la
+ // misura vive nella libreria Verifica, così che il fumo delle simulazioni sia
+@@ -81,6 +82,14 @@
+     case "--senza-avversari":
+         // Il banco del regno com'era fino alla build 33: nessun regno avversario (incarico 33).
+         senzaAvversari = true
++    case "--lab":
++        // LABORATORIO: le varianti, come coppie chiave=valore separate da virgole.
++        guard let valore = argomenti.first else { break }
++        argomenti.removeFirst()
++        for coppia in valore.split(separator: ",") {
++            let parti = coppia.split(separator: "=", maxSplits: 1).map(String.init)
++            if parti.count == 2 { Laboratorio.opzioni[parti[0]] = parti[1] }
++        }
+     case "--anni":
+         guard let valore = argomenti.first, let n = Int(valore) else { break }
+         argomenti.removeFirst()
+@@ -99,7 +108,7 @@
+             try FileManager.default.createDirectory(at: cartellaUscita, withIntermediateDirectories: true)
+             try rapporto.grezzi.write(to: cartellaUscita.appendingPathComponent("frequenza-battaglie.jsonl"),
+                                       atomically: true, encoding: .utf8)
+-            try rapporto.testo.write(to: cartellaUscita.appendingPathComponent("frequenza-battaglie.txt"),
++            try ("laboratorio=" + Laboratorio.descrizione + "\n" + rapporto.testo).write(to: cartellaUscita.appendingPathComponent("frequenza-battaglie.txt"),
+                                      atomically: true, encoding: .utf8)
+         }
+         print(rapporto.testo)
+@@ -119,7 +128,7 @@
+             try FileManager.default.createDirectory(at: cartellaUscita, withIntermediateDirectories: true)
+             try rapporto.grezzi.write(to: cartellaUscita.appendingPathComponent("banco-del-regno.jsonl"),
+                                       atomically: true, encoding: .utf8)
+-            try rapporto.testo.write(to: cartellaUscita.appendingPathComponent("banco-del-regno.txt"),
++            try ("laboratorio=" + Laboratorio.descrizione + "\n" + rapporto.testo).write(to: cartellaUscita.appendingPathComponent("banco-del-regno.txt"),
+                                      atomically: true, encoding: .utf8)
+             if !rapporto.campioneDiNotizie.isEmpty {
+                 try rapporto.campioneDiNotizie.write(to: cartellaUscita.appendingPathComponent("notizie-campione.jsonl"),
+@@ -140,7 +149,7 @@
+         if let cartellaUscita {
+             try FileManager.default.createDirectory(at: cartellaUscita, withIntermediateDirectories: true)
+             try rapporto.grezzi.write(to: cartellaUscita.appendingPathComponent("duelli.jsonl"), atomically: true, encoding: .utf8)
+-            try rapporto.testo.write(to: cartellaUscita.appendingPathComponent("duelli.txt"), atomically: true, encoding: .utf8)
++            try ("laboratorio=" + Laboratorio.descrizione + "\n" + rapporto.testo).write(to: cartellaUscita.appendingPathComponent("duelli.txt"), atomically: true, encoding: .utf8)
+         }
+         print(rapporto.testo)
+         exit(0)
+diff -ruN a/Codice/Sources/Verifica/BancoRegno.swift b/Codice/Sources/Verifica/BancoRegno.swift
+--- a/Codice/Sources/Verifica/BancoRegno.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Verifica/BancoRegno.swift	2026-12-06 15:10:00
+@@ -142,7 +142,8 @@
+         func atomi(_ reparti: [Reparto]) -> Int { reparti.reduce(0) { $0 + $1.atomi } }
+         let rientrati = (campagna.rientratiInPatria ?? []).filter { $0.parte == .giocatore }.reduce(0) { $0 + $1.atomi }
+         let sulFronte = campagna.gruppiOrdinati.filter { $0.parte == .giocatore }.reduce(0) { $0 + atomi($1.composizione) }
+-        let inArrivo = (campagna.arriviInAttesa ?? []).reduce(0) { $0 + atomi($1.composizione) }
++        // LABORATORIO: gli arrivi avversari mai giunti tornano al LORO regno, e qui non si contano.
++        let inArrivo = (campagna.arriviInAttesa ?? []).filter { !$0.avversario }.reduce(0) { $0 + atomi($1.composizione) }
+         guard Self.atomi(esito.superstiti) == sulFronte + inArrivo + rientrati,
+               (esito.rientratiInPatria ?? []).reduce(0, { $0 + atomi($1.composizione) }) == rientrati
+         else { return [.rientratiNonAccolti] }
+@@ -183,12 +184,20 @@
+                                              esito: EsitoCampagna) -> [Violazione] {
+         guard let era = prima.regnoAvversario, let ora = dopo.regnoAvversario,
+               let tornati = esito.superstitiAvversari else { return [] }
+-        let partiti = era.forze(sul: esito.fronte).formazioni
+-            .filter { !$0.inPatria && ($0.arrivo == nil || $0.arrivo == .primavera) }
+-            .reduce(0) { $0 + $1.atomiTotali }
++        // LABORATORIO: sono partite le unità che il regno avversario ha inviato, arrivi compresi; gli altri
++        // presidi — e la riserva — si confrontano senza di loro.
++        let inviate = Set(era.inviate ?? era.forze(sul: esito.fronte).formazioni
++            .filter { !$0.inPatria && ($0.arrivo == nil || $0.arrivo == .primavera) }.map(\.nome))
++        let partiti = era.regno.forze.formazioni.filter { inviate.contains($0.nome) }.reduce(0) { $0 + $1.atomiTotali }
+         let conservati = Self.atomi(ora.regno.forze) == Self.atomi(era.regno.forze) - partiti + Self.atomi(tornati)
+         let altriFronti = Set(era.presidi.values).subtracting([esito.fronte])
+-        let altriIntatti = altriFronti.allSatisfy { era.forze(sul: $0) == ora.forze(sul: $0) }
++        // Chi rientra può tornare in riserva: degli altri luoghi si confrontano le sole unità che c'erano e non
++        // erano partite.
++        let cheCerano = Set(era.regno.forze.nomiDelleUnita).subtracting(inviate)
++        let altriIntatti = altriFronti.allSatisfy { fronte in
++            era.forze(sul: fronte).formazioni.filter { cheCerano.contains($0.nome) }
++                == ora.forze(sul: fronte).formazioni.filter { cheCerano.contains($0.nome) }
++        }
+         let presidiati = Set(ora.regno.forze.formazioni.map(\.nome)) == Set(ora.presidi.keys)
+         return conservati && altriIntatti && presidiati ? [] : [.ritornoAvversarioNonConservato]
+     }
+@@ -607,7 +616,17 @@
+         /// Gli atomi armati del presidio di ciascun fronte alla primavera che segue.
+         public let atomiInPrimavera: [String: Int]
+         public let formazioniInPrimavera: [String: Int]
++        /// LABORATORIO: gli atomi armati che raggiungono il fronte a campagna aperta, e quelli in riserva alla
++        /// primavera che segue.
++        public var atomiInArrivo = 0
++        public var atomiInRiserva = 0
++        /// LABORATORIO: vero se all'apertura della campagna sul quartier generale avversario sta una formazione
++        /// armata (la prima casella dello scenario del fronte è il quartier generale avversario).
++        public var armataSulQuartierGenerale = false
+         enum CodingKeys: String, CodingKey {
++            case armataSulQuartierGenerale = "armata_sul_quartier_generale"
++            case atomiInArrivo = "atomi_in_arrivo"
++            case atomiInRiserva = "atomi_in_riserva"
+             case atomiSulFronte = "atomi_sul_fronte"
+             case formazioniSulFronte = "formazioni_sul_fronte"
+             case atomiRientrati = "atomi_rientrati"
+@@ -692,6 +711,8 @@
+             var ordiniDelGoverno = 0
+             var fronteDellAnno = ""
+             var atomiAvversariSulFronte = 0, formazioniAvversarieSulFronte = 0, atomiAvversariRientrati = 0
++            var atomiAvversariInArrivo = 0
++            var armataSulQuartierGenerale = false
+             /// Misura le notizie di un arrivo: quella giocata, e le quattro configurazioni. La
+             /// ricognizione è «di quella campagna» e vale soltanto per il fronte dell'anno; le torri
+             /// stanno su un fronte e valgono per ogni fronte (01 §5.14.6).
+@@ -723,8 +744,12 @@
+                     }
+                 }
+                 // Le notizie appena arrivate sono vere per lo stato che descrivono, e nessuna è certa.
+-                violazioni.formUnion(sonda.controllaLeNotizie(giocate, avversario: avversario, fronti: fronti)
+-                    .map(SondaInvariantiRegno.codice(di:)))
++                // LABORATORIO: la sonda riconta con la regola del principale (le leve al fronte più debole); con
++                // una distribuzione di laboratorio il conto non vale, e non si interroga.
++                if Laboratorio.testo("distribuzione") == nil, Laboratorio.intero("accorre") == 0 {
++                    violazioni.formUnion(sonda.controllaLeNotizie(giocate, avversario: avversario, fronti: fronti)
++                        .map(SondaInvariantiRegno.codice(di:)))
++                }
+                 return misurate
+             }
+             func sorveglia(_ prima: StatoRegno, _ passo: SondaInvariantiRegno.Passo) {
+@@ -773,7 +798,22 @@
+ 
+             // 1. La campagna dell'anno, se il regno ha di che condurla.
+             let fronti = motoreRegno.valori.fronti
+-            let fronte = fronti[(stato.anno - 1 + Int(seme % UInt64(fronti.count))) % fronti.count]
++            var fronte = fronti[(stato.anno - 1 + Int(seme % UInt64(fronti.count))) % fronti.count]
++            // LABORATORIO(fronte): le altre due scelte del fronte, fra quelli su cui la campagna si può aprire.
++            if Laboratorio.testo("fronte") != nil {
++                let partenza = Int(seme % UInt64(fronti.count))
++                let apribili = (0..<fronti.count).map { fronti[(partenza + $0) % fronti.count] }
++                    .filter { motoreRegno.valida(.apriCampagna(fronte: $0.identificatore), stato: stato).eValido }
++                if let primo = apribili.first {
++                    fronte = primo
++                    if Laboratorio.vale("fronte", "debole"), !stato.notizie.isEmpty {
++                        func centro(_ identificatore: IdentificatoreDati) -> Int {
++                            stato.notizia(di: identificatore).map { $0.misura.minimo + $0.misura.massimo } ?? Int.max
++                        }
++                        fronte = apribili.min { centro($0.identificatore) < centro($1.identificatore) } ?? primo
++                    }
++                }
++            }
+             fronteDellAnno = fronte.identificatore
+             let atomiPartiti = SondaInvariantiRegno.atomi(stato.forze)
+             let formazioniPartite = stato.forze.formazioni.filter(\.parteConLaCampagna).count
+@@ -794,8 +834,13 @@
+                 // Ciò che il regno avversario di quel fronte manda in campo (RDA-163), contato qui per
+                 // conto proprio: deve essere ciò che lo scenario porta, atomo per atomo.
+                 let avversarie = stato.regnoAvversario?.forze(sul: fronte.identificatore)
++                // LABORATORIO: la riserva che deve ancora arrivare e le reclute tardive.
++                let inArrivo = stato.regnoAvversario.map {
++                    motoreRegno.arriviAvversari(sul: fronte.identificatore, avversario: $0) } ?? []
++                atomiAvversariInArrivo = inArrivo.filter { $0.formazione.categoria.eArmata }
++                    .reduce(0) { $0 + $1.formazione.atomiTotali }
+                 let scenario = try PonteRegnoCampagna.scenario(
+-                    delFronte: base, forze: stato.forze, avversarie: avversarie,
++                    delFronte: base, forze: stato.forze, avversarie: avversarie, avversarieInArrivo: inArrivo,
+                     calendario: CalendarioDiCampagna(anno: stato.anno,
+                                                      giornatePerStagione: motoreRegno.valori.giornatePerStagione),
+                     valori: valoriCampagna)
+@@ -804,6 +849,8 @@
+                         .map(SondaInvariantiRegno.codice(di:)))
+                     atomiAvversariSulFronte = SondaInvariantiRegno.armatiInPrimavera(avversarie).atomi
+                     formazioniAvversarieSulFronte = scenario.gruppiAvversario.filter { $0.categoria == "armato" }.count
++                    armataSulQuartierGenerale = scenario.gruppiAvversario.contains {
++                        $0.categoria == "armato" && $0.casella == base.gruppiAvversario.first?.casella }
+                 }
+                 let (partita, statoCampagna) = try misura.giocaConStato(
+                     scenario: scenario, formato: fronte.identificatore, condotta: condotta,
+@@ -971,6 +1018,10 @@
+                     atomiSulFronte: atomiAvversariSulFronte, formazioniSulFronte: formazioniAvversarieSulFronte,
+                     atomiRientrati: atomiAvversariRientrati, ordiniDelGoverno: ordiniDelGoverno,
+                     atomiInPrimavera: atomiInPrimavera, formazioniInPrimavera: formazioniInPrimavera)
++                annoGiocato.avversari?.atomiInArrivo = atomiAvversariInArrivo
++                annoGiocato.avversari?.armataSulQuartierGenerale = armataSulQuartierGenerale
++                annoGiocato.avversari?.atomiInRiserva = stato.regnoAvversario.map {
++                    SondaInvariantiRegno.armatiInPrimavera($0.forze(sul: MotoreRegno.riserva)).atomi } ?? 0
+                 annoGiocato.notizie = notizieDellInverno
+             }
+             if gruppiRientrati + gruppiAvversariRientrati > 0 {
+diff -ruN a/Codice/Sources/Verifica/CondottaIngenua.swift b/Codice/Sources/Verifica/CondottaIngenua.swift
+--- a/Codice/Sources/Verifica/CondottaIngenua.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Verifica/CondottaIngenua.swift	2026-12-06 14:42:10
+@@ -34,7 +34,7 @@
+     /// di una stessa forza iniziale sarebbero tutte uguali (è lo stesso accorgimento della condotta mirata). La
+     /// ricognizione esplora, le formazioni non armate presidiano: è ciò che il pannello offre al tester.
+     func condottaIngenua(stato: StatoCampagna, vista: VistaCampagna,
+-                         generatore: inout Generatore) -> ComandoCampagna? {
++                         generatore: inout Generatore, entra: Bool = true) -> ComandoCampagna? {
+         guard let gruppo = vista.prossimoGruppoInAttesa(dopo: nil) else { return nil }
+         func valido(_ c: ComandoCampagna) -> Bool { motore.valida(c, parte: .giocatore, stato: stato).eValido }
+         var candidati: [ComandoCampagna?] = []
+@@ -44,7 +44,7 @@
+             if gruppo.deveRifornirsi || gruppo.turniSenzaProvviste > 0 {
+                 candidati.append(.sostaConRaccolta(gruppo: gruppo.id))
+             } else if generatore.prossimo() % 4 != 0 {
+-                candidati.append(marciaIngenua(di: gruppo, stato: stato, vista: vista))
++                candidati.append(marciaIngenua(di: gruppo, stato: stato, vista: vista, entra: entra))
+             }
+         }
+         candidati += [.presidio(gruppo: gruppo.id), .sostaConRaccolta(gruppo: gruppo.id)]
+@@ -54,7 +54,8 @@
+     /// La marcia dell'ingenua verso il quartier generale avversario, o nulla se nessuna casella vicina la
+     /// avvicina. Decide su ciò che il giocatore vede (`VistaCampagna.vociDiCasella`): una formazione armata
+     /// avversaria è un ostacolo soltanto dove la sua conoscenza la conferma.
+-    func marciaIngenua(di gruppo: Gruppo, stato: StatoCampagna, vista: VistaCampagna) -> ComandoCampagna? {
++    func marciaIngenua(di gruppo: Gruppo, stato: StatoCampagna, vista: VistaCampagna,
++                       entra: Bool = true) -> ComandoCampagna? {
+         let meta = stato.mappa.quartierGenerale(di: .avversario)
+         guard gruppo.posizione != meta else { return nil }
+         func vedeUnArmata(_ casella: Cella) -> Bool {
+@@ -66,7 +67,8 @@
+         let adesso = Self.distanzaIngenua(gruppo.posizione, meta)
+         var migliore: (comando: ComandoCampagna, distanza: Int, giornate: Int)?
+         for casella in vista.destinazioniValide(per: gruppo.id) {
+-            guard casella == meta || !vedeUnArmata(casella),
++            // LABORATORIO: `entra` falso è la condotta «in attesa», che non entra dove vede il presidio.
++            guard (entra && casella == meta) || !vedeUnArmata(casella),
+                   let comando = vista.comandoDiMarcia(per: gruppo.id, a: casella) else { continue }
+             let distanza = Self.distanzaIngenua(casella, meta)
+             let giornate = vista.costoInGiorni(da: gruppo.posizione, a: casella)
+diff -ruN a/Codice/Sources/Verifica/MisuraFrequenzaBattaglie.swift b/Codice/Sources/Verifica/MisuraFrequenzaBattaglie.swift
+--- a/Codice/Sources/Verifica/MisuraFrequenzaBattaglie.swift	2026-12-06 14:37:12
++++ b/Codice/Sources/Verifica/MisuraFrequenzaBattaglie.swift	2026-12-06 14:42:10
+@@ -37,6 +37,9 @@
+ 
+     public enum Condotta: String, CaseIterable, Sendable, Codable {
+         case competente, prudente, mirata, ingenua
++        /// LABORATORIO: l'ingenua che NON entra nel quartier generale avversario quando lo vede difeso — è la
++        /// partita dei due anni del tester dell'incarico 34: arriva accanto e aspetta.
++        case inAttesa = "in_attesa"
+     }
+ 
+     /// CHI HA CERCATO UNA BATTAGLIA (incarico 35): chi è ENTRATO nella casella dove stava l'altro (01 §6.1.1:
+@@ -350,6 +353,8 @@
+                 comando = condottaMirata(stato: stato, vista: vista, seme: seme, generatore: &generatore)
+             case .ingenua:
+                 comando = condottaIngenua(stato: stato, vista: vista, generatore: &generatore)
++            case .inAttesa:
++                comando = condottaIngenua(stato: stato, vista: vista, generatore: &generatore, entra: false)
+             }
+             if let comando {
+                 if motore.valida(comando, parte: .giocatore, stato: stato).eValido {

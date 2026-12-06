@@ -1,0 +1,1 @@
+variante=regno-accorre-con-l-estate opzioni=accorre=30 binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=43 quando=2026-12-06 16:00:37

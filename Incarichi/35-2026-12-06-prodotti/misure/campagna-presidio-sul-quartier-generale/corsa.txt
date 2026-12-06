@@ -1,0 +1,1 @@
+variante=campagna-presidio-sul-quartier-generale opzioni=qg=1 binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=42 quando=2026-12-06 15:49:57

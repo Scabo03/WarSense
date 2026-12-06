@@ -1,0 +1,1 @@
+variante=campagna-sortita-3 opzioni=sortita=3 binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=16 quando=2026-12-06 15:46:22

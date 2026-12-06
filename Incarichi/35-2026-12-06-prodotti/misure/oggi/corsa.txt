@@ -1,0 +1,1 @@
+variante=oggi opzioni=nessuna binario=/Users/lucascabini/Developer/WarSense/Codice/.build/release/StrumentoVerifica secondi=28 quando=2026-12-06 14:43:40

@@ -1,0 +1,21 @@
+# Il cancello uguaglianza.py visto rifiutare di proposito (incarico 35): in una copia dei dati, alla prima riga del banco del regno
+# della copia di laboratorio senza opzioni il numero delle battaglie è aumentato di uno. Uscita dello script e codice d'uscita:
+# Prodotto da uguaglianza.py sui dati grezzi; «identiche» vuol dire stesso numero di righe e ogni campo uguale.
+
+== 1. Le tre condotte di prima, oggi, contro i dati dell'incarico 34
+   regno: 3000 righe allora, 3000 oggi senza l'ingenua: identiche
+   regno-tattico-pari: 3000 righe allora, 3000 oggi senza l'ingenua: identiche
+   frequenza: rapporto in testo, 9 righe allora e 9 oggi per le tre condotte, confrontate sulle colonne di allora: identiche
+   frequenza-tattico-pari: rapporto in testo, 9 righe allora e 9 oggi per le tre condotte, confrontate sulle colonne di allora: identiche
+
+== 2. Il principale di oggi contro la copia di laboratorio senza opzioni
+   regno: 4000 righe sul principale, 4000 nella copia senza la condotta in attesa: DIVERSE
+   regno-tattico-pari: 4000 righe sul principale, 4000 nella copia senza la condotta in attesa: identiche
+   frequenza: 2400 righe sul principale, 2400 nella copia senza la condotta in attesa: identiche
+   frequenza-tattico-pari: 2400 righe sul principale, 2400 nella copia senza la condotta in attesa: identiche
+
+== 3. In ogni riga la somma di chi ha cercato le battaglie è il numero delle battaglie
+   2 varianti, 28800 righe, 1 righe in cui la somma non torna
+
+ESITO: UNA DELLE UGUAGLIANZE NON REGGE
+codice d'uscita: 1

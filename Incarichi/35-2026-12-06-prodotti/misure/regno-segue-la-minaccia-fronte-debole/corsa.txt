@@ -1,0 +1,1 @@
+variante=regno-segue-la-minaccia-fronte-debole opzioni=fronte=debole,distribuzione=minaccia binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=39 quando=2026-12-06 15:52:01

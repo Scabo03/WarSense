@@ -1,0 +1,38 @@
+# Le varianti misurate nell'incarico 35: la cartella dei dati in ../misure/ e le opzioni di laboratorio che la producono.
+# È l'elenco di ../misure/lotto.sh, che le esegue tutte con lo stesso binario. «oggi» è il principale, senza copia.
+oggi | (nessuna: binario del principale)
+oggi-con-la-condotta-in-attesa | (nessuna)
+banco-fronte-stesso | fronte=stesso
+banco-fronte-debole | fronte=debole
+campagna-sortita-1 | sortita=1
+campagna-sortita-3 | sortita=3
+campagna-sortita-3-con-guardia | sortita=3,guardia=1
+campagna-sortita-1-contro-chi-non-lo-supera | sortita=1,sortita_forza=100
+campagna-sortita-3-contro-chi-non-lo-supera | sortita=3,sortita_forza=100
+campagna-sortita-3-se-ha-una-volta-e-mezza-la-forza | sortita=3,sortita_forza=150
+campagna-sortita-3-se-non-vede-piu-formazioni-di-quante-ne-ha | sortita=3,sortita_conta=1
+campagna-presidio-sul-quartier-generale | qg=1
+regno-segue-la-minaccia | distribuzione=minaccia
+regno-segue-la-minaccia-fronte-stesso | fronte=stesso,distribuzione=minaccia
+regno-segue-la-minaccia-fronte-debole | fronte=debole,distribuzione=minaccia
+regno-segue-la-minaccia-e-sposta-fronte-stesso | fronte=stesso,distribuzione=minaccia,sposta=1
+regno-segue-la-minaccia-e-sposta-fronte-debole | fronte=debole,distribuzione=minaccia,sposta=1
+regno-riserva-subito | distribuzione=riserva
+regno-riserva-in-5-giornate | distribuzione=riserva,riserva_giorni=5
+regno-riserva-in-10-giornate | distribuzione=riserva,riserva_giorni=10
+regno-riserva-con-l-estate | distribuzione=riserva,riserva_giorni=30
+regno-riserva-in-5-giornate-fronte-debole | fronte=debole,distribuzione=riserva,riserva_giorni=5
+regno-riserva-meta-in-5-giornate | distribuzione=riserva,riserva_meta=1,riserva_giorni=5
+regno-accorre-in-5-giornate | accorre=5
+regno-accorre-in-10-giornate | accorre=10
+regno-accorre-con-l-estate | accorre=30
+regno-leve-tardive | leve_tardive=1
+stima-scorte-senza-taglio | senza_taglio=1
+insieme-riserva | distribuzione=riserva,riserva_giorni=5,leve_tardive=1,sortita=3,sortita_forza=100,qg=1
+insieme-riserva-fronte-debole | fronte=debole,distribuzione=riserva,riserva_giorni=5,leve_tardive=1,sortita=3,sortita_forza=100,qg=1
+insieme-riserva-senza-conoscere-la-forza | distribuzione=riserva,riserva_giorni=5,leve_tardive=1,sortita=3,sortita_conta=1,qg=1
+insieme-accorre | accorre=5,leve_tardive=1,sortita=3,sortita_forza=100,qg=1
+insieme-accorre-fronte-debole | fronte=debole,accorre=5,leve_tardive=1,sortita=3,sortita_forza=100,qg=1
+insieme-consigliato | distribuzione=riserva,riserva_meta=1,riserva_giorni=5,leve_tardive=1,sortita=3,sortita_conta=1,qg=1
+insieme-consigliato-fronte-debole | fronte=debole,distribuzione=riserva,riserva_meta=1,riserva_giorni=5,leve_tardive=1,sortita=3,sortita_conta=1,qg=1
+insieme-consigliato-fronte-stesso | fronte=stesso,distribuzione=riserva,riserva_meta=1,riserva_giorni=5,leve_tardive=1,sortita=3,sortita_conta=1,qg=1

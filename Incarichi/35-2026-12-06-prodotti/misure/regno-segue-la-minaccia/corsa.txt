@@ -1,0 +1,1 @@
+variante=regno-segue-la-minaccia opzioni=distribuzione=minaccia binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=41 quando=2026-12-06 15:50:39

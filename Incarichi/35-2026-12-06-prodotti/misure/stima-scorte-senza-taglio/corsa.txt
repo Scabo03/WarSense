@@ -1,0 +1,1 @@
+variante=stima-scorte-senza-taglio opzioni=senza_taglio=1 binario=/Users/lucascabini/Developer/WarSense/Applicazione/build-interattivo/lab35/Codice/.build/release/StrumentoVerifica secondi=39 quando=2026-12-06 16:01:58
