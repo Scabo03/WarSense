@@ -101,7 +101,7 @@ final class FumoRegnoTest: XCTestCase {
 
         // La campagna dell'anno si apre scegliendo il fronte, e dalla mappa si torna in patria.
         app.buttons["Apri la campagna"].tap()
-        let fronte = app.buttons["fronte del guado, mappa 4 per 4"]
+        let fronte = app.buttons["fronte del guado, mappa 8 per 8"]
         XCTAssertTrue(fronte.waitForExistence(timeout: 5), "la scelta del fronte, una voce per fronte")
         fronte.tap()
         let primaCasella = elemento(app, cheComincia: "riga 1, casella 1")

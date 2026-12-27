@@ -349,7 +349,7 @@ final class PatriaTest: XCTestCase {
         let pannello = try XCTUnwrap(schermata.presentedViewController as? UIAlertController)
         XCTAssertEqual(pannello.title, "Su quale fronte?")
         XCTAssertEqual(pannello.actions.map(\.title), [
-            "fronte del guado, mappa 4 per 4", "fronte dell'istmo, mappa 6 per 6",
+            "fronte del guado, mappa 8 per 8", "fronte dell'istmo, mappa 6 per 6",
             "fronte della pianura lunga, mappa 10 per 10", "Chiudi il pannello"])
         pannello.dismiss(animated: false)
         try await attendi("il pannello si chiude") { schermata.presentedViewController == nil }

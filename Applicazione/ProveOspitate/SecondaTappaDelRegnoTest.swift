@@ -452,9 +452,11 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // A campagna aperta la patria dice dov'è chi è partito, e di Lince, che deve ancora arrivare,
         // parla al futuro (S29q, punto d; incarico 32). La si legge senza chiudere la mappa.
         await schermata.aggiornaPerProva()
-        // Sul fronte del guado il quartier generale, riga 4 casella 2, va a Falco, la formazione armata più
-        // numerosa; Corvo prende la casella libera più vicina e più lontana dal nemico (01 §5.2.1.1; incarico 36).
-        XCTAssertEqual(riga("Corvo", in: schermata), "Corvo, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 4, casella 1")
+        // Sul fronte del guado, otto per otto, il quartier generale, riga 8 casella 5, va a Falco, la formazione
+        // armata più numerosa; Corvo, primo dell'elenco, prende la casella libera più vicina e più lontana dal
+        // nemico: delle tre a una casella — riga 7 casella 5, riga 8 casella 4, riga 8 casella 6 — è la terza,
+        // a nove caselle dal quartier generale avversario contro sette (01 §5.2.1.1; incarico 36).
+        XCTAssertEqual(riga("Corvo", in: schermata), "Corvo, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 8, casella 6")
         XCTAssertEqual(riga("Lince", in: schermata),
                        "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
         ambiente.segnali.azzeraAnnunciPronunciati()
@@ -516,15 +518,17 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         await schermata.apriLaCampagnaPerProva(sul: "guado")
         try await attendi("si entra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
         let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
-        // Sulla mappa del fronte del guado (incarico 36) le cinque formazioni che ci sono occupano il
-        // quartier generale e le quattro caselle più vicine; la recluta entra nella prima libera a due
-        // caselle dal quartier generale, la più lontana da quello avversario: riga 4, casella 4.
-        let atteso = "Lince è arrivata dalla patria in riga 4, casella 4"
+        // Sulla mappa del fronte del guado (incarico 36), otto per otto col quartier generale in riga 8
+        // casella 5, le cinque formazioni che ci sono occupano il quartier generale, le tre caselle a una
+        // casella e, delle cinque a due caselle, la più lontana dal quartier generale avversario (riga 8,
+        // casella 7); la recluta entra nella successiva: riga 7 casella 6 e riga 8 casella 3 distano otto
+        // caselle da quello, e fra le due vale l'ordine di lettura.
+        let atteso = "Lince è arrivata dalla patria in riga 7, casella 6"
         try await attendi("l'arrivo si annuncia") { ambiente.segnali.annunciPronunciati.contains { $0.testo == atteso } }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.last?.testo, atteso, "dopo l'apertura e lo stato")
-        XCTAssertEqual(mappa.statoPerProva?.gruppi(di: .giocatore).first { $0.nome == "lince" }?.posizione, Cella(riga: 4, colonna: 4))
+        XCTAssertEqual(mappa.statoPerProva?.gruppi(di: .giocatore).first { $0.nome == "lince" }?.posizione, Cella(riga: 7, colonna: 6))
         await schermata.aggiornaPerProva()
-        XCTAssertEqual(riga("Lince", in: schermata), "Lince, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 4, casella 4")
+        XCTAssertEqual(riga("Lince", in: schermata), "Lince, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 7, casella 6")
         // Uscendo e rientrando l'arrivo non si ripete: è già stato detto, ed è nel registro.
         mappa.dismiss(animated: false)
         try await attendi("si torna in patria") { schermata.presentedViewController == nil }
@@ -566,7 +570,11 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             + " " + (try XCTUnwrap(mappa.elementiPerProva[falco.posizione]).accessibilityValue ?? "")
         XCTAssertTrue(annuncio.contains("12 atomi di cavalleria manovrata con addestramento mirato"), annuncio)
 
-        // Si marcia verso l'armato avversario più vicino finché una battaglia non è in sospeso.
+        // Si insegue l'armato avversario più vicino finché una battaglia non è in sospeso: UN PASSO ALLA
+        // VOLTA, verso dov'è quel giorno. Fino alla build 35, sul guado quattro per quattro, bastava la
+        // marcia lunga fin dov'era l'avversario all'ordine; sull'otto per otto (incarico 36) chi marcia a
+        // lungo arriva dove l'avversario non è più, e quello intanto gira intorno e prende il quartier
+        // generale rimasto vuoto. Quando l'avversario vi entra, Falco lo raggiunge lì prima dei tre giorni.
         let motore = mappa.motorePerProva
         func dist(_ a: Cella, _ b: Cella) -> Int { abs(a.riga - b.riga) + abs(a.colonna - b.colonna) }
         var passi = 0
@@ -584,9 +592,11 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             if g.categoria.eArmata,
                let bersaglio = s.gruppi(di: .avversario).filter({ $0.categoria.eArmata })
                 .min(by: { dist(g.posizione, $0.posizione) < dist(g.posizione, $1.posizione) }) {
-                let dest = VistaCampagna(motore: motore, stato: s, parte: .giocatore).destinazioniValide(per: g.id)
-                if let meta = dest.first(where: { $0 == bersaglio.posizione })
-                    ?? dest.min(by: { dist($0, bersaglio.posizione) < dist($1, bersaglio.posizione) }) {
+                let vicine = VistaCampagna(motore: motore, stato: s, parte: .giocatore).destinazioniValide(per: g.id)
+                    .filter { dist(g.posizione, $0) == 1 }
+                if let meta = vicine.first(where: { $0 == bersaglio.posizione })
+                    ?? vicine.filter({ dist($0, bersaglio.posizione) < dist(g.posizione, bersaglio.posizione) })
+                    .min(by: { (motore.costoInGiorni(da: g.posizione, a: $0, stato: s), $0) < (motore.costoInGiorni(da: g.posizione, a: $1, stato: s), $1) }) {
                     let marcia = ComandoCampagna.marcia(gruppo: g.id, a: meta,
                                                         giorni: motore.costoInGiorni(da: g.posizione, a: meta, stato: s))
                     if valido(marcia) { ordine = marcia }
@@ -594,6 +604,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             }
             await mappa.eseguiPerProva(ordine)
         }
+        XCTAssertNil(mappa.statoPerProva?.conclusione, "la campagna si è conclusa prima che nascesse una battaglia")
         let battaglia = try XCTUnwrap(mappa.statoPerProva?.battaglieInSospeso.first, "una battaglia è in sospeso")
         XCTAssertEqual(mappa.statoPerProva?.gruppi[battaglia.gruppoGiocatore]?.nome, "falco")
 
