@@ -30,7 +30,7 @@ final class SuperstitiInPatriaTest: XCTestCase {
                                                  assetti: valori.assetti)
         let dati = try Data(contentsOf: Contenuti.valoriDiFabbrica.appendingPathComponent("scenari-campagna.json"))
         scenari = try JSONDecoder().decode([String: ScenarioCampagna].self, from: dati)
-        motore = MotoreRegno(valori: valoriRegno, fronti: MotoreRegno.fronti(di: valoriRegno, scenari: scenari))
+        motore = MotoreRegno.delGioco(valori: valoriRegno)
     }
 
     private func fl(_ atomi: Int, leva: Int? = nil) -> Reparto { Reparto(archetipo: "fanteria_leggera", atomi: atomi, leva: leva) }

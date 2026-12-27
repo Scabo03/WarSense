@@ -9,11 +9,12 @@ import Dati
 /// le forze sono un valore opaco e ciò che una voce dà è un gancio (`ForzeDelRegno.swift`).
 public struct MotoreRegno: Sendable {
     public let valori: ValoriRegno
-    /// Gli scenari dei fronti, per identificatore del fronte (incarico 33): danno al regno avversario
-    /// le forze con cui comincia — quelle che lo scenario di ciascun fronte ha sempre dato all'avversario,
-    /// a presidio di quel fronte. Vuoto vuol dire un regno senza regno avversario, com'era fino alla
-    /// build 33: le campagne che apre trovano allora le forze dello scenario (le prove che non
-    /// riguardano l'avversario).
+    /// LE BASI DEI FRONTI, per identificatore del fronte (incarico 33; rifatte nell'incarico 36): per ogni
+    /// fronte lo scenario da cui nasce la sua campagna. Nel gioco è la sola MAPPA del fronte
+    /// (`basiDeiFronti(di:)`): le forze delle due parti vengono dai due regni, e le caselle dalla regola
+    /// d'apertura (01 §5.2.1.1). Le prove possono dare a un fronte una base propria — caselle dichiarate,
+    /// forze nemiche ferme, o uno schieramento avversario fisso — per mettere in piedi una situazione.
+    /// Vuoto vuol dire un regno SENZA regno avversario: le prove che non riguardano l'avversario.
     public let fronti: [IdentificatoreDati: ScenarioCampagna]
 
     /// I nomi interni delle unità del regno avversario (`ForzeDelRegno.nomiInterni`).
@@ -29,13 +30,23 @@ public struct MotoreRegno: Sendable {
     /// le forze sia il mantenimento, e non la lunghezza di una lista.
     static let nomiInterniDelRegnoAvversario = 400
 
-    /// Gli scenari dei fronti presi da un elenco di scenari per identificatore di scenario: a ogni
-    /// fronte dei valori il proprio.
-    public static func fronti(di valori: ValoriRegno,
-                              scenari: [IdentificatoreDati: ScenarioCampagna]) -> [IdentificatoreDati: ScenarioCampagna] {
+    /// LE BASI DEI FRONTI DEL GIOCO (incarico 36): per ogni fronte dei valori, lo scenario che porta la
+    /// sola mappa di quel fronte. Nessun gruppo, nessuna casella dichiarata: chi sta dove lo decide
+    /// `PonteRegnoCampagna.scenario` con le forze dei due regni.
+    public static func basiDeiFronti(di valori: ValoriRegno) -> [IdentificatoreDati: ScenarioCampagna] {
         var esito: [IdentificatoreDati: ScenarioCampagna] = [:]
-        for fronte in valori.fronti { esito[fronte.identificatore] = scenari[fronte.scenario] }
+        for fronte in valori.fronti { esito[fronte.identificatore] = Self.base(del: fronte) }
         return esito
+    }
+
+    /// La base di un fronte del gioco: la sua mappa, e nient'altro.
+    public static func base(del fronte: FronteDelRegno) -> ScenarioCampagna {
+        ScenarioCampagna(mappa: fronte.mappa, gruppiGiocatore: [])
+    }
+
+    /// Il regno del gioco: i valori, coi fronti che dichiarano (incarico 36).
+    public static func delGioco(valori: ValoriRegno) -> MotoreRegno {
+        MotoreRegno(valori: valori, fronti: basiDeiFronti(di: valori))
     }
 
     // MARK: - Nascita (05 §2.10)
@@ -47,13 +58,21 @@ public struct MotoreRegno: Sendable {
                                riserve: Riserve(valori.dotazioneIniziale),
                                forze: try ForzeDelRegno.iniziali(valori.forzeIniziali, nomi: valori.nomiDelleUnita))
         // IL REGNO AVVERSARIO (01 §5.9.1.8; piano del regno, tappa 3; incarico 33): uno, con la stessa
-        // dotazione del giocatore. Le sue forze sono quelle che gli scenari dei fronti danno
-        // all'avversario, ciascuna a presidio del proprio fronte: così il primo anno su ogni fronte
-        // è lo scenario di sempre.
-        let ordinati = valori.fronti.compactMap { fronte in
-            fronti[fronte.identificatore].map { (fronte: fronte.identificatore, scenario: $0) }
+        // dotazione del giocatore. LE SUE FORZE LE DICHIARANO I VALORI DEL REGNO (RDA-163; incarico 36):
+        // ogni formazione col fronte che presidia, nell'ordine in cui il suo regno le conserva. Soltanto
+        // quando i valori non le dichiarano — le prove che danno a un fronte una base con uno
+        // schieramento avversario fisso — sono i gruppi avversari di quelle basi, com'era fino alla build 35.
+        let dichiarate = valori.avversari.forzeIniziali.filter { fronti[$0.fronte] != nil }
+        var iniziale: (forze: ForzeDelRegno, presidi: [IdentificatoreDati: IdentificatoreDati])?
+        if !fronti.isEmpty, !dichiarate.isEmpty {
+            iniziale = try PonteRegnoCampagna.avversarioIniziale(dichiarato: dichiarate, nomi: nomiAvversari)
+        } else {
+            let ordinati = valori.fronti.compactMap { fronte in
+                fronti[fronte.identificatore].map { (fronte: fronte.identificatore, scenario: $0) }
+            }
+            iniziale = try PonteRegnoCampagna.avversarioIniziale(sui: ordinati, nomi: nomiAvversari)
         }
-        if let iniziale = try PonteRegnoCampagna.avversarioIniziale(sui: ordinati, nomi: nomiAvversari) {
+        if let iniziale {
             let regno = StatoRegno(anno: 1, momento: .operativo, fase: valori.faseIniziale,
                                    riserve: Riserve(valori.dotazioneIniziale), forze: iniziale.forze)
             stato.regnoAvversario = RegnoAvversario(regno: regno, presidi: iniziale.presidi)

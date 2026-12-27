@@ -82,14 +82,14 @@ final class Ambiente {
                                                                    : Ambiente.cartellaValori,
                                                        archetipiNoti: Set(valoriCaricati.archetipi.keys),
                                                        miglioramentiNoti: Set(valoriCaricati.miglioramenti.keys),
-            assetti: valoriCaricati.assetti)
+            assetti: valoriCaricati.assetti, mappeNote: Set(campagnaCaricata.mappe.keys))
         } catch {
             valoriCaricati = try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica)
             campagnaCaricata = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
             regnoCaricato = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica,
                                                        archetipiNoti: Set(valoriCaricati.archetipi.keys),
                                                        miglioramentiNoti: Set(valoriCaricati.miglioramenti.keys),
-            assetti: valoriCaricati.assetti)
+            assetti: valoriCaricati.assetti, mappeNote: Set(campagnaCaricata.mappe.keys))
             ripiego = true
         }
         var testiCaricati: Testi

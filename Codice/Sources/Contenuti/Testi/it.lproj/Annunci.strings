@@ -336,6 +336,10 @@
 "mappa.guado" = "Guado";
 "mappa.istmo" = "Istmo";
 "mappa.pianura_lunga" = "Pianura lunga";
+/* Nomi parlati delle mappe dei fronti del regno (incarico 36): il luogo è lo stesso che il fronte nomina. */
+"mappa.fronte_guado" = "Guado";
+"mappa.fronte_istmo" = "Istmo";
+"mappa.fronte_pianura_lunga" = "Pianura lunga";
 
 /* Avvio della campagna. */
 "avvio.nuova_campagna_piccola" = "Nuova campagna, mappa piccola";

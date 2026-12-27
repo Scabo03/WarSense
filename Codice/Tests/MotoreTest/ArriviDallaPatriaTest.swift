@@ -164,6 +164,11 @@ final class ArriviDallaPatriaTest: XCTestCase {
         return motore.applicaEsitoInCampagna(esito, in: &stato)
     }
 
+    /// Gli scenari delle campagne di prova usati come base di un fronte, col nome che la prova dichiara.
+    static let basiDiProva: [(identificatore: String, scenario: String)] = [
+        ("guado", "campagna_piccola"), ("istmo", "campagna_media"), ("pianura_lunga", "campagna_grande"),
+    ]
+
     // MARK: - A. I nomi sul fronte
 
     func test_incarico_31_A_sul_fronte_ogni_gruppo_porta_il_nome_della_propria_formazione() throws {
@@ -172,7 +177,10 @@ final class ArriviDallaPatriaTest: XCTestCase {
             assetti: valori.assetti)
         let forze = try ForzeDelRegno.iniziali(regno.forzeIniziali, nomi: regno.nomiDelleUnita)
         XCTAssertEqual(forze.formazioni.map(\.nome), ["corvo", "lupo", "falco", "orso", "cervo"])
-        for fronte in regno.fronti {
+        // Le basi sono gli scenari delle campagne di prova, che dichiarano uno schieramento avversario
+        // fisso: la prova riguarda i nomi, e non il regno avversario (incarico 36: i fronti del gioco non
+        // rimandano più a quegli scenari).
+        for fronte in Self.basiDiProva {
             let base = try scenarioDiFabbrica(fronte.scenario)
             let scenario = try scenario(base, forze, dueGiornate)
             XCTAssertEqual(scenario.gruppiGiocatore.map(\.nome), forze.formazioni.map(\.nome), fronte.identificatore)
@@ -239,7 +247,7 @@ final class ArriviDallaPatriaTest: XCTestCase {
         let delRegnoAlSecondoAnno = secondoAnno.formazioni.map(\.nome)
         XCTAssertEqual(delRegnoAlSecondoAnno, ["corvo", "lupo", "falco", "orso", "cervo", "lince", "aquila"])
 
-        for fronte in regno.fronti {
+        for fronte in Self.basiDiProva {
             let base = try scenarioDiFabbrica(fronte.scenario)
             let uno = try crea(try scenario(base, primoAnno, CalendarioDiCampagna(anno: 1, giornatePerStagione: 30)))
             let due = try crea(try scenario(base, secondoAnno, CalendarioDiCampagna(anno: 2, giornatePerStagione: 30)))
@@ -428,7 +436,9 @@ final class ArriviDallaPatriaTest: XCTestCase {
         // Con trenta giornate per stagione: la 1, la 31 e la 61.
         let trenta = try scenario(fronteColQuartierGeneraleLibero, forzeDelSecondoAnno, trentaGiornate)
         XCTAssertEqual(trenta.gruppiGiocatore.map(\.nome), ["corvo", "lupo"], "partono subito le sole formazioni che ci sono")
-        XCTAssertEqual(trenta.gruppiGiocatore.map(\.casella), [Cella(riga: 9, colonna: 5), Cella(riga: 9, colonna: 6)])
+        // La prima casella della base va alla formazione armata più numerosa, Lupo; Corvo prende la seguente
+        // (01 §5.2.1.1; incarico 36). L'ordine dei gruppi resta quello del regno.
+        XCTAssertEqual(trenta.gruppiGiocatore.map(\.casella), [Cella(riga: 9, colonna: 6), Cella(riga: 9, colonna: 5)])
         XCTAssertEqual(trenta.arrivi.map(\.nome), ["cervo", "lince", "aquila"])
         XCTAssertEqual(trenta.arrivi.map(\.giorno), [1, 31, 61])
         XCTAssertEqual(trenta.arrivi.map(\.categoria), ["armato", "armato", "armato"])

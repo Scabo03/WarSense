@@ -56,7 +56,7 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
                              pesi: ["denaro": Scalato(millesimi: 200)],
                              durata: 1, effetto: .mantieniMiglioramento(miglioramento: "addestramento_mirato")),
             ],
-            fronti: [FronteDelRegno(identificatore: "pianura_lunga", scenario: "campagna_grande")],
+            fronti: [FronteDelRegno(identificatore: "pianura_lunga", mappa: "pianura_lunga")],
             faseIniziale: .arcaica,
             forzeIniziali: [
                 FormazioneIniziale(categoria: "armato", composizione: [.init(archetipo: "fanteria_leggera", atomi: 6)]),
@@ -80,9 +80,12 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
     /// generale occupato, ed entra nella casella libera più vicina. Delle tre caselle accanto al
     /// quartier generale — a ovest, a est e a nord — la sola a ovest è una casella di partenza: le
     /// altre due restano libere per chi arriva.
+    /// La prima casella della base va alla formazione armata più numerosa (01 §5.2.1.1; incarico 36), che
+    /// qui è Lupo: la base la dichiara per prima, sicché Corvo comincia in riga 10, casella 5, accanto al
+    /// quartier generale che l'avversario tiene, com'è sempre stato in queste prove.
     static let fronteAssediato = ScenarioCampagna(
         mappa: "pianura_lunga",
-        gruppiGiocatore: [(10, 5), (9, 5), (8, 5), (8, 6)].map {
+        gruppiGiocatore: [(9, 5), (10, 5), (8, 5), (8, 6)].map {
             .init(riga: $0.0, colonna: $0.1, composizione: [.init(archetipo: "fanteria_leggera", atomi: 6)])
         },
         gruppiAvversario: [.init(riga: 10, colonna: 6, composizione: [.init(archetipo: "fanteria_leggera", atomi: 6)])])

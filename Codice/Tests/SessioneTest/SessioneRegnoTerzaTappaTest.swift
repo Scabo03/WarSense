@@ -22,9 +22,8 @@ final class SessioneRegnoTerzaTappaTest: XCTestCase {
                                                  archetipiNoti: Set(valori.archetipi.keys),
                                                  miglioramentiNoti: Set(valori.miglioramenti.keys),
                                                  assetti: valori.assetti)
-        let dati = try Data(contentsOf: Contenuti.valoriDiFabbrica.appendingPathComponent("scenari-campagna.json"))
-        fronti = MotoreRegno.fronti(di: valoriRegno,
-                                    scenari: try JSONDecoder().decode([String: ScenarioCampagna].self, from: dati))
+        // Le basi dei fronti del gioco: la mappa di ciascun fronte (incarico 36).
+        fronti = MotoreRegno.basiDeiFronti(di: valoriRegno)
     }
 
     private func slot() throws -> URL {

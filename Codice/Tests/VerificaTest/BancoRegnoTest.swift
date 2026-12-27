@@ -203,7 +203,9 @@ final class BancoRegnoTest: XCTestCase {
                            costoMinimo: valoriRegno.costoMinimo, voci: valoriRegno.voci, fronti: valoriRegno.fronti,
                            faseIniziale: valoriRegno.faseIniziale, forzeIniziali: valoriRegno.forzeIniziali,
                            stazioniPerStagione: valoriRegno.stazioniPerStagione, linguette: valoriRegno.linguette,
-                           mantenimento: valoriRegno.mantenimento, nomiDelleUnita: valoriRegno.nomiDelleUnita)
+                           mantenimento: valoriRegno.mantenimento, nomiDelleUnita: valoriRegno.nomiDelleUnita,
+                           // Le forze del regno avversario le dichiarano i valori (incarico 36).
+                           avversari: valoriRegno.avversari)
     }
 
     private static let bersaglioDiLupo = BersaglioMilitare(unita: "lupo", elemento: 1)
@@ -771,7 +773,7 @@ final class BancoRegnoTest: XCTestCase {
     /// col suo codice; e sugli stessi stati non guastati la sonda tace.
     func test_incarico_33_ogni_invariante_dell_avversario_e_delle_notizie_violato_di_proposito_e_riferito() throws {
         let scenari = try scenari()
-        let conAvversario = MotoreRegno(valori: valoriRegno, fronti: MotoreRegno.fronti(di: valoriRegno, scenari: scenari))
+        let conAvversario = MotoreRegno.delGioco(valori: valoriRegno)
         let fronti = valoriRegno.fronti.map(\.identificatore)
         var visti = Set<String>()
         func codici(_ violazioni: [SondaInvariantiRegno.Violazione]) -> Set<String> {
@@ -917,7 +919,7 @@ final class BancoRegnoTest: XCTestCase {
     /// chi non li ha, quello che non li dichiara.
     func test_incarico_34_l_invariante_degli_uomini_rientrati_violato_di_proposito_e_riferito() throws {
         let scenari = try scenari()
-        let motore = MotoreRegno(valori: valoriRegno, fronti: MotoreRegno.fronti(di: valoriRegno, scenari: scenari))
+        let motore = MotoreRegno.delGioco(valori: valoriRegno)
         let aperta = motore.applica(.apriCampagna(fronte: "guado"), stato: try motore.statoIniziale()).0
         let scenario = try PonteRegnoCampagna.scenario(
             delFronte: try XCTUnwrap(scenari["campagna_piccola"]), forze: aperta.forze,

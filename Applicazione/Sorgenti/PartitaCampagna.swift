@@ -56,8 +56,8 @@ final class PartitaCampagna {
         try scenario(chiave: taglia.rawValue)
     }
 
-    /// Lo scenario con la chiave data, dal file degli scenari di campagna: è anche ciò che dà a un
-    /// fronte del regno la mappa e le forze avversarie (`regno.json`, voce `fronti`).
+    /// Lo scenario con la chiave data, dal file degli scenari delle campagne DI PROVA. Dall'incarico 36 il
+    /// regno non lo legge più: i suoi fronti hanno la propria mappa, e le forze vengono dai due regni.
     static func scenario(chiave: String) throws -> ScenarioCampagna {
         let nome = "scenari-campagna.json"
         let url = Ambiente.cartellaValori.appendingPathComponent(nome)

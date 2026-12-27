@@ -174,13 +174,15 @@ public struct ValoriMantenimento: Codable, Hashable, Sendable {
 }
 
 /// Un fronte su cui il regno può aprire la campagna dell'anno (01 §5.6.9): un identificatore, che è
-/// anche la chiave del suo nome per punti di riferimento, e lo scenario che ne dà la mappa e le
-/// forze avversarie.
+/// anche la chiave del suo nome per punti di riferimento, e la MAPPA che ne è la geografia (incarico 36).
+/// Fino alla build 35 il fronte rimandava a uno scenario di prova, che gli dava insieme la mappa e uno
+/// schieramento fisso dell'avversario: le forze avversarie le dichiara ora il regno avversario
+/// (`ValoriAvversari.forzeIniziali`; RDA-163), e il fronte è soltanto un luogo.
 public struct FronteDelRegno: Codable, Hashable, Sendable {
     public let identificatore: IdentificatoreDati
-    public let scenario: IdentificatoreDati
-    public init(identificatore: IdentificatoreDati, scenario: IdentificatoreDati) {
-        self.identificatore = identificatore; self.scenario = scenario
+    public let mappa: IdentificatoreDati
+    public init(identificatore: IdentificatoreDati, mappa: IdentificatoreDati) {
+        self.identificatore = identificatore; self.mappa = mappa
     }
 }
 
@@ -226,10 +228,58 @@ public struct ValoriAvversari: Codable, Hashable, Sendable {
     /// La quota dell'entrata annua — la rendita e i premi — che un regno avversario riceve rispetto a
     /// quella che riceverebbe il giocatore nelle stesse condizioni. Uno è la parità.
     public let quotaEntrata: Scalato
+    /// LE FORZE CON CUI IL REGNO AVVERSARIO COMINCIA (RDA-163; incarico 36): le sue formazioni, ciascuna
+    /// col fronte che presidia, nell'ordine in cui il suo regno le conserva. Stanno qui, fra i valori del
+    /// regno, e non più negli schieramenti di uno scenario: all'apertura di una campagna la casella di
+    /// ciascuna la dà la regola (01 §5.2.1.1), come per le formazioni del giocatore. Vuote nei valori che
+    /// le prove costruiscono a mano senza dichiararle.
+    public let forzeIniziali: [PresidioIniziale]
 
-    public init(quotaEntrata: Scalato = .uno) { self.quotaEntrata = quotaEntrata }
+    public init(quotaEntrata: Scalato = .uno, forzeIniziali: [PresidioIniziale] = []) {
+        self.quotaEntrata = quotaEntrata; self.forzeIniziali = forzeIniziali
+    }
 
-    enum CodingKeys: String, CodingKey { case quotaEntrata = "quota_entrata" }
+    enum CodingKeys: String, CodingKey {
+        case quotaEntrata = "quota_entrata"
+        case forzeIniziali = "forze_iniziali"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        quotaEntrata = try c.decode(Scalato.self, forKey: .quotaEntrata)
+        forzeIniziali = try c.decodeIfPresent([PresidioIniziale].self, forKey: .forzeIniziali) ?? []
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(quotaEntrata, forKey: .quotaEntrata)
+        // Omesse quando vuote: i valori che non le dichiarano si ricodificano com'erano.
+        if !forzeIniziali.isEmpty { try c.encode(forzeIniziali, forKey: .forzeIniziali) }
+    }
+}
+
+/// Una formazione con cui il regno avversario comincia, e il fronte che presidia (incarico 36): la
+/// stessa forma dichiarativa delle forze iniziali del giocatore, con in più il fronte.
+public struct PresidioIniziale: Codable, Hashable, Sendable {
+    public let fronte: IdentificatoreDati
+    public let formazione: FormazioneIniziale
+
+    public init(fronte: IdentificatoreDati, formazione: FormazioneIniziale) {
+        self.fronte = fronte; self.formazione = formazione
+    }
+
+    enum CodingKeys: String, CodingKey { case fronte }
+
+    public init(from decoder: any Decoder) throws {
+        fronte = try decoder.container(keyedBy: CodingKeys.self).decode(IdentificatoreDati.self, forKey: .fronte)
+        formazione = try FormazioneIniziale(from: decoder)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(fronte, forKey: .fronte)
+        try formazione.encode(to: encoder)
+    }
 }
 
 /// I VALORI DELLE NOTIZIE D'INVERNO (01 §5.9.1.6, §5.9.1.7; decisione del titolare del 4 dicembre 2026;
@@ -449,9 +499,13 @@ public enum CaricatoreRegno {
     /// - Parameter miglioramentiNoti: le chiavi dei miglioramenti validi (`miglioramenti.json`).
     /// - Parameter assetti: gli assetti ammessi (`assetti.json`), contro cui si verificano la misura
     ///   delle leve e la ripartizione delle forze iniziali (01 §4.7; incarico 33).
+    /// - Parameter mappeNote: gli identificatori delle mappe caricate (`CaricatoreCampagna`), contro cui
+    ///   si verifica la mappa di ogni fronte (incarico 36). Nullo, la verifica non si fa: è il caso di
+    ///   chi carica il regno senza la campagna.
     public static func carica(da cartella: URL, archetipiNoti: Set<IdentificatoreDati>,
                               miglioramentiNoti: Set<IdentificatoreDati>,
-                              assetti: Assetti) throws -> ValoriRegno {
+                              assetti: Assetti,
+                              mappeNote: Set<IdentificatoreDati>? = nil) throws -> ValoriRegno {
         let url = cartella.appendingPathComponent(nomeFile)
         guard let dati = try? Data(contentsOf: url) else {
             throw ErroreDati(chiave: "errore.dati.file_mancante", file: nomeFile)
@@ -467,7 +521,8 @@ public enum CaricatoreRegno {
         }
         valori.nomiDelleUnita = nomi.chiavi
         valori.assetti = assetti
-        try valida(valori, archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti, assetti: assetti)
+        try valida(valori, archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti, assetti: assetti,
+                   mappeNote: mappeNote)
         return valori
     }
 
@@ -476,7 +531,8 @@ public enum CaricatoreRegno {
     }
 
     static func valida(_ valori: ValoriRegno, archetipiNoti: Set<IdentificatoreDati>,
-                       miglioramentiNoti: Set<IdentificatoreDati>, assetti: Assetti) throws {
+                       miglioramentiNoti: Set<IdentificatoreDati>, assetti: Assetti,
+                       mappeNote: Set<IdentificatoreDati>? = nil) throws {
         let risorse = Set(Risorsa.allCases.map(\.rawValue))
         // Il calendario: almeno una giornata per stagione, o l'anno non avrebbe campagna (01 §5.9).
         guard valori.giornatePerStagione >= 1 else { throw rifiuto("giornate_per_stagione") }
@@ -581,10 +637,44 @@ public enum CaricatoreRegno {
               valori.nomiDelleUnita.count >= valori.forzeIniziali.count else {
             throw ErroreDati(chiave: "errore.dati.nomi_gruppi_incoerenti", file: fileDeiNomi)
         }
-        // I fronti: almeno uno, identificatori unici.
+        // I fronti: almeno uno, identificatori unici; ciascuno ha la PROPRIA mappa, che nessun altro
+        // fronte usa (01 §5.6.9: ogni fronte ha la propria mappa a caselle), e quella mappa esiste.
         guard !valori.fronti.isEmpty,
-              Set(valori.fronti.map(\.identificatore)).count == valori.fronti.count else {
+              Set(valori.fronti.map(\.identificatore)).count == valori.fronti.count,
+              Set(valori.fronti.map(\.mappa)).count == valori.fronti.count else {
             throw rifiuto("fronti")
+        }
+        if let mappeNote {
+            for fronte in valori.fronti where !mappeNote.contains(fronte.mappa) {
+                throw rifiuto(fronte.mappa)
+            }
+        }
+        // Le forze con cui il regno avversario comincia (RDA-163; incarico 36): se dichiarate, ogni
+        // formazione presidia un fronte che esiste, ogni fronte ha almeno una formazione ARMATA — o la
+        // prima campagna su quel fronte non si potrebbe aprire (01 §5.9.1.8.1) —, e ciascuna è coerente
+        // come quelle del giocatore: reparti con atomi positivi, archetipi noti, ripartizione ammessa.
+        let presidi = valori.avversari.forzeIniziali
+        if !presidi.isEmpty {
+            let noti = Set(valori.fronti.map(\.identificatore))
+            guard presidi.allSatisfy({ noti.contains($0.fronte) }) else { throw rifiuto("avversari.forze_iniziali") }
+            for fronte in valori.fronti {
+                guard presidi.contains(where: { $0.fronte == fronte.identificatore && $0.formazione.categoria == "armato" })
+                else { throw rifiuto("avversari.forze_iniziali") }
+            }
+            for presidio in presidi {
+                let formazione = presidio.formazione
+                guard !formazione.composizione.isEmpty,
+                      formazione.composizione.allSatisfy({ $0.atomi >= 1 && archetipiNoti.contains($0.archetipo) })
+                else { throw rifiuto("avversari.forze_iniziali") }
+                for reparto in formazione.composizione {
+                    guard let ripartizione = reparto.ripartizione else { continue }
+                    let negliSciami = ripartizione.reduce(0, +)
+                    guard let minima = assetti.tagliaMinima(di: reparto.archetipo),
+                          ripartizione.allSatisfy({ assetti.ammette($0, per: reparto.archetipo) }),
+                          negliSciami <= reparto.atomi, reparto.atomi - negliSciami < minima
+                    else { throw rifiuto("avversari.forze_iniziali") }
+                }
+            }
         }
         // Le forze iniziali: almeno una formazione armata, o nessuna campagna potrebbe concludersi
         // altrimenti che per annientamento immediato; reparti con atomi positivi e archetipi noti.

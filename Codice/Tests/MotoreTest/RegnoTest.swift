@@ -47,8 +47,8 @@ final class RegnoTest: XCTestCase {
                              pesi: ["denaro": Scalato(intero: 2), "animali": Scalato(millesimi: 10)],
                              effetto: .reclutaReparto(archetipo: "cavalleria_manovrata", atomi: 3)),
             ],
-            fronti: [FronteDelRegno(identificatore: "guado", scenario: "campagna_piccola"),
-                     FronteDelRegno(identificatore: "pianura_lunga", scenario: "campagna_grande")],
+            fronti: [FronteDelRegno(identificatore: "guado", mappa: "guado"),
+                     FronteDelRegno(identificatore: "pianura_lunga", mappa: "pianura_lunga")],
             faseIniziale: .arcaica,
             forzeIniziali: [
                 FormazioneIniziale(categoria: "armato", composizione: [.init(archetipo: "fanteria_leggera", atomi: 6)]),

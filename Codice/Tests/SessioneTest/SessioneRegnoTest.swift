@@ -46,7 +46,7 @@ final class SessioneRegnoTest: XCTestCase {
                                     "metalli": Scalato(intero: 2)],
                              effetto: .reclutaReparto(archetipo: "fanteria_pesante", atomi: 8)),
             ],
-            fronti: [FronteDelRegno(identificatore: "pianura_lunga", scenario: "campagna_grande")],
+            fronti: [FronteDelRegno(identificatore: "pianura_lunga", mappa: "pianura_lunga")],
             faseIniziale: .arcaica,
             forzeIniziali: [
                 FormazioneIniziale(categoria: "armato", composizione: [.init(archetipo: "fanteria_leggera", atomi: 6)]),

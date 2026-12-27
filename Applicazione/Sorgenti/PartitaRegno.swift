@@ -56,15 +56,11 @@ final class PartitaRegno {
             versioniCompatibili: ambiente.valori.versioniCompatibili)
     }
 
-    /// Gli scenari dei fronti (incarico 33): danno ai regni avversari le forze con cui cominciano. Un
-    /// fronte il cui scenario non si carica resta senza regno avversario, e la sua campagna trova le
-    /// forze dello scenario com'era fino alla build 33.
+    /// Le basi dei fronti (incarico 36): di ogni fronte la sola mappa, che i valori del regno dichiarano.
+    /// Le forze avversarie le dichiarano gli stessi valori, e le caselle le dà la regola d'apertura: il
+    /// regno non legge più gli scenari delle campagne di prova.
     private static func scenariDeiFronti(_ ambiente: Ambiente) -> [IdentificatoreDati: ScenarioCampagna] {
-        var esito: [IdentificatoreDati: ScenarioCampagna] = [:]
-        for fronte in ambiente.valoriRegno.fronti {
-            esito[fronte.identificatore] = try? PartitaCampagna.scenario(chiave: fronte.scenario)
-        }
-        return esito
+        MotoreRegno.basiDeiFronti(di: ambiente.valoriRegno)
     }
 
     // MARK: - Letture
@@ -105,18 +101,18 @@ final class PartitaRegno {
 
     // MARK: - La campagna dell'anno (RDA-162, RDA-166)
 
-    /// Lo scenario che dà a un fronte la mappa e le forze avversarie.
+    /// La base di un fronte: la sua mappa (incarico 36).
     private func scenario(delFronte fronte: IdentificatoreDati) throws -> ScenarioCampagna {
         guard let voce = valori.fronte(fronte) else {
             throw FabbricaCampagna.ErroreScenario.mappaIgnota(fronte)
         }
-        return try PartitaCampagna.scenario(chiave: voce.scenario)
+        return MotoreRegno.base(del: voce)
     }
 
     /// Le dimensioni della mappa di un fronte, per dichiararle quando lo si sceglie.
     func mappa(delFronte fronte: IdentificatoreDati) -> FormatoMappa? {
-        guard let scenario = try? scenario(delFronte: fronte),
-              let definizione = ambiente.valoriCampagna.mappe[scenario.mappa] else { return nil }
+        guard let voce = valori.fronte(fronte),
+              let definizione = ambiente.valoriCampagna.mappe[voce.mappa] else { return nil }
         return ambiente.valoriCampagna.formatiMappa[definizione.formato]
     }
 

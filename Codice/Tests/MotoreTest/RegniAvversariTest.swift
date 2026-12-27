@@ -25,7 +25,7 @@ final class RegniAvversariTest: XCTestCase {
                                                  assetti: valori.assetti)
         let dati = try Data(contentsOf: Contenuti.valoriDiFabbrica.appendingPathComponent("scenari-campagna.json"))
         scenari = try JSONDecoder().decode([String: ScenarioCampagna].self, from: dati)
-        motore = MotoreRegno(valori: valoriRegno, fronti: MotoreRegno.fronti(di: valoriRegno, scenari: scenari))
+        motore = MotoreRegno.delGioco(valori: valoriRegno)
     }
 
     private func atomiArmati(_ forze: ForzeDelRegno) -> Int {
@@ -102,18 +102,36 @@ final class RegniAvversariTest: XCTestCase {
 
     // MARK: - RDA-163: in primavera il fronte si trova davanti il presidio del regno avversario
 
-    func test_RDA_163_il_primo_anno_il_fronte_e_lo_scenario_di_sempre() throws {
+    /// Rifatto nell'incarico 36. Fino alla build 35 il primo anno ogni fronte era, gruppo per gruppo e
+    /// casella per casella, lo scenario di prova a cui rimandava. Ora il fronte è un luogo — la sua mappa —
+    /// e ciò che vi si trova sono le forze che i valori del regno dichiarano per il regno avversario su
+    /// quel fronte, nelle caselle che dà la regola d'apertura.
+    func test_RDA_163_il_primo_anno_il_fronte_trova_le_forze_che_il_regno_avversario_dichiara() throws {
         let stato = try motore.statoIniziale()
         let calendario = CalendarioDiCampagna(anno: 1, giornatePerStagione: valoriRegno.giornatePerStagione)
         for fronte in valoriRegno.fronti {
-            let base = try XCTUnwrap(scenari[fronte.scenario])
-            let conIlRegno = try PonteRegnoCampagna.scenario(
+            let base = MotoreRegno.base(del: fronte)
+            XCTAssertTrue(base.gruppiGiocatore.isEmpty && base.gruppiAvversario.isEmpty && base.forzeNemiche.isEmpty,
+                          "\(fronte.identificatore): la base di un fronte del gioco è la sola mappa")
+            XCTAssertEqual(base.mappa, fronte.mappa)
+            let scenario = try PonteRegnoCampagna.scenario(
                 delFronte: base, forze: stato.forze, avversarie: stato.regnoAvversario?.forze(sul: fronte.identificatore),
                 calendario: calendario, valori: valoriCampagna)
-            let comera = try PonteRegnoCampagna.scenario(delFronte: base, forze: stato.forze,
-                                                          calendario: calendario, valori: valoriCampagna)
-            XCTAssertEqual(conIlRegno, comera, "\(fronte.identificatore): il primo anno nulla cambia per chi gioca")
-            XCTAssertEqual(conIlRegno.gruppiAvversario, base.gruppiAvversario)
+            let dichiarate = valoriRegno.avversari.forzeIniziali.filter { $0.fronte == fronte.identificatore }
+            XCTAssertFalse(dichiarate.isEmpty, fronte.identificatore)
+            XCTAssertEqual(scenario.gruppiAvversario.map(\.categoria), dichiarate.map(\.formazione.categoria),
+                           "\(fronte.identificatore): le formazioni dichiarate, nel loro ordine")
+            XCTAssertEqual(scenario.gruppiAvversario.map { $0.composizione.map(\.atomi) },
+                           dichiarate.map { $0.formazione.composizione.map(\.atomi) })
+            XCTAssertEqual(scenario.gruppiAvversario.map { $0.composizione.map(\.archetipo) },
+                           dichiarate.map { $0.formazione.composizione.map(\.archetipo) })
+            // Senza un regno avversario la base di un fronte del gioco non ha contro chi combattere.
+            XCTAssertThrowsError(try PonteRegnoCampagna.scenario(delFronte: base, forze: stato.forze,
+                                                                 calendario: calendario, valori: valoriCampagna)) {
+                XCTAssertEqual($0 as? PonteRegnoCampagna.Errore, .fronteSenzaAvversarioArmato)
+            }
+            XCTAssertNoThrow(try FabbricaCampagna.crea(scenario: scenario, valori: valoriCampagna,
+                                                       archetipiNoti: Set(valori.archetipi.keys)), fronte.identificatore)
         }
     }
 
@@ -334,8 +352,9 @@ final class RegniAvversariTest: XCTestCase {
                 fronti: valoriRegno.fronti, faseIniziale: valoriRegno.faseIniziale, forzeIniziali: valoriRegno.forzeIniziali,
                 stazioniPerStagione: valoriRegno.stazioniPerStagione, linguette: valoriRegno.linguette,
                 mantenimento: valoriRegno.mantenimento, nomiDelleUnita: valoriRegno.nomiDelleUnita,
-                avversari: ValoriAvversari(quotaEntrata: quota), notizie: valoriRegno.notizie)
-            let m = MotoreRegno(valori: valori, fronti: MotoreRegno.fronti(di: valori, scenari: scenari))
+                avversari: ValoriAvversari(quotaEntrata: quota, forzeIniziali: valoriRegno.avversari.forzeIniziali),
+                notizie: valoriRegno.notizie)
+            let m = MotoreRegno.delGioco(valori: valori)
             return m.applica(.attendiInverno, stato: try m.statoIniziale()).0
         }
         let pari = try regno(quota: .uno), meta = try regno(quota: Scalato(millesimi: 500))

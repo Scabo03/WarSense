@@ -663,7 +663,7 @@ public struct BancoRegno: Sendable {
     public init(valoriRegno: ValoriRegno, motoreCampagna: MotoreCampagna, valoriCampagna: ValoriCampagna,
                 scenari: [String: ScenarioCampagna], tatticoPari: Bool = false, conGliAvversari: Bool = true) {
         motoreRegno = MotoreRegno(valori: valoriRegno,
-                                  fronti: conGliAvversari ? MotoreRegno.fronti(di: valoriRegno, scenari: scenari) : [:])
+                                  fronti: conGliAvversari ? MotoreRegno.basiDeiFronti(di: valoriRegno) : [:])
         misura = MisuraFrequenzaBattaglie(motore: motoreCampagna, valoriCampagna: valoriCampagna, tatticoPari: tatticoPari)
         self.valoriCampagna = valoriCampagna
         self.scenari = scenari
@@ -672,6 +672,12 @@ public struct BancoRegno: Sendable {
     public enum Errore: Error, Equatable {
         case fronteSenzaScenario(String)
     }
+
+    /// Lo scenario di prova che fino alla build 35 dava a ciascun fronte la mappa e lo schieramento
+    /// avversario: serve soltanto al banco senza regno avversario, che non ha altre forze nemiche.
+    static let scenarioDiProva: [String: String] = [
+        "guado": "campagna_piccola", "istmo": "campagna_media", "pianura_lunga": "campagna_grande",
+    ]
 
     private func mappa(_ riserve: Riserve) -> [String: Int] {
         var m: [String: Int] = [:]
@@ -787,7 +793,18 @@ public struct BancoRegno: Sendable {
             var gruppiRientrati = 0, gruppiAvversariRientrati = 0, atomiAvversariRientratiInPatria = 0
             var dopoIlRientro: [ChiaveDellaSpecie: Int] = [:]
             if motoreRegno.valida(.apriCampagna(fronte: fronte.identificatore), stato: stato).eValido {
-                guard let base = scenari[fronte.scenario] else { throw Errore.fronteSenzaScenario(fronte.scenario) }
+                // La base del fronte: la sua mappa (incarico 36). Nel banco SENZA regno avversario le forze
+                // nemiche non le dà nessuno: valgono allora quelle dello scenario di prova che fino alla
+                // build 35 era lo scenario di quel fronte.
+                let base: ScenarioCampagna
+                if stato.regnoAvversario == nil {
+                    guard let chiave = Self.scenarioDiProva[fronte.identificatore], let diProva = scenari[chiave] else {
+                        throw Errore.fronteSenzaScenario(fronte.identificatore)
+                    }
+                    base = diProva
+                } else {
+                    base = MotoreRegno.base(del: fronte)
+                }
                 var prima = stato
                 _ = applica(.apriCampagna(fronte: fronte.identificatore))
                 sorveglia(prima, .aperturaDellaCampagna)

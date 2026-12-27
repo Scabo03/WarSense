@@ -58,10 +58,18 @@ public enum PonteRegnoCampagna {
     ///
     /// LE FORZE AVVERSARIE (decisione del titolare del 22 novembre 2026, RDA-163; incarico 33): se c'è
     /// un regno avversario, ciò che il giocatore si trova davanti è il presidio che quel regno ha su
-    /// quel fronte — le formazioni che ci sono e le reclute pronte in primavera —, e non più i gruppi
-    /// dello scenario. Entrano nelle caselle dello scenario, nel suo ordine, e poi in quelle libere
-    /// nell'ordine in cui vi entrerebbe chi viene dalla patria avversaria. Senza un regno avversario
-    /// (`avversarie` nullo) lo scenario resta com'era.
+    /// quel fronte — le formazioni che ci sono e le reclute pronte in primavera —, e non i gruppi che
+    /// la base dichiara. Entrano nelle caselle che la base dichiara per l'avversario, se ne dichiara, e
+    /// poi in quelle libere nell'ordine in cui vi entrerebbe chi viene dalla patria avversaria. Senza un
+    /// regno avversario (`avversarie` nullo) valgono i gruppi avversari della base: è la forma delle
+    /// prove che non riguardano il regno avversario.
+    ///
+    /// LA REGOLA D'APERTURA (01 §5.2.1.1; incarico 36), una per le due parti: sulla PRIMA casella — il
+    /// quartier generale, quando la base non ne dichiara, com'è nei fronti del gioco — comincia la
+    /// formazione ARMATA PIÙ NUMEROSA (decisione del titolare sulla proposta dell'incarico 35, domanda 1;
+    /// chiude S32a); le altre prendono le caselle che seguono, nell'ordine in cui il regno le conserva.
+    /// L'ordine dei gruppi nello scenario — e quindi dei loro identificatori — resta quello del regno:
+    /// cambia soltanto chi sta in quale casella.
     public static func scenario(delFronte base: ScenarioCampagna, forze: ForzeDelRegno,
                                 avversarie: ForzeDelRegno? = nil,
                                 calendario: CalendarioDiCampagna,
@@ -77,7 +85,9 @@ public enum PonteRegnoCampagna {
         guard formazioni.contains(where: { $0.categoria.eArmata }) else {
             throw Errore.nessunaFormazioneArmata
         }
-        guard base.gruppiAvversario.contains(where: { $0.categoria == "armato" }) else {
+        // Senza un regno avversario le forze nemiche sono quelle che la base dichiara, e ne serve una
+        // armata; con un regno avversario la base è soltanto un luogo (incarico 36).
+        guard nemiche != nil || base.gruppiAvversario.contains(where: { $0.categoria == "armato" }) else {
             throw Errore.fronteSenzaAvversarioArmato
         }
         guard let definizione = valori.mappe[base.mappa] else { throw Errore.mappaIgnota(base.mappa) }
@@ -147,8 +157,9 @@ public enum PonteRegnoCampagna {
         }
 
         var gruppi: [ScenarioCampagna.GruppoIniziale] = []
-        for (indice, formazione) in formazioni.enumerated() where indice < caselle.count {
-            let casella = caselle[indice]
+        let posti = caselleDApertura(formazioni, caselle: caselle)
+        for (indice, formazione) in formazioni.enumerated() {
+            guard let casella = posti[indice] else { continue }
             let (categoria, competenza, carico, soglia) = dichiarata(formazione.categoria)
             gruppi.append(.init(riga: casella.riga, colonna: casella.colonna,
                                 composizione: formazione.composizione.map(ScenarioCampagna.RepartoIniziale.init),
@@ -183,8 +194,10 @@ public enum PonteRegnoCampagna {
             // bastassero, le armate avversarie confluiscono anziché sparire.
             while (self_nemiche() ?? []).count > caselleAvversarie.count, confluisconoLeAvversarie() {}
             gruppiAvversari = []
-            for (indice, formazione) in (self_nemiche() ?? nemiche).enumerated() where indice < caselleAvversarie.count {
-                let casella = caselleAvversarie[indice]
+            let schierate = self_nemiche() ?? nemiche
+            let postiAvversari = caselleDApertura(schierate, caselle: caselleAvversarie)
+            for (indice, formazione) in schierate.enumerated() {
+                guard let casella = postiAvversari[indice] else { continue }
                 let (categoria, competenza, carico, soglia) = dichiarata(formazione.categoria)
                 gruppiAvversari.append(.init(riga: casella.riga, colonna: casella.colonna,
                                              composizione: formazione.composizione.map(ScenarioCampagna.RepartoIniziale.init),
@@ -201,6 +214,27 @@ public enum PonteRegnoCampagna {
                                 nomiRiservati: restano.map(\.nome),
                                 arrivi: arrivi,
                                 regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione))
+    }
+
+    /// LA REGOLA D'APERTURA (01 §5.2.1.1; incarico 36): a ciascuna formazione, nell'ordine dato, la sua
+    /// casella fra quelle disponibili, nell'ordine dato. La prima casella va alla formazione ARMATA con più
+    /// atomi — a parità, alla prima nell'ordine —; le altre formazioni prendono le caselle che seguono,
+    /// nel loro ordine. Nullo per chi resta senza casella. Senza formazioni armate l'ordine resta com'è.
+    public static func caselleDApertura(_ formazioni: [FormazioneDelRegno], caselle: [Cella]) -> [Cella?] {
+        var ordine = Array(formazioni.indices)
+        var prima: Int?
+        for indice in formazioni.indices where formazioni[indice].categoria.eArmata {
+            if prima.map({ formazioni[indice].atomiTotali > formazioni[$0].atomiTotali }) ?? true { prima = indice }
+        }
+        if let prima {
+            ordine.removeAll { $0 == prima }
+            ordine.insert(prima, at: 0)
+        }
+        var posti = [Cella?](repeating: nil, count: formazioni.count)
+        for (posizione, indice) in ordine.enumerated() where posizione < caselle.count {
+            posti[indice] = caselle[posizione]
+        }
+        return posti
     }
 
     /// Dove sono, sul fronte di una campagna APERTA, le formazioni che il regno vi ha mandato (02
@@ -304,6 +338,18 @@ public enum PonteRegnoCampagna {
         var presidi: [IdentificatoreDati: IdentificatoreDati] = [:]
         for (indice, fronte) in fronteDi.enumerated() { presidi[nomi[indice]] = fronte }
         return (forze, presidi)
+    }
+
+    /// LE FORZE E I PRESIDI CON CUI IL REGNO AVVERSARIO COMINCIA, COME I VALORI DEL REGNO LI DICHIARANO
+    /// (RDA-163; incarico 36): le formazioni nell'ordine dichiarato, coi nomi interni, e per ciascun nome
+    /// il fronte che presidia. È la via del gioco; quella qui sopra resta alle prove che danno a un
+    /// fronte una base con uno schieramento avversario fisso.
+    public static func avversarioIniziale(dichiarato presidi: [PresidioIniziale], nomi: [IdentificatoreDati]) throws
+        -> (forze: ForzeDelRegno, presidi: [IdentificatoreDati: IdentificatoreDati]) {
+        let forze = try ForzeDelRegno.iniziali(presidi.map(\.formazione), nomi: nomi)
+        var fronteDi: [IdentificatoreDati: IdentificatoreDati] = [:]
+        for (indice, presidio) in presidi.enumerated() { fronteDi[nomi[indice]] = presidio.fronte }
+        return (forze, fronteDi)
     }
 
     /// LE FORZE CHE UNO SCENARIO DÀ ALL'AVVERSARIO, come formazioni con cui un regno comincia (incarico

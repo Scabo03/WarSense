@@ -268,20 +268,28 @@ final class CampagnaDelRegnoTest: XCTestCase {
         return try ForzeDelRegno.iniziali(regno.forzeIniziali, nomi: regno.nomiDelleUnita)
     }
 
-    func test_sul_fronte_dell_istmo_il_primo_anno_e_lo_scenario_di_oggi_col_calendario() throws {
+    func test_sulla_base_dell_istmo_di_prova_le_forze_del_regno_prendono_le_sue_caselle_con_la_regola_d_apertura() throws {
         let base = try scenarioDiFabbrica("campagna_media")
         let scenario = try PonteRegnoCampagna.scenario(delFronte: base, forze: try forzeDiFabbrica(),
                                                        calendario: dueGiornate, valori: valoriCampagna)
-        // Le forze iniziali del regno sono quelle dello scenario medio, nelle stesse caselle; dall'incarico
+        // Le forze iniziali del regno sono, reparto per reparto, quelle dello scenario medio; dall'incarico
         // 31 ciascun gruppo porta in più il NOME della propria formazione, e dall'incarico 33 i reparti delle
         // formazioni armate portano la RIPARTIZIONE in sciami con cui il regno le ha organizzate (01 §4.1.1).
+        // Le CASELLE sono quelle che la base dichiara, con la regola d'apertura (01 §5.2.1.1; incarico 36):
+        // la prima — il quartier generale — va a Falco, la formazione armata più numerosa; Corvo e Lupo
+        // prendono le due che seguono; la ricognizione e la non armata restano dov'erano. Fino alla build
+        // 35 ogni formazione prendeva la casella del gruppo dello scenario che le corrispondeva.
         let nomi = ["corvo", "lupo", "falco", "orso", "cervo"]
         XCTAssertEqual(base.gruppiGiocatore.count, nomi.count)
-        let attesi = zip(base.gruppiGiocatore, nomi).map { gruppo, nome in
-            ScenarioCampagna.GruppoIniziale(riga: gruppo.riga, colonna: gruppo.colonna, composizione: gruppo.composizione,
-                                            categoria: gruppo.categoria, competenza: gruppo.competenza,
-                                            carico: gruppo.carico, sogliaProtezione: gruppo.sogliaProtezione,
-                                            nome: nome)
+        let caselle = base.gruppiGiocatore.map(\.casella)
+        XCTAssertEqual(caselle[0], Cella(riga: 6, colonna: 3), "la prima casella della base è il quartier generale")
+        let posti = [caselle[1], caselle[2], caselle[0], caselle[3], caselle[4]]
+        let attesi = zip(zip(base.gruppiGiocatore, nomi), posti).map { coppia, casella in
+            let (gruppo, nome) = coppia
+            return ScenarioCampagna.GruppoIniziale(riga: casella.riga, colonna: casella.colonna, composizione: gruppo.composizione,
+                                                   categoria: gruppo.categoria, competenza: gruppo.competenza,
+                                                   carico: gruppo.carico, sogliaProtezione: gruppo.sogliaProtezione,
+                                                   nome: nome)
         }
         let senzaRipartizione = scenario.gruppiGiocatore.map { gruppo in
             ScenarioCampagna.GruppoIniziale(
@@ -292,7 +300,7 @@ final class CampagnaDelRegnoTest: XCTestCase {
                 sogliaProtezione: gruppo.sogliaProtezione, nome: gruppo.nome)
         }
         XCTAssertEqual(senzaRipartizione, attesi,
-                       "le forze iniziali del regno sono quelle dello scenario medio, nelle stesse caselle")
+                       "le forze iniziali del regno sono quelle dello scenario medio, nelle caselle della regola d'apertura")
         XCTAssertEqual(scenario.gruppiGiocatore.map { $0.composizione.map(\.ripartizione) },
                        [[[6]], [[18], [8]], [[12, 12], [6, 6]], [nil], [nil]],
                        "le formazioni armate partono organizzate in patria; le altre si raggruppano da sé")
@@ -316,7 +324,11 @@ final class CampagnaDelRegnoTest: XCTestCase {
         let scenario = try PonteRegnoCampagna.scenario(delFronte: base, forze: forze,
                                                        calendario: dueGiornate, valori: valoriCampagna)
         XCTAssertEqual(scenario.gruppiGiocatore.count, forze.formazioni.count, "partono tutte")
-        XCTAssertEqual(Array(scenario.gruppiGiocatore.map(\.casella).prefix(4)), base.gruppiGiocatore.map(\.casella))
+        // Le quattro caselle della base, con la regola d'apertura (01 §5.2.1.1; incarico 36): la prima a
+        // Falco, la formazione armata più numerosa; le altre a chi resta, nell'ordine del regno.
+        let dellaBase = base.gruppiGiocatore.map(\.casella)
+        XCTAssertEqual(Array(scenario.gruppiGiocatore.map(\.casella).prefix(4)),
+                       [dellaBase[1], dellaBase[2], dellaBase[0], dellaBase[3]])
         let stato = try FabbricaCampagna.crea(scenario: scenario, valori: valoriCampagna,
                                               archetipiNoti: Set(valori.archetipi.keys))
         let quinta = scenario.gruppiGiocatore[4].casella

@@ -54,7 +54,7 @@ final class RegnoSecondaTappaTest: XCTestCase {
                              pesi: ["denaro": Scalato(millesimi: 200)],
                              durata: 1, effetto: .mantieniMiglioramento(miglioramento: "addestramento_mirato")),
             ],
-            fronti: [FronteDelRegno(identificatore: "guado", scenario: "campagna_piccola")],
+            fronti: [FronteDelRegno(identificatore: "guado", mappa: "guado")],
             faseIniziale: .arcaica,
             forzeIniziali: [
                 FormazioneIniziale(categoria: "armato", composizione: [.init(archetipo: "fanteria_leggera", atomi: 6)]),
