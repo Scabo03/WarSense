@@ -77,14 +77,16 @@ final class RegoleCampagnaTest: XCTestCase {
         }
     }
 
-    func test_01_5_1_i_tre_formati_stanno_nei_dati_e_non_nel_codice() throws {
-        // Le dimensioni non compaiono nel programma: si leggono dai valori (00 §13.1).
+    func test_01_5_1_i_formati_stanno_nei_dati_e_non_nel_codice() throws {
+        // Le dimensioni non compaiono nel programma: si leggono dai valori (00 §13.1). Dall'incarico 36 i
+        // formati sono quattro: ai tre di 01 §5.1 si aggiunge l'otto per otto di 01 §5.14.5 e §5.14.5.1, che
+        // il fronte del guado usa (chiude S5).
         let identificatori = Set(valoriCampagna.formatiMappa.keys)
-        XCTAssertEqual(identificatori.count, 3, "tre formati fissi (01 §5.1)")
+        XCTAssertEqual(identificatori.count, 4, "quattro formati fissi (01 §5.1)")
         let lati = valoriCampagna.formatiMappa.values
             .map { [$0.righe, $0.colonne] }.sorted { $0[0] < $1[0] }
-        XCTAssertEqual(lati, [[4, 4], [6, 6], [10, 10]],
-                       "quattro per quattro, sei per sei, dieci per dieci (01 §5.1)")
+        XCTAssertEqual(lati, [[4, 4], [6, 6], [8, 8], [10, 10]],
+                       "quattro per quattro, sei per sei, otto per otto, dieci per dieci (01 §5.1)")
     }
 
     func test_00_11_5_ordine_di_lettura_da_ovest_a_est_e_dall_alto_in_basso() throws {

@@ -81,6 +81,9 @@ public struct SondaInvariantiRegno: Sendable {
         /// dopo il rientro, nella formazione che l'esito dice averli accolti — o, se nessuna li accoglie, in
         /// una formazione propria col nome del gruppo — (01 §4.10.2; incarico 34).
         case rientratiNonAccolti
+        /// All'apertura di una campagna del regno il quartier generale di una parte non ha sopra la sua
+        /// formazione armata più numerosa (01 §5.2.1.1; S32a; incarico 36).
+        case aperturaSenzaLaFormazionePiuNumerosa
     }
 
     public init() {}
@@ -117,7 +120,26 @@ public struct SondaInvariantiRegno: Sendable {
         case .notiziaFalsa: return "notizia_falsa"
         case .notiziaCerta: return "notizia_certa"
         case .rientratiNonAccolti: return "rientrati_non_accolti"
+        case .aperturaSenzaLaFormazionePiuNumerosa: return "apertura_senza_la_formazione_piu_numerosa"
         }
+    }
+
+    /// L'APERTURA (01 §5.2.1.1; decisione del titolare sulla proposta dell'incarico 35; S32a; incarico 36),
+    /// controllata sullo scenario che il ponte ha composto, contando qui per conto proprio: sul quartier
+    /// generale di ciascuna parte sta un suo gruppo armato, e nessun altro suo gruppo armato ha più atomi.
+    /// Vale per le campagne il cui fronte non dichiara caselle: quelle del gioco.
+    public func controllaLApertura(scenario: ScenarioCampagna, valori: ValoriCampagna) -> [Violazione] {
+        guard let definizione = valori.mappe[scenario.mappa] else { return [.aperturaSenzaLaFormazionePiuNumerosa] }
+        func atomi(_ gruppo: ScenarioCampagna.GruppoIniziale) -> Int { gruppo.composizione.reduce(0) { $0 + $1.atomi } }
+        let sedi = [(scenario.gruppiGiocatore, definizione.quartierGenerali.giocatore),
+                    (scenario.gruppiAvversario, definizione.quartierGenerali.avversario)]
+        for (gruppi, sede) in sedi {
+            let armati = gruppi.filter { $0.categoria == "armato" }
+            guard let massimo = armati.map(atomi).max() else { continue }
+            guard let sopra = armati.first(where: { $0.riga == sede.riga && $0.colonna == sede.colonna }),
+                  atomi(sopra) == massimo else { return [.aperturaSenzaLaFormazionePiuNumerosa] }
+        }
+        return []
     }
 
     // MARK: - I regni avversari e le notizie (incarico 33)

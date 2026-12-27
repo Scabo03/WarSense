@@ -1,0 +1,409 @@
+[
+ {
+  "identificatore": "metodico",
+  "regno": {
+   "fronte": "piu_debole",
+   "in_patria": "non_armata",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": true,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "aggira",
+   "entra": true,
+   "evita": true,
+   "guardie": 1,
+   "armate": 3,
+   "riprende": true,
+   "ritirata": null,
+   "riordina": true,
+   "esplora": true,
+   "imbosca": true,
+   "esitazione": 100,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": null
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ },
+ {
+  "identificatore": "diretto",
+  "regno": {
+   "fronte": "rotazione",
+   "in_patria": "nessuno",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": false,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "dritta",
+   "entra": true,
+   "evita": false,
+   "guardie": 0,
+   "armate": 1,
+   "riprende": false,
+   "ritirata": null,
+   "riordina": false,
+   "esplora": true,
+   "imbosca": false,
+   "esitazione": 100,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": null
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ },
+ {
+  "identificatore": "attendista",
+  "regno": {
+   "fronte": "rotazione",
+   "in_patria": "nessuno",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": false,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "dritta",
+   "entra": false,
+   "evita": true,
+   "guardie": 0,
+   "armate": 2,
+   "riprende": false,
+   "ritirata": null,
+   "riordina": false,
+   "esplora": true,
+   "imbosca": false,
+   "esitazione": 100,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": null
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ },
+ {
+  "identificatore": "difensore",
+  "regno": {
+   "fronte": "piu_debole",
+   "in_patria": "non_armata",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": false,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "difende",
+   "entra": false,
+   "evita": true,
+   "guardie": 1,
+   "armate": 2,
+   "riprende": true,
+   "ritirata": null,
+   "riordina": false,
+   "esplora": true,
+   "imbosca": true,
+   "esitazione": 0,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": null
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ },
+ {
+  "identificatore": "aggiratore",
+  "regno": {
+   "fronte": "piu_debole",
+   "in_patria": "nessuno",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": false,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "aggira",
+   "entra": true,
+   "evita": true,
+   "guardie": 0,
+   "armate": 2,
+   "riprende": true,
+   "ritirata": null,
+   "riordina": false,
+   "esplora": true,
+   "imbosca": false,
+   "esitazione": 100,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": null
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ },
+ {
+  "identificatore": "prudente",
+  "regno": {
+   "fronte": "piu_debole",
+   "in_patria": "riserva",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": false,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "dritta",
+   "entra": true,
+   "evita": true,
+   "guardie": 1,
+   "armate": 2,
+   "riprende": true,
+   "ritirata": 600,
+   "riordina": false,
+   "esplora": true,
+   "imbosca": false,
+   "esitazione": 100,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": 250
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ },
+ {
+  "identificatore": "manovriero",
+  "regno": {
+   "fronte": "piu_debole",
+   "in_patria": "non_armata",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": true,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "aggira",
+   "entra": true,
+   "evita": true,
+   "guardie": 1,
+   "armate": 3,
+   "riprende": true,
+   "ritirata": null,
+   "riordina": true,
+   "esplora": true,
+   "imbosca": true,
+   "esitazione": 100,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "manovriero",
+   "resa_alle_perdite": 0
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ },
+ {
+  "identificatore": "principiante",
+  "regno": {
+   "fronte": "a_caso",
+   "in_patria": "nessuno",
+   "leve": "leggere",
+   "quando_spende": "subito",
+   "addestra": false,
+   "mantiene": false
+  },
+  "campagna": {
+   "condotta": "dritta",
+   "entra": true,
+   "evita": false,
+   "guardie": 0,
+   "armate": null,
+   "riprende": false,
+   "ritirata": null,
+   "riordina": false,
+   "esplora": false,
+   "imbosca": false,
+   "esitazione": 300,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": 300
+  },
+  "errori": {
+   "gruppo_dimenticato": 150,
+   "casella_sbagliata": 80,
+   "avversario_non_visto": 200,
+   "occupazione_non_sentita": 500,
+   "notizie_non_ascoltate": 1000,
+   "inverno_interrotto": 300
+  }
+ },
+ {
+  "identificatore": "distratto",
+  "regno": {
+   "fronte": "piu_debole",
+   "in_patria": "non_armata",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": true,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "aggira",
+   "entra": true,
+   "evita": true,
+   "guardie": 1,
+   "armate": 3,
+   "riprende": true,
+   "ritirata": null,
+   "riordina": true,
+   "esplora": true,
+   "imbosca": true,
+   "esitazione": 100,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": null
+  },
+  "errori": {
+   "gruppo_dimenticato": 120,
+   "casella_sbagliata": 60,
+   "avversario_non_visto": 150,
+   "occupazione_non_sentita": 300,
+   "notizie_non_ascoltate": 300,
+   "inverno_interrotto": 150
+  }
+ },
+ {
+  "identificatore": "ordini_per_dodici_giornate",
+  "regno": {
+   "fronte": "rotazione",
+   "in_patria": "nessuno",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": false,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "dritta",
+   "entra": false,
+   "evita": true,
+   "guardie": 0,
+   "armate": null,
+   "riprende": false,
+   "ritirata": null,
+   "riordina": false,
+   "esplora": true,
+   "imbosca": false,
+   "esitazione": 0,
+   "giornate_di_ordini": 12
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": null
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ },
+ {
+  "identificatore": "specchio",
+  "regno": {
+   "fronte": "rotazione",
+   "in_patria": "nessuno",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": true,
+   "mantiene": true
+  },
+  "campagna": {
+   "condotta": "specchio",
+   "entra": true,
+   "evita": false,
+   "guardie": 0,
+   "armate": null,
+   "riprende": true,
+   "ritirata": null,
+   "riordina": false,
+   "esplora": true,
+   "imbosca": true,
+   "esitazione": 0,
+   "giornate_di_ordini": null
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": 0
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ }
+]

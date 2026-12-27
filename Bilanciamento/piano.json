@@ -1,0 +1,552 @@
+{
+ "anni": 10,
+ "semi": 200,
+ "profili": [],
+ "bivi": [
+  {
+   "identificatore": "fronte_del_terzo_anno",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "guado",
+     "forzature": [
+      {
+       "punto": "fronte",
+       "anno": 3,
+       "valore": "guado"
+      }
+     ]
+    },
+    {
+     "identificatore": "istmo",
+     "forzature": [
+      {
+       "punto": "fronte",
+       "anno": 3,
+       "valore": "istmo"
+      }
+     ]
+    },
+    {
+     "identificatore": "pianura_lunga",
+     "forzature": [
+      {
+       "punto": "fronte",
+       "anno": 3,
+       "valore": "pianura_lunga"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "notizie",
+   "profili": [
+    "metodico",
+    "diretto",
+    "aggiratore"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "sceglie_il_piu_debole",
+     "forzature": [
+      {
+       "punto": "fronte",
+       "valore": "piu_debole"
+      }
+     ]
+    },
+    {
+     "identificatore": "non_le_ascolta",
+     "forzature": [
+      {
+       "punto": "fronte",
+       "valore": "rotazione"
+      }
+     ]
+    },
+    {
+     "identificatore": "sceglie_il_piu_forte",
+     "forzature": [
+      {
+       "punto": "fronte",
+       "valore": "piu_forte"
+      }
+     ]
+    },
+    {
+     "identificatore": "sempre_lo_stesso_fronte",
+     "forzature": [
+      {
+       "punto": "fronte",
+       "valore": "sempre_lo_stesso"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "chi_resta_in_patria",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "nessuno",
+     "forzature": [
+      {
+       "punto": "patria",
+       "valore": "nessuno"
+      }
+     ]
+    },
+    {
+     "identificatore": "non_armata",
+     "forzature": [
+      {
+       "punto": "patria",
+       "valore": "non_armata"
+      }
+     ]
+    },
+    {
+     "identificatore": "riserva",
+     "forzature": [
+      {
+       "punto": "patria",
+       "valore": "riserva"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "che_cosa_reclutare",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "tutte",
+     "forzature": [
+      {
+       "punto": "leve",
+       "valore": "tutte"
+      }
+     ]
+    },
+    {
+     "identificatore": "leggere",
+     "forzature": [
+      {
+       "punto": "leve",
+       "valore": "leggere"
+      }
+     ]
+    },
+    {
+     "identificatore": "pesanti",
+     "forzature": [
+      {
+       "punto": "leve",
+       "valore": "pesanti"
+      }
+     ]
+    },
+    {
+     "identificatore": "cavalleria",
+     "forzature": [
+      {
+       "punto": "leve",
+       "valore": "cavalleria"
+      }
+     ]
+    },
+    {
+     "identificatore": "nessuna",
+     "forzature": [
+      {
+       "punto": "leve",
+       "valore": "nessuna"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "quando_spendere",
+   "profili": [
+    "metodico"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "subito",
+     "forzature": [
+      {
+       "punto": "quando_spende",
+       "valore": "subito"
+      }
+     ]
+    },
+    {
+     "identificatore": "distribuito",
+     "forzature": [
+      {
+       "punto": "quando_spende",
+       "valore": "distribuito"
+      }
+     ]
+    },
+    {
+     "identificatore": "tardi",
+     "forzature": [
+      {
+       "punto": "quando_spende",
+       "valore": "tardi"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "addestrare",
+   "profili": [
+    "metodico"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "addestra",
+     "forzature": [
+      {
+       "punto": "addestra",
+       "valore": "true"
+      }
+     ]
+    },
+    {
+     "identificatore": "non_addestra",
+     "forzature": [
+      {
+       "punto": "addestra",
+       "valore": "false"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "come_muoversi",
+   "profili": [
+    "metodico"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "dritta",
+     "forzature": [
+      {
+       "punto": "condotta",
+       "valore": "dritta"
+      }
+     ]
+    },
+    {
+     "identificatore": "aggira",
+     "forzature": [
+      {
+       "punto": "condotta",
+       "valore": "aggira"
+      }
+     ]
+    },
+    {
+     "identificatore": "difende",
+     "forzature": [
+      {
+       "punto": "condotta",
+       "valore": "difende"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "entrare_o_attendere",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "entra",
+     "forzature": [
+      {
+       "punto": "entra",
+       "valore": "true"
+      }
+     ]
+    },
+    {
+     "identificatore": "attende",
+     "forzature": [
+      {
+       "punto": "entra",
+       "valore": "false"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "guardia_al_quartier_generale",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "nessuna",
+     "forzature": [
+      {
+       "punto": "guardie",
+       "valore": "0"
+      }
+     ]
+    },
+    {
+     "identificatore": "una",
+     "forzature": [
+      {
+       "punto": "guardie",
+       "valore": "1"
+      }
+     ]
+    },
+    {
+     "identificatore": "due",
+     "forzature": [
+      {
+       "punto": "guardie",
+       "valore": "2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "riprendere_il_quartier_generale",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "torna",
+     "forzature": [
+      {
+       "punto": "riprende",
+       "valore": "true"
+      }
+     ]
+    },
+    {
+     "identificatore": "non_torna",
+     "forzature": [
+      {
+       "punto": "riprende",
+       "valore": "false"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "quanti_gruppi",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "non_riunisce",
+     "forzature": [
+      {
+       "punto": "armate",
+       "valore": "0"
+      }
+     ]
+    },
+    {
+     "identificatore": "uno",
+     "forzature": [
+      {
+       "punto": "armate",
+       "valore": "1"
+      }
+     ]
+    },
+    {
+     "identificatore": "due",
+     "forzature": [
+      {
+       "punto": "armate",
+       "valore": "2"
+      }
+     ]
+    },
+    {
+     "identificatore": "tre",
+     "forzature": [
+      {
+       "punto": "armate",
+       "valore": "3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "ritirarsi",
+   "profili": [
+    "metodico"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "mai",
+     "forzature": [
+      {
+       "punto": "ritirata",
+       "valore": "0"
+      }
+     ]
+    },
+    {
+     "identificatore": "a_meta_delle_forze",
+     "forzature": [
+      {
+       "punto": "ritirata",
+       "valore": "500"
+      }
+     ]
+    },
+    {
+     "identificatore": "a_tre_quarti",
+     "forzature": [
+      {
+       "punto": "ritirata",
+       "valore": "750"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "riordinare",
+   "profili": [
+    "metodico"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "riordina",
+     "forzature": [
+      {
+       "punto": "riordina",
+       "valore": "true"
+      }
+     ]
+    },
+    {
+     "identificatore": "non_riordina",
+     "forzature": [
+      {
+       "punto": "riordina",
+       "valore": "false"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "resa_in_battaglia",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "di_serie",
+     "forzature": [
+      {
+       "punto": "resa",
+       "valore": "di_serie"
+      }
+     ]
+    },
+    {
+     "identificatore": "mai",
+     "forzature": [
+      {
+       "punto": "resa",
+       "valore": "0"
+      }
+     ]
+    },
+    {
+     "identificatore": "a_un_quarto_delle_perdite",
+     "forzature": [
+      {
+       "punto": "resa",
+       "valore": "250"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "come_combattere",
+   "profili": [
+    "metodico"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "tattico",
+     "forzature": [
+      {
+       "punto": "stile",
+       "valore": "tattico"
+      }
+     ]
+    },
+    {
+     "identificatore": "manovriero",
+     "forzature": [
+      {
+       "punto": "stile",
+       "valore": "manovriero"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "varianti": []
+}

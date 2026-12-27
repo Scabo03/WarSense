@@ -5,10 +5,10 @@ import Contenuti
 
 /// I FRONTI DEL REGNO, rifatti sul regno vero (incarico 36; 01 §5.2.1.1, §5.6.9, §5.9.1.8.1; RDA-163;
 /// S32a). Tre cose, ciascuna con il cancello che la rifiuta sbagliata: ogni fronte ha una mappa propria,
-/// che nessuno scenario di prova usa; le mappe dei fronti sono equilibrate — nessuna delle due parti ha
-/// dalla geografia un vantaggio che l'altra non ha —; all'apertura di una campagna la casella di ogni
-/// formazione la dà una regola sola per le due parti, e sul quartier generale comincia la formazione
-/// armata più numerosa.
+/// che nessuno scenario di prova usa; all'apertura di una campagna ciascuna parte sta nella propria metà
+/// della mappa, per quante formazioni abbia; la casella di ogni formazione la dà una regola sola per le
+/// due parti, e sul quartier generale comincia la formazione armata più numerosa. Che le mappe siano
+/// equilibrate lo misura lo specchio (`BilanciamentoTest`).
 final class FrontiDelRegnoTest: XCTestCase {
 
     var valori: ValoriDiGioco!
@@ -58,71 +58,56 @@ final class FrontiDelRegnoTest: XCTestCase {
                        "le forze con cui il regno avversario comincia sono quelle che i valori dichiarano")
     }
 
-    // MARK: - Le mappe dei fronti sono equilibrate
+    // MARK: - All'apertura ciascuno sta nella propria metà
 
-    /// Le due simmetrie che scambiano i quartieri generali, che i dati tengono nell'ultima riga di ciascuna
-    /// parte: la riflessione sulla linea di mezzo e il mezzo giro.
-    private func immagini(_ griglia: GrigliaCampagna) -> [(nome: String, di: (Cella) -> Cella)] {
-        [("riflessione", { Cella(riga: griglia.righe + 1 - $0.riga, colonna: $0.colonna) }),
-         ("mezzo_giro", { Cella(riga: griglia.righe + 1 - $0.riga, colonna: griglia.colonne + 1 - $0.colonna) })]
-    }
-
-    /// La simmetria per cui la mappa è equilibrata, se ce n'è una: i due quartieri generali si scambiano,
-    /// e ogni casella ha il terreno e la strada della propria immagine.
-    private func simmetria(di mappa: MappaCampagna) -> (nome: String, di: (Cella) -> Cella)? {
-        immagini(mappa.griglia).first { immagine in
-            immagine.di(mappa.quartierGeneraleGiocatore) == mappa.quartierGeneraleAvversario
-                && mappa.griglia.tutteLeCaselle.allSatisfy {
-                    mappa.terreno(di: $0) == mappa.terreno(di: immagine.di($0))
-                        && mappa.strada(di: $0) == mappa.strada(di: immagine.di($0))
-                }
-        }
-    }
-
-    /// Le colonne di riferimento: sotto la soglia del volume, una soglia sopra, due soglie sopra.
-    private var volumi: [Int64] {
-        let soglia = Int64(valoriCampagna.marcia.sogliaVolumePerGiornoAggiuntivo)
-        return [0, soglia + soglia / 5, 2 * soglia + soglia / 2]
-    }
-
-    func test_incarico_36_le_mappe_dei_fronti_sono_equilibrate() throws {
+    /// CHE LE MAPPE DEI FRONTI SIANO EQUILIBRATE — nessuna vinta o persa in partenza, e non per questo
+    /// simili fra loro né simmetriche (precisazione del titolare del 27 dicembre 2026) — lo misura lo
+    /// specchio, che gioca: il cancello è `BilanciamentoTest.test_nessun_fronte_e_vinto_o_perso_in_partenza`.
+    /// Qui sta ciò che della geografia si può dire senza giocare: la metà di ciascuno.
+    func test_incarico_36_la_meta_di_ciascuna_parte_sono_le_righe_dalla_parte_del_suo_quartier_generale() throws {
         for fronte in valoriRegno.fronti {
             let mappa = try mappa(fronte.mappa)
-            let mio = mappa.quartierGeneraleGiocatore, suo = mappa.quartierGeneraleAvversario
-            let immagine = try XCTUnwrap(simmetria(di: mappa),
-                "\(fronte.identificatore): nessuna simmetria scambia i quartieri generali lasciando la geografia com'è")
-            // La strettoia è una sola, e in una griglia pari non può coincidere con la propria immagine: sta
-            // allora il più al centro che si può — la sua immagine le è accanto.
-            if let strettoia = mappa.strettoia {
-                XCTAssertTrue(mappa.griglia.adiacenti(strettoia, immagine.di(strettoia)),
-                              "\(fronte.identificatore): la strettoia non è al centro della mappa")
+            let righe = mappa.griglia.righe
+            XCTAssertEqual(righe % 2, 0, "\(fronte.identificatore): i formati hanno righe pari, e la linea di mezzo corre fra due righe")
+            for casella in mappa.griglia.tutteLeCaselle {
+                XCTAssertEqual(mappa.nellaMeta(di: .avversario, casella), casella.riga <= righe / 2, "\(casella)")
+                XCTAssertEqual(mappa.nellaMeta(di: .giocatore, casella), casella.riga > righe / 2, "\(casella)")
             }
-            for volume in volumi {
-                // Le giornate di marcia verso ciascun quartier generale, come le conta il Motore.
-                let versoIlSuo = MotoreCampagna.giornate(verso: suo, volumeColonna: volume, mappa: mappa,
-                                                         marcia: valoriCampagna.marcia)
-                let versoIlMio = MotoreCampagna.giornate(verso: mio, volumeColonna: volume, mappa: mappa,
-                                                         marcia: valoriCampagna.marcia)
-                XCTAssertEqual(versoIlSuo[mio], versoIlMio[suo],
-                               "\(fronte.identificatore), volume \(volume): da un quartier generale all'altro le giornate non sono le stesse nei due versi")
-                // Ogni casella dista dal quartier generale di una parte quanto la sua immagine da quello
-                // dell'altra: salvo la strettoia, che pesa su una casella sola, al più del suo costo.
-                let tolleranza = mappa.strettoia == nil ? 0 : valoriCampagna.marcia.costoStrettoia
-                for casella in mappa.griglia.tutteLeCaselle {
-                    let io = try XCTUnwrap(versoIlSuo[casella]), lui = try XCTUnwrap(versoIlMio[immagine.di(casella)])
-                    XCTAssertLessThanOrEqual(abs(io - lui), tolleranza,
-                        "\(fronte.identificatore), volume \(volume), casella \(casella): \(io) giornate contro \(lui)")
-                }
-            }
+            XCTAssertTrue(mappa.nellaMeta(di: .giocatore, mappa.quartierGeneraleGiocatore))
+            XCTAssertTrue(mappa.nellaMeta(di: .avversario, mappa.quartierGeneraleAvversario))
         }
     }
 
-    /// Il cancello visto rifiutare sulle mappe delle campagne di prova, che equilibrate non sono: è la
-    /// ragione per cui i fronti non le usano più (RDA-191).
-    func test_incarico_36_le_mappe_delle_campagne_di_prova_non_passano_il_cancello() throws {
-        for identificatore in ["guado", "istmo", "pianura_lunga"] {
-            XCTAssertNil(simmetria(di: try mappa(identificatore))?.nome,
-                         "\(identificatore): la mappa di prova risulta equilibrata, e il cancello non distingue")
+    /// Il caso che il motore delle corse ha trovato al decimo anno sul guado, quando era quattro per quattro
+    /// (incarico 36): un regno cresciuto apriva la campagna con propri gruppi nella metà avversaria, fin sul
+    /// quartier generale. Ora nessuna delle due parti comincia oltre la linea di mezzo, per quante
+    /// formazioni abbia: le armate che non hanno una casella confluiscono, e gli atomi restano tutti.
+    func test_incarico_36_un_regno_cresciuto_apre_la_campagna_nella_propria_meta() throws {
+        let nomi = valoriRegno.nomiDelleUnita, interni = ForzeDelRegno.nomiInterni(40)
+        let tante = ForzeDelRegno.sciami(formazioni: (0..<18).map {
+            FormazioneDelRegno(nome: nomi[$0], categoria: .armato, composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 6 + $0)])
+        }, prossimoNome: 18)
+        let tanteAvversarie = ForzeDelRegno.sciami(formazioni: (0..<12).map {
+            FormazioneDelRegno(nome: interni[$0], categoria: .armato, composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 6 + $0)])
+        }, prossimoNome: 12)
+        for fronte in valoriRegno.fronti {
+            let mappa = try mappa(fronte.mappa)
+            let scenario = try PonteRegnoCampagna.scenario(
+                delFronte: MotoreRegno.base(del: fronte), forze: tante, avversarie: tanteAvversarie,
+                calendario: CalendarioDiCampagna(anno: 9, giornatePerStagione: valoriRegno.giornatePerStagione),
+                valori: valoriCampagna)
+            XCTAssertTrue(scenario.gruppiGiocatore.allSatisfy { mappa.nellaMeta(di: .giocatore, $0.casella) },
+                          "\(fronte.identificatore): un gruppo del giocatore comincia oltre la linea di mezzo")
+            XCTAssertTrue(scenario.gruppiAvversario.allSatisfy { mappa.nellaMeta(di: .avversario, $0.casella) },
+                          "\(fronte.identificatore): un gruppo avversario comincia oltre la linea di mezzo")
+            func atomi(_ gruppi: [ScenarioCampagna.GruppoIniziale]) -> Int {
+                gruppi.reduce(0) { $0 + $1.composizione.reduce(0) { $0 + $1.atomi } }
+            }
+            XCTAssertEqual(atomi(scenario.gruppiGiocatore), tante.formazioni.reduce(0) { $0 + $1.atomiTotali },
+                           "\(fronte.identificatore): le formazioni confluiscono, gli atomi no")
+            XCTAssertEqual(atomi(scenario.gruppiAvversario), tanteAvversarie.formazioni.reduce(0) { $0 + $1.atomiTotali })
+            XCTAssertNoThrow(try FabbricaCampagna.crea(scenario: scenario, valori: valoriCampagna,
+                                                       archetipiNoti: Set(valori.archetipi.keys)), fronte.identificatore)
         }
     }
 

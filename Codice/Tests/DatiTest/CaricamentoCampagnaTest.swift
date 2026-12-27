@@ -10,7 +10,10 @@ final class CaricamentoCampagnaTest: XCTestCase {
 
     func test_05_7_8_i_valori_di_campagna_di_fabbrica_si_caricano_e_validano() throws {
         let valori = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
-        XCTAssertEqual(valori.formatiMappa.count, 3, "i tre formati di 01 §5.1")
+        // Quattro per quattro, sei per sei, otto per otto e dieci per dieci: i tre formati di 01 §5.1 e
+        // l'otto per otto di 01 §5.14.5 e §5.14.5.1, dall'incarico 36 (chiude S5).
+        XCTAssertEqual(valori.formatiMappa.count, 4, "i quattro formati di 01 §5.1")
+        XCTAssertEqual(valori.formatiMappa["otto"].map { [$0.righe, $0.colonne] }, [8, 8])
         XCTAssertFalse(valori.mappe.isEmpty, "almeno una mappa per formato")
         XCTAssertFalse(valori.nomiGruppi.isEmpty, "l'elenco chiuso dei nomi (01 §5.6.0.4)")
         for (identificatore, mappa) in valori.mappe {

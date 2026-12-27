@@ -358,11 +358,14 @@ final class CampagnaDelRegnoTest: XCTestCase {
             scenario.gruppiGiocatore.reduce(0) { $0 + $1.composizione.reduce(0) { $0 + $1.atomi } }
         }
 
-        // Sul guado il tetto è delle caselle: sedici.
+        // Sulla mappa di prova del guado il tetto è delle caselle: le otto della propria metà. Fino alla
+        // build 35 erano tutte e sedici, e un regno cresciuto apriva la campagna coi propri gruppi fin
+        // sul quartier generale avversario; dall'incarico 36 nessuno comincia oltre la linea di mezzo.
         let base = try scenarioDiFabbrica("campagna_piccola")
         let scenario = try PonteRegnoCampagna.scenario(delFronte: base, forze: troppe,
                                                        calendario: dueGiornate, valori: valoriCampagna)
-        let tetto = min(valoriCampagna.nomiGruppi.count - base.gruppiAvversario.count, 16)
+        let tetto = min(valoriCampagna.nomiGruppi.count - base.gruppiAvversario.count, 8)
+        XCTAssertTrue(scenario.gruppiGiocatore.allSatisfy { $0.riga >= 3 }, "nessuno comincia oltre la linea di mezzo")
         XCTAssertEqual(scenario.gruppiGiocatore.count, tetto)
         XCTAssertEqual(atomi(scenario), 48, "nessuna forza resta in patria")
         XCTAssertEqual(scenario.gruppiGiocatore.map(\.nome), Array(nomi.prefix(tetto)),

@@ -25,6 +25,14 @@ import Verifica
 //     lo squilibrio fra le mappe (incarico 32): i duelli fra le composizioni degli scenari e le loro
 //     varianti, nei due ordini d'azione e con gli eserciti scambiati; una riga JSON per duello e la tabella.
 
+//   swift run -c release StrumentoVerifica --corse --profili <file> --piano <file> --uscita <cartella>
+//     il motore delle corse del bilanciamento (incarico 36): ogni profilo del piano per ogni seme, e ogni
+//     ramo di ogni bivio, per gli anni del piano; scrive i dati grezzi, una riga JSON per anno. Lo si lancia
+//     di norma da `scripts/bilanciamento.py`, che ne ricava il rapporto e il confronto con la linea di base.
+//   swift run -c release StrumentoVerifica --specchio <campagne> [--mappe a,b,c] --uscita <cartella>
+//     lo specchio (incarico 36): campagne a forze pari e a condotta pari sulle mappe dei fronti — o su
+//     quelle indicate —, per dire se una mappa è vinta o persa in partenza.
+
 var cartellaValori = Ambiente.valoriDiFabbrica
 var cartellaScenari = Ambiente.scenariDiFabbrica
 var cartellaScenariCampagna: URL? = Ambiente.scenariCampagnaDiFabbrica
@@ -37,6 +45,13 @@ var duelli = false
 var tatticoPari = false
 var senzaAvversari = false
 var anniRegno = 5
+var corse = false
+var fileDeiProfili: URL?
+var fileDelPiano: URL?
+var campagneASpecchio: Int?
+var mappeDelloSpecchio: [String] = []
+var profiloDellaTraccia: String?
+var semeDellaTraccia: UInt64 = 0
 
 var argomenti = Array(CommandLine.arguments.dropFirst())
 while let argomento = argomenti.first {
@@ -81,6 +96,33 @@ while let argomento = argomenti.first {
     case "--senza-avversari":
         // Il banco del regno com'era fino alla build 33: nessun regno avversario (incarico 33).
         senzaAvversari = true
+    case "--corse":
+        corse = true
+    case "--profili":
+        guard let valore = argomenti.first else { break }
+        argomenti.removeFirst()
+        fileDeiProfili = URL(fileURLWithPath: valore)
+    case "--piano":
+        guard let valore = argomenti.first else { break }
+        argomenti.removeFirst()
+        fileDelPiano = URL(fileURLWithPath: valore)
+    case "--specchio":
+        guard let valore = argomenti.first, let n = Int(valore) else { break }
+        argomenti.removeFirst()
+        campagneASpecchio = n
+    case "--traccia":
+        // --traccia <profilo> [--seme n] [--anni n] --profili <file>: una corsa sola, scritta riga per riga.
+        guard let valore = argomenti.first else { break }
+        argomenti.removeFirst()
+        profiloDellaTraccia = valore
+    case "--seme":
+        guard let valore = argomenti.first, let n = UInt64(valore) else { break }
+        argomenti.removeFirst()
+        semeDellaTraccia = n
+    case "--mappe":
+        guard let valore = argomenti.first else { break }
+        argomenti.removeFirst()
+        mappeDelloSpecchio = valore.split(separator: ",").map(String.init)
     case "--anni":
         guard let valore = argomenti.first, let n = Int(valore) else { break }
         argomenti.removeFirst()
@@ -88,6 +130,52 @@ while let argomento = argomenti.first {
     default:
         FileHandle.standardError.write(Data(("verifica.argomento_ignoto=" + argomento + "\n").utf8))
         exit(2)
+    }
+}
+
+if corse {
+    do {
+        guard let fileDeiProfili, let fileDelPiano, let cartellaUscita else {
+            FileHandle.standardError.write(Data("verifica.corse_senza_profili_piano_o_uscita\n".utf8))
+            exit(2)
+        }
+        let riepilogo = try CorseDaRigaDiComando.esegui(cartellaValori: cartellaValori, profili: fileDeiProfili,
+                                                        piano: fileDelPiano, uscita: cartellaUscita)
+        print(riepilogo.testo)
+        exit(riepilogo.errori.isEmpty ? 0 : 1)
+    } catch {
+        FileHandle.standardError.write(Data(("verifica.errore=\(error)\n").utf8))
+        exit(1)
+    }
+}
+
+if let profilo = profiloDellaTraccia {
+    do {
+        guard let fileDeiProfili else {
+            FileHandle.standardError.write(Data("verifica.traccia_senza_profili\n".utf8))
+            exit(2)
+        }
+        print(try TracciaDaRigaDiComando.esegui(cartellaValori: cartellaValori, profili: fileDeiProfili,
+                                                profilo: profilo, seme: semeDellaTraccia, anni: anniRegno))
+        exit(0)
+    } catch {
+        FileHandle.standardError.write(Data(("verifica.errore=\(error)\n").utf8))
+        exit(1)
+    }
+}
+
+if let campagne = campagneASpecchio {
+    do {
+        guard let cartellaUscita else {
+            FileHandle.standardError.write(Data("verifica.specchio_senza_uscita\n".utf8))
+            exit(2)
+        }
+        print(try SpecchioDaRigaDiComando.esegui(cartellaValori: cartellaValori, campagne: campagne,
+                                                 mappe: mappeDelloSpecchio, uscita: cartellaUscita))
+        exit(0)
+    } catch {
+        FileHandle.standardError.write(Data(("verifica.errore=\(error)\n").utf8))
+        exit(1)
     }
 }
 

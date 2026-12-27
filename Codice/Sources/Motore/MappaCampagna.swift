@@ -97,6 +97,16 @@ public struct MappaCampagna: Hashable, Codable, Sendable {
         }
     }
 
+    /// Vero se la casella sta nella METÀ della mappa di quella parte (incarico 36): è più vicina al suo
+    /// quartier generale che a quello dell'altra, contando le sole righe — i quartieri generali stanno
+    /// nell'ultima riga di ciascuna parte, e la linea di mezzo corre fra le righe. Una riga a pari distanza
+    /// dai due non è di nessuno.
+    public func nellaMeta(di parte: Parte, _ casella: Cella) -> Bool {
+        let propria = abs(casella.riga - quartierGenerale(di: parte).riga)
+        let altrui = abs(casella.riga - quartierGenerale(di: parte.avversaria).riga)
+        return propria < altrui
+    }
+
     /// Costruisce la mappa dalla definizione dichiarativa già validata (05 §7.6).
     public init(definizione: DefinizioneMappa, formato: FormatoMappa) {
         self.identificatore = definizione.identificatore

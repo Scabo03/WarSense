@@ -1,0 +1,768 @@
+#!/usr/bin/env python3
+"""IL BILANCIAMENTO, in uno strumento solo (incarico 36).
+
+Fa correre i giocatori simulati sul gioco com'è nel repo, e dai dati grezzi ricava il rapporto di
+bilanciamento e il confronto con la linea di base.
+
+  scripts/bilanciamento.py confronta            il comando di ogni incarico: corre il piano di base sul codice di
+                                                adesso e dice che cosa è cambiato rispetto alla linea di base
+  scripts/bilanciamento.py corri                corre il piano e scrive dati grezzi, metriche e rapporto
+  scripts/bilanciamento.py rapporto <cartella>  rifà metriche e rapporto dai dati grezzi di una cartella
+  scripts/bilanciamento.py base                 corre il piano e ne fa la linea di base nuova
+  scripts/bilanciamento.py ritrova              la prova che il sistema ritrova da solo i difetti noti
+  scripts/bilanciamento.py specchio [campagne]  lo specchio: i fronti a forze pari e a condotta pari
+
+Opzioni: --piano <file> (predefinito Bilanciamento/piano.json), --profili <file> (Bilanciamento/profili.json),
+--uscita <cartella> (predefinita Bilanciamento/ultima-corsa, che git ignora), --senza-compilare.
+
+Come è fatto. Il motore delle corse è in Swift, dentro il pacchetto del gioco (`Codice/Sources/Verifica/
+Bilanciamento/`, comando `StrumentoVerifica --corse`): gioca col Motore vero, per i comandi che il gioco dà a
+chi gioca, e scrive UN formato di dati grezzi, una riga JSON per anno di ogni corsa. Tutto il resto — le
+grandezze, le tabelle, il confronto — sta qui, e legge soltanto quelle righe. Le corse sono riproducibili:
+stesso codice, stessi profili, stesso piano, stesse righe byte per byte.
+
+I file: `Bilanciamento/profili.json` (i giocatori simulati), `Bilanciamento/piano.json` (quali profili, quanti
+semi, quanti anni, quali bivi), `Bilanciamento/difetti-noti.json` (i difetti che il sistema deve ritrovare),
+`Bilanciamento/linea-di-base/` (le metriche e il rapporto con cui ogni corsa si confronta).
+"""
+import argparse
+import collections
+import gzip
+import hashlib
+import json
+import pathlib
+import statistics
+import subprocess
+import sys
+import time
+
+RADICE = pathlib.Path(__file__).resolve().parent.parent
+BILANCIAMENTO = RADICE / "Bilanciamento"
+CODICE = RADICE / "Codice"
+# I prodotti di compilazione dello strumento stanno in una cartella propria dentro `Codice/.build`, perché una
+# corsa del bilanciamento non contenda la compilazione al collaudo che gira nello stesso momento.
+COMPILAZIONE = CODICE / ".build" / "bilanciamento"
+STRUMENTO = COMPILAZIONE / "release" / "StrumentoVerifica"
+GIOCATORE, AVVERSARIO = "giocatore", "avversario"
+# Una campagna «d'attesa»: finita con l'inverno, senza una battaglia, con un gruppo armato del giocatore rimasto
+# accanto al quartier generale avversario per almeno queste chiusure di giornata.
+GIORNATE_D_ATTESA = 30
+
+
+# ------------------------------------------------------------------ lo strumento
+
+def esegui(comando, cwd=None):
+    return subprocess.run(comando, cwd=cwd, capture_output=True, text=True)
+
+
+def compila():
+    t0 = time.time()
+    esito = esegui(["swift", "build", "-c", "release", "--product", "StrumentoVerifica",
+                    "--scratch-path", str(COMPILAZIONE)], cwd=CODICE)
+    if esito.returncode != 0:
+        sys.stderr.write(esito.stdout[-4000:] + esito.stderr[-4000:])
+        sys.exit("bilanciamento: lo strumento non compila")
+    return time.time() - t0
+
+
+def commit():
+    c = esegui(["git", "rev-parse", "--short", "HEAD"], cwd=RADICE).stdout.strip()
+    sporco = esegui(["git", "status", "--porcelain", "--", "Codice/Sources", "Bilanciamento/profili.json",
+                     "Bilanciamento/piano.json"], cwd=RADICE).stdout.strip()
+    return c + ("+modifiche" if sporco else "")
+
+
+def corri(piano, profili, uscita):
+    uscita.mkdir(parents=True, exist_ok=True)
+    for vecchio in ("corse.jsonl", "corse.jsonl.gz"):
+        (uscita / vecchio).unlink(missing_ok=True)
+    t0 = time.time()
+    esito = esegui([str(STRUMENTO), "--corse", "--profili", str(profili), "--piano", str(piano),
+                    "--uscita", str(uscita)], cwd=CODICE)
+    sys.stdout.write(esito.stdout)
+    if esito.returncode != 0:
+        sys.stderr.write(esito.stderr[-4000:])
+        sys.exit("bilanciamento: le corse non sono arrivate in fondo")
+    return time.time() - t0
+
+
+def leggi(cartella):
+    """L'intestazione e le righe degli anni dai dati grezzi di una cartella."""
+    file = cartella / "corse.jsonl"
+    apri = open
+    if not file.exists():
+        file, apri = cartella / "corse.jsonl.gz", gzip.open
+    intestazione, anni = None, []
+    with apri(file, "rt", encoding="utf-8") as f:
+        for riga in f:
+            r = json.loads(riga)
+            if r.get("tipo") == "intestazione":
+                intestazione = r
+            elif r.get("tipo") == "anno":
+                anni.append(r)
+    return intestazione, anni
+
+
+def comprimi(cartella):
+    file = cartella / "corse.jsonl"
+    if file.exists():
+        with open(file, "rb") as origine, gzip.open(cartella / "corse.jsonl.gz", "wb", compresslevel=6) as meta:
+            while True:
+                pezzo = origine.read(1 << 22)
+                if not pezzo:
+                    break
+                meta.write(pezzo)
+        file.unlink()
+
+
+# ------------------------------------------------------------------ le grandezze
+
+def mediana(valori):
+    return statistics.median(valori) if valori else None
+
+
+def quota(parte, tutto):
+    """Per cento, con un decimale; nulla se non c'è di che dividere."""
+    return round(100 * parte / tutto, 1) if tutto else None
+
+
+def media(valori):
+    return round(sum(valori) / len(valori), 2) if valori else None
+
+
+def misure(anni):
+    """Le grandezze di un insieme di anni giocati: ciò che il rapporto dice di un profilo, di un fronte, di un ramo."""
+    m = collections.OrderedDict()
+    campagne = [a["campagna"] for a in anni if a.get("campagna")]
+    battaglie = [b for c in campagne for b in c["battaglie"]]
+    concluse = [b for b in battaglie if b["conclusa"]]
+
+    def conta(c, conclusione=None, vincitore=None):
+        return sum(1 for x in c if (conclusione is None or x["conclusione"] == conclusione)
+                   and (vincitore is None or x.get("vincitore") == vincitore))
+
+    def somma(chiave):
+        return sum(c["misure"].get(chiave, 0) for c in campagne)
+
+    m["anni"] = len(anni)
+    m["corse"] = len({(a["profilo"], a["seme"], a.get("bivio"), a.get("ramo")) for a in anni})
+    m["campagne"] = len(campagne)
+    m["anni_senza_campagna_pct"] = quota(len(anni) - len(campagne), len(anni))
+    # Come finiscono le campagne.
+    vinte = conta(campagne, vincitore=GIOCATORE)
+    richiami = conta(campagne, "richiamo")
+    perse = conta(campagne, vincitore=AVVERSARIO) - richiami
+    m["campagne_vinte_pct"] = quota(vinte, len(campagne))
+    m["campagne_perse_pct"] = quota(perse, len(campagne))
+    m["campagne_interrotte_dall_inverno_pct"] = quota(conta(campagne, "inverno"), len(campagne))
+    m["campagne_richiamate_pct"] = quota(richiami, len(campagne))
+    m["campagne_ferme"] = conta(campagne, "ferma")
+    m["vinte_per_presa_pct"] = quota(conta(campagne, "presa", GIOCATORE), len(campagne))
+    m["vinte_per_annientamento_pct"] = quota(conta(campagne, "annientamento", GIOCATORE), len(campagne))
+    m["perse_per_presa_pct"] = quota(conta(campagne, "presa", AVVERSARIO), len(campagne))
+    m["perse_per_annientamento_pct"] = quota(conta(campagne, "annientamento", AVVERSARIO), len(campagne))
+    # Quanto durano.
+    m["giornate_mediana"] = mediana([c["giornate"] for c in campagne])
+    m["giornate_mediana_delle_decise"] = mediana([c["giornate"] for c in campagne
+                                                  if c["conclusione"] in ("presa", "annientamento")])
+    # Le battaglie.
+    m["battaglie_per_anno"] = media([len(a["campagna"]["battaglie"]) if a.get("campagna") else 0 for a in anni])
+    m["anni_senza_battaglie_pct"] = quota(sum(1 for a in anni if not (a.get("campagna") or {}).get("battaglie")), len(anni))
+    m["battaglie"] = len(battaglie)
+    m["battaglie_vinte_pct"] = quota(sum(1 for b in concluse if b.get("sconfitto") == AVVERSARIO), len(concluse))
+    m["battaglie_cercate_dal_giocatore_pct"] = quota(sum(1 for b in battaglie if b["cercata"] == GIOCATORE), len(battaglie))
+    m["battaglie_cercate_dall_avversario_pct"] = quota(sum(1 for b in battaglie if b["cercata"] == AVVERSARIO), len(battaglie))
+    m["battaglie_senza_un_colpo"] = sum(1 for b in concluse if b["senza_colpi"])
+    m["battaglie_senza_un_colpo_pct"] = quota(m["battaglie_senza_un_colpo"], len(concluse))
+    m["battaglie_non_concluse"] = sum(1 for b in battaglie if not b["conclusa"])
+    m["battaglie_chiuse_per_stallo"] = sum(1 for b in concluse if b["per_stallo"])
+    m["battaglie_sul_proprio_quartier_generale_pct"] = quota(
+        sum(1 for b in battaglie if b.get("sul_quartier_generale_di") == GIOCATORE), len(battaglie))
+    m["battaglie_sul_quartier_generale_avversario_pct"] = quota(
+        sum(1 for b in battaglie if b.get("sul_quartier_generale_di") == AVVERSARIO), len(battaglie))
+    m["giri_per_battaglia_mediana"] = mediana([b["giri"] for b in concluse])
+    m["perdite_proprie_per_battaglia"] = media([b["perdite_giocatore"] for b in concluse])
+    m["perdite_avversarie_per_battaglia"] = media([b["perdite_avversario"] for b in concluse])
+    # I quartieri generali.
+    m["aperture_col_quartier_generale_avversario_scoperto"] = somma("apertura_scoperta")
+    m["aperture_col_proprio_quartier_generale_scoperto"] = somma("apertura_scoperta_propria")
+    m["prese_senza_battaglia"] = somma("presa_senza_battaglia")
+    m["occupazioni_del_proprio_quartier_generale_per_cento_campagne"] = quota(
+        somma("occupazioni_del_proprio_quartier_generale"), len(campagne))
+    m["occupazioni_respinte_pct"] = quota(somma("occupazioni_respinte"), somma("occupazioni_del_proprio_quartier_generale"))
+    m["giornate_col_quartier_generale_scoperto_per_campagna"] = media(
+        [c["misure"].get("giornate_col_quartier_generale_scoperto", 0) for c in campagne])
+    m["giornate_fronte_a_fronte_per_campagna"] = media([c["misure"].get("giornate_fronte_a_fronte", 0) for c in campagne])
+    m["giornate_accanto_al_quartier_generale_avversario_per_campagna"] = media(
+        [c["misure"].get("giornate_accanto_al_quartier_generale_avversario", 0) for c in campagne])
+    attesa = sum(1 for c in campagne if c["conclusione"] == "inverno" and not c["battaglie"]
+                 and c["misure"].get("giornate_accanto_al_quartier_generale_avversario", 0) >= GIORNATE_D_ATTESA)
+    m["campagne_d_attesa"] = attesa
+    m["campagne_d_attesa_pct"] = quota(attesa, len(campagne))
+    m["giornate_senza_provviste_per_campagna"] = media([c["misure"].get("giornate_senza_provviste", 0) for c in campagne])
+    # Chi gioca: quanto ordina, che cosa sbaglia.
+    m["ordini_per_campagna"] = media([c["misure"].get("ordini", 0) for c in campagne])
+    m["giornate_con_marce_per_campagna"] = media([c["misure"].get("giornate_con_marce", 0) for c in campagne])
+    m["giornate_chiuse_col_comando_per_campagna"] = media([c["misure"].get("giornate_chiuse_col_comando", 0) for c in campagne])
+    m["gruppi_dimenticati_per_campagna"] = media([c["misure"].get("gruppi_dimenticati", 0) for c in campagne])
+    m["marce_sbagliate_per_campagna"] = media([c["misure"].get("marce_sbagliate", 0) for c in campagne])
+    m["riunioni_per_campagna"] = media([c["misure"].get("riunioni", 0) for c in campagne])
+    m["richiami_impediti_per_campagna"] = media([c["misure"].get("richiami_impediti", 0) for c in campagne])
+    m["gruppi_rientrati_in_patria_per_cento_campagne"] = quota(somma("gruppi_rientrati"), len(campagne))
+    m["proposte_avversarie_respinte"] = somma("proposte_avversarie_respinte")
+    # I due regni.
+    m["anni_con_scioglimenti_pct"] = quota(sum(1 for a in anni if a["sciolti"] > 0), len(anni))
+    m["misura_sciolta_per_anno"] = media([a["misura_sciolta"] for a in anni])
+    m["anni_con_scioglimenti_avversari_pct"] = quota(sum(1 for a in anni if a["sciolti_avversari"] > 0), len(anni))
+    m["misura_sciolta_avversaria_per_anno"] = media([a["misura_sciolta_avversaria"] for a in anni])
+    m["misura_reclutata_per_anno"] = media([a["misura_reclutata"] for a in anni])
+    m["mantenimento_mediana"] = mediana([a["mantenimento"] for a in anni])
+    ultimo = max((a["anno"] for a in anni), default=0)
+    primi = [a for a in anni if a["anno"] == 1]
+    ultimi = [a for a in anni if a["anno"] == ultimo]
+    m["forze_proprie_al_primo_anno_mediana"] = mediana([a["forze_proprie"]["misura"] for a in primi])
+    m["forze_proprie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_proprie_dopo"]["misura"] for a in ultimi])
+    m["forze_avversarie_al_primo_anno_mediana"] = mediana([a["forze_avversarie"]["misura"] for a in primi])
+    m["forze_avversarie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_avversarie_dopo"]["misura"] for a in ultimi])
+    m["unita_proprie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_proprie_dopo"]["unita"] for a in ultimi])
+    m["unita_avversarie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_avversarie_dopo"]["unita"] for a in ultimi])
+    m["rapporto_di_forze_sul_fronte_mediana"] = mediana(
+        [round(a["forze_partite"]["misura"] / a["forze_avversarie_sul_fronte"]["misura"], 2)
+         for a in anni if a.get("campagna") and a["forze_avversarie_sul_fronte"]["misura"] > 0])
+    # Le notizie.
+    scelte = [a for a in anni if a.get("fronte_davvero_piu_debole") is not None]
+    m["fronte_davvero_piu_debole_pct"] = quota(sum(1 for a in scelte if a["fronte_davvero_piu_debole"]), len(scelte))
+    # Gli invarianti.
+    m["anni_con_violazioni"] = sum(1 for a in anni if a["violazioni"])
+    return m
+
+
+def per_anno(anni):
+    """La crescita delle forze dei due regni, anno per anno: le mediane a ogni primavera."""
+    esito = collections.OrderedDict()
+    for anno in sorted({a["anno"] for a in anni}):
+        suoi = [a for a in anni if a["anno"] == anno]
+        campagne = [a["campagna"] for a in suoi if a.get("campagna")]
+        esito[str(anno)] = collections.OrderedDict(
+            corse=len(suoi),
+            forze_proprie=mediana([a["forze_proprie"]["misura"] for a in suoi]),
+            unita_proprie=mediana([a["forze_proprie"]["unita"] for a in suoi]),
+            forze_avversarie=mediana([a["forze_avversarie"]["misura"] for a in suoi]),
+            unita_avversarie=mediana([a["forze_avversarie"]["unita"] for a in suoi]),
+            forze_avversarie_sul_fronte=mediana([a["forze_avversarie_sul_fronte"]["misura"] for a in suoi if a.get("campagna")]),
+            campagne_vinte_pct=quota(sum(1 for c in campagne if c.get("vincitore") == GIOCATORE), len(campagne)),
+            campagne_perse_pct=quota(sum(1 for c in campagne if c.get("vincitore") == AVVERSARIO and c["conclusione"] != "richiamo"), len(campagne)),
+            battaglie=media([len(c["battaglie"]) for c in campagne]))
+    return esito
+
+
+def notizie(anni):
+    """Quanto le notizie dicono il vero: per arrivo, quante contengono ciò che la primavera mostra, e quanto sono larghe."""
+    esito = collections.OrderedDict()
+    for arrivo in range(1, 6):
+        tutte = [n for a in anni for n in a["notizie"] if n["arrivo"] == arrivo and n["vero"] >= 0]
+        if not tutte:
+            continue
+        esito[str(arrivo)] = collections.OrderedDict(
+            notizie=len(tutte),
+            contengono_il_vero_pct=quota(sum(1 for n in tutte if n["minimo"] <= n["vero"] <= n["massimo"]), len(tutte)),
+            ampiezza_media=media([n["massimo"] - n["minimo"] for n in tutte]),
+            scarto_medio=media([abs((n["minimo"] + n["massimo"]) / 2 - n["vero"]) for n in tutte]),
+            livello_medio=media([n["livello"] for n in tutte]))
+    return esito
+
+
+def metriche(intestazione, anni, origine=None):
+    """Tutte le grandezze di una corsa: per profilo, per fronte, per anno, per ramo di ogni bivio."""
+    tronco = [a for a in anni if not a.get("bivio")]
+    m = collections.OrderedDict(formato=1, intestazione=intestazione, origine=origine or {})
+    m["profili"] = collections.OrderedDict()
+    for profilo in intestazione["profili"]:
+        suoi = [a for a in tronco if a["profilo"] == profilo]
+        if not suoi:
+            continue
+        voce = misure(suoi)
+        voce["per_fronte"] = collections.OrderedDict(
+            (fronte, misure([a for a in suoi if a.get("fronte") == fronte]))
+            for fronte in sorted({a["fronte"] for a in suoi if a.get("fronte")}))
+        voce["per_anno"] = per_anno(suoi)
+        voce["notizie"] = notizie(suoi)
+        m["profili"][profilo] = voce
+    m["bivi"] = collections.OrderedDict()
+    for bivio in intestazione["bivi"]:
+        suoi = [a for a in anni if a.get("bivio") == bivio]
+        voce = collections.OrderedDict()
+        for profilo in sorted({a["profilo"] for a in suoi}, key=intestazione["profili"].index if all(
+                a["profilo"] in intestazione["profili"] for a in suoi) else None):
+            rami = collections.OrderedDict()
+            ordine = []
+            for a in suoi:
+                if a["profilo"] == profilo and a["ramo"] not in ordine:
+                    ordine.append(a["ramo"])
+            for ramo in ordine:
+                rami[ramo] = misure([a for a in suoi if a["profilo"] == profilo and a["ramo"] == ramo])
+            voce[profilo] = rami
+        m["bivi"][bivio] = voce
+    return m
+
+
+# ------------------------------------------------------------------ il rapporto
+
+def cella(valore):
+    if valore is None:
+        return "–"
+    if isinstance(valore, float):
+        return f"{valore:g}".replace(".", ",")
+    return str(valore)
+
+
+def tabella(intestazioni, righe):
+    out = ["| " + " | ".join(intestazioni) + " |", "|" + "|".join("---" for _ in intestazioni) + "|"]
+    for riga in righe:
+        out.append("| " + " | ".join(cella(v) for v in riga) + " |")
+    return "\n".join(out)
+
+
+def rapporto(m, specchio=None):
+    i = m["intestazione"]
+    o = m.get("origine", {})
+    p = m["profili"]
+    r = []
+    r.append("# Rapporto di bilanciamento")
+    r.append("")
+    r.append(f"Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). "
+             f"Codice al commit `{o.get('commit', '?')}`, valori {i['versione_valori']}, modalità a {i['modalita']}. "
+             f"Piano: {len(i['profili'])} profili per {i['semi']} semi per {i['anni']} anni nel tronco, "
+             f"{len(i['bivi'])} bivi; {i['corse']} corse in tutto. "
+             f"Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.")
+    r.append("")
+    r.append("Le percentuali delle campagne sono sul numero delle campagne aperte; quelle delle battaglie sulle battaglie "
+             "concluse. «Decise» sono le campagne finite per presa o per annientamento. Le forze sono in atomi delle "
+             "formazioni armate, le unità sono le formazioni armate.")
+    r.append("")
+    r.append("## Come finiscono le campagne, per profilo")
+    r.append("")
+    r.append(tabella(
+        ["profilo", "campagne", "vinte %", "perse %", "inverno %", "richiamo %", "vinte per presa %", "perse per presa %",
+         "giornate (mediana)", "giornate delle decise", "ferme"],
+        [[n, v["campagne"], v["campagne_vinte_pct"], v["campagne_perse_pct"], v["campagne_interrotte_dall_inverno_pct"],
+          v["campagne_richiamate_pct"], v["vinte_per_presa_pct"], v["perse_per_presa_pct"], v["giornate_mediana"],
+          v["giornate_mediana_delle_decise"], v["campagne_ferme"]] for n, v in p.items()]))
+    r.append("")
+    r.append("## Le battaglie, per profilo")
+    r.append("")
+    r.append(tabella(
+        ["profilo", "battaglie per anno", "anni senza battaglie %", "vinte %", "cercate dal giocatore %",
+         "cercate dall'avversario %", "senza un colpo", "senza un colpo %", "non concluse", "chiuse per stallo",
+         "giri (mediana)", "perdite proprie", "perdite avversarie"],
+        [[n, v["battaglie_per_anno"], v["anni_senza_battaglie_pct"], v["battaglie_vinte_pct"],
+          v["battaglie_cercate_dal_giocatore_pct"], v["battaglie_cercate_dall_avversario_pct"],
+          v["battaglie_senza_un_colpo"], v["battaglie_senza_un_colpo_pct"], v["battaglie_non_concluse"],
+          v["battaglie_chiuse_per_stallo"], v["giri_per_battaglia_mediana"], v["perdite_proprie_per_battaglia"],
+          v["perdite_avversarie_per_battaglia"]] for n, v in p.items()]))
+    r.append("")
+    r.append("## I quartieri generali, per profilo")
+    r.append("")
+    r.append(tabella(
+        ["profilo", "aperture col QG avversario scoperto", "prese senza battaglia",
+         "occupazioni del proprio QG ogni 100 campagne", "di cui respinte %", "giornate col proprio QG scoperto",
+         "giornate accanto al QG avversario", "campagne d'attesa", "campagne d'attesa %", "giornate fronte a fronte"],
+        [[n, v["aperture_col_quartier_generale_avversario_scoperto"], v["prese_senza_battaglia"],
+          v["occupazioni_del_proprio_quartier_generale_per_cento_campagne"], v["occupazioni_respinte_pct"],
+          v["giornate_col_quartier_generale_scoperto_per_campagna"],
+          v["giornate_accanto_al_quartier_generale_avversario_per_campagna"], v["campagne_d_attesa"],
+          v["campagne_d_attesa_pct"], v["giornate_fronte_a_fronte_per_campagna"]] for n, v in p.items()]))
+    r.append("")
+    r.append(f"Una campagna «d'attesa» è finita con l'inverno, senza una battaglia, con un gruppo armato del giocatore "
+             f"rimasto accanto al quartier generale avversario per almeno {GIORNATE_D_ATTESA} chiusure di giornata.")
+    r.append("")
+    r.append("## I due regni dopo l'ultimo anno, per profilo")
+    r.append("")
+    r.append(tabella(
+        ["profilo", "forze proprie al primo anno", "dopo l'ultimo", "unità", "forze avversarie al primo anno",
+         "dopo l'ultimo", "unità", "rapporto di forze sul fronte", "reclutato per anno", "anni con scioglimenti %",
+         "sciolto per anno", "anni con scioglimenti avversari %", "sciolto per anno (avversario)"],
+        [[n, v["forze_proprie_al_primo_anno_mediana"], v["forze_proprie_dopo_l_ultimo_anno_mediana"],
+          v["unita_proprie_dopo_l_ultimo_anno_mediana"], v["forze_avversarie_al_primo_anno_mediana"],
+          v["forze_avversarie_dopo_l_ultimo_anno_mediana"], v["unita_avversarie_dopo_l_ultimo_anno_mediana"],
+          v["rapporto_di_forze_sul_fronte_mediana"], v["misura_reclutata_per_anno"], v["anni_con_scioglimenti_pct"],
+          v["misura_sciolta_per_anno"], v["anni_con_scioglimenti_avversari_pct"],
+          v["misura_sciolta_avversaria_per_anno"]] for n, v in p.items()]))
+    r.append("")
+    r.append("Il rapporto di forze sul fronte è la mediana, sulle campagne, degli atomi armati partiti divisi per quelli "
+             "che il regno avversario aveva su quel fronte.")
+    r.append("")
+    r.append("## La crescita delle forze, anno per anno")
+    r.append("")
+    anni = sorted({int(a) for v in p.values() for a in v["per_anno"]})
+    r.append("Mediane a ogni primavera: forze proprie / forze avversarie di tutti i fronti.")
+    r.append("")
+    r.append(tabella(["profilo"] + [f"anno {a}" for a in anni],
+                     [[n] + [f"{cella(v['per_anno'].get(str(a), {}).get('forze_proprie'))} / "
+                             f"{cella(v['per_anno'].get(str(a), {}).get('forze_avversarie'))}" for a in anni]
+                      for n, v in p.items()]))
+    r.append("")
+    r.append("Campagne vinte e perse, per cento, anno per anno.")
+    r.append("")
+    r.append(tabella(["profilo"] + [f"anno {a}" for a in anni],
+                     [[n] + [f"{cella(v['per_anno'].get(str(a), {}).get('campagne_vinte_pct'))} / "
+                             f"{cella(v['per_anno'].get(str(a), {}).get('campagne_perse_pct'))}" for a in anni]
+                      for n, v in p.items()]))
+    r.append("")
+    r.append("## I fronti")
+    r.append("")
+    fronti = sorted({f for v in p.values() for f in v["per_fronte"]})
+    for fronte in fronti:
+        r.append(f"### {fronte}")
+        r.append("")
+        r.append(tabella(
+            ["profilo", "campagne", "vinte %", "perse %", "inverno %", "giornate (mediana)", "battaglie per anno",
+             "anni senza battaglie %", "battaglie vinte %", "rapporto di forze"],
+            [[n, f["campagne"], f["campagne_vinte_pct"], f["campagne_perse_pct"], f["campagne_interrotte_dall_inverno_pct"],
+              f["giornate_mediana"], f["battaglie_per_anno"], f["anni_senza_battaglie_pct"], f["battaglie_vinte_pct"],
+              f["rapporto_di_forze_sul_fronte_mediana"]]
+             for n, v in p.items() for f in [v["per_fronte"].get(fronte)] if f]))
+        r.append("")
+    if specchio:
+        r.append("## Lo specchio: i fronti a forze pari e a condotta pari")
+        r.append("")
+        r.append("Una campagna sola per riga di dati: le stesse forze alle due parti, e alle due parti la condotta "
+                 "dell'avversario del gioco. Dice se una mappa è vinta o persa in partenza, tolte l'abilità e le forze.")
+        r.append("")
+        r.append(tabella(
+            ["mappa", "campagne", "vince la parte del giocatore %", "vince la parte dell'avversario %", "inverno %",
+             "senza battaglie %", "giornate (mediana)", "battaglie vinte dalla parte del giocatore %"],
+            [[n, s["campagne"], s["vinte_dal_giocatore_pct"], s["vinte_dall_avversario_pct"], s["inverno_pct"],
+              s["senza_battaglie_pct"], s["giornate_mediana"], s["battaglie_vinte_dal_giocatore_pct"]]
+             for n, s in specchio.items()]))
+        r.append("")
+    r.append("## Chi gioca: quanto ordina e che cosa sbaglia")
+    r.append("")
+    r.append(tabella(
+        ["profilo", "ordini per campagna", "giornate con marce", "giornate chiuse col comando", "gruppi dimenticati",
+         "marce sbagliate", "riunioni", "richiami impediti", "giornate senza provviste",
+         "gruppi rientrati in patria ogni 100 campagne"],
+        [[n, v["ordini_per_campagna"], v["giornate_con_marce_per_campagna"], v["giornate_chiuse_col_comando_per_campagna"],
+          v["gruppi_dimenticati_per_campagna"], v["marce_sbagliate_per_campagna"], v["riunioni_per_campagna"],
+          v["richiami_impediti_per_campagna"], v["giornate_senza_provviste_per_campagna"],
+          v["gruppi_rientrati_in_patria_per_cento_campagne"]] for n, v in p.items()]))
+    r.append("")
+    r.append("## Le notizie")
+    r.append("")
+    r.append("Quante notizie contengono ciò che la primavera ha poi mostrato, per arrivo (da 1 a 4 le schermate "
+             "dell'inverno, 5 la primavera), e quanto sono larghe. Sul tronco, tutti i profili insieme.")
+    r.append("")
+    tutte = collections.OrderedDict()
+    for v in p.values():
+        for arrivo, n in v["notizie"].items():
+            tutte.setdefault(arrivo, []).append(n)
+    r.append(tabella(
+        ["arrivo", "notizie", "contengono il vero %", "ampiezza media", "scarto medio dal vero", "livello medio"],
+        [[a, sum(n["notizie"] for n in L),
+          round(sum(n["contengono_il_vero_pct"] * n["notizie"] for n in L) / sum(n["notizie"] for n in L), 1),
+          round(sum(n["ampiezza_media"] * n["notizie"] for n in L) / sum(n["notizie"] for n in L), 2),
+          round(sum(n["scarto_medio"] * n["notizie"] for n in L) / sum(n["notizie"] for n in L), 2),
+          round(sum(n["livello_medio"] * n["notizie"] for n in L) / sum(n["notizie"] for n in L), 2)]
+         for a, L in tutte.items()]))
+    r.append("")
+    r.append("Quante volte il fronte scelto era davvero quello dove il regno avversario era più debole.")
+    r.append("")
+    r.append(tabella(["profilo", "fronte davvero più debole %"],
+                     [[n, v["fronte_davvero_piu_debole_pct"]] for n, v in p.items()]))
+    r.append("")
+    if m["bivi"]:
+        r.append("## I bivi")
+        r.append("")
+        r.append("Lo stesso profilo con lo stesso seme, giocato una volta per ramo: fino alla scelta forzata i rami sono "
+                 "la stessa storia, e la differenza è l'effetto di quella scelta e di ciò che ne discende.")
+        r.append("")
+        for bivio, profili in m["bivi"].items():
+            r.append(f"### {bivio}")
+            r.append("")
+            r.append(tabella(
+                ["profilo", "ramo", "campagne vinte %", "perse %", "inverno %", "battaglie per anno",
+                 "anni senza battaglie %", "battaglie vinte %", "forze proprie dopo l'ultimo anno",
+                 "forze avversarie dopo l'ultimo anno", "fronte davvero più debole %", "anni con scioglimenti %"],
+                [[n, ramo, v["campagne_vinte_pct"], v["campagne_perse_pct"], v["campagne_interrotte_dall_inverno_pct"],
+                  v["battaglie_per_anno"], v["anni_senza_battaglie_pct"], v["battaglie_vinte_pct"],
+                  v["forze_proprie_dopo_l_ultimo_anno_mediana"], v["forze_avversarie_dopo_l_ultimo_anno_mediana"],
+                  v["fronte_davvero_piu_debole_pct"], v["anni_con_scioglimenti_pct"]]
+                 for n, rami in profili.items() for ramo, v in rami.items()]))
+            r.append("")
+    r.append("## Gli invarianti e le corse ferme")
+    r.append("")
+    r.append(tabella(["profilo", "anni con violazioni", "campagne ferme", "battaglie non concluse",
+                      "proposte avversarie respinte"],
+                     [[n, v["anni_con_violazioni"], v["campagne_ferme"], v["battaglie_non_concluse"],
+                       v["proposte_avversarie_respinte"]] for n, v in p.items()]))
+    r.append("")
+    return "\n".join(r)
+
+
+# ------------------------------------------------------------------ lo specchio
+
+def specchio(campagne, uscita, mappe=None):
+    uscita.mkdir(parents=True, exist_ok=True)
+    comando = [str(STRUMENTO), "--specchio", str(campagne), "--uscita", str(uscita)]
+    if mappe:
+        comando += ["--mappe", ",".join(mappe)]
+    esito = esegui(comando, cwd=CODICE)
+    if esito.returncode != 0:
+        sys.stderr.write(esito.stderr[-4000:])
+        sys.exit("bilanciamento: lo specchio non è arrivato in fondo")
+    return misure_dello_specchio(uscita)
+
+
+def misure_dello_specchio(cartella):
+    file = cartella / "specchio.jsonl"
+    if not file.exists():
+        return None
+    per = collections.OrderedDict()
+    for riga in file.read_text(encoding="utf-8").splitlines():
+        x = json.loads(riga)
+        per.setdefault(x["mappa"], []).append(x)
+    esito = collections.OrderedDict()
+    for mappa, righe in per.items():
+        c = [x["campagna"] for x in righe]
+        b = [bb for x in c for bb in x["battaglie"] if bb["conclusa"]]
+        esito[mappa] = collections.OrderedDict(
+            campagne=len(c),
+            vinte_dal_giocatore_pct=quota(sum(1 for x in c if x.get("vincitore") == GIOCATORE), len(c)),
+            vinte_dall_avversario_pct=quota(sum(1 for x in c if x.get("vincitore") == AVVERSARIO), len(c)),
+            inverno_pct=quota(sum(1 for x in c if x["conclusione"] == "inverno"), len(c)),
+            senza_battaglie_pct=quota(sum(1 for x in c if not x["battaglie"]), len(c)),
+            giornate_mediana=mediana([x["giornate"] for x in c]),
+            battaglie_vinte_dal_giocatore_pct=quota(sum(1 for bb in b if bb.get("sconfitto") == AVVERSARIO), len(b)),
+            anni_con_violazioni=sum(1 for x in righe if x["violazioni"]))
+    return esito
+
+
+# ------------------------------------------------------------------ il confronto con la linea di base
+
+def appiattisci(m):
+    """Le grandezze di una corsa come un solo elenco di voci: «profilo/…/grandezza» → valore."""
+    piatto = collections.OrderedDict()
+
+    def scendi(prefisso, valore):
+        if isinstance(valore, dict):
+            for k, v in valore.items():
+                scendi(prefisso + [str(k)], v)
+        elif isinstance(valore, (int, float)) or valore is None:
+            piatto["/".join(prefisso)] = valore
+
+    scendi(["profili"], m.get("profili", {}))
+    scendi(["bivi"], m.get("bivi", {}))
+    scendi(["specchio"], m.get("specchio") or {})
+    return piatto
+
+
+def confronto(base, ora):
+    """Che cosa è cambiato fra la linea di base e la corsa di adesso."""
+    a, b = appiattisci(base), appiattisci(ora)
+    cambiate, nuove, tolte = [], [], []
+    for voce, valore in b.items():
+        if voce not in a:
+            nuove.append(voce)
+        elif a[voce] != valore:
+            prima = a[voce]
+            scarto = None if prima is None or valore is None else valore - prima
+            relativo = None if not prima or scarto is None else abs(scarto) / abs(prima)
+            cambiate.append((voce, prima, valore, scarto, relativo))
+    for voce in a:
+        if voce not in b:
+            tolte.append(voce)
+    r = ["# Confronto con la linea di base", ""]
+    ob, oo = base.get("origine", {}), ora.get("origine", {})
+    r.append(f"Linea di base: commit `{ob.get('commit', '?')}`, valori {base['intestazione']['versione_valori']}, "
+             f"del {ob.get('data', '?')}. Adesso: commit `{oo.get('commit', '?')}`, valori "
+             f"{ora['intestazione']['versione_valori']}.")
+    r.append("")
+    stesso = (base["intestazione"]["profili"], base["intestazione"]["semi"], base["intestazione"]["anni"],
+              base["intestazione"]["bivi"]) == (ora["intestazione"]["profili"], ora["intestazione"]["semi"],
+                                                ora["intestazione"]["anni"], ora["intestazione"]["bivi"])
+    if not stesso or ob.get("impronta_dei_profili") != oo.get("impronta_dei_profili") \
+            or ob.get("impronta_del_piano") != oo.get("impronta_del_piano"):
+        r.append("**Il piano o i profili non sono quelli della linea di base**: le differenze qui sotto misurano anche "
+                 "quel cambiamento, non soltanto quello del gioco.")
+        r.append("")
+    r.append(f"Grandezze confrontate: {len(b)}. Cambiate: {len(cambiate)}. Nuove: {len(nuove)}. Sparite: {len(tolte)}.")
+    r.append("")
+    if not cambiate and not nuove and not tolte:
+        r.append("Nessuna grandezza è cambiata: le corse di adesso danno le stesse misure della linea di base.")
+        return "\n".join(r) + "\n", 0
+    # Le grandezze dei profili del tronco, profilo per profilo: è ciò che si legge per primo.
+    tronco = [c for c in cambiate if c[0].startswith("profili/") and c[0].count("/") == 2]
+    if tronco:
+        r.append("## Le grandezze dei profili che sono cambiate")
+        r.append("")
+        r.append(tabella(["profilo", "grandezza", "linea di base", "adesso", "scarto"],
+                         [[v.split("/")[1], v.split("/")[2], p, n, s] for v, p, n, s, _ in tronco]))
+        r.append("")
+    altro = [c for c in cambiate if c not in tronco]
+    if altro:
+        r.append("## Le altre grandezze cambiate (per fronte, per anno, notizie, bivi, specchio)")
+        r.append("")
+        r.append(f"Sono {len(altro)}; qui le cinquanta con lo scarto relativo più grande. Tutte stanno in `confronto.json`.")
+        r.append("")
+        ordinate = sorted(altro, key=lambda c: -(c[4] if c[4] is not None else float("inf")))[:50]
+        r.append(tabella(["grandezza", "linea di base", "adesso", "scarto"],
+                         [[v, p, n, s] for v, p, n, s, _ in ordinate]))
+        r.append("")
+    if nuove:
+        r.append(f"## Grandezze nuove ({len(nuove)})")
+        r.append("")
+        r.append(", ".join(f"`{v}`" for v in nuove[:40]) + (" …" if len(nuove) > 40 else ""))
+        r.append("")
+    if tolte:
+        r.append(f"## Grandezze sparite ({len(tolte)})")
+        r.append("")
+        r.append(", ".join(f"`{v}`" for v in tolte[:40]) + (" …" if len(tolte) > 40 else ""))
+        r.append("")
+    return "\n".join(r) + "\n", len(cambiate) + len(nuove) + len(tolte)
+
+
+# ------------------------------------------------------------------ i difetti noti
+
+def ritrova(args):
+    """La prova che il sistema ritrova da solo i difetti già noti (`Bilanciamento/difetti-noti.json`).
+
+    Ogni difetto dichiara i profili su cui si vede, la grandezza che lo misura e la soglia oltre la quale c'è. Un
+    difetto ANCORA PRESENTE dev'essere ritrovato sul gioco com'è. Un difetto CORRETTO dev'essere ritrovato sulla
+    variante di laboratorio che lo rimette, e NON sul gioco com'è: così la correzione resta sorvegliata, e la
+    capacità di vederlo resta provata.
+    """
+    difetti = json.loads((BILANCIAMENTO / "difetti-noti.json").read_text(encoding="utf-8"))
+    uscita = args.uscita / "difetti-noti"
+    uscita.mkdir(parents=True, exist_ok=True)
+    righe, falliti = [], 0
+    for d in difetti:
+        esiti = {}
+        for nome, varianti in (("gioco", []), ("variante", [d["variante"]] if d.get("variante") else None)):
+            if varianti is None:
+                continue
+            piano = uscita / f"piano-{d['identificatore']}-{nome}.json"
+            piano.write_text(json.dumps(dict(anni=d["anni"], semi=d["semi"], profili=d["profili"], bivi=[],
+                                             varianti=varianti)), encoding="utf-8")
+            cartella = uscita / f"{d['identificatore']}-{nome}"
+            corri(piano, args.profili, cartella)
+            _, anni = leggi(cartella)
+            esiti[nome] = misure(anni)[d["grandezza"]] or 0
+            comprimi(cartella)
+        nel_gioco = esiti["gioco"] > d["soglia"]
+        if d["stato"] == "presente":
+            trovato = nel_gioco
+            verdetto = "RITROVATO sul gioco com'è" if trovato else "NON RITROVATO"
+        else:
+            nella_variante = esiti.get("variante", 0) > d["soglia"]
+            trovato = nella_variante and not nel_gioco
+            verdetto = ("RITROVATO sulla variante che lo rimette, e assente dal gioco" if trovato
+                        else "NON RITROVATO sulla variante" if not nella_variante else "ANCORA NEL GIOCO")
+        falliti += 0 if trovato else 1
+        righe.append([d["identificatore"], d["stato"], ", ".join(d["profili"]), d["grandezza"], d["soglia"],
+                      esiti["gioco"], esiti.get("variante"), verdetto])
+        print(f"{d['identificatore']}: {verdetto} ({d['grandezza']}: gioco {esiti['gioco']}"
+              + (f", variante {esiti['variante']}" if "variante" in esiti else "") + ")")
+    testo = ["# I difetti noti, ritrovati dal sistema", "",
+             f"Prodotto da `scripts/bilanciamento.py ritrova` al commit `{commit()}`. Un difetto è ritrovato quando la "
+             "sua grandezza supera la soglia: sul gioco com'è se è ancora presente, sulla variante di laboratorio che "
+             "lo rimette — e non sul gioco — se è stato corretto.", "",
+             tabella(["difetto", "stato", "profili", "grandezza", "soglia", "sul gioco", "sulla variante", "verdetto"], righe),
+             ""]
+    for d in difetti:
+        testo += [f"**{d['identificatore']}** — {d['descrizione']}", ""]
+    (uscita / "difetti-noti.md").write_text("\n".join(testo), encoding="utf-8")
+    print(f"scritto {uscita / 'difetti-noti.md'}")
+    return 1 if falliti else 0
+
+
+# ------------------------------------------------------------------ i comandi
+
+def impronta(file):
+    return hashlib.sha256(pathlib.Path(file).read_bytes()).hexdigest()[:16]
+
+
+def corsa_intera(args, con_specchio=True):
+    """Corre il piano, e dai dati grezzi ricava metriche e rapporto nella cartella d'uscita."""
+    secondi = corri(args.piano, args.profili, args.uscita)
+    intestazione, anni = leggi(args.uscita)
+    origine = collections.OrderedDict(
+        commit=commit(), data=time.strftime("%Y-%m-%d %H:%M:%S"), secondi_delle_corse=round(secondi, 1),
+        impronta_dei_profili=impronta(args.profili), impronta_del_piano=impronta(args.piano),
+        righe=len(anni))
+    m = metriche(intestazione, anni, origine)
+    if con_specchio:
+        m["specchio"] = specchio(args.campagne_a_specchio, args.uscita)
+    scrivi(args.uscita, m)
+    comprimi(args.uscita)
+    return m
+
+
+def scrivi(cartella, m):
+    cartella.mkdir(parents=True, exist_ok=True)
+    (cartella / "metriche.json").write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (cartella / "rapporto.md").write_text(rapporto(m, m.get("specchio")) + "\n", encoding="utf-8")
+
+
+def main():
+    analizzatore = argparse.ArgumentParser(description="Il bilanciamento in uno strumento solo.")
+    analizzatore.add_argument("comando", choices=["corri", "rapporto", "confronta", "base", "ritrova", "specchio"])
+    analizzatore.add_argument("argomento", nargs="?")
+    analizzatore.add_argument("--piano", type=pathlib.Path, default=BILANCIAMENTO / "piano.json")
+    analizzatore.add_argument("--profili", type=pathlib.Path, default=BILANCIAMENTO / "profili.json")
+    analizzatore.add_argument("--uscita", type=pathlib.Path, default=BILANCIAMENTO / "ultima-corsa")
+    analizzatore.add_argument("--campagne-a-specchio", type=int, default=300)
+    analizzatore.add_argument("--senza-compilare", action="store_true")
+    args = analizzatore.parse_args()
+    args.piano, args.profili, args.uscita = args.piano.resolve(), args.profili.resolve(), args.uscita.resolve()
+
+    if args.comando == "rapporto":
+        cartella = pathlib.Path(args.argomento or args.uscita).resolve()
+        intestazione, anni = leggi(cartella)
+        vecchie = json.loads((cartella / "metriche.json").read_text(encoding="utf-8")) if (cartella / "metriche.json").exists() else {}
+        m = metriche(intestazione, anni, vecchie.get("origine"))
+        m["specchio"] = misure_dello_specchio(cartella) or vecchie.get("specchio")
+        scrivi(cartella, m)
+        print(f"scritti {cartella / 'metriche.json'} e {cartella / 'rapporto.md'}")
+        return 0
+
+    if not args.senza_compilare:
+        print(f"compilato in {compila():.1f} s")
+    if args.comando == "specchio":
+        m = specchio(int(args.argomento or args.campagne_a_specchio), args.uscita)
+        print(json.dumps(m, ensure_ascii=False, indent=1))
+        return 0
+    if args.comando == "ritrova":
+        return ritrova(args)
+    if args.comando == "corri":
+        corsa_intera(args)
+        print(f"scritti dati grezzi, metriche e rapporto in {args.uscita}")
+        return 0
+    if args.comando == "base":
+        args.uscita = BILANCIAMENTO / "linea-di-base" / "corsa"
+        m = corsa_intera(args)
+        base = BILANCIAMENTO / "linea-di-base"
+        scrivi(base, m)
+        print(f"linea di base nuova in {base}: commit {m['origine']['commit']}")
+        return 0
+    if args.comando == "confronta":
+        file = BILANCIAMENTO / "linea-di-base" / "metriche.json"
+        if not file.exists():
+            sys.exit("bilanciamento: non c'è una linea di base; la crea «scripts/bilanciamento.py base»")
+        base = json.loads(file.read_text(encoding="utf-8"), object_pairs_hook=collections.OrderedDict)
+        # Il confronto corre il piano e i profili DELLA LINEA DI BASE: quelli del repo, di cui la linea di base
+        # porta l'impronta. Se sono cambiati, il confronto lo dichiara.
+        m = corsa_intera(args)
+        testo, quante = confronto(base, m)
+        (args.uscita / "confronto.md").write_text(testo, encoding="utf-8")
+        a, b = appiattisci(base), appiattisci(m)
+        (args.uscita / "confronto.json").write_text(json.dumps(
+            {v: [a.get(v), b.get(v)] for v in list(dict.fromkeys(list(a) + list(b))) if a.get(v) != b.get(v)},
+            ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(testo.split("\n## ")[0].strip())
+        print(f"\nscritto {args.uscita / 'confronto.md'}")
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

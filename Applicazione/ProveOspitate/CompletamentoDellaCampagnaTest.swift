@@ -51,26 +51,50 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         try XCTUnwrap(elemento as? UIControl, file: file, line: line).sendActions(for: .touchUpInside)
     }
 
-    /// La patria di un regno nuovo con la campagna aperta sul guado, e gli scenari messi a punto nella
-    /// cartella Documenti come farebbe chi li tara (00 §15.4): il giocatore sul quartier generale avversario,
-    /// riga 1 casella 2, e l'avversario lontano, dove il test lo vuole.
+    /// La patria di un regno con la campagna aperta sul guado, nella situazione che la prova vuole: il
+    /// giocatore sul quartier generale avversario, riga 1 casella 2, e l'avversario lontano, dove il test lo
+    /// vuole. Fino alla build 35 la si otteneva alterando lo scenario di prova a cui il fronte rimandava;
+    /// dall'incarico 36 i fronti del regno non leggono più gli scenari di prova, e le caselle le dà la regola
+    /// d'apertura. La situazione si prepara allora per le due vie che restano. Le FORZE avversarie sono
+    /// quelle che il regno dichiara per il guado, messe a punto nella cartella Documenti come farebbe chi le
+    /// tara (00 §15.4). Le CASELLE sono quelle di un SALVATAGGIO: il regno e la campagna dell'anno si
+    /// scrivono su disco con le Sessioni, dando al fronte una base che dichiara le caselle delle due parti
+    /// sulla mappa di prova del guado, e l'app li riprende come riprende ogni partita salvata.
     private func campagna(avversario: [[String: Any]], giocatore: [[Int]] = [[1, 2], [4, 2], [4, 3], [4, 4], [4, 1]])
         async throws -> (SchermataPatria, SchermataMappaCampagna, Ambiente) {
         _ = try Ambiente()
-        let url = Ambiente.cartellaValori.appendingPathComponent("scenari-campagna.json")
-        var scenari = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
-        var piccola = try XCTUnwrap(scenari["campagna_piccola"] as? [String: Any])
-        piccola["gruppi_giocatore"] = giocatore.map {
-            ["riga": $0[0], "colonna": $0[1], "composizione": [["archetipo": "fanteria_leggera", "atomi": 6]]] as [String: Any]
-        }
-        piccola["gruppi_avversario"] = avversario
-        scenari["campagna_piccola"] = piccola
-        try JSONSerialization.data(withJSONObject: scenari).write(to: url)
+        let url = Ambiente.cartellaValori.appendingPathComponent("regno.json")
+        var regno = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        var avversari = try XCTUnwrap(regno["avversari"] as? [String: Any])
+        let altrove = try XCTUnwrap(avversari["forze_iniziali"] as? [[String: Any]]).filter { ($0["fronte"] as? String) != "guado" }
+        avversari["forze_iniziali"] = avversario.map { gruppo -> [String: Any] in
+            ["fronte": "guado", "categoria": "armato", "composizione": gruppo["composizione"] as Any]
+        } + altrove
+        regno["avversari"] = avversari
+        try JSONSerialization.data(withJSONObject: regno).write(to: url)
         let ambiente = try Ambiente()
-        let patria = SchermataPatria(partita: try await PartitaRegno(nuovo: ambiente))
+        XCTAssertFalse(ambiente.ripiegoSuFabbrica, "i valori messi a punto si caricano")
+        let reparti: [ScenarioCampagna.RepartoIniziale] = [.init(archetipo: "fanteria_leggera", atomi: 6)]
+        let base = ScenarioCampagna(
+            mappa: "guado",
+            gruppiGiocatore: giocatore.map { .init(riga: $0[0], colonna: $0[1], composizione: reparti) },
+            gruppiAvversario: try avversario.map {
+                .init(riga: try XCTUnwrap($0["riga"] as? Int), colonna: try XCTUnwrap($0["colonna"] as? Int), composizione: reparti)
+            })
+        try? FileManager.default.removeItem(at: PartitaRegno.cartellaRegno)
+        let sessione = try SessioneRegno(
+            nuovo: ambiente.valoriRegno, fronti: MotoreRegno.basiDeiFronti(di: ambiente.valoriRegno),
+            versioneValori: ambiente.valori.versioneEffettiva, versioneTesti: ambiente.testi.versione,
+            cartella: PartitaRegno.cartellaRegno, seme: 36, identificatore: "completamento-della-campagna")
+        let aperta = try await sessione.apriCampagna(
+            fronte: "guado", scenarioDelFronte: base, valori: ambiente.valori, valoriCampagna: ambiente.valoriCampagna,
+            versioneTesti: ambiente.testi.versione, cartellaDelRegno: PartitaRegno.cartellaRegno, seme: 37,
+            identificatore: "completamento-della-campagna-fronte")
+        XCTAssertTrue(aperta.esito.eValido, "la campagna si apre: \(String(describing: aperta.esito.motivo))")
+        let patria = SchermataPatria(partita: try await PartitaRegno(riprendi: ambiente))
         monta(patria)
         try await attendi("la patria si carica") { self.lettura(patria).contains("Riserve") }
-        await patria.apriLaCampagnaPerProva(sul: "guado")
+        try premi("Entra nel fronte del guado", in: patria)
         try await attendi("si entra nel fronte") { patria.presentedViewController is SchermataMappaCampagna }
         let mappa = try XCTUnwrap(patria.presentedViewController as? SchermataMappaCampagna)
         try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty && mappa.statoPerProva != nil }

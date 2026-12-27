@@ -452,7 +452,9 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // A campagna aperta la patria dice dov'è chi è partito, e di Lince, che deve ancora arrivare,
         // parla al futuro (S29q, punto d; incarico 32). La si legge senza chiudere la mappa.
         await schermata.aggiornaPerProva()
-        XCTAssertEqual(riga("Corvo", in: schermata), "Corvo, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 4, casella 2")
+        // Sul fronte del guado il quartier generale, riga 4 casella 2, va a Falco, la formazione armata più
+        // numerosa; Corvo prende la casella libera più vicina e più lontana dal nemico (01 §5.2.1.1; incarico 36).
+        XCTAssertEqual(riga("Corvo", in: schermata), "Corvo, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 4, casella 1")
         XCTAssertEqual(riga("Lince", in: schermata),
                        "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
         ambiente.segnali.azzeraAnnunciPronunciati()
@@ -514,12 +516,15 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         await schermata.apriLaCampagnaPerProva(sul: "guado")
         try await attendi("si entra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
         let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
-        let atteso = "Lince è arrivata dalla patria in riga 3, casella 1"
+        // Sulla mappa del fronte del guado (incarico 36) le cinque formazioni che ci sono occupano il
+        // quartier generale e le quattro caselle più vicine; la recluta entra nella prima libera a due
+        // caselle dal quartier generale, la più lontana da quello avversario: riga 4, casella 4.
+        let atteso = "Lince è arrivata dalla patria in riga 4, casella 4"
         try await attendi("l'arrivo si annuncia") { ambiente.segnali.annunciPronunciati.contains { $0.testo == atteso } }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.last?.testo, atteso, "dopo l'apertura e lo stato")
-        XCTAssertEqual(mappa.statoPerProva?.gruppi(di: .giocatore).first { $0.nome == "lince" }?.posizione, Cella(riga: 3, colonna: 1))
+        XCTAssertEqual(mappa.statoPerProva?.gruppi(di: .giocatore).first { $0.nome == "lince" }?.posizione, Cella(riga: 4, colonna: 4))
         await schermata.aggiornaPerProva()
-        XCTAssertEqual(riga("Lince", in: schermata), "Lince, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 3, casella 1")
+        XCTAssertEqual(riga("Lince", in: schermata), "Lince, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 4, casella 4")
         // Uscendo e rientrando l'arrivo non si ripete: è già stato detto, ed è nel registro.
         mappa.dismiss(animated: false)
         try await attendi("si torna in patria") { schermata.presentedViewController == nil }

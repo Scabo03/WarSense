@@ -127,8 +127,23 @@ public enum PonteRegnoCampagna {
             formazioni.remove(at: ultima)
             return true
         }
-        // Le caselle: le formazioni del giocatore non possono essere più delle caselle della mappa.
-        while formazioni.count + inArrivo.count > griglia.tutteLeCaselle.count {
+        // LE CASELLE D'APERTURA (01 §5.2.1.1; incarico 36): quelle che la base dichiara per quella parte,
+        // nel suo ordine, e poi quelle della PROPRIA METÀ della mappa nell'ordine in cui vi entra chi viene
+        // dalla patria. Nessuno comincia oltre la linea di mezzo: fino alla build 35 le formazioni in più
+        // prendevano le caselle libere più vicine dovunque fossero, e un regno cresciuto apriva la campagna
+        // con propri gruppi accanto al quartier generale avversario, o sopra.
+        func caselleDisponibili(di parte: Parte, dichiarate: [Cella], occupate: Set<Cella> = []) -> [Cella] {
+            var esito: [Cella] = []
+            for casella in dichiarate + mappa.caselleDallaPatria(di: parte).filter({ mappa.nellaMeta(di: parte, $0) })
+            where !occupate.contains(casella) && !esito.contains(casella) {
+                esito.append(casella)
+            }
+            return esito
+        }
+        let caselle = caselleDisponibili(di: .giocatore, dichiarate: base.gruppiGiocatore.map(\.casella))
+        // Le formazioni che partono subito non possono essere più delle loro caselle: le armate in più
+        // confluiscono nell'armata che le precede.
+        while formazioni.count > caselle.count {
             guard confluisconoLeProprie() else { break }
         }
         // I nomi: devono bastare ai gruppi avversari. Senza un regno avversario confluiscono le
@@ -139,14 +154,6 @@ public enum PonteRegnoCampagna {
             if confluisconoLeProprie() { continue }
             guard confluisconoLeAvversarie() else { break }
         }
-
-        // Le caselle: prima quelle dello scenario del fronte, poi le libere nell'ordine in cui vi
-        // entra chi viene dalla patria. Deterministico: nessuna estrazione.
-        var caselle: [Cella] = []
-        for casella in base.gruppiGiocatore.map(\.casella) where !caselle.contains(casella) {
-            caselle.append(casella)
-        }
-        caselle += mappa.caselleDallaPatria(di: .giocatore).filter { !caselle.contains($0) }
 
         func dichiarata(_ categoria: CategoriaFormazione) -> (String, Int?, Int?, Int?) {
             switch categoria {
@@ -184,14 +191,9 @@ public enum PonteRegnoCampagna {
         // portano un nome: glielo dà la fabbrica fra quelli liberi, e non lo si dice (02 §6.4.1).
         var gruppiAvversari = base.gruppiAvversario
         if let nemiche {
-            let occupate = Set(gruppi.map(\.casella))
-            var caselleAvversarie: [Cella] = []
-            for casella in base.gruppiAvversario.map(\.casella) + mappa.caselleDallaPatria(di: .avversario)
-            where !occupate.contains(casella) && !caselleAvversarie.contains(casella) {
-                caselleAvversarie.append(casella)
-            }
-            // Le caselle bastano sempre a una mappa intera meno i gruppi del giocatore; se non
-            // bastassero, le armate avversarie confluiscono anziché sparire.
+            let caselleAvversarie = caselleDisponibili(di: .avversario, dichiarate: base.gruppiAvversario.map(\.casella),
+                                                     occupate: Set(gruppi.map(\.casella)))
+            // Se le caselle non bastano, le armate avversarie confluiscono anziché sparire.
             while (self_nemiche() ?? []).count > caselleAvversarie.count, confluisconoLeAvversarie() {}
             gruppiAvversari = []
             let schierate = self_nemiche() ?? nemiche

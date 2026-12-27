@@ -687,6 +687,7 @@ final class BancoRegnoTest: XCTestCase {
         case miglioramentoFuoriRegola, prontoFuoriRegola
         case avversarioInDebito, forzeAvversarieNonPortate, ritornoAvversarioNonConservato, notiziaFalsa, notiziaCerta
         case rientratiNonAccolti
+        case aperturaSenzaLaFormazionePiuNumerosa
     }
 
     private func specie(di violazione: SondaInvariantiRegno.Violazione) -> SpecieDiViolazione {
@@ -720,6 +721,7 @@ final class BancoRegnoTest: XCTestCase {
         case .notiziaFalsa: return .notiziaFalsa
         case .notiziaCerta: return .notiziaCerta
         case .rientratiNonAccolti: return .rientratiNonAccolti
+        case .aperturaSenzaLaFormazionePiuNumerosa: return .aperturaSenzaLaFormazionePiuNumerosa
         }
     }
 
@@ -754,8 +756,13 @@ final class BancoRegnoTest: XCTestCase {
         case .notiziaFalsa: return .notiziaFalsa("guado")
         case .notiziaCerta: return .notiziaCerta("guado")
         case .rientratiNonAccolti: return .rientratiNonAccolti
+        case .aperturaSenzaLaFormazionePiuNumerosa: return .aperturaSenzaLaFormazionePiuNumerosa
         }
     }
+
+    /// L'invariante dell'apertura (incarico 36; S32a): il suo mutante è lo scenario con l'apertura com'era fino
+    /// alla build 35, in `BilanciamentoTest.test_la_sonda_dell_apertura_rifiuta_il_quartier_generale_senza_la_formazione_piu_numerosa`.
+    static let invariantiDellApertura: Set<String> = ["apertura_senza_la_formazione_piu_numerosa"]
 
     // MARK: - Incarico 33: i regni avversari e le notizie
 
@@ -968,11 +975,12 @@ final class BancoRegnoTest: XCTestCase {
         }
         let codici = SpecieDiViolazione.allCases.map { SondaInvariantiRegno.codice(di: esemplare(di: $0)) }
         XCTAssertEqual(Set(codici).count, codici.count, "due violazioni hanno lo stesso codice")
-        XCTAssertEqual(codici.count, 29, "le tredici della prima tappa, le dieci della seconda, le cinque della terza e quella dei superstiti rientrati")
+        XCTAssertEqual(codici.count, 30, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati e quella dell'apertura")
         XCTAssertTrue(Self.invariantiDellaPrimaTappa.isDisjoint(with: Self.invariantiDellaSecondaTappa))
         XCTAssertTrue(Self.invariantiDellaTerzaTappa.isDisjoint(with: Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)))
         XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)
-                        .union(Self.invariantiDellaTerzaTappa).union(Self.invariantiDeiSuperstitiRientrati),
+                        .union(Self.invariantiDellaTerzaTappa).union(Self.invariantiDeiSuperstitiRientrati)
+                        .union(Self.invariantiDellApertura),
                        "una violazione della sonda è priva di mutante, oppure un mutante attende un codice che non esiste")
     }
 }

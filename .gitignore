@@ -26,3 +26,7 @@ Applicazione/build-interattivo/
 
 # Il registro delle corse in sottofondo di una sessione (scripts/corse.py; incarico 33): numeri di processo, non versionati.
 .corse/
+
+# Il bilanciamento (incarico 36): i dati grezzi delle corse si rifanno col comando, e non si versionano.
+Bilanciamento/ultima-corsa/
+Bilanciamento/linea-di-base/corsa/

@@ -10,6 +10,11 @@
   "colonne": 6
  },
  {
+  "identificatore": "otto",
+  "righe": 8,
+  "colonne": 8
+ },
+ {
   "identificatore": "dieci",
   "righe": 10,
   "colonne": 10
