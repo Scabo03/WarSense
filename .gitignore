@@ -28,5 +28,9 @@ Applicazione/build-interattivo/
 .corse/
 
 # Il bilanciamento (incarico 36): i dati grezzi delle corse si rifanno col comando, e non si versionano.
+# Dall'incarico 37 si versionano, compressi, quelli della LINEA DI BASE (`corse.jsonl.gz`, `specchio.jsonl.gz`):
+# da essi `scripts/bilanciamento.py rapporto Bilanciamento/linea-di-base/corsa` rifà il rapporto senza il Motore.
 Bilanciamento/ultima-corsa/
-Bilanciamento/linea-di-base/corsa/
+Bilanciamento/linea-di-base/corsa/*
+!Bilanciamento/linea-di-base/corsa/corse.jsonl.gz
+!Bilanciamento/linea-di-base/corsa/specchio.jsonl.gz

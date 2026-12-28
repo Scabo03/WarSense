@@ -104,15 +104,20 @@ def leggi(cartella):
 
 
 def comprimi(cartella):
-    file = cartella / "corse.jsonl"
-    if file.exists():
-        with open(file, "rb") as origine, gzip.open(cartella / "corse.jsonl.gz", "wb", compresslevel=6) as meta:
-            while True:
-                pezzo = origine.read(1 << 22)
-                if not pezzo:
-                    break
-                meta.write(pezzo)
-        file.unlink()
+    """Comprime i dati grezzi di una corsa: le righe degli anni e quelle dello specchio. Sono i file che, per la
+    linea di base, si versionano (incarico 37): da essi `rapporto` rifà metriche e rapporto senza il Motore."""
+    for nome in ("corse.jsonl", "specchio.jsonl"):
+        file = cartella / nome
+        if file.exists():
+            # `mtime=0`: lo stesso contenuto dà lo stesso file compresso, byte per byte.
+            with open(file, "rb") as origine, open(cartella / (nome + ".gz"), "wb") as grezzo, \
+                    gzip.GzipFile(filename="", mode="wb", fileobj=grezzo, compresslevel=6, mtime=0) as meta:
+                while True:
+                    pezzo = origine.read(1 << 22)
+                    if not pezzo:
+                        break
+                    meta.write(pezzo)
+            file.unlink()
 
 
 # ------------------------------------------------------------------ le grandezze
@@ -543,11 +548,15 @@ def specchio(campagne, uscita, mappe=None):
 
 
 def misure_dello_specchio(cartella):
-    file = cartella / "specchio.jsonl"
+    file, apri = cartella / "specchio.jsonl", open
+    if not file.exists():
+        file, apri = cartella / "specchio.jsonl.gz", gzip.open
     if not file.exists():
         return None
     per = collections.OrderedDict()
-    for riga in file.read_text(encoding="utf-8").splitlines():
+    with apri(file, "rt", encoding="utf-8") as f:
+        righe_dello_specchio = f.read().splitlines()
+    for riga in righe_dello_specchio:
         x = json.loads(riga)
         # Tre misure per mappa (incarico 37): la campagna giocata dai due capi — «com_e» e «capovolta» —, e
         # quella a condotta pari. Le righe scritte fino all'incarico 36 sono tutte a condotta pari.
