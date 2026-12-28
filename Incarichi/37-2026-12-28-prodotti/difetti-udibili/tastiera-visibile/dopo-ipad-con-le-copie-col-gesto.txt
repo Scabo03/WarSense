@@ -1,0 +1,39 @@
+il percorso dell'inverno, 2026-12-28 19:39:32; pilota: ipad-2-dopo3; copie negli appunti: sì
+== avvia
+   [     0] Ridimensiona WarSense In basso a destra Tocca due volte e tieni 
+   [  6.15] Ridimensiona WarSense In basso a destra
+   copia chiesta a 0 s, tornata dopo 6.15 s: Ridimensiona WarSense In basso a destra
+== VoiceOver acceso
+   [     0] Ridimensiona WarSense In basso a destra
+== Nuovo regno
+   [     0] Ridimensiona WarSense In basso a destra
+   [  1.02] WarSense Patria Heading
+== Attendi l'inverno
+   [     0] WarSense Patria Heading
+   [  0.25] Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, u
+   [  6.45] Anno 1, inverno, schermata 1 di 4
+   [ 14.35] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+   copia chiesta a 0.25 s, tornata dopo 6.2 s: Anno 1, inverno, schermata 1 di 4
+   copia chiesta a 14.35 s, tornata dopo 6.2 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 16 e 32. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32.
+== Prosegui alla schermata 2 di 4
+   [     0] Inverno, schermata 2 di 4
+   [  2.59] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+   copia chiesta a 2.59 s, tornata dopo 6.1 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 32 e 48. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32.
+== Prosegui alla schermata 3 di 4
+   [     0] Inverno, schermata 3 di 4
+   [  2.59] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+   copia chiesta a 2.59 s, tornata dopo 6.05 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie incerte: fra 36 e 48. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie incerte: fra 24 e 36.
+== Prosegui alla schermata 4 di 4
+   [     0] Inverno, schermata 4 di 4
+   [  2.87] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+   copia chiesta a 2.87 s, tornata dopo 6.07 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie incerte: fra 36 e 48. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie incerte: fra 24 e 36.
+== Prosegui alla primavera
+   [     0] Comincia la primavera dell'anno 2. Il riporto ha tolto: monete d
+   [  6.34] Anno 2, primavera
+   [ 11.81] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+   copia chiesta a 0 s, tornata dopo 6.08 s: Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bronzo 173, uomini 24, metalli 30, materiale da costruzione 30, animali 12.
+   copia chiesta a 11.81 s, tornata dopo 6.01 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie attendibili: fra 40 e 48; le formazioni armate sono fra 1 e 3. Sul fronte dell'istmo, per notizie attendibili: fra 32 e 40; le formazioni armate sono fra 1 e 3. Sul fronte della pianura lunga, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3.
+
+pronunce che nominano la tastiera: 0
+copie negli appunti: 8; durata di ciascuna, in secondi: [6.15, 6.2, 6.2, 6.1, 6.05, 6.07, 6.08, 6.01]
+gesti di copia dati dal pilota: 8; volte in cui non c'era un comando su cui darli: 0

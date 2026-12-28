@@ -295,7 +295,7 @@ final class DesignazioneBersaglioTest: XCTestCase {
         let bersaglio = try XCTUnwrap(bersaglioAPortata(stato),
                                       "in venti turni l'avversario deve entrare nella gittata")
         XCTAssertTrue(schermata.attiva(cella), "l'attivazione della propria unità apre il pannello")
-        for _ in 0..<250 where !(schermata.presentedViewController is UIAlertController) {
+        for _ in 0..<250 where !(schermata.presentedViewController is PannelloAzioni) {
             try await Task.sleep(nanoseconds: 20_000_000)
         }
         let attesa = try XCTUnwrap(costruttore(stato).voceTiro(da: stato.occupante(di: cella)!.id,

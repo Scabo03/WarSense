@@ -33,6 +33,149 @@ public struct TraduttoreEventiCampagna: Sendable {
         return false
     }
 
+    // MARK: - Il nesso fra l'ultima battaglia e la conclusione (S33k; incarico 37)
+
+    /// IL NESSO FRA L'ULTIMA BATTAGLIA E LA CONCLUSIONE DELLA CAMPAGNA, quando i due esiti sono OPPOSTI.
+    ///
+    /// Una campagna si conclude per annientamento al ritorno da una battaglia, quando una delle due parti
+    /// non ha più gruppi armati sul fronte (01 §5.18, RDA-164). Di solito l'esito della battaglia e quello
+    /// della campagna vanno insieme. Non sempre. Il gruppo che VINCE la battaglia può uscirne con atomi che
+    /// non bastano più a formare uno sciame, e allora lascia il fronte e rientra (01 §4.10.2); oppure può
+    /// uscirne annientato, perché sconfitto è chi dichiara per primo la ritirata, quali che siano le
+    /// perdite (01 §15.2.2). Se era l'ultimo gruppo armato della sua parte, la campagna la vince chi quella
+    /// battaglia l'ha perduta. Fino alla build 36 si sentiva «Sconfitta: le tue forze sono state annientate»
+    /// e subito «Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto», senza nulla che
+    /// legasse le due cose (S33k, sentito in tre partite del tester su quattro): la frase dell'esito della
+    /// battaglia e quella dei superstiti che rientrano erano superate dalla conclusione prima di essere dette.
+    ///
+    /// IL NESSO NON DECIDE CHI VINCE: LO LEGGE. A chi vada la campagna quando le due parti restano INSIEME
+    /// senza gruppi armati è una regola del Motore, che cambia con l'edizione delle regole (fino alla prima
+    /// la decide un vantaggio del giocatore; dalla seconda, progetto d'insieme 7.1, il fronte va a chi ha
+    /// vinto quella battaglia, e allora battaglia e campagna vanno insieme e non c'è nesso da dire). Qui si
+    /// leggono soltanto due cose, dai fatti dell'azione o dallo stato: chi ha vinto l'ultima battaglia, e
+    /// chi il Motore ha dichiarato vincitore della campagna. Le frasi dicono di chi ha perduto la campagna
+    /// che non ha più gruppi armati — che è ciò per cui una campagna si conclude per annientamento —, e non
+    /// dicono nulla dei gruppi di chi l'ha vinta.
+    public enum NessoDellaConclusione: Hashable, Sendable {
+        /// Come il gruppo che ha vinto l'ultima battaglia ha lasciato il fronte.
+        public enum Uscita: Hashable, Sendable {
+            /// Di ciò che era sceso in campo non è rimasto nulla.
+            case annientato
+            /// Ne è uscito con questi atomi, che non bastavano a formare uno sciame, ed è rientrato.
+            case rientrato(atomi: Int)
+        }
+        /// Chi ascolta ha PERDUTO l'ultima battaglia e VINTO la campagna, perché la formazione avversaria
+        /// che l'ha vinta ha lasciato il fronte. `avversari` è nullo quando non si sa come: lo stato di una
+        /// campagna conclusa non lo dice sempre (`nesso(dellaConclusioneDi:)`), e allora la frase dice il
+        /// solo nesso, senza un perché che potrebbe essere falso.
+        case vintaDopoUnaBattagliaPersa(avversari: Uscita?)
+        /// Chi ascolta ha VINTO l'ultima battaglia e PERDUTO la campagna, perché il suo gruppo ha lasciato
+        /// il fronte: col suo nome se è rientrato, senza se è stato annientato.
+        case perdutaDopoUnaBattagliaVinta(gruppo: IdentificatoreDati?, propri: Uscita)
+    }
+
+    /// Il nesso letto sui FATTI DI UN'AZIONE SOLA, il ritorno da una battaglia: l'esito della battaglia, i
+    /// superstiti che lasciano il fronte, la conclusione per annientamento. Nullo se la campagna non si
+    /// conclude lì per annientamento, o se battaglia e campagna hanno lo stesso esito. È esatto: i fatti
+    /// dell'azione dicono chi è rientrato, e chi non è rientrato e non c'è più è stato annientato.
+    public static func nesso(fra eventi: [EventoCampagna], parte: Parte) -> NessoDellaConclusione? {
+        var battagliaPersa: Bool?
+        var rientri: [(parte: Parte, nome: IdentificatoreDati, atomi: Int)] = []
+        for evento in eventi {
+            switch evento {
+            case .battagliaConclusa(_, let giocatoreSconfitto):
+                battagliaPersa = (parte == .giocatore) == giocatoreSconfitto
+                rientri = []
+            case .superstitiRientrati(_, let nome, let diChi, _, let atomi):
+                rientri.append((diChi, nome, atomi))
+            case .campagnaConclusa(let modo, let vincitore):
+                guard modo == .annientamento, let battagliaPersa, let vincitore else { return nil }
+                let vinta = vincitore == parte
+                if vinta, battagliaPersa {
+                    let suoi = rientri.last { $0.parte != parte }
+                    return .vintaDopoUnaBattagliaPersa(avversari: suoi.map { .rientrato(atomi: $0.atomi) } ?? .annientato)
+                }
+                if !vinta, !battagliaPersa {
+                    let miei = rientri.last { $0.parte == parte }
+                    return .perdutaDopoUnaBattagliaVinta(gruppo: miei?.nome,
+                                                         propri: miei.map { .rientrato(atomi: $0.atomi) } ?? .annientato)
+                }
+                return nil
+            default:
+                break
+            }
+        }
+        return nil
+    }
+
+    /// Lo stesso nesso letto sullo STATO di una campagna CONCLUSA, dalla parte del giocatore: serve alla
+    /// dichiarazione di conclusione quando i fatti dell'azione non ci sono più, cioè alla ripresa di una
+    /// campagna conclusa il cui esito non era ancora arrivato in patria. L'esito dell'ultima battaglia è
+    /// nel registro, che le annota tutte (01 §5.17.1), e vi è annotato il ritorno in patria dei PROPRI
+    /// superstiti (02 §6.5.7): per il proprio gruppo il nesso è esatto. Il ritorno dei superstiti
+    /// avversari il registro non lo annota: lo stato dice chi di loro ha lasciato il fronte, nell'ordine,
+    /// ma non in quale battaglia. Se nessuna formazione avversaria lo ha mai lasciato, quella dell'ultima
+    /// battaglia è stata annientata; altrimenti il come resta non detto, e la frase dice il solo nesso.
+    public static func nesso(dellaConclusioneDi stato: StatoCampagna) -> NessoDellaConclusione? {
+        guard let conclusione = stato.conclusione, conclusione.modo == .annientamento,
+              let vincitore = conclusione.vincitore else { return nil }
+        var ultima: (posto: Int, giocatoreSconfitto: Bool)?
+        for (posto, voce) in stato.registro.enumerated() {
+            if case .battagliaConclusa(_, let sconfitto) = voce.fatto { ultima = (posto, sconfitto) }
+        }
+        guard let ultima else { return nil }
+        let vinta = vincitore == .giocatore
+        // Ciò che la frase afferma di chi ha perduto la campagna — che non ha più gruppi armati — si legge
+        // sullo stato, e se lo stato non lo dice la frase non si usa: resta quella che dichiara il solo esito.
+        if vinta, ultima.giocatoreSconfitto {
+            guard stato.gruppiArmati(di: .avversario) == 0 else { return nil }
+            let usciti = (stato.rientratiInPatria ?? []).contains { $0.parte == .avversario }
+            return .vintaDopoUnaBattagliaPersa(avversari: usciti ? nil : .annientato)
+        }
+        if !vinta, !ultima.giocatoreSconfitto {
+            guard stato.gruppiArmati(di: .giocatore) == 0 else { return nil }
+            for voce in stato.registro[(ultima.posto + 1)...] {
+                if case .superstitiRientrati(let gruppo, _, let atomi) = voce.fatto {
+                    return .perdutaDopoUnaBattagliaVinta(gruppo: gruppo, propri: .rientrato(atomi: atomi))
+                }
+            }
+            return .perdutaDopoUnaBattagliaVinta(gruppo: nil, propri: .annientato)
+        }
+        return nil
+    }
+
+    /// La frase della conclusione che DICE IL NESSO: una frase intera per ciascun caso, coi suoi segnaposto
+    /// (00 §14.2), al posto di quella che dichiara il solo esito della campagna.
+    public func conclusione(col nesso: NessoDellaConclusione, verbosita: Verbosita) -> TestoLocalizzato {
+        switch nesso {
+        case .vintaDopoUnaBattagliaPersa(.rientrato(let atomi)?):
+            return testi.frase("campagna.conclusa_vittoria_dopo_battaglia_persa", verbosita: verbosita, atomi)
+        case .vintaDopoUnaBattagliaPersa(.annientato?):
+            return testi.frase("campagna.conclusa_vittoria_dopo_battaglia_persa_annientata", verbosita: verbosita)
+        case .vintaDopoUnaBattagliaPersa(nil):
+            return testi.frase("campagna.conclusa_vittoria_dopo_battaglia_persa_comunque", verbosita: verbosita)
+        case .perdutaDopoUnaBattagliaVinta(let gruppo?, .rientrato(let atomi)):
+            return testi.frase("campagna.conclusa_sconfitta_dopo_battaglia_vinta", soggetto: soggetto(gruppo),
+                               verbosita: verbosita, atomi)
+        case .perdutaDopoUnaBattagliaVinta:
+            return testi.frase("campagna.conclusa_sconfitta_dopo_battaglia_vinta_annientato", verbosita: verbosita)
+        }
+    }
+
+    /// GLI ANNUNCI DEI FATTI DI UN'AZIONE SOLA, uno per fatto e nello stesso ordine; nullo per il fatto che
+    /// non si annuncia. È la via per cui il punto dei segnali traduce i fatti della campagna (incarico 37):
+    /// presi tutti insieme, la conclusione che nasce da una battaglia dall'esito opposto ne dice il nesso.
+    public func annunci(per eventi: [EventoCampagna], verbosita: Verbosita) -> [AnnuncioDaDire?] {
+        let nesso = Self.nesso(fra: eventi, parte: parte)
+        return eventi.map { evento in
+            if case .campagnaConclusa = evento, let nesso {
+                return AnnuncioDaDire(testo: conclusione(col: nesso, verbosita: verbosita), supera: true)
+            }
+            return annuncio(per: evento, verbosita: verbosita)
+                .map { AnnuncioDaDire(testo: $0, supera: Self.supera(evento)) }
+        }
+    }
+
     /// Il significato di segnale per l'evento, se l'evento ne merita uno.
     ///
     /// La chiusura della giornata NON ha segnale tattile né sonoro proprio: il tetto

@@ -1,0 +1,10 @@
+La misura della mappa del guado, otto per otto, per larghezza dello schermo: uscita di MisuraDellaMappaTest.test_S33m_l_otto_per_otto_del_guado_sta_nella_larghezza_dell_iphone_con_bersagli_non_sotto_il_minimo (prove ospitate, simulatore WarSense iPhone Air, iOS 27.2, 2026-12-28). Fino alla build 36: passo 64, lato 60, margine 12, mappa larga 536 punti a ogni larghezza.
+guado 8 per 8, iPhone largo 375: passo 45.5, lato 45.5, margine 4.0, mappa larga 372.0 su 375.0
+guado 8 per 8, iPhone largo 390: passo 45.5, lato 45.5, margine 12.0, mappa larga 388.0 su 390.0
+guado 8 per 8, iPhone largo 393: passo 46.0, lato 46.0, margine 12.0, mappa larga 392.0 su 393.0
+guado 8 per 8, iPhone largo 402: passo 47.0, lato 47.0, margine 12.0, mappa larga 400.0 su 402.0
+guado 8 per 8, iPhone largo 414: passo 48.5, lato 48.5, margine 12.0, mappa larga 412.0 su 414.0
+guado 8 per 8, iPhone largo 420: passo 49.5, lato 49.5, margine 12.0, mappa larga 420.0 su 420.0
+guado 8 per 8, iPhone largo 428: passo 50.5, lato 50.5, margine 12.0, mappa larga 428.0 su 428.0
+guado 8 per 8, iPhone largo 430: passo 50.5, lato 50.5, margine 12.0, mappa larga 428.0 su 430.0
+guado 8 per 8, iPhone largo 440: passo 52.0, lato 52.0, margine 12.0, mappa larga 440.0 su 440.0

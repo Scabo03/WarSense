@@ -161,7 +161,25 @@ final class PartitaCampagna {
     /// proiettati dalla Sessione: la sola via per cui un fatto della campagna diventa annuncio,
     /// suono o vibrazione (00 §5.3). La usano l'ordine e la chiusura esplicita della giornata.
     func segnala(_ eventi: [EventoCampagna]) {
+        if eventi.contains(where: { if case .campagnaConclusa = $0 { return true } else { return false } }) {
+            nessoUdito = .some(TraduttoreEventiCampagna.nesso(fra: eventi, parte: .giocatore))
+        }
         ambiente.segnali.segnala(eventi: eventi, per: .giocatore)
+    }
+
+    /// Il nesso fra l'ultima battaglia e la conclusione, come l'hanno dato i fatti dell'azione che ha
+    /// concluso la campagna, se questa partita li ha consegnati (S33k; incarico 37). Il valore esterno è
+    /// nullo finché la conclusione non è passata di qui; quello interno è nullo quando non c'è un nesso da
+    /// dire, perché battaglia e campagna hanno lo stesso esito.
+    private var nessoUdito: TraduttoreEventiCampagna.NessoDellaConclusione??
+
+    /// Il nesso fra l'ultima battaglia e la conclusione della campagna, per la dichiarazione di conclusione
+    /// (S33k; incarico 37): quello dei fatti dell'azione che l'ha conclusa, che è esatto e che il giocatore
+    /// ha appena sentito; alla ripresa di una campagna già conclusa, quando quei fatti non ci sono più,
+    /// quello che lo stato dice (`TraduttoreEventiCampagna.nesso(dellaConclusioneDi:)`).
+    func nessoDellaConclusione() async -> TraduttoreEventiCampagna.NessoDellaConclusione? {
+        if let udito = nessoUdito { return udito }
+        return TraduttoreEventiCampagna.nesso(dellaConclusioneDi: await sessione.stato)
     }
 
     /// Il richiamo dell'esercito in patria (01 §5.18.2; incarico 32): conclude la campagna. I fatti li

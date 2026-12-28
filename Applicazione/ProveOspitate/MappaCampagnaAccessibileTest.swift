@@ -30,7 +30,7 @@ final class MappaCampagnaAccessibileTest: XCTestCase {
         }
         try await Task.sleep(nanoseconds: 200_000_000)
         finestra.layoutIfNeeded()
-        // Una schermata lasciata con un avviso presentato impedisce le presentazioni
+        // Una schermata lasciata con un pannello presentato impedisce le presentazioni
         // delle prove successive: si congeda tutto alla fine di ciascuna.
         addTeardownBlock { @MainActor in
             schermata.presentedViewController?.dismiss(animated: false)
@@ -219,7 +219,7 @@ final class MappaCampagnaAccessibileTest: XCTestCase {
         try await Task.sleep(nanoseconds: 80_000_000)
         let marcia = try XCTUnwrap(schermata.vociPannelloPerProva.first { $0.titolo == voce },
                                    "il pannello offre «\(voce)»")
-        if let pannello = schermata.presentedViewController as? UIAlertController {
+        if let pannello = schermata.presentedViewController as? PannelloAzioni {
             pannello.dismiss(animated: false)
             // Il congedo non è immediato: lo si attende, perché il controllo in fondo guardi un pannello
             // NUOVO e non questo. Senza attesa falliva, anche sulla build 32, quattro volte su duecento

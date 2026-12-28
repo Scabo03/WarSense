@@ -122,7 +122,7 @@ final class ToccoDirettoTest: XCTestCase {
         mappa.presentedViewController?.dismiss(animated: false)
         try await Task.sleep(nanoseconds: 200_000_000)
 
-        let cornice = VistaMappa.cornice(di: casella)
+        let cornice = mappa.grigliaPerProva.cornice(di: casella)
         XCTAssertTrue(mappa.grigliaPerProva.attivaAlTocco(in: CGPoint(x: cornice.midX,
                                                                      y: cornice.midY)),
                       "il tocco diretto sulla casella del gruppo non attiva nulla")
@@ -158,7 +158,7 @@ final class ToccoDirettoTest: XCTestCase {
         let stato = try XCTUnwrap(mappa.statoPerProva)
         let occupate = Set(stato.gruppiOrdinati.map(\.posizione))
         let vuota = try XCTUnwrap(stato.griglia.tutteLeCaselle.first { !occupate.contains($0) })
-        let cornice = VistaMappa.cornice(di: vuota)
+        let cornice = mappa.grigliaPerProva.cornice(di: vuota)
         XCTAssertFalse(mappa.grigliaPerProva.attivaAlTocco(in: CGPoint(x: cornice.midX,
                                                                       y: cornice.midY)),
                        "il dito su una casella vuota ha attivato qualcosa")
@@ -185,14 +185,17 @@ final class ToccoDirettoTest: XCTestCase {
         let gruppo = stato.gruppiOrdinati[0]
         let identita = mappa.elementiPerProva.mapValues { ObjectIdentifier($0) }
 
-        let cornice = VistaMappa.cornice(di: gruppo.posizione)
+        let cornice = mappa.grigliaPerProva.cornice(di: gruppo.posizione)
         XCTAssertTrue(mappa.grigliaPerProva.attivaAlTocco(in: CGPoint(x: cornice.midX,
                                                                      y: cornice.midY)))
         try await attendi("pannello del dito") { !mappa.vociPannelloPerProva.isEmpty }
         let presidio = try XCTUnwrap(
             mappa.vociPannelloPerProva.first { $0.titolo.lowercased().contains("presid") },
             "il pannello offre il presidio (01 §5.6.0.6)")
+        // La sequenza reale del tocco: il pannello — che comparendo ha preso il fuoco sul proprio titolo —
+        // si congeda, POI la voce agisce. Da qui si guarda che cosa fa il fuoco DOPO l'ordine.
         mappa.presentedViewController?.dismiss(animated: false)
+        try await attendi("congedo del pannello") { mappa.presentedViewController == nil }
         Fuoco.azzeraRegistro()
         presidio.esegui()
         try await attendi("ordine applicato") {

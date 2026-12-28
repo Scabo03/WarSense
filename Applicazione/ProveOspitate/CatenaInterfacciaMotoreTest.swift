@@ -197,7 +197,7 @@ final class CatenaInterfacciaMotoreTest: XCTestCase {
             // gruppo stipato l'azione di marcia non si offre affatto (02 §9.5).
             if let meta = vista.destinazioniValide(per: gruppo.id).first {
                 schermata.avviaDesignazionePerProva(gruppo: gruppo.id)
-                let bersaglio = VistaMappa.cornice(di: meta)
+                let bersaglio = schermata.grigliaPerProva.cornice(di: meta)
                 // ANELLO 1: il tocco risolve l'elemento e lo attiva. Attivare la
                 // destinazione ORDINA la marcia DIRETTAMENTE, senza pannello di
                 // conferma (correzione del titolare, RDA-104): il costo è già sulla
@@ -210,20 +210,20 @@ final class CatenaInterfacciaMotoreTest: XCTestCase {
                               "\(dove): il dito non ordina la marcia verso \(meta)")
                 caselleToccate.append(meta)
             } else {
-                let cornice = VistaMappa.cornice(di: gruppo.posizione)
+                let cornice = schermata.grigliaPerProva.cornice(di: gruppo.posizione)
                 XCTAssertTrue(schermata.grigliaPerProva.attivaAlTocco(
                     in: CGPoint(x: cornice.midX, y: cornice.midY)),
                               "\(dove): il dito non apre il pannello su \(gruppo.posizione)")
                 try await attendi("\(dove): pannello aperto") {
-                    schermata.presentedViewController is UIAlertController
+                    schermata.presentedViewController is PannelloAzioni
                 }
                 let voce = try XCTUnwrap(schermata.vociPannelloPerProva.first {
                     $0.titolo == ambiente.testi.frase("pannello.presidio").testo
                 }, "\(dove): il pannello offre il presidio (01 §5.6.0.6)")
-                // La sequenza reale del tocco (P5): l'avviso si congeda da sé e la
+                // La sequenza reale del tocco (P5): il pannello si congeda da sé e la
                 // voce agisce a congedo avvenuto.
                 schermata.presentedViewController?.dismiss(animated: false)
-                try await attendi("\(dove): congedo dell'avviso") {
+                try await attendi("\(dove): congedo del pannello") {
                     schermata.presentedViewController == nil
                 }
                 voce.esegui()

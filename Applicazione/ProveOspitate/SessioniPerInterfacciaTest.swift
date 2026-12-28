@@ -102,26 +102,26 @@ final class SessioniPerInterfacciaTest: XCTestCase {
             switch comando {
             case .presidio(let id):
                 let posizione = try XCTUnwrap(stato.gruppi[id]?.posizione)
-                let cornice = VistaMappa.cornice(di: posizione)
+                let cornice = schermata.grigliaPerProva.cornice(di: posizione)
                 XCTAssertTrue(schermata.grigliaPerProva.attivaAlTocco(
                     in: CGPoint(x: cornice.midX, y: cornice.midY)),
                               "il dito non apre il pannello su \(posizione)")
                 try await attendi("pannello aperto") {
-                    schermata.presentedViewController is UIAlertController
+                    schermata.presentedViewController is PannelloAzioni
                 }
                 let voce = try XCTUnwrap(schermata.vociPannelloPerProva.first {
                     $0.titolo == ambiente.testi.frase("pannello.presidio").testo
                 }, "il pannello offre il presidio (01 §5.6.0.6)")
-                // La sequenza reale del tocco (P5): l'avviso si congeda da sé e la
+                // La sequenza reale del tocco (P5): il pannello si congeda da sé e la
                 // voce agisce a congedo avvenuto.
                 schermata.presentedViewController?.dismiss(animated: false)
-                try await attendi("congedo dell'avviso") {
+                try await attendi("congedo del pannello") {
                     schermata.presentedViewController == nil
                 }
                 voce.esegui()
             case .marcia(let id, let meta, _):
                 schermata.avviaDesignazionePerProva(gruppo: id)
-                let bersaglio = VistaMappa.cornice(di: meta)
+                let bersaglio = schermata.grigliaPerProva.cornice(di: meta)
                 // Il tocco della destinazione ORDINA la marcia direttamente, senza
                 // pannello di conferma (correzione del titolare, RDA-104): il costo e
                 // la conseguenza sono sulla voce della casella. L'ordine è asincrono e

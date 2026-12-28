@@ -111,14 +111,32 @@ public final class PuntoSegnali {
         for evento in eventi { segnala(evento: evento, per: parte) }
     }
 
+    /// I fatti della campagna: stesso punto, stessa disciplina. Gli annunci li decide il traduttore sui
+    /// fatti dell'azione presi INSIEME (incarico 37): è lì che la conclusione nata da una battaglia
+    /// dall'esito opposto ne dice il nesso (S33k). La conclusione supera i fatti del fronte ancora da
+    /// dire (05 §11.6).
     public func segnala(eventi: [EventoCampagna], per parte: Parte) {
         if eventi.contains(where: TraduttoreEventiCampagna.cambiaSchermata) { Self.ilFuocoSiSposta() }
-        for evento in eventi { segnala(evento: evento, per: parte) }
+        let traduttore = TraduttoreEventiCampagna(testi: testi, parte: parte)
+        let annunci = traduttore.annunci(per: eventi, verbosita: preferenze().verbosita)
+        for (evento, annuncio) in zip(eventi, annunci) {
+            if let annuncio { accoda(annuncio.testo, interrompente: annuncio.supera) }
+            if let significato = traduttore.significato(per: evento) { emetti(significato: significato) }
+        }
     }
 
+    /// I fatti del regno (incarico 30): stessa via degli eventi della battaglia e della campagna, perché
+    /// il punto dei segnali resti uno solo (00 §5.3). La fase storica serve al nome della moneta (01
+    /// §5.5.1.3). Quando l'azione apre un altro momento dell'anno il suo primo annuncio supera ciò che
+    /// attende, e le notizie lo seguono sempre (S33l; incarico 37).
     public func segnala(eventi: [EventoRegno], fase: Fase, forze: ForzeDelRegno) {
         if eventi.contains(where: TraduttoreEventiRegno.cambiaSchermata) { Self.ilFuocoSiSposta() }
-        for evento in eventi { segnala(evento: evento, fase: fase, forze: forze) }
+        let traduttore = TraduttoreEventiRegno(testi: testi)
+        let annunci = traduttore.annunci(per: eventi, fase: fase, forze: forze)
+        for (evento, annuncio) in zip(eventi, annunci) {
+            if let annuncio { accoda(annuncio.testo, interrompente: annuncio.supera) }
+            if let significato = traduttore.significato(per: evento) { emetti(significato: significato) }
+        }
     }
 
     /// Un fatto solo, tradotto e smistato sui canali. Privato: da fuori si consegnano i fatti di
@@ -127,30 +145,6 @@ public final class PuntoSegnali {
         let traduttore = TraduttoreEventi(testi: testi, parte: parte)
         let p = preferenze()
         if let annuncio = traduttore.annuncio(per: evento, verbosita: p.verbosita) {
-            accoda(annuncio, interrompente: false)
-        }
-        guard let significato = traduttore.significato(per: evento) else { return }
-        emetti(significato: significato)
-    }
-
-    /// Un fatto della campagna: stesso punto, stessa disciplina.
-    private func segnala(evento: EventoCampagna, per parte: Parte) {
-        let traduttore = TraduttoreEventiCampagna(testi: testi, parte: parte)
-        let p = preferenze()
-        if let annuncio = traduttore.annuncio(per: evento, verbosita: p.verbosita) {
-            // La conclusione della campagna supera i fatti del fronte ancora da dire (05 §11.6).
-            accoda(annuncio, interrompente: TraduttoreEventiCampagna.supera(evento))
-        }
-        guard let significato = traduttore.significato(per: evento) else { return }
-        emetti(significato: significato)
-    }
-
-    /// Un fatto del regno (incarico 30): stessa via degli eventi della battaglia e della campagna,
-    /// perché il punto dei segnali resti uno solo (00 §5.3). La fase storica serve al nome della
-    /// moneta (01 §5.5.1.3).
-    private func segnala(evento: EventoRegno, fase: Fase, forze: ForzeDelRegno) {
-        let traduttore = TraduttoreEventiRegno(testi: testi)
-        if let annuncio = traduttore.annuncio(per: evento, fase: fase, forze: forze) {
             accoda(annuncio, interrompente: false)
         }
         guard let significato = traduttore.significato(per: evento) else { return }

@@ -204,6 +204,33 @@ final class ConfiniTest: XCTestCase {
         XCTAssertGreaterThan(esaminati, 10, "gli annunci dell'applicazione sono stati letti")
     }
 
+    /// IL PANNELLO DELLE AZIONI È QUELLO DEL GIOCO, UNO PER TUTTE LE SCHERMATE (00 §7; 02 §2.7, §9.2.1;
+    /// incarico 37, RDA-208). Fino alla build 36 i pannelli erano avvisi di sistema, e VoiceOver, aprendoli,
+    /// diceva per prima cosa «Avviso»: a ogni ordine dato a un gruppo, a ogni scelta del fronte. La
+    /// Presentazione non costruisce più avvisi di sistema: ciò che chiede al giocatore una scelta fra poche
+    /// voci è `PannelloAzioni`, lo stesso sulla battaglia, sulla mappa e in patria. Senza questo cancello il
+    /// primo pannello nuovo scritto con l'avviso di sistema riporterebbe quella parola, e nessuna prova
+    /// ospitata se ne accorgerebbe, perché ciò che VoiceOver dice di un avviso non sta nell'app.
+    static let schermateColPannello = ["SchermataBattaglia.swift", "SchermataMappaCampagna.swift", "SchermataPatria.swift"]
+
+    func test_00_7_nessun_avviso_di_sistema_il_pannello_delle_azioni_e_uno() throws {
+        var righeLette = 0
+        var chiLoApre: Set<String> = []
+        for file in try fileDellApplicazione() {
+            let testo = try String(contentsOf: file, encoding: .utf8)
+            for (numero, riga) in testo.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+                let codice = riga.components(separatedBy: "//")[0]
+                righeLette += 1
+                XCTAssertFalse(codice.contains("UIAlertController") || codice.contains("UIAlertAction"),
+                               "avviso di sistema in \(file.lastPathComponent):\(numero + 1): VoiceOver lo annuncia «Avviso». Il pannello è PannelloAzioni (00 §7, RDA-208)")
+                if codice.contains("PannelloAzioni(") { chiLoApre.insert(file.lastPathComponent) }
+            }
+        }
+        XCTAssertGreaterThan(righeLette, 5000, "i sorgenti dell'applicazione sono stati letti")
+        XCTAssertEqual(chiLoApre, Set(Self.schermateColPannello),
+                       "le schermate che aprono un pannello aprono tutte quello del gioco, e nessun'altra ne costruisce uno a parte")
+    }
+
     private func fileDellApplicazione() throws -> [URL] {
         try FileManager.default.contentsOfDirectory(at: Self.sorgentiApplicazione, includingPropertiesForKeys: nil)
             .filter { $0.pathExtension == "swift" }.sorted { $0.path < $1.path }

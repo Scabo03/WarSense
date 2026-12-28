@@ -1,0 +1,14 @@
+LE PROVE: PannelloAzioniTest, il gesto di fuga dal pannello (02 §6.7; incarico 37).
+LA MUTAZIONE, applicata e poi tolta: in Applicazione/Sorgenti/PannelloAzioni.swift `accessibilityPerformEscape` restituisce falso senza attivare la voce di congedo.
+IL COMANDO: xcodebuild build-for-testing e poi test-without-building -project Applicazione/WarSense.xcodeproj -scheme WarSense -destination id=<WarSense iPhone Air> -only-testing:WarSenseTest/PannelloAzioniTest (sul simulatore del collaudo, iOS 27.2)
+L'USCITA (le righe con error, failed, Executed; le righe lunghe sono troncate a 640 caratteri, le ripetute tolte):
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:328: error: -[WarSenseTest.PannelloAzioniTest test_02_6_7_dal_pannello_il_gesto_di_fuga_torna_alla_griglia_e_il_tocco_magico_da_lo_stato] : XCTAssertTrue failed - il gesto di fuga chiude il pannello
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:36: error: -[WarSenseTest.PannelloAzioniTest test_02_6_7_dal_pannello_il_gesto_di_fuga_torna_alla_griglia_e_il_tocco_magico_da_lo_stato] : XCTAssertTrue failed - attesa scaduta: il pannello si chiude
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:331: error: -[WarSenseTest.PannelloAzioniTest test_02_6_7_dal_pannello_il_gesto_di_fuga_torna_alla_griglia_e_il_tocco_magico_da_lo_stato] : XCTAssertTrue failed
+Test Case '-[WarSenseTest.PannelloAzioniTest test_02_6_7_dal_pannello_il_gesto_di_fuga_torna_alla_griglia_e_il_tocco_magico_da_lo_stato]' failed (11.276 seconds).
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:366: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_mappa_e_quello_del_gioco_e_il_gesto_di_fuga_torna_alla_casella] : XCTAssertTrue failed
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:36: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_mappa_e_quello_del_gioco_e_il_gesto_di_fuga_torna_alla_casella] : XCTAssertTrue failed - attesa scaduta: il pannello si chiude
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:369: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_mappa_e_quello_del_gioco_e_il_gesto_di_fuga_torna_alla_casella] : XCTAssertTrue failed - il fuoco torna alla casella del gruppo
+Test Case '-[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_mappa_e_quello_del_gioco_e_il_gesto_di_fuga_torna_alla_casella]' failed (16.764 seconds).
+
+FALLISCE come deve: due prove falliscono: il gesto non chiude il pannello, sulla battaglia e sulla mappa.

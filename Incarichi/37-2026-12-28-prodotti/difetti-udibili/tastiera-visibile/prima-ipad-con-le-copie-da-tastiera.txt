@@ -1,0 +1,64 @@
+copie negli appunti: True
+== avvia
+  azione: avvia
+  prima: Contatti Tocca due volte per aprire.
+  ascoltate: [0] Ridimensiona WarSense In basso a destra Tocca due volte e tieni  | [1.07] Ridimensiona WarSense In basso a destra | [1.33] Tastiera visibile
+    intera [0→1.07] Ridimensiona WarSense In basso a destra
+    intera [1.33→2.13] Tastiera visibile
+  dopo: Tastiera visibile
+== vo
+  azione: vo_accendi
+  prima: Tastiera visibile
+  ascoltate: [0] Tastiera visibile
+    intera [0→0.82] Tastiera visibile
+  dopo: Tastiera visibile
+== nuovo regno
+  azione: attiva
+  elemento: Nuovo regno
+  prima: Tastiera visibile
+  ascoltate: [0] Tastiera visibile | [1.1] WarSense Patria Heading | [1.94] WarSense Patria
+    intera [0→0.84] Tastiera visibile
+    intera [1.1→1.94] WarSense Patria
+  dopo: WarSense Patria
+== attendi l'inverno
+  azione: attiva
+  elemento: Attendi l'inverno
+  prima: WarSense Patria
+  ascoltate: [0] WarSense Patria | [0.88] Tastiera visibile | [1.14] Anno 1, inverno, schermata 1 di 4
+    intera [0→0.88] Tastiera visibile
+    intera [1.14→2.01] Anno 1, inverno, schermata 1 di 4
+  dopo: Anno 1, inverno, schermata 1 di 4
+== schermata 2
+  azione: attiva
+  elemento: Prosegui alla schermata 2 di 4
+  prima: Anno 1, inverno, schermata 1 di 4
+  ascoltate: [0] Inverno, schermata 2 di 4 | [1.3] Notizie sull'avversario: atomi in armi, comprese le leve per la  | [2.17] Tastiera visibile
+    intera [0→1.04] Inverno, schermata 2 di 4
+    intera [1.3→2.17] Tastiera visibile
+  dopo: Tastiera visibile
+== schermata 3
+  azione: attiva
+  elemento: Prosegui alla schermata 3 di 4
+  prima: Tastiera visibile
+  ascoltate: [0] Inverno, schermata 3 di 4 | [1.19] Notizie sull'avversario: atomi in armi, comprese le leve per la  | [2.05] Tastiera visibile
+    intera [0→0.93] Inverno, schermata 3 di 4
+    intera [1.19→2.05] Tastiera visibile
+  dopo: Tastiera visibile
+== schermata 4
+  azione: attiva
+  elemento: Prosegui alla schermata 4 di 4
+  prima: Tastiera visibile
+  ascoltate: [0] Inverno, schermata 4 di 4 | [1.2] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+    intera [0→0.95] Inverno, schermata 4 di 4
+    intera [1.2→2.03] Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie incerte: fra 36 e 48. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie incerte: fra 24 e 36.
+  dopo: Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== primavera
+  azione: attiva
+  elemento: Prosegui alla primavera
+  prima: Notizie sull'avversario: atomi in armi, comprese le leve per la 
+  ascoltate: [0] Comincia la primavera dell'anno 2. Il riporto ha tolto: monete d | [0.83] Tastiera visibile | [1.09] Anno 2, primavera
+    intera [0→0.83] Tastiera visibile
+    intera [1.09→1.95] Anno 2, primavera
+  dopo: Anno 2, primavera
+== termina
+  errore: nessun esito

@@ -1,0 +1,41 @@
+l'ascolto dei pannelli, 2026-12-28 19:42:05; pilota: ipad-2-dopo3
+== Nuovo regno
+   [     0] Ridimensiona WarSense In basso a destra Tocca due volte e tieni 
+   [  1.05] WarSense Patria Heading
+== Apri la campagna: IL PANNELLO DELLA SCELTA DEL FRONTE
+   [     0] WarSense Patria Heading
+   [  0.79] Su quale fronte? Heading
+== il pannello della scelta del fronte: scorrendo in avanti 6 volte
+   fronte del guado, mappa 8 per 8 Button
+   fronte dell'istmo, mappa 6 per 6 Button
+   fronte della pianura lunga, mappa 10 per 10 Button
+   Chiudi il pannello Button
+   Ridimensiona WarSense In basso a destra Tocca due volte e tieni 
+   Ridimensiona WarSense In basso a destra Tocca due volte e tieni 
+   schermata: pannello-scelta-del-fronte.png
+   elementi di tipo «avviso» nell'albero: 0
+== fronte del guado: SI APRE LA MAPPA OTTO PER OTTO
+   [     0] Ridimensiona WarSense In basso a destra Tocca due volte e tieni 
+   [  0.26] Campagna aperta sul fronte del guado
+   [  1.57] riga 7, casella 5, tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, strada battuta Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute
+   [  2.61] Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è i
+   schermata: mappa-del-guado-otto-per-otto.png
+   il primo gruppo in attesa sta in: riga 7, casella 5,
+== la casella del gruppo: IL PANNELLO DEL GRUPPO
+   [     0] Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Ne
+   [  0.79] Azioni per Lupo in riga 7, casella 5 Heading
+== il pannello del gruppo: scorrendo in avanti 9 volte
+   Marcia: scegli la casella sulla mappa Button
+   Presidia: resta fermo in guardia Button
+   Sosta con raccolta: resta fermo e raccogli provviste Button
+   Dividi: scegli i reparti da staccare Button
+   Riordina gli assetti Button
+   Riunisci con Falco Button
+   Mettiti in agguato Button
+   Chiudi il pannello Button
+   Ridimensiona WarSense In basso a destra Tocca due volte e tieni 
+   schermata: pannello-del-gruppo.png
+   elementi di tipo «avviso» nell'albero: 0
+== Chiudi il pannello: DOVE TORNA IL FUOCO
+   [     0] Ridimensiona WarSense In basso a destra Tocca due volte e tieni 
+   [  0.78] riga 7, casella 5, tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, strada battuta Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute

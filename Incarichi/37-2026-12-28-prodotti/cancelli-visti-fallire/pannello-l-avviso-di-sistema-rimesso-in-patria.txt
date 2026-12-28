@@ -1,0 +1,36 @@
+IL CANCELLO: nessun avviso di sistema nella Presentazione, e il pannello delle azioni è uno (ConfiniTest.test_00_7_nessun_avviso_di_sistema_il_pannello_delle_azioni_e_uno; incarico 37, RDA-208).
+LA MUTAZIONE, applicata e poi tolta: in Applicazione/Sorgenti/SchermataPatria.swift la scelta del fronte torna a un UIAlertController con le sue UIAlertAction, al posto di PannelloAzioni.
+IL COMANDO: cd Codice && swift test --filter ConfiniTest/test_00_7
+L'USCITA (righe con error, failed, passed, Executed):
+Test Suite 'VerificaTest.xctest' passed at 2026-12-28 18:58:53.829.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 18:58:53.829.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'SessioneTest.xctest' passed at 2026-12-28 18:58:53.894.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 18:58:53.894.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'SegnaliTest.xctest' passed at 2026-12-28 18:58:53.959.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 18:58:53.959.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'MotoreTest.xctest' passed at 2026-12-28 18:58:54.024.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 18:58:54.024.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'DatiTest.xctest' passed at 2026-12-28 18:58:54.090.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 18:58:54.090.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+/Users/lucascabini/Developer/WarSense/.claude/worktrees/agent-af5e11fc4b0fe5277/Codice/Tests/ConfiniTest/ConfiniTest.swift:224: error: -[ConfiniTest.ConfiniTest test_00_7_nessun_avviso_di_sistema_il_pannello_delle_azioni_e_uno] : XCTAssertFalse failed - avviso di sistema in SchermataPatria.swift:556: VoiceOver lo annuncia «Avviso». Il pannello è PannelloAzioni (00 §7, RDA-208)
+/Users/lucascabini/Developer/WarSense/.claude/worktrees/agent-af5e11fc4b0fe5277/Codice/Tests/ConfiniTest/ConfiniTest.swift:224: error: -[ConfiniTest.ConfiniTest test_00_7_nessun_avviso_di_sistema_il_pannello_delle_azioni_e_uno] : XCTAssertFalse failed - avviso di sistema in SchermataPatria.swift:557: VoiceOver lo annuncia «Avviso». Il pannello è PannelloAzioni (00 §7, RDA-208)
+/Users/lucascabini/Developer/WarSense/.claude/worktrees/agent-af5e11fc4b0fe5277/Codice/Tests/ConfiniTest/ConfiniTest.swift:230: error: -[ConfiniTest.ConfiniTest test_00_7_nessun_avviso_di_sistema_il_pannello_delle_azioni_e_uno] : XCTAssertEqual failed: ("["SchermataBattaglia.swift", "SchermataMappaCampagna.swift"]") is not equal to ("["SchermataPatria.swift", "SchermataMappaCampagna.swift", "SchermataBattaglia.swift"]") - le schermate che aprono un pannello aprono tutte quello del gioco, e nessun'altra ne costruisce uno a parte
+Test Case '-[ConfiniTest.ConfiniTest test_00_7_nessun_avviso_di_sistema_il_pannello_delle_azioni_e_uno]' failed (0.048 seconds).
+Test Suite 'ConfiniTest' failed at 2026-12-28 18:58:54.186.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.048 (0.049) seconds
+Test Suite 'ConfiniTest.xctest' failed at 2026-12-28 18:58:54.187.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.048 (0.049) seconds
+Test Suite 'Selected tests' failed at 2026-12-28 18:58:54.187.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.048 (0.049) seconds
+
+FALLISCE come deve: due righe con l'avviso di sistema rifiutate, e la patria che non apre più il pannello del gioco.

@@ -106,11 +106,14 @@ final class SchermataPatria: UIViewController {
         if stato?.campagna.fronteAperto != nil, campagna == nil {
             campagna = try? await partita.campagnaAperta()
         }
+        // Il nesso fra l'ultima battaglia e la conclusione si legge prima che l'esito arrivi in patria e lo
+        // slot della campagna sparisca (S33k; incarico 37).
+        let nesso = await campagna?.nessoDellaConclusione()
         if let campagna, let esito = try? await partita.riportaEsitoSeConclusa(campagna) {
             self.campagna = nil
             stato = await partita.stato
             await aggiorna()
-            mostraLaConclusione(esito)
+            mostraLaConclusione(esito, nesso: nesso)
             return
         }
         await aggiorna()
@@ -531,22 +534,26 @@ final class SchermataPatria: UIViewController {
     }
 
     private func mostraLaSceltaDelFronte() {
-        let pannello = UIAlertController(title: testi.frase("patria.scegli_fronte").testo,
-                                         message: nil, preferredStyle: .alert)
+        var voci: [VocePannello] = []
         for fronte in partita.valori.fronti {
             var titolo = traduttore.fronte(fronte.identificatore)
             if let formato = partita.mappa(delFronte: fronte.identificatore) {
                 titolo = testi.frase("patria.fronte_voce", titolo, formato.righe, formato.colonne).testo
             }
-            pannello.addAction(UIAlertAction(title: titolo, style: .default) { [weak self] _ in
+            voci.append(VocePannello(titolo: titolo, stile: .ordinaria) { [weak self] in
                 // Il pannello si chiude e la schermata cambia: gli annunci dell'apertura li
                 // accompagnano (incarico 32, RDA-183).
                 Fuoco.staPerSpostarsi()
                 Task { await self?.apriLaCampagna(sul: fronte.identificatore) }
             })
         }
-        pannello.addAction(UIAlertAction(title: testi.frase("pannello.chiudi").testo, style: .cancel))
-        present(pannello, animated: false)
+        // Chi rinuncia torna sul comando da cui la scelta si era aperta (02 §5.7).
+        voci.append(VocePannello(titolo: testi.frase("pannello.chiudi").testo, stile: .congedo) { [weak self] in
+            let origine = self?.corpo.arrangedSubviews.first { $0.accessibilityIdentifier == "patria.apri_campagna" }
+            Fuoco.sposta(a: origine, perche: .schermataChiusa)
+        })
+        // Il pannello del gioco, lo stesso della mappa e della battaglia (00 §7; incarico 37).
+        present(PannelloAzioni(titolo: testi.frase("patria.scegli_fronte").testo, voci: voci), animated: false)
     }
 
     private func apriLaCampagna(sul fronte: IdentificatoreDati) async {
@@ -560,7 +567,7 @@ final class SchermataPatria: UIViewController {
             }
             campagna = nuova
             await aggiorna()
-            // Il pannello della scelta si è appena congedato, e VoiceOver vi sta ancora rifocalizzando la
+            // Il pannello della scelta si è appena congedato, e VoiceOver sta ancora rifocalizzando la
             // patria: presentata subito, la mappa perdeva il proprio fuoco d'apertura, che finiva su
             // «Torna in patria» (trovato e misurato nell'incarico 32; era così anche prima).
             try? await Task.sleep(nanoseconds: UInt64(Fuoco.attesaDelSistema * 1_000_000_000))
@@ -600,10 +607,11 @@ final class SchermataPatria: UIViewController {
     /// altrimenti la patria si aggiorna — la data è quella del fronte — e il fuoco torna sul comando
     /// da cui si era entrati.
     private func tornatoDalFronte() async {
+        let nesso = await campagna?.nessoDellaConclusione()
         if let campagna, let esito = try? await partita.riportaEsitoSeConclusa(campagna) {
             self.campagna = nil
             await aggiorna()
-            mostraLaConclusione(esito)
+            mostraLaConclusione(esito, nesso: nesso)
             return
         }
         await aggiorna()
@@ -612,11 +620,14 @@ final class SchermataPatria: UIViewController {
     }
 
     /// La dichiarazione di conclusione della campagna, con l'esito e le conseguenze (05 §9.3):
-    /// voci in ordine fisso, una frase ciascuna; congedata, il fuoco torna in testa alla patria.
-    private func mostraLaConclusione(_ esito: EsitoCampagna) {
+    /// voci in ordine fisso, una frase ciascuna; congedata, il fuoco torna in testa alla patria. Quando
+    /// l'ultima battaglia e la campagna hanno esiti opposti la prima voce ne dice il nesso (S33k; incarico 37).
+    private func mostraLaConclusione(_ esito: EsitoCampagna,
+                                     nesso: TraduttoreEventiCampagna.NessoDellaConclusione? = nil) {
         let fase = stato?.fase ?? partita.valori.faseIniziale
         let schermata = SchermataResoconto(
-            voci: traduttore.dichiarazioneDiConclusione(esito, premi: partita.premi(per: esito), fase: fase),
+            voci: traduttore.dichiarazioneDiConclusione(esito, premi: partita.premi(per: esito), fase: fase,
+                                                        nesso: nesso),
             testi: testi, chiaveTitolo: "conclusione.titolo", chiaveCongedo: "conclusione.torna")
         schermata.modalPresentationStyle = .fullScreen
         // Congedata la dichiarazione il fuoco torna in testa, e la richiesta si conferma (RDA-192): sull'iPhone,

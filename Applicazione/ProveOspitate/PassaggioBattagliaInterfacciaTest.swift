@@ -280,7 +280,7 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
                     "il pannello del gruppo \(g.id) reduce dalla battaglia deve offrire almeno un'azione: blocco")
                 let voce = try XCTUnwrap(
                     schermata.vociPannelloPerProva.first { $0.titolo == presidioTitolo }
-                        ?? schermata.vociPannelloPerProva.first { $0.stile == .default },
+                        ?? schermata.vociPannelloPerProva.first { $0.stile == .ordinaria },
                     "il pannello del gruppo \(g.id) offre un ordine (presidio o altro): «\(titoli)»")
                 voce.esegui()
                 for _ in 0..<50 where schermata.statoPerProva?.gruppi[g.id]?.haConclusoLaGiornata == false
@@ -584,7 +584,7 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
                 // Il pannello di un gruppo contiene SEMPRE la voce di chiusura: contarla rendeva il
                 // controllo vuoto, e un pannello senza alcuna azione passava (visto all'incarico 27 su
                 // un blocco costruito). Contano le sole voci che sono azioni.
-                let azioniOfferte = schermata.vociPannelloPerProva.filter { $0.stile != .cancel }
+                let azioniOfferte = schermata.vociPannelloPerProva.filter { $0.stile != .congedo }
                 if azioniOfferte.isEmpty {
                     XCTFail("IL GIOCO SI È FERMATO — formato \(taglia.rawValue), giorno \(s.giorno): il gruppo \(g.id.numero) in riga \(g.posizione.riga) casella \(g.posizione.colonna) è in attesa e il pannello non offre ALCUNA azione (voci: \(schermata.vociPannelloPerProva.map(\.titolo)))")
                     return "fermata: gruppo in attesa senza azioni"
@@ -614,7 +614,7 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
                 // ogni attivazione successiva trovava il pannello ancora presentato e il nuovo veniva
                 // rifiutato («already presenting»), sicché la prova guardava le voci del pannello senza
                 // che un pannello fosse davvero mostrato (incarico 27).
-                if let pannello = schermata.presentedViewController as? UIAlertController {
+                if let pannello = schermata.presentedViewController as? PannelloAzioni {
                     pannello.dismiss(animated: false)
                 }
                 for _ in 0..<40 where schermata.statoPerProva?.gruppi[g.id]?.haConclusoLaGiornata == false

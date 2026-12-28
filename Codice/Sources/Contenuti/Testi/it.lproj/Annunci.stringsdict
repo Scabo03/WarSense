@@ -871,4 +871,114 @@
       <key>other</key><string>%3$d atomi fuori</string>
     </dict>
   </dict>
+  <key>campagna.conclusa_vittoria_dopo_battaglia_persa</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai perso la battaglia, ma la formazione avversaria ne esce con %1$#@atomi@ e rientra nel suo regno. L'avversario non ha più gruppi armati: hai vinto</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%1$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.conclusa_sconfitta_dopo_battaglia_vinta.maschile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai vinto la battaglia, ma %1$@ ne esce con %2$#@atomi@ e rientra in patria. Non hai più gruppi armati: hai perso</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.conclusa_sconfitta_dopo_battaglia_vinta.femminile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai vinto la battaglia, ma %1$@ ne esce con %2$#@atomi@ e rientra in patria. Non hai più gruppi armati: hai perso</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.conclusa_sconfitta_dopo_battaglia_vinta.maschile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai vinto la battaglia, ma %1$@ ne escono con %2$#@atomi@ e rientrano in patria. Non hai più gruppi armati: hai perso</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>campagna.conclusa_sconfitta_dopo_battaglia_vinta.femminile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai vinto la battaglia, ma %1$@ ne escono con %2$#@atomi@ e rientrano in patria. Non hai più gruppi armati: hai perso</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non basta a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>conclusione.vittoria_dopo_battaglia_persa</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Vittoria: hai perso l'ultima battaglia, ma la formazione avversaria ne è uscita con %2$#@atomi@ ed è rientrata nel suo regno. L'avversario non ha più gruppi armati sul %1$@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non bastava a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>conclusione.sconfitta_dopo_battaglia_vinta.maschile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Sconfitta: hai vinto l'ultima battaglia, ma %1$@ ne è uscito con %2$#@atomi@ ed è rientrato in patria. Non hai più gruppi armati sul %3$@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non bastava a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>conclusione.sconfitta_dopo_battaglia_vinta.femminile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Sconfitta: hai vinto l'ultima battaglia, ma %1$@ ne è uscita con %2$#@atomi@ ed è rientrata in patria. Non hai più gruppi armati sul %3$@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non bastava a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>conclusione.sconfitta_dopo_battaglia_vinta.maschile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Sconfitta: hai vinto l'ultima battaglia, ma %1$@ ne sono usciti con %2$#@atomi@ e sono rientrati in patria. Non hai più gruppi armati sul %3$@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non bastava a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>conclusione.sconfitta_dopo_battaglia_vinta.femminile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Sconfitta: hai vinto l'ultima battaglia, ma %1$@ ne sono uscite con %2$#@atomi@ e sono rientrate in patria. Non hai più gruppi armati sul %3$@</string>
+    <key>atomi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d atomo, che non bastava a formare uno sciame,</string>
+      <key>other</key><string>%2$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
 </dict></plist>

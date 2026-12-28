@@ -203,6 +203,92 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         XCTAssertTrue(lettura(patria).contains("Campagna sul fronte del guado perduta"))
     }
 
+    // MARK: - Il nesso fra l'ultima battaglia e la conclusione (S33k; incarico 37)
+
+    /// L'esito di una battaglia come il ponte lo riporta quando il gruppo del giocatore è ANNIENTATO e a
+    /// quello avversario, che ha vinto, restano due fanti leggeri: non bastano a formare uno sciame, sicché
+    /// la formazione lascia il fronte e rientra nel suo regno (01 §4.10.2). È la partita del tester
+    /// dell'incarico 36 (`Incarichi/36-2026-12-27-prodotti/tester/iphone/partita-di-due-anni/`). Combattendo
+    /// non la si ottiene a comando: l'esito si consegna alla mappa per la via del ritorno dalla battaglia.
+    private func battagliaPersaControChiNonFormaPiuUnoSciame(_ battaglia: BattagliaInSospeso) -> EsitoInCampagna {
+        EsitoInCampagna(
+            identificatore: battaglia.identificatore, casella: battaglia.casella, sconfitto: .giocatore,
+            modo: .annientamento, gruppoGiocatore: battaglia.gruppoGiocatore, gruppoAvversario: battaglia.gruppoAvversario,
+            composizioneGiocatore: [], composizioneAvversario: [], posizioneGiocatore: nil, posizioneAvversario: nil,
+            dispersiAvversario: 2, rientratiAvversario: [Reparto(archetipo: "fanteria_leggera", atomi: 2)])
+    }
+
+    private static let nessoSullaMappa = "Campagna conclusa: hai perso la battaglia, ma la formazione avversaria ne esce "
+        + "con 2 atomi, che non bastano a formare uno sciame, e rientra nel suo regno. L'avversario non ha più gruppi armati: hai vinto"
+    private static let conclusioneSenzaNesso = "Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto"
+
+    /// Una battaglia PERSA che chiude la campagna con una VITTORIA. Fino alla build 36 si sentiva «Sconfitta:
+    /// le tue forze sono state annientate» nel resoconto della battaglia e, tornati sulla mappa, «Campagna
+    /// conclusa: l'avversario non ha più gruppi armati. Hai vinto»; la dichiarazione: «Vittoria: l'avversario
+    /// non ha più gruppi armati sul fronte del guado» e «Battaglie vinte: 0. Battaglie perse: 1». Ora la
+    /// frase della conclusione, sulla mappa e in patria, dice le due cose e ciò che le lega.
+    func test_S33k_la_battaglia_persa_che_vince_la_campagna_dice_il_nesso_sulla_mappa_e_in_patria() async throws {
+        let (patria, mappa, ambiente) = try await campagna(avversario: [armato(2, 2)], giocatore: [[4, 2], [4, 3], [4, 4], [4, 1], [3, 1]])
+        let battaglia = try await PassaggioBattagliaInterfacciaTest().portaAContatto(mappa)
+        let prima = try XCTUnwrap(mappa.statoPerProva)
+        XCTAssertEqual(prima.gruppiArmati(di: .avversario), 1, "quello della battaglia è l'ultimo gruppo armato avversario")
+        XCTAssertGreaterThan(prima.gruppiArmati(di: .giocatore), 1, "al giocatore ne restano altri")
+
+        ambiente.segnali.azzeraAnnunciPronunciati()
+        await mappa.riportaPerProva(battagliaPersaControChiNonFormaPiuUnoSciame(battaglia), di: battaglia)
+        try await attendi("la campagna si conclude") { mappa.statoPerProva?.conclusione != nil }
+        XCTAssertEqual(mappa.statoPerProva?.conclusione?.vincitore, .giocatore, "la campagna è vinta")
+        XCTAssertEqual(mappa.statoPerProva?.registro.compactMap { voce -> Bool? in
+            if case .battagliaConclusa(_, let sconfitto) = voce.fatto { return sconfitto } else { return nil }
+        }, [true], "e la sola battaglia combattuta è perduta")
+
+        // Sulla mappa: i tre fatti dell'azione, e la conclusione — che supera gli altri due — dice il nesso.
+        let detti = ambiente.segnali.annunciPronunciati.map(\.testo)
+        XCTAssertEqual(detti.last, Self.nessoSullaMappa, "\(detti)")
+        XCTAssertFalse(detti.contains(Self.conclusioneSenzaNesso),
+                       "la frase che dichiara la sola vittoria non si sente più dopo una battaglia perduta: \(detti)")
+        XCTAssertEqual(detti.filter { $0.hasPrefix("Campagna conclusa") }.count, 1, "la conclusione si dice una volta: \(detti)")
+
+        // In patria: la prima voce della dichiarazione dice lo stesso nesso, e i conti non lo contraddicono più.
+        try await attendi("compare la dichiarazione di conclusione") { patria.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(patria.presentedViewController as? SchermataResoconto)
+        dichiarazione.loadViewIfNeeded()
+        let letta = lettura(dichiarazione)
+        XCTAssertTrue(letta.contains("Vittoria: hai perso l'ultima battaglia, ma la formazione avversaria ne è uscita con 2 atomi, "
+                                     + "che non bastavano a formare uno sciame, ed è rientrata nel suo regno. "
+                                     + "L'avversario non ha più gruppi armati sul fronte del guado"), "\(letta)")
+        XCTAssertFalse(letta.contains("Vittoria: l'avversario non ha più gruppi armati sul fronte del guado"), "\(letta)")
+        XCTAssertTrue(letta.contains { $0.contains("Battaglie perse: 1") }, "la battaglia perduta resta nei conti: \(letta)")
+        dichiarazione.chiudiTuttoPerProva()
+        try await attendi("si torna in patria") { patria.presentedViewController == nil }
+    }
+
+    /// La stessa campagna RIPRESA dopo la conclusione, quando l'esito non era ancora arrivato in patria: i
+    /// fatti dell'azione non ci sono più, e il nesso si legge sullo stato. Lo stato dice che una formazione
+    /// avversaria ha lasciato il fronte ma non in quale battaglia: la dichiarazione dice il nesso senza il
+    /// perché, che potrebbe essere falso.
+    func test_S33k_alla_ripresa_la_dichiarazione_dice_il_nesso_letto_sullo_stato() async throws {
+        let (patria, mappa, ambiente) = try await campagna(avversario: [armato(2, 2)], giocatore: [[4, 2], [4, 3], [4, 4], [4, 1], [3, 1]])
+        let battaglia = try await PassaggioBattagliaInterfacciaTest().portaAContatto(mappa)
+        // L'esito arriva alla Sessione e al disco, e l'app si chiude prima che la mappa e la patria lo vedano.
+        _ = try await mappa.partitaPerProva.concludiBattaglia(battaglia, esito: battagliaPersaControChiNonFormaPiuUnoSciame(battaglia))
+        patria.dismiss(animated: false)
+        finestra?.isHidden = true
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        let ripresa = SchermataPatria(partita: try await PartitaRegno(riprendi: ambiente))
+        monta(ripresa)
+        try await attendi("alla ripresa compare la dichiarazione di conclusione") { ripresa.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(ripresa.presentedViewController as? SchermataResoconto)
+        dichiarazione.loadViewIfNeeded()
+        let letta = lettura(dichiarazione)
+        XCTAssertTrue(letta.contains("Vittoria: hai perso l'ultima battaglia, ma dopo di essa l'avversario non ha più gruppi armati sul fronte del guado"),
+                      "\(letta)")
+        XCTAssertFalse(letta.contains("Vittoria: l'avversario non ha più gruppi armati sul fronte del guado"), "\(letta)")
+        dichiarazione.chiudiTuttoPerProva()
+        try await attendi("si torna in patria") { ripresa.presentedViewController == nil }
+    }
+
     // MARK: - Il richiamo
 
     /// Il comando sta fra i comandi della mappa, chiede conferma, e conclude la campagna: conta come perduta
@@ -212,10 +298,10 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         XCTAssertTrue(lettura(mappa).contains("Richiama l'esercito in patria"))
         // Si rinuncia: nulla cambia.
         try premi("Richiama l'esercito in patria", in: mappa)
-        try await attendi("si chiede conferma") { mappa.presentedViewController is UIAlertController }
-        let pannello = try XCTUnwrap(mappa.presentedViewController as? UIAlertController)
-        XCTAssertEqual(pannello.title, "Richiamare l'esercito in patria?")
-        XCTAssertEqual(pannello.message, "La campagna si conclude e conta come perduta. I superstiti tornano tutti in patria")
+        try await attendi("si chiede conferma") { mappa.presentedViewController is PannelloAzioni }
+        let pannello = try XCTUnwrap(mappa.presentedViewController as? PannelloAzioni)
+        XCTAssertEqual(pannello.titolo, "Richiamare l'esercito in patria?")
+        XCTAssertEqual(pannello.messaggio, "La campagna si conclude e conta come perduta. I superstiti tornano tutti in patria")
         XCTAssertEqual(mappa.vociPannelloPerProva.map(\.titolo), ["Conferma il richiamo", "Rinuncia"])
         mappa.vociPannelloPerProva[1].esegui()
         pannello.dismiss(animated: false)
@@ -223,7 +309,7 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         XCTAssertNil(mappa.statoPerProva?.conclusione)
         // Si conferma.
         try premi("Richiama l'esercito in patria", in: mappa)
-        try await attendi("si chiede conferma di nuovo") { mappa.presentedViewController is UIAlertController }
+        try await attendi("si chiede conferma di nuovo") { mappa.presentedViewController is PannelloAzioni }
         ambiente.segnali.azzeraAnnunciPronunciati()
         mappa.vociPannelloPerProva[0].esegui()
         mappa.presentedViewController?.dismiss(animated: false)

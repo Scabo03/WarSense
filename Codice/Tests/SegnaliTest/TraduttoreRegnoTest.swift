@@ -157,16 +157,16 @@ final class TraduttoreRegnoTest: XCTestCase {
                                       miglioramentiPerduti: []), fase: .arcaica)?.testo,
             "Comincia la primavera dell'anno 2.", "le condizioni assenti non si nominano (02 §8.7.1)")
         // La primavera col riporto e con ciò che l'inverno ha preparato. Dall'incarico 31 l'evento
-        // non elenca più le voci pronte («Leva di fanteria leggera: è pronta»): dichiara dove e come
-        // le reclute entrano — qui una formazione sola, pronta in primavera.
+        // non elenca più le voci pronte («Leva di fanteria leggera: è pronta»): dichiara le reclute —
+        // qui una formazione sola, pronta in primavera. Dall'incarico 37 le dice in fila, in forma
+        // breve, sotto un'intestazione detta una volta (S33l; `AnnuncioDiPrimaveraTest`).
         XCTAssertEqual(traduttore.annuncio(
             per: .primaveraCominciata(anno: 2, perduto: Riserve(["denaro": 64, "uomini": 4]),
                                       ingressi: [Esemplari.ingresso(.primavera, confluite: false)],
                                       migliorati: [], miglioramentiPerduti: []),
             fase: .arcaica)?.testo,
             "Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bronzo 64, uomini 4. "
-            + "Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, ed entra sul fronte "
-            + "in primavera, al quartier generale o nella casella libera più vicina.")
+            + "Reclute dell'inverno. Lince, 6 atomi di fanteria leggera: al fronte in primavera.")
         XCTAssertEqual(traduttore.significato(per: .campagnaAperta(fronte: "guado")), .conferma)
         XCTAssertEqual(traduttore.significato(per: .lavoroOrdinato(voce: "leva_fanteria_leggera", costo: .vuote,
                                                                    pronto: .primavera, bersaglio: nil)), .conferma)

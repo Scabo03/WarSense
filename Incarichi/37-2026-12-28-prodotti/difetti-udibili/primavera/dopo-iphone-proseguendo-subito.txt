@@ -1,0 +1,46 @@
+misura delle notizie di primavera, 2026-12-28 19:48:04; pilota: iphone-2-dopo; senza attendere la quiete alla quarta schermata
+== Nuovo regno
+   doppio tocco: 0.45 s; ascolto: 5.21 s
+   [     0] WarSense
+   [  1.04] Patria Heading
+== Attendi l'inverno
+   doppio tocco: 0.4 s; ascolto: 30.49 s
+   [     0] Attendi l'inverno Button
+   [  0.27] Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, u
+   [  1.05] Anno 1, inverno, schermata 1 di 4
+   [ 14.38] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== Leva di fanteria leggera.
+   doppio tocco: 0.51 s; ascolto: 5.22 s
+   [     0] Leva di fanteria leggera ordinata: pronta in primavera.
+== Leva di fanteria pesante.
+   doppio tocco: 0.41 s; ascolto: 5.21 s
+   [     0] Leva di fanteria pesante ordinata: pronta in primavera.
+== Leva di cavalleria manovrata.
+   doppio tocco: 0.41 s; ascolto: 5.2 s
+   [     0] Leva di cavalleria manovrata ordinata: pronta in estate.
+== Prosegui alla schermata 2 di 4
+   doppio tocco: 0.41 s; ascolto: 18.68 s
+   [     0] Inverno, schermata 2 di 4
+   [  2.61] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== Leva di fanteria leggera.
+   doppio tocco: 0.43 s; ascolto: 6.77 s
+   [     0] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+   [  1.56] Non si può ordinare: mancano monete di bronzo.
+== Prosegui alla schermata 3 di 4
+   doppio tocco: 0.4 s; ascolto: 18.71 s
+   [     0] Inverno, schermata 3 di 4
+   [  2.59] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== Prosegui alla schermata 4 di 4 (ascolto breve: la voce sta ancora dicendo le notizie)
+   doppio tocco: 0.4 s; ascolto: 3.12 s
+   [     0] Inverno, schermata 4 di 4
+   [  2.86] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== PROSEGUI ALLA PRIMAVERA
+   doppio tocco: 0.41 s; ascolto: 97.67 s
+   [     0] Comincia la primavera dell'anno 2. Il riporto ha tolto: monete d
+   [  1.04] Anno 2, primavera
+   [ 22.55] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+
+ordine delle pronunce dopo «Prosegui alla primavera»: Comincia la primavera dell'a -> Anno 2, primavera -> Notizie sull'avversario: ato
+l'annuncio di primavera diventa la pronuncia corrente a 0 s dall'inizio dell'ascolto
+le notizie di primavera cominciano a 22.55 s dall'inizio dell'ascolto, cioè 22.96 s dopo il comando
+le righe delle reclute in patria: Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera, 8 atomi di fanteria pesante. Entra sul fronte in primavera, al quartier generale o nella casella libera più vicina | Aquila, gruppo armato, reclute dell'inverno: 6 atomi di cavalleria manovrata. Raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina

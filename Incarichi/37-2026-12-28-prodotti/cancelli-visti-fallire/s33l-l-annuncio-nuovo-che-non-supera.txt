@@ -1,0 +1,15 @@
+S33l (incarico 37). Il cancello: l'annuncio che apre un altro momento dell'anno supera ciò che la coda tiene ancora, e le notizie lo seguono (AnnuncioDiPrimaveraTest). Visto fallire rimettendo l'ordine d'arrivo, com'era fino alla build 36: chi proseguiva mentre la voce parlava sentiva prima il resto della schermata lasciata.
+
+Mutazione, applicata a Codice/Sources/Segnali/SignificatiRegno.swift per il tempo della prova e poi tolta:
+  al posto di: case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
+        case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate: return false
+  si è scritto: case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return false
+        case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate: return false
+
+Comando: swift test --filter 'AnnuncioDiPrimaveraTest' (uscita 1)
+
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Codice/Tests/SegnaliTest/AnnuncioDiPrimaveraTest.swift:197: error: -[SegnaliTest.AnnuncioDiPrimaveraTest test_S33l_chi_prosegue_mentre_la_voce_parla_sente_l_annuncio_nuovo_e_poi_le_sue_notizie] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Swift/ContiguousArrayBuffer.swift:695: Fatal error: Index out of range
+error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest SegnaliTest.AnnuncioDiPrimaveraTest/test_S33l_chi_prosegue_mentre_la_voce_parla_sente_l_annuncio_nuovo_e_poi_le_sue_notizie,SegnaliTest.AnnuncioDiPrimaveraTest/test_S33l_l_annuncio_che_apre_un_altro_momento_dell_anno_supera_cio_che_attende_e_le_notizie_lo_seguono,SegnaliTest.AnnuncioDiPrimaveraTest/test_S33l_l_annuncio_di_primavera_dice_le_reclute_in_fila_per_totali_e_in_forma_breve,SegnaliTest.AnnuncioDiPrimaveraTest/test_S33l_la_frase_intera_resta_al_registro_e_dice_i_totali,SegnaliTest.AnnuncioDiPrimaveraTest/test_S33l_nessuna_specie_e_detta_due_volte_e_la_frase_intera_non_sta_nell_annuncio,SegnaliTest.AnnuncioDiPrimaveraTest/test_S33l_ogni_forma_in_fila_dice_dove_e_quando_le_reclute_arrivano /Users/lucascabini/Developer/WarSense/.claude/worktrees/agent-af5e11fc4b0fe5277/Codice/.build/out/Products/Debug/SegnaliTest.xctest' exited with unexpected signal code 5
