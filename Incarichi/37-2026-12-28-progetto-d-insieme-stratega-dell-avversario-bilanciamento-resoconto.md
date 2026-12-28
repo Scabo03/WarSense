@@ -22,9 +22,9 @@ Ramo `incarico-37`, e `incarico-37-difetti-udibili` per i difetti udibili (un so
 - `10f5f1b` — `.gitignore`, `scripts/bilanciamento.py` (dati grezzi compressi versionati, specchio compreso).
 - `61a07fd` — `Bilanciamento/linea-di-base/` (metriche, rapporto, traguardi, `corsa/corse.jsonl.gz`, `corsa/specchio.jsonl.gz`).
 - `5f254b8` — le prove ospitate e d'interfaccia adeguate (`Applicazione/ProveOspitate/`, `ProveInterfaccia/FumoRegnoTest.swift`), `Fondamenta/progetto-d-insieme.md` 1.1, `registro-decisioni-architetturali.md` (RDA-210…213), `registro-scostamenti.md` (S35), `Bilanciamento/LEGGIMI.md`, `scripts/tester.py` (`modo=`).
-- `9964e0f` — `Incarichi/37-2026-12-28-prodotti/tester/`, `scripts/tester.py` (`ordini_fino_a`), `nota-per-il-titolare-l-avversario-che-fa-la-guerra.md`, `note-di-rilascio.txt`, `valori-provvisori.md`, `registro-scostamenti.md` (S35i, S35j), la bozza di questo resoconto.
+- `9964e0f` — `Incarichi/37-2026-12-28-prodotti/tester/`, `scripts/tester.py` (`ordini_fino_a`), `nota-per-il-titolare-l-avversario-che-fa-la-guerra.md`, `note-di-rilascio.txt`, `valori-provvisori.md`, `registro-scostamenti.md` (S35i, S35j), `Incarichi/README.md`, la bozza di questo resoconto.
 - `854c4f8` — `Incarichi/37-2026-12-28-prodotti/collaudo/sessioni-complete.txt`. È il commit da cui è caricata la build 37.
-- Il commit finale di `principale` — questo resoconto, `Incarichi/37-2026-12-28-prodotti/collaudo/` (caricamento, App Store Connect), `Incarichi/37-2026-12-28-prodotti/README.md`, `build-caricate.md`, `memoria-infrastruttura.md`, `Incarichi/README.md`.
+- `997673f` e il commit che lo segue, l'ultimo di `principale` — questo resoconto, `Incarichi/37-2026-12-28-prodotti/collaudo/` (caricamento, App Store Connect), `Incarichi/37-2026-12-28-prodotti/README.md`, `build-caricate.md`, `memoria-infrastruttura.md`.
 
 ## Che cosa è successo: il cantiere 1, passo per passo
 
