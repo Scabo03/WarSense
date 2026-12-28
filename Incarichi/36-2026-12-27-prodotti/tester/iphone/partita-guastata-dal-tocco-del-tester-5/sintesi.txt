@@ -1,0 +1,74 @@
+== Incarichi/36-2026-12-27-prodotti/tester/iphone/partita-guastata-dal-tocco-del-tester-5 ==
+diario: 140 righe, dalle 03:00:59 alle 03:41:19
+partita finita dal tester: NO (diario interrotto)
+
+--- anno 1 ---
+fronte aperto: pianura_lunga (chiesto)
+in patria: Cervo -> resta in patria; sentito: Cervo resta in patria.
+apertura: 100 caselle; proprio quartier generale [10, 5], avversario [1, 6]
+  proprie formazioni: 9,5: tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante; 10,4: tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera; 10,5: tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria man; 10,6: tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera
+  avversarie viste all'apertura: nessuna
+  annuncio d'apertura: Mappa Pianura lunga, 10 righe per 10 caselle. Il tuo quartier generale è in riga 10, casella 5
+riordino di Falco: riordinato; sentito: Falco riordina gli assetti: 4 sciami, nessun atomo fuori
+giornate chiuse dal tester: 20 (fino al giorno 20); ordini dati: 62; marce ordinate: 16; giornate senza un ordine: 0
+giornate con una formazione armata avversaria in vista: 13 su 20; col proprio quartier generale occupato: 0
+che cosa si è sentito alle chiusure di giornata (specie, volte, un esempio):
+    20  lettura di una casella (il fuoco): «riga 10, casella 6, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera»
+    19  giornata conclusa, comincia il giorno seguente: «Giornata conclusa: comincia il giorno 2»
+    16  esito dell'esplorazione: «Orso ha esplorato la zona attorno a riga 10, casella 6»
+    15  un proprio gruppo è arrivato: «Lupo è arrivato in riga 8, casella 5»
+     6  formazione avversaria avvistata: «Formazione avversaria avvistata in riga 4, casella 5»
+     6  titolo del pannello: «Azioni per Orso in riga 10, casella 6»
+     3  rifornimento interrotto: «Rifornimento di Falco interrotto in riga 6, casella 5»
+     3  campagna conclusa: «Campagna conclusa: il quartier generale avversario è caduto. Hai vinto»
+     2  conferma della marcia: «Falco marcia verso riga 9, casella 5, 2 giorni al termine»
+     2  gruppo in sosta di rifornimento: «Falco in sosta di rifornimento in riga 5, casella 5»
+     2  tieni il quartier generale avversario: giornate alla presa: «Tieni il quartier generale avversario: sarà preso fra 2 giornate»
+     1  occupi il quartier generale avversario: «Occupi il quartier generale avversario, in riga 1, casella 6: se lo tieni sarà preso fra 3 giornate»
+     1  rifornimento ripreso: «Rifornimento di Falco ripreso in riga 5, casella 5»
+chiusure di cui non si è sentito l'annuncio («comincia il giorno»), lette dalla mappa: 0
+DICHIARAZIONE DI CONCLUSIONE: Campagna conclusa | Vittoria: il quartier generale avversario sul fronte della pianura lunga è caduto | Durata: 20 giornate | Battaglie vinte: 0. Battaglie perse: 0 | Rientrano in patria: 4 formazioni | Premi che si aggiungono alla rendita dell'anno: monete di bronzo 100, uomini 12, metalli 15, materiale da costruzione 15, animali 6 | Torna in patria
+notizie, schermata 1: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 16 e 32. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per notizie molto precise: fra 24 e 28; le formazioni armate sono 1 o 2.
+notizie, schermata 2: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 32 e 48. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per notizie molto precise: fra 24 e 28; le formazioni armate sono 1 o 2.
+notizie, schermata 3: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie incerte: fra 36 e 48. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie molto precise: fra 24 e 28; le formazioni armate sono 1 o 2.
+notizie, schermata 4: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie incerte: fra 36 e 48. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie molto precise: fra 24 e 28; le formazioni armate sono 1 o 2.
+inverno, riserve: monete di bronzo: 293, uomini: 38, metalli: 48, materiale da costruzione: 48, animali: 19; Mantenimento dell'esercito, prelevato all'inizio dell'inverno: monete di bronzo 27
+addestramento_mirato: Orso: 3 atomi di fanteria leggera. Costa: monete di bronzo 37 su 293. -> Addestramento mirato ordinato per 3 atomi di fanteria leggera di Orso: pronto in primavera.
+leva: Leva di cavalleria manovrata -> ['Leva di cavalleria manovrata ordinata: pronta in estate.']
+leva: Leva di fanteria pesante -> ['Leva di fanteria pesante ordinata: pronta in primavera.']
+leva: Leva di fanteria leggera -> ['Leva di fanteria leggera ordinata: pronta in primavera.']
+leva: Leva di cavalleria manovrata -> ['Leva di cavalleria manovrata ordinata: pronta in estate.']
+
+--- anno 2 ---
+fronte aperto: pianura_lunga (il più debole per le notizie: Sul fronte della pianura lunga, per notizie molto precise: l'avversario ha fra 24 e 28 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2)
+apertura: 100 caselle; proprio quartier generale [10, 5], avversario [1, 6]
+  proprie formazioni: 9,5: tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante; 10,3: tua Lince, in attesa, composta da 8 atomi di fanteria pesante, 6 atomi di fanteria leggera; 10,4: tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera; 10,5: tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria man; 10,6: tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera c
+  avversarie viste all'apertura: nessuna
+  annuncio d'apertura: Mappa Pianura lunga, 10 righe per 10 caselle. Il tuo quartier generale è in riga 10, casella 5
+riordino di Lupo: riordinato; sentito: Lupo riordina gli assetti: 7 sciami, nessun atomo fuori
+giornate chiuse dal tester: 11 (fino al giorno 11); ordini dati: 44; marce ordinate: 18; giornate senza un ordine: 0
+giornate con una formazione armata avversaria in vista: 6 su 11; col proprio quartier generale occupato: 0
+che cosa si è sentito alle chiusure di giornata (specie, volte, un esempio):
+    17  un proprio gruppo è arrivato: «Lince è arrivata in riga 9, casella 3»
+    11  lettura di una casella (il fuoco): «riga 10, casella 6, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera con addestramento mirato»
+    11  giornata conclusa, comincia il giorno seguente: «Giornata conclusa: comincia il giorno 2»
+     9  esito dell'esplorazione: «Orso ha esplorato la zona attorno a riga 10, casella 6»
+     3  formazione avversaria avvistata: «Formazione avversaria avvistata in riga 4, casella 5»
+     2  conferma della marcia: «Falco marcia verso riga 9, casella 5, 2 giorni al termine»
+     2  titolo del pannello: «Azioni per Orso in riga 10, casella 6»
+     2  rifornimento interrotto: «Rifornimento di Lupo interrotto in riga 4, casella 5»
+     1  gruppo in sosta di rifornimento: «Lupo in sosta di rifornimento in riga 3, casella 5»
+     1  battaglia in sospeso: «Battaglia in sospeso in riga 5, casella 4»
+chiusure di cui non si è sentito l'annuncio («comincia il giorno»), lette dalla mappa: 0
+BATTAGLIA al giorno 11: tessere ['fanteria pesante [16,604 56x65] =8 atomi, volume 112, 1 esemplare', 'fanteria leggera [80,604 56x65] =6 atomi, volume 60, 1 esemplare']
+notizie, primavera: NON ANNUNCIATE
+    riga in patria: Sul fronte del guado, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+    riga in patria: Sul fronte dell'istmo, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+    riga in patria: Sul fronte della pianura lunga, per notizie molto precise: l'avversario ha fra 24 e 28 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2
+primavera: Comincia la primavera dell'anno 2. Il riporto ha tolto: uomini 9, metalli 13, materiale da costruzione 44, animali 6. Lince nasce dalle reclute dell'inverno, con 8 atomi di fanteria pesante, 6 atomi di fanteria leggera, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina. Aquila nasce dalle reclute dell'inverno, con 6 atomi di cavalleria manovrata, 6 atomi di cavalleria manovrata, e raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più
+  forze: Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte per il fronte; Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte per il fronte; Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte per il fronte; Orso, formazione di ricognizione: 3 atomi di fanteria leggera con addestramento mirato. Parte per il fronte; Cervo, formazione non armata: 4 atomi di fanteria leggera. Resta in patria; Lince, gruppo armato, reclute dell'inverno: 8 atomi di fanteria pesante, 6 atomi di fanteria leggera. Entra sul fronte in primavera, al quartier generale o nella casella libera più vicina; Aquila, gruppo armato, reclute dell'inverno: 6 atomi di cavalleria manovrata, 6 atomi di cavalleria manovrata. Raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina
+
+--- BLOCCHI: 1 ---
+1 × notizie non annunciate
+    03:23:43 {"anno": 2, "quando": "primavera", "sentito": "Comincia la primavera dell'anno 2. Il riporto ha tolto: uomini 9, metalli 13, materiale da costruzione 44, animali 6. Lince nasce dalle reclute dell'inverno, con 8 atomi di fanteria pesante, 6 atomi di fanteria leggera, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina. Aquila nasce dalle reclute dell'inverno, con 6 atomi di cavalleria manovrata, 6 atomi di cavalleria manovrata, e raggiunge il fronte in estate, a campagna aperta, 
+

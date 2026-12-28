@@ -1,0 +1,152 @@
+L'USCITA DI ./scripts/carica-testflight.sh, 28 dicembre 2026, lanciato alle 03:00:56 (registro di scripts/corse.py) dal commit ccb3e33,
+finito con uscita 0. Dell'uscita intera (63328 righe, in gran parte il registro di altool) sono tenute le righe dei passi, i riepiloghi
+delle prove e gli esiti. La prima riga datata è delle 03:05:33, l'ultima delle 03:12:37.
+Durante il caricamento altool ha scritto 20387 righe «WILL RETRY PART … A server with the specified hostname could not be found»
+(il nome del servitore non risolto), ha riprovato da sé e ha concluso con «UPLOAD SUCCEEDED with no errors».
+
+== Controllo preventivo: il ramo principale è spinto sul remoto ==
+  principale locale e origin/principale coincidono: si procede
+== Controllo preventivo: la versione non torna mai indietro ==
+versione da caricare: 1.1.0; più alta già presente: 1.1.0 — si procede
+== Numero di build: massimo su tutto l'account più uno ==
+massimo: 35 -> nuovo: 36
+== Controllo preventivo: i documenti consegnati ==
+note-di-rilascio.txt → i tester, allegata alla build su TestFlight (whatsNew)
+  lunghezza: note-di-rilascio.txt, 2911 caratteri su 4000
+  freschezza: documento f1b76fe, codice a3d34a3
+nota-per-il-titolare-*.md → il titolare, letta prima di provare la build
+  vocabolario: 71 nomi citati, tutti esposti dal codice
+  misure: nessuna dichiarata
+  cifre: nessun numero non dichiarato nel corpo
+  prove a mano: nessuna prova chiesta al titolare
+  freschezza: documento a394dcf, codice a3d34a3
+i documenti consegnati reggono a tutti i controlli: si procede
+== Controllo preventivo: registro delle build e App Store Connect ==
+registro e App Store Connect concordano: 35 build, la più alta è la 35
+== Controllo preventivo: freschezza della corsa separata delle sessioni complete ==
+corsa separata delle sessioni complete: esito «successo», girata su 9bd0370, codice a a3d34a3 (data 2026-12-28T00:40:50Z)
+== Collaudo COMPLETO prima del caricamento (pacchetto, ospitate, interfaccia) ==
+== 0/3 Cancello dei simboli d'archetipo (biiezione archetipi <-> simboli, RDA-97) ==
+Simboli d'archetipo: biiezione verificata su 9 archetipi (cavalleria_manovrata, cavalleria_ricognizione, fanteria_leggera, fanteria_pesante, guardia_elite, macchina_assedio, macchina_tiro, piattaforma_trainata, tiratori)
+== 0b/3 Cancello delle impronte dei Contenuti (RDA-105) ==
+== 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfaccia (incarico 30) ==
+simulatore dedicato: WarSense iPhone Air (iOS 27.2) 0E969D9F-FAD2-48E1-8955-1D712AAB3BBC
+== 0d/3 Cancello delle deleghe: nessun documento che prescrive lascia una scelta al titolare (incarico 36) ==
+deleghe: nessuna scelta lasciata al titolare in 18 documenti
+== 1/3 Collaudo del pacchetto (Motore, Dati, Sessione, Segnali, Verifica, Confini) ==
+	 Executed 13 tests, with 0 failures (0 unexpected) in 13.223 (13.224) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 36.613 (36.614) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.201 (0.201) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.388 (0.388) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 22.535 (22.536) seconds
+	 Executed 40 tests, with 0 failures (0 unexpected) in 5.527 (5.530) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.570 (0.570) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.517 (2.517) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 6.878 (6.879) seconds
+Test Suite 'VerificaTest.xctest' passed at 2026-12-28 03:02:35.917.
+	 Executed 119 tests, with 0 failures (0 unexpected) in 88.460 (88.468) seconds
+	 Executed 119 tests, with 0 failures (0 unexpected) in 88.460 (88.469) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.143 (0.144) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.062 (0.063) seconds
+	 Executed 3 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.081 (0.081) seconds
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 2 tests, with 2 tests skipped and 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.012 (0.012) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.092 (0.093) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.148 (0.148) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.132 (0.132) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.029 (0.029) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.029 (0.029) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.120 (0.121) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.137 (0.137) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.059 (0.059) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.041 (0.041) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.108 (0.109) seconds
+Test Suite 'SessioneTest.xctest' passed at 2026-12-28 03:02:37.303.
+	 Executed 92 tests, with 5 tests skipped and 0 failures (0 unexpected) in 1.223 (1.229) seconds
+	 Executed 92 tests, with 5 tests skipped and 0 failures (0 unexpected) in 1.223 (1.230) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.637 (0.638) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.259 (0.259) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.247 (0.247) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.939 (0.940) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.541 (0.541) seconds
+Test Suite 'SegnaliTest.xctest' passed at 2026-12-28 03:02:40.062.
+	 Executed 81 tests, with 0 failures (0 unexpected) in 2.623 (2.629) seconds
+	 Executed 81 tests, with 0 failures (0 unexpected) in 2.623 (2.629) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.153 (0.153) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.051 (0.051) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.249 (0.250) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.175 (0.175) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.069 (0.070) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.020 (0.020) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.201 (0.202) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.029 (0.029) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.056 (0.057) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.039 (0.039) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.164 (0.165) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.050 (0.050) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.072 (0.073) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.094 (0.095) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.101 (0.102) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.113 (0.113) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.189 (0.189) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.131 (0.132) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.131 (0.132) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.317 (0.318) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.248 (0.249) seconds
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.021 (0.022) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.266 (0.267) seconds
+	 Executed 30 tests, with 0 failures (0 unexpected) in 0.295 (0.297) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.144 (0.144) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.139 (0.140) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.164 (0.165) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.048 (0.048) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.082 (0.083) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.042 (0.042) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.022 (0.022) seconds
+Test Suite 'MotoreTest.xctest' passed at 2026-12-28 03:02:44.156.
+	 Executed 392 tests, with 0 failures (0 unexpected) in 3.907 (3.929) seconds
+	 Executed 392 tests, with 0 failures (0 unexpected) in 3.907 (3.929) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.072 (0.072) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.089 (0.089) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.211 (0.211) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.078 (0.079) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.505 (0.507) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.288 (0.289) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.026 (0.026) seconds
+Test Suite 'DatiTest.xctest' passed at 2026-12-28 03:02:45.547.
+	 Executed 72 tests, with 0 failures (0 unexpected) in 1.279 (1.284) seconds
+	 Executed 72 tests, with 0 failures (0 unexpected) in 1.279 (1.285) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.201 (0.201) seconds
+Test Suite 'ConfiniTest.xctest' passed at 2026-12-28 03:02:45.825.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.201 (0.201) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.201 (0.202) seconds
+== 2/3 Generazione del progetto applicativo dalla sua sorgente di verità ==
+== 3/3 Prove ospitate e d'interfaccia sul simulatore ==
+== Conteggio delle prove ospitate e d'interfaccia, dall'esecutore ==
+  esecutore (xcresulttool summary): 174 prove eseguite fra ospitate e interfaccia — 174 passate, 0 fallite, 0 saltate; esito Passed
+    per bersaglio: WarSenseTest = 157
+    per bersaglio: WarSenseUITest = 17
+== Collaudo completo: tutto verde ==
+== Generazione del progetto e archivio ==
+== Esportazione firmata ==
+== Caricamento su TestFlight ==
+UPLOAD SUCCEEDED with no errors
+No errors uploading archive at '/Users/lucascabini/Developer/WarSense/Applicazione/build/esportazione/WarSense.ipa'.
+== Nota di rilascio (attende l'elaborazione della build) ==
+nota allegata alla build 36
+== Registrazione della build nel registro ==
+build 36 registrata in build-caricate.md
+== Fatto: build 36 caricata ==
+USCITA DEL CARICAMENTO 0

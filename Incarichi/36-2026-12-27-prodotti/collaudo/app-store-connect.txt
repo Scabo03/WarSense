@@ -1,0 +1,20 @@
+LA VERIFICA SU APP STORE CONNECT DOPO IL CARICAMENTO, 28 dicembre 2026, 03:18–03:19 (scripts/asc_api.py; le credenziali non sono qui).
+
+GET /v1/builds?filter[app]=6797306323&limit=3&include=preReleaseVersion&sort=-uploadedDate
+  build 36: caricata 2026-12-27T18:13:16-08:00, stato VALID, scaduta False, scade 2027-03-27T19:13:16-07:00, treno 1.1.0
+  build 35: caricata 2026-12-05T20:57:52-08:00, stato VALID, scaduta False, scade 2027-03-05T20:57:52-08:00, treno 1.1.0
+  build 34: caricata 2026-12-04T18:11:01-08:00, stato VALID, scaduta False, scade 2027-03-04T18:11:01-08:00, treno 1.1.0
+
+GET /v1/builds/<build 36>/betaBuildLocalizations
+  nota in «it»: 2910 caratteri; uguale a note-di-rilascio.txt (confronto a spazi di coda tolti): True
+
+GET /v1/builds/<build 36>/buildBetaDetail
+  {"autoNotifyEnabled": true, "internalBuildState": "IN_BETA_TESTING", "externalBuildState": "READY_FOR_BETA_SUBMISSION"}
+
+GET /v1/betaGroups?filter[app]=6797306323
+  gruppo «WarLab»: interno True, accesso a tutte le build True
+
+python3 scripts/controlla-build.py
+  registro e App Store Connect concordano: 36 build, la più alta è la 36
+
+build-caricate.md, riga scritta dallo script: | 36 | 2026-12-28 02:13:16 | 1.1.0 | `ccb3e33` | (l'ora è quella universale: le 03:13:16 locali)

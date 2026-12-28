@@ -1,0 +1,19 @@
+QUINTA CORSA DELLA SECONDA PARTITA DELL'iPhone: il primo anno è buono, la battaglia del secondo è guasta dal tester.
+
+Lanciata alle 02:59 col pilota che, prima del doppio tocco, guarda chi copre il bersaglio e, se è coperto, vi porta il fuoco di VoiceOver.
+Il primo anno, sulla pianura lunga, è andato come doveva: al giorno 17 la casella «riga 10, casella 5» è risultata coperta da «Chiudi la
+giornata», il pilota vi ha portato il fuoco in cinquanta passi (26,7 secondi), e il pannello di Corvo si è aperto; nessun doppio tocco è
+caduto su un altro comando (cercato sugli esiti come per le altre partite). Campagna vinta con la presa in 20 giornate, senza battaglie;
+inverno con le leve confermate anche dalle riserve; in primavera le notizie non sentite nei 30 secondi di quiete (vedi
+../../prova-delle-notizie-di-primavera/esito.txt).
+
+Il secondo anno, alla battaglia del giorno 11, la regola nuova ha sbagliato nell'altro verso: guardava OGNI elemento sovrapposto, e sullo
+schermo di battaglia ha dichiarato coperti la tessera «fanteria pesante» (dalla cella «riga 10, cella 1» della griglia, che le sta sotto) e
+«Fine del turno» (dalla barra di scorrimento che il sistema espone sopra i comandi). Il pilota non li ha toccati, e il tester ha girato a
+vuoto per venti «turni» senza che il gioco ne chiudesse uno. Fermato alle 03:41.
+
+La correzione, provata a mano sui due schermi prima di rigiocare (sessioni «coperto-2» e «coperto-3», fra le 03:42 e le 03:47): copre soltanto un
+PULSANTE che nell'albero viene DOPO il bersaglio, cioè che gli sta sopra. Nella prova: nello scontro di prova la tessera si seleziona, la
+cella risponde «Piazzato: costa 55, restano 305», «Fine del turno» fa sentire «Turno 1, agisce l'avversario»; in campagna, con la mappa
+scorsa in alto, «riga 10, casella 5» risulta coperta da «Chiudi la giornata», dieci passi del fuoco, e si apre «Azioni per Falco in riga
+10, casella 5»; poi «Presidia» dà «Falco presidia in riga 10, casella 5». La partita valida è `../seconda-partita/`, la sesta corsa.

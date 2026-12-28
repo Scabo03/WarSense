@@ -39,3 +39,16 @@ arrivano dopo un annuncio lungo.
 In entrambi i passaggi VoiceOver legge l'intestazione della schermata nuova («Anno 2, primavera») a 1,2 secondi dall'inizio
 dell'annuncio: l'annuncio prosegue dopo (le notizie arrivano), ma che la lettura dell'intestazione lo tagli o lo sospenda dagli
 istanti non si distingue; non accertato.
+
+AGGIUNTA DELLE 03:30, dalle seconde partite (esiti del pilota).
+
+- iPad, seconda partita (ascolto con 30 secondi di quiete): in primavera le notizie si sentono a 2,85 secondi, PRIMA dell'annuncio «Comincia
+  la primavera dell'anno 2…», che comincia a 24,74. Lì il tester ha attivato «Prosegui alla primavera» mentre VoiceOver stava ancora dicendo
+  le notizie della quarta schermata. L'ordine fra l'annuncio della primavera e le notizie non è dunque fisso.
+- iPhone, seconda partita (30 secondi di quiete): l'annuncio «Comincia la primavera dell'anno 2…» comincia a 0, a 1,08 VoiceOver legge
+  «Anno 2, primavera», e nei 30 secondi seguenti non comincia nessuna pronuncia nuova: le notizie non si sono sentite. L'annuncio, con le
+  due formazioni di reclute, è lungo 594 caratteri (letto per intero dagli appunti). Nella prova qui sopra un annuncio di 140 caratteri ha
+  occupato 10,4 secondi fra la lettura dell'intestazione e le notizie: a quella velocità 594 caratteri sono 44 secondi (CALCOLO, non
+  misura). Trenta secondi di quiete non bastavano: scripts/tester.py ora ne aspetta 75. Che dopo quei 44 secondi le notizie arrivino, in
+  questa partita non è stato sentito: lo dicono la prova qui sopra, con l'annuncio breve, e la partita dell'iPad.
+

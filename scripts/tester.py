@@ -953,8 +953,10 @@ def inverno(anno):
         ordina_le_leve(stazione == 4)
     diario("lavori_ordinati", anno=anno, lavori=[n for n in etichette() if (n.startswith("Leva di") or n.startswith("Addestramento")) and "Costa" not in n])
     # In primavera l'annuncio dice anche le reclute nate dall'inverno, una frase per formazione, e le notizie lo
-    # seguono: con sedici secondi di quiete l'ascolto si chiudeva prima (partite dell'incarico 36).
-    e = attiva(etichetta="Prosegui alla primavera", tipo="pulsante", ascolto=120, quiete=30, intere=True)
+    # seguono. Con due formazioni di reclute sono 594 caratteri: alla velocità di voce misurata (140 caratteri in
+    # 10,4 secondi) circa 44 secondi, durante i quali nessuna pronuncia NUOVA comincia. Con 16 e poi con 30 secondi
+    # di quiete l'ascolto si chiudeva prima delle notizie (partite dell'incarico 36): ne servono più di 44.
+    e = attiva(etichetta="Prosegui alla primavera", tipo="pulsante", ascolto=240, quiete=75, intere=True)
     ascolta_le_notizie(anno + 1, "primavera", e)
     diario("primavera", anno=anno + 1, sentito=sentito(e), riserve=[n for n in etichette() if RISERVA.match(n)],
            forze=[f["riga"] for f in forze_in_patria()])

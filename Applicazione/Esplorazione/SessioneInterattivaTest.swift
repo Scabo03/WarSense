@@ -384,10 +384,10 @@ final class SessioneInterattivaTest: XCTestCase {
     /// cornici dei contenitori (nell'istantanea il riquadro che scorre non c'è); né che XCUITest dichiarasse
     /// l'elemento toccabile (`isHittable` era vero); né lasciare a XCUITest il doppio tocco sull'elemento
     /// (`doubleTap()` è caduto nello stesso punto). Ciò che vale: prima di toccare si guarda, sull'istantanea,
-    /// se il punto del tocco sta dentro la cornice di UN ALTRO elemento con etichetta che non lo contiene e
-    /// che esso non contiene; se sì, l'elemento si porta in vista come fa chi usa VoiceOver — scorrendo il
-    /// fuoco fino a lui, che VoiceOver allora fa scorrere nel riquadro —, e si riguarda. Se resta coperto, lo
-    /// si dichiara e non si tocca.
+    /// se il punto del tocco sta dentro la cornice di un altro elemento con etichetta che gli sta SOPRA
+    /// (`chiLoCopre`); se sì, l'elemento si porta in vista come fa chi usa VoiceOver — scorrendo il fuoco
+    /// fino a lui, che VoiceOver allora fa scorrere nel riquadro —, e si riguarda. Se resta coperto, lo si
+    /// dichiara e non si tocca.
     private func bersaglioRapido(_ c: [String: Any], _ esito: inout [String: Any]) -> Bool {
         let t0 = Date()
         guard let e = elemento(c), e.exists else { return false }
@@ -414,9 +414,13 @@ final class SessioneInterattivaTest: XCTestCase {
     }
 
     /// L'etichetta dell'elemento che COPRE il bersaglio nel punto in cui cadrebbe il doppio tocco — il centro
-    /// della sua cornice —, o nulla se il punto è libero. Copre un elemento con etichetta, diverso dal
-    /// bersaglio, che non lo contiene e che il bersaglio non contiene, la cui cornice contiene quel punto; e
-    /// «copre» anche il bordo: un centro fuori dalla finestra si dichiara «fuori dalla finestra».
+    /// della sua cornice —, o nulla se il punto è libero. Copre un PULSANTE con etichetta la cui cornice
+    /// contiene quel punto e che nell'albero viene DOPO il bersaglio senza esserne contenuto: l'albero segue
+    /// l'ordine delle viste, e ciò che viene dopo sta sopra. Così i comandi sotto la mappa coprono una casella
+    /// scorsa sotto di loro, e non il contrario: la prima stesura guardava ogni elemento sovrapposto, e in
+    /// battaglia dichiarava coperti le tessere e «Fine del turno» — dalle celle della griglia scorse sotto di
+    /// loro, e dalla barra di scorrimento che il sistema espone sopra i comandi —, sicché il tester non
+    /// riusciva più a chiudere un turno. Un centro fuori dalla finestra si dichiara «fuori dalla finestra».
     private func chiLoCopre(_ c: [String: Any]) -> String? {
         guard let radice = try? app.snapshot() else { return nil }
         let tipo = c["tipo"] as? String
@@ -428,9 +432,8 @@ final class SessioneInterattivaTest: XCTestCase {
             return false
         }
         var bersaglio: XCUIElementSnapshot?
-        var antenati: [XCUIElementSnapshot] = []
         var finestra: CGRect?
-        func cerca(_ n: XCUIElementSnapshot, _ sopra: [XCUIElementSnapshot]) {
+        func cerca(_ n: XCUIElementSnapshot) {
             if finestra == nil, n.elementType == .window { finestra = n.frame }
             guard bersaglio == nil else { return }
             let delTipo: Bool
@@ -441,27 +444,27 @@ final class SessioneInterattivaTest: XCTestCase {
             default: delTipo = true
             }
             if delTipo, n !== radice, corrisponde(n.label) {
-                if indice == 0 { bersaglio = n; antenati = sopra; return }
+                if indice == 0 { bersaglio = n; return }
                 indice -= 1
             }
-            for figlio in n.children { cerca(figlio, sopra + [n]) }
+            for figlio in n.children { cerca(figlio) }
         }
-        cerca(radice, [])
+        cerca(radice)
         guard let b = bersaglio else { return nil }
         let punto = CGPoint(x: b.frame.midX, y: b.frame.midY)
         if let f = finestra, f.width > 0, !f.contains(punto) { return "fuori dalla finestra" }
         var chi: String?
-        func guarda(_ n: XCUIElementSnapshot, dentroIlBersaglio: Bool) {
+        var passato = false  // vero da quando la visita ha lasciato il bersaglio e ciò che contiene
+        func guarda(_ n: XCUIElementSnapshot) {
             guard chi == nil else { return }
-            let dentro = dentroIlBersaglio || n === b
-            if !dentro, n !== radice, !n.label.isEmpty, n.elementType != .window, n.elementType != .application,
-               !antenati.contains(where: { $0 === n }), n.frame.contains(punto) {
+            if n === b { passato = true; return }  // il bersaglio e ciò che contiene non lo coprono
+            if passato, !n.label.isEmpty, n.elementType == .button, n.frame.contains(punto) {
                 chi = n.label
                 return
             }
-            for figlio in n.children { guarda(figlio, dentroIlBersaglio: dentro) }
+            for figlio in n.children { guarda(figlio) }
         }
-        guarda(radice, dentroIlBersaglio: false)
+        guarda(radice)
         return chi
     }
 

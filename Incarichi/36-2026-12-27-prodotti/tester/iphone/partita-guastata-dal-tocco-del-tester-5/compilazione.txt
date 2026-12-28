@@ -1,0 +1,6 @@
+commit a394dcf, ramo incarico-36, righe di «git status --short»: 2, compilato in 12 s (date +%s) il 2026-12-28 02:57:46
+«git status --short» al momento della copia:
+ M Applicazione/Esplorazione/SessioneInterattivaTest.swift
+?? Incarichi/36-2026-12-27-prodotti/tester/iphone/seconda-partita/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 243e95f40316f42b37f4fa1663b5192754ef96b66b69bf2199fe6ddfccb7072e
+Xcode 27.3 Build version 27C47 
