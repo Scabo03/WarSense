@@ -1,0 +1,11 @@
+TERZA PARTITA GUASTA DAL TESTER, e l'ultima: la seconda correzione non bastava nemmeno lei.
+
+Lanciata alle 02:25 sull'iPhone, fronte della pianura lunga, col pilota che prima del doppio tocco rapido chiedeva a XCUITest se l'elemento
+fosse toccabile (`isHittable`). Al giorno 17 il doppio tocco destinato a «riga 10, casella 5» è caduto ancora su «Chiudi la giornata» (comando
+256 del pilota): della casella si vedeva soltanto un lembo dentro il riquadro della mappa, e per XCUITest un elemento è toccabile se lo è in
+UN suo punto; il pilota però faceva cadere il doppio tocco sul CENTRO della cornice, che stava sotto, sopra il comando. Il tester se n'è
+accorto, l'ha scritto come blocco e ha riaperto il pannello per la via ordinaria; l'ho fermato alle 02:39, al giorno 18.
+
+La correzione definitiva. Il pilota non fa più cadere il doppio tocco su un punto calcolato da sé: lo dà XCUITest SULL'ELEMENTO
+(`XCUIElement.doubleTap()`), che sceglie un punto in cui l'elemento è toccabile e, se non ce n'è, lo porta in vista. Costa quanto prima,
+mezzo secondo. (Applicazione/Esplorazione/SessioneInterattivaTest.swift, bersaglioRapido.) La partita valida è `../seconda-partita/`.

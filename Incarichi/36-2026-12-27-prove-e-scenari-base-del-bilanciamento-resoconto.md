@@ -54,9 +54,38 @@ Tre mutazioni viste uccidere (`P/cancelli-visti-fallire/`). La seconda, l'apertu
 
 Prima di lanciarlo ho letto `MotoreCampagna.chiudiLaGiornataSeServe`: la giornata si chiude con l'ultimo ordine. La prima stesura dava gli ordini e poi attivava «Chiudi la giornata»: avrebbe saltato una giornata su due. Corretto senza averlo visto sbagliare.
 
-La prima prova (00:44) andava a 100 secondi per giornata. Dai tempi del pilota e dal suo registro delle attività: con VoiceOver acceso il tocco semplice sintetico dura 5,3 secondi, sempre (24 tocchi su 24 fra 5,32 e 5,47 s), dentro «Synthesize event»; il doppio tocco mezzo secondo. La ricerca dell'elemento dall'istantanea non toglieva nulla (0,02 s: il tempo non era lì); una pressione breve dura quanto il tocco; il tocco su un'altra coda ha fatto cadere il pilota («TEST EXECUTE FAILED»). La via buona è venuta da un errore: una variante che spostava il fuoco coi passi del servizio VoiceOver e dava il doppio tocco al centro della finestra ha attivato due volte la voce che stava al centro — Falco riunito a Corvo, poi la schermata «Dividi Lupo» — invece di quella col fuoco. Il doppio tocco sintetico attiva dunque ciò che sta sotto il dito: fatto cadere sul bersaglio, senza il tocco, un'attivazione passa da 6,80 secondi a 0,70 (`P/tester/misura-del-tocco.txt`, medie di 34 e di 374 attivazioni lette dagli esiti del pilota). Una partita di due anni dura mezz'ora invece di cinque ore stimate.
+La prima prova (00:44) andava a 100 secondi per giornata. Dai tempi del pilota e dal suo registro delle attività: con VoiceOver acceso il tocco semplice sintetico dura 5,3 secondi, sempre (24 tocchi su 24 fra 5,32 e 5,47 s), dentro «Synthesize event»; il doppio tocco mezzo secondo. La ricerca dell'elemento dall'istantanea non toglieva nulla (0,02 s: il tempo non era lì); una pressione breve dura quanto il tocco; il tocco su un'altra coda ha fatto cadere il pilota («TEST EXECUTE FAILED»). La via buona è venuta da un errore: una variante che spostava il fuoco coi passi del servizio VoiceOver e dava il doppio tocco al centro della finestra ha attivato due volte la voce che stava al centro — Falco riunito a Corvo, poi la schermata «Dividi Lupo» — invece di quella col fuoco. Il doppio tocco sintetico attiva dunque ciò che sta sotto il dito: fatto cadere sul bersaglio, senza il tocco, un'attivazione passa da 6,80 secondi a 0,70 (`P/tester/misura-del-tocco.txt`, medie di 34 e di 374 attivazioni lette dagli esiti del pilota). Una partita di due anni dura da mezz'ora a tre quarti d'ora; alla velocità della prima prova sarebbero state ore (stima a mente: 100 secondi a giornata, senza contare le battaglie).
 
-⟦TESTER-CORPO⟧
+Un secondo difetto del pilota, trovato giocando e corretto. Nella seconda partita sull'iPhone, sulla pianura lunga, dal giorno 17 sette pannelli non si sono aperti. Dagli esiti del pilota: la mappa dieci per dieci scorre dentro il proprio riquadro, e le caselle della decima riga, scorse fuori dal riquadro, avevano la cornice dentro la finestra, sopra i comandi sotto la mappa; cinque doppi tocchi sono caduti su «Chiudi la giornata» («Giornata chiusa. 4 gruppi non avevano agito e restano fermi»). Ho fermato la partita, fatto valere il bersaglio soltanto se sta dentro la cornice di tutto ciò che lo contiene, e l'ho rigiocata. Sugli esiti delle prime due partite, 384 e 527 attivazioni, nessuna attivazione di una casella è seguita dalla voce di un altro comando (script di controllo scritto a mano, non conservato: cercava «Giornata chiusa.», il registro, l'annullamento, l'azzeramento, il richiamo). La partita guasta è in `P/tester/iphone/partita-guastata-dal-tocco-del-tester/`, col suo `LEGGIMI.txt`.
+
+#### Le partite
+
+⟦PARTITE⟧
+
+#### Che cosa il tester ha sentito
+
+Le sintesi (`sintesi.txt` in ogni cartella, da `P/tester/sintesi.py`) contano per specie ciò che ogni chiusura di giornata ha fatto sentire, con un esempio. In breve:
+
+- **All'apertura**: «Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 5», e lo stato: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4».
+- **A ogni chiusura**: gli arrivi dei gruppi («Lupo è arrivato in riga 6, casella 5»), gli avvistamenti («Formazione avversaria avvistata in riga 4, casella 4»), il rifornimento interrotto e ripreso, la sosta di rifornimento, e «Giornata conclusa: comincia il giorno N».
+- **La presa**: «Occupi il quartier generale avversario, in riga 1, casella 4: se lo tieni sarà preso fra 3 giornate», poi «Tieni il quartier generale avversario: sarà preso fra 2 giornate», «fra 1 giornata», e «Campagna conclusa: il quartier generale avversario è caduto. Hai vinto».
+- **La battaglia**: «Battaglia in sospeso in riga 2, casella 3», le tessere con atomi e volume, i turni («Turno 1, agisce l'avversario», «Entra in campo fanteria pesante A avversaria in riga 1, cella 5», «Esito delle mischie, 3 contatti: …»), il resoconto («Vittoria: l'avversario si è ritirato», «Durata: 18 turni», le perdite), e al ritorno «Battaglia vinta in riga 2, casella 3».
+- **I superstiti che tornano in patria**, per la prima volta attraverso l'interfaccia (nell'incarico 34 il tester non li aveva incontrati): «Lupo esce dalla battaglia con 5 atomi, che non bastano a formare uno sciame, e rientra in patria», e nella dichiarazione di conclusione «Lupo è rientrato in patria con 2 atomi di fanteria leggera, e Corvo ne accoglie gli uomini».
+- **L'inverno**: «Comincia l'inverno dell'anno 1. Entrate: … Mantenimento dell'esercito: monete di bronzo 27», poi le notizie a ogni schermata, per intero («Sul fronte del guado, per notizie molto precise: fra 24 e 28; le formazioni armate sono 1 o 2»); «Addestramento mirato ordinato per 3 atomi di fanteria leggera di Orso: pronto in primavera»; «Leva di fanteria pesante ordinata: pronta in primavera»; e il rifiuto, «Non si può ordinare: mancano monete di bronzo».
+- **La primavera**: «Comincia la primavera dell'anno 2. Il riporto ha tolto: … Lince nasce dalle reclute dell'inverno, con 8 atomi di fanteria pesante, 6 atomi di fanteria leggera, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina. Aquila nasce …».
+
+#### Che cosa lo ha bloccato
+
+⟦BLOCCHI⟧
+
+#### Che cosa le partite dicono del gioco
+
+- **Il quartier generale avversario si prende senza combattere**, attraverso l'interfaccia come nelle corse: ⟦PRESE⟧. Il presidio avversario esce verso il fiume e non torna nei tre giorni dell'occupazione. È la voce 4 del primo rapporto.
+- **Una battaglia perduta ha chiuso una campagna con una vittoria** (S33k): «Sconfitta: le tue forze sono state annientate», e subito «Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto».
+- **L'annuncio di primavera con le reclute è lungo, e le notizie lo seguono** (S33l): ⟦PRIMAVERA⟧.
+- **Sull'iPhone la mappa del guado, otto per otto, è più larga dello schermo** (S33m; `P/tester/iphone/partita-di-due-anni/schermate/campagna-anno-1-apertura.png`): sei colonne e parte della settima.
+- **Le partite si ripetono.** Il gioco non ha caso fuori dal meteo, e il tester decide allo stesso modo: la seconda partita dell'iPad sul guado ha rifatto la prima dell'iPhone, quindici giornate e nessuna battaglia.
+- **I tratti in inglese** sul runtime nuovo (S33j).
 
 ### Su App Store Connect
 

@@ -1,0 +1,31 @@
+== Incarichi/36-2026-12-27-prodotti/tester/iphone/partita-guastata-dal-tocco-del-tester-3 ==
+diario: 65 righe, dalle 02:27:44 alle 02:39:52
+partita finita dal tester: NO (diario interrotto)
+
+--- anno 1 ---
+fronte aperto: pianura_lunga (chiesto)
+in patria: Cervo -> resta in patria; sentito: Cervo resta in patria.
+apertura: 100 caselle; proprio quartier generale [10, 5], avversario [1, 6]
+  proprie formazioni: 9,5: tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante; 10,4: tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera; 10,5: tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria man; 10,6: tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera
+  avversarie viste all'apertura: nessuna
+  annuncio d'apertura: Mappa Pianura lunga, 10 righe per 10 caselle. Il tuo quartier generale è in riga 10, casella 5
+riordino di Falco: riordinato; sentito: Falco riordina gli assetti: 4 sciami, nessun atomo fuori
+giornate chiuse dal tester: 18 (fino al giorno 19); ordini dati: 54; marce ordinate: 16; giornate senza un ordine: 0
+giornate con una formazione armata avversaria in vista: 12 su 19; col proprio quartier generale occupato: 0
+che cosa si è sentito alle chiusure di giornata (specie, volte, un esempio):
+    18  lettura di una casella (il fuoco): «riga 10, casella 6, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera»
+    18  giornata conclusa, comincia il giorno seguente: «Giornata conclusa: comincia il giorno 2»
+    15  esito dell'esplorazione: «Orso ha esplorato la zona attorno a riga 10, casella 6»
+    14  un proprio gruppo è arrivato: «Lupo è arrivato in riga 8, casella 5»
+     5  formazione avversaria avvistata: «Formazione avversaria avvistata in riga 4, casella 5»
+     3  conferma della marcia: «Falco marcia verso riga 9, casella 5, 2 giorni al termine»
+     3  titolo del pannello: «Azioni per Orso in riga 10, casella 6»
+     2  gruppo in sosta di rifornimento: «Falco in sosta di rifornimento in riga 5, casella 5»
+     1  rifornimento interrotto: «Rifornimento di Falco interrotto in riga 6, casella 5»
+     1  tieni il quartier generale avversario: giornate alla presa: «Tieni il quartier generale avversario: sarà preso fra 2 giornate»
+chiusure di cui non si è sentito l'annuncio («comincia il giorno»), lette dalla mappa: 0
+
+--- BLOCCHI: 1 ---
+1 × il doppio tocco è caduto su «Chiudi la giornata»: errore del tester, non del gioco
+    02:38:37 {"casella": [10, 5], "sentito": "riga 5, casella 5, tuo Falco, ha agito, in sosta di rifornimento | Giornata chiusa. 2 gruppi non avevano agito e restano fermi: ne "}
+

@@ -1,0 +1,20 @@
+L'USCITA DI ./scripts/esegui-sessioni-complete.sh, 28 dicembre 2026, lanciata in coda al collaudo alle 01:40:50 e finita alle 02:02:03
+(l'ultima riga datata delle prove), al commit 9bd0370: ventun minuti e tredici secondi (differenza fatta a mente), insieme a due partite
+del tester e, fra le 01:50 e le 01:57, alla corsa del confronto col bilanciamento. Stesso filtro del collaudo: tolti gli avvisi del compilatore.
+
+== 1/2 Sessioni complete di CAMPAGNA per l'interfaccia (144) ==
+simulatore dedicato: WarSense iPhone Air (iOS 27.2) 0E969D9F-FAD2-48E1-8955-1D712AAB3BBC
+	/Users/lucascabini/Developer/WarSense/Applicazione/build/sessioni-complete-risultati.xcresult
+== 2/2 Sessioni complete HEADLESS: campagna e 32 di BATTAGLIA (Motore) ==
+	 Executed 15 tests, with 0 failures (0 unexpected) in 6.163 (6.164) seconds
+Test Suite 'VerificaTest.xctest' passed at 2026-12-28 02:02:03.067.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 6.163 (6.164) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 6.163 (6.166) seconds
+Test Suite 'SessioneTest.xctest' passed at 2026-12-28 02:02:03.143.
+Test Suite 'SegnaliTest.xctest' passed at 2026-12-28 02:02:03.215.
+Test Suite 'MotoreTest.xctest' passed at 2026-12-28 02:02:03.288.
+Test Suite 'DatiTest.xctest' passed at 2026-12-28 02:02:03.358.
+Test Suite 'ConfiniTest.xctest' passed at 2026-12-28 02:02:03.434.
+  esito scritto in esiti-sessioni-complete/esito.json: successo
+== Corsa separata: SUCCESSO ==
+USCITA DELLE SESSIONI 0

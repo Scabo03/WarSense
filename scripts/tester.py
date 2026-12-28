@@ -17,8 +17,9 @@ Non conosce lo stato del gioco se non per ciò che si sente e si legge: le etich
 l'informazione di stato. Ciò che non riesce a fare lo scrive nel diario come BLOCCO, col punto in cui è accaduto.
 
 Fino alla build 35 il tester dava ordini nelle prime dodici giornate di ogni campagna e chiudeva le altre col
-comando: quel programma è `scripts/tester-fino-alla-build-35.py`, tenuto perché i lanciatori degli incarichi dal
-28 al 34 lo nominano.
+comando: quel programma è `scripts/tester-fino-alla-build-35.py`. I lanciatori degli incarichi dal 28 al 34
+(`Incarichi/*-prodotti/tester/corri.sh`) chiamavano `scripts/tester.py` con gli argomenti di allora: chi volesse
+rifare una di quelle sessioni vi indichi il programma di prima.
 
 Uso:
   python3 scripts/tester.py <cartella del pilota> [anni=2] [primo_fronte=guado|istmo|pianura_lunga]
@@ -64,6 +65,8 @@ RIGA_FORZE = re.compile(r"^(\w+), (gruppo armato|formazione di ricognizione|form
 NOTIZIA = re.compile(r"^Sul (fronte [^,]+), ([^:]+): (?:l'avversario ha )?fra (\d+) e (\d+)")
 
 CONTI = collections.Counter()
+# I gruppi che il tester ha già riordinato in questa partita: gli assetti restano da un anno all'altro.
+RIORDINATI = set()
 
 
 # ------------------------------------------------------------------ il canale col pilota
@@ -139,14 +142,14 @@ def sentito(e):
         or e.get("dopo", "")
 
 
-def attiva(ascolto=1.2, intere=False, quiete=None, **chi):
-    """Attiva un elemento col doppio tocco. Con «rapido» il pilota trova il bersaglio dall'istantanea e vi fa cadere
-    il doppio tocco senza il tocco di fuoco che lo precede: VoiceOver porta il fuoco su ciò che sta sotto il dito e
-    lo attiva, e l'attivazione dura meno di un secondo invece di sei (con VoiceOver acceso il tocco sintetico ne
-    costa cinque). Se l'elemento non è in vista il pilota passa da sé alla via ordinaria, che lo porta in vista."""
+def attiva(ascolto=1.2, intere=False, quiete=None, lento=False, **chi):
+    """Attiva un elemento col doppio tocco. Con «rapido» il pilota dà il solo doppio tocco, sull'elemento, senza il
+    tocco di fuoco che lo precede: VoiceOver porta il fuoco su ciò che sta sotto il dito e lo attiva, e l'attivazione
+    dura meno di un secondo invece di sei (con VoiceOver acceso il tocco sintetico ne costa cinque). Con «lento» la
+    via ordinaria: tocco, poi doppio tocco."""
     c = dict({"azione": "attiva", "ascolto": ascolto}, **chi)
-    if RAPIDO:
-        c.update(rapido=True, fuoco="nessuno")
+    if RAPIDO and not lento:
+        c.update(rapido=True)
     if intere:
         c["intere"] = "ogni"
     if quiete:
@@ -280,8 +283,20 @@ def vicine(c):
 # ------------------------------------------------------------------ gli ordini sulla mappa
 
 def apri_pannello(casella):
-    e = attiva(contiene=f"riga {casella[0]}, casella {casella[1]},", ascolto=0.8)
-    return e, etichette()
+    """Il pannello delle azioni di una casella. Se il doppio tocco rapido non lo apre — la casella è coperta, o il
+    tocco è caduto altrove — lo si dice e si riprova per la via ordinaria, che porta la casella in vista."""
+    bersaglio = f"riga {casella[0]}, casella {casella[1]},"
+    e = attiva(contiene=bersaglio, ascolto=0.8)
+    voci = etichette()
+    if P_CHIUDI not in voci and caselle(voci):
+        s = sentito(e)
+        CONTI["pannelli_non_aperti_al_primo_colpo"] += 1
+        diario("pannello_non_aperto", casella=casella, sentito=s[:300])
+        if "Giornata chiusa." in s:
+            blocco("il doppio tocco è caduto su «Chiudi la giornata»: errore del tester, non del gioco", casella=casella, sentito=s[:300])
+        e = attiva(contiene=bersaglio, ascolto=0.8, lento=True)
+        voci = etichette()
+    return e, voci
 
 
 def chiudi_pannello(voci=None):
@@ -353,7 +368,8 @@ def chiusa(s):
 def riordina(mappa, anno):
     """Il riordino degli assetti dal pannello di un gruppo, il primo giorno: per primo quello con la cavalleria,
     poi il più grosso. Sceglie la taglia più grande che la schermata offre e conferma."""
-    candidati = sorted(((c, p) for c, e in mappa.items() for p in [proprio_in(e)] if p and p["armato"] and p["attende"]),
+    candidati = sorted(((c, p) for c, e in mappa.items() for p in [proprio_in(e)]
+                        if p and p["armato"] and p["attende"] and p["nome"] not in RIORDINATI),
                        key=lambda x: (0 if "cavalleria" in x[1]["testo"] else 1, -x[1]["atomi"]))
     for casella, gruppo in candidati[:2]:
         _, voci = apri_pannello(casella)
@@ -381,10 +397,18 @@ def riordina(mappa, anno):
         s = sentito(e)
         riuscito = "riordina gli assetti" in s or "riordinano gli assetti" in s
         gia_cosi = "Nessun cambiamento" in s
+        if not riuscito and not gia_cosi:
+            # La conferma a voce può arrivare dopo l'ascolto: che il riordino sia avvenuto lo dice la mappa, dove
+            # il gruppo risulta aver agito.
+            dopo = proprio_in(caselle().get(casella, ""))
+            if dopo and "ha agito" in dopo["testo"]:
+                riuscito = True
+                CONTI["riordini_confermati_dalla_sola_mappa"] += 1
         diario("riordino", anno=anno, gruppo=gruppo["nome"], scelte=scelte, sentito=s,
                esito="riordinato" if riuscito else "già così: gli sciami scelti sono quelli che ha" if gia_cosi else "NON RIORDINATO")
         if riuscito:
             CONTI["riordini"] += 1
+            RIORDINATI.add(gruppo["nome"])
             return True
         if "Annulla il riordino" in etichette():
             attiva(etichetta="Annulla il riordino", tipo="pulsante", ascolto=0.8)

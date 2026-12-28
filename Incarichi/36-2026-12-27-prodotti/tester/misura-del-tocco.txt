@@ -26,3 +26,9 @@ il fuoco era su «Riordina gli assetti» e il doppio tocco ha attivato due volte
 ha riunito Falco con Corvo («Falco riunito in riga 8, casella 5»), la seconda ha aperto «Dividi Lupo». Il doppio tocco sintetico porta
 dunque il fuoco su ciò che sta sotto il dito e lo attiva. La partita è stata fermata, lo scorrimento tolto, e il doppio tocco fatto
 cadere sul bersaglio.
+
+AGGIUNTA DELLE 02:45. La terza via, com'è misurata sopra, faceva cadere il doppio tocco sul centro della cornice letta dall'istantanea.
+Sul dieci per dieci dell'iPhone quel centro può stare sopra un altro comando: è accaduto in tre partite (vedi
+iphone/partita-guastata-dal-tocco-del-tester*/LEGGIMI.txt). La via definitiva dà il doppio tocco con XCUIElement.doubleTap() sull'elemento:
+i suoi tempi sono negli esiti del pilota della seconda partita dell'iPhone (campi ricerca_s e doppio_tocco_s) e nel resoconto.
+

@@ -1,0 +1,19 @@
+QUESTA PARTITA È GUASTA DAL TESTER, e sta qui per dire come.
+
+Lanciata alle 01:47 sull'iPhone, fronte della pianura lunga (mappa dieci per dieci), col pilota che attiva col solo doppio tocco sul
+punto dato dall'istantanea. Sull'iPhone la mappa dieci per dieci non sta nel proprio riquadro: scorre. Dal giorno 17, quando il tester
+ha cominciato a dare ordini nelle prime righe, la mappa è rimasta scorsa verso l'alto, e le caselle della decima riga avevano la
+cornice dentro la finestra ma FUORI dal riquadro della mappa, sopra i comandi che stanno sotto la mappa. Cinque doppi tocchi destinati
+a «riga 10, casella 5» e «riga 10, casella 6» sono caduti su «Chiudi la giornata»: il gioco ha risposto «Giornata chiusa. N gruppi non
+avevano agito e restano fermi», e cinque giornate sono passate senza gli ordini del tester (comandi 251, 253, 270, 272 e 282 del pilota;
+nel diario i sette blocchi «pannello senza ordini» dei giorni 17, 18 e 19). La campagna è finita lo stesso con la presa del quartier
+generale avversario, in 22 giornate, senza battaglie; il tester l'ho fermato durante il primo inverno, alle 02:05.
+
+Che cosa è stato corretto. Il pilota prende il bersaglio dall'istantanea soltanto se il suo centro sta dentro la cornice di TUTTI gli
+elementi che lo contengono (Applicazione/Esplorazione/SessioneInterattivaTest.swift, bersaglioDallIstantanea); altrimenti torna alla via
+ordinaria, che porta l'elemento in vista. Il tester, se il pannello di una casella non si apre, lo dice e riprova per la via ordinaria
+(scripts/tester.py, apri_pannello).
+
+Le altre partite. Sugli esiti del pilota delle prime due partite di due anni (384 attivazioni sull'iPhone, 527 sull'iPad) nessuna
+attivazione di una casella è seguita dalla voce di un altro comando (cercate: «Giornata chiusa.», il registro, l'annullamento,
+l'azzeramento, il richiamo): quelle due partite non sono toccate dal difetto. La partita che sostituisce questa è `../seconda-partita/`.

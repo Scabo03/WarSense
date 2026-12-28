@@ -1,0 +1,18 @@
+ANCHE QUESTA PARTITA È GUASTA DAL TESTER: la prima correzione non bastava.
+
+Lanciata alle 02:06 sull'iPhone, fronte della pianura lunga, col pilota corretto dopo la partita di `../partita-guastata-dal-tocco-del-tester/`:
+il bersaglio valeva soltanto se il suo centro stava dentro la cornice di tutti gli elementi che lo contengono. Non è bastato: nell'istantanea
+dell'applicazione il riquadro che scorre non compare fra i contenitori delle caselle, e una casella scorsa fuori dal riquadro risultava ancora
+«in vista». Ai giorni 17 e 19 due doppi tocchi destinati a «riga 10, casella 5» sono caduti di nuovo su «Chiudi la giornata» (comandi 256 e 279
+del pilota). Stavolta il tester se n'è accorto da sé — il pannello non si è aperto e nell'ascolto c'era «Giornata chiusa.» —, l'ha scritto nel
+diario come blocco («il doppio tocco è caduto su «Chiudi la giornata»: errore del tester, non del gioco») e ha riaperto il pannello per la via
+ordinaria. Due giornate sono comunque passate senza i suoi ordini per due gruppi. La campagna è finita con la presa del quartier generale
+avversario in 20 giornate, senza battaglie; il tester l'ho fermato alle 02:24, durante il primo inverno.
+
+Nella stessa partita un'attivazione per la via ORDINARIA (comando 265, «riga 1, casella 6») ha fatto sentire la barra di stato («3 di 3 barre
+rete Wi-Fi Elemento barra di stato») e «page 1 of 2»: XCUITest ha scorso la mappa per portare la casella in vista, e il primo tocco è finito
+sulla barra di stato; il pannello non si è aperto, e la seconda prova del tester l'ha aperto.
+
+La correzione che vale. Prima del doppio tocco rapido il pilota chiede a XCUITest se l'elemento è toccabile in quel punto (`isHittable`, la
+prova del tocco fatta dentro l'applicazione): costa un'interrogazione e non un tocco. Se non lo è, vale la via ordinaria.
+(Applicazione/Esplorazione/SessioneInterattivaTest.swift, bersaglioRapido.) La partita che sostituisce questa è `../seconda-partita/`.

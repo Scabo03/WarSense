@@ -218,47 +218,6 @@ final class SessioneInterattivaTest: XCTestCase {
         return trovati.element(boundBy: indice)
     }
 
-    /// Il bersaglio letto dall'ISTANTANEA (incarico 36): la cornice del primo elemento che corrisponde, e
-    /// quella della finestra, lette in un colpo solo. Trovare un elemento con le interrogazioni di XCUITest
-    /// costa, con VoiceOver acceso, intorno a un secondo e mezzo a interrogazione, e `attiva` ne fa
-    /// quattro — il conto, l'esistenza, l'etichetta, il tocco —; l'istantanea intera costa tre decimi. In
-    /// una partita giocata per intero le attivazioni sono migliaia. L'ordine è quello dell'albero, lo stesso
-    /// delle interrogazioni. Nulla se l'elemento non c'è o se il suo centro è fuori dalla finestra: allora
-    /// vale la via ordinaria, che lo porta in vista.
-    private func bersaglioDallIstantanea(_ c: [String: Any]) -> (cornice: CGRect, finestra: CGRect, etichetta: String)? {
-        guard let radice = try? app.snapshot() else { return nil }
-        let tipo = c["tipo"] as? String
-        var indice = c["indice"] as? Int ?? 0
-        var trovato: (CGRect, String)?
-        var finestra: CGRect?
-        func corrisponde(_ etichetta: String) -> Bool {
-            if let e = c["etichetta"] as? String { return etichetta == e }
-            if let p = c["prefisso"] as? String { return etichetta.hasPrefix(p) }
-            if let p = c["contiene"] as? String { return etichetta.contains(p) }
-            return false
-        }
-        func scendi(_ n: XCUIElementSnapshot) {
-            if finestra == nil, n.elementType == .window { finestra = n.frame }
-            guard trovato == nil else { return }
-            let delTipo: Bool
-            switch tipo {
-            case "pulsante": delTipo = n.elementType == .button
-            case "testo": delTipo = n.elementType == .staticText
-            case "cella": delTipo = n.elementType == .cell
-            default: delTipo = true
-            }
-            if delTipo, n !== radice, corrisponde(n.label) {
-                if indice == 0 { trovato = (n.frame, n.label); return }
-                indice -= 1
-            }
-            for figlio in n.children { scendi(figlio) }
-        }
-        scendi(radice)
-        guard let (cornice, etichetta) = trovato, let f = finestra, f.width > 0, f.height > 0,
-              f.contains(CGPoint(x: cornice.midX, y: cornice.midY)) else { return nil }
-        return (cornice, f, etichetta)
-    }
-
     /// L'albero essenziale: gli elementi con etichetta, nell'ordine dell'albero (che NON è l'ordine di
     /// lettura dichiarato), con cornice e raggiungibilità al tocco.
     private func albero(massimo: Int = 400) -> [String] {
@@ -405,33 +364,36 @@ final class SessioneInterattivaTest: XCTestCase {
         }
     }
 
-    /// Il tocco e il doppio tocco sul bersaglio dato dall'istantanea. Falso se il bersaglio non si trova
-    /// così: chi chiama passa alla via ordinaria. I tempi delle tre parti stanno nell'esito.
+    /// L'ATTIVAZIONE RAPIDA (incarico 36): il solo doppio tocco, dato da XCUITest sull'elemento, senza il tocco
+    /// che lo precede. Falso se l'elemento non c'è: chi chiama passa alla via ordinaria, che lo dichiara.
+    ///
+    /// Perché. Con VoiceOver acceso la sintesi del TOCCO semplice dura cinque secondi e tre decimi, sempre,
+    /// qualunque sia l'elemento (misurato dal registro delle attività di XCUITest: il tempo sta tutto dentro
+    /// «Synthesize event»); il doppio tocco ne dura mezzo. E il doppio tocco sintetico non ha bisogno che il
+    /// fuoco sia già sull'elemento: VoiceOver porta il fuoco su ciò che sta sotto il dito e lo attiva
+    /// (accertato: un doppio tocco al centro della finestra attivava la voce che stava al centro, non quella
+    /// che aveva il fuoco). Un'attivazione passa così da sei secondi a meno di uno. Una pressione breve al
+    /// posto del tocco dura quanto il tocco, e il tocco lanciato su un'altra coda fa cadere il pilota:
+    /// provate e scartate.
+    ///
+    /// Perché sull'ELEMENTO e non su un punto. Le prime tre stesure facevano cadere il doppio tocco sul
+    /// centro della cornice letta dall'istantanea. Una casella della mappa scorsa in parte fuori dal
+    /// riquadro della mappa ha il centro sopra i comandi che stanno sotto la mappa: il doppio tocco ha
+    /// attivato «Chiudi la giornata» in tre partite di fila, la prima col solo controllo della finestra, la
+    /// seconda col centro dentro le cornici dei contenitori (nell'istantanea il riquadro che scorre non c'è),
+    /// la terza con `isHittable`, che è vero anche quando della casella si vede soltanto un lembo. XCUITest,
+    /// sull'elemento, sceglie da sé un punto in cui l'elemento è toccabile, e se non ce n'è lo porta in vista.
     private func bersaglioRapido(_ c: [String: Any], _ esito: inout [String: Any]) -> Bool {
         let t0 = Date()
-        guard let b = bersaglioDallIstantanea(c) else { return false }
+        guard let e = elemento(c), e.exists else { return false }
+        esito["elemento"] = e.label
         let t1 = Date()
-        esito["elemento"] = b.etichetta
-        let punto = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(
-            dx: (b.cornice.midX - b.finestra.minX) / b.finestra.width,
-            dy: (b.cornice.midY - b.finestra.minY) / b.finestra.height))
-        // Con VoiceOver acceso la sintesi del TOCCO semplice dura cinque secondi e tre decimi, sempre, qualunque
-        // sia l'elemento (misurato nell'incarico 36 dal registro delle attività di XCUITest: il tempo sta tutto
-        // dentro «Synthesize event»); il doppio tocco ne dura mezzo. E il doppio tocco sintetico non ha bisogno
-        // che il fuoco sia già sull'elemento: cade sul punto, VoiceOver porta il fuoco su ciò che sta sotto il
-        // dito e lo attiva (accertato: un doppio tocco al centro della finestra attivava la voce che stava al
-        // centro, non quella che aveva il fuoco). Con «fuoco»: «nessuno» il tocco dunque si salta, e
-        // un'attivazione passa da sei secondi a meno di uno. Una pressione breve al posto del tocco dura quanto
-        // il tocco, e il tocco lanciato su un'altra coda fa cadere il pilota: provate e scartate.
-        if c["fuoco"] as? String != "nessuno" { punto.tap() }
-        let t2 = Date()
         if let pausa = c["pausa_fuoco"] as? Double { Thread.sleep(forTimeInterval: pausa) }
-        if c["fuoco_letto"] as? Bool == true { esito["fuoco"] = parla() }
         let primaDelDoppioTocco = Date()
-        punto.doubleTap()
+        e.doubleTap()
         esito["doppio_tocco_s"] = (Date().timeIntervalSince(primaDelDoppioTocco) * 100).rounded() / 100
-        esito["istantanea_s"] = (t1.timeIntervalSince(t0) * 100).rounded() / 100
-        esito["tocco_s"] = (t2.timeIntervalSince(t1) * 100).rounded() / 100
+        esito["ricerca_s"] = (t1.timeIntervalSince(t0) * 100).rounded() / 100
+        if c["fuoco_letto"] as? Bool == true { esito["fuoco"] = parla() }
         esito["rapido"] = true
         return true
     }
@@ -498,9 +460,7 @@ final class SessioneInterattivaTest: XCTestCase {
             if let intera = interaDagliAppunti() { esito["intera"] = intera }
             else { esito["errore"] = "gli appunti non rispondono: il lato Mac li serve con scripts/interattivo.py --appunti" }
         case "attiva" where c["rapido"] as? Bool == true && bersaglioRapido(c, &esito):
-            // L'attivazione RAPIDA (incarico 36): il tocco e il doppio tocco cadono sul punto che
-            // l'istantanea ha dato, senza interrogare l'elemento. VoiceOver fa lo stesso di sempre: il
-            // tocco porta il fuoco su ciò che sta sotto il dito, il doppio tocco lo attiva.
+            // L'attivazione RAPIDA (incarico 36): il solo doppio tocco sull'elemento, vedi `bersaglioRapido`.
             break
         case "tocca", "doppio_tocco", "attiva", "multi_tocco", "rotazione", "scorri", "pressione":
             // Senza bersaglio, la finestra dell'app: sull'iPad l'intera applicazione non ha coordinate
