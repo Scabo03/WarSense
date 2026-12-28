@@ -1,0 +1,48 @@
+copie negli appunti: False
+== avvia
+  azione: avvia
+== vo
+  azione: vo_accendi
+  ascoltate: [0] WarSense
+  dopo: WarSense
+== nuovo regno
+  azione: attiva
+  elemento: Nuovo regno
+  prima: WarSense
+  ascoltate: [0] WarSense | [1.03] Patria Heading
+  dopo: Patria Heading
+== attendi l'inverno
+  azione: attiva
+  elemento: Attendi l'inverno
+  prima: Patria Heading
+  ascoltate: [0] Patria Heading | [0.26] Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, u | [1.02] Anno 1, inverno, schermata 1 di 4 | [14.34] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+  dopo: Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== schermata 2
+  azione: attiva
+  elemento: Prosegui alla schermata 2 di 4
+  prima: Notizie sull'avversario: atomi in armi, comprese le leve per la 
+  ascoltate: [0] Inverno, schermata 2 di 4 | [2.57] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+  dopo: Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== schermata 3
+  azione: attiva
+  elemento: Prosegui alla schermata 3 di 4
+  prima: Notizie sull'avversario: atomi in armi, comprese le leve per la 
+  ascoltate: [0] Notizie sull'avversario: atomi in armi, comprese le leve per la  | [8.45] Inverno, schermata 3 di 4 | [11.01] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+  dopo: Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== schermata 4
+  azione: attiva
+  elemento: Prosegui alla schermata 4 di 4
+  prima: Notizie sull'avversario: atomi in armi, comprese le leve per la 
+  ascoltate: [0] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+  dopo: Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== primavera
+  azione: attiva
+  elemento: Prosegui alla primavera
+  prima: Inverno, schermata 4 di 4
+  ascoltate: [0] Inverno, schermata 4 di 4 | [0.26] Notizie sull'avversario: atomi in armi, comprese le leve per la  | [1.02] Anno 2, primavera
+  dopo: Anno 2, primavera
+== termina
+  azione: termina
+  prima: Anno 2, primavera
+  ascoltate: [0] Anno 2, primavera | [0.51] Contatti Tocca due volte per aprire.
+  dopo: Contatti Tocca due volte per aprire.

@@ -1,0 +1,8 @@
+LA PROVA D'INTERFACCIA: ImpiantoInterfacciaTest.test_02_6_7_da_ogni_schermata_si_torna_indietro — aperto al dito il pannello di un gruppo, fra gli elementi che il sistema espone non c'è alcun avviso (`app.alerts.count == 0`) e il pannello ha il proprio titolo (incarico 37, RDA-208).
+LA MUTAZIONE, applicata e poi tolta: in Applicazione/Sorgenti/SchermataMappaCampagna.swift `mostraIlPannello` presenta di nuovo un UIAlertController con le voci come UIAlertAction, com'era fino alla build 36.
+IL COMANDO: xcodebuild build-for-testing e poi test-without-building -project Applicazione/WarSense.xcodeproj -scheme WarSense -destination id=<WarSense iPhone Air> -only-testing:WarSenseUITest/ImpiantoInterfacciaTest/test_02_6_7_da_ogni_schermata_si_torna_indietro (iOS 27.2)
+L'USCITA:
+Applicazione/ProveInterfaccia/ImpiantoInterfacciaTest.swift:185: error: -[WarSenseUITest.ImpiantoInterfacciaTest test_02_6_7_da_ogni_schermata_si_torna_indietro] : XCTAssertEqual failed: ("1") is not equal to ("0") - il pannello delle azioni non è un avviso di sistema
+Test Case '-[WarSenseUITest.ImpiantoInterfacciaTest test_02_6_7_da_ogni_schermata_si_torna_indietro]' failed (11.496 seconds).
+
+FALLISCE come deve: il sistema espone un avviso, quello che VoiceOver annuncia «Avviso».

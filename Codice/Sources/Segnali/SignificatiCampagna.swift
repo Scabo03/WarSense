@@ -47,6 +47,15 @@ public struct TraduttoreEventiCampagna: Sendable {
     /// e subito «Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto», senza nulla che
     /// legasse le due cose (S33k, sentito in tre partite del tester su quattro): la frase dell'esito della
     /// battaglia e quella dei superstiti che rientrano erano superate dalla conclusione prima di essere dette.
+    ///
+    /// IL NESSO NON DECIDE CHI VINCE: LO LEGGE. A chi vada la campagna quando le due parti restano INSIEME
+    /// senza gruppi armati è una regola del Motore, che cambia con l'edizione delle regole (fino alla prima
+    /// la decide un vantaggio del giocatore; dalla seconda, progetto d'insieme 7.1, il fronte va a chi ha
+    /// vinto quella battaglia, e allora battaglia e campagna vanno insieme e non c'è nesso da dire). Qui si
+    /// leggono soltanto due cose, dai fatti dell'azione o dallo stato: chi ha vinto l'ultima battaglia, e
+    /// chi il Motore ha dichiarato vincitore della campagna. Le frasi dicono di chi ha perduto la campagna
+    /// che non ha più gruppi armati — che è ciò per cui una campagna si conclude per annientamento —, e non
+    /// dicono nulla dei gruppi di chi l'ha vinta.
     public enum NessoDellaConclusione: Hashable, Sendable {
         /// Come il gruppo che ha vinto l'ultima battaglia ha lasciato il fronte.
         public enum Uscita: Hashable, Sendable {
@@ -116,11 +125,15 @@ public struct TraduttoreEventiCampagna: Sendable {
         }
         guard let ultima else { return nil }
         let vinta = vincitore == .giocatore
+        // Ciò che la frase afferma di chi ha perduto la campagna — che non ha più gruppi armati — si legge
+        // sullo stato, e se lo stato non lo dice la frase non si usa: resta quella che dichiara il solo esito.
         if vinta, ultima.giocatoreSconfitto {
+            guard stato.gruppiArmati(di: .avversario) == 0 else { return nil }
             let usciti = (stato.rientratiInPatria ?? []).contains { $0.parte == .avversario }
             return .vintaDopoUnaBattagliaPersa(avversari: usciti ? nil : .annientato)
         }
         if !vinta, !ultima.giocatoreSconfitto {
+            guard stato.gruppiArmati(di: .giocatore) == 0 else { return nil }
             for voce in stato.registro[(ultima.posto + 1)...] {
                 if case .superstitiRientrati(let gruppo, _, let atomi) = voce.fatto {
                     return .perdutaDopoUnaBattagliaVinta(gruppo: gruppo, propri: .rientrato(atomi: atomi))

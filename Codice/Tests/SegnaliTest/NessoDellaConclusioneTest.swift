@@ -218,16 +218,41 @@ final class NessoDellaConclusioneTest: XCTestCase {
 
     /// Il cancello: in OGNI combinazione di esito della battaglia e di superstiti che concluda la campagna per
     /// annientamento, se i due esiti sono opposti la frase che si sente dice tutte e due le cose, e «ma».
+    ///
+    /// Le campagne sono di tre forme: un gruppo armato per parte — dove le due parti possono restare INSIEME
+    /// senza gruppi armati, e a chi vada allora la campagna lo decide il Motore con la regola dell'edizione
+    /// in vigore —, e due gruppi da una parte e uno dall'altra, dove a una parte ne resta sempre uno e
+    /// l'esito non dipende da quella regola. Il vincitore si legge SEMPRE dallo stato che il Motore lascia:
+    /// la prova non presume a chi vada l'annientamento reciproco, e le combinazioni opposte che conta sono
+    /// quelle in cui chi ha vinto la campagna ha ancora un gruppo armato.
     func test_S33k_nessuna_conclusione_opposta_all_ultima_battaglia_resta_senza_nesso() throws {
         let resti: [[Reparto]] = [[], [leggera(2)], [leggera(6)]]
-        var opposte = 0
-        for sconfitto in [Parte.giocatore, .avversario] {
+        let forme: [(miei: [[Reparto]], suoi: [[Reparto]])] = [
+            ([[leggera(6)]], [[leggera(6)]]),
+            ([[leggera(6)], [leggera(18)]], [[leggera(6)]]),
+            ([[leggera(6)]], [[leggera(6)], [leggera(18)]]),
+        ]
+        var opposte = 0, opposteConUnGruppoRimasto = 0, insiemeAZero = 0
+        for forma in forme {
+          for sconfitto in [Parte.giocatore, .avversario] {
             for miei in resti {
                 for suoi in resti {
-                    let (stato, battaglia) = try campagna(miei: [[leggera(6)]], suoi: [[leggera(6)]])
+                    let (stato, battaglia) = try campagna(miei: forma.miei, suoi: forma.suoi)
                     let (dopo, eventi) = applica(esito(battaglia, sconfitto: sconfitto, miei: miei, suoi: suoi), a: stato)
                     guard let conclusione = dopo.conclusione, let vincitore = conclusione.vincitore else { continue }
                     XCTAssertEqual(conclusione.modo, .annientamento)
+                    // Il nesso, quando c'è, dice il vero dello stato: chi ha perduto la campagna non ha più
+                    // gruppi armati, e la campagna è di chi il Motore ha dichiarato vincitore.
+                    let armati = (miei: dopo.gruppiArmati(di: .giocatore), suoi: dopo.gruppiArmati(di: .avversario))
+                    if armati.miei == 0, armati.suoi == 0 { insiemeAZero += 1 }
+                    switch TraduttoreEventiCampagna.nesso(fra: eventi, parte: .giocatore) {
+                    case .vintaDopoUnaBattagliaPersa?:
+                        XCTAssertEqual(vincitore, .giocatore); XCTAssertEqual(sconfitto, .giocatore); XCTAssertEqual(armati.suoi, 0)
+                    case .perdutaDopoUnaBattagliaVinta?:
+                        XCTAssertEqual(vincitore, .avversario); XCTAssertEqual(sconfitto, .avversario); XCTAssertEqual(armati.miei, 0)
+                    case nil:
+                        XCTAssertEqual(sconfitto == .giocatore, vincitore == .avversario, "senza nesso i due esiti vanno insieme")
+                    }
                     let frase = try XCTUnwrap(detti(eventi).last?.testo.testo)
                     XCTAssertFalse(frase.contains(Testi.segnaposto) || frase.contains("%"), frase)
                     let battagliaPersa = sconfitto == .giocatore, campagnaVinta = vincitore == .giocatore
@@ -236,6 +261,7 @@ final class NessoDellaConclusioneTest: XCTestCase {
                         continue
                     }
                     opposte += 1
+                    if (campagnaVinta ? armati.miei : armati.suoi) > 0 { opposteConUnGruppoRimasto += 1 }
                     XCTAssertTrue(frase.contains(battagliaPersa ? "hai perso la battaglia, ma" : "hai vinto la battaglia, ma"),
                                   "battaglia \(battagliaPersa ? "persa" : "vinta") e campagna \(campagnaVinta ? "vinta" : "perduta") "
                                   + "senza un nesso: «\(frase)»")
@@ -256,8 +282,56 @@ final class NessoDellaConclusioneTest: XCTestCase {
                     }
                 }
             }
+          }
         }
-        XCTAssertGreaterThanOrEqual(opposte, 6, "le combinazioni opposte esistono, e sono state provate: \(opposte)")
+        XCTAssertGreaterThanOrEqual(opposteConUnGruppoRimasto, 12,
+                                    "le combinazioni opposte in cui a chi vince la campagna resta un gruppo armato, che non dipendono da a chi vada l'annientamento reciproco, esistono e sono state provate: \(opposteConUnGruppoRimasto) di \(opposte)")
+        XCTAssertGreaterThan(insiemeAZero, 0, "e anche il caso delle due parti insieme senza gruppi armati è stato attraversato")
+    }
+
+    /// IL NESSO NON PRESUME A CHI VADA L'ANNIENTAMENTO RECIPROCO (precisazione dell'incarico 37, progetto
+    /// d'insieme 7.1). Gli stessi fatti — la battaglia perduta, la formazione avversaria che rientra, le due
+    /// parti senza gruppi armati — con la campagna data dal Motore a una parte o all'altra: se la dà a chi
+    /// ha perduto la battaglia la frase dice il nesso; se la dà a chi l'ha vinta, com'è dalla seconda
+    /// edizione delle regole, i due esiti vanno insieme e la frase è quella di sempre. Lo stesso sullo stato.
+    func test_S33k_il_nesso_legge_il_vincitore_e_non_presume_a_chi_vada_l_annientamento_reciproco() throws {
+        let casella = Cella(riga: 4, colonna: 3)
+        func fatti(persa: Bool, vincitore: Parte) -> [EventoCampagna] {
+            [.battagliaConclusa(casella: casella, giocatoreSconfitto: persa),
+             .superstitiRientrati(gruppo: IdGruppo(7), nome: "volpe", parte: persa ? .avversario : .giocatore, casella: casella, atomi: 2),
+             .campagnaConclusa(modo: .annientamento, vincitore: vincitore)]
+        }
+        // Battaglia perduta: campagna al giocatore, nesso; campagna all'avversario, nessun nesso.
+        XCTAssertEqual(TraduttoreEventiCampagna.nesso(fra: fatti(persa: true, vincitore: .giocatore), parte: .giocatore),
+                       .vintaDopoUnaBattagliaPersa(avversari: .rientrato(atomi: 2)))
+        XCTAssertNil(TraduttoreEventiCampagna.nesso(fra: fatti(persa: true, vincitore: .avversario), parte: .giocatore))
+        XCTAssertEqual(detti(fatti(persa: true, vincitore: .avversario)).last?.testo.testo,
+                       "Campagna conclusa: non hai più gruppi armati. Hai perso")
+        // Battaglia vinta: campagna all'avversario, nesso; campagna al giocatore, nessun nesso.
+        XCTAssertEqual(TraduttoreEventiCampagna.nesso(fra: fatti(persa: false, vincitore: .avversario), parte: .giocatore),
+                       .perdutaDopoUnaBattagliaVinta(gruppo: "volpe", propri: .rientrato(atomi: 2)))
+        XCTAssertNil(TraduttoreEventiCampagna.nesso(fra: fatti(persa: false, vincitore: .giocatore), parte: .giocatore))
+        XCTAssertEqual(detti(fatti(persa: false, vincitore: .giocatore)).last?.testo.testo,
+                       "Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto")
+
+        // Sullo stato: le due parti insieme senza gruppi armati dopo una battaglia perduta, e la conclusione
+        // scritta dal Motore per l'una o per l'altra parte.
+        let (stato, battaglia) = try campagna(miei: [[leggera(6)]], suoi: [[leggera(6)]])
+        var (dopo, _) = applica(esito(battaglia, sconfitto: .giocatore, miei: [], suoi: [leggera(2)]), a: stato)
+        XCTAssertEqual([dopo.gruppiArmati(di: .giocatore), dopo.gruppiArmati(di: .avversario)], [0, 0])
+        let giorno = try XCTUnwrap(dopo.conclusione?.giorno)
+        dopo.conclusione = ConclusioneCampagna(modo: .annientamento, vincitore: .avversario, giorno: giorno)
+        XCTAssertNil(TraduttoreEventiCampagna.nesso(dellaConclusioneDi: dopo),
+                     "battaglia perduta e campagna perduta: nessun nesso, a chiunque il Motore dia l'annientamento reciproco")
+        dopo.conclusione = ConclusioneCampagna(modo: .annientamento, vincitore: .giocatore, giorno: giorno)
+        XCTAssertEqual(TraduttoreEventiCampagna.nesso(dellaConclusioneDi: dopo), .vintaDopoUnaBattagliaPersa(avversari: nil))
+        // E la frase non afferma ciò che lo stato non dice: se a chi ha perduto la campagna restasse un gruppo
+        // armato, la frase «non ha più gruppi armati» non si userebbe.
+        let (aperta, altra) = try campagna(miei: [[leggera(6)], [leggera(18)]], suoi: [[leggera(6)], [leggera(18)]])
+        var (incoerente, _) = applica(esito(altra, sconfitto: .giocatore, miei: [], suoi: [leggera(6)]), a: aperta)
+        XCTAssertNil(incoerente.conclusione, "la premessa: restano gruppi armati alle due parti, la campagna continua")
+        incoerente.conclusione = ConclusioneCampagna(modo: .annientamento, vincitore: .giocatore, giorno: 1)
+        XCTAssertNil(TraduttoreEventiCampagna.nesso(dellaConclusioneDi: incoerente))
     }
 
     // MARK: - 3. Il nesso sullo stato, e la dichiarazione di conclusione
