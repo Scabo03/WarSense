@@ -1,5 +1,7 @@
 # Lo stratega dell'avversario: la proposta misurata
 
+**Stato al 28 dicembre 2026 (incarico 36; RDA-207).** Le dieci domande sono chiuse: tre decise dal titolare, sette da chi costruisce, tutte nel senso consigliato (`Proposte/domande-per-il-titolare-sullo-stratega.md`, in testa). La domanda 1 è costruita; il resto è il primo punto dell'ordine di lavoro di `Bilanciamento/primo-rapporto.md`. Le misure di questo documento vengono dal banco dell'incarico 35, sulle mappe e con l'apertura di allora: i numeri di oggi sono nella linea di base del sistema nuovo.
+
 Documento di lavoro dell'incarico 35 (2026-12-06), compagno di `Proposte/domande-per-il-titolare-sullo-stratega.md`. È una proposta: nulla di ciò che descrive è costruito sul principale, e nessuna regola cambia finché il titolare non decide. Il registro è tecnico; le domande per il titolare, in lingua piana, stanno nell'altro documento.
 
 `P/` sta per `Incarichi/35-2026-12-06-prodotti/`. Ogni numero viene da `StrumentoVerifica` — il banco del regno (`--regno 200 --anni 5`: 200 partite di cinque anni per condotta, cioè mille anni per condotta) e la misura della frequenza (`--frequenza-battaglie 200 --giornate-massime 730`: 200 partite per mappa e per condotta) —, col tattico di serie salvo dove è scritto «tattico pari», ed è letto dalle tabelle che `P/misure/tabelle.py` produce dai dati grezzi: `P/misure/tabelle.txt` per fronte e per mappa, `P/misure/confronto.txt` per variante. I nomi fra parentesi in carattere fisso sono le cartelle dei dati in `P/misure/`.

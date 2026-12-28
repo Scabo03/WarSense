@@ -1,18 +1,8 @@
-commit 4d0633a, ramo incarico-36, righe di «git status --short»: 14, compilato in 4 s (date +%s) il 2026-12-28 01:04:22
+commit a3d34a3, ramo incarico-36, righe di «git status --short»: 4, compilato in 4 s (date +%s) il 2026-12-28 01:10:29
 «git status --short» al momento della copia:
  M Applicazione/Esplorazione/SessioneInterattivaTest.swift
- M Bilanciamento/difetti-noti.json
- M CLAUDE.md
- M Codice/Sources/Verifica/Bilanciamento/CampagnaASciami.swift
- M Codice/Sources/Verifica/Bilanciamento/DatiGrezzi.swift
- M Codice/Tests/VerificaTest/BilanciamentoTest.swift
- M Fondamenta/01-progetto-del-gioco.md
- M Fondamenta/modalita-a-campioni.md
- M scripts/bilanciamento.py
- M scripts/collaudo-completo.sh
+ D Incarichi/36-2026-12-27-prodotti/tester/iphone/partita-di-due-anni/compilazione.txt
+ D Incarichi/36-2026-12-27-prodotti/tester/iphone/partita-di-due-anni/tester.log
  M scripts/tester.py
-?? Bilanciamento/linea-di-base/
-?? Incarichi/36-2026-12-27-prodotti/
-?? scripts/controlla-deleghe.py
-impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 2c2b29fd0c73f8c776a501fc6e9820c88f927a84c64c1e5978c96b5096bf4e3c
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 504186f6da6ebb1db3d62760576bb80ba3c2e8da8bd92c2d48e4c9ad0022a557
 Xcode 27.3 Build version 27C47 

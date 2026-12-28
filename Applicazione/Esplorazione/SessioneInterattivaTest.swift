@@ -415,12 +415,15 @@ final class SessioneInterattivaTest: XCTestCase {
         let punto = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(
             dx: (b.cornice.midX - b.finestra.minX) / b.finestra.width,
             dy: (b.cornice.midY - b.finestra.minY) / b.finestra.height))
-        // Con VoiceOver acceso la sintesi del tocco semplice dura cinque secondi e tre decimi, sempre, qualunque
+        // Con VoiceOver acceso la sintesi del TOCCO semplice dura cinque secondi e tre decimi, sempre, qualunque
         // sia l'elemento (misurato nell'incarico 36 dal registro delle attività di XCUITest: il tempo sta tutto
-        // dentro «Synthesize event»); il doppio tocco ne dura mezzo. Una pressione breve dura quanto il tocco, e
-        // il tocco lanciato su un'altra coda fa cadere il pilota: le due vie sono state provate e tolte. Dove il
-        // bersaglio è a pochi passi dal fuoco c'è `attiva_vicino`, che il tocco non lo usa.
-        punto.tap()
+        // dentro «Synthesize event»); il doppio tocco ne dura mezzo. E il doppio tocco sintetico non ha bisogno
+        // che il fuoco sia già sull'elemento: cade sul punto, VoiceOver porta il fuoco su ciò che sta sotto il
+        // dito e lo attiva (accertato: un doppio tocco al centro della finestra attivava la voce che stava al
+        // centro, non quella che aveva il fuoco). Con «fuoco»: «nessuno» il tocco dunque si salta, e
+        // un'attivazione passa da sei secondi a meno di uno. Una pressione breve al posto del tocco dura quanto
+        // il tocco, e il tocco lanciato su un'altra coda fa cadere il pilota: provate e scartate.
+        if c["fuoco"] as? String != "nessuno" { punto.tap() }
         let t2 = Date()
         if let pausa = c["pausa_fuoco"] as? Double { Thread.sleep(forTimeInterval: pausa) }
         if c["fuoco_letto"] as? Bool == true { esito["fuoco"] = parla() }
@@ -494,34 +497,6 @@ final class SessioneInterattivaTest: XCTestCase {
             // L'ultima cosa che VoiceOver ha detto, per intero, dagli appunti (incarico 31).
             if let intera = interaDagliAppunti() { esito["intera"] = intera }
             else { esito["errore"] = "gli appunti non rispondono: il lato Mac li serve con scripts/interattivo.py --appunti" }
-        case "attiva_vicino":
-            // L'attivazione di un elemento VICINO al fuoco (incarico 36): il fuoco si sposta coi passi del
-            // servizio VoiceOver — mezzo secondo l'uno — finché la pronuncia comincia come il bersaglio, e il
-            // doppio tocco attiva ciò che ha il fuoco. È ciò che fa chi scorre col dito le voci di un pannello
-            // appena aperto. Non usa il tocco semplice, che con VoiceOver acceso costa cinque secondi. Se in
-            // «massimo» passi il bersaglio non si è sentito lo dichiara, e chi guida passa ad `attiva`.
-            guard vo.isEnabled, let bersaglio = (c["etichetta"] ?? c["prefisso"]) as? String, !bersaglio.isEmpty else {
-                esito["errore"] = "attiva_vicino vuole VoiceOver acceso e un'etichetta"; break
-            }
-            let capo = String(bersaglio.prefix(56))
-            let indietro = c["verso"] as? String == "indietro"
-            var percorse = [parla()]
-            var trovato = percorse[0].hasPrefix(capo)
-            var passi = 0
-            while !trovato, passi < (c["massimo"] as? Int ?? 6) {
-                guard let grezza = try? (indietro ? vo.moveBackward() : vo.moveForward()).utterance else { break }
-                let detta = ripulita(grezza)
-                if detta == percorse.last { break }  // in fondo alla schermata il fuoco non si muove più
-                percorse.append(detta); passi += 1
-                trovato = detta.hasPrefix(capo)
-            }
-            esito["percorse"] = percorse
-            guard trovato else { esito["errore"] = "non trovato vicino"; break }
-            esito["elemento"] = percorse.last ?? ""
-            esito["fuoco"] = percorse.last ?? ""
-            let primaDelDoppioTocco = Date()
-            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).doubleTap()
-            esito["doppio_tocco_s"] = (Date().timeIntervalSince(primaDelDoppioTocco) * 100).rounded() / 100
         case "attiva" where c["rapido"] as? Bool == true && bersaglioRapido(c, &esito):
             // L'attivazione RAPIDA (incarico 36): il tocco e il doppio tocco cadono sul punto che
             // l'istantanea ha dato, senza interrogare l'elemento. VoiceOver fa lo stesso di sempre: il

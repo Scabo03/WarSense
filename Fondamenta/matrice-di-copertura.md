@@ -788,3 +788,17 @@ I requisiti che questa unità realizza, con il punto del codice che vi provvede 
 Rifornimento e regola del taglio (01 §5.2.2), autonomia e sosta con raccolta (01 §5.6.5), stanchezza e manutenzione (01 §5.7), marcia lunga e costo in giorni (01 §5.6.3), marcia forzata e secondo scatto (01 §5.6.4), divisione e riunione (01 §5.6.0.2–0.3), riordino degli assetti (01 §4.8), conoscenza e ricognizione (01 §5.3, §5.4), imboscata (01 §5.11), opere da campo e permanenti (01 §5.14), sabotaggio e studio approfondito (01 §5.10.2), aggiramento (01 §5.13), innesco e rifiuto della battaglia (01 §6), piazzeforti e assedi (01 §8 bis), stagioni e meteo (01 §5.9), regno e inverno (01 §5.5, §5.9.1), campagne contemporanee e architettura a tre livelli (01 §5.6.9, §5.6.10), avversario sulla mappa (05 §5.3, lo stratega).
 
 Ne discendono per conseguenza, e restano anch'essi fuori: gli stati del gruppo diversi da «in attesa» e «ha agito» (02 §4.4.5), gli stati di conoscenza (02 §4.2), i rotori di 02 §7.3 diversi dai due realizzati, le voci del registro diverse dall'apertura della giornata, e la coerenza fra città e strade richiesta da 05 §7.8, poiché le città appartengono alle unità che le rendono utili.
+
+## Aggiornamento dell'incarico 36 — i fronti, l'apertura, il bilanciamento, chi decide
+
+| Punto | Che cosa dice | Dove è coperto |
+|---|---|---|
+| 01 §5.1 | i formati della mappa sono quattro, nei dati | `RegoleCampagnaTest.test_01_5_1_i_formati_stanno_nei_dati_e_non_nel_codice`, `CaricamentoCampagnaTest` |
+| 01 §5.2.1.1.1 | all'apertura ciascuna parte sta nella propria metà; sul quartier generale la formazione armata più numerosa; le armate senza casella confluiscono | `FrontiDelRegnoTest` (la metà, il regno cresciuto, la prima casella, S32a sui due quartieri generali), `CampagnaDelRegnoTest.test_le_formazioni_oltre_il_tetto_confluiscono_nell_armata_che_le_precede`, la sonda `apertura_senza_la_formazione_piu_numerosa` in `BancoRegnoTest` e in ogni anno del motore delle corse; ospitate: `SecondaTappaDelRegnoTest` |
+| 01 §5.6.9.4 | ogni fronte ha una mappa propria; equilibrata vuol dire né vinta né persa in partenza | `FrontiDelRegnoTest.test_incarico_36_ogni_fronte_ha_una_mappa_propria_che_nessuno_scenario_di_prova_usa`; `BilanciamentoTest.test_nessun_fronte_e_vinto_o_perso_in_partenza` e `test_la_mappa_di_prova_quattro_per_quattro_non_passa_il_cancello`; ospitate e d'interfaccia: `PatriaTest`, `FumoRegnoTest` |
+| 01 §5.9.1.8.1 | il presidio iniziale lo dichiara il regno avversario | `RegniAvversariTest.test_RDA_163_il_primo_anno_il_fronte_trova_le_forze_che_il_regno_avversario_dichiara`, `FrontiDelRegnoTest.test_incarico_36_il_caricatore_rifiuta_i_fronti_e_i_presidi_incoerenti` |
+| 03 §9.2.1.8 | valori 0.19.0, schemi 2, 9 e 3 | `SalvataggiBuild33Test.test_incarico_36_alla_build_36_i_valori_sono_0_19_0_e_gli_schemi_2_9_e_3` |
+| 05 §12.13 | il sistema del bilanciamento: riproducibilità, bivi, profili, difetti ritrovati | `BilanciamentoTest` (quattordici prove); `scripts/bilanciamento.py ritrova` |
+| 05 §12.13.6 | il tester gioca partite intere attraverso l'interfaccia | non è una prova del collaudo: le partite sono fra i prodotti dell'incarico (`Incarichi/36-2026-12-27-prodotti/tester/`) |
+| CLAUDE.md, «Chi decide» | nessun documento che prescrive lascia una scelta al titolare | `scripts/controlla-deleghe.py`, passo 0d di `scripts/collaudo-completo.sh` |
+

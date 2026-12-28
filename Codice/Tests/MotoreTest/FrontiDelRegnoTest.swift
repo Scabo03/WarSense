@@ -84,31 +84,48 @@ final class FrontiDelRegnoTest: XCTestCase {
     /// formazioni abbia: le armate che non hanno una casella confluiscono, e gli atomi restano tutti.
     func test_incarico_36_un_regno_cresciuto_apre_la_campagna_nella_propria_meta() throws {
         let nomi = valoriRegno.nomiDelleUnita, interni = ForzeDelRegno.nomiInterni(40)
-        let tante = ForzeDelRegno.sciami(formazioni: (0..<18).map {
-            FormazioneDelRegno(nome: nomi[$0], categoria: .armato, composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 6 + $0)])
-        }, prossimoNome: 18)
-        let tanteAvversarie = ForzeDelRegno.sciami(formazioni: (0..<12).map {
-            FormazioneDelRegno(nome: interni[$0], categoria: .armato, composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 6 + $0)])
-        }, prossimoNome: 12)
+        func armate(_ quante: Int, _ nome: (Int) -> IdentificatoreDati) -> ForzeDelRegno {
+            ForzeDelRegno.sciami(formazioni: (0..<quante).map {
+                FormazioneDelRegno(nome: nome($0), categoria: .armato,
+                                   composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 6 + $0)])
+            }, prossimoNome: quante)
+        }
+        // Una parte per volta ha venti formazioni e l'altra una: così i nomi dei gruppi bastano, e a decidere
+        // quanti gruppi cominciano sono le caselle. Sull'istmo, sei per sei, la quattordicesima casella più
+        // vicina al quartier generale è oltre la linea di mezzo: senza la regola della propria metà un gruppo
+        // comincerebbe lì (mutazione vista fallire, `cancelli-visti-fallire/apertura-oltre-la-propria-meta.txt`).
+        let casi: [(String, ForzeDelRegno, ForzeDelRegno)] = [
+            ("tante al giocatore", armate(20) { nomi[$0] }, armate(1) { interni[$0] }),
+            ("tante all'avversario", armate(1) { nomi[$0] }, armate(20) { interni[$0] }),
+        ]
+        var oltreLeCaselle = 0
         for fronte in valoriRegno.fronti {
             let mappa = try mappa(fronte.mappa)
-            let scenario = try PonteRegnoCampagna.scenario(
-                delFronte: MotoreRegno.base(del: fronte), forze: tante, avversarie: tanteAvversarie,
-                calendario: CalendarioDiCampagna(anno: 9, giornatePerStagione: valoriRegno.giornatePerStagione),
-                valori: valoriCampagna)
-            XCTAssertTrue(scenario.gruppiGiocatore.allSatisfy { mappa.nellaMeta(di: .giocatore, $0.casella) },
-                          "\(fronte.identificatore): un gruppo del giocatore comincia oltre la linea di mezzo")
-            XCTAssertTrue(scenario.gruppiAvversario.allSatisfy { mappa.nellaMeta(di: .avversario, $0.casella) },
-                          "\(fronte.identificatore): un gruppo avversario comincia oltre la linea di mezzo")
-            func atomi(_ gruppi: [ScenarioCampagna.GruppoIniziale]) -> Int {
-                gruppi.reduce(0) { $0 + $1.composizione.reduce(0) { $0 + $1.atomi } }
+            for (caso, mie, sue) in casi {
+                let scenario = try PonteRegnoCampagna.scenario(
+                    delFronte: MotoreRegno.base(del: fronte), forze: mie, avversarie: sue,
+                    calendario: CalendarioDiCampagna(anno: 9, giornatePerStagione: valoriRegno.giornatePerStagione),
+                    valori: valoriCampagna)
+                XCTAssertTrue(scenario.gruppiGiocatore.allSatisfy { mappa.nellaMeta(di: .giocatore, $0.casella) },
+                              "\(fronte.identificatore), \(caso): un gruppo del giocatore comincia oltre la linea di mezzo")
+                XCTAssertTrue(scenario.gruppiAvversario.allSatisfy { mappa.nellaMeta(di: .avversario, $0.casella) },
+                              "\(fronte.identificatore), \(caso): un gruppo avversario comincia oltre la linea di mezzo")
+                func atomi(_ gruppi: [ScenarioCampagna.GruppoIniziale]) -> Int {
+                    gruppi.reduce(0) { $0 + $1.composizione.reduce(0) { $0 + $1.atomi } }
+                }
+                XCTAssertEqual(atomi(scenario.gruppiGiocatore), mie.formazioni.reduce(0) { $0 + $1.atomiTotali },
+                               "\(fronte.identificatore), \(caso): le formazioni confluiscono, gli atomi no")
+                XCTAssertEqual(atomi(scenario.gruppiAvversario), sue.formazioni.reduce(0) { $0 + $1.atomiTotali },
+                               "\(fronte.identificatore), \(caso)")
+                let metaDelGiocatore = mappa.griglia.tutteLeCaselle.filter { mappa.nellaMeta(di: .giocatore, $0) }.count
+                if scenario.gruppiGiocatore.count == metaDelGiocatore || scenario.gruppiAvversario.count == metaDelGiocatore {
+                    oltreLeCaselle += 1
+                }
+                XCTAssertNoThrow(try FabbricaCampagna.crea(scenario: scenario, valori: valoriCampagna,
+                                                           archetipiNoti: Set(valori.archetipi.keys)), fronte.identificatore)
             }
-            XCTAssertEqual(atomi(scenario.gruppiGiocatore), tante.formazioni.reduce(0) { $0 + $1.atomiTotali },
-                           "\(fronte.identificatore): le formazioni confluiscono, gli atomi no")
-            XCTAssertEqual(atomi(scenario.gruppiAvversario), tanteAvversarie.formazioni.reduce(0) { $0 + $1.atomiTotali })
-            XCTAssertNoThrow(try FabbricaCampagna.crea(scenario: scenario, valori: valoriCampagna,
-                                                       archetipiNoti: Set(valori.archetipi.keys)), fronte.identificatore)
         }
+        XCTAssertGreaterThan(oltreLeCaselle, 0, "in nessun caso le formazioni erano più delle caselle della propria metà: la prova non prova nulla")
     }
 
     // MARK: - La regola d'apertura (01 §5.2.1.1; S32a)

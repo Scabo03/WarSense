@@ -22,7 +22,7 @@ comando: quel programma è `scripts/tester-fino-alla-build-35.py`, tenuto perch�
 
 Uso:
   python3 scripts/tester.py <cartella del pilota> [anni=2] [primo_fronte=guado|istmo|pianura_lunga]
-                            [giornate=90] [turni=40] [rapido=si|no] [vicino=si|no]
+                            [giornate=90] [turni=40] [rapido=si|no]
 Il diario va in <cartella>/diario.jsonl, oppure dove dice TESTER_DIARIO; alla fine stampa i conti della partita.
 Lo lancia `scripts/sessione-da-tester.sh`, che accende il simulatore e il pilota.
 """
@@ -43,7 +43,6 @@ GIORNATE_MASSIME = int(OPZIONI.get("giornate", "90"))
 TURNI_MASSIMI = int(OPZIONI.get("turni", "40"))
 DIARIO = pathlib.Path(os.environ.get("TESTER_DIARIO") or CARTELLA / "diario.jsonl")
 RAPIDO = OPZIONI.get("rapido", "si") != "no"
-VICINO = OPZIONI.get("vicino", "si") != "no"
 
 PROPRIO = re.compile(r"\btu(o|a|oi|e) ")
 FRONTI = {"guado": "fronte del guado", "istmo": "fronte dell'istmo", "pianura_lunga": "fronte della pianura lunga"}
@@ -140,27 +139,22 @@ def sentito(e):
         or e.get("dopo", "")
 
 
-def attiva(ascolto=1.2, intere=False, quiete=None, vicino=False, **chi):
-    """Attiva un elemento: il tocco vi porta il fuoco, il doppio tocco lo attiva. Con «vicino» — le voci di un
-    pannello appena aperto — il fuoco vi si porta invece scorrendo, come fa chi ascolta le voci una dopo l'altra:
-    con VoiceOver acceso il tocco sintetico costa cinque secondi, un passo mezzo. Se scorrendo la voce non si
-    sente, si passa al tocco."""
-    ascolti = {"ascolto": ascolto}
+def attiva(ascolto=1.2, intere=False, quiete=None, **chi):
+    """Attiva un elemento col doppio tocco. Con «rapido» il pilota trova il bersaglio dall'istantanea e vi fa cadere
+    il doppio tocco senza il tocco di fuoco che lo precede: VoiceOver porta il fuoco su ciò che sta sotto il dito e
+    lo attiva, e l'attivazione dura meno di un secondo invece di sei (con VoiceOver acceso il tocco sintetico ne
+    costa cinque). Se l'elemento non è in vista il pilota passa da sé alla via ordinaria, che lo porta in vista."""
+    c = dict({"azione": "attiva", "ascolto": ascolto}, **chi)
+    if RAPIDO:
+        c.update(rapido=True, fuoco="nessuno")
     if intere:
-        ascolti["intere"] = "ogni"
+        c["intere"] = "ogni"
     if quiete:
-        ascolti["quiete"] = quiete
+        c["quiete"] = quiete
+    e = cmd(c)
     CONTI["attivazioni"] += 1
-    bersaglio = chi.get("etichetta") or chi.get("prefisso")
-    if vicino and VICINO and bersaglio:
-        e = cmd(dict({"azione": "attiva_vicino", "etichetta": bersaglio, "massimo": 7}, **ascolti))
-        if not e.get("errore"):
-            CONTI["attivazioni_scorrendo"] += 1
-            return e
-        CONTI["attivazioni_scorrendo_non_riuscite"] += 1
-    # «rapido»: il pilota trova il bersaglio dall'istantanea e vi fa cadere il tocco e il doppio tocco; se
-    # l'elemento non è in vista passa da sé alla via ordinaria, che lo porta in vista.
-    e = cmd(dict({"azione": "attiva", "rapido": RAPIDO}, **ascolti, **chi))
+    if e.get("rapido"):
+        CONTI["attivazioni_rapide"] += 1
     if e.get("errore"):
         CONTI["attivazioni_non_riuscite"] += 1
     return e
@@ -292,7 +286,7 @@ def apri_pannello(casella):
 
 def chiudi_pannello(voci=None):
     if P_CHIUDI in (voci if voci is not None else etichette()):
-        attiva(etichetta=P_CHIUDI, tipo="pulsante", ascolto=0.5, vicino=True)
+        attiva(etichetta=P_CHIUDI, tipo="pulsante", ascolto=0.5)
 
 
 def ascolto_dell_ordine(ultimo, giorno):
@@ -300,15 +294,15 @@ def ascolto_dell_ordine(ultimo, giorno):
     la voce tace, perché è lì che si sentono le mosse dell'avversario, gli arrivi, le occupazioni e la battaglia
     che nasce; la chiusura che apre l'estate o l'autunno dice di più, e le si lascia più quiete."""
     if not ultimo:
-        return dict(ascolto=1.8, intere=True)
-    return dict(ascolto=50, quiete=11, intere=True) if giorno % 30 == 0 else dict(ascolto=35, quiete=4, intere=True)
+        return dict(ascolto=1.5, intere=True)
+    return dict(ascolto=50, quiete=11, intere=True) if giorno % 30 == 0 else dict(ascolto=35, quiete=6, intere=True)
 
 
 def ordina(voce, voci, ultimo, giorno):
     """Un ordine dal pannello del gruppo: ciò che si è sentito, o nulla se il pannello non lo offriva."""
     if voce not in voci:
         return None
-    e = attiva(etichetta=voce, tipo="pulsante", vicino=True, **ascolto_dell_ordine(ultimo, giorno))
+    e = attiva(etichetta=voce, tipo="pulsante", **ascolto_dell_ordine(ultimo, giorno))
     if e.get("errore"):
         return None
     CONTI["ordini"] += 1
@@ -321,7 +315,7 @@ def marcia(casella, meta_di, voci, ultimo, giorno):
     caselle raggiungibili {casella: giorni} e restituisce quella voluta, o nulla."""
     if P_MARCIA not in voci:
         return None
-    attiva(etichetta=P_MARCIA, tipo="pulsante", ascolto=1.0, vicino=True)
+    attiva(etichetta=P_MARCIA, tipo="pulsante", ascolto=1.0)
     lette = caselle()
     raggiungibili = {}
     for c, e in lette.items():
@@ -341,8 +335,11 @@ def marcia(casella, meta_di, voci, ultimo, giorno):
     diario("marcia", giorno=giorno, da=casella, verso=scelta, giorni=raggiungibili[scelta], sentito=s[:400])
     if "quartier generale avversario" in lette.get(scelta, ""):
         CONTI["marce_sul_quartier_generale_avversario"] += 1
-    if "marcia" not in s.lower() and not chiusa(s):
-        blocco("marcia non confermata", giorno=giorno, da=casella, verso=scelta, sentito=s[:400])
+    # La conferma a voce («… marcia verso …») arriva dopo che VoiceOver ha letto la casella su cui il doppio tocco
+    # ha portato il fuoco: nell'ascolto breve di un ordine che non chiude la giornata spesso non c'è ancora. Che la
+    # marcia sia partita lo dice la mappa alla giornata dopo; qui si conta soltanto quante volte la si è sentita.
+    if "marcia verso" in s or chiusa(s):
+        CONTI["marce_confermate_a_voce"] += 1
     return s or "marcia ordinata"
 
 
@@ -361,7 +358,7 @@ def riordina(mappa, anno):
         if P_RIORDINA not in voci:
             chiudi_pannello(voci)
             continue
-        e = attiva(etichetta=P_RIORDINA, tipo="pulsante", ascolto=3.0, intere=True, vicino=True)
+        e = attiva(etichetta=P_RIORDINA, tipo="pulsante", ascolto=3.0, intere=True)
         righe = [n for n in etichette() if n.startswith("Sciami da ") or n.startswith("Il resto")]
         diario("riordino_aperto", anno=anno, gruppo=gruppo["nome"], sentito=sentito(e), righe=righe)
         # Chi ha la cavalleria sceglie uno sciame da nove, togliendo prima quelli da sei; gli altri cambiano la
@@ -401,7 +398,7 @@ def giornata(anno, giorno):
         return dict(esito="conclusa")
     mappa = caselle(nomi)
     if not mappa:
-        return dict(esito="senza_mappa", voci=nomi[:14])
+        return dict(esito="senza_mappa", voci=list(dict.fromkeys(nomi))[:40])
     mio, suo = quartieri_generali(mappa)
     gruppi = {c: p for c, e in mappa.items() for p in [proprio_in(e)] if p}
     armati = {c: p for c, p in gruppi.items() if p["armato"]}
@@ -602,10 +599,10 @@ def battaglia(anno, giorno):
                 break
             scelta = next((v for v in voci if v.startswith("Ingaggia") or v.startswith("Tira su")), None)
             if scelta:
-                attiva(etichetta=scelta, tipo="pulsante", ascolto=1.5, vicino=True)
+                attiva(etichetta=scelta, tipo="pulsante", ascolto=1.5)
                 CONTI["attacchi"] += 1
             elif "Scegli la destinazione sulla griglia" in voci:
-                attiva(etichetta="Scegli la destinazione sulla griglia", tipo="pulsante", ascolto=1.0, vicino=True)
+                attiva(etichetta="Scegli la destinazione sulla griglia", tipo="pulsante", ascolto=1.0)
                 ora = etichette()
                 mete = [n for n in ora if re.search(r", libera, costa \d+, restano \d+$", n)]
                 tutto = [n for n in ora if re.search(r"costa tutto il volume del turno, \d+$", n)]
@@ -675,7 +672,7 @@ def combatti(anno, giorno, dove=None):
         provate.add(casella)
         _, voci = apri_pannello(casella)
         if P_APRI in voci:
-            e = attiva(etichetta=P_APRI, tipo="pulsante", ascolto=3.0, intere=True, vicino=True)
+            e = attiva(etichetta=P_APRI, tipo="pulsante", ascolto=3.0, intere=True)
             diario("battaglia_aperta_dal_pannello", anno=anno, giorno=giorno, casella=casella, sentito=sentito(e))
             battaglia(anno, giorno)
             return True
@@ -720,9 +717,9 @@ def campagna(anno, fronte):
         if esito == "senza_mappa":
             # Davanti alla mappa c'è qualcosa che il tester non si aspettava: lo dice, e prova a toglierlo.
             ferme += 1
-            blocco("la mappa non si legge", anno=anno, giorno=giorno, voci=g.get("voci"))
-            uscita = next((v for v in (P_CHIUDI, "Chiudi il registro", "Rinuncia", "Torna sulla mappa", "Chiudi")
-                           if v in (g.get("voci") or etichette())), None)
+            voci = g.get("voci") or etichette()
+            blocco("la mappa non si legge", anno=anno, giorno=giorno, voci=voci)
+            uscita = next((v for v in voci if v.startswith(("Chiudi", "Annulla", "Rinuncia", "Torna sulla mappa"))), None)
             if uscita:
                 attiva(etichetta=uscita, tipo="pulsante", ascolto=1.5)
             if ferme >= 6:

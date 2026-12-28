@@ -1,0 +1,13 @@
+MUTAZIONE: CaricatoreRegno non rifiuta più due fronti con la stessa mappa.
+File: Codice/Sources/Dati/ValoriRegno.swift
+Prove corse: swift test --filter 'FrontiDelRegnoTest/test_incarico_36_il_caricatore'
+Esito: UCCISA — le prove falliscono (uscita 1)
+
+Codice/Tests/MotoreTest/FrontiDelRegnoTest.swift:210: error: -[MotoreTest.FrontiDelRegnoTest test_incarico_36_il_caricatore_rifiuta_i_fronti_e_i_presidi_incoerenti] : XCTAssertThrowsError failed: did not throw an error
+Test Case '-[MotoreTest.FrontiDelRegnoTest test_incarico_36_il_caricatore_rifiuta_i_fronti_e_i_presidi_incoerenti]' failed (0.187 seconds).
+Test Suite 'FrontiDelRegnoTest' failed at 2026-12-28 01:17:09.660.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.187 (0.188) seconds
+Test Suite 'MotoreTest.xctest' failed at 2026-12-28 01:17:09.660.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.187 (0.188) seconds
+Test Suite 'Selected tests' failed at 2026-12-28 01:17:09.660.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.187 (0.189) seconds
