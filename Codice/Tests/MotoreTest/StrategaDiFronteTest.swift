@@ -114,6 +114,15 @@ final class StrategaDiFronteTest: XCTestCase {
         // Ogni fama ha il suo nome nei testi, ed è la chiave che il traduttore userà.
         XCTAssertEqual(FamaDellUfficiale.allCases.map(\.chiaveTesto),
                        ["ufficiale.fama.prudente", "ufficiale.fama.intraprendente", "ufficiale.fama.irruente"])
+        // Chi gioca lo sa dall'informazione di stato della campagna: chi comanda, e la sua fama.
+        for (id, attesa) in [("velko", FamaDellUfficiale.prudente), ("ardan", .intraprendente), ("tisa", .irruente)] as [(IdentificatoreDati, FamaDellUfficiale)] {
+            let stato = try crea([armato(mio)], [armato(suo)], ufficiale: id)
+            let info = VistaCampagna(motore: motore, stato: stato, parte: .giocatore).informazioneDiStato
+            XCTAssertEqual(info.ufficialeAvversario, UfficialeDelFronte(identificatore: id, fama: attesa))
+            XCTAssertEqual(info.ufficialeAvversario?.chiaveDelNome, "ufficiale.nome.\(id)")
+        }
+        let diPrima = try crea([armato(mio)], [armato(suo)], ufficiale: nil)
+        XCTAssertNil(VistaCampagna(motore: motore, stato: diPrima, parte: .giocatore).informazioneDiStato.ufficialeAvversario)
     }
 
     // MARK: - Il presidio (scelta del titolare: sul quartier generale la formazione armata più numerosa)

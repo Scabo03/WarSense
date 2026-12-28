@@ -323,6 +323,12 @@ struct CostruttoreAnnunciCampagna {
         if let mancano = info.presaInCorso {
             frase += testi.frase("campagna.stato_qg_avversario_occupato", mancano).testo
         }
+        // Chi comanda il fronte avversario, e la fama che ha (progetto d'insieme §5.4; incarico 37): in coda,
+        // perché è ciò che cambia di meno. Lo si sente all'apertura, con lo stato, e ogni volta che lo si chiede.
+        if let ufficiale = info.ufficialeAvversario {
+            frase += testi.frase("campagna.stato_ufficiale", testi.termine(ufficiale.chiaveDelNome).testo,
+                                 testi.termine(ufficiale.fama.chiaveTesto).testo).testo
+        }
         return frase
     }
 

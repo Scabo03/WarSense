@@ -309,3 +309,16 @@ public struct StrategaDiFronte: Sendable {
         }
     }
 }
+
+/// L'ufficiale di un fronte come lo conosce chi gli sta davanti: chi è, e la fama che ha (progetto d'insieme
+/// §5.4). La fama è il gradino della sua propensione all'attacco, e dice che cosa aspettarsi dai suoi gruppi.
+public struct UfficialeDelFronte: Hashable, Sendable {
+    public let identificatore: IdentificatoreDati
+    public let fama: FamaDellUfficiale
+    public init(identificatore: IdentificatoreDati, fama: FamaDellUfficiale) {
+        self.identificatore = identificatore; self.fama = fama
+    }
+    /// La chiave del nome proprio dell'ufficiale, nel vocabolario.
+    public var chiaveDelNome: String { Self.chiaveDelNome(identificatore) }
+    public static func chiaveDelNome(_ identificatore: IdentificatoreDati) -> String { "ufficiale.nome." + identificatore }
+}

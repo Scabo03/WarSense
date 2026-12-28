@@ -675,4 +675,29 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
                 numero: 0, giorno: 3, fatto: .arrivoDallaPatria(gruppo: nome, casella: quartierGenerale))).testo, nome)
         }
     }
+
+    /// GLI UFFICIALI DEI FRONTI HANNO UN NOME E UNA FAMA NEI TESTI (progetto d'insieme §5.4; incarico 37): ogni
+    /// ufficiale che i valori del regno assegnano a un fronte ha il proprio nome nel vocabolario, ogni gradino
+    /// della fama il proprio termine, e la frase che li dice nell'informazione di stato si risolve.
+    func test_incarico_37_ogni_ufficiale_di_un_fronte_ha_il_nome_e_ogni_fama_il_termine() {
+        XCTAssertEqual(valoriRegno.avversari.ufficiali.count, valoriRegno.fronti.count, "un ufficiale per fronte")
+        for comando in valoriRegno.avversari.ufficiali {
+            let chiave = UfficialeDelFronte.chiaveDelNome(comando.ufficiale)
+            XCTAssertTrue(testi.esiste(chiave, tavola: "Vocabolario"), "manca il nome dell'ufficiale \(comando.ufficiale)")
+            risolta(testi.termine(chiave).testo, chiave)
+            XCTAssertNotNil(valori.ufficiali[comando.ufficiale], "\(comando.ufficiale) non è fra gli ufficiali del gioco")
+        }
+        for fama in FamaDellUfficiale.allCases {
+            XCTAssertTrue(testi.esiste(fama.chiaveTesto, tavola: "Vocabolario"), "manca il termine della fama \(fama.rawValue)")
+            risolta(testi.termine(fama.chiaveTesto).testo, fama.chiaveTesto)
+        }
+        XCTAssertEqual(testi.frase("campagna.stato_ufficiale", testi.termine("ufficiale.nome.ardan").testo,
+                                   testi.termine(FamaDellUfficiale.intraprendente.chiaveTesto).testo).testo,
+                       ". Comanda l'avversario Ardan, ufficiale intraprendente")
+        // La notizia della riserva si risolve nelle sue quattro forme.
+        for chiave in ["notizia.riserva.frase", "notizia.riserva.frase_con_unita", "notizia.riserva.in_fila",
+                       "notizia.riserva.in_fila_con_unita"] {
+            XCTAssertTrue(testi.esiste(chiave), "manca \(chiave)")
+        }
+    }
 }

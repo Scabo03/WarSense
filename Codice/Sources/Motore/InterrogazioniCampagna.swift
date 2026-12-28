@@ -364,6 +364,10 @@ public struct VistaCampagna: Sendable {
         /// occupa; e al giocatore per prendere quello avversario, se lo occupa (01 §5.18.3; incarico 32).
         public let presaSubita: Int?
         public let presaInCorso: Int?
+        /// L'ufficiale che comanda il fronte avversario, con la sua fama (progetto d'insieme §5.4; incarico
+        /// 37): è ciò che chi gioca sa di lui dall'apertura della campagna. Nullo nelle campagne che non
+        /// dichiarano un ufficiale.
+        public let ufficialeAvversario: UfficialeDelFronte?
     }
 
     public var informazioneDiStato: InformazioneDiStato {
@@ -391,7 +395,8 @@ public struct VistaCampagna: Sendable {
                                    data: stato.data,
                                    giornateAllInverno: stato.calendario.map { max(0, $0.ultimaGiornata - stato.giorno) },
                                    presaSubita: giornateAllaPresa(da: parte.avversaria),
-                                   presaInCorso: giornateAllaPresa(da: parte))
+                                   presaInCorso: giornateAllaPresa(da: parte),
+                                   ufficialeAvversario: motore.ufficialeDelFronte(stato))
     }
 
     /// Le giornate che mancano alla più vicina presa di una parte, se ne ha una in corso.

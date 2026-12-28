@@ -566,6 +566,15 @@ public struct MotoreCampagna: Sendable {
                                stratega: vistaDelloStratega(stato, notiPerId: notiPerId))
     }
 
+    /// L'UFFICIALE CHE COMANDA IL FRONTE AVVERSARIO, con la fama che gli viene dalla propensione all'attacco
+    /// (progetto d'insieme §5.4; incarico 37). Nullo se la campagna non è della seconda edizione, se i valori
+    /// non dichiarano lo stratega, o se il fronte non ha un ufficiale noto.
+    public func ufficialeDelFronte(_ stato: StatoCampagna) -> UfficialeDelFronte? {
+        guard let regole = stato.regole, regole.secondaEdizione, let stratega = valoriCampagna.stratega,
+              let id = regole.ufficiale, let ufficiale = valori.ufficiali[id] else { return nil }
+        return UfficialeDelFronte(identificatore: id, fama: stratega.fama(per: ufficiale.propensioneAttacco))
+    }
+
     /// CIÒ CHE LO STRATEGA DI FRONTE RICEVE in più della vista (progetto d'insieme §5.3, §8.2; incarico 37):
     /// l'ufficiale del fronte coi suoi valori, la giornata, le giornate della presa, e i RICORDI — le
     /// formazioni ARMATE del giocatore che l'avversario non osserva ora ma ha osservato, con le giornate

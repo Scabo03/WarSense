@@ -373,8 +373,12 @@ final class PatriaTest: XCTestCase {
         XCTAssertFalse(lettura(mappa).contains("Torna all'inizio"))
         ambiente.segnali.azzeraAnnunciPronunciati()
         XCTAssertTrue(mappa.accessibilityPerformMagicTap())
+        // In coda, chi comanda il fronte avversario e la fama che ha (progetto d'insieme §5.4; incarico 37).
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.last?.testo,
-                       "Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 5")
+                       "Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 5"
+                       + ". Comanda l'avversario Velko, ufficiale prudente")
+        XCTAssertEqual(stato.regole?.ufficiale, "velko")
+        XCTAssertEqual(stato.regole?.edizione, RegoleDiCampagna.edizioneCorrente)
 
         // Una giornata, poi il ritorno in patria: la data è quella del fronte.
         mappa.chiudiGiornataPerProva()

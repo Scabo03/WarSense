@@ -269,3 +269,11 @@
 "genere.regno.voce.leva_cavalleria_manovrata" = "femminile";
 "genere.regno.voce.addestramento_mirato" = "maschile";
 "genere.regno.voce.mantenimento_addestramento" = "maschile";
+
+/* Gli ufficiali dei fronti avversari (progetto d'insieme §5.4; incarico 37): nomi inventati (00 §12), e i tre gradini della fama. */
+"ufficiale.nome.ardan" = "Ardan";
+"ufficiale.nome.velko" = "Velko";
+"ufficiale.nome.tisa" = "Tisa";
+"ufficiale.fama.prudente" = "prudente";
+"ufficiale.fama.intraprendente" = "intraprendente";
+"ufficiale.fama.irruente" = "irruente";
