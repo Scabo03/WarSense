@@ -378,12 +378,18 @@ def riordina(mappa, anno):
         e = attiva(etichetta="Conferma il riordino: spende la giornata", tipo="pulsante", ascolto=4.0, intere=True)
         s = sentito(e)
         riuscito = "riordina gli assetti" in s or "riordinano gli assetti" in s
-        diario("riordino", anno=anno, gruppo=gruppo["nome"], scelte=scelte, sentito=s, esito="riordinato" if riuscito else "NON RIORDINATO")
+        gia_cosi = "Nessun cambiamento" in s
+        diario("riordino", anno=anno, gruppo=gruppo["nome"], scelte=scelte, sentito=s,
+               esito="riordinato" if riuscito else "già così: gli sciami scelti sono quelli che ha" if gia_cosi else "NON RIORDINATO")
         if riuscito:
             CONTI["riordini"] += 1
             return True
         if "Annulla il riordino" in etichette():
             attiva(etichetta="Annulla il riordino", tipo="pulsante", ascolto=0.8)
+        if gia_cosi:
+            # Il gruppo porta ancora gli sciami scelti l'anno prima: non c'è nulla da riordinare, e la giornata resta.
+            CONTI["riordini_gia_fatti"] += 1
+            return False
         blocco("riordino non confermato", anno=anno, gruppo=gruppo["nome"], sentito=s)
     return False
 
@@ -876,21 +882,26 @@ def inverno(anno):
             chiudi_pannello()
 
     def ordina_le_leve(tutte):
-        ordinate = 0
-        for _ in range(12 if tutte else 1):
-            voci = [n for n in dict.fromkeys(etichette()) if n.startswith("Leva di") and "Costa:" in n and "Non si può ordinare" not in n]
-            if not voci:
+        """Le leve che la schermata dice di poter ordinare: una per voce, e nell'ultima schermata finché ce n'è.
+        Le voci si rileggono dopo ogni ordine: una leva ordinata toglie risorse alle altre, e una voce letta
+        prima può non essere più ordinabile."""
+        ordinate, provate = 0, set()
+        for _ in range(24 if tutte else 6):
+            voci = [n for n in dict.fromkeys(etichette())
+                    if n.startswith("Leva di") and "Costa:" in n and "Non si può ordinare" not in n]
+            voce = next((v for v in voci if tutte or v.split(".")[0] not in provate), None)
+            if voce is None:
                 break
-            for voce in voci:
-                e = attiva(prefisso=voce.split(".")[0] + ".", tipo="pulsante", ascolto=2.2, intere=True)
-                s = sentito(e)
-                diario("leva", anno=anno, voce=voce.split(".")[0], sentito=s)
-                if "ordinat" in s:
-                    ordinate += 1
-                    CONTI["leve_ordinate"] += 1
-                else:
-                    blocco("leva non confermata", anno=anno, voce=voce, sentito=s)
-                    return ordinate
+            provate.add(voce.split(".")[0])
+            e = attiva(prefisso=voce.split(".")[0] + ".", tipo="pulsante", ascolto=2.2, intere=True)
+            s = sentito(e)
+            diario("leva", anno=anno, voce=voce.split(".")[0], sentito=s)
+            if "ordinat" in s:
+                ordinate += 1
+                CONTI["leve_ordinate"] += 1
+            else:
+                blocco("leva non confermata", anno=anno, voce=voce, sentito=s)
+                break
         return ordinate
 
     ordina_le_leve(False)

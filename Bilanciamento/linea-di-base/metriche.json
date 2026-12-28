@@ -41,9 +41,9 @@
   "versione_valori": "0.19.0"
  },
  "origine": {
-  "commit": "4d0633a+modifiche",
-  "data": "2026-12-28 00:59:10",
-  "secondi_delle_corse": 175.9,
+  "commit": "4ce4cd8",
+  "data": "2026-12-28 01:30:34",
+  "secondi_delle_corse": 166.2,
   "impronta_dei_profili": "09504e061379df54",
   "impronta_del_piano": "57bdac6dc0698ecc",
   "righe": 99000

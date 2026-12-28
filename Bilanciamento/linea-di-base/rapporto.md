@@ -1,6 +1,6 @@
 # Rapporto di bilanciamento
 
-Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `4d0633a+modifiche`, valori 0.19.0, modalità a sciami. Piano: 11 profili per 200 semi per 10 anni nel tronco, 15 bivi; 9900 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
+Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `4ce4cd8`, valori 0.19.0, modalità a sciami. Piano: 11 profili per 200 semi per 10 anni nel tronco, 15 bivi; 9900 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
 
 Le percentuali delle campagne sono sul numero delle campagne aperte; quelle delle battaglie sulle battaglie concluse. «Decise» sono le campagne finite per presa o per annientamento. Le forze sono in atomi delle formazioni armate, le unità sono le formazioni armate.
 
