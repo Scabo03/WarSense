@@ -84,7 +84,8 @@ public enum PonteRegnoCampagna {
                                 edizione: Int? = nil,
                                 ufficiale: IdentificatoreDati? = nil,
                                 riserva: ForzeDelRegno? = nil,
-                                giornateDiViaggio: Int? = nil) throws -> ScenarioCampagna {
+                                giornateDiViaggio: Int? = nil,
+                                nomiPerLAvversario: Int? = nil) throws -> ScenarioCampagna {
         guard case .sciami(let tutte, _) = forze else { throw Errore.forzeDiAltraModalita }
         var nemiche: [FormazioneDelRegno]? = avversarie.map { $0.sulFronteInPrimavera }
         if let nemiche, !nemiche.contains(where: { $0.categoria.eArmata }) {
@@ -245,12 +246,28 @@ public enum PonteRegnoCampagna {
             }
         }
 
+        // I NOMI CHE RESTANO ALL'AVVERSARIO (01 §5.6.0.4; incarico 37). Il regno ne lascia `nomiPerLAvversario`
+        // a ogni fronte; quelli che l'avversario di quest'anno non usa restano riservati per tutta la campagna,
+        // sicché dividendo i propri gruppi il giocatore non torni in patria con più unità di quante il regno
+        // ne può tenere, e l'anno dopo i nomi bastino ancora. L'avversario prende i suoi dal fondo della lista
+        // (`FabbricaCampagna`), e i gruppi che nascono sul fronte dal principio: si riservano i nomi liberi
+        // che stanno subito sopra quelli dell'avversario, sicché né gli uni né gli altri cambiano nome.
+        var riservatiInPiu: [IdentificatoreDati] = []
+        if let lasciati = nomiPerLAvversario {
+            let servono = gruppiAvversari.count + arriviAvversari.count
+            let delRegno = Set(formazioni.map(\.nome)).union(inArrivo.map(\.nome)).union(restano.map(\.nome))
+            let liberi = valori.nomiGruppi.filter { !delRegno.contains($0) }
+            // Mai più di quanti ne avanzano dopo aver dato all'avversario i suoi.
+            let quanti = max(0, min(lasciati - servono, liberi.count - servono))
+            riservatiInPiu = Array(liberi.dropLast(servono).suffix(quanti))
+        }
+
         return ScenarioCampagna(mappa: base.mappa, gruppiGiocatore: gruppi,
                                 gruppiAvversario: gruppiAvversari,
                                 forzeNemiche: base.forzeNemiche,
                                 struttureDiRifornimento: base.struttureDiRifornimento,
                                 calendario: calendario,
-                                nomiRiservati: restano.map(\.nome),
+                                nomiRiservati: restano.map(\.nome) + riservatiInPiu,
                                 arrivi: arrivi,
                                 regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione,
                                                          edizione: edizione, ufficiale: secondaEdizione ? ufficiale : nil),
@@ -273,7 +290,8 @@ public enum PonteRegnoCampagna {
             edizione: valori.stratega == nil ? nil : RegoleDiCampagna.edizioneCorrente,
             ufficiale: valoriRegno.avversari.ufficiale(del: fronte),
             riserva: avversario?.riserva,
-            giornateDiViaggio: valoriRegno.giornateDiViaggio)
+            giornateDiViaggio: valoriRegno.giornateDiViaggio,
+            nomiPerLAvversario: valoriRegno.nomiPerLAvversario)
     }
 
     /// LA REGOLA D'APERTURA (01 §5.2.1.1; incarico 36): a ciascuna formazione, nell'ordine dato, la sua

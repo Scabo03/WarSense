@@ -1,0 +1,19 @@
+compilato in 32.0 s
+corse.corse=200,righe=2000,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=2.2
+corse.corse=200,righe=2000,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=3.6
+quartier_generale_avversario_scoperto: RITROVATO sulla variante che lo rimette, e assente dal gioco (aperture_col_quartier_generale_avversario_scoperto: gioco 0, variante 1347)
+corse.corse=200,righe=2000,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=2.5
+corse.corse=200,righe=2000,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=1.5
+quartier_generale_preso_senza_battaglia: RITROVATO sulla variante che lo rimette, e assente dal gioco (prese_senza_battaglia: gioco 0, variante 398)
+corse.corse=100,righe=1000,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=2.0
+chi_aspetta_non_combatte_mai: RITROVATO sul gioco com'è (attese_senza_battaglia_pct: gioco 79.6)
+corse.corse=100,righe=1000,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=2.6
+ordini_per_dodici_giornate: RITROVATO sul gioco com'è (anni_senza_battaglie_pct: gioco 83.4)
+scritto /Users/lucascabini/Developer/WarSense/Bilanciamento/ultima-corsa/difetti-noti/difetti-noti.md
+uscita: 0

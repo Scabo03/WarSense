@@ -391,9 +391,12 @@ public struct MotoreRegno: Sendable {
                 if let bersaglio = lavoro.bersaglio { mantenuti.insert(bersaglio) }
             }
         }
+        // Il tetto vale per il regno del giocatore, che prende i nomi dalla lista chiusa: l'avversario ha i
+        // propri nomi interni, e sul fronte riceve quelli che la lista gli lascia.
         let primavera = stato.forze.dopoLaPrimavera(reclute: reclute, miglioramenti: migliorie,
                                                     mantenuti: mantenuti, anno: stato.anno,
-                                                    nomi: nomi ?? valori.nomiDelleUnita)
+                                                    nomi: nomi ?? valori.nomiDelleUnita,
+                                                    tetto: nomi == nil ? valori.tettoDelleUnita : nil)
         stato.forze = primavera.forze
         stato.lavori = []
         stato.entrataDellAnno = .vuote

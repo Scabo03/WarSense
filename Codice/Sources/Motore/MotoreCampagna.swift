@@ -502,10 +502,15 @@ public struct MotoreCampagna: Sendable {
     /// giornata; un ricordo la cui casella l'avversario osserva senza più trovarvi nessuno si cancella —
     /// sa che non c'è più —; e un ricordo più vecchio delle giornate dei valori si perde. Soltanto nelle
     /// campagne della seconda edizione, e soltanto se i valori dichiarano lo stratega.
-    func ricordaLeFormazioni(_ stato: inout StatoCampagna) {
+    ///
+    /// Il ricordo si prende DUE volte nella giornata: prima che le marce avanzino (`soloNota`), per ciò che
+    /// l'avversario ha osservato mentre decideva — altrimenti un gruppo che vede una formazione e se ne
+    /// allontana la dimenticherebbe nella stessa giornata in cui l'ha vista —, e a marce avanzate, quando si
+    /// aggiorna ciò che ancora si osserva e si cancella ciò che non c'è più.
+    func ricordaLeFormazioni(_ stato: inout StatoCampagna, soloNota: Bool = false) {
         guard stato.secondaEdizione, let stratega = valoriCampagna.stratega else { return }
         var ricordi = stato.ricordiAvversari ?? []
-        let viste = caselleOsservate(da: .avversario, stato: stato)
+        let viste = soloNota ? [] : caselleOsservate(da: .avversario, stato: stato)
         var noti = Set<IdGruppo>()
         for g in stato.gruppi(di: .giocatore) where notaAllAvversario(g, stato: stato) {
             noti.insert(g.id)
@@ -514,10 +519,12 @@ public struct MotoreCampagna: Sendable {
             if let posto = ricordi.firstIndex(where: { $0.gruppo == g.id }) { ricordi[posto] = ricordo }
             else { ricordi.append(ricordo) }
         }
-        ricordi.removeAll { ricordo in
-            if noti.contains(ricordo.gruppo) { return false }
-            if viste.contains(ricordo.casella) { return true }
-            return stato.giorno - ricordo.giorno >= stratega.memoriaGiornate
+        if !soloNota {
+            ricordi.removeAll { ricordo in
+                if noti.contains(ricordo.gruppo) { return false }
+                if viste.contains(ricordo.casella) { return true }
+                return stato.giorno - ricordo.giorno >= stratega.memoriaGiornate
+            }
         }
         ricordi.sort { $0.gruppo < $1.gruppo }
         if !ricordi.isEmpty || stato.ricordiAvversari != nil { stato.ricordiAvversari = ricordi }
@@ -1295,6 +1302,8 @@ public struct MotoreCampagna: Sendable {
         // l'imboscata scatta solo all'ingresso di un gruppo armato (01 §5.11), non su chi vi
         // stava già. Si legge sullo stato prima che le marce settino le nuove posizioni.
         let posizioniPrima = stato.gruppi.mapValues { $0.posizione }
+        // Ciò che l'avversario ha osservato nella giornata, prima che qualcuno si muova (incarico 37).
+        ricordaLeFormazioni(&stato, soloNota: true)
         eventi.append(contentsOf: avanzaLeMarce(&stato))
         let arrivati = Set(stato.gruppi.compactMap { (id, g) -> IdGruppo? in
             posizioniPrima[id] != nil && posizioniPrima[id] != g.posizione ? id : nil

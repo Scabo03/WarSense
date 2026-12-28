@@ -1,0 +1,11 @@
+traguardi: 18 letti su linea-di-base, 2 raggiunti, 10 da raggiungere, 8 rifiuti
+traguardi: RIFIUTO — prese_senza_battaglia: vale 553, fascia al più 49: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — sciame_di_gruppi_piccoli_diretto: vale 28.3, fascia al più 20: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — specchio_dai_due_capi: la corsa non contiene specchio/fronte_guado/scarto_fra_i_due_capi, specchio/fronte_istmo/scarto_fra_i_due_capi, specchio/fronte_pianura_lunga/scarto_fra_i_due_capi
+traguardi: RIFIUTO — freno_alla_crescita_del_metodico: vale 2.28, fascia al più 1.99: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — le_notizie_contano: vale 3.6, fascia almeno 10: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — chi_gioca_male_perde: vale 2.6, fascia da 20 a 50: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — chi_difende_viene_attaccato: vale 50.0, fascia al più 50: è raggiunto, e il file lo dichiara da raggiungere
+traguardi: RIFIUTO — a_condotta_pari_qualcosa_si_decide: la corsa non contiene specchio/fronte_guado/condotta_pari/inverno_pct, specchio/fronte_istmo/condotta_pari/inverno_pct, specchio/fronte_pianura_lunga/condotta_pari/inverno_pct
+scritto /Users/lucascabini/Developer/WarSense/Bilanciamento/linea-di-base/traguardi.md
+uscita: 1

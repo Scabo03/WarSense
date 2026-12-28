@@ -14,9 +14,23 @@
   "soglia": 0
  },
  {
+  "identificatore": "quartier_generale_preso_senza_battaglia",
+  "stato": "corretto",
+  "descrizione": "Il presidio avversario lascia il proprio quartier generale per marciare su quello del giocatore, e un gruppo del giocatore vi entra senza combattere: una campagna su cinque alla build 36 (da 303 a 553 prese senza battaglia su 2 000 campagne, secondo il profilo). Corretto nell'incarico 37 con lo stratega di fronte, il cui presidio non esce. La variante di laboratorio fa nascere le campagne con la prima edizione delle regole: la condotta a pesi, senza ufficiale, senza la riserva che accorre, col passo delle colonne di allora.",
+  "profili": [
+   "metodico",
+   "diretto"
+  ],
+  "anni": 10,
+  "semi": 100,
+  "variante": "regole_di_prima",
+  "grandezza": "prese_senza_battaglia",
+  "soglia": 50
+ },
+ {
   "identificatore": "chi_aspetta_non_combatte_mai",
   "stato": "presente",
-  "descrizione": "Il giocatore che arriva accanto al quartier generale avversario e aspetta non combatte più: il presidio non esce, e la campagna finisce con l'inverno (S32c). La grandezza: di tutte le attese — le campagne in cui un gruppo armato resta accanto al quartier generale avversario per almeno trenta chiusure di giornata — quante finiscono con l'inverno senza una battaglia da quando l'attesa comincia. È il gioco di oggi: lo correggerà lo stratega dell'avversario.",
+  "descrizione": "Il giocatore che arriva accanto al quartier generale avversario e aspetta non combatte più: il presidio non esce, e la campagna finisce con l'inverno (S32c). La grandezza: di tutte le attese — le campagne in cui un gruppo armato resta accanto al quartier generale avversario per almeno trenta chiusure di giornata — quante finiscono con l'inverno senza una battaglia da quando l'attesa comincia. È ancora il gioco di oggi. Lo stratega di fronte dell'incarico 37 non l'ha tolto, e per scelta: ogni uscita del presidio regalava il quartier generale (178 prese senza battaglia sul guado con la sortita accesa). Lo toglie il cantiere 3 del progetto d'insieme, che dà un costo all'attesa.",
   "profili": [
    "attendista"
   ],

@@ -1,0 +1,8 @@
+Il cancello dei traguardi visto rifiutare (incarico 37). Guasto di proposito: il traguardo «prese_senza_battaglia», dichiarato raggiunto, con la fascia stretta a un massimo di -1 — come se il gioco fosse tornato a regalare i quartieri generali.
+
+$ python3 scripts/bilanciamento.py traguardi Bilanciamento/ultima-corsa --senza-compilare
+traguardi: 20 letti su ultima-corsa, 7 raggiunti, 12 da raggiungere, 1 rifiuti
+traguardi: RIFIUTO — prese_senza_battaglia: vale 0, fascia al più -1: dichiarato raggiunto, ma è fuori dalla fascia
+scritto /Users/lucascabini/Developer/WarSense/Bilanciamento/ultima-corsa/traguardi.md
+
+uscita: 1

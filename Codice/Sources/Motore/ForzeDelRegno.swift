@@ -466,13 +466,14 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
     /// reparto per leva (RDA-166): quella pronta in primavera parte con le altre; quelle pronte in
     /// estate e in autunno raggiungono il quartier generale a campagna aperta (01 §5.2.1, §5.17.1);
     /// quella pronta con l'inverno successivo resta in patria. Ciascuna riceve il prossimo nome
-    /// libero della lista e lo conserva; se i nomi sono tutti in uso le reclute si uniscono
-    /// all'ultima formazione armata. Riunire le reclute a un altro gruppo o tenerle distinte è una
+    /// libero della lista e lo conserva; se i nomi sono tutti in uso, o le formazioni sono già quante il
+    /// `tetto` ne ammette (i nomi che restano all'avversario non si prendono: incarico 37), le reclute si
+    /// uniscono all'ultima formazione armata. Riunire le reclute a un altro gruppo o tenerle distinte è una
     /// scelta che il giocatore compie sulla mappa (01 §5.6.0.2, §5.6.0.3).
     public func dopoLaPrimavera(reclute: [(effetto: EffettoMilitare, pronto: Stagione)],
                                 miglioramenti: [(bersaglio: BersaglioMilitare, miglioramento: IdentificatoreDati)],
                                 mantenuti: Set<BersaglioMilitare>,
-                                anno: Int, nomi: [IdentificatoreDati])
+                                anno: Int, nomi: [IdentificatoreDati], tetto: Int? = nil)
         -> (forze: ForzeDelRegno, ingressi: [IngressoNelleForze], migliorati: [ElementoDelleForze],
             perduti: [ElementoDelleForze]) {
         var formazioni = self.formazioni
@@ -508,7 +509,8 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
             }
             guard !reparti.isEmpty else { continue }
             let inUso = Set(formazioni.map(\.nome))
-            if let libero = Self.nomeLibero(fra: nomi, da: prossimo, inUso: inUso) {
+            let sottoIlTetto = formazioni.count < (tetto ?? Int.max) || !formazioni.contains { $0.categoria.eArmata }
+            if sottoIlTetto, let libero = Self.nomeLibero(fra: nomi, da: prossimo, inUso: inUso) {
                 prossimo = libero.dopo
                 formazioni.append(FormazioneDelRegno(nome: libero.nome, categoria: .armato,
                                                      composizione: reparti, arrivo: stagione))

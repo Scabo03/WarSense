@@ -41,6 +41,12 @@ echo "== 0d/3 Cancello delle deleghe: nessun documento che prescrive lascia una 
 # scrive. Rifiuta le formule che rimandano una scelta a lui nei documenti che prescrivono.
 python3 "$RADICE/scripts/controlla-deleghe.py"
 
+echo "== 0e/3 Cancello dei traguardi: la linea di base del bilanciamento sta nelle fasce dichiarate (incarico 37) =="
+# I traguardi dei cantieri del progetto d'insieme (`Bilanciamento/traguardi.json`), letti sulle metriche della
+# linea di base committata: rifiuta il traguardo dichiarato raggiunto che è fuori dalla fascia e quello
+# dichiarato da raggiungere che vi è dentro. Non fa correre nulla: legge un file, in meno di un secondo.
+python3 "$RADICE/scripts/bilanciamento.py" traguardi --senza-compilare
+
 echo "== 1/3 Collaudo del pacchetto (Motore, Dati, Sessione, Segnali, Verifica, Confini) =="
 # Nessuna pipe: con `set -o pipefail` il fallimento si propaga comunque, ma senza
 # pipe l'uscita del collaudo arriva intera a chi legge.

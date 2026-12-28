@@ -716,6 +716,83 @@ def ritrova(args):
     return 1 if falliti else 0
 
 
+def traguardi(args):
+    """IL CANCELLO DEI TRAGUARDI (progetto d'insieme §9, §10.1; incarico 37).
+
+    `Bilanciamento/traguardi.json` dichiara, per ogni cantiere, le grandezze del rapporto con la fascia in cui
+    devono stare e lo stato: «raggiunto» oppure «da_raggiungere». Il cancello legge le metriche di una corsa —
+    quelle della linea di base, se non gli si dà una cartella — e RIFIUTA due stati sbagliati: un traguardo
+    dichiarato raggiunto la cui grandezza è fuori dalla fascia (il gioco è tornato indietro), e un traguardo
+    dichiarato da raggiungere la cui grandezza è dentro la fascia (il file non dice il vero: va dichiarato
+    raggiunto, perché da lì in poi sia sorvegliato). Rifiuta anche la grandezza che la corsa non contiene.
+
+    Una grandezza è una voce del rapporto appiattito («profili/metodico/prese_senza_battaglia»), oppure un
+    elenco di voci con la misura che se ne ricava: «scarto» (la maggiore meno la minore), «massimo», «minimo»,
+    «rapporto» (la prima divisa per la seconda), «differenza» (la prima meno la seconda).
+    """
+    file = BILANCIAMENTO / "traguardi.json"
+    dichiarati = json.loads(file.read_text(encoding="utf-8"))
+    cartella = pathlib.Path(args.argomento).resolve() if args.argomento else BILANCIAMENTO / "linea-di-base"
+    m = json.loads((cartella / "metriche.json").read_text(encoding="utf-8"), object_pairs_hook=collections.OrderedDict)
+    piatto = appiattisci(m)
+    righe, rifiuti = [], []
+    for voce in dichiarati["traguardi"]:
+        nome, stato = voce["identificatore"], voce["stato"]
+        if stato not in ("raggiunto", "da_raggiungere"):
+            rifiuti.append(f"{nome}: stato «{stato}» sconosciuto")
+            continue
+        voci = voce["grandezza"] if isinstance(voce["grandezza"], list) else [voce["grandezza"]]
+        mancanti = [v for v in voci if piatto.get(v) is None]
+        if mancanti:
+            rifiuti.append(f"{nome}: la corsa non contiene {', '.join(mancanti)}")
+            continue
+        valori = [piatto[v] for v in voci]
+        misura = voce.get("misura", "valore")
+        if misura == "valore" and len(valori) == 1:
+            valore = valori[0]
+        elif misura == "scarto":
+            valore = round(max(valori) - min(valori), 2)
+        elif misura == "massimo":
+            valore = max(valori)
+        elif misura == "minimo":
+            valore = min(valori)
+        elif misura == "rapporto" and len(valori) == 2 and valori[1]:
+            valore = round(valori[0] / valori[1], 2)
+        elif misura == "differenza" and len(valori) == 2:
+            valore = round(valori[0] - valori[1], 2)
+        else:
+            rifiuti.append(f"{nome}: misura «{misura}» non applicabile a {len(valori)} voci")
+            continue
+        minimo, massimo = voce.get("minimo"), voce.get("massimo")
+        dentro = (minimo is None or valore >= minimo) and (massimo is None or valore <= massimo)
+        fascia = (f"da {minimo} a {massimo}" if minimo is not None and massimo is not None
+                  else f"almeno {minimo}" if minimo is not None else f"al più {massimo}")
+        if stato == "raggiunto" and not dentro:
+            esito = "RIFIUTATO: dichiarato raggiunto, ma fuori dalla fascia"
+            rifiuti.append(f"{nome}: vale {valore}, fascia {fascia}: dichiarato raggiunto, ma è fuori dalla fascia")
+        elif stato == "da_raggiungere" and dentro:
+            esito = "RIFIUTATO: dichiarato da raggiungere, ma è dentro la fascia"
+            rifiuti.append(f"{nome}: vale {valore}, fascia {fascia}: è raggiunto, e il file lo dichiara da raggiungere")
+        else:
+            esito = "raggiunto" if dentro else "da raggiungere"
+        righe.append([voce["cantiere"], nome, fascia, valore, esito])
+    origine = m.get("origine", {})
+    testo = ["# I traguardi dei cantieri", "",
+             f"Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `{cartella.name}` "
+             f"(commit `{origine.get('commit')}`, del {origine.get('data')}).", "",
+             tabella(["cantiere", "traguardo", "fascia", "vale", "esito"], righe), ""]
+    for voce in dichiarati["traguardi"]:
+        testo += [f"**{voce['identificatore']}** — {voce['descrizione']}", ""]
+    (cartella / "traguardi.md").write_text("\n".join(testo), encoding="utf-8")
+    raggiunti = sum(1 for r in righe if r[4] == "raggiunto")
+    print(f"traguardi: {len(righe)} letti su {cartella.name}, {raggiunti} raggiunti, "
+          f"{sum(1 for r in righe if r[4] == 'da raggiungere')} da raggiungere, {len(rifiuti)} rifiuti")
+    for r in rifiuti:
+        print(f"traguardi: RIFIUTO — {r}")
+    print(f"scritto {cartella / 'traguardi.md'}")
+    return 1 if rifiuti else 0
+
+
 # ------------------------------------------------------------------ i comandi
 
 def impronta(file):
@@ -746,7 +823,8 @@ def scrivi(cartella, m):
 
 def main():
     analizzatore = argparse.ArgumentParser(description="Il bilanciamento in uno strumento solo.")
-    analizzatore.add_argument("comando", choices=["corri", "rapporto", "confronta", "base", "ritrova", "specchio"])
+    analizzatore.add_argument("comando", choices=["corri", "rapporto", "confronta", "base", "ritrova", "specchio",
+                                                   "traguardi"])
     analizzatore.add_argument("argomento", nargs="?")
     analizzatore.add_argument("--piano", type=pathlib.Path, default=BILANCIAMENTO / "piano.json")
     analizzatore.add_argument("--profili", type=pathlib.Path, default=BILANCIAMENTO / "profili.json")
@@ -756,6 +834,8 @@ def main():
     args = analizzatore.parse_args()
     args.piano, args.profili, args.uscita = args.piano.resolve(), args.profili.resolve(), args.uscita.resolve()
 
+    if args.comando == "traguardi":
+        return traguardi(args)
     if args.comando == "rapporto":
         cartella = pathlib.Path(args.argomento or args.uscita).resolve()
         intestazione, anni = leggi(cartella)

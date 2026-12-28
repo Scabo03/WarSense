@@ -545,6 +545,69 @@ final class RegniAvversariTest: XCTestCase {
         XCTAssertEqual(dopo.forze(sul: "istmo"), prima.forze(sul: "istmo"))
     }
 
+    /// I NOMI DELLA LISTA CHIUSA BASTANO SEMPRE ALL'AVVERSARIO (01 §5.6.0.4; incarico 37). Il regno del
+    /// giocatore non prende mai gli ultimi nomi che i valori lasciano all'avversario: raggiunto il tetto le
+    /// reclute confluiscono, e la campagna nasce anche se il giocatore tiene in patria tutte le sue unità tranne
+    /// una. Il guasto di proposito è il regno di prima, senza il tetto: ventuno unità, venti in patria, e al
+    /// presidio, alla ricognizione, alla formazione non armata e alla riserva dell'avversario restano tre nomi
+    /// — è la corsa `diretto:42:quanti_gruppi:tre` del bilanciamento, che si fermava alla nascita della campagna.
+    func test_incarico_37_i_nomi_della_lista_chiusa_bastano_sempre_all_avversario() throws {
+        let stato = try motore.statoIniziale()
+        let lasciati = try XCTUnwrap(valoriRegno.nomiPerLAvversario)
+        let tetto = try XCTUnwrap(valoriRegno.tettoDelleUnita)
+        XCTAssertEqual(tetto, valoriRegno.nomiDelleUnita.count - lasciati)
+        let leggera = Reparto(archetipo: "fanteria_leggera", atomi: 6, ripartizione: [6])
+        /// Un regno di tante unità armate, tutte in patria tranne la prima.
+        func regno(di quante: Int) -> ForzeDelRegno {
+            .sciami(formazioni: valoriRegno.nomiDelleUnita.prefix(quante).enumerated().map { indice, nome in
+                FormazioneDelRegno(nome: nome, categoria: .armato, composizione: [leggera], inPatria: indice > 0)
+            }, prossimoNome: quante)
+        }
+        let fronte = try XCTUnwrap(valoriRegno.fronte("guado"))
+        let avversario = try XCTUnwrap(stato.regnoAvversario)
+        func scenario(_ forze: ForzeDelRegno, lasciati: Int?) throws -> ScenarioCampagna {
+            try PonteRegnoCampagna.scenario(
+                delFronte: MotoreRegno.base(del: fronte), forze: forze, avversarie: avversario.forze(sul: "guado"),
+                calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: valoriRegno.giornatePerStagione),
+                valori: valoriCampagna, edizione: RegoleDiCampagna.edizioneCorrente,
+                ufficiale: valoriRegno.avversari.ufficiale(del: "guado"), riserva: avversario.riserva,
+                giornateDiViaggio: valoriRegno.giornateDiViaggio, nomiPerLAvversario: lasciati)
+        }
+        let archetipi = Set(valori.archetipi.keys)
+
+        // Al tetto la campagna nasce: l'avversario ha i suoi quattro nomi, e quelli che non usa restano riservati.
+        let alTetto = try scenario(regno(di: tetto), lasciati: lasciati)
+        XCTAssertEqual(alTetto.gruppiAvversario.count + alTetto.arriviAvversari.count, 4)
+        XCTAssertEqual(alTetto.nomiRiservati.count, (tetto - 1) + (lasciati - 4), "le unità in patria, e i nomi lasciati che quest'anno non servono")
+        let campagna = try FabbricaCampagna.crea(scenario: alTetto, valori: valoriCampagna, archetipiNoti: archetipi)
+        XCTAssertEqual(campagna.gruppi(di: .avversario).count, 3)
+        XCTAssertEqual(campagna.arriviInAttesa?.filter { $0.diChi == .avversario }.count, 1)
+        let nomiSulFronte = campagna.gruppiOrdinati.map(\.nome) + (campagna.arriviInAttesa ?? []).map(\.nome)
+        XCTAssertEqual(Set(nomiSulFronte).count, nomiSulFronte.count)
+        XCTAssertTrue(Set(nomiSulFronte).isDisjoint(with: alTetto.nomiRiservati))
+        // E sul fronte il giocatore non può più dividere: nessun nome è libero per un gruppo che nasce.
+        XCTAssertNil(MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna).prossimoNomeLibero(campagna))
+
+        // Raggiunto il tetto le reclute confluiscono nell'ultima formazione armata; un'unità sotto, nascono.
+        let leva: [(effetto: EffettoMilitare, pronto: Stagione)] = [(.reclutaReparto(archetipo: "fanteria_leggera", atomi: 6), .primavera)]
+        let piena = regno(di: tetto).dopoLaPrimavera(reclute: leva, miglioramenti: [], mantenuti: [], anno: 2,
+                                                    nomi: valoriRegno.nomiDelleUnita, tetto: tetto)
+        XCTAssertEqual(piena.forze.formazioni.count, tetto)
+        XCTAssertEqual(piena.ingressi.map(\.confluite), [true])
+        XCTAssertEqual(piena.forze.formazioni.last?.atomiTotali, 12)
+        let quasi = regno(di: tetto - 1).dopoLaPrimavera(reclute: leva, miglioramenti: [], mantenuti: [], anno: 2,
+                                                        nomi: valoriRegno.nomiDelleUnita, tetto: tetto)
+        XCTAssertEqual(quasi.forze.formazioni.count, tetto)
+        XCTAssertEqual(quasi.ingressi.map(\.confluite), [false])
+
+        // IL GUASTO DI PROPOSITO: il regno di prima, senza tetto, con ventuno unità.
+        let troppe = regno(di: valoriRegno.nomiDelleUnita.count - 3)
+        XCTAssertThrowsError(try FabbricaCampagna.crea(scenario: try scenario(troppe, lasciati: nil), valori: valoriCampagna,
+                                                       archetipiNoti: archetipi)) {
+            XCTAssertEqual($0 as? FabbricaCampagna.ErroreScenario, .nomiInsufficienti(richiesti: 4, disponibili: 3))
+        }
+    }
+
     // MARK: - 01 §5.9.1.7 e la decisione del 4 dicembre: le notizie
 
     func test_01_5_9_1_1_le_notizie_arrivano_a_ogni_schermata_e_con_la_primavera_una_per_fronte() throws {

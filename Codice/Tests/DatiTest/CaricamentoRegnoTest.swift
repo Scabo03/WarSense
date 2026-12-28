@@ -404,6 +404,66 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertEqual(try carica { $0["avversari"] = ["quota_entrata": 0.5] }.avversari.quotaEntrata, Scalato(millesimi: 500))
     }
 
+    /// I VALORI DEL PROGETTO D'INSIEME (incarico 37): la riserva del governo avversario e la sua quota, gli
+    /// ufficiali dei fronti, le giornate di viaggio dalla patria, i nomi lasciati all'avversario. Di fabbrica
+    /// si caricano; guasti, ciascuno è respinto con la propria voce.
+    func test_incarico_37_la_riserva_gli_ufficiali_il_viaggio_e_i_nomi_dell_avversario_si_caricano_e_i_guasti_sono_respinti() throws {
+        let fabbrica = try carica { _ in }
+        XCTAssertEqual(fabbrica.avversari.quotaRiserva, Scalato(millesimi: 500), "metà di ciò che il regno ha in armi")
+        XCTAssertEqual(fabbrica.avversari.riservaIniziale.count, 1)
+        XCTAssertEqual(fabbrica.avversari.riservaIniziale.first?.composizione.reduce(0) { $0 + $1.atomi }, 36)
+        XCTAssertEqual(fabbrica.avversari.ufficiali.map(\.fronte), ["guado", "istmo", "pianura_lunga"])
+        XCTAssertEqual(fabbrica.avversari.ufficiale(del: "guado"), "ardan")
+        XCTAssertNil(fabbrica.avversari.ufficiale(del: "altrove"))
+        XCTAssertEqual(fabbrica.giornateDiViaggio, 5)
+        XCTAssertEqual(fabbrica.nomiPerLAvversario, 6)
+        XCTAssertEqual(fabbrica.tettoDelleUnita, fabbrica.nomiDelleUnita.count - 6)
+        func avversari(_ modifica: @escaping (inout [String: Any]) -> Void) -> (inout [String: Any]) -> Void {
+            { copia in
+                var a = copia["avversari"] as! [String: Any]
+                modifica(&a)
+                copia["avversari"] = a
+            }
+        }
+        // La quota della riserva è una parte del tutto.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.quota_riserva", avversari { $0["quota_riserva"] = 1.5 })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.quota_riserva", avversari { $0["quota_riserva"] = -0.1 })
+        // La riserva iniziale è fatta di formazioni coerenti: archetipi noti, sciami ammessi.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.riserva_iniziale", avversari {
+            $0["riserva_iniziale"] = [["categoria": "armato", "composizione": [["archetipo": "ignoto", "atomi": 6]]]]
+        })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.riserva_iniziale", avversari {
+            $0["riserva_iniziale"] = [["categoria": "armato", "composizione": [["archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [5]]]]]
+        })
+        // Un ufficiale per fronte, di un fronte che esiste.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.ufficiali", avversari {
+            $0["ufficiali"] = [["fronte": "altrove", "ufficiale": "ardan"]]
+        })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.ufficiali", avversari {
+            $0["ufficiali"] = [["fronte": "guado", "ufficiale": "ardan"], ["fronte": "guado", "ufficiale": "tisa"]]
+        })
+        // Il viaggio dura almeno una giornata.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "giornate_di_viaggio") { $0["giornate_di_viaggio"] = 0 }
+        // I nomi lasciati all'avversario: non meno di quanti ne servono al fronte che ne chiede di più (due
+        // formazioni non armate, un'armata, la riserva, le reclute dell'estate e dell'autunno), e non tanti
+        // da togliere al regno i nomi delle formazioni con cui comincia.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "nomi_per_l_avversario") { $0["nomi_per_l_avversario"] = 5 }
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "nomi_per_l_avversario") {
+            $0["nomi_per_l_avversario"] = fabbrica.nomiDelleUnita.count - fabbrica.forzeIniziali.count + 1
+        }
+        XCTAssertEqual(try carica { $0["nomi_per_l_avversario"] = 7 }.nomiPerLAvversario, 7)
+        XCTAssertNil(try carica { $0.removeValue(forKey: "nomi_per_l_avversario") }.tettoDelleUnita, "senza la voce, il tetto è la lista")
+        // Un ufficiale che i valori del gioco non conoscono, quando il caricatore li riceve.
+        XCTAssertThrowsError(try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
+                                                        miglioramentiNoti: miglioramenti, assetti: assetti,
+                                                        ufficialiNoti: ["ardan", "velko"])) {
+            XCTAssertEqual(($0 as? ErroreDati)?.voce, "avversari.ufficiali")
+        }
+        XCTAssertNoThrow(try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
+                                                    miglioramentiNoti: miglioramenti, assetti: assetti,
+                                                    ufficialiNoti: ["ardan", "velko", "tisa"]))
+    }
+
     /// UNA NOTIZIA NON PUÒ ESSERE CERTA (01 §5.9.1.7): un livello col passo minore di due dichiarerebbe
     /// un numero solo, e il caricatore lo rifiuta col proprio errore. Gli altri guasti dei livelli —
     /// nessuno, il fondo che non comincia da zero, soglie non crescenti, passi che si allargano, una
@@ -463,8 +523,15 @@ final class CaricamentoRegnoTest: XCTestCase {
         // Cinque formazioni iniziali e quattro nomi: una nascerebbe senza nome.
         attendiRifiuto(chiave: "errore.dati.nomi_gruppi_incoerenti", fileAtteso: CaricatoreRegno.fileDeiNomi,
                        nomi: .scritto(#"{ "chiavi": ["corvo", "lupo", "falco", "orso"] }"#)) { _ in }
-        let giusti = try carica(nomi: .scritto(#"{ "chiavi": ["corvo", "lupo", "falco", "orso", "cervo"] }"#)) { _ in }
+        // Cinque nomi bastano alle cinque formazioni con cui il regno comincia, dove i valori non ne lasciano
+        // all'avversario; con i sei che gli lasciano i valori di fabbrica (incarico 37) ne servono undici.
+        let cinque = #"{ "chiavi": ["corvo", "lupo", "falco", "orso", "cervo"] }"#
+        let giusti = try carica(nomi: .scritto(cinque)) { $0.removeValue(forKey: "nomi_per_l_avversario") }
         XCTAssertEqual(giusti.nomiDelleUnita, ["corvo", "lupo", "falco", "orso", "cervo"])
+        XCTAssertNil(giusti.tettoDelleUnita)
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "nomi_per_l_avversario", nomi: .scritto(cinque)) { _ in }
+        let undici = #"{ "chiavi": ["corvo", "lupo", "falco", "orso", "cervo", "lince", "aquila", "volpe", "gufo", "tasso", "lontra"] }"#
+        XCTAssertEqual(try carica(nomi: .scritto(undici)) { _ in }.tettoDelleUnita, 5)
     }
 
     // MARK: - Incarico 31: `miglioramenti.json`

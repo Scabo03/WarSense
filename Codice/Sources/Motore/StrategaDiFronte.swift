@@ -11,17 +11,20 @@ import Dati
 /// del suo compito.
 ///
 /// - **Il presidio.** Sul proprio quartier generale sta un gruppo armato, e finché il fronte ne ha uno il
-///   quartier generale non resta vuoto: se nessuno vi sta, vi torna il gruppo armato che arriva prima.
-/// - **La sortita.** Un gruppo armato esce contro una formazione armata nota entro il raggio dell'ufficiale
-///   quando non si vede in inferiorità — non conta più formazioni armate di quante il suo margine tollera,
-///   oppure sa il bersaglio senza provviste perché è lui a tagliarlo —, e quando il quartier generale resta
-///   tenuto. Chi presidia esce soltanto contro chi gli sta accanto, se nessun altro può prendergli il posto e
-///   se può essere di ritorno prima della presa.
+///   quartier generale non resta vuoto: chi vi sta lo tiene, e se nessuno vi sta vi torna il gruppo armato
+///   che arriva prima. Chi presidia non esce: i valori di ogni grado (`sortita_del_presidio`) lo vietano,
+///   perché le misure dell'incarico 37 hanno mostrato che ogni uscita del presidio regalava il quartier
+///   generale; la via resta nel codice, dietro quel valore.
 /// - **Il soccorso.** Chi sa occupato il proprio quartier generale vi torna per la via più breve in
-///   giornate, ed entra.
-/// - **L'offensiva.** I gruppi armati che non servono al presidio marciano sul quartier generale del
-///   giocatore girando attorno alle formazioni armate che conoscono; lo prendono se lo sanno libero, lo
-///   assaltano se è tenuto e non si vedono in inferiorità, altrimenti gli stanno davanti.
+///   giornate, ed entra; il gruppo battuto che vi sta ancora confluisce in chi arriva, o gli fa posto.
+/// - **La dottrina dell'ufficiale**, per ciò che non serve al presidio, secondo la sua fama
+///   (`ValoriStratega.Grado`): il *prudente* riunisce tutto al presidio; l'*intraprendente* marcia sul
+///   quartier generale del giocatore finché lo crede libero, vi entra, e se lo sa tenuto torna a coprire
+///   il proprio; l'*irruente* fa lo stesso, e in più esce contro la formazione armata che sa entro il suo
+///   raggio e assalta il quartier generale tenuto, finché non si vede in inferiorità.
+/// - **L'inferiorità** si conta in formazioni armate, non in uomini: nessuna delle due parti conosce la
+///   consistenza di ciò che vede (02 §6.4.1). Fra le formazioni contano quelle osservate ora e quelle
+///   ricordate (`VistaAvversario.Stratega.ricordate`).
 ///
 /// Deterministico: nessuna estrazione, parità rotte per ordine di lettura (01 §12.1). Decide soltanto su ciò
 /// che l'avversario sa (05 §5.1): non riceve lo stato della campagna. Restituisce sempre un comando che la
@@ -233,7 +236,7 @@ public struct StrategaDiFronte: Sendable {
             }
 
             // 4 bis. LA SORTITA dei gruppi che non presidiano: contro la formazione armata nota più vicina entro
-            // il raggio dell'ufficiale, quando non si vede in inferiorità o la sa senza provviste.
+            // il raggio dell'ufficiale, quando non si vede in inferiorità.
             if let bersaglio = bersaglioDellaSortita(gruppo),
                let comando = passo(gruppo, verso: bersaglio, evitando: minacce.subtracting([bersaglio])) {
                 return Scelta(compito: .sortita, comando: comando)
@@ -293,7 +296,7 @@ public struct StrategaDiFronte: Sendable {
         /// Il bersaglio di una sortita di chi NON presidia: fra le formazioni armate note o ricordate entro
         /// il raggio dell'ufficiale dal proprio quartier generale, quella che il gruppo raggiunge prima; a
         /// parità la prima in ordine di lettura. Nulla se non ce ne sono, o se l'ufficiale si vede in
-        /// inferiorità e il bersaglio non è senza provviste.
+        /// inferiorità.
         func bersaglioDellaSortita(_ gruppo: Gruppo) -> Cella? {
             var migliore: (casella: Cella, giornate: Int)?
             for casella in minacce.sorted() where griglia.distanza(casella, qg) <= grado.raggioSortita {

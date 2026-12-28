@@ -11,6 +11,7 @@
  "base_leva": { "denaro": 5, "uomini": 1, "metalli": 1, "materiale": 0, "animali": 1 },
  "mantenimento": { "quota_per_misura": 1, "quota_minima": 1 },
  "giornate_di_viaggio": 5,
+ "nomi_per_l_avversario": 6,
  "avversari": {
   "quota_entrata": 1,
   "quota_riserva": 0.5,

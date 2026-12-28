@@ -1,0 +1,8 @@
+Il cancello dei traguardi visto rifiutare (incarico 37). Guasto di proposito: il traguardo «le_notizie_contano», che è raggiunto, dichiarato «da_raggiungere» — il file non direbbe il vero, e la grandezza non sarebbe sorvegliata.
+
+$ python3 scripts/bilanciamento.py traguardi Bilanciamento/ultima-corsa --senza-compilare
+traguardi: 20 letti su ultima-corsa, 7 raggiunti, 12 da raggiungere, 1 rifiuti
+traguardi: RIFIUTO — le_notizie_contano: vale 26.8, fascia almeno 10: è raggiunto, e il file lo dichiara da raggiungere
+scritto /Users/lucascabini/Developer/WarSense/Bilanciamento/ultima-corsa/traguardi.md
+
+uscita: 1

@@ -1,0 +1,8 @@
+Il cancello dei traguardi visto rifiutare (incarico 37). Guasto di proposito: un traguardo su una grandezza che il rapporto non ha.
+
+$ python3 scripts/bilanciamento.py traguardi Bilanciamento/ultima-corsa --senza-compilare
+traguardi: 19 letti su ultima-corsa, 7 raggiunti, 12 da raggiungere, 1 rifiuti
+traguardi: RIFIUTO — chi_gioca_male_perde: la corsa non contiene profili/principiante/campagne_perdute_pct
+scritto /Users/lucascabini/Developer/WarSense/Bilanciamento/ultima-corsa/traguardi.md
+
+uscita: 1

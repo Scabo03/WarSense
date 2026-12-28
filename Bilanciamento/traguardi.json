@@ -1,0 +1,230 @@
+{
+ "descrizione": "I traguardi dei cantieri del progetto d'insieme (Fondamenta/progetto-d-insieme.md §9), come li misura il sistema del bilanciamento. Ogni traguardo è una grandezza del rapporto con la fascia in cui deve stare e lo stato: raggiunto, oppure da raggiungere dal cantiere indicato. Li legge `scripts/bilanciamento.py traguardi`, che il collaudo esegue sulla linea di base: rifiuta il traguardo dichiarato raggiunto che è fuori dalla fascia e quello dichiarato da raggiungere che vi è dentro. I traguardi dei cantieri successivi che chiedono grandezze ancora da costruire entrano col cantiere che le costruisce.",
+ "traguardi": [
+  {
+   "identificatore": "nessun_invariante_violato",
+   "cantiere": 1,
+   "descrizione": "In nessun anno di nessun profilo la sonda degli invarianti trova una violazione.",
+   "grandezza": [
+    "profili/metodico/anni_con_violazioni",
+    "profili/manovriero/anni_con_violazioni",
+    "profili/aggiratore/anni_con_violazioni",
+    "profili/diretto/anni_con_violazioni",
+    "profili/prudente/anni_con_violazioni",
+    "profili/principiante/anni_con_violazioni",
+    "profili/distratto/anni_con_violazioni",
+    "profili/attendista/anni_con_violazioni",
+    "profili/difensore/anni_con_violazioni",
+    "profili/ordini_per_dodici_giornate/anni_con_violazioni",
+    "profili/specchio/anni_con_violazioni"
+   ],
+   "misura": "massimo",
+   "massimo": 0,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "prese_senza_battaglia",
+   "cantiere": 1,
+   "descrizione": "Il quartier generale avversario non si prende senza combattere: per ogni profilo che cerca la battaglia, meno di 50 prese senza una battaglia su 2 000 campagne (erano da 303 a 553). Lo ottiene il presidio che non lascia il quartier generale.",
+   "grandezza": [
+    "profili/metodico/prese_senza_battaglia",
+    "profili/manovriero/prese_senza_battaglia",
+    "profili/aggiratore/prese_senza_battaglia",
+    "profili/diretto/prese_senza_battaglia",
+    "profili/prudente/prese_senza_battaglia",
+    "profili/principiante/prese_senza_battaglia",
+    "profili/distratto/prese_senza_battaglia"
+   ],
+   "misura": "massimo",
+   "massimo": 49,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "sciame_di_gruppi_piccoli_metodico",
+   "cantiere": 1,
+   "descrizione": "Bivio «quanti gruppi», metodico: fra chi non riunisce l'esercito e chi lo tiene in tre gruppi, non più di venti punti di campagne vinte (erano 90,0 e 77,0, e 26,8 riunito in uno). Lo ottiene il passo delle colonne.",
+   "grandezza": [
+    "bivi/quanti_gruppi/metodico/non_riunisce/campagne_vinte_pct",
+    "bivi/quanti_gruppi/metodico/tre/campagne_vinte_pct"
+   ],
+   "misura": "scarto",
+   "massimo": 20,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "sciame_di_gruppi_piccoli_diretto",
+   "cantiere": 1,
+   "descrizione": "Lo stesso bivio per il diretto (erano 96,8 e 68,5).",
+   "grandezza": [
+    "bivi/quanti_gruppi/diretto/non_riunisce/campagne_vinte_pct",
+    "bivi/quanti_gruppi/diretto/tre/campagne_vinte_pct"
+   ],
+   "misura": "scarto",
+   "massimo": 20,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "specchio_dai_due_capi",
+   "cantiere": 1,
+   "descrizione": "Nessun fronte è vinto o perso in partenza per la sua mappa: a forze pari, fra i due capi della mappa la quota di campagne vinte da chi attacca non differisce di più di un terzo.",
+   "grandezza": [
+    "specchio/fronte_guado/scarto_fra_i_due_capi",
+    "specchio/fronte_istmo/scarto_fra_i_due_capi",
+    "specchio/fronte_pianura_lunga/scarto_fra_i_due_capi"
+   ],
+   "misura": "massimo",
+   "massimo": 33.3,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "freno_alla_crescita_del_metodico",
+   "cantiere": 1,
+   "descrizione": "A territorio fermo le forze del decimo anno stanno sotto il doppio di quelle del primo, per chi gioca bene (erano 155 da 68).",
+   "grandezza": [
+    "profili/metodico/forze_proprie_dopo_l_ultimo_anno_mediana",
+    "profili/metodico/forze_proprie_al_primo_anno_mediana"
+   ],
+   "misura": "rapporto",
+   "massimo": 1.99,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "le_notizie_contano",
+   "cantiere": 2,
+   "descrizione": "Bivio «notizie», metodico: aprire il fronte che le notizie dicono più debole vale almeno dieci punti di campagne vinte più del non ascoltarle (erano 77,0 e 73,4). Raggiunto già col cantiere 1: la riserva e la dottrina del governo rendono diversi i fronti.",
+   "grandezza": [
+    "bivi/notizie/metodico/sceglie_il_piu_debole/campagne_vinte_pct",
+    "bivi/notizie/metodico/non_le_ascolta/campagne_vinte_pct"
+   ],
+   "misura": "differenza",
+   "minimo": 10,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "chi_gioca_male_perde",
+   "cantiere": 2,
+   "descrizione": "Fascia di riferimento, chi gioca male: il principiante perde fra il 20 e il 50 % delle campagne (ne perdeva il 2,6).",
+   "grandezza": "profili/principiante/campagne_perse_pct",
+   "minimo": 20,
+   "massimo": 50,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "rapporto_di_forze_sul_fronte",
+   "cantiere": 2,
+   "descrizione": "La mediana delle forze armate del giocatore divise per quelle che l'avversario può mettere sul fronte (presidio e riserva) sta sotto 2 per il metodico (era 3,8). Il cantiere 1 l'ha portata a 2,0; il resto viene dal regno avversario che si dissangua perdendo ogni anno presidio e riserva del fronte perduto, e lo cura l'esito territoriale.",
+   "grandezza": "profili/metodico/rapporto_di_forze_sul_fronte_mediana",
+   "massimo": 1.99,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "freno_alla_crescita_di_chi_combatte",
+   "cantiere": 2,
+   "descrizione": "Lo stesso freno per ogni profilo che cerca la battaglia: forze del decimo anno sotto il doppio delle 68 del primo. L'aggiratore arriva a 150. La quota del mantenimento si ritara quando la rendita dipende dai territori.",
+   "grandezza": [
+    "profili/metodico/forze_proprie_dopo_l_ultimo_anno_mediana",
+    "profili/manovriero/forze_proprie_dopo_l_ultimo_anno_mediana",
+    "profili/aggiratore/forze_proprie_dopo_l_ultimo_anno_mediana",
+    "profili/diretto/forze_proprie_dopo_l_ultimo_anno_mediana",
+    "profili/prudente/forze_proprie_dopo_l_ultimo_anno_mediana",
+    "profili/principiante/forze_proprie_dopo_l_ultimo_anno_mediana",
+    "profili/distratto/forze_proprie_dopo_l_ultimo_anno_mediana"
+   ],
+   "misura": "massimo",
+   "massimo": 135,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "chi_difende_viene_attaccato",
+   "cantiere": 2,
+   "descrizione": "Il difensore combatte almeno in un anno su due (anni senza battaglie al più il 50 %). Oggi l'ufficiale avversario assalta un quartier generale tenuto soltanto se è irruente e non si vede in inferiorità; lo cura il contrattacco avversario sui territori presi.",
+   "grandezza": "profili/difensore/anni_senza_battaglie_pct",
+   "massimo": 50,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "la_guardia_paga",
+   "cantiere": 2,
+   "descrizione": "Bivio «guardia», metodico: tenere una guardia sul proprio quartier generale non fa vincere meno campagne che non tenerla (erano 77,0 e 88,7; oggi 83,7 e 87,9). Una guardia paga quando l'incursione è probabile: col contrattacco avversario.",
+   "grandezza": [
+    "bivi/guardia_al_quartier_generale/metodico/una/campagne_vinte_pct",
+    "bivi/guardia_al_quartier_generale/metodico/nessuna/campagne_vinte_pct"
+   ],
+   "misura": "differenza",
+   "minimo": 0,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "l_anno_non_finisce_presto",
+   "cantiere": 2,
+   "descrizione": "La mediana delle giornate delle campagne decise sta sopra 30 per il metodico (era 25, oggi 15): con un fronte solo per anno la campagna si decide al primo scontro sul quartier generale. Lo cura il mondo: più fronti nello stesso anno.",
+   "grandezza": "profili/metodico/giornate_mediana_delle_decise",
+   "minimo": 30,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "chi_gioca_bene_vince_il_giusto",
+   "cantiere": 2,
+   "descrizione": "Fascia di riferimento, chi gioca bene: il metodico vince fra il 50 e il 75 % delle campagne.",
+   "grandezza": "profili/metodico/campagne_vinte_pct",
+   "minimo": 50,
+   "massimo": 75,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "chi_gioca_bene_perde_qualcosa",
+   "cantiere": 2,
+   "descrizione": "Fascia di riferimento, chi gioca bene: il metodico perde fra il 10 e il 25 % delle campagne (oggi l'1,1: l'avversario non ha modo di togliergli un fronte).",
+   "grandezza": "profili/metodico/campagne_perse_pct",
+   "minimo": 10,
+   "massimo": 25,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "chi_gioca_male_vince_poco",
+   "cantiere": 2,
+   "descrizione": "Fascia di riferimento, chi gioca male: il principiante vince fra il 20 e il 50 % delle campagne (ne vinceva il 95,7, oggi il 64,6).",
+   "grandezza": "profili/principiante/campagne_vinte_pct",
+   "minimo": 20,
+   "massimo": 50,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "chi_aspetta_combatte",
+   "cantiere": 3,
+   "descrizione": "Delle attese accanto al quartier generale avversario, meno della metà finisce senza più una battaglia (erano il 92,3 %). Il presidio non esce, perché ogni sua uscita regalava il quartier generale: l'attesa deve costare a chi aspetta e a chi è assediato, con l'autonomia e l'effetto dell'approvvigionamento in battaglia.",
+   "grandezza": "profili/attendista/attese_senza_battaglia_pct",
+   "massimo": 49.9,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "l_attendista_non_arriva_all_inverno",
+   "cantiere": 3,
+   "descrizione": "Le campagne dell'attendista finite con l'inverno stanno sotto il 20 % (erano il 40,8, oggi il 77,5: l'avversario non gli lascia più prendere un quartier generale vuoto).",
+   "grandezza": "profili/attendista/campagne_interrotte_dall_inverno_pct",
+   "massimo": 19.9,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "il_quartier_generale_si_riprende",
+   "cantiere": 3,
+   "descrizione": "Delle occupazioni del proprio quartier generale almeno una su cinque è respinta, per il diretto che non lascia guardia. Oggi chi lo occupa è la riserva avversaria riunita, e per riprenderlo bisogna vincerla entrando: lo cambia il logoramento di chi occupa lontano da casa.",
+   "grandezza": "profili/diretto/occupazioni_respinte_pct",
+   "minimo": 20,
+   "stato": "da_raggiungere"
+  },
+  {
+   "identificatore": "a_condotta_pari_qualcosa_si_decide",
+   "cantiere": 3,
+   "descrizione": "Allo specchio a forze e condotta pari almeno una campagna su cinque si decide su ogni fronte (oggi dal 5 al 14 %: a parità chi entra è svantaggiato e aspettare non costa).",
+   "grandezza": [
+    "specchio/fronte_guado/condotta_pari/inverno_pct",
+    "specchio/fronte_istmo/condotta_pari/inverno_pct",
+    "specchio/fronte_pianura_lunga/condotta_pari/inverno_pct"
+   ],
+   "misura": "massimo",
+   "massimo": 80,
+   "stato": "da_raggiungere"
+  }
+ ]
+}

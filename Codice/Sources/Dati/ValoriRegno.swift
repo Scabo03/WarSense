@@ -436,6 +436,14 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// si apre, e per le formazioni che il giocatore chiama a campagna aperta. Nulle nei valori che non le
     /// dichiarano: allora nessuno può essere chiamato.
     public let giornateDiViaggio: Int?
+    /// I NOMI DELLA LISTA CHIUSA CHE RESTANO ALL'AVVERSARIO (01 §5.6.0.4; incarico 37): quanti nomi il regno
+    /// del giocatore non prende mai per sé, perché ogni fronte ne abbia per il presidio avversario, per la sua
+    /// riserva e per le sue reclute che arrivano a campagna aperta. Le unità del regno sono al più i nomi della
+    /// lista meno questi: raggiunto il tetto, le reclute confluiscono nell'ultima formazione armata, e sul
+    /// fronte un gruppo non si divide. Nulli nei valori che non li dichiarano: allora il tetto è la lista.
+    public let nomiPerLAvversario: Int?
+    /// Quante unità il regno del giocatore può tenere, se i valori lo dichiarano.
+    public var tettoDelleUnita: Int? { nomiPerLAvversario.map { max(0, nomiDelleUnita.count - $0) } }
     /// I NOMI propri che le unità delle forze ricevono (01 §5.6.0.4): la lista chiusa e ordinata
     /// dei nomi dei gruppi, la stessa del fronte (`nomi-gruppi.json`). Non sta in `regno.json`: la
     /// legge il caricatore dal file che già la contiene, perché esista in un posto solo.
@@ -454,8 +462,9 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
                 mantenimento: ValoriMantenimento = ValoriMantenimento(quotaPerMisura: .zero, quotaMinima: 1),
                 nomiDelleUnita: [IdentificatoreDati] = [],
                 avversari: ValoriAvversari = ValoriAvversari(), notizie: ValoriNotizie = ValoriNotizie(),
-                giornateDiViaggio: Int? = nil) {
+                giornateDiViaggio: Int? = nil, nomiPerLAvversario: Int? = nil) {
         self.giornateDiViaggio = giornateDiViaggio
+        self.nomiPerLAvversario = nomiPerLAvversario
         self.avversari = avversari
         self.notizie = notizie
         self.stazioniPerStagione = stazioniPerStagione
@@ -491,6 +500,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case stazioniPerStagione = "stazioni_per_stagione"
         case linguette, mantenimento, avversari, notizie
         case giornateDiViaggio = "giornate_di_viaggio"
+        case nomiPerLAvversario = "nomi_per_l_avversario"
     }
 
     /// La voce con l'identificatore dato, se esiste.
@@ -754,6 +764,20 @@ public enum CaricatoreRegno {
         }
         if let viaggio = valori.giornateDiViaggio {
             guard viaggio >= 1 else { throw rifiuto("giornate_di_viaggio") }
+        }
+        // I nomi che restano all'avversario: almeno quanti ne servono al fronte che ne chiede di più — le
+        // sue formazioni non armate, un'armata in cui le altre possono confluire, la riserva che arriva riunita
+        // e le reclute di ciascuna stagione dopo la primavera —, e non tanti da togliere al regno i nomi delle
+        // formazioni con cui comincia.
+        if let riservati = valori.nomiPerLAvversario {
+            let nonArmate = valori.fronti.map { fronte in
+                valori.avversari.forzeIniziali.filter { $0.fronte == fronte.identificatore && $0.formazione.categoria != "armato" }.count
+            }.max() ?? 0
+            let dellaRiserva = valori.avversari.quotaRiserva == nil && valori.avversari.riservaIniziale.isEmpty ? 0 : 1
+            let necessari = nonArmate + 1 + dellaRiserva + (Stagione.operative.count - 1)
+            guard riservati >= necessari, valori.nomiDelleUnita.count - riservati >= valori.forzeIniziali.count else {
+                throw rifiuto("nomi_per_l_avversario")
+            }
         }
         // Le forze iniziali: almeno una formazione armata, o nessuna campagna potrebbe concludersi
         // altrimenti che per annientamento immediato; reparti con atomi positivi e archetipi noti.

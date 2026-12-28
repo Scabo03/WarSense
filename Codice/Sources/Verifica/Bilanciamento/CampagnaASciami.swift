@@ -312,6 +312,9 @@ struct CampagnaASciami: Sendable {
                 if profilo.campagna.condotta == .specchio {
                     // A specchio decide la condotta dell'avversario, per il gruppo che essa sceglie; se il
                     // Motore respinge la proposta il gruppo resta, com'è per l'avversario.
+                    // Ciò che osserva mentre decide lo ricorda, come l'avversario prima che le marce avanzino.
+                    ricordiASpecchio = ricordiDellaParteDelGiocatore(ricordiASpecchio, stato: stato, giorno: stato.giorno,
+                                                                     soloNota: true)
                     let proposto = condottaAvversaria.prossimoComando(vista: vistaASpecchio(stato: stato, ricordi: ricordiASpecchio))
                     if let proposto, motore.valida(proposto, parte: .giocatore, stato: stato).eValido {
                         scelta = Scelta(comando: proposto)
@@ -618,20 +621,25 @@ struct CampagnaASciami: Sendable {
     /// l'appostato resta occulto finché non è scoperto, e il proprio quartier generale occupato si sa sempre.
     /// La memoria delle formazioni avversarie dalla parte del giocatore, tenuta come il Motore tiene quella
     /// dell'avversario (`MotoreCampagna.ricordaLeFormazioni`): la stessa regola, guardata dall'altra parte.
-    func ricordiDellaParteDelGiocatore(_ prima: [RicordoDiFormazione], stato: StatoCampagna, giorno: Int) -> [RicordoDiFormazione] {
+    /// Come il Motore, il ricordo si prende due volte: mentre si decide (`soloNota`), prima che le marce
+    /// avanzino, e a giornata chiusa, quando si cancella ciò che non c'è più.
+    func ricordiDellaParteDelGiocatore(_ prima: [RicordoDiFormazione], stato: StatoCampagna, giorno: Int,
+                                       soloNota: Bool = false) -> [RicordoDiFormazione] {
         guard stato.secondaEdizione, let stratega = valoriCampagna.stratega else { return [] }
         var ricordi = prima
-        let viste = motore.caselleOsservate(da: .giocatore, stato: stato)
+        let viste = soloNota ? [] : motore.caselleOsservate(da: .giocatore, stato: stato)
         var noti = Set<IdGruppo>()
         for g in stato.gruppi(di: .avversario) where notaAlGiocatore(g, stato: stato) {
             noti.insert(g.id)
             let ricordo = RicordoDiFormazione(gruppo: g.id, casella: g.posizione, giorno: giorno, armata: g.categoria.eArmata)
             if let posto = ricordi.firstIndex(where: { $0.gruppo == g.id }) { ricordi[posto] = ricordo } else { ricordi.append(ricordo) }
         }
-        ricordi.removeAll { ricordo in
-            if noti.contains(ricordo.gruppo) { return false }
-            if viste.contains(ricordo.casella) { return true }
-            return giorno - ricordo.giorno >= stratega.memoriaGiornate
+        if !soloNota {
+            ricordi.removeAll { ricordo in
+                if noti.contains(ricordo.gruppo) { return false }
+                if viste.contains(ricordo.casella) { return true }
+                return giorno - ricordo.giorno >= stratega.memoriaGiornate
+            }
         }
         return ricordi.sorted { $0.gruppo < $1.gruppo }
     }
