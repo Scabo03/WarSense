@@ -1,0 +1,1 @@
+2026-12-28 21:54:34 tester «attesa-sul-guado» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=1 primo_fronte=guado modo=attesa ordini_fino_a=25»: avvio 26 s, partita 3045 s, chiusura 26 s (date +%s); VoiceOver spento: sì

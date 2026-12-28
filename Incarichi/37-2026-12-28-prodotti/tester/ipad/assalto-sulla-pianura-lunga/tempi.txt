@@ -1,0 +1,1 @@
+2026-12-28 22:35:19 tester «assalto-sulla-pianura-lunga» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=1 primo_fronte=pianura_lunga modo=assalto ordini_fino_a=30»: avvio 26 s, partita 2360 s, chiusura 25 s (date +%s); VoiceOver spento: sì

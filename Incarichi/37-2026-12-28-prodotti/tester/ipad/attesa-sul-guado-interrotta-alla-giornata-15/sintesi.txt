@@ -1,0 +1,31 @@
+== Incarichi/37-2026-12-28-prodotti/tester/ipad/attesa-sul-guado-interrotta-alla-giornata-15 ==
+diario: 51 righe, dalle 20:47:48 alle 21:01:34
+partita finita dal tester: NO (diario interrotto)
+
+--- anno 1 ---
+fronte aperto: guado (chiesto)
+in patria: Cervo -> resta in patria; sentito: Cervo resta in patria.
+apertura: 64 caselle; proprio quartier generale [8, 5], avversario [1, 4]
+  proprie formazioni: 7,5: tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante; 8,4: tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera; 8,5: tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria man; 8,6: tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera
+  avversarie viste all'apertura: nessuna
+  annuncio d'apertura: Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 5
+riordino di Falco: riordinato; sentito: riga 8, casella 5, tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata, tuo quartier generale, strada battuta
+giornate chiuse dal tester: 14 (fino al giorno 15); ordini dati: 51; marce ordinate: 14; giornate senza un ordine: 0
+giornate con una formazione armata avversaria in vista: 10 su 15; col proprio quartier generale occupato: 0
+che cosa si è sentito alle chiusure di giornata (specie, volte, un esempio):
+    14  lettura di una casella (il fuoco): «riga 8, casella 6, tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera»
+    14  giornata conclusa, comincia il giorno seguente: «Giornata conclusa: comincia il giorno 2»
+    13  conferma del presidio: «Corvo presidia in riga 8, casella 6»
+    10  un proprio gruppo è arrivato: «Lupo è arrivato in riga 6, casella 5»
+     9  titolo del pannello: «Azioni per Corvo in riga 8, casella 6 Heading»
+     4  formazione avversaria avvistata: «Formazione avversaria avvistata in riga 2, casella 4»
+     3  altro: «non adiacente»
+     3  rifornimento interrotto: «Rifornimento di Lupo interrotto in riga 2, casella 5»
+     2  conferma della marcia: «Corvo marcia verso riga 8, casella 5, 1 giorno al termine»
+     2  gruppo in sosta di rifornimento: «Lupo in sosta di rifornimento in riga 1, casella 5»
+     1  esito dell'esplorazione: «Orso ha esplorato la zona attorno a riga 8, casella 4»
+     1  rifornimento ripreso: «Rifornimento di Falco ripreso in riga 2, casella 5»
+chiusure di cui non si è sentito l'annuncio («comincia il giorno»), lette dalla mappa: 0
+
+--- BLOCCHI: 0 ---
+

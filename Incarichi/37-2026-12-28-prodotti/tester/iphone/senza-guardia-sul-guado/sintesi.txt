@@ -1,0 +1,61 @@
+== Incarichi/37-2026-12-28-prodotti/tester/iphone/senza-guardia-sul-guado ==
+diario: 139 righe, dalle 21:47:06 alle 22:24:55
+partita finita dal tester: sì
+
+--- anno 1 ---
+fronte aperto: guado (chiesto)
+in patria: Cervo -> resta in patria; sentito: Cervo resta in patria.
+apertura: 64 caselle; proprio quartier generale [8, 5], avversario [1, 4]
+  proprie formazioni: 7,5: tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante; 8,4: tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera; 8,5: tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria man; 8,6: tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera
+  avversarie viste all'apertura: nessuna
+  annuncio d'apertura: Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 5
+riordino di Falco: riordinato; sentito: Falco riordina gli assetti: 4 sciami, nessun atomo fuori
+giornate chiuse dal tester: 22 (fino al giorno 22); ordini dati: 54; marce ordinate: 25; giornate senza un ordine: 0
+giornate con una formazione armata avversaria in vista: 17 su 22; col proprio quartier generale occupato: 0
+che cosa si è sentito alle chiusure di giornata (specie, volte, un esempio):
+    26  titolo del pannello: «Azioni per Orso in riga 8, casella 4»
+    25  un proprio gruppo è arrivato: «Corvo è arrivato in riga 7, casella 6»
+    22  lettura di una casella (il fuoco): «riga 8, casella 6, tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera, non adiacente»
+    22  giornata conclusa, comincia il giorno seguente: «Giornata conclusa: comincia il giorno 2»
+    21  esito dell'esplorazione: «Orso ha esplorato la zona attorno a riga 8, casella 4»
+    13  conferma della marcia: «Corvo marcia verso riga 7, casella 6, 1 giorno al termine»
+     6  formazione avversaria avvistata: «Formazione avversaria avvistata in riga 2, casella 4»
+     6  rifornimento interrotto: «Rifornimento di Lupo interrotto in riga 2, casella 5»
+     5  altro: «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+     4  battaglia in sospeso: «Battaglia in sospeso in riga 1, casella 4»
+     3  gruppo in sosta di rifornimento: «Lupo in sosta di rifornimento in riga 1, casella 5»
+     3  rifornimento ripreso: «Rifornimento di Lupo ripreso in riga 1, casella 5»
+     1  conferma del presidio: «Falco presidia in riga 6, casella 5»
+chiusure di cui non si è sentito l'annuncio («comincia il giorno»), lette dalla mappa: 0
+BATTAGLIA al giorno 10: tessere ['fanteria leggera [16,604 56x65] =18 atomi, volume 180, 1 esemplare', 'fanteria pesante [80,604 56x65] =8 atomi, volume 112, 1 esemplare']
+  resoconto dopo 15 turni: Resoconto della battaglia | Vittoria: l'avversario si è ritirato | Durata: 16 turni | Perdite tue: 2441 punti su 2920 impegnati | Perdite inflitte: 2537 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 0
+  al ritorno sulla mappa: Battaglia vinta in riga 1, casella 4 | Lupo esce dalla battaglia con 4 atomi, che non bastano a formare uno sciame, e rientra in patria | Torna sulla mappa Button
+BATTAGLIA al giorno 14: tessere ['fanteria leggera [16,604 56x65] =6 atomi, volume 60, 1 esemplare']
+  resoconto dopo 6 turni: Resoconto della battaglia | Sconfitta: le tue forze sono state annientate | Durata: 7 turni | Perdite tue: 600 punti su 600 impegnati | Perdite inflitte: 150 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 0
+  al ritorno sulla mappa: Battaglia persa in riga 1, casella 4 | Torna sulla mappa Button
+BATTAGLIA al giorno 18: tessere ['fanteria pesante [16,604 56x65] =12 atomi, volume 168, 2 esemplari', 'cavalleria manovrata [80,604 56x65] =9 atomi, volume 270, 1 esemplare', 'cavalleria manovrata [144,604 56x65] =3 atomi, volume 90, 1 esemplare']
+  resoconto dopo 40 turni: Resoconto della battaglia | Sconfitta: le tue forze si sono ritirate | Durata: 40 turni | Perdite tue: 1680 punti su 1680 impegnati | Perdite inflitte: 2796 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 3
+  al ritorno sulla mappa: Torna sulla mappa | Scegli dove ripiegare | Torna sulla mappa Button | Scegli dove ripiegare Heading | Battaglia persa in riga 1, casella 4 | Scegli dove ripiegare
+BATTAGLIA al giorno 22: tessere ['cavalleria manovrata [16,604 56x65] =9 atomi, volume 270, 1 esemplare', 'cavalleria manovrata [80,604 56x65] =3 atomi, volume 90, 1 esemplare', 'fanteria pesante [144,604 56x65] =4 atomi, volume 56, 3 esemplari']
+  resoconto dopo 10 turni: Esito delle mischie, 1 contatti: riga 9, cella 2, perdite inflitte gravi, perdite subite lievi | fanteria pesante A avversaria disfatta in riga 8, cella 1 | Durata: 11 turni | Perdite tue: 241 punti su 990 impegnati | Perdite inflitte: 560 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 4
+  al ritorno sulla mappa: Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto | Campagna conclusa | Torna sulla mappa Button | Campagna conclusa Heading
+DICHIARAZIONE DI CONCLUSIONE: Campagna conclusa | Vittoria: l'avversario non ha più gruppi armati sul fronte del guado | Durata: 23 giornate | Battaglie vinte: 2. Battaglie perse: 2 | Rientrano in patria: 3 formazioni | Lupo è rientrato in patria con 3 atomi di fanteria pesante, e Falco ne accoglie gli uomini | Lupo è rientrato in patria con 1 atomo di fanteria leggera, e resta una formazione a sé, tenuta in patria: nessuna formazione rientrata ha uomini della stessa specie | Premi che si aggiungono alla rendita dell'anno: monete di bronzo 140, uomini 16, metalli 21, materiale da costruzione 21, animali 8 | Torna in patria
+notizie, schermata 1: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie precise: fra 0 e 6; le formazioni armate sono 0 o 1. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32. In riserva, per voci corse: fra 0 e 16.
+notizie, schermata 2: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie precise: fra 12 e 18; le formazioni armate sono 1 o 2. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32. In riserva, per voci corse: fra 0 e 16.
+notizie, schermata 3: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie precise: fra 12 e 18; le formazioni armate sono 1 o 2. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie incerte: fra 24 e 36. In riserva, per notizie incerte: fra 0 e 12
+notizie, schermata 4: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie molto precise: fra 12 e 16; le formazioni armate sono 1 o 2. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie incerte: fra 24 e 36. In riserva, per notizie incerte: fra 
+inverno, riserve: monete di bronzo: 328, uomini: 42, metalli: 54, materiale da costruzione: 54, animali: 21; Mantenimento dell'esercito, prelevato all'inizio dell'inverno: monete di bronzo 32
+addestramento_mirato: Orso: 3 atomi di fanteria leggera. Costa: monete di bronzo 37 su 328. -> Addestramento mirato ordinato per 3 atomi di fanteria leggera di Orso: pronto in primavera.
+leva: Leva di cavalleria manovrata -> ['Leva di cavalleria manovrata ordinata: pronta in estate.']
+leva: Leva di fanteria pesante -> ['Leva di fanteria pesante ordinata: pronta in primavera.']
+leva: Leva di fanteria leggera -> ['Leva di fanteria leggera ordinata: pronta in primavera.']
+leva: Leva di cavalleria manovrata -> ['Leva di cavalleria manovrata ordinata: pronta in estate.']
+leva: Leva di fanteria leggera -> ['Leva di fanteria leggera ordinata: pronta in primavera.']
+
+--- BLOCCHI: 1 ---
+1 × la battaglia non finisce: resa dichiarata al tetto dei turni
+    22:14:12 {"anno": 1, "giorno": 18, "turni": 40}
+
+--- CONTI ---
+addestramenti_ordinati 1, anni_cominciati 1, anni_finiti 1, arrivi_di_notizie 5, arrivi_sentiti 17, attacchi 4, attese_senza_una_via 1, attivazioni 487, attivazioni_rapide 487, avvistamenti_sentiti 6, battaglie 4, battaglie_vinte 1, blocchi 1, campagne_vinte 1, comandi_al_pilota 1120, destinazioni 1, esplorazioni 22, giornate 22, giornate_con_ordini 22, leve_ordinate 5, marce 25, marce_confermate_a_voce 10, marce_sul_quartier_generale_avversario 4, notizie_annunciate 5, ordini 54, rientri_in_patria_sentiti 1, riordini 1, ripiegamenti 1, schieramenti 5, secondi 2309, soste 6, tagli_sentiti 3, turni_di_battaglia 71
+

@@ -1,0 +1,24 @@
+Il cancello dello specchio dai due capi (BilanciamentoTest) visto rifiutare una mappa guastata di proposito (incarico 37). Quaranta campagne per capo, a forze pari; «com_e» e «capovolta» sono la quota di campagne vinte da chi attacca dai due capi della mappa, «decise» la quota di campagne decise da ciascun capo. Il cancello vuole lo scarto fra i due capi entro un terzo e almeno una campagna su cinque decisa. Righe stampate dalla prova durante la ricerca della mappa guasta (acqua o bosco entro il raggio dato attorno al quartier generale di una sola parte), sui tre fronti:
+
+mappa com'è, 40 campagne per capo:
+SPECCHIO-37 mappa=fronte_guado com_e=0.85 capovolta=0.55 decise=1.0/1.0
+SPECCHIO-37 mappa=fronte_istmo com_e=0.975 capovolta=0.95 decise=1.0/1.0
+SPECCHIO-37 mappa=fronte_pianura_lunga com_e=0.875 capovolta=0.875 decise=1.0/1.0
+mappa com'è, 150 campagne per capo (la misura del cancello):
+SPECCHIO-37 mappa=fronte_guado com_e=0.82 capovolta=0.5733333333333334 decise=1.0/1.0
+SPECCHIO-37 mappa=fronte_istmo com_e=0.9466666666666667 capovolta=0.9333333333333333 decise=1.0/1.0
+SPECCHIO-37 mappa=fronte_pianura_lunga com_e=0.8133333333333334 capovolta=0.8333333333333334 decise=1.0/1.0
+GUASTA raggio=2 terreno=acqua attorno=giocatore
+SPECCHIO-37 mappa=fronte_guado com_e=0.0 capovolta=0.4 decise=0.4/1.0            → RIFIUTATA: scarto 0,40
+GUASTA raggio=2 terreno=acqua attorno=giocatore
+SPECCHIO-37 mappa=fronte_pianura_lunga com_e=0.025 capovolta=0.825 decise=0.4/1.0 → RIFIUTATA: scarto 0,80 (è la mappa della prova)
+GUASTA raggio=3 terreno=acqua attorno=giocatore
+SPECCHIO-37 mappa=fronte_pianura_lunga com_e=0.025 capovolta=0.85 decise=0.4/1.0  → RIFIUTATA: scarto 0,83
+GUASTA raggio=3 terreno=acqua attorno=avversario
+SPECCHIO-37 mappa=fronte_pianura_lunga com_e=0.875 capovolta=0.4 decise=1.0/1.0   → RIFIUTATA: scarto 0,48
+GUASTA raggio=2 terreno=bosco attorno=giocatore
+SPECCHIO-37 mappa=fronte_pianura_lunga com_e=0.425 capovolta=0.8 decise=1.0/1.0   → RIFIUTATA: scarto 0,38
+GUASTA raggio=2 terreno=acqua attorno=avversario
+SPECCHIO-37 mappa=fronte_istmo com_e=0.95 capovolta=0.95 decise=1.0/1.0           → passa: sull'istmo l'acqua attorno a un quartier generale non sposta nulla
+
+La prova che resta nel collaudo: BilanciamentoTest.test_una_mappa_con_l_acqua_attorno_a_un_solo_quartier_generale_non_passa_il_cancello.

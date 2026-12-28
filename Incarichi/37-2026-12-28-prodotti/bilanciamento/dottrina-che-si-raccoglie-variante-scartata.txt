@@ -1,0 +1,24 @@
+Le tre varianti di dottrina misurate con Incarichi/37-2026-12-28-prodotti/bilanciamento/prova-di-una-variante.py (700 corse: sette profili per 60 semi per 10 anni, più due bivi), al codice che aveva il valore «si_raccoglie_sotto_minaccia», poi tolto. Colonne: campagne vinte, perse, interrotte dall'inverno (per cento); per fronte: vinte/perse/inverno (campagne).
+
+base (il gioco com'è)
+  metodico      83.9   1.3  14.7   guado:97.7/0.9/1.4 (220)  istmo:51.1/1.1/47.8 (178)  pianura_lunga:98.0/2.0/0.0 (200)
+  diretto       74.1  20.5   5.3   guado:67.0/33.0/0.0 (200)  istmo:62.0/22.5/15.5 (200)  pianura_lunga:95.6/4.4/0.0 (180)
+  attendista     0.0  22.2  77.8   guado:0.0/46.5/53.5 (200)  istmo:0.0/0.0/100.0 (200)  pianura_lunga:0.0/20.0/80.0 (200)
+  difensore      0.0   3.3  96.7
+  principiante  63.7  28.0   8.3   guado:67.4/29.9/2.7 (187)  istmo:53.3/28.6/18.1 (182)  pianura_lunga:71.2/25.0/3.8 (160)
+  prudente      47.5  17.5  19.5
+  distratto     78.4   7.7  13.9
+raccolta-a (l'intraprendente si raccoglie al presidio quando sa una formazione entro la soglia di difesa)
+  metodico      83.3   1.2  15.6   guado:95.7/0.5/3.8 (211)  istmo:51.1/1.1/47.8 (178)  pianura_lunga:98.1/1.9/0.0 (209)
+  diretto       68.1  24.1   7.8   guado:65.5/27.5/7.0 (200)  istmo:52.6/31.6/15.8 (196)  pianura_lunga:87.8/12.2/0.0 (180)
+  attendista     0.0   9.5  90.5
+  principiante  66.9  24.5   8.6   guado:76.5/16.5/7.1 (170)  istmo:51.4/34.7/13.9 (173)  pianura_lunga:73.6/22.0/4.4 (159)
+  prudente      50.0  10.8  20.3
+  distratto     83.0   4.8  12.2
+raccolta-b (anche l'irruente)
+  metodico      83.9   0.5  15.6   guado:95.7/0.5/3.8 (211)  istmo:51.1/1.1/47.8 (178)  pianura_lunga:100.0/0.0/0.0 (209)
+  diretto       65.8  25.3   8.9
+  attendista     0.0   3.3  96.7
+  principiante  68.4  22.3   9.3
+  prudente      51.0   8.5  20.7
+  distratto     81.6   5.6  12.8

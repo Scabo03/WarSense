@@ -31,6 +31,11 @@ di un modo di condurre i gruppi armati, e li si sceglie con `modo=`.
 Uso:
   python3 scripts/tester.py <cartella del pilota> [anni=2] [primo_fronte=guado|istmo|pianura_lunga]
                             [giornate=90] [turni=40] [rapido=si|no] [modo=assalto|senza_guardia|attesa|difesa]
+                            [ordini_fino_a=N]
+`ordini_fino_a=N`: dalla giornata N+1 il tester non dà più ordini e chiude ogni giornata col comando «Chiudi la
+giornata», come chi aspetta o difende e non ha altro da ordinare (il passo sempre possibile, 01 §5.6.0.6); una
+battaglia che nasce la combatte lo stesso. Serve ai modi «attesa» e «difesa», che altrimenti danno un ordine a ogni
+gruppo per novanta giornate: quasi un'ora e mezza per anno.
 Il diario va in <cartella>/diario.jsonl, oppure dove dice TESTER_DIARIO; alla fine stampa i conti della partita.
 Lo lancia `scripts/sessione-da-tester.sh`, che accende il simulatore e il pilota.
 """
@@ -53,6 +58,7 @@ DIARIO = pathlib.Path(os.environ.get("TESTER_DIARIO") or CARTELLA / "diario.json
 RAPIDO = OPZIONI.get("rapido", "si") != "no"
 MODI = ("assalto", "senza_guardia", "attesa", "difesa")
 MODO = OPZIONI.get("modo", "assalto")
+ORDINI_FINO_A = int(OPZIONI.get("ordini_fino_a", "0")) or None
 if MODO not in MODI:
     sys.exit(f"tester: modo «{MODO}» sconosciuto; i modi sono: {', '.join(MODI)}")
 
@@ -758,6 +764,16 @@ def campagna(anno, fronte):
     ferme = 0
     giorno = 1
     for _ in range(GIORNATE_MASSIME * 3):
+        if ORDINI_FINO_A and giorno > ORDINI_FINO_A and not conclusa():
+            # Chi aspetta non ha più nulla da ordinare: chiude la giornata col comando, e ascolta. Se la chiusura
+            # dice una battaglia in sospeso, o non avviene perché ce n'è una, la giornata si gioca come le altre.
+            sentita = chiudi_la_giornata(anno, giorno)
+            if chiusa(sentita) and not BATTAGLIA_IN.search(sentita):
+                CONTI["giornate"] += 1
+                ascolta_la_chiusura(anno, giorno, sentita, 0)
+                annunciati = re.findall(r"comincia il giorno (\d+)", sentita)
+                giorno = int(annunciati[-1]) if annunciati else giorno + 1
+                continue
         g = giornata(anno, giorno)
         esito = g["esito"]
         if esito == "conclusa":

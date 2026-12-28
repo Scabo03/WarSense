@@ -1,0 +1,22 @@
+IL RIEPILOGO DELLE PARTITE DEL TESTER CON VOICEOVER (incarico 37), da riepilogo.py sui diari: tre intere, di un anno, e due interrotte da chi le conduceva (le NOTA.txt dicono perché).
+
+Incarichi/37-2026-12-28-prodotti/tester/iphone/senza-guardia-sul-guado: dalle 21:47:06 alle 22:24:55; 2310 s di gioco (tempi.txt); attivazioni 487, di cui rapide 487; comandi al pilota 1120; finita dal tester: sì
+  anno 1, guado: Vittoria: l'avversario non ha più gruppi armati sul fronte del guado; 23 giornate; battaglie vinte 2, perse 2 (turni giocati dal tester: 15, 6, 40, 10); giornate chiuse dal tester 22, ordini 54, senza un ordine 0
+  blocchi: 1 × la battaglia non finisce: resa dichiarata al tetto dei turni; pannelli non aperti al primo colpo: 0; chiusure lette dalla mappa perché non sentite: 0
+  notizie: sentite 5 volte su 5
+Incarichi/37-2026-12-28-prodotti/tester/ipad/attesa-sul-guado: dalle 21:04:21 alle 21:54:08; 3045 s di gioco (tempi.txt); attivazioni 351, di cui rapide 351; comandi al pilota 659; finita dal tester: sì
+  anno 1, guado: L'inverno ha interrotto la campagna sul fronte del guado: nessun vincitore; 90 giornate; battaglie vinte 0, perse 0; giornate chiuse dal tester 90, ordini 95, senza un ordine 65
+  blocchi: nessuno; pannelli non aperti al primo colpo: 0; chiusure lette dalla mappa perché non sentite: 0
+  notizie: sentite 5 volte su 5
+Incarichi/37-2026-12-28-prodotti/tester/ipad/assalto-sulla-pianura-lunga: dalle 21:56:32 alle 22:34:54; 2360 s di gioco (tempi.txt); attivazioni 461, di cui rapide 461; comandi al pilota 1038; finita dal tester: sì
+  anno 1, pianura_lunga: Vittoria: il quartier generale avversario sul fronte della pianura lunga è caduto; 21 giornate; battaglie vinte 1, perse 2 (turni giocati dal tester: 13, 40, 10); giornate chiuse dal tester 21, ordini 64, senza un ordine 0
+  blocchi: 1 × la battaglia non finisce: resa dichiarata al tetto dei turni; pannelli non aperti al primo colpo: 0; chiusure lette dalla mappa perché non sentite: 0
+  notizie: sentite 5 volte su 5
+Incarichi/37-2026-12-28-prodotti/tester/iphone/assalto-sull-istmo-interrotta-alla-giornata-26: dalle 20:46:11 alle 21:45:03; 3577 s di gioco (tempi.txt); attivazioni ?, di cui rapide ?; comandi al pilota ?; finita dal tester: no
+  anno 1, istmo: campagna non conclusa; ? giornate; battaglie vinte ?, perse ? (turni giocati dal tester: 14, 22, 40, 40, 40, 40); giornate chiuse dal tester 25, ordini 72, senza un ordine 0
+  blocchi: 4 × la battaglia non finisce: resa dichiarata al tetto dei turni; pannelli non aperti al primo colpo: 0; chiusure lette dalla mappa perché non sentite: 0
+  notizie: sentite 0 volte su 0
+Incarichi/37-2026-12-28-prodotti/tester/ipad/attesa-sul-guado-interrotta-alla-giornata-15: dalle 20:47:48 alle 21:01:34; 889 s di gioco (tempi.txt); attivazioni ?, di cui rapide ?; comandi al pilota ?; finita dal tester: no
+  anno 1, guado: campagna non conclusa; ? giornate; battaglie vinte ?, perse ?; giornate chiuse dal tester 14, ordini 51, senza un ordine 0
+  blocchi: nessuno; pannelli non aperti al primo colpo: 0; chiusure lette dalla mappa perché non sentite: 0
+  notizie: sentite 0 volte su 0

@@ -1,0 +1,44 @@
+== Incarichi/37-2026-12-28-prodotti/tester/ipad/attesa-sul-guado ==
+diario: 154 righe, dalle 21:04:21 alle 21:54:08
+partita finita dal tester: sì
+
+--- anno 1 ---
+fronte aperto: guado (chiesto)
+in patria: Cervo -> resta in patria; sentito: Cervo resta in patria.
+apertura: 64 caselle; proprio quartier generale [8, 5], avversario [1, 4]
+  proprie formazioni: 7,5: tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante; 8,4: tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera; 8,5: tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria man; 8,6: tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera
+  avversarie viste all'apertura: nessuna
+  annuncio d'apertura: Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 5
+riordino di Falco: riordinato; sentito: riga 8, casella 5, tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata, tuo quartier generale, strada battuta
+giornate chiuse dal tester: 90 (fino al giorno 25); ordini dati: 95; marce ordinate: 14; giornate senza un ordine: 65
+giornate con una formazione armata avversaria in vista: 20 su 25; col proprio quartier generale occupato: 0
+che cosa si è sentito alle chiusure di giornata (specie, volte, un esempio):
+   147  giornata conclusa, comincia il giorno seguente: «Giornata conclusa: comincia il giorno 2»
+    65  altro: «Giornata chiusa. 4 gruppi non avevano agito e restano fermi: ne è stata conservata una traccia accanto al salvataggio.»
+    25  lettura di una casella (il fuoco): «riga 8, casella 6, tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera»
+    22  conferma del presidio: «Corvo presidia in riga 8, casella 5»
+    21  rifornimento interrotto: «Rifornimento di Lupo interrotto in riga 2, casella 5»
+    20  titolo del pannello: «Azioni per Corvo in riga 8, casella 6 Heading»
+    18  gruppo in sosta di rifornimento: «Lupo in sosta di rifornimento in riga 1, casella 5»
+    16  rifornimento ripreso: «Rifornimento di Falco ripreso in riga 2, casella 5»
+     6  un proprio gruppo è arrivato: «Lupo è arrivato in riga 6, casella 5»
+     4  formazione avversaria avvistata: «Formazione avversaria avvistata in riga 2, casella 4»
+     4  cambio di stagione: «Nuova stagione: estate»
+     1  conferma della marcia: «Corvo marcia verso riga 8, casella 5, 1 giorno al termine»
+     1  campagna conclusa: «Campagna conclusa Heading»
+chiusure di cui non si è sentito l'annuncio («comincia il giorno»), lette dalla mappa: 0
+DICHIARAZIONE DI CONCLUSIONE: Campagna conclusa Heading | L'inverno ha interrotto la campagna sul fronte del guado: nessun vincitore | Durata: 90 giornate | Battaglie vinte: 0. Battaglie perse: 0 | Rientrano in patria: 4 formazioni | Nessun premio: quest'inverno arriva la sola rendita | Torna in patria Button | Ridimensiona WarSense In basso a destra
+notizie, schermata 1: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32. In riserva, per voci corse: fra 32 e 48.
+notizie, schermata 2: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie precise: fra 24 e 30; le formazioni armate sono 1 o 2. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32. In riserva, per voci corse: fra 32 e 48.
+notizie, schermata 3: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie precise: fra 24 e 30; le formazioni armate sono 1 o 2. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie incerte: fra 24 e 36. In riserva, per notizie incerte: fra 48 e 6
+notizie, schermata 4: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie precise: fra 24 e 30; le formazioni armate sono 1 o 2. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie incerte: fra 24 e 36. In riserva, per notizie incerte: fra 48 e 6
+inverno, riserve: monete di bronzo: 145, uomini: 26, metalli: 33, materiale da costruzione: 33, animali: 13; Mantenimento dell'esercito, prelevato all'inizio dell'inverno: monete di bronzo 75
+addestramento_mirato: Orso: 3 atomi di fanteria leggera. Costa: monete di bronzo 37 su 145. -> Addestramento mirato. Si sceglie il reparto. Accresce la capacità offensiva del reparto, pronto in primavera.
+leva: Leva di cavalleria manovrata -> ['Leva di cavalleria manovrata ordinata: pronta in estate.']
+leva: Leva di fanteria leggera -> ['Leva di fanteria leggera ordinata: pronta in primavera.']
+
+--- BLOCCHI: 0 ---
+
+--- CONTI ---
+addestramenti_ordinati 1, agguati 18, anni_cominciati 1, anni_finiti 1, arrivi_di_notizie 5, arrivi_sentiti 5, attese_senza_una_via 21, attivazioni 351, attivazioni_rapide 351, avvistamenti_sentiti 4, campagne_senza_vincitore 1, comandi_al_pilota 659, destinazioni 1, esplorazioni 25, giornate 90, giornate_chiuse_col_comando 65, giornate_con_ordini 25, leve_ordinate 2, marce 14, marce_confermate_a_voce 1, notizie_annunciate 5, ordini 95, riordini 1, secondi 3045, soste 13, stagioni_sentite 4, tagli_sentiti 16
+

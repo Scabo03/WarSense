@@ -1,0 +1,7 @@
+La corsa completa del bilanciamento (9 900 corse) fermata da una corsa in cui i nomi della lista chiusa non bastavano all'avversario (incarico 37): il regno del giocatore teneva in patria quasi tutte le sue unità, e con la riserva che accorre all'avversario servono quattro nomi. Uscita di «python3 scripts/bilanciamento.py confronta» prima della correzione (i nomi lasciati all'avversario, RDA-211):
+
+compilato in 34.4 s
+corse.corse=9900,righe=98990,anni_con_violazioni=0,corse_ferme=0,errori=1
+corse.secondi=124.9
+corse.errore=diretto:42:quanti_gruppi:tre:nomiInsufficienti(richiesti: 4, disponibili: 3)
+bilanciamento: le corse non sono arrivate in fondo

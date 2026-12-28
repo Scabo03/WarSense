@@ -1,0 +1,1 @@
+2026-12-28 21:45:33 tester «assalto-sull-istmo» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=2 primo_fronte=istmo modo=assalto»: avvio 33 s, partita 3577 s, chiusura 26 s (date +%s); VoiceOver spento: sì

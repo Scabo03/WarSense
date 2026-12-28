@@ -1,0 +1,54 @@
+== Incarichi/37-2026-12-28-prodotti/tester/iphone/assalto-sull-istmo-interrotta-alla-giornata-26 ==
+diario: 159 righe, dalle 20:46:11 alle 21:45:03
+partita finita dal tester: NO (diario interrotto)
+
+--- anno 1 ---
+fronte aperto: istmo (chiesto)
+in patria: Cervo -> resta in patria; sentito: Cervo resta in patria.
+apertura: 36 caselle; proprio quartier generale [6, 3], avversario [1, 4]
+  proprie formazioni: 5,3: tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante; 6,2: tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera; 6,3: tuo Falco, in attesa, composta da 24 atomi di fanteria pesante, 12 atomi di cavalleria man; 6,4: tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera
+  avversarie viste all'apertura: nessuna
+  annuncio d'apertura: Mappa Istmo, 6 righe per 6 caselle. Il tuo quartier generale è in riga 6, casella 3
+riordino di Falco: riordinato; sentito: Falco riordina gli assetti: 4 sciami, nessun atomo fuori
+giornate chiuse dal tester: 25 (fino al giorno 26); ordini dati: 72; marce ordinate: 18; giornate senza un ordine: 0
+giornate con una formazione armata avversaria in vista: 23 su 26; col proprio quartier generale occupato: 0
+che cosa si è sentito alle chiusure di giornata (specie, volte, un esempio):
+    36  titolo del pannello: «Azioni per Orso in riga 6, casella 4»
+    25  lettura di una casella (il fuoco): «riga 6, casella 4, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera»
+    25  esito dell'esplorazione: «Orso ha esplorato la zona attorno a riga 6, casella 4»
+    25  giornata conclusa, comincia il giorno seguente: «Giornata conclusa: comincia il giorno 2»
+    18  un proprio gruppo è arrivato: «Lupo è arrivato in riga 4, casella 3»
+     6  conferma della marcia: «Falco marcia verso riga 5, casella 3, 1 giorno al termine»
+     6  rifornimento interrotto: «Rifornimento di Lupo interrotto in riga 1, casella 3»
+     6  battaglia in sospeso: «Battaglia in sospeso da imboscata in riga 1, casella 4»
+     6  gruppo in sosta di rifornimento: «Lupo in sosta di rifornimento in riga 1, casella 4»
+     5  altro: «Imboscata scattata in riga 1, casella 4»
+     5  rifornimento ripreso: «Rifornimento di Falco ripreso in riga 1, casella 3»
+     2  conferma del presidio: «Corvo presidia in riga 6, casella 2»
+     2  formazione avversaria avvistata: «Formazione avversaria avvistata in riga 2, casella 4»
+chiusure di cui non si è sentito l'annuncio («comincia il giorno»), lette dalla mappa: 0
+BATTAGLIA al giorno 5: tessere ['fanteria leggera [16,604 56x65] =18 atomi, volume 180, 1 esemplare', 'fanteria pesante [80,604 56x65] =8 atomi, volume 112, 1 esemplare']
+  resoconto dopo 14 turni: Resoconto della battaglia | Sconfitta: le tue forze sono state annientate | Durata: 17 turni | Perdite tue: 2920 punti su 2920 impegnati | Perdite inflitte: 2016 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 0
+  al ritorno sulla mappa: Battaglia persa in riga 1, casella 4 | Torna sulla mappa Button
+BATTAGLIA al giorno 10: tessere ['fanteria pesante [16,604 56x65] =12 atomi, volume 168, 2 esemplari', 'cavalleria manovrata [80,604 56x65] =9 atomi, volume 270, 1 esemplare', 'cavalleria manovrata [144,604 56x65] =3 atomi, volume 90, 1 esemplare']
+  resoconto dopo 22 turni: Resoconto della battaglia | Vittoria: l'avversario si è ritirato | Durata: 25 turni | Perdite tue: 804 punti su 1680 impegnati | Perdite inflitte: 2440 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 3
+  al ritorno sulla mappa: Battaglia vinta in riga 1, casella 4 | Occupi il quartier generale avversario, in riga 1, casella 4: se lo tieni sarà preso fra 3 giornate | Torna sulla mappa Button
+BATTAGLIA al giorno 11: tessere ['cavalleria manovrata [16,604 56x65] =9 atomi, volume 270, 1 esemplare', 'cavalleria manovrata [80,604 56x65] =3 atomi, volume 90, 1 esemplare', 'fanteria pesante [144,604 56x65] =4 atomi, volume 56, 4 esemplari']
+  resoconto dopo 40 turni: Resoconto della battaglia | Sconfitta: le tue forze si sono ritirate | Durata: 40 turni | Perdite tue: 990 punti su 990 impegnati | Perdite inflitte: 444 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 5
+  al ritorno sulla mappa: Torna sulla mappa | Scegli dove ripiegare | Torna sulla mappa Button | Scegli dove ripiegare Heading | Battaglia persa in riga 1, casella 4 | Non occupi più il quartier generale avversario: il conteggio si azzera | Scegli dove ripiegare
+BATTAGLIA al giorno 14: tessere ['cavalleria manovrata [16,604 56x65] =3 atomi, volume 90, 1 esemplare', 'fanteria pesante [80,604 56x65] =4 atomi, volume 56, 4 esemplari']
+  resoconto dopo 40 turni: Resoconto della battaglia | Sconfitta: le tue forze si sono ritirate | Durata: 42 turni | Perdite tue: 890 punti su 890 impegnati | Perdite inflitte: 659 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 3
+  al ritorno sulla mappa: Torna sulla mappa | Scegli dove ripiegare | Torna sulla mappa Button | Scegli dove ripiegare Heading | Battaglia persa in riga 1, casella 4 | Scegli dove ripiegare
+BATTAGLIA al giorno 18: tessere ['fanteria pesante [16,604 56x65] =4 atomi, volume 56, 3 esemplari']
+  resoconto dopo 40 turni: Resoconto della battaglia | Sconfitta: le tue forze si sono ritirate | Durata: 42 turni | Perdite tue: 560 punti su 560 impegnati | Perdite inflitte: 855 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 2
+  al ritorno sulla mappa: Torna sulla mappa | Scegli dove ripiegare | Torna sulla mappa Button | Scegli dove ripiegare Heading | Battaglia persa in riga 1, casella 4 | Scegli dove ripiegare
+BATTAGLIA al giorno 22: tessere ['fanteria pesante [16,604 56x65] =4 atomi, volume 56, 2 esemplari']
+  resoconto dopo 40 turni: Resoconto della battaglia | Sconfitta: le tue forze si sono ritirate | Durata: 42 turni | Perdite tue: 560 punti su 560 impegnati | Perdite inflitte: 435 punti | Unità evacuate: 0 | Scariche residue dei tuoi tiratori: 0 | Riserve mai schierate: 1
+  al ritorno sulla mappa: Torna sulla mappa | Scegli dove ripiegare | Torna sulla mappa Button | Scegli dove ripiegare Heading | Battaglia persa in riga 1, casella 4 | Scegli dove ripiegare
+
+--- BLOCCHI: 4 ---
+4 × la battaglia non finisce: resa dichiarata al tetto dei turni
+    21:12:27 {"anno": 1, "giorno": 11, "turni": 40}
+    21:22:19 {"anno": 1, "giorno": 14, "turni": 40}
+    21:32:23 {"anno": 1, "giorno": 18, "turni": 40}
+
