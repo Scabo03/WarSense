@@ -16,14 +16,14 @@
  {
   "identificatore": "chi_aspetta_non_combatte_mai",
   "stato": "presente",
-  "descrizione": "Il giocatore che arriva accanto al quartier generale avversario e aspetta non combatte mai: il presidio non esce, e la campagna finisce con l'inverno senza una battaglia (S32c). È il gioco di oggi: lo correggerà lo stratega dell'avversario.",
+  "descrizione": "Il giocatore che arriva accanto al quartier generale avversario e aspetta non combatte più: il presidio non esce, e la campagna finisce con l'inverno (S32c). La grandezza: di tutte le attese — le campagne in cui un gruppo armato resta accanto al quartier generale avversario per almeno trenta chiusure di giornata — quante finiscono con l'inverno senza una battaglia da quando l'attesa comincia. È il gioco di oggi: lo correggerà lo stratega dell'avversario.",
   "profili": [
    "attendista"
   ],
   "anni": 10,
   "semi": 100,
-  "grandezza": "campagne_d_attesa_pct",
-  "soglia": 25
+  "grandezza": "attese_senza_battaglia_pct",
+  "soglia": 50
  },
  {
   "identificatore": "ordini_per_dodici_giornate",

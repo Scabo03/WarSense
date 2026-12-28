@@ -162,6 +162,9 @@ public enum MisureDellaCampagna {
     public static let giornateFronteAFronte = "giornate_fronte_a_fronte"
     /// Le chiusure di giornata con un proprio gruppo armato accanto al quartier generale avversario, e non sopra.
     public static let giornateAccantoAlQuartierGeneraleAvversario = "giornate_accanto_al_quartier_generale_avversario"
+    /// La prima giornata chiusa con un proprio gruppo armato accanto al quartier generale avversario: da lì
+    /// comincia l'attesa, e una battaglia di un giorno successivo è una battaglia «durante l'attesa».
+    public static let primaGiornataAccantoAlQuartierGeneraleAvversario = "prima_giornata_accanto_al_quartier_generale_avversario"
     /// Le chiusure di giornata in cui nessun proprio gruppo armato stava sul proprio quartier generale.
     public static let giornateColQuartierGeneraleScoperto = "giornate_col_quartier_generale_scoperto"
     /// Le giornate-gruppo passate dai propri gruppi armati senza provviste o in sosta di rifornimento.

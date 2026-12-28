@@ -178,6 +178,9 @@ struct CampagnaASciami: Sendable {
             if mie.contains(where: { stato.griglia.distanza($0.posizione, suo) == 1 }),
                !mie.contains(where: { $0.posizione == suo }) {
                 conta(MisureDellaCampagna.giornateAccantoAlQuartierGeneraleAvversario)
+                if misure[MisureDellaCampagna.primaGiornataAccantoAlQuartierGeneraleAvversario] == nil {
+                    misure[MisureDellaCampagna.primaGiornataAccantoAlQuartierGeneraleAvversario] = max(1, stato.giorno - 1)
+                }
             }
             if !mie.contains(where: { $0.posizione == mio }) { conta(MisureDellaCampagna.giornateColQuartierGeneraleScoperto) }
         }

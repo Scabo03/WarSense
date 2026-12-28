@@ -4,11 +4,21 @@ Le sessioni di Claude Code leggono questo file da sé all'avvio. Contiene soltan
 
 ## Il progetto e il titolare
 
-WarSense è un gestionale strategico militare a turni in Swift puro per iOS e iPadOS, utilizzabile per intero senza vedere lo schermo, con VoiceOver. Un solo gioco, due modalità di battaglia: a sciami sulla griglia esagonale e a campioni su due linee. Il titolare decide e non ha competenze tecniche: i resoconti li legge un modello che li verifica; a lui sono destinate soltanto le note scritte per lui. I tester sono persone non vedenti che provano le build su TestFlight.
+WarSense è un gestionale strategico militare a turni in Swift puro per iOS e iPadOS, utilizzabile per intero senza vedere lo schermo, con VoiceOver. Un solo gioco, due modalità di battaglia: a sciami sulla griglia esagonale e a campioni su due linee. Il titolare ha fissato ciò che vuole dal gioco e non ha competenze tecniche; tutto il resto lo decide la sessione (sezione «Chi decide»). I resoconti li legge un modello che li verifica; al titolare sono destinate soltanto le note scritte per lui. I tester sono persone non vedenti che provano le build su TestFlight.
+
+## Chi decide
+
+Regola del titolare del 27 dicembre 2026 (incarico 36 e sua precisazione), al posto di ogni prescrizione che lasciava una scelta a lui.
+
+- Il titolare ha già fissato ciò che vuole dal gioco. Tutto il resto lo decide la sessione: design, bilanciamento, architettura, valori, scenari, prove. Le decisioni si scrivono nei documenti, con il loro motivo, e si va avanti.
+- Restano vincolanti soltanto la carta dei principi e ciò che ha deciso il titolare. Le decisioni di design prese da Code negli incarichi precedenti si rivedono quando le misure o il buon senso mostrano che non funzionano: si scrive la decisione nuova col suo motivo, e nel registro la voce che dice che cosa sostituisce.
+- Al titolare arriva una domanda soltanto se una scelta cambierebbe qualcosa che ha deciso lui, in un modo di cui si accorgerebbe giocando. Anche allora la domanda arriva insieme al ripiego già applicato. Il resoconto non contiene altre domande.
+- Un punto dei documenti che riservava una scelta al titolare, e che non tocca ciò che lui ha deciso, lo decide la sessione che lo incontra, e lo chiude. Nessun documento nuovo lascia una scelta al titolare: `scripts/controlla-deleghe.py`, che il collaudo esegue, rifiuta le formule che lo fanno.
+- Se c'è un modo migliore di quello che un incarico descrive per costruire le prove o per misurare, lo si usa e lo si dichiara.
 
 ## I documenti
 
-- `Fondamenta/00-principi-non-negoziabili.md`, la carta dei principi, PREVALE su tutto. Poi i documenti di progetto in `Fondamenta/` (01 gioco, 02 accessibilità, 03 dati, 04 riferimenti storici, 05 architettura tecnica, `modalita-a-campioni.md`), il registro delle decisioni `Fondamenta/registro-decisioni-architetturali.md` e, nella radice, `registro-scostamenti.md`. Se un incarico contraddice un documento consolidato prevale il consolidato, salvo decisione esplicita del titolare: si dichiara citando documento e punto.
+- `Fondamenta/00-principi-non-negoziabili.md`, la carta dei principi, PREVALE su tutto. Poi i documenti di progetto in `Fondamenta/` (01 gioco, 02 accessibilità, 03 dati, 04 riferimenti storici, 05 architettura tecnica, `modalita-a-campioni.md`), il registro delle decisioni `Fondamenta/registro-decisioni-architetturali.md` e, nella radice, `registro-scostamenti.md`. Se un incarico contraddice la carta dei principi o un punto che i documenti dichiarano stabilito dal titolare, prevale il consolidato, salvo sua decisione esplicita: si dichiara citando documento e punto. Il resto dei documenti consolidati è decisione di progetto, e si rivede come dice la sezione «Chi decide».
 - `Incarichi/`: ogni incarico e ogni resoconto, archiviati verbatim con l'indice in `Incarichi/README.md`. La numerazione non si riusa; lo stesso vale per i numeri RDA e S, che prendono il primo libero su QUALUNQUE ramo.
 - La cartella `documenti vecchi/` NON si legge.
 
@@ -20,7 +30,7 @@ WarSense è un gestionale strategico militare a turni in Swift puro per iOS e iP
 - Si verifica su partite giocate attraverso l'interfaccia, non soltanto sul Motore.
 - Nessuna stringa rivolta al giocatore nel codice (i testi stanno in `Codice/Sources/Contenuti/Testi/`), nessun numero di gioco fuori dai file di dati (`Codice/Sources/Contenuti/Valori/`).
 - Il titolare non esegue prove a mano: ogni verifica si fa con le automazioni e i simulatori. Ciò che non si riesce ad automatizzare si dichiara come scoperto nel resoconto, con le vie tentate, e non si passa al titolare come prova da fare.
-- Riprodurre prima di correggere; misurare prima di tarare.
+- Riprodurre prima di correggere; misurare prima di tarare. Il bilanciamento si misura con `python3 scripts/bilanciamento.py confronta`, che fa girare le corse e le confronta con la linea di base (`Bilanciamento/LEGGIMI.md`): ogni incarico che tocca regole o valori ne riporta l'effetto.
 - Nessun canale che esista per il solo collaudo.
 - Nessuna prova indebolita per farla passare.
 - Ogni numero porta lo strumento che l'ha prodotto; ciò che non è verificato si dichiara non verificato nel punto in cui compare (`forma-dei-resoconti.md`).

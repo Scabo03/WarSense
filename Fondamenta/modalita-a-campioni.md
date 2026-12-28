@@ -1,6 +1,8 @@
 # La modalità di battaglia a campioni
 
-Documento di progetto della modalità a campioni — versione 1.3
+Documento di progetto della modalità a campioni — versione 1.4
+
+Novità della versione 1.4 (2026-12-28, incarico 36). Per la regola del titolare del 27 dicembre 2026 — ciò che lui non ha fissato lo decide chi costruisce — i due punti aperti che questo documento riservava a lui sono decisi: meteo e guasti non valgono nella modalità a campioni (11.10), ed è tiratore chi porta soltanto un'arma da tiro (11.11). Gli altri punti aperti della sezione 11 li decide chi costruisce la modalità, quando la costruisce (RDA-207).
 
 Novità della versione 1.3 (2026-11-23, incarico 31). Tre decisioni del titolare del 23 novembre sulle tre aggiunte che la proposta delle classi dei campioni (`Proposte/classi-dei-campioni.md`) segnava come da decidere. PRIMA, accettata: due coefficienti propri di questa modalità, l'incursione e la tenuta di linea (nuovo punto 7.8). SECONDA, accettata: un armamento doppio, lancia e arco, per la sola guardia versatile (nuovo punto 7.3.1); se chi lo porta conti come tiratore agli effetti della reazione la decisione non lo dice, ed è il nuovo punto aperto 11.11. TERZA, respinta la proposta di far coincidere il tipo di protezione con il peso: il tipo di protezione resta un attributo a sé, separato dal peso, come nella modalità a sciami (nuovi punti 5.6.3 e 7.2.1; voce nuova fra le cose scartate, 9.3; nuovo punto aperto 11.12 sui termini con cui dichiararli). Il punto 11.1 registra che la proposta delle classi esiste, è stata rivista di conseguenza e resta una proposta finché la modalità non si costruisce. Nessun numero è tarato e l'elenco delle classi non entra in questo documento. Registro delle decisioni architetturali, RDA-174.
 
@@ -154,6 +156,8 @@ Quando i consolidati saranno riallineati, questo documento potrà confluire in e
 
 ## 11. Punti aperti, non di questa versione
 
+Dalla versione 1.4 i punti che restano aperti li decide chi costruisce la modalità, nel momento in cui la costruisce, scrivendo la decisione col suo motivo (CLAUDE.md, «Chi decide»).
+
 11.1 L'elenco delle classi e delle sottoclassi, con armamento ed equipaggiamento, il più possibile coerente con la ricerca storica del documento 04. La proposta esiste: `Proposte/classi-dei-campioni.md`, scritta nell'incarico 30 e rivista il 23 novembre 2026 dopo le decisioni dei punti 7.2.1, 7.3.1 e 7.8. Resta una proposta finché la modalità non si costruisce: del suo elenco nulla è deciso, salvo quei tre punti. Il titolare suggerisce per esempio l'eroe sul carro come alto nobile della fase arcaica, e le élite della modalità a sciami come combattenti normali della modalità a due linee. Il titolare ritiene questa modalità perfino più vicina alla realtà storica: la proposta porta i due suggerimenti e l'esito della verifica sul documento 04 (sua sezione 2).
 
 11.2 I fatti che entrano nel registro delle imprese (7.5).
@@ -172,8 +176,8 @@ Quando i consolidati saranno riallineati, questo documento potrà confluire in e
 
 11.9 L'ordine di lettura dello scontro a due linee, che la carta impone di dichiarare elemento per elemento (00, punto 11.5), e la sua schermata: da progettare secondo il principio 7 esteso (00, punti 7.1–7.4), con gli scorrimenti che percorrono i combattenti di una linea e proseguono nell'altra.
 
-11.10 Se meteo e guasti delle macchine valgano anche nella modalità a campioni. Il caso fuori dallo scontro ha nel documento 01 il perimetro del punto 12.2 — le variazioni del meteo sul piano di campagna, con la previsione del punto 12.2.1, e i guasti delle macchine da guerra —, ma in questa modalità il fronte non ha mappa (2.2) e le voci militari sono combattenti ed eroi (1.3). Il titolare ha lasciato la questione aperta il 2026-11-21: non va decisa di iniziativa.
+11.10 Meteo e guasti delle macchine NON valgono nella modalità a campioni: deciso nella versione 1.4. Il caso fuori dallo scontro ha nel documento 01 il perimetro del punto 12.2 — le variazioni del meteo sul piano di campagna, con la previsione del punto 12.2.1, e i guasti delle macchine da guerra —, e in questa modalità mancano tutti e due gli oggetti: il fronte non ha mappa (2.2), e le voci militari sono combattenti ed eroi (1.3), non macchine; il carro dell'eroe non è una macchina da guerra e non si guasta. Il caso resta dunque dove il punto 4.1 lo mette, dentro lo scontro. Motivo: portarvi il meteo o i guasti vorrebbe dire inventare regole che nessuna decisione chiede. Il punto era stato lasciato aperto il 2026-11-21; lo si rivede se, costruita la modalità, il fronte senza meteo risultasse piatto.
 
-11.11 Chi sia un tiratore, agli effetti della reazione zero del punto 5.6, quando un combattente tira e combatte da vicino con lo stesso armamento. La decisione del 23 novembre ammette l'armamento doppio di lancia e arco (7.3.1) e non lo dice. La proposta delle classi lo legge così: è tiratore chi ha soltanto un'arma da tiro, e chi porta lancia e arco reagisce secondo il peso; la lettura opposta, che chiunque tiri abbia reazione zero, resta sostenibile. Non va deciso di iniziativa.
+11.11 Chi è un tiratore, agli effetti della reazione zero del punto 5.6: deciso nella versione 1.4. È tiratore chi porta SOLTANTO un'arma da tiro; chi porta lancia e arco (7.3.1) reagisce secondo il proprio peso. È la lettura della proposta delle classi. Motivo: l'armamento doppio è una decisione del titolare del 23 novembre, e con la lettura opposta — reazione zero a chiunque tiri — chi lo porta sarebbe in ogni scambio da vicino peggiore di chi porta la sola lancia, sicché nessuno lo sceglierebbe.
 
 11.12 Se e con quali termini chiusi il gioco dichiari il peso di un combattente e il suo tipo di protezione (5.6.3, 7.2.1), da fissare nel documento 02. Nella modalità a sciami il tipo di protezione non ha un termine proprio: il gioco dichiara soltanto se l'offesa è efficace o poco efficace contro il bersaglio designato (documento 02, punto 4.4.1.3).

@@ -199,6 +199,19 @@ def misure(anni):
                  and c["misure"].get("giornate_accanto_al_quartier_generale_avversario", 0) >= GIORNATE_D_ATTESA)
     m["campagne_d_attesa"] = attesa
     m["campagne_d_attesa_pct"] = quota(attesa, len(campagne))
+    # Le ATTESE: le campagne in cui un gruppo armato del giocatore resta accanto al quartier generale avversario
+    # per almeno GIORNATE_D_ATTESA chiusure. Un'attesa è «senza battaglia» se finisce con l'inverno e da quando
+    # l'attesa comincia non nasce più una battaglia: è il difetto di chi aspetta e non combatte (S32c).
+    attese = [c for c in campagne
+              if c["misure"].get("giornate_accanto_al_quartier_generale_avversario", 0) >= GIORNATE_D_ATTESA]
+    ferme = [c for c in attese if c["conclusione"] == "inverno" and not any(
+        b.get("giorno", 0) > c["misure"].get("prima_giornata_accanto_al_quartier_generale_avversario", 0)
+        for b in c["battaglie"])]
+    m["attese"] = len(attese)
+    m["attese_pct"] = quota(len(attese), len(campagne))
+    m["attese_senza_battaglia"] = len(ferme)
+    m["attese_senza_battaglia_pct"] = quota(len(ferme), len(attese))
+    m["attese_finite_con_l_inverno_pct"] = quota(sum(1 for c in attese if c["conclusione"] == "inverno"), len(attese))
     m["giornate_senza_provviste_per_campagna"] = media([c["misure"].get("giornate_senza_provviste", 0) for c in campagne])
     # Chi gioca: quanto ordina, che cosa sbaglia.
     m["ordini_per_campagna"] = media([c["misure"].get("ordini", 0) for c in campagne])
@@ -366,15 +379,18 @@ def rapporto(m, specchio=None):
     r.append(tabella(
         ["profilo", "aperture col QG avversario scoperto", "prese senza battaglia",
          "occupazioni del proprio QG ogni 100 campagne", "di cui respinte %", "giornate col proprio QG scoperto",
-         "giornate accanto al QG avversario", "campagne d'attesa", "campagne d'attesa %", "giornate fronte a fronte"],
+         "giornate accanto al QG avversario", "attese", "attese % delle campagne", "attese senza battaglia %",
+         "attese finite con l'inverno %", "giornate fronte a fronte"],
         [[n, v["aperture_col_quartier_generale_avversario_scoperto"], v["prese_senza_battaglia"],
           v["occupazioni_del_proprio_quartier_generale_per_cento_campagne"], v["occupazioni_respinte_pct"],
           v["giornate_col_quartier_generale_scoperto_per_campagna"],
-          v["giornate_accanto_al_quartier_generale_avversario_per_campagna"], v["campagne_d_attesa"],
-          v["campagne_d_attesa_pct"], v["giornate_fronte_a_fronte_per_campagna"]] for n, v in p.items()]))
+          v["giornate_accanto_al_quartier_generale_avversario_per_campagna"], v["attese"], v["attese_pct"],
+          v["attese_senza_battaglia_pct"], v["attese_finite_con_l_inverno_pct"],
+          v["giornate_fronte_a_fronte_per_campagna"]] for n, v in p.items()]))
     r.append("")
-    r.append(f"Una campagna «d'attesa» è finita con l'inverno, senza una battaglia, con un gruppo armato del giocatore "
-             f"rimasto accanto al quartier generale avversario per almeno {GIORNATE_D_ATTESA} chiusure di giornata.")
+    r.append(f"Un'«attesa» è una campagna in cui un gruppo armato del giocatore è rimasto accanto al quartier generale "
+             f"avversario, senza entrarvi, per almeno {GIORNATE_D_ATTESA} chiusure di giornata. È «senza battaglia» se "
+             "finisce con l'inverno e da quando l'attesa comincia non nasce più una battaglia.")
     r.append("")
     r.append("## I due regni dopo l'ultimo anno, per profilo")
     r.append("")

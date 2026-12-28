@@ -36,6 +36,11 @@ echo "== 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfacci
 UDID=$("$RADICE/scripts/simulatore-warsense.sh" iphone)
 "$RADICE/scripts/controlla-voiceover-spento.sh" "$UDID"
 
+echo "== 0d/3 Cancello delle deleghe: nessun documento che prescrive lascia una scelta al titolare (incarico 36) =="
+# La regola «Chi decide» di CLAUDE.md: ciò che il titolare non ha fissato lo decide la sessione, e lo
+# scrive. Rifiuta le formule che rimandano una scelta a lui nei documenti che prescrivono.
+python3 "$RADICE/scripts/controlla-deleghe.py"
+
 echo "== 1/3 Collaudo del pacchetto (Motore, Dati, Sessione, Segnali, Verifica, Confini) =="
 # Nessuna pipe: con `set -o pipefail` il fallimento si propaga comunque, ma senza
 # pipe l'uscita del collaudo arriva intera a chi legge.
