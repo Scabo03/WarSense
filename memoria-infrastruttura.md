@@ -96,6 +96,14 @@ Device Hub (in Xcode 27.2, al posto dell'applicazione Simulator) è un canale di
 
 **I simulatori sul runtime nuovo.** Dal 27 dicembre 2026 (Xcode 27.3, iOS 27.2) `scripts/simulatore-warsense.sh` ha creato simulatori nuovi di WarSense sul runtime più recente; quelli su iOS 26.5 restano spenti. Sui nuovi il servizio VoiceOver delle prove restituisce i tratti in inglese («Button», «Heading») pur con lingua e regione italiane (S33j): le etichette e gli annunci del gioco sono in italiano, e il tester non dipende dai tratti.
 
+## Il bilanciamento e il tester dopo l'incarico 37
+
+**I traguardi sono un cancello del collaudo.** `scripts/collaudo-completo.sh` esegue `scripts/bilanciamento.py traguardi --senza-compilare` sulla linea di base committata: chi cambia una regola o un valore rifà la linea di base (`scripts/bilanciamento.py base`, sull'albero committato perché ne porti il commit) nella stessa modifica, e aggiorna gli stati in `Bilanciamento/traguardi.json` se una grandezza è entrata in una fascia o ne è uscita; altrimenti il collaudo rifiuta. I dati grezzi della linea di base sono versionati compressi (circa 13 MB a ogni linea di base nuova).
+
+**Il tester ha quattro modi di giocare** (`modo=assalto|senza_guardia|attesa|difesa`) e `ordini_fino_a=N`. Senza `ordini_fino_a` i modi «attesa» e «difesa» danno un ordine a ogni gruppo per novanta giornate: quasi un'ora e mezza per anno. Con l'avversario dell'incarico 37 anche un assalto può durare tutto l'anno (sei battaglie in venticinque giornate sull'istmo): una partita di un anno con `ordini_fino_a=30` dura circa quaranta minuti. Per fermare una partita senza toccare altro: `Incarichi/37-2026-12-28-prodotti/tester/ferma-tester.py <nome della corsa>`, che termina il solo `scripts/tester.py` figlio della corsa registrata da `scripts/corse.py`.
+
+**Una classe di prove ospitate da sola** si corre con `xcodebuild test -project Applicazione/WarSense.xcodeproj -scheme WarSense -destination "id=$(scripts/simulatore-warsense.sh iphone)" -derivedDataPath Applicazione/build/collaudo -resultBundlePath <fascio> -only-testing:WarSenseTest/<Classe> -quiet`, e i fallimenti si leggono con `xcrun xcresulttool get test-results summary --path <fascio>`: con `-quiet` l'uscita non li porta.
+
 ## Che cosa deve fare il titolare su App Store Connect
 
 Dopo ogni caricamento: la build compare in TestFlight dopo l'elaborazione (minuti). Il gruppo attuale «WarLab» è interno con accesso automatico a tutte le build (`hasAccessToAllBuilds: true`, verificato via API il 2026-08-03): ogni build caricata gli arriva DA SÉ, con notifica automatica ai tester — nessuna assegnazione manuale. Solo per eventuali gruppi futuri senza accesso automatico (o esterni, con prima build soggetta a revisione di Apple) serve aggiungere la build al gruppo a mano. La nota «cosa provare» è già allegata dallo script.

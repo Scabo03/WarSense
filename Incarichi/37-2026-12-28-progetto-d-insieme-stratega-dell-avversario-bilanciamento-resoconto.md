@@ -22,7 +22,9 @@ Ramo `incarico-37`, e `incarico-37-difetti-udibili` per i difetti udibili (un so
 - `10f5f1b` — `.gitignore`, `scripts/bilanciamento.py` (dati grezzi compressi versionati, specchio compreso).
 - `61a07fd` — `Bilanciamento/linea-di-base/` (metriche, rapporto, traguardi, `corsa/corse.jsonl.gz`, `corsa/specchio.jsonl.gz`).
 - `5f254b8` — le prove ospitate e d'interfaccia adeguate (`Applicazione/ProveOspitate/`, `ProveInterfaccia/FumoRegnoTest.swift`), `Fondamenta/progetto-d-insieme.md` 1.1, `registro-decisioni-architetturali.md` (RDA-210…213), `registro-scostamenti.md` (S35), `Bilanciamento/LEGGIMI.md`, `scripts/tester.py` (`modo=`).
-- I commit della consegna (nota, note di rilascio, resoconto, prodotti, `build-caricate.md`) sono elencati in coda, alla voce «La build».
+- `9964e0f` — `Incarichi/37-2026-12-28-prodotti/tester/`, `scripts/tester.py` (`ordini_fino_a`), `nota-per-il-titolare-l-avversario-che-fa-la-guerra.md`, `note-di-rilascio.txt`, `valori-provvisori.md`, `registro-scostamenti.md` (S35i, S35j), la bozza di questo resoconto.
+- `854c4f8` — `Incarichi/37-2026-12-28-prodotti/collaudo/sessioni-complete.txt`. È il commit da cui è caricata la build 37.
+- Il commit finale di `principale` — questo resoconto, `Incarichi/37-2026-12-28-prodotti/collaudo/` (caricamento, App Store Connect), `Incarichi/37-2026-12-28-prodotti/README.md`, `build-caricate.md`, `memoria-infrastruttura.md`, `Incarichi/README.md`.
 
 ## Che cosa è successo: il cantiere 1, passo per passo
 
@@ -135,7 +137,17 @@ Le due interruzioni. Il modo «attesa» dava un ordine a ogni gruppo per novanta
 
 **Una cosa osservata e non indagata.** In sei battaglie su tredici il tester è arrivato al suo tetto di quaranta turni e ha dichiarato la resa (il diario le conta come blocchi: «la battaglia non finisce»). Dal ventiquattresimo turno circa si sente soltanto «Turno N, agisce l'avversario. Turno N, tocca a te»: nessuna delle due parti muove più. Alla build 36 le battaglie del tester finivano in 10–18 turni. Nelle corse del bilanciamento le battaglie si concludono tutte (nessuna non conclusa, nessuna chiusa per stallo, mediana 13 giri): può essere un limite del tattico del tester davanti a un avversario che ora difende in sciami grandi, oppure un modo in cui la battaglia si ferma per chi gioca. Non l'ho stabilito: è lo scostamento S35j.
 
-SEGNAPOSTO-BUILD
+## La build
+
+**La build 37 è uscita**, caricata dal commit `854c4f8` di `principale` con `./scripts/carica-testflight.sh` (avviato con `scripts/corse.py`), dalle 23:01 alle 23:17. Prima del caricamento, nell'ordine: il collaudo completo verde sull'albero fuso (20:34–20:44), le partite del tester, la corsa delle sessioni complete verde (`scripts/esegui-sessioni-complete.sh`, 22:36–23:00: 144 sessioni di campagna per l'interfaccia e il giro headless con 32 battaglie al Motore; esito in `Incarichi/37-2026-12-28-prodotti/collaudo/sessioni-complete.txt`), la fusione in `principale` e la spinta. Lo script ha rifatto i suoi controlli preventivi e il collaudo completo: pacchetto 793 prove eseguite, 5 saltate, 0 fallite (Motore 403, Verifica 119, Segnali 97, Sessione 93, Dati 73, Confini 8: contate dalle righe «Executed» di `swift test` nell'uscita dello script); ospitate e d'interfaccia 185 su 185 (168 e 17, da `xcresulttool`); cancello dei traguardi: 20 letti, 8 raggiunti, 12 da raggiungere, 0 rifiuti. Uscite in `Incarichi/37-2026-12-28-prodotti/collaudo/caricamento.txt`.
+
+**Su App Store Connect** (`scripts/asc_api.py`, 23:17; `collaudo/app-store-connect.txt`): build 37 `VALID`, non scaduta, sul treno 1.1.0, che è il più alto; `internalBuildState` `IN_BETA_TESTING`; gruppo «WarLab» interno con accesso a tutte le build; nota in italiano di 3 089 caratteri, uguale a `note-di-rilascio.txt`; `scripts/controlla-build.py`: registro e App Store Connect concordano, 37 build; `build-caricate.md` ha la riga della 37 col commit `854c4f8`. La versione di marketing non è stata toccata.
+
+**Rami.** `incarico-37` e `incarico-37-difetti-udibili` fusi in `principale` e cancellati, in locale e sul remoto; rimosso l'albero di lavoro del sotto-agente. `git rev-parse principale` e `git rev-parse origin/principale` coincidono sul commit finale, quello che porta questo resoconto (il messaggio finale lo dice).
+
+**I cancelli nuovi, visti fallire** (`Incarichi/37-2026-12-28-prodotti/cancelli-visti-fallire/`): i traguardi, in tre guasti di proposito e sulla linea di base della build 36, che ne rifiuta otto (`traguardi-*.txt`); lo specchio dai due capi su una mappa guastata di proposito (`specchio-la-mappa-guastata-di-proposito.txt`, e la prova che resta nel collaudo); i nomi, con la corsa vera che si è fermata (`nomi-…txt`) e la prova che la riproduce; il regno di schema 3 (`oro-del-regno-di-schema-3-…txt`, `SalvataggioRegnoSchema3Test`); i valori nuovi guasti respinti dal caricatore (`CaricamentoRegnoTest.test_incarico_37_…`: quota fuori da zero–uno, riserva incoerente, ufficiale di un fronte che non esiste, viaggio nullo, nomi insufficienti). Quelli dei difetti udibili sono diciassette, nella stessa cartella.
+
+Dopo il caricamento sono cambiati soltanto documenti: questo resoconto, i prodotti del caricamento, `build-caricate.md`.
 
 ## Ciò che non è verificato, o non è fatto
 
@@ -156,8 +168,20 @@ SEGNAPOSTO-BUILD
 
 ## Chiesto e non fatto
 
-SEGNAPOSTO-NON-FATTO
+- Partite del tester di due anni: le tre intere sono di un anno; due sono state interrotte (sopra).
+- «Il presidio che esce senza lasciare vuoto il quartier generale»: costruito, misurato e spento; il presidio non esce.
+- Delle sette voci dell'ordine di lavoro, quattro grandezze sono raggiunte e le altre sono passate ai cantieri 2 e 3 col motivo, senza che io abbia cercato un'altra strada dentro questo incarico oltre a quelle dette (la sortita, le tre dottrine, la quota della riserva, la dottrina che si raccoglie).
+- La chiamata dalla patria per il giocatore e la regola 7.4, che il progetto mette nel cantiere 1.
+- Lo stallo osservato in sei battaglie del tester non è indagato (S35j).
 
 ## Tempi
 
-SEGNAPOSTO-TEMPI
+Dall'orologio dei comandi e dai messaggi degli strumenti.
+
+- **Lettura ed esplorazione** (documenti, codice, tracce): dalle 17:53 alle 18:10 la prima stesura del progetto è committata; la costruzione e le misure del cantiere 1 fino alle 19:29.
+- **Compilazione.** Pacchetto con le prove, incrementale: da 3 a 40 s. Strumento del bilanciamento in release: da 28 a 34 s. App e pilota per il tester: 8 s (già compilati dal collaudo).
+- **Bilanciamento.** `confronta` e `base`: da 2 min 40 s a 2 min 45 s (corse da 121 a 140 s). `ritrova`: circa un minuto. `rapporto` dai dati compressi: 4 s. `traguardi`: meno di un secondo. Una variante su 700 corse: 8 s.
+- **Collaudo.** Prove del pacchetto (`swift test`): due-tre minuti. Collaudo completo: 10 min 36 s (20:34:12–20:44:48); quello del sotto-agente sul suo ramo 8 min 49 s. Una classe di prove ospitate da sola: da uno a due minuti.
+- **Sessioni complete:** 24 minuti (22:36–23:00).
+- **Simulatore col tester:** 12 181 s di partita in cinque partite (3 577, 889, 3 045, 2 310, 2 360: `tempi.txt`), a due apparecchi per volta, dalle 20:45 alle 22:35; il sotto-agente, un'ora e mezza col pilota per i difetti udibili.
+- **Caricamento:** 16 minuti (23:01–23:17), di cui una decina di collaudo.
