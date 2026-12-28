@@ -1,0 +1,21 @@
+S33k (incarico 37). Il cancello: la conclusione della campagna che nasce da una battaglia dall'esito opposto deve dirne il nesso (NessoDellaConclusioneTest). Visto fallire rimettendo ciò che il gioco faceva fino alla build 36: la frase della conclusione presa da sola.
+
+Mutazione, applicata a Codice/Sources/Segnali/SignificatiCampagna.swift per il tempo della prova e poi tolta:
+  al posto di: let nesso = Self.nesso(fra: eventi, parte: parte)
+        return eventi.map { evento in
+  si è scritto: let nesso: NessoDellaConclusione? = nil
+        return eventi.map { evento in
+
+Comando: swift test --filter 'NessoDellaConclusioneTest' (uscita 1)
+
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Codice/Tests/SegnaliTest/NessoDellaConclusioneTest.swift:159: error: -[SegnaliTest.NessoDellaConclusioneTest test_S33k_la_battaglia_perduta_che_vince_la_campagna_lo_dice_in_una_frase] : XCTAssertEqual failed: ("Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto") is not equal to ("Campagna conclusa: hai perso la battaglia, ma la formazione avversaria ne esce con 2 atomi, che non bastano a formare uno sciame, e rientra nel suo regno. L'avversario non ha più gruppi armati: hai vinto")
+Codice/Tests/SegnaliTest/NessoDellaConclusioneTest.swift:181: error: -[SegnaliTest.NessoDellaConclusioneTest test_S33k_la_battaglia_vinta_che_perde_la_campagna_lo_dice_col_nome_del_gruppo] : XCTAssertEqual failed: ("Campagna conclusa: non hai più gruppi armati. Hai perso") is not equal to ("Campagna conclusa: hai vinto la battaglia, ma Corvo ne esce con 3 atomi, che non bastano a formare uno sciame, e rientra in patria. Non hai più gruppi armati: hai perso")
+Codice/Tests/SegnaliTest/NessoDellaConclusioneTest.swift:239: error: -[SegnaliTest.NessoDellaConclusioneTest test_S33k_nessuna_conclusione_opposta_all_ultima_battaglia_resta_senza_nesso] : XCTAssertTrue failed - battaglia persa e campagna vinta senza un nesso: «Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto»
+Codice/Tests/SegnaliTest/NessoDellaConclusioneTest.swift:242: error: -[SegnaliTest.NessoDellaConclusioneTest test_S33k_nessuna_conclusione_opposta_all_ultima_battaglia_resta_senza_nesso] : XCTAssertTrue failed - Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto
+Codice/Tests/SegnaliTest/NessoDellaConclusioneTest.swift:245: error: -[SegnaliTest.NessoDellaConclusioneTest test_S33k_nessuna_conclusione_opposta_all_ultima_battaglia_resta_senza_nesso] : XCTAssertTrue failed - la frase dice come il vincitore della battaglia ha lasciato il fronte: «Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto»
+Codice/Tests/SegnaliTest/NessoDellaConclusioneTest.swift:239: error: -[SegnaliTest.NessoDellaConclusioneTest test_S33k_nessuna_conclusione_opposta_all_ultima_battaglia_resta_senza_nesso] : XCTAssertTrue failed - battaglia vinta e campagna perduta senza un nesso: «Campagna conclusa: non hai più gruppi armati. Hai perso»
+Codice/Tests/SegnaliTest/NessoDellaConclusioneTest.swift:242: error: -[SegnaliTest.NessoDellaConclusioneTest test_S33k_nessuna_conclusione_opposta_all_ultima_battaglia_resta_senza_nesso] : XCTAssertTrue failed - Campagna conclusa: non hai più gruppi armati. Hai perso
+Codice/Tests/SegnaliTest/NessoDellaConclusioneTest.swift:245: error: -[SegnaliTest.NessoDellaConclusioneTest test_S33k_nessuna_conclusione_opposta_all_ultima_battaglia_resta_senza_nesso] : XCTAssertTrue failed - la frase dice come il vincitore della battaglia ha lasciato il fronte: «Campagna conclusa: non hai più gruppi armati. Hai perso»
+	 Executed 8 tests, with 26 failures (0 unexpected) in 0.440 (0.441) seconds

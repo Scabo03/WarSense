@@ -118,15 +118,15 @@ final class OsservazioniTesterTest: XCTestCase {
         let altro = try XCTUnwrap(stato.gruppi(di: .giocatore).first { $0.posizione != battaglia.casella },
                                   "c'è un gruppo del giocatore fuori dalla casella contesa")
         XCTAssertTrue(schermata.attiva(altro.posizione))
-        try await attendi { schermata.presentedViewController is UIAlertController }
-        let pannello = try XCTUnwrap(schermata.presentedViewController as? UIAlertController)
+        try await attendi { schermata.presentedViewController is PannelloAzioni }
+        let pannello = try XCTUnwrap(schermata.presentedViewController as? PannelloAzioni)
         let motivo = ambiente.testi.termine(MotivoNonValidoCampagna.battagliaInSospeso.rawValue).testo
-        let messaggio = pannello.message ?? ""
+        let messaggio = pannello.messaggio ?? ""
         XCTAssertTrue(messaggio.contains(motivo),
                       "il pannello dichiara il motivo «\(motivo)»: messaggio «\(messaggio)»")
         XCTAssertTrue(messaggio.contains("riga \(battaglia.casella.riga), casella \(battaglia.casella.colonna)"),
                       "il pannello dice dove sta la battaglia in sospeso: «\(messaggio)»")
-        XCTAssertTrue(schermata.vociPannelloPerProva.allSatisfy { $0.stile == .cancel },
+        XCTAssertTrue(schermata.vociPannelloPerProva.allSatisfy { $0.stile == .congedo },
                       "le azioni bloccate non compaiono (02 §9.5): \(schermata.vociPannelloPerProva.map(\.titolo))")
     }
 

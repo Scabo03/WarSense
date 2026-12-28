@@ -27,6 +27,33 @@ public struct TraduttoreEventiRegno: Sendable {
         }
     }
 
+    /// Vero se l'evento apre UN ALTRO MOMENTO DELL'ANNO per un comando di chi gioca — l'inverno, una sua
+    /// schermata, la primavera — e il suo annuncio SUPERA perciò ciò che la coda tiene ancora (S33l;
+    /// incarico 37; 05 §10.7: l'esito chiesto dal giocatore interrompe). Ciò che attende è della
+    /// schermata che si è lasciata: fino alla build 36 chi proseguiva mentre la voce diceva ancora le
+    /// notizie le sentiva finire PRIMA dell'annuncio della schermata nuova, e in primavera prima
+    /// dell'annuncio di primavera, sicché l'ordine fra i due non era fisso. Le notizie superate restano
+    /// nelle righe della patria finché non ne arrivano altre, e nel registro (00 §6.4).
+    public static func supera(_ evento: EventoRegno) -> Bool {
+        switch evento {
+        case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
+        case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate: return false
+        }
+    }
+
+    /// GLI ANNUNCI DEI FATTI DI UN'AZIONE SOLA, uno per fatto e nello stesso ordine; nullo per il fatto che
+    /// non si annuncia. Se l'azione apre un altro momento dell'anno, il PRIMO annuncio supera ciò che
+    /// attende e gli altri lo seguono in coda: l'ordine è sempre quello dei fatti — la schermata o la
+    /// primavera, poi le sue notizie (02 §6.5.8).
+    public func annunci(per eventi: [EventoRegno], fase: Fase, forze: ForzeDelRegno? = nil) -> [AnnuncioDaDire?] {
+        var daSuperare = eventi.contains(where: Self.supera)
+        return eventi.map { evento in
+            guard let testo = annuncio(per: evento, fase: fase, forze: forze) else { return nil }
+            defer { daSuperare = false }
+            return AnnuncioDaDire(testo: testo, supera: daSuperare)
+        }
+    }
+
     /// Ciò che separa le voci di un elenco e le frasi di un'etichetta: testo anch'esso, e quindi
     /// fuori dal codice (00 §14.1).
     private var separatoreDiElenco: String { testi.frase("regno.separatore_elenco").testo }
@@ -95,6 +122,27 @@ public struct TraduttoreEventiRegno: Sendable {
     /// I reparti di una composizione, in fila.
     public func composizione(_ reparti: [Reparto]) -> String {
         reparti.map { reparto($0) }.joined(separator: separatoreDiElenco)
+    }
+
+    /// I reparti di una composizione detti PER TOTALI (S33l; incarico 37): quelli che si dicono allo
+    /// stesso modo — stesso archetipo, stesso miglioramento — sono un totale solo, nell'ordine in cui
+    /// compaiono. È come la mappa dice un gruppo (01 §4.9): due leve di fanteria leggera dello stesso
+    /// inverno sono «12 atomi di fanteria leggera», non «6 atomi di fanteria leggera, 6 atomi di fanteria
+    /// leggera». Serve dove si dichiara che cosa una formazione HA; le righe della patria, dove ogni
+    /// reparto è ciò su cui una voce si ordina (01 §4.13), li tengono distinti.
+    public func composizionePerTotali(_ reparti: [Reparto]) -> String {
+        var ordine: [[String]] = []
+        var atomi: [[String]: Int] = [:]
+        var campione: [[String]: Reparto] = [:]
+        for reparto in reparti {
+            let chiave = [reparto.archetipo, reparto.miglioramento ?? ""]
+            if atomi[chiave] == nil { ordine.append(chiave); campione[chiave] = reparto }
+            atomi[chiave, default: 0] += reparto.atomi
+        }
+        return ordine.map { chiave in
+            reparto(Reparto(archetipo: campione[chiave]!.archetipo, atomi: atomi[chiave]!,
+                            miglioramento: campione[chiave]!.miglioramento))
+        }.joined(separator: separatoreDiElenco)
     }
 
     /// Un reparto di una formazione d'INVERNO, con ciò che il giocatore deve sapere per decidere
@@ -176,7 +224,8 @@ public struct TraduttoreEventiRegno: Sendable {
     /// formazione formano, con che cosa, e dove e quando entra.
     public func ingresso(_ ingresso: IngressoNelleForze) -> String {
         let nome = testi.soggetto(.gruppo, ingresso.unita)
-        let reparti = composizione(ingresso.composizione)
+        // Per totali (S33l; incarico 37): la frase dice che cosa la formazione ha, come la dirà la mappa.
+        let reparti = composizionePerTotali(ingresso.composizione)
         if ingresso.confluite {
             return testi.frase("regno.reclute_confluite", soggetto: nome, reparti).testo
         }
@@ -188,6 +237,30 @@ public struct TraduttoreEventiRegno: Sendable {
                                testi.termine(ingresso.arrivo.chiaveTesto).testo).testo
         case .inverno:
             return testi.frase("regno.reclute_con_l_inverno", soggetto: nome, reparti).testo
+        }
+    }
+
+    /// Le reclute di un inverno IN FILA, nell'annuncio di primavera (S33l; incarico 37): sotto
+    /// un'intestazione che dice una volta che sono le reclute dell'inverno, per ciascuna formazione il
+    /// nome, ciò che ha per totali, e dove e quando arriva — al fronte in primavera, in estate o in
+    /// autunno, in patria con l'inverno. La frase intera, che dice anche in quale casella entra, resta
+    /// alla riga della patria e al registro (02 §6.5.4.5, §6.6.3), come per le notizie (02 §6.5.8).
+    /// Misurato nell'incarico 36: con due formazioni di reclute l'annuncio con le frasi intere era di
+    /// 594 caratteri, e le notizie cominciavano 37,8 secondi dopo.
+    func ingressoInFila(_ ingresso: IngressoNelleForze) -> String {
+        let nome = testi.soggetto(.gruppo, ingresso.unita)
+        let reparti = composizionePerTotali(ingresso.composizione)
+        if ingresso.confluite {
+            return testi.frase("regno.reclute_in_fila_confluite", soggetto: nome, reparti).testo
+        }
+        switch ingresso.arrivo {
+        case .primavera:
+            return testi.frase("regno.reclute_in_fila_primavera", soggetto: nome, reparti).testo
+        case .estate, .autunno:
+            return testi.frase("regno.reclute_in_fila_a_campagna_aperta", soggetto: nome, reparti,
+                               testi.termine(ingresso.arrivo.chiaveTesto).testo).testo
+        case .inverno:
+            return testi.frase("regno.reclute_in_fila_con_l_inverno", soggetto: nome, reparti).testo
         }
     }
 
@@ -411,13 +484,15 @@ public struct TraduttoreEventiRegno: Sendable {
             return testi.frase("regno.stazione_aperta", stazione, MomentoDellAnno.stazioniInvernali)
         case .primaveraCominciata(let anno, let perduto, let ingressi, let migliorati, let perduti):
             // Una frase per fatto, in fila: la primavera, ciò che il riporto ha tolto se ha tolto
-            // qualcosa (la condizione assente non si nomina, 02 §8.7.1), le reclute con il luogo e
-            // il momento in cui entrano, i miglioramenti compiuti, quelli perduti.
+            // qualcosa (la condizione assente non si nomina, 02 §8.7.1), le reclute, i miglioramenti
+            // compiuti, quelli perduti. Le reclute in forma breve, sotto un'intestazione detta una volta
+            // (S33l; incarico 37): le notizie seguono questo annuncio, e chi sceglie il fronte le aspetta.
             var testo = testi.frase("regno.primavera_cominciata", anno).testo
             if !perduto.sonoVuote {
                 testo += testi.frase("regno.riporto_perduto", elenco(perduto, fase: fase)).testo
             }
-            for ingresso in ingressi { testo += testi.frase("regno.frase_in_fila", self.ingresso(ingresso)).testo }
+            if !ingressi.isEmpty { testo += testi.frase("regno.reclute_intestazione").testo }
+            for ingresso in ingressi { testo += testi.frase("regno.frase_in_fila", ingressoInFila(ingresso)).testo }
             for elemento in migliorati { testo += testi.frase("regno.frase_in_fila", migliorato(elemento)).testo }
             for elemento in perduti { testo += testi.frase("regno.frase_in_fila", miglioramentoPerduto(elemento)).testo }
             return TestoLocalizzato(testo: testo, lingua: testi.lingua)
@@ -529,14 +604,35 @@ public struct TraduttoreEventiRegno: Sendable {
     /// fronte perché non formava più uno sciame — chi ne accoglie gli uomini (01 §4.10.2; incarico 34); i
     /// premi che l'esito aggiunge alla rendita, o che non ce ne sono. I premi li calcola il Motore, non
     /// questa struttura.
-    public func dichiarazioneDiConclusione(_ esito: EsitoCampagna, premi: Riserve, fase: Fase) -> [String] {
+    ///
+    /// `nesso` (S33k; incarico 37) è ciò che lega l'ultima battaglia alla conclusione quando i due esiti
+    /// sono opposti — la campagna vinta con l'ultima battaglia perduta, o perduta con l'ultima vinta —: la
+    /// prima voce lo dice, perché «Vittoria» sopra «Battaglie vinte: 0. Battaglie perse: 1» non resti
+    /// senza un perché. Lo legge chi mostra la dichiarazione, sullo stato della campagna conclusa
+    /// (`TraduttoreEventiCampagna.nesso(dellaConclusioneDi:)`).
+    public func dichiarazioneDiConclusione(_ esito: EsitoCampagna, premi: Riserve, fase: Fase,
+                                           nesso: TraduttoreEventiCampagna.NessoDellaConclusione? = nil) -> [String] {
         let nome = fronte(esito.fronte)
         var voci: [String] = []
         switch esito.modo {
         case .inverno:
             voci.append(testi.frase("conclusione.inverno", nome).testo)
         case .annientamento:
-            voci.append(testi.frase(esito.vinta ? "conclusione.vittoria" : "conclusione.sconfitta", nome).testo)
+            switch nesso {
+            case .vintaDopoUnaBattagliaPersa(.rientrato(let atomi)?) where esito.vinta:
+                voci.append(testi.frase("conclusione.vittoria_dopo_battaglia_persa", nome, atomi).testo)
+            case .vintaDopoUnaBattagliaPersa(.annientato?) where esito.vinta:
+                voci.append(testi.frase("conclusione.vittoria_dopo_battaglia_persa_annientata", nome).testo)
+            case .vintaDopoUnaBattagliaPersa(nil) where esito.vinta:
+                voci.append(testi.frase("conclusione.vittoria_dopo_battaglia_persa_comunque", nome).testo)
+            case .perdutaDopoUnaBattagliaVinta(let gruppo?, .rientrato(let atomi)) where !esito.vinta:
+                voci.append(testi.frase("conclusione.sconfitta_dopo_battaglia_vinta",
+                                        soggetto: testi.soggetto(.gruppo, gruppo), atomi, nome).testo)
+            case .perdutaDopoUnaBattagliaVinta where !esito.vinta:
+                voci.append(testi.frase("conclusione.sconfitta_dopo_battaglia_vinta_annientato", nome).testo)
+            default:
+                voci.append(testi.frase(esito.vinta ? "conclusione.vittoria" : "conclusione.sconfitta", nome).testo)
+            }
         case .presa:
             voci.append(testi.frase(esito.vinta ? "conclusione.presa_vittoria" : "conclusione.presa_sconfitta", nome).testo)
         case .richiamo:

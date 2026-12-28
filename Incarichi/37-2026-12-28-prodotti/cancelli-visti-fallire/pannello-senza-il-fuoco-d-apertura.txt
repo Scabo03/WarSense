@@ -1,0 +1,16 @@
+LE PROVE: PannelloAzioniTest, il fuoco d'apertura sul titolo (02 §5.7; incarico 37).
+LA MUTAZIONE, applicata e poi tolta: in Applicazione/Sorgenti/PannelloAzioni.swift `viewDidAppear` non chiede più il fuoco sul titolo.
+IL COMANDO: xcodebuild build-for-testing e poi test-without-building -project Applicazione/WarSense.xcodeproj -scheme WarSense -destination id=<WarSense iPhone Air> -only-testing:WarSenseTest/PannelloAzioniTest (sul simulatore del collaudo, iOS 27.2)
+L'USCITA (le righe con error, failed, Executed; le righe lunghe sono troncate a 640 caratteri, le ripetute tolte):
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:36: error: -[WarSenseTest.PannelloAzioniTest test_02_6_7_dal_pannello_il_gesto_di_fuga_torna_alla_griglia_e_il_tocco_magico_da_lo_stato] : XCTAssertTrue failed - attesa scaduta: il fuoco d'apertura
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:313: error: -[WarSenseTest.PannelloAzioniTest test_02_6_7_dal_pannello_il_gesto_di_fuga_torna_alla_griglia_e_il_tocco_magico_da_lo_stato] : XCTAssertTrue failed
+Test Case '-[WarSenseTest.PannelloAzioniTest test_02_6_7_dal_pannello_il_gesto_di_fuga_torna_alla_griglia_e_il_tocco_magico_da_lo_stato]' failed (5.781 seconds).
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:36: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_battaglia_e_quello_del_gioco_col_titolo_a_fuoco_e_le_voci_che_sono_comandi] : XCTAssertTrue failed - attesa scaduta: il fuoco va sul titolo
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:276: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_battaglia_e_quello_del_gioco_col_titolo_a_fuoco_e_le_voci_che_sono_comandi] : XCTAssertTrue failed
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:278: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_battaglia_e_quello_del_gioco_col_titolo_a_fuoco_e_le_voci_che_sono_comandi] : XCTAssertEqual failed: ("[]") is not equal to ("[WarSense.Fuoco.Movimento.schermataAperta]") - il fuoco d'apertura si porta una volta sola
+Test Case '-[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_battaglia_e_quello_del_gioco_col_titolo_a_fuoco_e_le_voci_che_sono_comandi]' failed (5.804 seconds).
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:36: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_mappa_e_quello_del_gioco_e_il_gesto_di_fuga_torna_alla_casella] : XCTAssertTrue failed - attesa scaduta: il fuoco va sul titolo
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:364: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_mappa_e_quello_del_gioco_e_il_gesto_di_fuga_torna_alla_casella] : XCTAssertTrue failed
+Test Case '-[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_mappa_e_quello_del_gioco_e_il_gesto_di_fuga_torna_alla_casella]' failed (5.798 seconds).
+
+FALLISCE come deve: tre prove falliscono: le attese «il fuoco va sul titolo» scadono.

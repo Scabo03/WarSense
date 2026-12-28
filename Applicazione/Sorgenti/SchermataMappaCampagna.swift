@@ -133,17 +133,15 @@ final class SchermataMappaCampagna: UIViewController {
         let stato = await partita.stato
         statoCorrente = stato
         vistaMappa.griglia = stato.griglia
-        let dimensione = VistaMappa.dimensione(per: stato.griglia)
-        vistaMappa.frame = CGRect(origin: .zero, size: dimensione)
-        scorrimento.contentSize = dimensione
 
         // Gli elementi si creano UNA volta e si aggiornano sul posto (05 §10.1).
         ordineCaselle = stato.griglia.tutteLeCaselle // ovest-est, alto-basso (00 §11.5)
         for casella in ordineCaselle {
-            let elemento = ElementoCasella(casella: casella, contenitore: vistaMappa, schermata: self)
-            elemento.accessibilityFrameInContainerSpace = VistaMappa.cornice(di: casella)
-            elementi[casella] = elemento
+            elementi[casella] = ElementoCasella(casella: casella, contenitore: vistaMappa, schermata: self)
         }
+        // La mappa prende la misura che la larghezza dello schermo consente (S33m; incarico 37).
+        view.layoutIfNeeded()
+        disponiLaMappa()
         vistaMappa.accessibilityElements = ordineCaselle.map { elementi[$0]! }
         // Ordine di lettura dichiarato: prima le caselle, poi i comandi globali
         // (02 §2.8), esattamente come in battaglia.
@@ -274,12 +272,15 @@ final class SchermataMappaCampagna: UIViewController {
 
     // MARK: - Attivazione e pannello (00 §7.4, 02 §9.2.1)
 
-    struct VocePannello {
-        let titolo: String
-        let stile: UIAlertAction.Style
-        let esegui: () -> Void
-    }
+    /// Le voci del pannello aperto per ultimo (`PannelloAzioni`): attrezzo delle prove ospitate.
     private var vociPannello: [VocePannello] = []
+
+    /// Apre un pannello delle azioni con quelle voci: il pannello del gioco, uno per tutte le schermate
+    /// (incarico 37). Fino alla build 36 era un avviso di sistema, che VoiceOver annunciava «Avviso».
+    private func mostraIlPannello(titolo: String, messaggio: String? = nil, voci: [VocePannello]) {
+        vociPannello = voci
+        present(PannelloAzioni(titolo: titolo, messaggio: messaggio, voci: voci), animated: false)
+    }
 
     func attiva(_ casella: Cella) -> Bool {
         guard let stato = statoCorrente else { return false }
@@ -313,35 +314,26 @@ final class SchermataMappaCampagna: UIViewController {
     private func apriPannelloConfermaRevoca(gruppo: Gruppo) {
         guard let costruttore,
               let giorniPersi = costruttore.vista.giorniPersiRevocando(per: gruppo.id) else { return }
-        let pannello = UIAlertController(
-            title: costruttore.titoloPannello(gruppo),
-            message: testi.frase("pannello.revoca_conferma", soggetto: costruttore.soggettoGruppo(gruppo),
-                                 giorniPersi).testo,
-            preferredStyle: .alert)
         let voci = [
             VocePannello(titolo: testi.frase("pannello.revoca_conferma_azione").testo,
-                         stile: .destructive) { [weak self] in
+                         stile: .distruttiva) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione) {
                     await self?.eseguiComando(.revocaMarcia(gruppo: gruppo.id))
                 }
             },
             VocePannello(titolo: testi.frase("pannello.marcia_rinuncia_azione").testo,
-                         stile: .cancel) { [weak self] in
+                         stile: .congedo) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione, poi: nil)
             },
         ]
-        for voce in voci {
-            pannello.addAction(UIAlertAction(title: voce.titolo, style: voce.stile) { _ in voce.esegui() })
-        }
-        vociPannello = voci
-        present(pannello, animated: false)
+        mostraIlPannello(titolo: costruttore.titoloPannello(gruppo),
+                         messaggio: testi.frase("pannello.revoca_conferma", soggetto: costruttore.soggettoGruppo(gruppo),
+                                                giorniPersi).testo,
+                         voci: voci)
     }
 
     private func apriPannello(per gruppo: Gruppo) {
         guard let costruttore else { return }
-        let pannello = UIAlertController(title: costruttore.titoloPannello(gruppo),
-                                         message: motivoDelBlocco(per: gruppo, costruttore: costruttore),
-                                         preferredStyle: .alert)
         var voci: [VocePannello] = []
 
         // Se la casella ha una battaglia in sospeso, il comando che la apre precede ogni altro
@@ -350,7 +342,7 @@ final class SchermataMappaCampagna: UIViewController {
         // §5.6): il fuoco non si sposta se non lo chiede. Le altre azioni, bloccate, non compaiono.
         if let battaglia = statoCorrente?.battagliaInSospeso(su: gruppo.posizione) {
             voci.append(VocePannello(titolo: testi.frase("pannello.apri_battaglia").testo,
-                                     stile: .default) { [weak self] in
+                                     stile: .ordinaria) { [weak self] in
                 self?.lasciaIlPannello { await self?.apriLaBattaglia(battaglia) }
             })
         }
@@ -359,7 +351,7 @@ final class SchermataMappaCampagna: UIViewController {
         // impossibile in ogni sua forma non compare affatto (02 §9.5).
         if costruttore.vista.esisteDestinazione(per: gruppo.id) {
             voci.append(VocePannello(titolo: testi.frase("pannello.designa_marcia").testo,
-                                     stile: .default) { [weak self] in
+                                     stile: .ordinaria) { [weak self] in
                 guard let self else { return }
                 self.designazione = .marcia(gruppo: gruppo.id)
                 if let stato = self.statoCorrente { self.aggiorna(con: stato) }
@@ -372,7 +364,7 @@ final class SchermataMappaCampagna: UIViewController {
         if partita.motore.valida(.presidio(gruppo: gruppo.id),
                                  parte: .giocatore, stato: costruttore.stato).eValido {
             voci.append(VocePannello(titolo: testi.frase("pannello.presidio").testo,
-                                     stile: .default) { [weak self] in
+                                     stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione) {
                     await self?.eseguiComando(.presidio(gruppo: gruppo.id))
                 }
@@ -387,7 +379,7 @@ final class SchermataMappaCampagna: UIViewController {
         if partita.motore.valida(.sostaConRaccolta(gruppo: gruppo.id),
                                  parte: .giocatore, stato: costruttore.stato).eValido {
             voci.append(VocePannello(titolo: testi.frase("pannello.sosta").testo,
-                                     stile: .default) { [weak self] in
+                                     stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione) {
                     await self?.eseguiComando(.sostaConRaccolta(gruppo: gruppo.id))
                 }
@@ -398,7 +390,7 @@ final class SchermataMappaCampagna: UIViewController {
         // reparti. È l'operazione più complessa della mappa (02 §10.3).
         if costruttore.vista.puoDividere(per: gruppo.id) {
             voci.append(VocePannello(titolo: testi.frase("pannello.dividi").testo,
-                                     stile: .default) { [weak self] in
+                                     stile: .ordinaria) { [weak self] in
                 self?.lasciaIlPannello { self?.apriSchermataDivisione(per: gruppo) }
             })
         }
@@ -406,7 +398,7 @@ final class SchermataMappaCampagna: UIViewController {
         // ancora agire e che ha una scelta da fare: apre la schermata di ridistribuzione (02 §10.3.1).
         if costruttore.vista.puoRiordinare(per: gruppo.id) {
             voci.append(VocePannello(titolo: testi.frase("pannello.riordina").testo,
-                                     stile: .default) { [weak self] in
+                                     stile: .ordinaria) { [weak self] in
                 self?.lasciaIlPannello { self?.apriSchermataRiordino(per: gruppo) }
             })
         }
@@ -415,7 +407,7 @@ final class SchermataMappaCampagna: UIViewController {
         for altro in costruttore.vista.gruppiRiunibili(con: gruppo.id) {
             voci.append(VocePannello(
                 titolo: testi.frase("pannello.riunisci", soggetto: costruttore.soggettoGruppo(altro)).testo,
-                stile: .default) { [weak self] in
+                stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione) {
                     await self?.eseguiComando(.riunione(gruppo: gruppo.id, con: altro.id))
                 }
@@ -427,7 +419,7 @@ final class SchermataMappaCampagna: UIViewController {
         if partita.motore.valida(.esplorazione(gruppo: gruppo.id),
                                  parte: .giocatore, stato: costruttore.stato).eValido {
             voci.append(VocePannello(titolo: testi.frase("pannello.esplora").testo,
-                                     stile: .default) { [weak self] in
+                                     stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione) {
                     await self?.eseguiComando(.esplorazione(gruppo: gruppo.id))
                 }
@@ -438,7 +430,7 @@ final class SchermataMappaCampagna: UIViewController {
         if partita.motore.valida(.sabotaggio(gruppo: gruppo.id),
                                  parte: .giocatore, stato: costruttore.stato).eValido {
             voci.append(VocePannello(titolo: testi.frase("pannello.sabota").testo,
-                                     stile: .destructive) { [weak self] in
+                                     stile: .distruttiva) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione) {
                     await self?.eseguiComando(.sabotaggio(gruppo: gruppo.id))
                 }
@@ -449,7 +441,7 @@ final class SchermataMappaCampagna: UIViewController {
         if partita.motore.valida(.studioApprofondito(gruppo: gruppo.id),
                                  parte: .giocatore, stato: costruttore.stato).eValido {
             voci.append(VocePannello(titolo: testi.frase("pannello.studia").testo,
-                                     stile: .default) { [weak self] in
+                                     stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione) {
                     await self?.eseguiComando(.studioApprofondito(gruppo: gruppo.id))
                 }
@@ -462,7 +454,7 @@ final class SchermataMappaCampagna: UIViewController {
         if partita.motore.valida(.imboscata(gruppo: gruppo.id),
                                  parte: .giocatore, stato: costruttore.stato).eValido {
             voci.append(VocePannello(titolo: testi.frase("pannello.imboscata").testo,
-                                     stile: .default) { [weak self] in
+                                     stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione) {
                     await self?.eseguiComando(.imboscata(gruppo: gruppo.id))
                 }
@@ -476,10 +468,9 @@ final class SchermataMappaCampagna: UIViewController {
         if gruppo.inMarcia, partita.motore.valida(.revocaMarcia(gruppo: gruppo.id), parte: .giocatore,
                                                   stato: costruttore.stato).eValido {
             voci.append(VocePannello(titolo: testi.frase("pannello.revoca").testo,
-                                     stile: .destructive) { [weak self] in
+                                     stile: .distruttiva) { [weak self] in
                 guard let self else { return }
-                if let attuale = self.presentedViewController as? UIAlertController,
-                   !attuale.isBeingDismissed {
+                if let attuale = self.pannelloAperto {
                     attuale.dismiss(animated: false) { self.apriPannelloConfermaRevoca(gruppo: gruppo) }
                 } else {
                     self.apriPannelloConfermaRevoca(gruppo: gruppo)
@@ -487,14 +478,11 @@ final class SchermataMappaCampagna: UIViewController {
             })
         }
         voci.append(VocePannello(titolo: testi.frase("pannello.chiudi").testo,
-                                 stile: .cancel) { [weak self] in
+                                 stile: .congedo) { [weak self] in
             self?.chiudiPannello(casella: gruppo.posizione, poi: nil)
         })
-        for voce in voci {
-            pannello.addAction(UIAlertAction(title: voce.titolo, style: voce.stile) { _ in voce.esegui() })
-        }
-        vociPannello = voci
-        present(pannello, animated: false)
+        mostraIlPannello(titolo: costruttore.titoloPannello(gruppo),
+                         messaggio: motivoDelBlocco(per: gruppo, costruttore: costruttore), voci: voci)
     }
 
     /// Il messaggio del pannello di un gruppo che non combatte in una battaglia in sospeso, mentre la
@@ -567,9 +555,9 @@ final class SchermataMappaCampagna: UIViewController {
         present(schermata, animated: false)
     }
 
-    /// Alla chiusura il fuoco torna alla casella d'origine (05 §10.3). L'avviso di
-    /// sistema si congeda DA SOLO al tocco di una voce: si congeda qui soltanto un
-    /// pannello ancora presentato (precisazione P5).
+    /// Alla chiusura il fuoco torna alla casella d'origine (05 §10.3). Il pannello si
+    /// congeda DA SOLO al tocco di una voce, come faceva l'avviso di sistema: si congeda
+    /// qui soltanto un pannello ancora presentato (precisazione P5).
     /// Ciò che il pannello fa dire si annuncia DOPO aver chiesto il fuoco, che l'annuncio accompagna
     /// (incarico 32, RDA-183). Un COMANDO invece si esegue prima di chiederlo, come nella battaglia: se
     /// conclude la campagna il fuoco va alla dichiarazione di conclusione. Che il fuoco si sposterà lo si
@@ -589,7 +577,7 @@ final class SchermataMappaCampagna: UIViewController {
                 if self.statoCorrente?.conclusione == nil { Fuoco.sposta(a: self.elementi[casella], perche: .richiesto) }
             }
         }
-        if let pannello = presentedViewController as? UIAlertController, !pannello.isBeingDismissed {
+        if let pannello = pannelloAperto {
             pannello.dismiss(animated: false, completion: ripristina)
         } else {
             ripristina()
@@ -609,7 +597,7 @@ final class SchermataMappaCampagna: UIViewController {
                 await apri()
             }
         }
-        if let pannello = presentedViewController as? UIAlertController, !pannello.isBeingDismissed {
+        if let pannello = pannelloAperto {
             pannello.dismiss(animated: false, completion: prosegui)
         } else {
             prosegui()
@@ -663,6 +651,14 @@ final class SchermataMappaCampagna: UIViewController {
                 esito = esito.conPosizioneGiocatore(scelta)
             }
         }
+        await riporta(esito, di: battaglia)
+    }
+
+    /// Piega sulla mappa l'esito di una battaglia e ne consegna i fatti (01 §15): il fuoco va sulla casella
+    /// in cui il proprio gruppo ricompare, o su quella dello scontro se non c'è più, e gli annunci lo
+    /// accompagnano — com'è andata, chi lascia il fronte, e la campagna che si conclude, col nesso che lega
+    /// l'ultima battaglia alla conclusione quando i due esiti sono opposti (S33k; incarico 37).
+    private func riporta(_ esito: EsitoInCampagna, di battaglia: BattagliaInSospeso) async {
         var eventi: [EventoCampagna] = []
         do { eventi = try await partita.concludiBattaglia(battaglia, esito: esito) }
         catch { }
@@ -677,15 +673,12 @@ final class SchermataMappaCampagna: UIViewController {
     private func scegliRipiegamento(fra candidati: [Cella]) async -> Cella? {
         await withCheckedContinuation { (cont: CheckedContinuation<Cella?, Never>) in
             ripiegamentoInAttesa = (candidati, cont)
-            let pannello = UIAlertController(title: testi.frase("ripiegamento.titolo").testo,
-                                             message: nil, preferredStyle: .alert)
-            for cella in candidati {
-                let titolo = testi.frase("ripiegamento.casella", cella.riga, cella.colonna).testo
-                pannello.addAction(UIAlertAction(title: titolo, style: .default) { [weak self] _ in
-                    self?.ripiega(in: cella)
-                })
+            let voci = candidati.map { cella in
+                VocePannello(titolo: testi.frase("ripiegamento.casella", cella.riga, cella.colonna).testo,
+                             stile: .ordinaria) { [weak self] in self?.ripiega(in: cella) }
             }
-            present(pannello, animated: false)
+            // Nessuna voce di congedo: lo sconfitto deve ripiegare, e il gesto di fuga qui non esce.
+            present(PannelloAzioni(titolo: testi.frase("ripiegamento.titolo").testo, voci: voci), animated: false)
         }
     }
 
@@ -811,30 +804,24 @@ final class SchermataMappaCampagna: UIViewController {
             annunciaIlRichiamoImpedito(impedimento)
             return
         }
-        let pannello = UIAlertController(title: testi.frase("campagna.richiamo_titolo").testo,
-                                         message: testi.frase("campagna.richiamo_conseguenza").testo,
-                                         preferredStyle: .alert)
         let voci = [
-            VocePannello(titolo: testi.frase("campagna.richiamo_conferma").testo, stile: .destructive) { [weak self] in
+            VocePannello(titolo: testi.frase("campagna.richiamo_conferma").testo, stile: .distruttiva) { [weak self] in
                 // Il pannello si chiude e la schermata cambierà: l'annuncio della conclusione li
                 // accompagna (RDA-183).
                 Fuoco.staPerSpostarsi()
                 Task { await self?.eseguiIlRichiamo() }
             },
-            VocePannello(titolo: testi.frase("pannello.marcia_rinuncia_azione").testo, stile: .cancel) { [weak self] in
+            VocePannello(titolo: testi.frase("pannello.marcia_rinuncia_azione").testo, stile: .congedo) { [weak self] in
                 Fuoco.sposta(a: self?.pulsanteRichiama, perche: .richiesto)
             },
         ]
-        for voce in voci {
-            pannello.addAction(UIAlertAction(title: voce.titolo, style: voce.stile) { _ in voce.esegui() })
-        }
-        vociPannello = voci
-        present(pannello, animated: false)
+        mostraIlPannello(titolo: testi.frase("campagna.richiamo_titolo").testo,
+                         messaggio: testi.frase("campagna.richiamo_conseguenza").testo, voci: voci)
     }
 
     private func eseguiIlRichiamo() async {
-        // Il pannello di sistema si sta congedando: la schermata che segue lo aspetta, come quella che
-        // si apre dalla scelta del fronte.
+        // Il pannello si sta congedando: la schermata che segue lo aspetta, come quella che si apre dalla
+        // scelta del fronte.
         try? await Task.sleep(nanoseconds: UInt64(Fuoco.attesaDelSistema * 1_000_000_000))
         do {
             let eventi = try await partita.richiamaLEsercito()
@@ -878,10 +865,47 @@ final class SchermataMappaCampagna: UIViewController {
         Fuoco.sposta(a: nil, perche: .schermataAperta)
     }
 
+    // MARK: - La misura della mappa (00 §10.4; S33m, incarico 37)
+
+    /// La larghezza per cui la mappa è disposta: quando cambia — una rotazione, una finestra che si
+    /// ridimensiona sull'iPad — la mappa si ridispone.
+    private var larghezzaDisposta: CGFloat = 0
+
+    /// Dà alla mappa la geometria che la larghezza disponibile consente (`VistaMappa.Geometria.adatta`):
+    /// tutte le colonne nello schermo quando ci stanno con caselle non sotto il bersaglio minimo, altrimenti
+    /// la misura piena, che scorre. Gli elementi accessibili restano gli stessi oggetti: se ne aggiorna la
+    /// cornice sul posto (05 §10.1). Se la geometria cambia l'ingrandimento torna a quello di partenza: la
+    /// misura a cui era riferito non c'è più.
+    private func disponiLaMappa() {
+        guard let griglia = vistaMappa.griglia else { return }
+        let larghezza = scorrimento.bounds.width
+        guard larghezza > 0 else { return }
+        let geometria = VistaMappa.Geometria.adatta(colonne: griglia.colonne, larghezza: larghezza)
+        guard geometria != vistaMappa.geometria || larghezzaDisposta == 0 else {
+            larghezzaDisposta = larghezza
+            return
+        }
+        larghezzaDisposta = larghezza
+        scorrimento.zoomScale = 1
+        vistaMappa.geometria = geometria
+        let dimensione = geometria.dimensione(per: griglia)
+        vistaMappa.frame = CGRect(origin: .zero, size: dimensione)
+        scorrimento.contentSize = dimensione
+        for (casella, elemento) in elementi {
+            elemento.accessibilityFrameInContainerSpace = geometria.cornice(di: casella)
+        }
+        vistaMappa.setNeedsDisplay()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        if scorrimento.bounds.width != larghezzaDisposta { disponiLaMappa() }
+    }
+
     // MARK: - Fuoco, righe, scorrimento (00 §11.6, §10.4)
 
     func fuocoArrivato(su casella: Cella) {
-        scorrimento.scrollRectToVisible(VistaMappa.cornice(di: casella).insetBy(dx: -40, dy: -40),
+        scorrimento.scrollRectToVisible(vistaMappa.cornice(di: casella).insetBy(dx: -40, dy: -40),
                                         animated: false)
         if let ultima = ultimaRigaDelFuoco, ultima != casella.riga {
             // Il cambio di riga si segnala come in battaglia (00 §11.6). Sulla mappa
@@ -987,10 +1011,17 @@ final class SchermataMappaCampagna: UIViewController {
     /// Sceglie dove ripiegare come il giocatore che attiva una voce del pannello: il pannello si
     /// chiude e la scelta riprende con lo stesso metodo della voce (`ripiega(in:)`).
     func ripiegaPerProva(in cella: Cella) {
-        if let pannello = presentedViewController as? UIAlertController { pannello.dismiss(animated: false) }
+        if let pannello = presentedViewController as? PannelloAzioni { pannello.dismiss(animated: false) }
         ripiega(in: cella)
     }
     func eseguiPerProva(_ comando: ComandoCampagna) async { await eseguiComando(comando) }
+    /// Riporta sulla mappa l'esito di una battaglia in sospeso per la stessa via del ritorno dalla schermata
+    /// di battaglia (`riporta`): serve alla prova che vuole un esito preciso — chi vince, e con quanti atomi
+    /// ne esce —, che combattendo non si ottiene a comando.
+    func riportaPerProva(_ esito: EsitoInCampagna, di battaglia: BattagliaInSospeso) async {
+        Fuoco.staPerSpostarsi()
+        await riporta(esito, di: battaglia)
+    }
     func apriRegistroPerProva() { apriRegistro() }
     /// Il pulsante «Chiudi la giornata» quale il titolare lo preme (incarico 26).
     func chiudiGiornataPerProva() { chiudiGiornata() }
@@ -1003,7 +1034,7 @@ final class SchermataMappaCampagna: UIViewController {
     func coloreCasellaPerProva(_ casella: Cella) -> UIColor? { vistaMappa.coloreCasella?(casella) }
     /// La mappa come `VistaACaselle`: le prove del tocco diretto girano con
     /// lo stesso corpo sui due piani (02 §2.11, RDA-78).
-    var grigliaPerProva: VistaACaselle { vistaMappa }
+    var grigliaPerProva: VistaMappa { vistaMappa }
     var partitaPerProva: PartitaCampagna { partita }
     /// Ricarica lo stato dalla Sessione e aggiorna la schermata: la prova d'interfaccia del
     /// passaggio alla battaglia lo usa per verificare il ritorno sulla schermata VERA (incarico 24).

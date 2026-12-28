@@ -1,0 +1,10 @@
+LE PROVE: TestoDinamicoTest, i due pannelli alla dimensione del testo più grande (02 §10.4): dall'incarico 37 il pannello è del gioco e vi vale ogni controllo, non la sola crescita del carattere.
+LA MUTAZIONE, applicata e poi tolta: in Applicazione/Sorgenti/PannelloAzioni.swift il titolo sta su una riga sola.
+IL COMANDO: xcodebuild build-for-testing e poi test-without-building -project Applicazione/WarSense.xcodeproj -scheme WarSense -destination id=<WarSense iPhone Air> -only-testing:WarSenseTest/TestoDinamicoTest (sul simulatore del collaudo, iOS 27.2)
+L'USCITA (le righe con error, failed, Executed; le righe lunghe sono troncate a 640 caratteri, le ripetute tolte):
+Applicazione/ProveOspitate/TestoDinamicoTest.swift:321: error: -[WarSenseTest.TestoDinamicoTest test_02_10_4_battaglia_e_il_suo_pannello] : XCTAssertEqual failed: ("["pannello di battaglia: «Azioni per riga 8, cella 1» è tagliato alla dimensione più grande"]") is not equal to ("[]") - pannello di battaglia: «Azioni per riga 8, cella 1» è tagliato alla dimensione più grande
+Test Case '-[WarSenseTest.TestoDinamicoTest test_02_10_4_battaglia_e_il_suo_pannello]' failed (0.766 seconds).
+Applicazione/ProveOspitate/TestoDinamicoTest.swift:352: error: -[WarSenseTest.TestoDinamicoTest test_02_10_4_mappa_e_il_suo_pannello] : XCTAssertEqual failed: ("["pannello della mappa: «Riunisci con Corvo» è alto 0.0 punti: meno del bersaglio minimo", "pannello della mappa: «Chiudi il pannello» è alto 0.0 punti: meno del bersaglio minimo", "pannello della mappa: «Azioni per Orso in riga 4, casella 1» è tagliato alla dimensione più grande"]") is not equal to ("[]") - pannello della mappa: «Riunisci con Corvo» è alto 0.0 punti: meno del bersaglio minimo
+Test Case '-[WarSenseTest.TestoDinamicoTest test_02_10_4_mappa_e_il_suo_pannello]' failed (0.408 seconds).
+
+FALLISCE come deve: le due prove dei pannelli falliscono: il titolo è tagliato, e sulla mappa due voci restano senza altezza.

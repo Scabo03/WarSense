@@ -1,0 +1,27 @@
+il percorso dell'inverno, 2026-12-28 19:20:52; pilota: ipad-2-dopo2; copie negli appunti: sì
+== avvia
+== VoiceOver acceso
+   [     0] WarSense
+== Nuovo regno
+   [     0] WarSense
+   [  1.04] Patria Heading
+== Attendi l'inverno
+   [     0] Patria Heading
+   [  0.26] Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, u
+   [   0.8] Anno 1, inverno, schermata 1 di 4
+   [ 14.46] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== Prosegui alla schermata 2 di 4
+   [     0] Inverno, schermata 2 di 4
+   [   2.6] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== Prosegui alla schermata 3 di 4
+   [     0] Inverno, schermata 3 di 4
+   [   2.6] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== Prosegui alla schermata 4 di 4
+   [     0] Inverno, schermata 4 di 4
+   [  2.87] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+== Prosegui alla primavera
+   [     0] Comincia la primavera dell'anno 2. Il riporto ha tolto: monete d
+   [  1.07] Anno 2, primavera
+   [  11.7] Notizie sull'avversario: atomi in armi, comprese le leve per la 
+
+pronunce che nominano la tastiera: 0

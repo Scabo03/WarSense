@@ -1,0 +1,8 @@
+LA PROVA: PannelloAzioniTest.test_incarico_37_attivata_una_voce_il_pannello_si_congeda_e_poi_la_voce_agisce_una_volta.
+LA MUTAZIONE, applicata e poi tolta: in Applicazione/Sorgenti/PannelloAzioni.swift la voce si esegue prima di congedare il pannello.
+IL COMANDO: xcodebuild build-for-testing e poi test-without-building -project Applicazione/WarSense.xcodeproj -scheme WarSense -destination id=<WarSense iPhone Air> -only-testing:WarSenseTest/PannelloAzioniTest (sul simulatore del collaudo, iOS 27.2)
+L'USCITA (le righe con error, failed, Executed; le righe lunghe sono troncate a 640 caratteri, le ripetute tolte):
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:421: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_attivata_una_voce_il_pannello_si_congeda_e_poi_la_voce_agisce_una_volta] : XCTAssertEqual failed: ("[false]") is not equal to ("[true]") - la voce agisce una volta sola, a pannello congedato
+Test Case '-[WarSenseTest.PannelloAzioniTest test_incarico_37_attivata_una_voce_il_pannello_si_congeda_e_poi_la_voce_agisce_una_volta]' failed (0.219 seconds).
+
+FALLISCE come deve: la prova fallisce: la voce ha agito col pannello ancora presentato.

@@ -179,9 +179,17 @@ final class ImpiantoInterfacciaTest: XCTestCase {
         casellaDelGruppoInAttesa().tap()
         XCTAssertTrue(app.buttons["Chiudi il pannello"].waitForExistence(timeout: 10),
                       "il pannello si apre al TOCCO DIRETTO della casella (RDA-78)")
+        // Il pannello è quello del gioco, non un avviso di sistema (incarico 37, RDA-208): fra gli elementi
+        // che il sistema espone non c'è alcun avviso — è l'avviso che VoiceOver annuncia «Avviso» —, e il
+        // titolo del pannello è un testo con il suo identificatore.
+        XCTAssertEqual(app.alerts.count, 0, "il pannello delle azioni non è un avviso di sistema")
+        let titolo = app.staticTexts["pannello.titolo"]
+        XCTAssertTrue(titolo.exists, "il pannello ha il proprio titolo")
+        XCTAssertTrue(titolo.label.hasPrefix("Azioni per "), "il titolo dice di chi sono le azioni: «\(titolo.label)»")
         app.buttons["Chiudi il pannello"].tap()
         XCTAssertTrue(casella(riga: 1, colonna: 1).waitForExistence(timeout: 10),
                       "chiudendo il pannello si resta sulla mappa e non si torna all'avvio")
+        XCTAssertFalse(titolo.exists, "chiuso il pannello, il suo titolo non c'è più")
 
         // Dalla mappa si torna alla schermata iniziale.
         app.buttons["Torna all'inizio"].tap()

@@ -143,7 +143,7 @@ final class PassoSemprePossibileInterfacciaTest: XCTestCase {
         let disponibile = try XCTUnwrap(stato.bilancio[.giocatore]).disponibile
 
         XCTAssertTrue(schermata.attiva(partenza), "l'attivazione del proprio reparto apre il pannello")
-        for _ in 0..<250 where !(schermata.presentedViewController is UIAlertController) {
+        for _ in 0..<250 where !(schermata.presentedViewController is PannelloAzioni) {
             try await Task.sleep(nanoseconds: 20_000_000)
         }
         let voce = try XCTUnwrap(schermata.vociPannelloPerProva.first {
@@ -152,7 +152,7 @@ final class PassoSemprePossibileInterfacciaTest: XCTestCase {
         Fuoco.azzeraRegistro()
         ambiente.segnali.azzeraAnnunciPronunciati()
         voce.esegui()
-        for _ in 0..<250 where schermata.presentedViewController is UIAlertController {
+        for _ in 0..<250 where schermata.presentedViewController is PannelloAzioni {
             try await Task.sleep(nanoseconds: 20_000_000)
         }
         try await Task.sleep(nanoseconds: 300_000_000)

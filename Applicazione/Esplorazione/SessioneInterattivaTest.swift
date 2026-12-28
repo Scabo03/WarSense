@@ -95,17 +95,112 @@ final class SessioneInterattivaTest: XCTestCase {
     private var richiesteAgliAppunti = 0
     private var appuntiMuti = 0
 
+    /// COME SI CHIEDE LA COPIA (incarico 37). Sull'iPad il comando da tastiera fa dire a VoiceOver, una
+    /// volta su due, «Tastiera visibile» — e a volte «Tastiera nascosta» —: iPadOS annuncia la tastiera
+    /// che il tasto sintetico gli fa credere collegata, e l'annuncio TAGLIA ciò che VoiceOver stava
+    /// dicendo. È il «Tastiera visibile» che il tester sentiva sull'iPad dall'incarico 31, in certe
+    /// schermate dell'inverno al posto delle notizie sull'avversario: non lo dice il gioco, lo fa dire il
+    /// pilota. Riprodotto sullo stesso percorso due volte: senza copie, nessuna; con le copie da tastiera,
+    /// sette su quattordici (`Incarichi/37-2026-12-28-prodotti/difetti-udibili/tastiera-visibile/`).
+    /// Sull'iPad la copia si chiede perciò col GESTO di VoiceOver, quattro tocchi con tre dita, che non
+    /// tocca la tastiera. Il gesto sintetico dura più di cinque secondi (come ogni gesto che VoiceOver
+    /// tiene per sé: il tempo sta nella sintesi dell'evento), e allora lo si dà soltanto quando serve:
+    /// per le pronunce che il servizio ha troncato (`ascolta`, `serveLaCopia`). Sull'iPhone la tastiera non
+    /// fa dire nulla, e resta la via: mezzo secondo a copia. `INTERATTIVO_COPIA` impone «gesto» o
+    /// «tastiera» su qualunque apparecchio, per le misure.
+    private lazy var copiaColGesto: Bool = {
+        switch ProcessInfo.processInfo.environment["INTERATTIVO_COPIA"] {
+        case "gesto": return true
+        case "tastiera": return false
+        default: return UIDevice.current.userInterfaceIdiom == .pad
+        }
+    }()
+
+    /// Quanti gesti di copia si sono dati, e quante volte non c'era un elemento su cui darli: gli esiti li
+    /// riportano, perché chi legge sappia se una pronuncia è rimasta troncata per questo.
+    private var gestiDati = 0
+    private var gestiSenzaBersaglio = 0
+
+    /// Se di questa pronuncia serve la copia: sempre con la tastiera, che costa poco; col gesto soltanto
+    /// se il servizio l'ha troncata, cioè se è lunga quanto il suo tetto di 64 caratteri.
+    private func serveLaCopia(di pronuncia: String) -> Bool {
+        !copiaColGesto || pronuncia.count >= 64
+    }
+
+    /// La pronuncia intera di un elemento appena letto: dagli appunti se serve la copia, altrimenti la
+    /// pronuncia stessa, che il servizio ha già dato tutta.
+    private func interaSeServe(_ pronuncia: String) -> String {
+        serveLaCopia(di: pronuncia) ? (interaDagliAppunti() ?? "") : pronuncia
+    }
+
+    /// L'elemento su cui dare il gesto di copia. Il gesto è di VoiceOver e vale ovunque cada, ma XCUITest
+    /// lo dà su un elemento, e deve poterne calcolare le coordinate: sull'iPad la finestra e l'applicazione
+    /// intere non le hanno, e nemmeno un elemento di cui resti scoperta una striscia — «unable to compute
+    /// coordinates for gesture», e il pilota CADE, perché quell'errore interrompe la prova anche con
+    /// `continueAfterFailure` (visto con l'etichetta di un pulsante, che XCUITest considera coperta dal
+    /// pulsante stesso: ne restava una striscia di quindici punti). Si prende perciò un COMANDO con
+    /// un'etichetta, tutto dentro la finestra, largo e alto abbastanza per tre dita, che nessun elemento
+    /// venuto dopo di lui nell'albero copra — ciò che viene dopo sta sopra: con un pannello aperto i
+    /// comandi scoperti sono i suoi —; fra questi il più grande. Lo si sceglie ogni volta sull'istantanea
+    /// del momento: la schermata può essere cambiata. Se non ce n'è, non si copia.
+    private func elementoPerIlGesto() -> XCUIElement? {
+        guard let radice = try? app.snapshot() else { return nil }
+        struct Nodo { let tipo: XCUIElement.ElementType; let etichetta: String; let nome: String; let cornice: CGRect; let fine: Int }
+        var finestra: CGRect?
+        var nodi: [Nodo] = []
+        // La visita in ordine d'albero: di ogni nodo si tiene dove finiscono i suoi discendenti.
+        func scendi(_ n: XCUIElementSnapshot) {
+            if finestra == nil, n.elementType == .window { finestra = n.frame }
+            let posto = nodi.count
+            nodi.append(Nodo(tipo: n.elementType, etichetta: n.label, nome: n.identifier, cornice: n.frame, fine: posto))
+            for figlio in n.children { scendi(figlio) }
+            nodi[posto] = Nodo(tipo: n.elementType, etichetta: n.label, nome: n.identifier, cornice: n.frame, fine: nodi.count - 1)
+        }
+        scendi(radice)
+        guard let f = finestra, f.width > 0 else { return nil }
+        var scelti: [(posto: Int, area: CGFloat)] = []
+        for (posto, nodo) in nodi.enumerated() where nodo.tipo == .button && !nodo.etichetta.isEmpty {
+            let c = nodo.cornice
+            guard c.width >= 160, c.height >= 44, f.contains(c) else { continue }
+            // Coperto da chi viene dopo e non gli appartiene, e ha un'etichetta o un nome — un altro comando, il
+            // fondo di un pannello —, se ne tocca la parte di MEZZO, dove cadono le dita: una barra di
+            // scorrimento sul bordo non lo copre. I contenitori senza nome non coprono: sono l'impalcatura.
+            let mezzo = c.insetBy(dx: c.width / 4, dy: c.height / 4)
+            let coperto = nodi[(nodo.fine + 1)...].contains {
+                (!$0.etichetta.isEmpty || !$0.nome.isEmpty) && $0.cornice.width > 0 && $0.cornice.height > 0
+                    && $0.cornice.intersects(mezzo)
+            }
+            if !coperto { scelti.append((posto, c.width * c.height)) }
+        }
+        // I più grandi per primi; al più quattro tentativi.
+        for scelto in scelti.sorted(by: { $0.area > $1.area }).prefix(4) {
+            let nodo = nodi[scelto.posto]
+            // Quale fra i comandi con quell'etichetta: il suo posto fra loro, nell'ordine dell'albero.
+            let ordinale = nodi[..<scelto.posto].filter { $0.tipo == .button && $0.etichetta == nodo.etichetta }.count
+            let e = app.buttons.matching(NSPredicate(format: "label == %@", nodo.etichetta)).element(boundBy: ordinale)
+            if e.exists, e.isHittable { return e }
+        }
+        return nil
+    }
+
     /// LA PRONUNCIA INTERA. Il servizio VoiceOver delle prove tronca ogni pronuncia a 64 caratteri, e
     /// oltre quel punto stanno la coda di una riga lunga, il suo tratto («Pulsante», «Intestazione»),
     /// il suo suggerimento, e la coda degli annunci lunghi. VoiceOver ha però un comando che copia
-    /// negli appunti l'ultima cosa detta, per intero (da tastiera Control, Opzione, Maiuscole, C): lo
-    /// si dà qui, e gli appunti del simulatore li legge il lato Mac (`scripts/interattivo.py
-    /// --appunti`, con `xcrun simctl pbpaste`), a cui si chiede con un file nella cartella dei
-    /// comandi. Nulla se il lato Mac non risponde: dopo due silenzi non lo si chiede più.
+    /// negli appunti l'ultima cosa detta, per intero (da tastiera Control, Opzione, Maiuscole, C; col
+    /// gesto, quattro tocchi con tre dita): lo si dà qui, e gli appunti del simulatore li legge il lato
+    /// Mac (`scripts/interattivo.py --appunti`, con `xcrun simctl pbpaste`), a cui si chiede con un file
+    /// nella cartella dei comandi. Nulla se il lato Mac non risponde: dopo due silenzi non lo si chiede più.
     private func interaDagliAppunti() -> String? {
         guard appuntiMuti < 2, vo.isEnabled else { return nil }
         let base = parla()
-        app.typeKey("c", modifierFlags: [.control, .option, .shift])
+        if copiaColGesto {
+            // Senza un elemento su cui dare il gesto non si copia: la pronuncia resta quella troncata.
+            guard let dove = elementoPerIlGesto() else { gestiSenzaBersaglio += 1; return nil }
+            dove.tap(withNumberOfTaps: 4, numberOfTouches: 3)
+            gestiDati += 1
+        } else {
+            app.typeKey("c", modifierFlags: [.control, .option, .shift])
+        }
         baseDellaCopia = base
         Thread.sleep(forTimeInterval: 0.15)
         let appunti = cartella.appendingPathComponent("appunti")
@@ -187,12 +282,12 @@ final class SessioneInterattivaTest: XCTestCase {
                 // Se la copia precedente aveva già preso questa pronuncia — arrivata mentre si
                 // copiava quella di prima — non la si copia due volte.
                 copiataLUltima = ultimaIntera.map { String($0.prefix(64)) == u } ?? false
-                if intere == "ogni", !copiataLUltima { copia() }
+                if intere == "ogni", !copiataLUltima, serveLaCopia(di: u) { copia() }
             }
             if let quiete, Date().timeIntervalSince(ultimoCambio) >= quiete { break }
             Thread.sleep(forTimeInterval: 0.25)
         }
-        if intere != nil, !copiataLUltima { copia() }
+        if intere != nil, !copiataLUltima, serveLaCopia(di: esito.pronunce.last ?? "") { copia() }
         return esito
     }
 
@@ -519,7 +614,7 @@ final class SessioneInterattivaTest: XCTestCase {
             for _ in 0..<(c["volte"] as? Int ?? 1) {
                 do { pronunce.append(ripulita(try (azione == "avanti" ? vo.moveForward() : vo.moveBackward()).utterance)) }
                 catch { pronunce.append("<errore: \(error.localizedDescription)>"); break }
-                if c["intere"] as? Bool == true { intere.append(interaDagliAppunti() ?? "") }
+                if c["intere"] as? Bool == true { intere.append(interaSeServe(pronunce.last ?? "")) }
             }
             esito["pronunce"] = pronunce
             if c["intere"] as? Bool == true { esito["pronunce_intere"] = intere }
@@ -536,19 +631,20 @@ final class SessioneInterattivaTest: XCTestCase {
             }
             let conIntere = c["intere"] as? Bool == true
             var pronunce = [parla()], intere: [String] = []
-            if conIntere { intere.append(interaDagliAppunti() ?? "") }
+            if conIntere { intere.append(interaSeServe(pronunce[0])) }
             while pronunce.count < 300 {
                 let t = Date()
                 guard let grezza = try? vo.moveForward().utterance else { break }
                 let u = ripulita(grezza)
                 if u == pronunce.last && Date().timeIntervalSince(t) > 1.5 { break }
                 pronunce.append(u)
-                if conIntere { intere.append(interaDagliAppunti() ?? "") }
+                if conIntere { intere.append(interaSeServe(u)) }
             }
             esito["pronunce"] = pronunce
             if conIntere { esito["pronunce_intere"] = intere }
         case "copia":
             // L'ultima cosa che VoiceOver ha detto, per intero, dagli appunti (incarico 31).
+            esito["copia_col_gesto"] = copiaColGesto
             if let intera = interaDagliAppunti() { esito["intera"] = intera }
             else { esito["errore"] = "gli appunti non rispondono: il lato Mac li serve con scripts/interattivo.py --appunti" }
         case "attiva" where c["rapido"] as? Bool == true && bersaglioRapido(c, &esito):
@@ -646,6 +742,7 @@ final class SessioneInterattivaTest: XCTestCase {
             esito["schermata"] = schermata(c["nome"] as? String ?? "passo-\(c["n"] ?? 0)")
         }
         esito["vo_acceso"] = vo.isEnabled
+        if copiaColGesto { esito["gesti_di_copia"] = gestiDati; esito["gesti_senza_bersaglio"] = gestiSenzaBersaglio }
         return esito
     }
 

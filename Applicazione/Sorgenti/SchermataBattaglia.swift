@@ -327,13 +327,8 @@ final class SchermataBattaglia: UIViewController {
 
     // MARK: - Attivazione e pannello (00 §7.4, 02 §9.2.1)
 
-    /// Una voce del pannello nella forma che l'avviso esegue al tocco: il collaudo
-    /// riproduce la sequenza reale (congedo automatico dell'avviso, poi la chiusura).
-    struct VocePannello {
-        let titolo: String
-        let stile: UIAlertAction.Style
-        let esegui: () -> Void
-    }
+    /// Le voci del pannello aperto per ultimo (`PannelloAzioni`), nella forma che il pannello esegue al
+    /// tocco: il collaudo riproduce la sequenza reale (congedo del pannello, poi la voce).
     private var vociPannello: [VocePannello] = []
 
     func attiva(_ cella: Cella) -> Bool {
@@ -357,9 +352,6 @@ final class SchermataBattaglia: UIViewController {
     }
 
     private func apriPannello(per sciame: Sciame, stato: StatoBattaglia) {
-        let pannello = UIAlertController(
-            title: testi.frase("pannello.titolo", sciame.posizione.riga, sciame.posizione.colonna).testo,
-            message: nil, preferredStyle: .alert)
         let vistaAvversari = stato.sciamiOrdinati.filter { $0.parte == .avversario }
         var voci: [VocePannello] = []
 
@@ -370,7 +362,7 @@ final class SchermataBattaglia: UIViewController {
         for bersaglio in vistaAvversari {
             guard let titolo = costruttore?.voceTiro(da: sciame.id, su: bersaglio) else { continue }
             let comando = ComandoBattaglia.tira(sciame: sciame.id, bersaglio: bersaglio.id)
-            voci.append(VocePannello(titolo: titolo, stile: .default) { [weak self] in
+            voci.append(VocePannello(titolo: titolo, stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(cella: sciame.posizione) { await self?.eseguiComando(comando) }
             })
         }
@@ -379,7 +371,7 @@ final class SchermataBattaglia: UIViewController {
         for bersaglio in vistaAvversari {
             guard let titolo = costruttore?.voceIngaggio(da: sciame.id, su: bersaglio) else { continue }
             let comando = ComandoBattaglia.ingaggia(sciame: sciame.id, bersaglio: bersaglio.id)
-            voci.append(VocePannello(titolo: titolo, stile: .default) { [weak self] in
+            voci.append(VocePannello(titolo: titolo, stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(cella: sciame.posizione) { await self?.eseguiComando(comando) }
             })
         }
@@ -389,7 +381,7 @@ final class SchermataBattaglia: UIViewController {
            VistaBattaglia(motore: partita.motore, stato: stato, parte: .giocatore)
                .esisteDestinazione(per: sciame.id) {
             voci.append(VocePannello(
-                titolo: testi.frase("pannello.designa_movimento").testo, stile: .default) { [weak self] in
+                titolo: testi.frase("pannello.designa_movimento").testo, stile: .ordinaria) { [weak self] in
                 guard let self else { return }
                 self.designazione = .movimento(sciame: sciame.id)
                 if let stato = self.statoCorrente { self.aggiorna(con: stato) }
@@ -405,7 +397,7 @@ final class SchermataBattaglia: UIViewController {
         if case .valido(let costi) = partita.motore.valida(ritiro, parte: .giocatore, stato: stato) {
             voci.append(VocePannello(
                 titolo: testi.frase("pannello.ritira_unita", Int(costi.volume)).testo,
-                stile: .default) { [weak self] in
+                stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(cella: sciame.posizione) { await self?.eseguiComando(ritiro) }
             })
         }
@@ -415,24 +407,24 @@ final class SchermataBattaglia: UIViewController {
         let disingaggio = ComandoBattaglia.disingaggiaSuOrdine(sciame: sciame.id)
         if partita.motore.valida(disingaggio, parte: .giocatore, stato: stato).eValido {
             voci.append(VocePannello(
-                titolo: testi.frase("pannello.disingaggia").testo, stile: .default) { [weak self] in
+                titolo: testi.frase("pannello.disingaggia").testo, stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(cella: sciame.posizione) { await self?.eseguiComando(disingaggio) }
             })
         }
         voci.append(VocePannello(titolo: testi.frase("pannello.chiudi").testo,
-                                 stile: .cancel) { [weak self] in
+                                 stile: .congedo) { [weak self] in
             self?.chiudiPannello(cella: sciame.posizione, poi: nil)
         })
-        for voce in voci {
-            pannello.addAction(UIAlertAction(title: voce.titolo, style: voce.stile) { _ in voce.esegui() })
-        }
+        // Il pannello del gioco, lo stesso della mappa e della patria (00 §7; incarico 37): fino alla build
+        // 36 era un avviso di sistema, che VoiceOver annunciava «Avviso».
         vociPannello = voci
-        present(pannello, animated: false)
+        present(PannelloAzioni(titolo: testi.frase("pannello.titolo", sciame.posizione.riga, sciame.posizione.colonna).testo,
+                               voci: voci), animated: false)
     }
 
     /// Alla chiusura del pannello il fuoco torna alla cella d'origine (05 §10.3).
-    /// L'avviso di sistema si congeda DA SOLO al tocco di una voce: congedare qui
-    /// senza pannello presentato congederebbe la schermata dello scontro stessa.
+    /// Il pannello si congeda DA SOLO al tocco di una voce, come faceva l'avviso di sistema:
+    /// congedare qui senza pannello presentato congederebbe la schermata dello scontro stessa.
     /// Ciò che il pannello fa dire si annuncia DOPO aver chiesto il fuoco, che l'annuncio accompagna
     /// (incarico 32, RDA-183). Un COMANDO invece si esegue prima di chiederlo: se conclude la battaglia il
     /// fuoco va al resoconto, e una richiesta verso la cella, già in viaggio, lo porterebbe su una sua voce
@@ -453,8 +445,7 @@ final class SchermataBattaglia: UIViewController {
                 if !self.conclusioneRicevuta { Fuoco.sposta(a: self.elementi[cella], perche: .richiesto) }
             }
         }
-        if let pannello = presentedViewController as? UIAlertController,
-           !pannello.isBeingDismissed {
+        if let pannello = pannelloAperto {
             pannello.dismiss(animated: false, completion: ripristina)
         } else {
             ripristina()

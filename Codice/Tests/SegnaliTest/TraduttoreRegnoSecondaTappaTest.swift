@@ -376,11 +376,9 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
                                                  Esemplari.ingresso(.estate, confluite: false)],
                                       migliorati: [Esemplari.migliorato], miglioramentiPerduti: [perduto]),
             fase: .arcaica)?.testo,
-            "Comincia la primavera dell'anno 3. "
-            + "Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, ed entra sul fronte in primavera, "
-            + "al quartier generale o nella casella libera più vicina. "
-            + "Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, e raggiunge il fronte "
-            + "in estate, a campagna aperta, al quartier generale o nella casella libera più vicina. "
+            "Comincia la primavera dell'anno 3. Reclute dell'inverno. "
+            + "Lince, 6 atomi di fanteria leggera: al fronte in primavera. "
+            + "Lince, 6 atomi di fanteria leggera: al fronte in estate. "
             + "Lupo ha ora 8 atomi di fanteria pesante con addestramento mirato. "
             + "Corvo ha 6 atomi di fanteria leggera senza più addestramento mirato, per mancato mantenimento.")
         // Col riporto, e un solo miglioramento perduto.

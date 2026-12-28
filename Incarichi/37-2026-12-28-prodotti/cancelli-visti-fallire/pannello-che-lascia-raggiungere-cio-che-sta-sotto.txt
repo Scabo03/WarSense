@@ -1,0 +1,14 @@
+LE PROVE: PannelloAzioniTest, ciò che sta sotto il pannello non si raggiunge (incarico 37).
+LA MUTAZIONE, applicata e poi tolta: in Applicazione/Sorgenti/PannelloAzioni.swift `accessibilityViewIsModal` è falso.
+IL COMANDO: xcodebuild build-for-testing e poi test-without-building -project Applicazione/WarSense.xcodeproj -scheme WarSense -destination id=<WarSense iPhone Air> -only-testing:WarSenseTest/PannelloAzioniTest (sul simulatore del collaudo, iOS 27.2)
+L'USCITA (le righe con error, failed, Executed; le righe lunghe sono troncate a 640 caratteri, le ripetute tolte):
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:415: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_attivata_una_voce_il_pannello_si_congeda_e_poi_la_voce_agisce_una_volta] : XCTAssertTrue failed - pannello con messaggio: ciò che sta sotto il pannello non si raggiunge finché è aperto
+Test Case '-[WarSenseTest.PannelloAzioniTest test_incarico_37_attivata_una_voce_il_pannello_si_congeda_e_poi_la_voce_agisce_una_volta]' failed (0.236 seconds).
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:271: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_battaglia_e_quello_del_gioco_col_titolo_a_fuoco_e_le_voci_che_sono_comandi] : XCTAssertTrue failed - battaglia: ciò che sta sotto il pannello non si raggiunge finché è aperto
+Test Case '-[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_battaglia_e_quello_del_gioco_col_titolo_a_fuoco_e_le_voci_che_sono_comandi]' failed (0.399 seconds).
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:361: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_mappa_e_quello_del_gioco_e_il_gesto_di_fuga_torna_alla_casella] : XCTAssertTrue failed - mappa, gruppo: ciò che sta sotto il pannello non si raggiunge finché è aperto
+Test Case '-[WarSenseTest.PannelloAzioniTest test_incarico_37_il_pannello_della_mappa_e_quello_del_gioco_e_il_gesto_di_fuga_torna_alla_casella]' failed (0.389 seconds).
+Applicazione/ProveOspitate/PannelloAzioniTest.swift:393: error: -[WarSenseTest.PannelloAzioniTest test_incarico_37_la_scelta_del_ripiegamento_non_si_lascia_col_gesto_di_fuga] : XCTAssertTrue failed - ripiegamento: ciò che sta sotto il pannello non si raggiunge finché è aperto
+Test Case '-[WarSenseTest.PannelloAzioniTest test_incarico_37_la_scelta_del_ripiegamento_non_si_lascia_col_gesto_di_fuga]' failed (0.230 seconds).
+
+FALLISCE come deve: le quattro prove che controllano la forma falliscono.

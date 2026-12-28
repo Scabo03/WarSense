@@ -304,10 +304,12 @@ final class PatriaTest: XCTestCase {
         try premi("Prosegui alla primavera", in: schermata)
         try await attendi("comincia la primavera") { self.lettura(schermata).contains("Anno 2, primavera") }
         let diPrimavera = ambiente.segnali.annunciPronunciati.map(\.testo)
+        // L'annuncio dice le reclute in fila, una frase breve ciascuna (S33l; incarico 37): dove e come
+        // entrano lo dicono per intero la riga della formazione e il registro, qui sotto.
         XCTAssertEqual(diPrimavera.first,
             "Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bronzo 143, uomini 18, metalli 27, "
-            + "materiale da costruzione 30, animali 12. Lince nasce dalle reclute dell'inverno, con 6 atomi di "
-            + "fanteria leggera, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina.")
+            + "materiale da costruzione 30, animali 12. Reclute dell'inverno. Lince, 6 atomi di fanteria leggera: "
+            + "al fronte in primavera.")
         // Con la primavera arrivano le notizie più nitide (01 §5.9.1.1; incarico 33).
         XCTAssertEqual(diPrimavera.count, 2, "\(diPrimavera)")
         XCTAssertTrue(diPrimavera.last?.hasPrefix("Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. ") == true)
@@ -345,10 +347,10 @@ final class PatriaTest: XCTestCase {
     func test_la_campagna_si_apre_dalla_patria_dichiara_la_stagione_e_torna_in_patria() async throws {
         let (schermata, ambiente) = try await patria()
         try premi("Apri la campagna", in: schermata)
-        try await attendi("si apre la scelta del fronte") { schermata.presentedViewController is UIAlertController }
-        let pannello = try XCTUnwrap(schermata.presentedViewController as? UIAlertController)
-        XCTAssertEqual(pannello.title, "Su quale fronte?")
-        XCTAssertEqual(pannello.actions.map(\.title), [
+        try await attendi("si apre la scelta del fronte") { schermata.presentedViewController is PannelloAzioni }
+        let pannello = try XCTUnwrap(schermata.presentedViewController as? PannelloAzioni)
+        XCTAssertEqual(pannello.titolo, "Su quale fronte?")
+        XCTAssertEqual(pannello.voci.map(\.titolo), [
             "fronte del guado, mappa 8 per 8", "fronte dell'istmo, mappa 6 per 6",
             "fronte della pianura lunga, mappa 10 per 10", "Chiudi il pannello"])
         pannello.dismiss(animated: false)

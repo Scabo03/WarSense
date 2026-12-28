@@ -436,8 +436,10 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["Leva di fanteria leggera ordinata: pronta in estate."])
         ambiente.segnali.azzeraAnnunciPronunciati()
         try await finoAllaPrimavera(schermata, anno: 1, dallaStazione: 4)
+        // L'annuncio di primavera dice le reclute in breve (S33l; incarico 37); la riga della formazione,
+        // qui sotto, dice per intero dove e come arrivano.
         XCTAssertTrue(annunciSenzaLeNotizie(ambiente).last?.hasSuffix(
-            "Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, e raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina.") ?? false,
+            " Reclute dell'inverno. Lince, 6 atomi di fanteria leggera: al fronte in estate.") ?? false,
                       "\(ambiente.segnali.annunciPronunciati.map(\.testo))")
         XCTAssertEqual(riga("Lince", in: schermata),
                        "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
