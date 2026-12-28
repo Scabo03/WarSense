@@ -296,7 +296,10 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // a ciascuna delle due schermate aperte. Sotto, le tre voci del mantenimento restano quelle, nell'ordine.
         XCTAssertEqual(lettura(registro).filter { $0.hasPrefix("Anno 2, inverno: Sul fronte ") }.count, 6,
                        "\(lettura(registro))")
-        XCTAssertEqual(Array(lettura(registro).dropFirst().filter { !$0.hasPrefix("Anno 2, inverno: Sul fronte ") }.prefix(3)), [
+        // Con la riserva (incarico 37) le notizie di ogni arrivo sono quattro: i tre fronti e la riserva.
+        XCTAssertEqual(lettura(registro).filter { $0.hasPrefix("Anno 2, inverno: In riserva, ") }.count, 2)
+        XCTAssertEqual(Array(lettura(registro).dropFirst().filter {
+            !$0.hasPrefix("Anno 2, inverno: Sul fronte ") && !$0.hasPrefix("Anno 2, inverno: In riserva, ") }.prefix(3)), [
             "Anno 2, inverno: Lince perde 6 atomi di fanteria leggera: reparto sciolto, il denaro non è bastato al mantenimento",
             "Anno 2, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 41",
             "Anno 2, inverno: comincia l'inverno e arriva l'entrata dell'anno",
@@ -320,13 +323,13 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             "Per quale reparto?",
             // Dodici monete e mezza per atomo, troncate (03 §4.4.3.1): più di qualunque leva. Le
             // scelte che il denaro non copre lo dicono prontamente (02 §8.7.1).
-            "Corvo: 6 atomi di fanteria leggera. Costa: monete di bronzo 75 su 193.",
-            "Lupo: 18 atomi di fanteria leggera. Non si può ordinare: mancano monete di bronzo. Costa: monete di bronzo 225 su 193.",
-            "Lupo: 8 atomi di fanteria pesante. Costa: monete di bronzo 100 su 193.",
-            "Falco: 24 atomi di fanteria pesante. Non si può ordinare: mancano monete di bronzo. Costa: monete di bronzo 300 su 193.",
-            "Falco: 12 atomi di cavalleria manovrata. Costa: monete di bronzo 150 su 193.",
-            "Orso: 3 atomi di fanteria leggera. Costa: monete di bronzo 37 su 193.",
-            "Cervo: 4 atomi di fanteria leggera. Costa: monete di bronzo 50 su 193.",
+            "Corvo: 6 atomi di fanteria leggera. Costa: monete di bronzo 75 su 145.",
+            "Lupo: 18 atomi di fanteria leggera. Non si può ordinare: mancano monete di bronzo. Costa: monete di bronzo 225 su 145.",
+            "Lupo: 8 atomi di fanteria pesante. Costa: monete di bronzo 100 su 145.",
+            "Falco: 24 atomi di fanteria pesante. Non si può ordinare: mancano monete di bronzo. Costa: monete di bronzo 300 su 145.",
+            "Falco: 12 atomi di cavalleria manovrata. Non si può ordinare: mancano monete di bronzo. Costa: monete di bronzo 150 su 145.",
+            "Orso: 3 atomi di fanteria leggera. Costa: monete di bronzo 37 su 145.",
+            "Cervo: 4 atomi di fanteria leggera. Costa: monete di bronzo 50 su 145.",
             "Chiudi il pannello",
         ])
         // Il gesto di fuga esce senza ordinare nulla.
@@ -344,7 +347,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         try await attendi("il rifiuto si annuncia") { !ambiente.segnali.annunciPronunciati.isEmpty }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["Non si può ordinare: mancano monete di bronzo."])
         XCTAssertTrue(lettura(schermata).contains("Nessun lavoro ordinato in questo inverno"), "un comando respinto non cambia nulla")
-        XCTAssertTrue(lettura(schermata).contains("monete di bronzo: 193"))
+        XCTAssertTrue(lettura(schermata).contains("monete di bronzo: 145"))
 
         // Scelto il reparto, il lavoro è ordinato: l'annuncio dice per chi e quando sarà pronto.
         ambiente.segnali.azzeraAnnunciPronunciati()
@@ -358,7 +361,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo),
                        ["Addestramento mirato ordinato per 8 atomi di fanteria pesante di Lupo: pronto in primavera."])
-        XCTAssertTrue(lettura(schermata).contains("monete di bronzo: 93"))
+        XCTAssertTrue(lettura(schermata).contains("monete di bronzo: 45"))
         XCTAssertEqual(riga("Lupo", in: schermata),
                        "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, addestramento mirato in corso. Parte per il fronte")
         // Lo stesso reparto non si addestra due volte nello stesso inverno: non è più fra le scelte.
@@ -392,7 +395,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertEqual(lettura(scelta), [
             "Mantenimento dell'addestramento mirato.",
             "Per quale reparto?",
-            "Lupo: 8 atomi di fanteria pesante con addestramento mirato. Costa: monete di bronzo 8 su 193.",
+            "Lupo: 8 atomi di fanteria pesante con addestramento mirato. Costa: monete di bronzo 8 su 145.",
             "Chiudi il pannello",
         ])
         ambiente.segnali.azzeraAnnunciPronunciati()
@@ -450,7 +453,8 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
         try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty }
         XCTAssertEqual(mappa.statoPerProva?.gruppi(di: .giocatore).count, 5)
-        XCTAssertEqual(mappa.statoPerProva?.arriviInAttesa?.map(\.nome), ["lince"])
+        // Fra chi è atteso c'è anche la riserva avversaria (incarico 37): qui si guardano gli arrivi del giocatore.
+        XCTAssertEqual(mappa.statoPerProva?.arriviInAttesa?.filter { $0.diChi == .giocatore }.map(\.nome), ["lince"])
         // A campagna aperta la patria dice dov'è chi è partito, e di Lince, che deve ancora arrivare,
         // parla al futuro (S29q, punto d; incarico 32). La si legge senza chiudere la mappa.
         await schermata.aggiornaPerProva()
@@ -477,7 +481,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertTrue(annunci.contains("Nuova stagione: estate"), "\(annunci)")
         let attesoAnnuncio = "Lince è arrivata dalla patria in riga \(casella.riga), casella \(casella.colonna)"
         XCTAssertTrue(annunci.contains(attesoAnnuncio), "\(annunci)")
-        XCTAssertEqual(mappa.statoPerProva?.arriviInAttesa, [])
+        XCTAssertEqual(mappa.statoPerProva?.arriviInAttesa?.filter { $0.diChi == .giocatore }, [])
         // Arrivata, la sua riga in patria non ne parla più al futuro e dice la casella vera.
         await schermata.aggiornaPerProva()
         XCTAssertEqual(riga("Lince", in: schermata),
@@ -545,19 +549,20 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
 
     func test_incarico_31_il_reparto_migliorato_si_dichiara_sulla_mappa_e_sulla_tessera_del_deck_in_battaglia() async throws {
         let (schermata, ambiente) = try await patria()
-        // Primo inverno, senza campagna: l'addestramento mirato alla cavalleria di Falco (150 monete:
-        // i ventiquattro atomi di fanteria pesante ne costerebbero 300, più di ciò che c'è).
+        // Primo inverno, senza campagna: l'addestramento mirato alla fanteria pesante di Lupo (100 monete).
+        // Fino alla build 36 era la cavalleria di Falco, che ne costa 150: pagato il mantenimento a una
+        // moneta per atomo (incarico 37) in cassa ne restano 145.
         try premi("Attendi l'inverno", in: schermata)
         try await attendi("arriva l'inverno") { self.lettura(schermata).contains("Anno 1, inverno, schermata 1 di 4") }
         try premi("Addestramento mirato.", in: schermata)
         try await attendi("si apre la scelta del reparto") { schermata.presentedViewController is SchermataScelta }
         let scelta = try XCTUnwrap(schermata.presentedViewController as? SchermataScelta)
         scelta.loadViewIfNeeded()
-        try premi("Falco: 12 atomi di cavalleria manovrata.", in: scelta)
-        try await attendi("il lavoro è ordinato") { self.riga("Falco", in: schermata).contains("addestramento mirato in corso") }
+        try premi("Lupo: 8 atomi di fanteria pesante.", in: scelta)
+        try await attendi("il lavoro è ordinato") { self.riga("Lupo", in: schermata).contains("addestramento mirato in corso") }
         try await finoAllaPrimavera(schermata, anno: 1)
-        // Parte Falco soltanto fra gli armati, perché la prima battaglia sia sua.
-        for nome in ["Corvo", "Lupo"] {
+        // Parte Lupo soltanto fra gli armati, perché la prima battaglia sia sua.
+        for nome in ["Corvo", "Falco"] {
             try premi(nome + ",", in: schermata)
             try await attendi("\(nome) resta in patria") { self.riga(nome, in: schermata).hasSuffix("Resta in patria") }
         }
@@ -565,18 +570,21 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         try await attendi("si entra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
         let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
         try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty }
-        let falco = try XCTUnwrap(mappa.statoPerProva?.gruppi(di: .giocatore).first { $0.nome == "falco" })
-        XCTAssertEqual(falco.composizione.map(\.miglioramento), [nil, "addestramento_mirato"])
-        // Sulla mappa la casella di Falco dichiara il reparto migliorato.
-        let annuncio = LettoreAccessibilita.etichetta(di: try XCTUnwrap(mappa.elementiPerProva[falco.posizione]))
-            + " " + (try XCTUnwrap(mappa.elementiPerProva[falco.posizione]).accessibilityValue ?? "")
-        XCTAssertTrue(annuncio.contains("12 atomi di cavalleria manovrata con addestramento mirato"), annuncio)
+        let lupo = try XCTUnwrap(mappa.statoPerProva?.gruppi(di: .giocatore).first { $0.nome == "lupo" })
+        XCTAssertEqual(lupo.composizione.map(\.miglioramento), [nil, "addestramento_mirato"])
+        // Sulla mappa la casella di Lupo dichiara il reparto migliorato.
+        let annuncio = LettoreAccessibilita.etichetta(di: try XCTUnwrap(mappa.elementiPerProva[lupo.posizione]))
+            + " " + (try XCTUnwrap(mappa.elementiPerProva[lupo.posizione]).accessibilityValue ?? "")
+        XCTAssertTrue(annuncio.contains("8 atomi di fanteria pesante con addestramento mirato"), annuncio)
 
-        // Si insegue l'armato avversario più vicino finché una battaglia non è in sospeso: UN PASSO ALLA
-        // VOLTA, verso dov'è quel giorno. Fino alla build 35, sul guado quattro per quattro, bastava la
+        // Si marcia sul quartier generale avversario finché una battaglia non è in sospeso: UN PASSO ALLA
+        // VOLTA. Fino alla build 36 si inseguiva l'armato avversario più vicino, verso dov'era quel giorno:
+        // con la riserva che accorre e va all'incursione (incarico 37) chi insegue gira in tondo, e intanto
+        // perde il proprio quartier generale. Fino alla build 35, sul guado quattro per quattro, bastava la
         // marcia lunga fin dov'era l'avversario all'ordine; sull'otto per otto (incarico 36) chi marcia a
         // lungo arriva dove l'avversario non è più, e quello intanto gira intorno e prende il quartier
-        // generale rimasto vuoto. Quando l'avversario vi entra, Falco lo raggiunge lì prima dei tre giorni.
+        // generale rimasto vuoto. Dall'incarico 37 il presidio avversario non esce: Lupo lo raggiunge sul suo
+        // quartier generale, ed entra.
         let motore = mappa.motorePerProva
         func dist(_ a: Cella, _ b: Cella) -> Int { abs(a.riga - b.riga) + abs(a.colonna - b.colonna) }
         var passi = 0
@@ -591,13 +599,12 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             func valido(_ c: ComandoCampagna) -> Bool { motore.valida(c, parte: .giocatore, stato: s).eValido }
             var ordine: ComandoCampagna = .sostaConRaccolta(gruppo: g.id)
             if valido(.presidio(gruppo: g.id)) { ordine = .presidio(gruppo: g.id) }
-            if g.categoria.eArmata,
-               let bersaglio = s.gruppi(di: .avversario).filter({ $0.categoria.eArmata })
-                .min(by: { dist(g.posizione, $0.posizione) < dist(g.posizione, $1.posizione) }) {
+            if g.categoria.eArmata {
+                let suo = s.mappa.quartierGenerale(di: .avversario)
                 let vicine = VistaCampagna(motore: motore, stato: s, parte: .giocatore).destinazioniValide(per: g.id)
                     .filter { dist(g.posizione, $0) == 1 }
-                if let meta = vicine.first(where: { $0 == bersaglio.posizione })
-                    ?? vicine.filter({ dist($0, bersaglio.posizione) < dist(g.posizione, bersaglio.posizione) })
+                if let meta = vicine.first(where: { $0 == suo })
+                    ?? vicine.filter({ dist($0, suo) < dist(g.posizione, suo) })
                     .min(by: { (motore.costoInGiorni(da: g.posizione, a: $0, stato: s), $0) < (motore.costoInGiorni(da: g.posizione, a: $1, stato: s), $1) }) {
                     let marcia = ComandoCampagna.marcia(gruppo: g.id, a: meta,
                                                         giorni: motore.costoInGiorni(da: g.posizione, a: meta, stato: s))
@@ -608,7 +615,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         }
         XCTAssertNil(mappa.statoPerProva?.conclusione, "la campagna si è conclusa prima che nascesse una battaglia")
         let battaglia = try XCTUnwrap(mappa.statoPerProva?.battaglieInSospeso.first, "una battaglia è in sospeso")
-        XCTAssertEqual(mappa.statoPerProva?.gruppi[battaglia.gruppoGiocatore]?.nome, "falco")
+        XCTAssertEqual(mappa.statoPerProva?.gruppi[battaglia.gruppoGiocatore]?.nome, "lupo")
 
         // Aperta la battaglia dal pannello della casella, la tessera del reparto migliorato lo dichiara.
         XCTAssertTrue(mappa.attiva(battaglia.casella))
@@ -623,7 +630,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         }
         let migliorate = tessere.filter { $0.1.contains("addestramento mirato") }
         XCTAssertEqual(migliorate.count, 1, "una sola tessera porta il miglioramento: \(tessere)")
-        XCTAssertTrue(migliorate.first?.0.lowercased().contains("cavalleria manovrata") ?? false, "\(tessere)")
+        XCTAssertTrue(migliorate.first?.0.lowercased().contains("fanteria pesante") ?? false, "\(tessere)")
         let statoBattaglia = await campo.partitaPerProva.stato
         XCTAssertEqual(statoBattaglia.deck[.giocatore]?.map(\.miglioramento), [nil, "addestramento_mirato"])
 
@@ -638,10 +645,10 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         }
         await mappa.ricaricaStatoPerProva()
         if let tornato = mappa.statoPerProva?.gruppi[battaglia.gruppoGiocatore] {
-            let cavalleria = tornato.composizione.filter { $0.archetipo == "cavalleria_manovrata" }
-            XCTAssertTrue(cavalleria.allSatisfy { $0.miglioramento == "addestramento_mirato" },
-                          "i superstiti della cavalleria conservano l'addestramento: \(tornato.composizione)")
-            XCTAssertTrue(tornato.composizione.filter { $0.archetipo != "cavalleria_manovrata" }
+            let pesante = tornato.composizione.filter { $0.archetipo == "fanteria_pesante" }
+            XCTAssertTrue(pesante.allSatisfy { $0.miglioramento == "addestramento_mirato" },
+                          "i superstiti della fanteria pesante conservano l'addestramento: \(tornato.composizione)")
+            XCTAssertTrue(tornato.composizione.filter { $0.archetipo != "fanteria_pesante" }
                 .allSatisfy { $0.miglioramento == nil }, "e gli altri reparti non lo acquistano: \(tornato.composizione)")
         }
         print("REPARTO-MIGLIORATO-31 giorno=\(mappa.statoPerProva?.giorno ?? 0) tessere=\(tessere.map { $0.0 + " | " + $0.1 })")

@@ -70,6 +70,9 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         avversari["forze_iniziali"] = avversario.map { gruppo -> [String: Any] in
             ["fronte": "guado", "categoria": "armato", "composizione": gruppo["composizione"] as Any]
         } + altrove
+        // La situazione preparata non ha la riserva che accorre (incarico 37): il regno avversario di queste
+        // prove non ne tiene, sicché sul fronte c'è ciò che la prova dichiara e nient'altro.
+        avversari["riserva_iniziale"] = [[String: Any]]()
         regno["avversari"] = avversari
         try JSONSerialization.data(withJSONObject: regno).write(to: url)
         let ambiente = try Ambiente()
@@ -143,7 +146,9 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
             ambiente.segnali.azzeraAnnunciPronunciati()
             XCTAssertTrue(mappa.accessibilityPerformMagicTap())
             let stato = ambiente.segnali.annunciPronunciati.last?.testo ?? ""
-            XCTAssertTrue(stato.hasSuffix(". Occupi il quartier generale avversario, sarà preso fra \(giornate)"), stato)
+            // In coda allo stato, dopo la presa in corso, chi comanda il fronte avversario (incarico 37).
+            XCTAssertTrue(stato.hasSuffix(". Occupi il quartier generale avversario, sarà preso fra \(giornate)"
+                                          + ". Comanda l'avversario Ardan, ufficiale intraprendente"), stato)
         }
         ambiente.segnali.azzeraAnnunciPronunciati()
         mappa.chiudiGiornataPerProva()

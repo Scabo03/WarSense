@@ -21,9 +21,16 @@ comando: quel programma è `scripts/tester-fino-alla-build-35.py`. I lanciatori 
 (`Incarichi/*-prodotti/tester/corri.sh`) chiamavano `scripts/tester.py` con gli argomenti di allora: chi volesse
 rifare una di quelle sessioni vi indichi il programma di prima.
 
+I MODI DI GIOCARE (incarico 37; progetto d'insieme §10.7): perché le partite non si ripetano, il tester ha più
+di un modo di condurre i gruppi armati, e li si sceglie con `modo=`.
+  assalto        (di serie) marcia sul quartier generale avversario e vi entra; il più piccolo resta di guardia.
+  senza_guardia  come l'assalto, ma nessuno resta sul proprio quartier generale.
+  attesa         marcia fino accanto al quartier generale avversario e NON vi entra: aspetta lì.
+  difesa         non esce: ogni gruppo armato sta sul proprio quartier generale o gli torna accanto.
+
 Uso:
   python3 scripts/tester.py <cartella del pilota> [anni=2] [primo_fronte=guado|istmo|pianura_lunga]
-                            [giornate=90] [turni=40] [rapido=si|no]
+                            [giornate=90] [turni=40] [rapido=si|no] [modo=assalto|senza_guardia|attesa|difesa]
 Il diario va in <cartella>/diario.jsonl, oppure dove dice TESTER_DIARIO; alla fine stampa i conti della partita.
 Lo lancia `scripts/sessione-da-tester.sh`, che accende il simulatore e il pilota.
 """
@@ -44,6 +51,10 @@ GIORNATE_MASSIME = int(OPZIONI.get("giornate", "90"))
 TURNI_MASSIMI = int(OPZIONI.get("turni", "40"))
 DIARIO = pathlib.Path(os.environ.get("TESTER_DIARIO") or CARTELLA / "diario.jsonl")
 RAPIDO = OPZIONI.get("rapido", "si") != "no"
+MODI = ("assalto", "senza_guardia", "attesa", "difesa")
+MODO = OPZIONI.get("modo", "assalto")
+if MODO not in MODI:
+    sys.exit(f"tester: modo «{MODO}» sconosciuto; i modi sono: {', '.join(MODI)}")
 
 PROPRIO = re.compile(r"\btu(o|a|oi|e) ")
 FRONTI = {"guado": "fronte del guado", "istmo": "fronte dell'istmo", "pianura_lunga": "fronte della pianura lunga"}
@@ -438,7 +449,7 @@ def giornata(anno, giorno):
     # Il proprio quartier generale è occupato quando la mappa vi mostra una formazione armata avversaria.
     occupato = mio is not None and armata_avversaria(mappa[mio])
     # La guardia: il gruppo armato più piccolo, se ce ne sono almeno due.
-    guardia = min(armati, key=lambda c: (armati[c]["atomi"], c)) if len(armati) >= 2 else None
+    guardia = min(armati, key=lambda c: (armati[c]["atomi"], c)) if len(armati) >= 2 and MODO != "senza_guardia" else None
     # Chi torna a riprendere il proprio quartier generale: il più vicino.
     torna = None
     if occupato and armati:
@@ -496,6 +507,9 @@ def giornata(anno, giorno):
             s = s if s is not None else ordina(P_PRESIDIO, voci, ultimo, giorno)
         else:
             meta, evitando = suo, nemiche
+            if MODO == "difesa":
+                # Chi difende non esce: sta sul proprio quartier generale, o gli torna accanto.
+                meta, evitando = mio, set()
             if casella == torna and casella != mio:
                 meta, evitando = mio, set()
                 CONTI["ordini_di_ritorno_al_proprio_quartier_generale"] += 1
@@ -516,7 +530,9 @@ def giornata(anno, giorno):
                 def scegli(raggiungibili, campo=campo, qui=qui, meta=meta, evitando=evitando):
                     # Un passo alla volta, come chi ascolta che cosa cambia: fra le caselle a non più di due giorni
                     # quella che avvicina di più; se non ce n'è, la più vicina in giorni fra quelle che avvicinano.
-                    buone = [c for c in raggiungibili if (c == meta or (c not in evitando and c not in gruppi))
+                    # Chi aspetta non entra nel quartier generale avversario: gli si ferma accanto.
+                    entra = not (MODO == "attesa" and meta == suo)
+                    buone = [c for c in raggiungibili if ((c == meta and entra) or (c != meta and c not in evitando and c not in gruppi))
                              and campo.get(c, 1e9) < qui]
                     brevi = [c for c in buone if raggiungibili[c] <= 2]
                     if brevi:

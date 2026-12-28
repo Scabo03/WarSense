@@ -47,9 +47,9 @@ final class FumoRegnoTest: XCTestCase {
         // L'inverno arriva col suo comando, e il bilancio nasce.
         app.buttons["Attendi l'inverno"].tap()
         XCTAssertTrue(app.staticTexts["Anno 1, inverno, schermata 1 di 4"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["monete di bronzo: 193"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["monete di bronzo: 145"].waitForExistence(timeout: 5),
                       "l'entrata dell'anno si aggiunge alle riserve, e il mantenimento ne esce")
-        XCTAssertTrue(app.staticTexts["Mantenimento dell'esercito, prelevato all'inizio dell'inverno: monete di bronzo 27"].exists,
+        XCTAssertTrue(app.staticTexts["Mantenimento dell'esercito, prelevato all'inizio dell'inverno: monete di bronzo 75"].exists,
                       "la prima schermata dichiara il mantenimento (01 §4.14.1.1)")
         // Le linguette, per durata: le più lunghe per prime (01 §5.9.1.3).
         for linguetta in ["Lavori lunghi", "Lavori di media durata", "Lavori brevi"] {
@@ -57,28 +57,28 @@ final class FumoRegnoTest: XCTestCase {
         }
 
         // Una leva: il costo è dichiarato sulla riserva, e ordinandola la riserva scende.
-        let leva = elemento(app, cheComincia: "Leva di fanteria leggera. Costa: monete di bronzo 30 su 193")
+        let leva = elemento(app, cheComincia: "Leva di fanteria leggera. Costa: monete di bronzo 30 su 145")
         XCTAssertTrue(leva.waitForExistence(timeout: 5), "la voce dichiara quanto costa su quanto se ne possiede")
         leva.tap()
-        XCTAssertTrue(app.staticTexts["monete di bronzo: 163"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["monete di bronzo: 115"].waitForExistence(timeout: 5),
                       "la spesa si vede nella riserva")
         XCTAssertTrue(app.staticTexts["Leva di fanteria leggera, pronta in primavera"].waitForExistence(timeout: 5),
                       "il lavoro ordinato entra in elenco")
 
         // L'annullamento restituisce le risorse; poi la leva si riordina.
         app.buttons["Annulla l'ultima spesa"].tap()
-        XCTAssertTrue(app.staticTexts["monete di bronzo: 193"].waitForExistence(timeout: 5))
-        elemento(app, cheComincia: "Leva di fanteria leggera. Costa: monete di bronzo 30 su 193").tap()
-        XCTAssertTrue(app.staticTexts["monete di bronzo: 163"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["monete di bronzo: 145"].waitForExistence(timeout: 5))
+        elemento(app, cheComincia: "Leva di fanteria leggera. Costa: monete di bronzo 30 su 145").tap()
+        XCTAssertTrue(app.staticTexts["monete di bronzo: 115"].waitForExistence(timeout: 5))
 
         // L'addestramento mirato si ordina su un reparto scelto da un elenco (01 §4.13): ogni
         // scelta dichiara il proprio costo sulla riserva.
         elemento(app, cheComincia: "Addestramento mirato. Si sceglie il reparto.").tap()
         XCTAssertTrue(app.staticTexts["Per quale reparto?"].waitForExistence(timeout: 5), "si apre la scelta del reparto")
-        let reparto = elemento(app, cheComincia: "Lupo: 8 atomi di fanteria pesante. Costa: monete di bronzo 100 su 163")
+        let reparto = elemento(app, cheComincia: "Lupo: 8 atomi di fanteria pesante. Costa: monete di bronzo 100 su 115")
         XCTAssertTrue(reparto.waitForExistence(timeout: 5), "la scelta dichiara il costo sulla riserva")
         reparto.tap()
-        XCTAssertTrue(app.staticTexts["monete di bronzo: 63"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["monete di bronzo: 15"].waitForExistence(timeout: 5),
                       "scelto il reparto, il lavoro è ordinato e pagato")
         XCTAssertTrue(app.staticTexts["Addestramento mirato per 8 atomi di fanteria pesante di Lupo, pronto in primavera"]
             .waitForExistence(timeout: 5))
@@ -92,8 +92,10 @@ final class FumoRegnoTest: XCTestCase {
         }
         app.buttons["Prosegui alla primavera"].tap()
         XCTAssertTrue(app.staticTexts["Anno 2, primavera"].waitForExistence(timeout: 5), "comincia la primavera")
-        XCTAssertTrue(app.staticTexts["monete di bronzo: 20"].waitForExistence(timeout: 5),
-                      "avanza un decimo dell'entrata dell'anno")
+        // Pagati il mantenimento, la leva e l'addestramento restano 15 monete: meno del decimo dell'entrata, e
+        // il riporto non toglie nulla (incarico 37; il tetto del riporto lo prova `PatriaTest`).
+        XCTAssertTrue(app.staticTexts["monete di bronzo: 15"].waitForExistence(timeout: 5),
+                      "ciò che resta sta sotto il decimo dell'entrata dell'anno, e passa alla primavera")
         // Le formazioni hanno i nomi di prima; le reclute ne hanno uno nuovo e dicono dove entrano; il
         // reparto addestrato lo dichiara.
         XCTAssertTrue(elemento(app, cheComincia: "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Entra sul fronte in primavera").exists)
@@ -138,7 +140,7 @@ final class FumoRegnoTest: XCTestCase {
         inverno.tap()
         XCTAssertTrue(app.staticTexts["Anno 1, inverno, schermata 1 di 4"].waitForExistence(timeout: 5))
 
-        let leva = elemento(app, cheComincia: "Leva di cavalleria manovrata. Costa: monete di bronzo 72 su 193")
+        let leva = elemento(app, cheComincia: "Leva di cavalleria manovrata. Costa: monete di bronzo 72 su 145")
         XCTAssertTrue(leva.waitForExistence(timeout: 5), "la voce esiste con il costo sulla riserva")
         leva.tap()
         XCTAssertTrue(app.staticTexts["animali: 7"].waitForExistence(timeout: 5), "la spesa si vede nella riserva")
@@ -146,10 +148,10 @@ final class FumoRegnoTest: XCTestCase {
         // La scelta del reparto, in orizzontale e a testo massimo: si apre, la scelta si tocca, si torna.
         elemento(app, cheComincia: "Addestramento mirato. Si sceglie il reparto.").tap()
         XCTAssertTrue(app.staticTexts["Per quale reparto?"].waitForExistence(timeout: 5))
-        let reparto = elemento(app, cheComincia: "Cervo: 4 atomi di fanteria leggera. Costa: monete di bronzo 50 su 121")
+        let reparto = elemento(app, cheComincia: "Cervo: 4 atomi di fanteria leggera. Costa: monete di bronzo 50 su 73")
         XCTAssertTrue(reparto.waitForExistence(timeout: 5), "l'ultima scelta dell'elenco esiste")
         reparto.tap()
-        XCTAssertTrue(app.staticTexts["monete di bronzo: 71"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["monete di bronzo: 23"].waitForExistence(timeout: 5),
                       "la scelta in fondo all'elenco si raggiunge e si ordina")
 
         let prosegui = app.buttons["Prosegui alla schermata 2 di 4"]

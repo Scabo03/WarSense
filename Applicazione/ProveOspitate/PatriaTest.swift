@@ -144,15 +144,16 @@ final class PatriaTest: XCTestCase {
         // prova `InvernoDegliAvversariInterfacciaTest`; qui si legge tutto il resto, nell'ordine.
         let letta = lettura(schermata)
         XCTAssertEqual(letta.filter { $0.hasPrefix("Sul fronte ") }.count, 3)
-        XCTAssertEqual(letta.filter { !$0.hasPrefix("Sul fronte ") && $0 != "Notizie sull'avversario" }, [
+        XCTAssertEqual(letta.filter { $0.hasPrefix("In riserva, ") }.count, 1, "la riserva ha la sua notizia (incarico 37)")
+        XCTAssertEqual(letta.filter { !$0.hasPrefix("Sul fronte ") && !$0.hasPrefix("In riserva, ") && $0 != "Notizie sull'avversario" }, [
             "Patria",
             "Anno 1, inverno, schermata 1 di 4",
             "Quest'anno nessuna campagna",
             "Riserve",
-            "monete di bronzo: 193", "uomini: 26", "metalli: 33", "materiale da costruzione: 33", "animali: 13",
+            "monete di bronzo: 145", "uomini: 26", "metalli: 33", "materiale da costruzione: 33", "animali: 13",
             // Il mantenimento che il gioco ha prelevato da sé, dichiarato nella prima schermata
-            // (01 §4.14.1.1): 27 monete per i 75 atomi dei sette reparti, a 0,4 per atomo troncato.
-            "Mantenimento dell'esercito, prelevato all'inizio dell'inverno: monete di bronzo 27",
+            // (01 §4.14.1.1): 75 monete per i 75 atomi dei sette reparti, una per atomo (incarico 37).
+            "Mantenimento dell'esercito, prelevato all'inizio dell'inverno: monete di bronzo 75",
             "Forze",
             "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte per il fronte",
             "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte per il fronte",
@@ -163,11 +164,11 @@ final class PatriaTest: XCTestCase {
             // Le linguette, dalla più lunga alla più breve (01 §5.9.1.3); ogni voce dichiara quando
             // sarà pronta, non quanto dura (01 §5.9.1.4).
             "Lavori lunghi",
-            "Leva di cavalleria manovrata. Costa: monete di bronzo 72 su 193, uomini 6 su 26, metalli 6 su 33, animali 6 su 13. 6 atomi, pronta in estate.",
+            "Leva di cavalleria manovrata. Costa: monete di bronzo 72 su 145, uomini 6 su 26, metalli 6 su 33, animali 6 su 13. 6 atomi, pronta in estate.",
             "Lavori di media durata",
-            "Leva di fanteria pesante. Costa: monete di bronzo 64 su 193, uomini 8 su 26, metalli 16 su 33. 8 atomi, pronta in primavera.",
+            "Leva di fanteria pesante. Costa: monete di bronzo 64 su 145, uomini 8 su 26, metalli 16 su 33. 8 atomi, pronta in primavera.",
             "Lavori brevi",
-            "Leva di fanteria leggera. Costa: monete di bronzo 30 su 193, uomini 6 su 26, metalli 3 su 33. 6 atomi, pronta in primavera.",
+            "Leva di fanteria leggera. Costa: monete di bronzo 30 su 145, uomini 6 su 26, metalli 3 su 33. 6 atomi, pronta in primavera.",
             "Addestramento mirato. Si sceglie il reparto. Accresce la capacità offensiva del reparto, pronto in primavera.",
             "Mantenimento dell'addestramento mirato. Nessun reparto disponibile. Conserva il miglioramento del reparto per un altro anno, pronto in primavera.",
             "Lavori ordinati",
@@ -182,7 +183,7 @@ final class PatriaTest: XCTestCase {
         let annunciDellInverno = ambiente.segnali.annunciPronunciati.map(\.testo)
         XCTAssertEqual(annunciDellInverno.first,
             "Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini 24, metalli 30, "
-            + "materiale da costruzione 30, animali 12. Mantenimento dell'esercito: monete di bronzo 27.")
+            + "materiale da costruzione 30, animali 12. Mantenimento dell'esercito: monete di bronzo 75.")
         XCTAssertEqual(annunciDellInverno.count, 2, "\(annunciDellInverno)")
         XCTAssertTrue(annunciDellInverno.last?.hasPrefix("Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. ") == true)
         // L'inverno è una schermata nuova: il fuoco va in testa, alla data.
@@ -191,7 +192,7 @@ final class PatriaTest: XCTestCase {
                        "Anno 1, inverno, schermata 1 di 4")
 
         // Una spesa: gli elementi restano gli stessi, si aggiornano sul posto, e il fuoco non si muove.
-        let pesante = "Leva di fanteria pesante. Costa: monete di bronzo 64 su 193, uomini 8 su 26, metalli 16 su 33. 8 atomi, pronta in primavera."
+        let pesante = "Leva di fanteria pesante. Costa: monete di bronzo 64 su 145, uomini 8 su 26, metalli 16 su 33. 8 atomi, pronta in primavera."
         let pulsantePrima = try elemento(pesante, in: schermata)
         let riservaPrima = try elemento("metalli: 33", in: schermata)
         Fuoco.azzeraRegistro()
@@ -200,23 +201,24 @@ final class PatriaTest: XCTestCase {
         try await attendi("la spesa si vede") { self.lettura(schermata).contains("metalli: 17") }
         XCTAssertEqual(Fuoco.registro, [], "aggiornato un valore in una schermata di gestione, il fuoco non si muove (00 §11.3)")
         XCTAssertTrue(try elemento("metalli: 17", in: schermata) === riservaPrima, "l'elemento è lo stesso, aggiornato sul posto")
-        let pesanteDopo = "Leva di fanteria pesante. Costa: monete di bronzo 64 su 129, uomini 8 su 18, metalli 16 su 17. 8 atomi, pronta in primavera."
+        let pesanteDopo = "Leva di fanteria pesante. Costa: monete di bronzo 64 su 81, uomini 8 su 18, metalli 16 su 17. 8 atomi, pronta in primavera."
         XCTAssertTrue(try elemento(pesanteDopo, in: schermata) === pulsantePrima)
         XCTAssertTrue(lettura(schermata).contains("Leva di fanteria pesante, pronta in primavera"))
         XCTAssertFalse(lettura(schermata).contains("Nessun lavoro ordinato in questo inverno"))
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo),
                        ["Leva di fanteria pesante ordinata: pronta in primavera."])
 
-        // Una seconda leva pesante: poi i metalli non bastano più, e la voce lo dice prontamente.
+        // Una seconda leva pesante: poi né le monete né i metalli bastano più, e la voce lo dice prontamente
+        // (col mantenimento a una moneta per atomo restano 17 monete: incarico 37).
         try premi(pesanteDopo, in: schermata)
         try await attendi("la seconda spesa si vede") { self.lettura(schermata).contains("metalli: 1") }
-        let impedita = "Leva di fanteria pesante. Non si può ordinare: mancano metalli. "
-            + "Costa: monete di bronzo 64 su 65, uomini 8 su 10, metalli 16 su 1. 8 atomi, pronta in primavera."
+        let impedita = "Leva di fanteria pesante. Non si può ordinare: mancano monete di bronzo, mancano metalli. "
+            + "Costa: monete di bronzo 64 su 17, uomini 8 su 10, metalli 16 su 1. 8 atomi, pronta in primavera."
         XCTAssertTrue(lettura(schermata).contains(impedita), "\(lettura(schermata))")
         ambiente.segnali.azzeraAnnunciPronunciati()
         try premi(impedita, in: schermata)
         try await attendi("il rifiuto si annuncia") { !ambiente.segnali.annunciPronunciati.isEmpty }
-        XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["Non si può ordinare: mancano metalli."])
+        XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["Non si può ordinare: mancano monete di bronzo, mancano metalli."])
         XCTAssertTrue(lettura(schermata).contains("metalli: 1"), "un comando respinto non cambia nulla")
 
         // L'annullamento ritira l'ultima spesa; l'azzeramento tutte quelle della schermata.
@@ -244,7 +246,7 @@ final class PatriaTest: XCTestCase {
         let (schermata, ambiente) = try await patria()
         try premi("Attendi l'inverno", in: schermata)
         try await attendi("arriva l'inverno") { self.lettura(schermata).contains("Prosegui alla schermata 2 di 4") }
-        try premi("Leva di fanteria leggera. Costa: monete di bronzo 30 su 193, uomini 6 su 26, metalli 3 su 33. 6 atomi, pronta in primavera.", in: schermata)
+        try premi("Leva di fanteria leggera. Costa: monete di bronzo 30 su 145, uomini 6 su 26, metalli 3 su 33. 6 atomi, pronta in primavera.", in: schermata)
         try await attendi("la leva si vede") { self.lettura(schermata).contains("uomini: 20") }
         /// Le voci da ordinare, per nome e nell'ordine in cui si leggono; e, per le tre leve, la
         /// stagione in cui la voce dichiara che sarà pronta.
@@ -307,7 +309,7 @@ final class PatriaTest: XCTestCase {
         // L'annuncio dice le reclute in fila, una frase breve ciascuna (S33l; incarico 37): dove e come
         // entrano lo dicono per intero la riga della formazione e il registro, qui sotto.
         XCTAssertEqual(diPrimavera.first,
-            "Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bronzo 143, uomini 18, metalli 27, "
+            "Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bronzo 95, uomini 18, metalli 27, "
             + "materiale da costruzione 30, animali 12. Reclute dell'inverno. Lince, 6 atomi di fanteria leggera: "
             + "al fronte in primavera.")
         // Con la primavera arrivano le notizie più nitide (01 §5.9.1.1; incarico 33).
@@ -332,11 +334,11 @@ final class PatriaTest: XCTestCase {
         let registro = try XCTUnwrap(schermata.presentedViewController as? SchermataRegistro)
         registro.loadViewIfNeeded()
         // Le notizie sull'avversario vi entrano anch'esse (incarico 33): le prova `InvernoDegliAvversariInterfacciaTest`.
-        XCTAssertEqual(lettura(registro).filter { !$0.contains(": Sul fronte ") }, [
+        XCTAssertEqual(lettura(registro).filter { !$0.contains(": Sul fronte ") && !$0.contains(": In riserva, ") }, [
             "Registro della patria",
             "Anno 2, primavera: Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina",
             "Anno 2, primavera: comincia la primavera; il riporto ha tolto ciò che eccedeva",
-            "Anno 1, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 27",
+            "Anno 1, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 75",
             "Anno 1, inverno: comincia l'inverno e arriva l'entrata dell'anno",
             "Chiudi il registro",
         ])
@@ -456,12 +458,12 @@ final class PatriaTest: XCTestCase {
         // L'inverno: il bilancio nasce dall'esito — qui, senza vittorie, la sola rendita.
         try premi("Attendi l'inverno", in: schermata)
         try await attendi("arriva l'inverno") { self.lettura(schermata).contains("Anno 1, inverno, schermata 1 di 4") }
-        XCTAssertTrue(lettura(schermata).contains("monete di bronzo: 193"), "la rendita meno il mantenimento")
+        XCTAssertTrue(lettura(schermata).contains("monete di bronzo: 145"), "la rendita meno il mantenimento")
         try premi("Registro della patria", in: schermata)
         let registro = try XCTUnwrap(schermata.presentedViewController as? SchermataRegistro)
         registro.loadViewIfNeeded()
-        XCTAssertEqual(Array(lettura(registro).dropFirst().filter { !$0.contains(": Sul fronte ") }.prefix(3)), [
-            "Anno 1, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 27",
+        XCTAssertEqual(Array(lettura(registro).dropFirst().filter { !$0.contains(": Sul fronte ") && !$0.contains(": In riserva, ") }.prefix(3)), [
+            "Anno 1, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 75",
             "Anno 1, inverno: comincia l'inverno e arriva l'entrata dell'anno",
             "Anno 1, autunno: campagna sul fronte della pianura lunga interrotta dall'inverno",
         ])

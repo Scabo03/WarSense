@@ -304,6 +304,11 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
     /// pieno accesso allo stato: naviga sui fatti, mentre il gioco applica le sue regole). Quando
     /// un armato avversario è adiacente, vi marcia sopra: la compresenza alla risoluzione innesca
     /// la battaglia (01 §6.1). Deterministico: la campagna non estrae mai il caso (RDA-43).
+    ///
+    /// Dall'incarico 37 «più vicino» si misura in GIORNATE di marcia e non in caselle, e il passo è
+    /// quello che ne lascia di meno: con lo stratega di fronte il presidio avversario non viene incontro,
+    /// e chi avanzava a caselle si fermava davanti all'acqua del guado mentre la riserva avversaria gli
+    /// prendeva il quartier generale. Se la campagna si conclude prima del contatto, lo dice.
     func portaAContatto(_ schermata: SchermataMappaCampagna, maxGiorni: Int = 60) async throws
         -> BattagliaInSospeso {
         func dist(_ a: Cella, _ b: Cella) -> Int { abs(a.riga - b.riga) + abs(a.colonna - b.colonna) }
@@ -311,6 +316,10 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
         for _ in 0..<maxGiorni {
             let stato = try XCTUnwrap(schermata.statoPerProva)
             if let b = stato.battaglieInSospeso.first { return b }
+            if let conclusione = stato.conclusione {
+                XCTFail("la campagna si è conclusa prima del contatto: \(conclusione)")
+                break
+            }
             let giorno = stato.giorno
             let avversari = stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }
             guard !avversari.isEmpty else { XCTFail("lo scenario non schiera un armato avversario"); break }
@@ -329,16 +338,29 @@ final class PassaggioBattagliaInterfacciaTest: XCTestCase {
                        dist(gruppo.posizione, $0.posizione) < dist(gruppo.posizione, $1.posizione) }) {
                     let vista = VistaCampagna(motore: motore, stato: s, parte: .giocatore)
                     let destinazioni = vista.destinazioniValide(per: gruppo.id)
+                    // Le giornate che mancano al bersaglio da ogni casella, per la colonna di questo gruppo.
+                    let campo = MotoreCampagna.giornate(verso: bersaglio.posizione, volumeColonna: motore.volume(di: gruppo),
+                                                        mappa: s.mappa, marcia: motore.marcia(per: s))
+                    func giornate(_ casella: Cella) -> Int {
+                        motore.costoInGiorni(da: gruppo.posizione, a: casella, stato: s) + (campo[casella] ?? 10_000)
+                    }
                     let meta = destinazioni.first { $0 == bersaglio.posizione }
-                        ?? destinazioni.min(by: { dist($0, bersaglio.posizione) < dist($1, bersaglio.posizione) })
+                        ?? destinazioni.filter { (campo[$0] ?? 10_000) < (campo[gruppo.posizione] ?? 10_000) }
+                            .min(by: { (giornate($0), $0) < (giornate($1), $1) })
                     if let meta {
                         let costo = motore.costoInGiorni(da: gruppo.posizione, a: meta, stato: s)
                         await schermata.eseguiPerProva(.marcia(gruppo: gruppo.id, a: meta, giorni: costo))
                     } else {
-                        await schermata.eseguiPerProva(.presidio(gruppo: gruppo.id))
+                        await schermata.eseguiPerProva(restare(gruppo))
                     }
                 } else {
-                    await schermata.eseguiPerProva(.presidio(gruppo: gruppo.id))
+                    await schermata.eseguiPerProva(restare(gruppo))
+                }
+                // Chi è rimasto senza provviste — la riserva avversaria che arriva gli taglia la strada di
+                // casa — non può che sostare con raccolta (01 §5.2.2.4): è l'ordine di restare che il gioco
+                // gli lascia. Senza, la giornata non si chiuderebbe più.
+                func restare(_ g: Gruppo) -> ComandoCampagna {
+                    motore.ordineDiRestare(per: g.id, parte: .giocatore, stato: s) ?? .presidio(gruppo: g.id)
                 }
             }
         }

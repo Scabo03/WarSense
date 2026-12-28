@@ -20,6 +20,9 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
     static func inFila(_ riga: String) -> String {
         riga.replacingOccurrences(of: #"l'avversario ha fra (\d+) e (\d+) atomi in armi, comprese le leve per la primavera"#,
                                   with: "fra $1 e $2", options: .regularExpression)
+            // La riserva (incarico 37): la riga dice che accorre, l'annuncio soltanto il livello e l'intervallo.
+            .replacingOccurrences(of: #"l'avversario tiene fra (\d+) e (\d+) atomi in armi, che accorrono sul fronte che attacchi"#,
+                                  with: "fra $1 e $2", options: .regularExpression)
     }
 
 
@@ -82,10 +85,13 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
         return (schermata, ambiente)
     }
 
-    /// Le righe delle notizie come la patria le mostra, nell'ordine in cui si leggono.
+    /// Le righe delle notizie come la patria le mostra, nell'ordine in cui si leggono: una per fronte, e
+    /// in coda la riserva (incarico 37).
     private func notizie(_ schermata: UIViewController) -> [String] {
-        lettura(schermata).filter { $0.hasPrefix("Sul fronte ") }
+        lettura(schermata).filter { $0.hasPrefix("Sul fronte ") || $0.hasPrefix("In riserva, ") }
     }
+
+    private let accorre = ", che accorrono sul fronte che attacchi"
 
     private let coda = ", comprese le leve per la primavera"
 
@@ -102,6 +108,7 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
             "Sul fronte del guado, per voci corse: l'avversario ha fra 16 e 32 atomi in armi" + coda,
             "Sul fronte dell'istmo, per voci corse: l'avversario ha fra 32 e 48 atomi in armi" + coda,
             "Sul fronte della pianura lunga, per voci corse: l'avversario ha fra 16 e 32 atomi in armi" + coda,
+            "In riserva, per voci corse: l'avversario tiene fra 32 e 48 atomi in armi" + accorre,
         ]
         try await attendi("le notizie si vedono") { self.notizie(schermata) == prime }
         let annunci = ambiente.segnali.annunciPronunciati.map(\.testo)
@@ -111,7 +118,7 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
         // Stanno dopo le forze e prima dei lavori da ordinare, sotto la propria intestazione.
         let letta = lettura(schermata)
         let intestazione = try XCTUnwrap(letta.firstIndex(of: "Notizie sull'avversario"))
-        XCTAssertEqual(Array(letta[(intestazione + 1)...(intestazione + 3)]), prime)
+        XCTAssertEqual(Array(letta[(intestazione + 1)...(intestazione + 4)]), prime)
         XCTAssertLessThan(try XCTUnwrap(letta.firstIndex(of: "Forze")), intestazione)
         XCTAssertGreaterThan(try XCTUnwrap(letta.firstIndex(of: "Lavori da ordinare")), intestazione)
         XCTAssertFalse(letta.contains("Nessuna notizia sull'avversario: arrivano con l'inverno"))
@@ -129,19 +136,21 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
                 ambiente.segnali.annunciPronunciati.contains { $0.testo.hasPrefix("Notizie sull'avversario:") }
             }
             let righe = notizie(schermata)
-            XCTAssertEqual(righe.count, 3)
+            XCTAssertEqual(righe.count, 4)
             XCTAssertEqual(ambiente.segnali.annunciPronunciati.last?.testo,
                            Self.intestazioneDelleNotizie + " " + righe.map { Self.inFila($0) + "." }.joined(separator: " "))
             XCTAssertEqual(Fuoco.registro, [], "le notizie si accodano: non rubano il fuoco")
             viste.append(righe)
         }
-        // Alla seconda schermata la notizia sul guado conta le leve che il governo avversario ha ordinato
-        // alla prima; alla terza il passo si stringe.
-        XCTAssertEqual(viste[1][0], "Sul fronte del guado, per voci corse: l'avversario ha fra 32 e 48 atomi in armi" + coda)
+        // Le leve che il governo avversario ordina vanno alla riserva, che è sotto la sua quota (progetto
+        // d'insieme §5.2): i fronti restano com'erano, ed è la riserva a crescere. Alla terza schermata il
+        // passo si stringe.
+        XCTAssertEqual(viste[1], prime)
         XCTAssertEqual(viste[2], [
-            "Sul fronte del guado, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi" + coda,
+            "Sul fronte del guado, per notizie incerte: l'avversario ha fra 24 e 36 atomi in armi" + coda,
             "Sul fronte dell'istmo, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi" + coda,
             "Sul fronte della pianura lunga, per notizie incerte: l'avversario ha fra 24 e 36 atomi in armi" + coda,
+            "In riserva, per notizie incerte: l'avversario tiene fra 48 e 60 atomi in armi" + accorre,
         ])
 
         // La primavera: le notizie più nitide, che restano in patria mentre si sceglie il fronte.
@@ -149,9 +158,10 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
         try premi("Prosegui alla primavera", in: schermata)
         try await attendi("comincia la primavera") { self.lettura(schermata).contains("Anno 2, primavera") }
         let diPrimavera = [
-            "Sul fronte del guado, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
+            "Sul fronte del guado, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
             "Sul fronte dell'istmo, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
             "Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
+            "In riserva, per notizie attendibili: l'avversario tiene fra 48 e 56 atomi in armi" + accorre + "; le formazioni armate sono fra 1 e 3",
         ]
         try await attendi("le notizie di primavera si vedono") { self.notizie(schermata) == diPrimavera }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.last?.testo,
@@ -163,38 +173,47 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
         // Nessuna riga dice un numero solo, e ogni riga è un elemento agganciabile.
         let schermo = try XCTUnwrap(schermata.view.window).bounds
         for nodo in LettoreAccessibilita.ordineDiLettura(radice: schermata.view as Any)
-        where LettoreAccessibilita.etichetta(di: nodo).hasPrefix("Sul fronte ") {
+        where LettoreAccessibilita.etichetta(di: nodo).hasPrefix("Sul fronte ") || LettoreAccessibilita.etichetta(di: nodo).hasPrefix("In riserva, ") {
             XCTAssertNil(LettoreAccessibilita.motivoNonAgganciabile(nodo, schermo: schermo))
         }
 
-        // Il registro della patria le conserva tutte: quindici in un inverno, dal più recente.
+        // Il registro della patria le conserva tutte: venti in un inverno — tre fronti e la riserva, a ogni
+        // arrivo —, dal più recente.
         try premi("Registro della patria", in: schermata)
         let registro = try XCTUnwrap(schermata.presentedViewController as? SchermataRegistro)
         registro.loadViewIfNeeded()
-        let nelRegistro = lettura(registro).filter { $0.contains(": Sul fronte ") }
-        XCTAssertEqual(nelRegistro.count, 15)
-        XCTAssertEqual(Array(nelRegistro.prefix(3)), diPrimavera.reversed().map { "Anno 2, primavera: " + $0 })
+        let nelRegistro = lettura(registro).filter { $0.contains(": Sul fronte ") || $0.contains(": In riserva, ") }
+        XCTAssertEqual(nelRegistro.count, 20)
+        XCTAssertEqual(Array(nelRegistro.prefix(4)), diPrimavera.reversed().map { "Anno 2, primavera: " + $0 })
         XCTAssertEqual(nelRegistro.last, "Anno 1, inverno: " + prime[0])
     }
 
-    /// LA CAMPAGNA APERTA DALLA PATRIA TROVA IL PRESIDIO DEL REGNO AVVERSARIO (RDA-163): dopo un inverno, sul
-    /// guado — che il governo avversario ha rinforzato — i gruppi armati avversari sono due, e la mappa li ha.
-    func test_RDA_163_dopo_un_inverno_la_campagna_del_guado_trova_due_gruppi_armati_avversari() async throws {
+    /// LA CAMPAGNA APERTA DALLA PATRIA TROVA IL PRESIDIO DEL REGNO AVVERSARIO (RDA-163), E LA RISERVA CHE ACCORRE
+    /// (progetto d'insieme §5.2; incarico 37): dopo un inverno le leve del governo avversario sono andate alla
+    /// riserva; sul guado c'è dalla prima giornata il presidio di sempre, e la riserva — con le reclute — è
+    /// attesa alla sesta, riunita in una formazione. La campagna dichiara l'ufficiale del fronte.
+    func test_RDA_163_dopo_un_inverno_la_campagna_del_guado_trova_il_presidio_e_attende_la_riserva() async throws {
         let (schermata, _) = try await patria()
         await schermata.eseguiPerProva(.attendiInverno)
         for _ in 1...4 { await schermata.eseguiPerProva(.prosegui) }
         try await attendi("comincia la primavera") { self.lettura(schermata).contains("Anno 2, primavera") }
-        XCTAssertTrue(notizie(schermata)[0].contains("fra 40 e 48 atomi in armi"), "la notizia lo aveva detto: \(notizie(schermata))")
+        XCTAssertTrue(notizie(schermata)[0].contains("fra 24 e 32 atomi in armi"), "la notizia lo aveva detto: \(notizie(schermata))")
+        XCTAssertTrue(notizie(schermata)[3].contains("tiene fra 48 e 56 atomi in armi"), "e così la riserva: \(notizie(schermata))")
         await schermata.apriLaCampagnaPerProva(sul: "guado")
         try await attendi("si apre il fronte") { schermata.presentedViewController is SchermataMappaCampagna }
         let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
         try await attendi("la mappa si carica") { mappa.statoPerProva != nil }
         let stato = try XCTUnwrap(mappa.statoPerProva)
         let avversari = stato.gruppiOrdinati.filter { $0.parte == .avversario }
-        XCTAssertEqual(avversari.filter { $0.categoria.eArmata }.count, 2)
-        XCTAssertEqual(avversari.filter { $0.categoria.eArmata }.map(\.atomiTotali).sorted(), [14, 26],
-                       "il gruppo di sempre e le reclute dell'inverno")
-        XCTAssertEqual(avversari.count, 4, "con gli esploratori e la formazione non armata dello scenario")
-        XCTAssertEqual(Set(stato.gruppiOrdinati.map(\.nome)).count, stato.gruppiOrdinati.count)
+        XCTAssertEqual(avversari.filter { $0.categoria.eArmata }.map(\.atomiTotali), [26], "il presidio di sempre")
+        XCTAssertEqual(avversari.count, 3, "con gli esploratori e la formazione non armata")
+        let inArrivo = (stato.arriviInAttesa ?? []).filter { $0.diChi == .avversario }
+        XCTAssertEqual(inArrivo.map(\.giorno), [6], "la riserva viaggia cinque giornate")
+        XCTAssertEqual(inArrivo.first?.composizione.reduce(0) { $0 + $1.atomi }, 48,
+                       "i trentasei con cui il regno comincia e le due leve dell'inverno")
+        XCTAssertEqual(stato.regole?.ufficiale, "ardan")
+        XCTAssertEqual(stato.regole?.edizione, RegoleDiCampagna.edizioneCorrente)
+        let nomi = stato.gruppiOrdinati.map(\.nome) + (stato.arriviInAttesa ?? []).map(\.nome)
+        XCTAssertEqual(Set(nomi).count, nomi.count)
     }
 }

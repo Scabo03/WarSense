@@ -124,7 +124,11 @@ final class AnnoDelRegnoTest: XCTestCase {
         let voci = lettura(dichiarazione)
         XCTAssertEqual(voci.first, "Campagna conclusa")
         XCTAssertEqual(voci.last, "Torna in patria")
-        XCTAssertEqual(voci.count, 7, "\(voci)")
+        // Sette voci, più una per ogni gruppo i cui superstiti sono rientrati in patria perché non formavano
+        // più uno sciame (01 §4.10.2): con la riserva che accorre (incarico 37) la campagna costa più uomini,
+        // e quelle voci ci sono.
+        let rientri = voci.filter { $0.contains(" è rientrato in patria con ") }.count
+        XCTAssertEqual(voci.count, 7 + rientri, "\(voci)")
         dichiarazione.chiudiTuttoPerProva()
         try await attendi("si torna in patria") { patria.presentedViewController == nil }
         var stato = await patria.partitaPerProva.stato
@@ -187,10 +191,14 @@ final class AnnoDelRegnoTest: XCTestCase {
         XCTAssertEqual(seconda.statoPerProva?.calendario?.anno, 2)
         // Sul fronte, dalla prima giornata: chi c'era e le reclute pronte in primavera, ciascuno col
         // nome che ha in patria; le reclute che maturano più tardi sono arrivi in attesa.
-        let subito = stato.forze.formazioni.filter { $0.arrivo == nil || $0.arrivo == .primavera }.map(\.nome)
-        let dopo = stato.forze.formazioni.filter { $0.arrivo == .estate || $0.arrivo == .autunno }.map(\.nome)
+        // Chi è tenuto in patria non parte: vi sono i superstiti rientrati che non formano più uno sciame e
+        // sono rimasti una formazione a sé (01 §4.10.2.1).
+        let partono = stato.forze.formazioni.filter { !$0.inPatria }
+        let subito = partono.filter { $0.arrivo == nil || $0.arrivo == .primavera }.map(\.nome)
+        let dopo = partono.filter { $0.arrivo == .estate || $0.arrivo == .autunno }.map(\.nome)
         XCTAssertEqual(Set(seconda.statoPerProva?.gruppi(di: .giocatore).map(\.nome) ?? []), Set(subito))
-        XCTAssertEqual(seconda.statoPerProva?.arriviInAttesa?.map(\.nome) ?? [], dopo)
+        // Fra chi è atteso c'è anche la riserva avversaria (incarico 37): qui si guardano gli arrivi del giocatore.
+        XCTAssertEqual(seconda.statoPerProva?.arriviInAttesa?.filter { $0.diChi == .giocatore }.map(\.nome) ?? [], dopo)
 
         // 5. La ripresa dal giornale dà lo stesso regno.
         let impronta = await patria.partitaPerProva.stato.impronta()
