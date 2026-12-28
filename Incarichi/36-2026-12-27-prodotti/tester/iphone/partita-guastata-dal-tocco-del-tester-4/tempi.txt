@@ -1,0 +1,1 @@
+2026-12-28 02:57:02 tester «seconda-partita» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=2 primo_fronte=pianura_lunga»: avvio 47 s, partita 909 s, chiusura 30 s (date +%s); VoiceOver spento: sì

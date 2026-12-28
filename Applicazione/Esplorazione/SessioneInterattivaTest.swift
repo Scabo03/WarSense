@@ -364,8 +364,8 @@ final class SessioneInterattivaTest: XCTestCase {
         }
     }
 
-    /// L'ATTIVAZIONE RAPIDA (incarico 36): il solo doppio tocco, dato da XCUITest sull'elemento, senza il tocco
-    /// che lo precede. Falso se l'elemento non c'è: chi chiama passa alla via ordinaria, che lo dichiara.
+    /// L'ATTIVAZIONE RAPIDA (incarico 36): il solo doppio tocco sull'elemento, senza il tocco che lo precede.
+    /// Falso se l'elemento non c'è: chi chiama passa alla via ordinaria, che lo dichiara.
     ///
     /// Perché. Con VoiceOver acceso la sintesi del TOCCO semplice dura cinque secondi e tre decimi, sempre,
     /// qualunque sia l'elemento (misurato dal registro delle attività di XCUITest: il tempo sta tutto dentro
@@ -376,17 +376,32 @@ final class SessioneInterattivaTest: XCTestCase {
     /// posto del tocco dura quanto il tocco, e il tocco lanciato su un'altra coda fa cadere il pilota:
     /// provate e scartate.
     ///
-    /// Perché sull'ELEMENTO e non su un punto. Le prime tre stesure facevano cadere il doppio tocco sul
-    /// centro della cornice letta dall'istantanea. Una casella della mappa scorsa in parte fuori dal
-    /// riquadro della mappa ha il centro sopra i comandi che stanno sotto la mappa: il doppio tocco ha
-    /// attivato «Chiudi la giornata» in tre partite di fila, la prima col solo controllo della finestra, la
-    /// seconda col centro dentro le cornici dei contenitori (nell'istantanea il riquadro che scorre non c'è),
-    /// la terza con `isHittable`, che è vero anche quando della casella si vede soltanto un lembo. XCUITest,
-    /// sull'elemento, sceglie da sé un punto in cui l'elemento è toccabile, e se non ce n'è lo porta in vista.
+    /// Il rischio, e come lo si toglie. Poiché il doppio tocco attiva ciò che sta SOTTO IL DITO, un elemento
+    /// coperto fa attivare chi lo copre. Sull'iPhone la mappa dieci per dieci scorre dentro il proprio
+    /// riquadro, e una casella scorsa in parte fuori dal riquadro ha il centro sopra i comandi che stanno
+    /// sotto la mappa: il doppio tocco destinato a una casella della decima riga ha attivato «Chiudi la
+    /// giornata» in quattro partite di fila. Non bastava che il centro stesse nella finestra; né dentro le
+    /// cornici dei contenitori (nell'istantanea il riquadro che scorre non c'è); né che XCUITest dichiarasse
+    /// l'elemento toccabile (`isHittable` era vero); né lasciare a XCUITest il doppio tocco sull'elemento
+    /// (`doubleTap()` è caduto nello stesso punto). Ciò che vale: prima di toccare si guarda, sull'istantanea,
+    /// se il punto del tocco sta dentro la cornice di UN ALTRO elemento con etichetta che non lo contiene e
+    /// che esso non contiene; se sì, l'elemento si porta in vista come fa chi usa VoiceOver — scorrendo il
+    /// fuoco fino a lui, che VoiceOver allora fa scorrere nel riquadro —, e si riguarda. Se resta coperto, lo
+    /// si dichiara e non si tocca.
     private func bersaglioRapido(_ c: [String: Any], _ esito: inout [String: Any]) -> Bool {
         let t0 = Date()
         guard let e = elemento(c), e.exists else { return false }
         esito["elemento"] = e.label
+        if let chi = chiLoCopre(c) {
+            esito["coperto_da"] = chi
+            let passi = portaIlFuoco(su: c)
+            esito["passi_del_fuoco"] = passi
+            if let ancora = chiLoCopre(c) {
+                esito["errore"] = "coperto da «\(ancora)» anche dopo avervi portato il fuoco: non toccato"
+                esito["rapido"] = true
+                return true
+            }
+        }
         let t1 = Date()
         if let pausa = c["pausa_fuoco"] as? Double { Thread.sleep(forTimeInterval: pausa) }
         let primaDelDoppioTocco = Date()
@@ -396,6 +411,80 @@ final class SessioneInterattivaTest: XCTestCase {
         if c["fuoco_letto"] as? Bool == true { esito["fuoco"] = parla() }
         esito["rapido"] = true
         return true
+    }
+
+    /// L'etichetta dell'elemento che COPRE il bersaglio nel punto in cui cadrebbe il doppio tocco — il centro
+    /// della sua cornice —, o nulla se il punto è libero. Copre un elemento con etichetta, diverso dal
+    /// bersaglio, che non lo contiene e che il bersaglio non contiene, la cui cornice contiene quel punto; e
+    /// «copre» anche il bordo: un centro fuori dalla finestra si dichiara «fuori dalla finestra».
+    private func chiLoCopre(_ c: [String: Any]) -> String? {
+        guard let radice = try? app.snapshot() else { return nil }
+        let tipo = c["tipo"] as? String
+        var indice = c["indice"] as? Int ?? 0
+        func corrisponde(_ etichetta: String) -> Bool {
+            if let e = c["etichetta"] as? String { return etichetta == e }
+            if let p = c["prefisso"] as? String { return etichetta.hasPrefix(p) }
+            if let p = c["contiene"] as? String { return etichetta.contains(p) }
+            return false
+        }
+        var bersaglio: XCUIElementSnapshot?
+        var antenati: [XCUIElementSnapshot] = []
+        var finestra: CGRect?
+        func cerca(_ n: XCUIElementSnapshot, _ sopra: [XCUIElementSnapshot]) {
+            if finestra == nil, n.elementType == .window { finestra = n.frame }
+            guard bersaglio == nil else { return }
+            let delTipo: Bool
+            switch tipo {
+            case "pulsante": delTipo = n.elementType == .button
+            case "testo": delTipo = n.elementType == .staticText
+            case "cella": delTipo = n.elementType == .cell
+            default: delTipo = true
+            }
+            if delTipo, n !== radice, corrisponde(n.label) {
+                if indice == 0 { bersaglio = n; antenati = sopra; return }
+                indice -= 1
+            }
+            for figlio in n.children { cerca(figlio, sopra + [n]) }
+        }
+        cerca(radice, [])
+        guard let b = bersaglio else { return nil }
+        let punto = CGPoint(x: b.frame.midX, y: b.frame.midY)
+        if let f = finestra, f.width > 0, !f.contains(punto) { return "fuori dalla finestra" }
+        var chi: String?
+        func guarda(_ n: XCUIElementSnapshot, dentroIlBersaglio: Bool) {
+            guard chi == nil else { return }
+            let dentro = dentroIlBersaglio || n === b
+            if !dentro, n !== radice, !n.label.isEmpty, n.elementType != .window, n.elementType != .application,
+               !antenati.contains(where: { $0 === n }), n.frame.contains(punto) {
+                chi = n.label
+                return
+            }
+            for figlio in n.children { guarda(figlio, dentroIlBersaglio: dentro) }
+        }
+        guarda(radice, dentroIlBersaglio: false)
+        return chi
+    }
+
+    /// Porta il fuoco di VoiceOver sul bersaglio scorrendo gli elementi, prima in avanti e poi indietro,
+    /// finché la pronuncia comincia come l'etichetta cercata: VoiceOver fa scorrere in vista ciò che riceve
+    /// il fuoco. Restituisce i passi fatti, negativi se il bersaglio non si è sentito.
+    private func portaIlFuoco(su c: [String: Any]) -> Int {
+        guard vo.isEnabled, let cercata = (c["etichetta"] ?? c["prefisso"] ?? c["contiene"]) as? String else { return -1 }
+        let capo = String(cercata.prefix(56))
+        if parla().hasPrefix(capo) { return 0 }
+        var passi = 0
+        for (avanti, massimo) in [(true, 130), (false, 260)] {
+            var ultima = ""
+            for _ in 0..<massimo {
+                guard let grezza = try? (avanti ? vo.moveForward() : vo.moveBackward()).utterance else { break }
+                let detta = ripulita(grezza)
+                passi += 1
+                if detta.hasPrefix(capo) { return passi }
+                if detta == ultima { break }  // in fondo, o in cima: il fuoco non si muove più
+                ultima = detta
+            }
+        }
+        return -passi
     }
 
     // MARK: - L'esecuzione di un comando

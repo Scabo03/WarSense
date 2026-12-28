@@ -1,0 +1,14 @@
+QUARTA PARTITA GUASTA DAL TESTER: nemmeno il doppio tocco dato da XCUITest sull'elemento bastava.
+
+Lanciata alle 02:40 sull'iPhone, fronte della pianura lunga, col pilota che dava il doppio tocco con XCUIElement.doubleTap() sull'elemento,
+contando che XCUITest scegliesse un punto toccabile. Ai giorni 17 e 19 il doppio tocco destinato a «riga 10, casella 5» è caduto ancora su
+«Chiudi la giornata» (comandi 256 e 277 del pilota): XCUITest tocca il centro della cornice anche quando lì sopra c'è un altro comando. Il
+tester se n'è accorto e l'ha scritto; la campagna è finita con la presa in 20 giornate; fermato alle 02:56, durante il primo inverno.
+
+La correzione che vale, provata a mano sul caso preciso prima di rigiocare (sessione «coperto», dalle 02:57 alle 02:59). Prima di toccare, il pilota
+guarda sull'istantanea dell'applicazione se il punto del tocco sta dentro la cornice di un ALTRO elemento con etichetta; se sì, porta il
+fuoco di VoiceOver sul bersaglio scorrendo gli elementi — VoiceOver lo fa allora scorrere in vista, come per chi gioca —, e riguarda. Nella
+prova: mappa scorsa in alto attivando «riga 1, casella 6»; poi «riga 10, casella 5»: il pilota ha riportato «coperto_da: Chiudi la
+giornata», dieci passi del fuoco, e dopo il doppio tocco si è sentito «Azioni per Falco in riga 10, casella 5». E per «Apri la campagna»,
+fuori dalla finestra in patria: «coperto_da: fuori dalla finestra», diciassette passi, poi «Su quale fronte?».
+(Applicazione/Esplorazione/SessioneInterattivaTest.swift: bersaglioRapido, chiLoCopre, portaIlFuoco.) La partita valida è `../seconda-partita/`.

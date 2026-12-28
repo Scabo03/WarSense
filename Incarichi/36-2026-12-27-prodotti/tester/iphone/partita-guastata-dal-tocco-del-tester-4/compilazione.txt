@@ -1,0 +1,20 @@
+commit f1b76fe, ramo incarico-36, righe di «git status --short»: 16, compilato in 12 s (date +%s) il 2026-12-28 02:40:48
+«git status --short» al momento della copia:
+ M Applicazione/Esplorazione/SessioneInterattivaTest.swift
+ M Fondamenta/registro-decisioni-architetturali.md
+ M Incarichi/36-2026-12-27-prodotti/README.md
+ D Incarichi/36-2026-12-27-prodotti/tester/iphone/seconda-partita/compilazione.txt
+ D Incarichi/36-2026-12-27-prodotti/tester/iphone/seconda-partita/diario.jsonl
+ D Incarichi/36-2026-12-27-prodotti/tester/iphone/seconda-partita/tester.log
+ M Incarichi/36-2026-12-27-prove-e-scenari-base-del-bilanciamento-resoconto.md
+ M memoria-infrastruttura.md
+ M nota-per-il-titolare-i-fronti-rifatti.md
+ M registro-scostamenti.md
+ M scripts/tester.py
+?? Incarichi/36-2026-12-27-prodotti/collaudo/
+?? Incarichi/36-2026-12-27-prodotti/tester/ipad/seconda-partita/
+?? Incarichi/36-2026-12-27-prodotti/tester/iphone/partita-guastata-dal-tocco-del-tester-2/
+?? Incarichi/36-2026-12-27-prodotti/tester/iphone/partita-guastata-dal-tocco-del-tester-3/
+?? Incarichi/36-2026-12-27-prodotti/tester/iphone/partita-guastata-dal-tocco-del-tester/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): fd362147f3901ebdb85b3dd39285028ae323a57a3f5deaa9c3b0717b50e86f83
+Xcode 27.3 Build version 27C47 

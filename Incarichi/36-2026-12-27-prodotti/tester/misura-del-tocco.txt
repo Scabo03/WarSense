@@ -27,8 +27,7 @@ ha riunito Falco con Corvo («Falco riunito in riga 8, casella 5»), la seconda 
 dunque il fuoco su ciò che sta sotto il dito e lo attiva. La partita è stata fermata, lo scorrimento tolto, e il doppio tocco fatto
 cadere sul bersaglio.
 
-AGGIUNTA DELLE 02:45. La terza via, com'è misurata sopra, faceva cadere il doppio tocco sul centro della cornice letta dall'istantanea.
-Sul dieci per dieci dell'iPhone quel centro può stare sopra un altro comando: è accaduto in tre partite (vedi
-iphone/partita-guastata-dal-tocco-del-tester*/LEGGIMI.txt). La via definitiva dà il doppio tocco con XCUIElement.doubleTap() sull'elemento:
-i suoi tempi sono negli esiti del pilota della seconda partita dell'iPhone (campi ricerca_s e doppio_tocco_s) e nel resoconto.
-
+AGGIUNTA DELLE 03:00. La terza via, com'è misurata sopra, faceva cadere il doppio tocco sul centro della cornice letta dall'istantanea.
+Sul dieci per dieci dell'iPhone quel centro può stare sopra un altro comando: il doppio tocco è caduto su «Chiudi la giornata» in quattro
+partite (vedi iphone/partita-guastata-dal-tocco-del-tester*/LEGGIMI.txt). La via definitiva guarda prima chi copre il bersaglio e, se è
+coperto, vi porta il fuoco di VoiceOver: i suoi tempi sono negli esiti del pilota della seconda partita dell'iPhone e nel resoconto.
