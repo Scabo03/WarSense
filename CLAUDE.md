@@ -19,6 +19,7 @@ Regola del titolare del 27 dicembre 2026 (incarico 36 e sua precisazione), al po
 ## I documenti
 
 - `Fondamenta/00-principi-non-negoziabili.md`, la carta dei principi, PREVALE su tutto. Poi i documenti di progetto in `Fondamenta/` (01 gioco, 02 accessibilità, 03 dati, 04 riferimenti storici, 05 architettura tecnica, `modalita-a-campioni.md`), il registro delle decisioni `Fondamenta/registro-decisioni-architetturali.md` e, nella radice, `registro-scostamenti.md`. Se un incarico contraddice la carta dei principi o un punto che i documenti dichiarano stabilito dal titolare, prevale il consolidato, salvo sua decisione esplicita: si dichiara citando documento e punto. Il resto dei documenti consolidati è decisione di progetto, e si rivede come dice la sezione «Chi decide».
+- `Fondamenta/progetto-d-insieme.md` è il piano del gioco finito (incarico 37): che cosa non regge e come si cambia, l'architettura, i cantieri coi loro traguardi misurabili. Ogni incarico costruisce il cantiere che gli tocca e ne aggiorna lo stato; i traguardi stanno in `Bilanciamento/traguardi.json`.
 - `Incarichi/`: ogni incarico e ogni resoconto, archiviati verbatim con l'indice in `Incarichi/README.md`. La numerazione non si riusa; lo stesso vale per i numeri RDA e S, che prendono il primo libero su QUALUNQUE ramo.
 - La cartella `documenti vecchi/` NON si legge.
 

@@ -6,7 +6,7 @@ nei documenti col suo motivo. Un documento che PRESCRIVE non lascia dunque una s
 controllo rifiuta, nei documenti che prescrivono, le formule che lo fanno.
 
 Che cosa guarda: `CLAUDE.md`, `forma-dei-resoconti.md`, `memoria-infrastruttura.md`, i documenti di progetto
-`Fondamenta/00…05` e `Fondamenta/modalita-a-campioni.md`, `valori-provvisori.md`, `matrice-di-copertura.md` e
+`Fondamenta/00…05`, `Fondamenta/modalita-a-campioni.md` e `Fondamenta/progetto-d-insieme.md`, `valori-provvisori.md`, `matrice-di-copertura.md` e
 tutto ciò che sta in `Bilanciamento/` (il rapporto di bilanciamento non contiene domande).
 
 Che cosa NON guarda: i registri (`Fondamenta/registro-decisioni-architetturali.md`, `registro-scostamenti.md`),
@@ -44,7 +44,7 @@ ESPRESSIONE = re.compile("|".join(f"(?:{f})" for f in FORMULE), re.IGNORECASE)
 
 def documenti():
     fissi = ["CLAUDE.md", "forma-dei-resoconti.md", "memoria-infrastruttura.md", "valori-provvisori.md",
-             "matrice-di-copertura.md", "Fondamenta/modalita-a-campioni.md"]
+             "matrice-di-copertura.md", "Fondamenta/modalita-a-campioni.md", "Fondamenta/progetto-d-insieme.md"]
     trovati = [RADICE / f for f in fissi if (RADICE / f).exists()]
     trovati += sorted((RADICE / "Fondamenta").glob("0[0-5]-*.md"))
     trovati += sorted(p for p in (RADICE / "Bilanciamento").rglob("*.md")) if (RADICE / "Bilanciamento").exists() else []

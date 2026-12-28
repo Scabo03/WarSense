@@ -290,8 +290,21 @@ public enum SpecchioDaRigaDiComando {
     }
     static let nessuno = "nessuno"
 
+    /// LA TRACCIA DI UNA CAMPAGNA A SPECCHIO (incarico 37): una mappa, un seme, ogni ordine delle due parti
+    /// riga per riga. Serve a leggere da dove viene uno scarto fra le due parti, giornata per giornata.
+    public static func traccia(cartellaValori: URL, mappa: String, seme: UInt64) throws -> String {
+        let banco = try BancoDelleCorse(cartellaValori: cartellaValori)
+        return try gioca(banco, profilo: profiloASpecchio(banco), mappa: mappa, seme: seme, conTraccia: true)
+            .traccia.joined(separator: CorseDaRigaDiComando.aCapo)
+    }
+
     /// Una campagna a specchio su una mappa.
     static func gioca(_ banco: BancoDelleCorse, profilo: Profilo, mappa: String, seme: UInt64) throws -> Riga {
+        try gioca(banco, profilo: profilo, mappa: mappa, seme: seme, conTraccia: false).riga
+    }
+
+    static func gioca(_ banco: BancoDelleCorse, profilo: Profilo, mappa: String, seme: UInt64,
+                      conTraccia: Bool) throws -> (riga: Riga, traccia: [String]) {
         let sorte = Sorte(seme: seme)
         let dichiarate = forze(banco.valoriRegno, sorte: sorte)
         let mie = try ForzeDelRegno.iniziali(dichiarate, nomi: banco.valoriRegno.nomiDelleUnita)
@@ -301,8 +314,9 @@ public enum SpecchioDaRigaDiComando {
             calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: banco.valoriRegno.giornatePerStagione),
             valori: banco.valoriCampagna)
         let giocata = try banco.campagna.gioca(scenario: scenario, profilo: profilo, sorte: sorte, anno: 1,
-                                               limiteGiornate: banco.valoriRegno.giornateOperative + 1)
-        return Riga(tipo: Self.tipo, mappa: mappa, seme: seme, forze: banco.modalita.misura(mie),
-                    campagna: giocata.campagna, violazioni: giocata.violazioni.sorted())
+                                               limiteGiornate: banco.valoriRegno.giornateOperative + 1,
+                                               conTraccia: conTraccia)
+        return (Riga(tipo: Self.tipo, mappa: mappa, seme: seme, forze: banco.modalita.misura(mie),
+                     campagna: giocata.campagna, violazioni: giocata.violazioni.sorted()), giocata.traccia)
     }
 }

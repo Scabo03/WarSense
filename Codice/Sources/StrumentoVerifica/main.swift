@@ -52,6 +52,7 @@ var campagneASpecchio: Int?
 var mappeDelloSpecchio: [String] = []
 var profiloDellaTraccia: String?
 var semeDellaTraccia: UInt64 = 0
+var mappaDellaTracciaASpecchio: String?
 
 var argomenti = Array(CommandLine.arguments.dropFirst())
 while let argomento = argomenti.first {
@@ -115,6 +116,11 @@ while let argomento = argomenti.first {
         guard let valore = argomenti.first else { break }
         argomenti.removeFirst()
         profiloDellaTraccia = valore
+    case "--traccia-specchio":
+        // --traccia-specchio <mappa> [--seme n]: una campagna a specchio sola, scritta riga per riga.
+        guard let valore = argomenti.first else { break }
+        argomenti.removeFirst()
+        mappaDellaTracciaASpecchio = valore
     case "--seme":
         guard let valore = argomenti.first, let n = UInt64(valore) else { break }
         argomenti.removeFirst()
@@ -157,6 +163,16 @@ if let profilo = profiloDellaTraccia {
         }
         print(try TracciaDaRigaDiComando.esegui(cartellaValori: cartellaValori, profili: fileDeiProfili,
                                                 profilo: profilo, seme: semeDellaTraccia, anni: anniRegno))
+        exit(0)
+    } catch {
+        FileHandle.standardError.write(Data(("verifica.errore=\(error)\n").utf8))
+        exit(1)
+    }
+}
+
+if let mappa = mappaDellaTracciaASpecchio {
+    do {
+        print(try SpecchioDaRigaDiComando.traccia(cartellaValori: cartellaValori, mappa: mappa, seme: semeDellaTraccia))
         exit(0)
     } catch {
         FileHandle.standardError.write(Data(("verifica.errore=\(error)\n").utf8))
