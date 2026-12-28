@@ -1,0 +1,25 @@
+{
+ "data": "2026-12-28T21:36:23Z",
+ "commit": "5f254b822ab261d4f3196a5f40272f1567783794",
+ "esito": "successo",
+ "dettaglio": "144 campagna per interfaccia + headless completo con 32 battaglia al Motore (S11)"
+}
+
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 11.928 (11.929) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 11.928 (11.930) seconds
+	/Users/lucascabini/Developer/WarSense/Applicazione/build/sessioni-complete-risultati.xcresult
+  campagna per l'interfaccia (144): VERDE (durata prova 1103.9s)
+  esito scritto in esiti-sessioni-complete/esito.json: successo
+  headless (campagna + 32 battaglia): VERDE
+== 1/2 Sessioni complete di CAMPAGNA per l'interfaccia (144) ==
+== 2/2 Sessioni complete HEADLESS: campagna e 32 di BATTAGLIA (Motore) ==
+== Corsa separata: SUCCESSO ==
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_6_il_riepilogo_delle_sessioni_pareggia_con_il_dettaglio]' passed (1.443 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_6_il_riepilogo_delle_sessioni_pareggia_con_il_dettaglio]' started.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+  headless (campagna + 32 battaglia): VERDE
+  esito scritto in esiti-sessioni-complete/esito.json: successo
+== Corsa separata: SUCCESSO ==
+uscita: 0
