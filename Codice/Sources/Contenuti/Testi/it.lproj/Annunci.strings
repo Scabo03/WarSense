@@ -954,6 +954,10 @@
 /* La notizia in fila nell'annuncio (incarico 34): ciò che l'intestazione ha già detto non si ripete. */
 "notizia.in_fila" = "Sul %1$@, %2$@: fra %3$d e %4$d";
 "notizia.in_fila_con_unita" = "Sul %1$@, %2$@: fra %3$d e %4$d; le formazioni armate sono %5$@";
+"notizia.riserva.frase" = "In riserva, %1$@: l'avversario tiene fra %2$d e %3$d atomi in armi, che accorrono sul fronte che attacchi";
+"notizia.riserva.frase_con_unita" = "In riserva, %1$@: l'avversario tiene fra %2$d e %3$d atomi in armi, che accorrono sul fronte che attacchi; le formazioni armate sono %4$@";
+"notizia.riserva.in_fila" = "In riserva, %1$@: fra %2$d e %3$d";
+"notizia.riserva.in_fila_con_unita" = "In riserva, %1$@: fra %2$d e %3$d; le formazioni armate sono %4$@";
 "notizia.unita" = "fra %1$d e %2$d";
 "notizia.unita_due" = "%1$d o %2$d";
 "notizia.livello.1" = "per voci corse";

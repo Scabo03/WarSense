@@ -263,10 +263,23 @@ final class CostoDellaMarciaTest: XCTestCase {
                              "la colonna più voluminosa costa più giorni (01 §5.6.3)")
         // L'incremento è il volume del pesante diviso la soglia (il leggero è sotto
         // soglia, contributo zero), su terreno aperto senza strada né strettoia.
-        let soglia = Int64(valoriCampagna.marcia.sogliaVolumePerGiornoAggiuntivo)
+        // La soglia è quella dell'edizione delle regole con cui la campagna è nata (progetto d'insieme §7.3;
+        // incarico 37): questa, senza regole dichiarate, è della prima.
+        XCTAssertFalse(pesante.secondaEdizione)
+        let soglia = Int64(motore.marcia(per: pesante).sogliaVolumePerGiornoAggiuntivo)
+        XCTAssertEqual(soglia, Int64(try XCTUnwrap(valoriCampagna.marcia.sogliaVolumeDellaPrimaEdizione)))
         let g = pesante.gruppiOrdinati[0]
         XCTAssertEqual(costoPesante - costoLeggero, Int(motore.volume(di: g) / soglia),
                        "l'incremento non è il volume diviso la soglia (01 §5.6.3.2)")
+        // La stessa colonna, in una campagna della seconda edizione, marcia col passo nuovo: la soglia è più
+        // alta, e i giorni in più sono meno.
+        var diOggi = pesante
+        diOggi.regole = RegoleDiCampagna(giornatePerLaPresa: 3, edizione: RegoleDiCampagna.edizioneCorrente)
+        XCTAssertTrue(diOggi.secondaEdizione)
+        let sogliaDiOggi = Int64(valoriCampagna.marcia.sogliaVolumePerGiornoAggiuntivo)
+        XCTAssertGreaterThan(sogliaDiOggi, soglia)
+        XCTAssertEqual(motore.costoInGiorni(da: da, a: a, stato: diOggi) - costoLeggero, Int(motore.volume(di: g) / sogliaDiOggi))
+        XCTAssertLessThan(motore.costoInGiorni(da: da, a: a, stato: diOggi), costoPesante)
     }
 
     /// La soglia del volume è un divisore: un valore minore di uno è respinto in

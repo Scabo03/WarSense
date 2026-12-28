@@ -453,7 +453,8 @@ final class SessioneRegnoTest: XCTestCase {
         XCTAssertNil(stato.forze.reparto(BersaglioMilitare(unita: "corvo", elemento: 0))?.miglioramento)
         // A metà inverno lo stato porta il mantenimento prelevato, i lavori ordinati e ciò che è
         // rimasto in cassa dopo averli pagati: sono i numeri che l'impronta d'oro sorveglia.
-        XCTAssertEqual(stato.mantenimento[.denaro], 22, "1 + (7 + 3) + 1 + 1 + (3 + 2) + 2 + 2")
+        XCTAssertEqual(stato.mantenimento[.denaro], 62, "una moneta per atomo (incarico 37): 3 + (18 + 8) + 3 + 4 + (8 + 6) + 6 + 6")
+        XCTAssertEqual(stato.forze.formazioni.reduce(0) { $0 + $1.atomiTotali }, 62)
         XCTAssertTrue(stato.sciolti.isEmpty)
         XCTAssertEqual(stato.lavori.map(\.voce), ["leva_fanteria_pesante", "addestramento_mirato", "mantenimento_addestramento"])
         XCTAssertEqual(stato.lavori.map(\.stazione), [1, 1, 2])
@@ -466,7 +467,7 @@ final class SessioneRegnoTest: XCTestCase {
         XCTAssertEqual(stato.lavori[0].costo[.denaro], 64)
         XCTAssertEqual(stato.lavori[2].costo[.denaro], 8)
         XCTAssertEqual(stato.riserve[.denaro],
-                       32 + 200 - 22 - 64 - stato.lavori[1].costo[.denaro] - 8)
+                       32 + 200 - 62 - 64 - stato.lavori[1].costo[.denaro] - 8)
         XCTAssertEqual(stato.riserve[.uomini], 3 + 24 - 8)
         XCTAssertEqual(stato.riserve[.metalli], 4 + 30 - 16)
         // Il copione giocato adesso dà lo stesso stato del giornale committato.

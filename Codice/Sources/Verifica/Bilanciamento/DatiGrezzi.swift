@@ -124,6 +124,9 @@ public struct AnnoDellaCorsa: Codable, Sendable {
     public var forzeProprie: MisuraDelleForze
     public var forzeAvversarie: MisuraDelleForze
     public var forzeAvversarieSulFronte: MisuraDelleForze
+    /// La riserva che il regno avversario tiene in patria in armi alla primavera, e che accorre sul fronte
+    /// su cui la campagna si apre (incarico 37). Nulla nelle righe scritte prima.
+    public var riservaAvversaria: MisuraDelleForze?
     public var forzePartite: MisuraDelleForze
     public var unitaTenuteInPatria: Int
 

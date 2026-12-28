@@ -287,51 +287,96 @@ final class BilanciamentoTest: XCTestCase {
                        "apertura_senza_la_formazione_piu_numerosa")
     }
 
-    // MARK: - Lo specchio: nessun fronte è vinto o perso in partenza
+    // MARK: - Lo specchio dai due capi: nessun fronte è vinto o perso in partenza
 
-    /// Le soglie del cancello. Una parte non vince più di due campagne su tre a forze e condotta pari; e
-    /// almeno una campagna su cinque arriva a una decisione: un fronte su cui non può accadere nulla è deciso
-    /// in partenza anche lui. Misurato sulle mappe dei fronti con 300 campagne (`scripts/bilanciamento.py
-    /// specchio`): la parte del giocatore vince fra il 34 e il 47 per cento, quella dell'avversario fra il 3 e
-    /// il 22, e si decidono fra il 39 e il 56 per cento delle campagne.
-    static let quotaMassimaDiUnaParte = 2.0 / 3.0
+    /// Le soglie del cancello (progetto d'insieme §5.6; incarico 37). A forze pari chi attacca gioca la stessa
+    /// campagna dai due capi della mappa: dal proprio quartier generale, e — sulla mappa capovolta — da quello
+    /// che nel gioco è dell'avversario; a difendere è sempre lo stratega con l'ufficiale di quel fronte. Un
+    /// fronte è deciso in partenza se da un capo si vince molto più che dall'altro, oppure se da nessuno dei
+    /// due capi accade qualcosa. Le soglie: fra i due capi la quota delle campagne vinte da chi attacca non
+    /// differisce di più di un terzo, e da ciascun capo almeno una campagna su cinque arriva a una decisione.
+    /// Misurato sulle mappe dei fronti con 300 campagne per capo (`scripts/bilanciamento.py specchio`): chi
+    /// attacca vince l'85 e il 62 per cento sul guado, il 95 e il 94 sull'istmo, l'85 e l'87 sulla pianura.
+    static let scartoMassimoFraIDueCapi = 1.0 / 3.0
     static let quotaMinimaDiDecise = 0.2
-    static let campagneASpecchio = 60
+    static let campagnePerCapo = 150
 
-    private func specchio(_ mappa: String) throws -> (giocatore: Double, avversario: Double, decise: Double) {
-        let p = SpecchioDaRigaDiComando.profiloASpecchio(banco)
-        var giocatore = 0, avversario = 0
-        for seme in 0..<Self.campagneASpecchio {
-            let riga = try SpecchioDaRigaDiComando.gioca(banco, profilo: p, mappa: mappa, seme: UInt64(seme))
-            XCTAssertEqual(riga.violazioni, [], "\(mappa)/\(seme)")
-            XCTAssertNil(riga.campagna.motivoFerma, "\(mappa)/\(seme)")
-            if riga.campagna.vincitore == Parte.giocatore.rawValue { giocatore += 1 }
-            if riga.campagna.vincitore == Parte.avversario.rawValue { avversario += 1 }
+    struct DaiDueCapi {
+        var comE = 0.0, capovolta = 0.0, deciseComE = 0.0, deciseCapovolta = 0.0
+        var scarto: Double { abs(comE - capovolta) }
+        var decise: Double { min(deciseComE, deciseCapovolta) }
+    }
+
+    private func daiDueCapi(_ mappa: String, banco: BancoDelleCorse, campagne: Int = BilanciamentoTest.campagnePerCapo) throws -> DaiDueCapi {
+        let conLeCapovolte = try SpecchioDaRigaDiComando.conLeCapovolte(banco, mappe: [mappa])
+        var esito = DaiDueCapi()
+        let n = Double(campagne)
+        for capovolta in [false, true] {
+            var vinte = 0, decise = 0
+            for seme in 0..<campagne {
+                let riga = try SpecchioDaRigaDiComando.giocaDaUnCapo(conLeCapovolte, mappa: mappa, seme: UInt64(seme), capovolta: capovolta)
+                XCTAssertEqual(riga.violazioni, [], "\(mappa)/\(seme)/\(capovolta)")
+                XCTAssertNil(riga.campagna.motivoFerma, "\(mappa)/\(seme)/\(capovolta)")
+                if riga.campagna.vincitore == Parte.giocatore.rawValue { vinte += 1 }
+                if riga.campagna.vincitore != nil { decise += 1 }
+            }
+            if capovolta { esito.capovolta = Double(vinte) / n; esito.deciseCapovolta = Double(decise) / n }
+            else { esito.comE = Double(vinte) / n; esito.deciseComE = Double(decise) / n }
         }
-        let n = Double(Self.campagneASpecchio)
-        return (Double(giocatore) / n, Double(avversario) / n, Double(giocatore + avversario) / n)
+        print("SPECCHIO-37 mappa=\(mappa) com_e=\(esito.comE) capovolta=\(esito.capovolta) decise=\(esito.deciseComE)/\(esito.deciseCapovolta)")
+        return esito
     }
 
     func test_nessun_fronte_e_vinto_o_perso_in_partenza() throws {
         for fronte in banco.valoriRegno.fronti {
-            let esito = try specchio(fronte.mappa)
-            print("SPECCHIO-36 fronte=\(fronte.identificatore) giocatore=\(esito.giocatore) avversario=\(esito.avversario) decise=\(esito.decise)")
-            XCTAssertLessThanOrEqual(esito.giocatore, Self.quotaMassimaDiUnaParte,
-                                     "\(fronte.identificatore): a forze e condotta pari la parte del giocatore vince quasi sempre")
-            XCTAssertLessThanOrEqual(esito.avversario, Self.quotaMassimaDiUnaParte,
-                                     "\(fronte.identificatore): a forze e condotta pari la parte dell'avversario vince quasi sempre")
+            let esito = try daiDueCapi(fronte.mappa, banco: banco)
+            XCTAssertLessThanOrEqual(esito.scarto, Self.scartoMassimoFraIDueCapi,
+                                     "\(fronte.identificatore): da un capo della mappa si vince molto più che dall'altro")
             XCTAssertGreaterThanOrEqual(esito.decise, Self.quotaMinimaDiDecise,
-                                        "\(fronte.identificatore): a forze e condotta pari non si decide quasi mai nulla")
+                                        "\(fronte.identificatore): da un capo della mappa non si decide quasi mai nulla")
         }
     }
 
-    /// Il cancello visto rifiutare: sulla mappa quattro per quattro della campagna di prova, a forze e
-    /// condotta pari, non nasce mai una battaglia — le due parti si vedono dal primo giorno entro la soglia
-    /// di difesa e nessuna esce. È una delle ragioni per cui il fronte del guado non la usa più.
-    func test_la_mappa_di_prova_quattro_per_quattro_non_passa_il_cancello() throws {
-        let esito = try specchio("guado")
-        XCTAssertLessThan(esito.decise, Self.quotaMinimaDiDecise,
-                          "la mappa di prova risulta equilibrata, e il cancello non distingue")
+    /// La mappa di un fronte guastata di proposito: attorno al quartier generale di una parte, entro il raggio
+    /// dato, tutto è del terreno dato. Il resto è la mappa com'è.
+    private func bancoConLaMappaGuasta(_ nome: String, raggio: Int, terreno: TerrenoCasella, attornoA parte: Parte) throws -> BancoDelleCorse {
+        let v = banco.valoriCampagna
+        let mappa = try XCTUnwrap(v.mappe[nome]), formato = try XCTUnwrap(v.formatiMappa[mappa.formato])
+        let griglia = GrigliaCampagna(righe: formato.righe, colonne: formato.colonne)
+        let posizione = parte == .avversario ? mappa.quartierGenerali.avversario : mappa.quartierGenerali.giocatore
+        let qg = Cella(riga: posizione.riga, colonna: posizione.colonna)
+        var caselle = mappa.caselle.filter { griglia.distanza(Cella(riga: $0.riga, colonna: $0.colonna), qg) > raggio }
+        for riga in 1...formato.righe {
+            for colonna in 1...formato.colonne {
+                let distanza = griglia.distanza(Cella(riga: riga, colonna: colonna), qg)
+                if distanza >= 1 && distanza <= raggio { caselle.append(DescrizioneCasella(riga: riga, colonna: colonna, terreno: terreno)) }
+            }
+        }
+        // La definizione di una mappa si costruisce soltanto leggendola: la si riscrive coi campi cambiati.
+        var campi = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(mappa)) as? [String: Any])
+        campi["caselle"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(caselle))
+        var mappe = v.mappe
+        mappe[nome] = try JSONDecoder().decode(DefinizioneMappa.self, from: JSONSerialization.data(withJSONObject: campi))
+        return BancoDelleCorse(banco, valoriCampagna: ValoriCampagna(
+            formatiMappa: v.formatiMappa, mappe: mappe, nomiGruppi: v.nomiGruppi, marcia: v.marcia,
+            conoscenza: v.conoscenza, condotta: v.condotta, ricognizione: v.ricognizione, presa: v.presa,
+            stratega: v.stratega))
+    }
+
+    /// IL CANCELLO VISTO RIFIUTARE: la pianura lunga con l'acqua, entro due caselle, attorno al solo quartier
+    /// generale del giocatore. Chi parte da quel capo esce a fatica dalla propria casa e non vince quasi mai;
+    /// chi parte dall'altro vince quattro volte su cinque. Misurato con 40 campagne per capo: 2,5 per cento
+    /// da un capo e 82,5 dall'altro, e da un capo si decidono solo quattro campagne su dieci.
+    func test_una_mappa_con_l_acqua_attorno_a_un_solo_quartier_generale_non_passa_il_cancello() throws {
+        let fronte = try XCTUnwrap(banco.valoriRegno.fronti.first { $0.identificatore == "pianura_lunga" })
+        let guasto = try bancoConLaMappaGuasta(fronte.mappa, raggio: 2, terreno: .acqua, attornoA: .giocatore)
+        let esito = try daiDueCapi(fronte.mappa, banco: guasto, campagne: 40)
+        XCTAssertGreaterThan(esito.scarto, Self.scartoMassimoFraIDueCapi,
+                             "la mappa guastata di proposito risulta equilibrata, e il cancello non distingue")
+        // La stessa mappa non guastata, con le stesse quaranta campagne, passa.
+        let sano = try daiDueCapi(fronte.mappa, banco: banco, campagne: 40)
+        XCTAssertLessThanOrEqual(sano.scarto, Self.scartoMassimoFraIDueCapi)
+        XCTAssertGreaterThanOrEqual(sano.decise, Self.quotaMinimaDiDecise)
     }
 
     /// Lo specchio è uno specchio: le due parti hanno le stesse forze, e la condotta del giocatore è quella

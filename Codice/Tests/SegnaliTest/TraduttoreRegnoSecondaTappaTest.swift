@@ -488,7 +488,9 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         annuncia(applica(.destina(unita: "cervo", alFronte: false)))
         annuncia(applica(.attendiInverno))
         annuncia(applica(.ordina(voce: "leva_fanteria_leggera", bersaglio: nil)))
-        annuncia(applica(.ordina(voce: "addestramento_mirato", bersaglio: BersaglioMilitare(unita: "corvo", elemento: 0))))
+        // Col mantenimento a una moneta per atomo (incarico 37) l'inverno del primo anno paga una leva leggera,
+        // una di cavalleria e l'addestramento del reparto più piccolo, quello della ricognizione.
+        annuncia(applica(.ordina(voce: "addestramento_mirato", bersaglio: BersaglioMilitare(unita: "orso", elemento: 0))))
         annuncia(applica(.prosegui))
         annuncia(applica(.ordina(voce: "leva_cavalleria_manovrata", bersaglio: nil)))
         while stato.momento.eInverno { annuncia(applica(.prosegui)) }
@@ -499,20 +501,20 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         for frase in registro { risolta(frase, "registro") }
         XCTAssertEqual(registro, [
             "Anno 1, inverno: comincia l'inverno e arriva l'entrata dell'anno",
-            "Anno 1, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 27",
+            "Anno 1, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 75",
             "Anno 2, primavera: comincia la primavera; il riporto ha tolto ciò che eccedeva",
             "Anno 2, primavera: Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, ed entra sul fronte "
                 + "in primavera, al quartier generale o nella casella libera più vicina",
             "Anno 2, primavera: Aquila nasce dalle reclute dell'inverno, con 6 atomi di cavalleria manovrata, e raggiunge "
                 + "il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina",
-            "Anno 2, primavera: Corvo ha ora 6 atomi di fanteria leggera con addestramento mirato",
+            "Anno 2, primavera: Orso ha ora 3 atomi di fanteria leggera con addestramento mirato",
             "Anno 2, inverno: comincia l'inverno e arriva l'entrata dell'anno",
-            "Anno 2, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 31",
+            "Anno 2, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 87",
             "Anno 3, primavera: comincia la primavera; il riporto ha tolto ciò che eccedeva",
-            "Anno 3, primavera: Corvo ha 6 atomi di fanteria leggera senza più addestramento mirato, per mancato mantenimento",
+            "Anno 3, primavera: Orso ha 3 atomi di fanteria leggera senza più addestramento mirato, per mancato mantenimento",
         ])
         XCTAssertEqual(annunci.first, "Cervo resta in patria.")
-        XCTAssertTrue(annunci.contains("Addestramento mirato ordinato per 6 atomi di fanteria leggera di Corvo: pronto in primavera."))
+        XCTAssertTrue(annunci.contains("Addestramento mirato ordinato per 3 atomi di fanteria leggera di Orso: pronto in primavera."))
         XCTAssertTrue(annunci.contains("Leva di cavalleria manovrata ordinata: pronta in estate."))
         // Le righe delle forze al terzo anno, com'è la patria: tutte risolte.
         for riga in traduttore.forze(stato.forze) { risolta(riga.testo, riga.unita) }

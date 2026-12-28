@@ -446,6 +446,7 @@ public struct TraduttoreEventiRegno: Sendable {
     /// certa, e la frase non deve sembrarlo (01 §5.9.1.7). Nella modalità a sciami la misura sono gli
     /// atomi e le unità le formazioni.
     public func notizia(_ notizia: Notizia) -> TestoLocalizzato {
+        if notizia.eDellaRiserva { return notiziaDellaRiserva(notizia) }
         let fronte = self.fronte(notizia.fronte)
         let livello = testi.frase("notizia.livello.\(notizia.livello)").testo
         guard let unita = notizia.unita else {
@@ -458,11 +459,36 @@ public struct TraduttoreEventiRegno: Sendable {
                            notizia.misura.minimo, notizia.misura.massimo, quante)
     }
 
+    /// LA NOTIZIA SULLA RISERVA (progetto d'insieme §5.2; incarico 37): non dice un fronte ma ciò che il regno
+    /// avversario tiene in patria in armi, e che accorre sul fronte su cui si apre la campagna. La stessa forma
+    /// delle altre: il livello detto a parole e gli intervalli, mai un numero solo.
+    func notiziaDellaRiserva(_ notizia: Notizia) -> TestoLocalizzato {
+        let livello = testi.frase("notizia.livello.\(notizia.livello)").testo
+        guard let unita = notizia.unita else {
+            return testi.frase("notizia.riserva.frase", livello, notizia.misura.minimo, notizia.misura.massimo)
+        }
+        return testi.frase("notizia.riserva.frase_con_unita", livello, notizia.misura.minimo, notizia.misura.massimo,
+                           quanteUnita(unita))
+    }
+
+    /// Quante unità dice un intervallo: «1 o 2» quando sono due numeri di fila, «fra 1 e 3» altrimenti.
+    func quanteUnita(_ unita: IntervalloDiNotizia) -> String {
+        unita.massimo == unita.minimo + 1 ? testi.frase("notizia.unita_due", unita.minimo, unita.massimo).testo
+                                          : testi.frase("notizia.unita", unita.minimo, unita.massimo).testo
+    }
+
     /// La notizia in fila nell'annuncio (02 §6.5.8; incarico 34): il fronte, il livello detto a parole, gli intervalli —
     /// e dai livelli più alti le formazioni —, senza ciò che l'intestazione dell'annuncio ha già detto.
     func notiziaInFila(_ notizia: Notizia) -> String {
-        let fronte = self.fronte(notizia.fronte)
         let livello = testi.frase("notizia.livello.\(notizia.livello)").testo
+        if notizia.eDellaRiserva {
+            guard let unita = notizia.unita else {
+                return testi.frase("notizia.riserva.in_fila", livello, notizia.misura.minimo, notizia.misura.massimo).testo
+            }
+            return testi.frase("notizia.riserva.in_fila_con_unita", livello, notizia.misura.minimo, notizia.misura.massimo,
+                               quanteUnita(unita)).testo
+        }
+        let fronte = self.fronte(notizia.fronte)
         guard let unita = notizia.unita else {
             return testi.frase("notizia.in_fila", fronte, livello, notizia.misura.minimo, notizia.misura.massimo).testo
         }

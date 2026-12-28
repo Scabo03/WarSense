@@ -844,11 +844,33 @@ public struct ArrivoInAttesa: Hashable, Codable, Sendable {
     public let nome: IdentificatoreDati
     public let composizione: [Reparto]
     public let categoria: CategoriaFormazione
+    /// Di chi è l'arrivo (incarico 37): nullo per quelli del giocatore, che erano i soli fino alla build 36, e
+    /// allora omesso dalla codifica; l'avversario per la riserva e le reclute che il suo regno manda.
+    public let parte: Parte?
 
     public init(giorno: Int, nome: IdentificatoreDati, composizione: [Reparto],
-                categoria: CategoriaFormazione) {
+                categoria: CategoriaFormazione, parte: Parte? = nil) {
         self.giorno = giorno; self.nome = nome
         self.composizione = composizione; self.categoria = categoria
+        self.parte = parte
+    }
+
+    /// La parte a cui l'arrivo appartiene.
+    public var diChi: Parte { parte ?? .giocatore }
+}
+
+/// IL RICORDO di una formazione del giocatore che l'avversario ha osservato e non osserva più (progetto
+/// d'insieme §5.3; incarico 37): dove l'ha vista l'ultima volta, in quale giornata, e se era armata. È la
+/// memoria dello stratega: senza, dimenticava un difensore appena questo usciva dal suo raggio. L'identificatore
+/// serve soltanto a non contare due volte la stessa formazione: non esce mai dal Motore.
+public struct RicordoDiFormazione: Hashable, Codable, Sendable {
+    public let gruppo: IdGruppo
+    public var casella: Cella
+    public var giorno: Int
+    public var armata: Bool
+
+    public init(gruppo: IdGruppo, casella: Cella, giorno: Int, armata: Bool) {
+        self.gruppo = gruppo; self.casella = casella; self.giorno = giorno; self.armata = armata
     }
 }
 
@@ -1045,6 +1067,12 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     /// lasciata. Tornano al regno della loro parte con la conclusione. Nulli finché nessuno rientra;
     /// facoltativi, come il calendario, per le istantanee scritte prima.
     public var rientratiInPatria: [RientroInPatria]?
+    /// LA MEMORIA DELLO STRATEGA avversario (incarico 37): le formazioni del giocatore che ha osservato, dove e
+    /// quando. Nulla nelle campagne nate prima, e finché non osserva nulla; facoltativa, come il calendario.
+    public var ricordiAvversari: [RicordoDiFormazione]?
+    /// I NOMI dei gruppi avversari che vengono dalla RISERVA chiamata dal loro governo (incarico 37): a
+    /// campagna conclusa tornano alla riserva e non al presidio del fronte. Nulli se non ce ne sono.
+    public var riservaAvversaria: [IdentificatoreDati]?
 
     public init(mappa: MappaCampagna, giorno: Int, gruppi: [IdGruppo: Gruppo],
                 prossimoIdGruppo: Int, prossimoIndiceNome: Int,
@@ -1064,7 +1092,11 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
                 regole: RegoleDiCampagna? = nil,
                 occupazioni: [OccupazioneDelQuartierGenerale]? = nil,
                 quartieriGeneraliPresi: [Cella]? = nil, fortezze: [Fortezza]? = nil,
-                rientratiInPatria: [RientroInPatria]? = nil) {
+                rientratiInPatria: [RientroInPatria]? = nil,
+                ricordiAvversari: [RicordoDiFormazione]? = nil,
+                riservaAvversaria: [IdentificatoreDati]? = nil) {
+        self.ricordiAvversari = ricordiAvversari
+        self.riservaAvversaria = riservaAvversaria
         self.mappa = mappa; self.giorno = giorno; self.gruppi = gruppi
         self.prossimoIdGruppo = prossimoIdGruppo
         self.prossimoIndiceNome = prossimoIndiceNome
@@ -1102,6 +1134,9 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
             return .arrivoDallaPatria(gruppo: gruppo.id, nome: nome, casella: casella)
         }
     }
+
+    /// Vero se la campagna è nata con le regole della seconda edizione (incarico 37).
+    public var secondaEdizione: Bool { regole?.secondaEdizione == true }
 
     /// Quanti gruppi ARMATI ha una parte sul fronte: senza, non può più combattere (RDA-164).
     public func gruppiArmati(di parte: Parte) -> Int {

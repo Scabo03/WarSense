@@ -29,6 +29,34 @@ public struct VistaAvversario: Sendable {
     /// Ciò che sa della presa dei quartieri generali (01 §5.18.3; incarico 32): nulla se la campagna non
     /// dichiara la regola.
     public let presa: Presa?
+    /// Ciò che serve allo STRATEGA DI FRONTE (incarico 37). Nullo nelle campagne nate prima, e dove il fronte
+    /// non ha un ufficiale: allora decide la condotta a pesi.
+    public let stratega: Stratega?
+
+    /// L'ufficiale del fronte e ciò che lo stratega sa oltre le posizioni osservate ora (progetto d'insieme
+    /// §5.3): è sempre e soltanto conoscenza dell'avversario.
+    public struct Stratega: Hashable, Sendable {
+        public let valori: ValoriStratega
+        public let ufficiale: DefinizioneUfficiale
+        public let giorno: Int
+        public let giornatePerLaPresa: Int
+        /// Le formazioni ARMATE del giocatore che l'avversario non osserva ora ma ricorda: la casella in cui
+        /// le ha viste l'ultima volta, e le giornate passate da allora.
+        public let ricordate: [Cella: Int]
+        /// Fra quante giornate arriva il prossimo gruppo armato dalla patria, se uno è atteso.
+        public let giornateAlProssimoArrivo: Int?
+        /// Vero se il quartier generale del giocatore rifornisce chi gli sta attorno (progetto d'insieme
+        /// §7.2): lo fa finché l'avversario non lo occupa, e l'avversario sa se lo occupa.
+        public let zonaDelQuartierGeneraleNemicoAttiva: Bool
+
+        public init(valori: ValoriStratega, ufficiale: DefinizioneUfficiale, giorno: Int, giornatePerLaPresa: Int,
+                    ricordate: [Cella: Int], giornateAlProssimoArrivo: Int?, zonaDelQuartierGeneraleNemicoAttiva: Bool) {
+            self.valori = valori; self.ufficiale = ufficiale; self.giorno = giorno
+            self.giornatePerLaPresa = giornatePerLaPresa; self.ricordate = ricordate
+            self.giornateAlProssimoArrivo = giornateAlProssimoArrivo
+            self.zonaDelQuartierGeneraleNemicoAttiva = zonaDelQuartierGeneraleNemicoAttiva
+        }
+    }
 
     /// Ciò che l'avversario conosce della presa: i due conteggi — il proprio quartier generale occupato,
     /// che sa sempre, e la propria occupazione di quello del giocatore — e quali delle formazioni note
@@ -50,11 +78,12 @@ public struct VistaAvversario: Sendable {
 
     public init(mappa: MappaCampagna, marcia: ValoriMarcia, condotta: ValoriCondotta,
                 gruppiPropri: [Gruppo], volumi: [IdGruppo: Int64],
-                formazioniGiocatoreNote: Set<Cella>, presa: Presa? = nil) {
+                formazioniGiocatoreNote: Set<Cella>, presa: Presa? = nil, stratega: Stratega? = nil) {
         self.mappa = mappa; self.marcia = marcia; self.condotta = condotta
         self.gruppiPropri = gruppiPropri; self.volumi = volumi
         self.formazioniGiocatoreNote = formazioniGiocatoreNote
         self.presa = presa
+        self.stratega = stratega
     }
 
     public var qgProprio: Cella { mappa.quartierGenerale(di: .avversario) }
@@ -147,6 +176,12 @@ public struct CondottaAvversaria: Sendable {
     /// La decisione per un singolo gruppo. Pubblica per la Verifica, che la esercita
     /// direttamente per provare determinismo e cecità all'informazione non posseduta.
     public func comando(per gruppo: Gruppo, vista: VistaAvversario) -> ComandoCampagna {
+        // LO STRATEGA DI FRONTE (progetto d'insieme §5.3; incarico 37): dove la campagna è nata con la seconda
+        // edizione delle regole e il fronte ha il suo ufficiale, decide lui. La somma di pesi che segue resta
+        // la condotta delle campagne nate prima e di quelle di prova.
+        if let stratega = vista.stratega {
+            return StrategaDiFronte().comando(per: gruppo, vista: vista, stratega: stratega)
+        }
         // Un gruppo tenuto fermo dal taglio (sosta dovuta) non può marciare né, con due
         // soste, presidiare: la sola azione valida è la sosta con raccolta, come per il
         // giocatore (01 §5.2.2.4, §5.6.5). Nessuna asimmetria.

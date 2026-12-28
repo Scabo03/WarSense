@@ -96,7 +96,8 @@ struct CampagnaASciami: Sendable {
                                 gruppiAvversario: rimessi, forzeNemiche: scenario.forzeNemiche,
                                 struttureDiRifornimento: scenario.struttureDiRifornimento,
                                 calendario: scenario.calendario, nomiRiservati: scenario.nomiRiservati,
-                                arrivi: scenario.arrivi, regole: scenario.regole, fortezze: scenario.fortezze)
+                                arrivi: scenario.arrivi, regole: scenario.regole, fortezze: scenario.fortezze,
+                                arriviAvversari: scenario.arriviAvversari)
     }
 
     enum FormazioneArmata { static let categoria = "armato" }
@@ -132,11 +133,18 @@ struct CampagnaASciami: Sendable {
         var motivoFerma: String?
         var giornoDelControllo = stato.giorno, passiNelGiorno = 0
         var dimenticati = Set<IdGruppo>(), giornoDeiDimenticati = Int.min
+        // A specchio la parte del giocatore ha la memoria che il Motore tiene per l'avversario (incarico 37).
+        var ricordiASpecchio: [RicordoDiFormazione] = []
+        var giornoDeiRicordi = stato.giorno
         var giornoDelRichiamoImpedito = Int.min
         var giornoDelleMarce = Int.min
 
         /// La sonda degli invarianti, dopo ogni cambiamento dello stato.
         func sorveglia() {
+            if profilo.campagna.condotta == .specchio, stato.giorno != giornoDeiRicordi {
+                ricordiASpecchio = ricordiDellaParteDelGiocatore(ricordiASpecchio, stato: stato, giorno: stato.giorno - 1)
+                giornoDeiRicordi = stato.giorno
+            }
             let chiuse = stato.giorno - precedente.giorno + (stato.conclusione != nil && precedente.conclusione == nil ? 1 : 0)
             let viste = sonda.controlla(stato: stato)
                 + sonda.controllaConteggioDellOccupazione(prima: precedente, dopo: stato, giornateChiuse: chiuse)
@@ -304,7 +312,7 @@ struct CampagnaASciami: Sendable {
                 if profilo.campagna.condotta == .specchio {
                     // A specchio decide la condotta dell'avversario, per il gruppo che essa sceglie; se il
                     // Motore respinge la proposta il gruppo resta, com'è per l'avversario.
-                    let proposto = condottaAvversaria.prossimoComando(vista: vistaASpecchio(stato: stato))
+                    let proposto = condottaAvversaria.prossimoComando(vista: vistaASpecchio(stato: stato, ricordi: ricordiASpecchio))
                     if let proposto, motore.valida(proposto, parte: .giocatore, stato: stato).eValido {
                         scelta = Scelta(comando: proposto)
                     } else if let proposto, let restare = motore.ordineDiRestare(per: proposto.gruppo, parte: .giocatore, stato: stato) {
@@ -454,7 +462,7 @@ struct CampagnaASciami: Sendable {
             let ostacoli = evitando.subtracting([meta, gruppo.posizione])
             let giornate = MotoreCampagna.giornate(
                 verso: meta, volumeColonna: motore.volume(di: gruppo), mappa: stato.mappa,
-                marcia: motore.valoriCampagna.marcia, evitando: ostacoli)
+                marcia: motore.marcia(per: stato), evitando: ostacoli)
             guard let adesso = giornate[gruppo.posizione] else { return nil }
             var migliore: (comando: ComandoCampagna, giornate: Int)?
             let destinazioni = vista.destinazioniValide(per: gruppo.id)
@@ -561,7 +569,7 @@ struct CampagnaASciami: Sendable {
         where armata.categoria.eArmata && !armata.inMarcia && armata.posizione != suo && armata.id != gruppo.id
             && !guardie.contains(armata.id) && stato.griglia.adiacenti(armata.posizione, gruppo.posizione) {
             let giornate = MotoreCampagna.giornate(verso: suo, volumeColonna: motore.volume(di: armata),
-                                                   mappa: stato.mappa, marcia: motore.valoriCampagna.marcia)
+                                                   mappa: stato.mappa, marcia: motore.marcia(per: stato))
             guard let daQui = giornate[gruppo.posizione], let daLei = giornate[armata.posizione], daQui < daLei else { continue }
             // È la casella migliore per lei: nessun'altra sua vicina la porta più avanti.
             let migliore = stato.griglia.vicini(di: armata.posizione).compactMap { giornate[$0] }.min() ?? daQui
@@ -584,7 +592,7 @@ struct CampagnaASciami: Sendable {
         let mio = stato.mappa.quartierGenerale(di: .giocatore)
         func giornateVersoCasa(_ g: Gruppo) -> Int {
             MotoreCampagna.giornate(verso: mio, volumeColonna: motore.volume(di: g), mappa: stato.mappa,
-                                    marcia: motore.valoriCampagna.marcia)[g.posizione] ?? Int.max
+                                    marcia: motore.marcia(per: stato))[g.posizione] ?? Int.max
         }
         return stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata && $0.posizione != mio }
             .min { (giornateVersoCasa($0), $0.id.numero) < (giornateVersoCasa($1), $1.id.numero) }
@@ -608,16 +616,58 @@ struct CampagnaASciami: Sendable {
     /// scambiati, e delle formazioni avversarie soltanto quelle che il giocatore osserva adesso — con le
     /// stesse regole con cui il Motore la costruisce per l'avversario (`MotoreCampagna.vistaAvversario`):
     /// l'appostato resta occulto finché non è scoperto, e il proprio quartier generale occupato si sa sempre.
-    func vistaASpecchio(stato: StatoCampagna) -> VistaAvversario {
+    /// La memoria delle formazioni avversarie dalla parte del giocatore, tenuta come il Motore tiene quella
+    /// dell'avversario (`MotoreCampagna.ricordaLeFormazioni`): la stessa regola, guardata dall'altra parte.
+    func ricordiDellaParteDelGiocatore(_ prima: [RicordoDiFormazione], stato: StatoCampagna, giorno: Int) -> [RicordoDiFormazione] {
+        guard stato.secondaEdizione, let stratega = valoriCampagna.stratega else { return [] }
+        var ricordi = prima
+        let viste = motore.caselleOsservate(da: .giocatore, stato: stato)
+        var noti = Set<IdGruppo>()
+        for g in stato.gruppi(di: .avversario) where notaAlGiocatore(g, stato: stato) {
+            noti.insert(g.id)
+            let ricordo = RicordoDiFormazione(gruppo: g.id, casella: g.posizione, giorno: giorno, armata: g.categoria.eArmata)
+            if let posto = ricordi.firstIndex(where: { $0.gruppo == g.id }) { ricordi[posto] = ricordo } else { ricordi.append(ricordo) }
+        }
+        ricordi.removeAll { ricordo in
+            if noti.contains(ricordo.gruppo) { return false }
+            if viste.contains(ricordo.casella) { return true }
+            return giorno - ricordo.giorno >= stratega.memoriaGiornate
+        }
+        return ricordi.sorted { $0.gruppo < $1.gruppo }
+    }
+
+    func notaAlGiocatore(_ g: Gruppo, stato: StatoCampagna) -> Bool {
+        let confermata = g.ordineImboscata
+            ? stato.imboscateScoperte[.giocatore]?.contains(g.posizione) == true
+            : motore.osservata(g.posizione, da: .giocatore, stato: stato)
+        return confermata || stato.quartierGeneraleOccupato(su: g.posizione, da: .avversario)
+    }
+
+    func vistaASpecchio(stato: StatoCampagna, ricordi: [RicordoDiFormazione] = []) -> VistaAvversario {
         let propri = stato.gruppi(di: .giocatore)
         var volumi: [IdGruppo: Int64] = [:]
         for g in propri { volumi[g.id] = motore.volume(di: g) }
         var note = Set<Cella>()
-        for g in stato.gruppi.values where g.parte == .avversario {
-            let confermata = g.ordineImboscata
-                ? stato.imboscateScoperte[.giocatore]?.contains(g.posizione) == true
-                : motore.osservata(g.posizione, da: .giocatore, stato: stato)
-            if confermata || stato.quartierGeneraleOccupato(su: g.posizione, da: .avversario) { note.insert(g.posizione) }
+        var notiPerId = Set<IdGruppo>()
+        for g in stato.gruppi.values where g.parte == .avversario && notaAlGiocatore(g, stato: stato) {
+            note.insert(g.posizione)
+            notiPerId.insert(g.id)
+        }
+        // Lo stratega dalla parte del giocatore: lo stesso ufficiale del fronte, gli stessi valori, la memoria
+        // tenuta qui sopra. Nulla dove la campagna non lo dichiara.
+        var stratega: VistaAvversario.Stratega?
+        if let regole = stato.regole, regole.secondaEdizione, let valoriStratega = valoriCampagna.stratega,
+           let id = regole.ufficiale, let ufficiale = motore.valori.ufficiali[id] {
+            var ricordate: [Cella: Int] = [:]
+            for ricordo in ricordi where ricordo.armata && !notiPerId.contains(ricordo.gruppo) {
+                let eta = max(1, stato.giorno - ricordo.giorno)
+                ricordate[ricordo.casella] = min(ricordate[ricordo.casella] ?? eta, eta)
+            }
+            let suo = stato.mappa.quartierGenerale(di: .avversario)
+            stratega = VistaAvversario.Stratega(
+                valori: valoriStratega, ufficiale: ufficiale, giorno: stato.giorno,
+                giornatePerLaPresa: regole.giornatePerLaPresa, ricordate: ricordate, giornateAlProssimoArrivo: nil,
+                zonaDelQuartierGeneraleNemicoAttiva: !stato.quartierGeneraleOccupato(su: suo, da: .giocatore))
         }
         var presa: VistaAvversario.Presa?
         if let regole = stato.regole {
@@ -631,9 +681,9 @@ struct CampagnaASciami: Sendable {
                 mancanoAllAvversario: mancano(stato.mappa.quartierGenerale(di: .avversario), .giocatore),
                 armateNote: note.filter { stato.occupante(di: $0, parte: .avversario)?.categoria.eArmata == true })
         }
-        return VistaAvversario(mappa: Self.scambiata(stato.mappa), marcia: valoriCampagna.marcia,
+        return VistaAvversario(mappa: Self.scambiata(stato.mappa), marcia: motore.marcia(per: stato),
                                condotta: valoriCampagna.condotta, gruppiPropri: propri, volumi: volumi,
-                               formazioniGiocatoreNote: note, presa: presa)
+                               formazioniGiocatoreNote: note, presa: presa, stratega: stratega)
     }
 
     // MARK: - La battaglia
@@ -668,7 +718,9 @@ struct CampagnaASciami: Sendable {
                                        perditeGiocatore: 0, perditeAvversario: 0, sconfitto: nil,
                                        senzaColpi: false, perStallo: false, conclusa: false, giri: 0)
         let motoreB = MotoreBattaglia(valori: motore.valori)
-        guard let uffId = modello.ufficialeAvversario, let ufficiale = motore.valori.ufficiali[uffId] else {
+        // L'ufficiale avversario è quello del fronte, quando la campagna lo dichiara (incarico 37).
+        guard let uffId = PonteCampagnaBattaglia.ufficiale(per: stato, modello: modello),
+              let ufficiale = motore.valori.ufficiali[uffId] else {
             return Combattuta(riga: riga, esito: nil)
         }
         let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: stato, modello: modello,
@@ -677,7 +729,11 @@ struct CampagnaASciami: Sendable {
             return Combattuta(riga: riga, esito: nil)
         }
         let suo = TatticoBattaglia(motore: motoreB, ufficiale: ufficiale, parte: .avversario)
-        let mio = TatticoBattaglia(motore: motoreB, ufficiale: ufficialeDelGiocatore(ufficiale, profilo), parte: .giocatore)
+        // Il giocatore simulato combatte con l'ufficiale del modello, com'era: non eredita il carattere
+        // dell'ufficiale che ha davanti. A specchio sì: le due parti hanno lo stesso.
+        let delModello = modello.ufficialeAvversario.flatMap { motore.valori.ufficiali[$0] } ?? ufficiale
+        let base = profilo.campagna.condotta == .specchio ? ufficiale : delModello
+        let mio = TatticoBattaglia(motore: motoreB, ufficiale: ufficialeDelGiocatore(base, profilo), parte: .giocatore)
         let manovra = CondottaManovriera(motore: motoreB, tattico: mio)
         var passi = 0
         while sb.esito == nil, sb.giro <= Self.tettoGiri, passi < Self.tettoPassi {

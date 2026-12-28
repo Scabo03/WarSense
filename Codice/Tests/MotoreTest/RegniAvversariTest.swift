@@ -64,16 +64,24 @@ final class RegniAvversariTest: XCTestCase {
         XCTAssertTrue(avversario.conoscenza.isEmpty)
         XCTAssertNil(avversario.regno.regnoAvversario, "il regno avversario non ha un avversario proprio")
         XCTAssertTrue(avversario.regno.registro.isEmpty)
-        // Le sue forze sono i gruppi che gli scenari dei fronti danno all'avversario, ciascuno a presidio
-        // del proprio fronte: nove formazioni, tre per fronte.
-        XCTAssertEqual(avversario.regno.forze.formazioni.count, 9)
-        XCTAssertEqual(Set(avversario.presidi.keys), Set(avversario.regno.forze.nomiDelleUnita), "ogni unità presidia un fronte")
+        // Le sue forze sono quelle che i valori del regno dichiarano: nove formazioni, tre per fronte, ciascuna
+        // a presidio del proprio; e la RISERVA, che non presidia alcun fronte ed è tenuta in patria (progetto
+        // d'insieme §5.2; incarico 37).
+        XCTAssertEqual(avversario.regno.forze.formazioni.count, 10)
+        XCTAssertEqual(avversario.riserva.formazioni.count, 1)
+        XCTAssertEqual(avversario.riserva.consistenzaInArmi.misura, 36)
+        XCTAssertTrue(avversario.riserva.formazioni.allSatisfy(\.inPatria))
+        XCTAssertEqual(Set(avversario.presidi.keys),
+                       Set(avversario.regno.forze.nomiDelleUnita).subtracting(avversario.riserva.nomiDelleUnita),
+                       "ogni unità presidia un fronte, salvo la riserva")
         for fronte in fronti { XCTAssertEqual(avversario.unita(sul: fronte).count, 3, fronte) }
         let istmo = avversario.forze(sul: "istmo")
         XCTAssertEqual(istmo.formazioni.map(\.categoria),
                        [.armato, .ricognizione(competenza: 5), .nonArmata(carico: 4, sogliaProtezione: 2)])
         XCTAssertEqual(istmo.formazioni[0].composizione,
-                       [Reparto(archetipo: "fanteria_pesante", atomi: 24), Reparto(archetipo: "cavalleria_manovrata", atomi: 12)])
+                       [Reparto(archetipo: "fanteria_pesante", atomi: 24, ripartizione: [12, 12]),
+                        Reparto(archetipo: "cavalleria_manovrata", atomi: 12, ripartizione: [6, 6])],
+                       "organizzate in patria, come quelle del giocatore (incarico 37)")
         XCTAssertEqual(try presidi(stato), [26, 36, 26])
         XCTAssertTrue(stato.notizie.isEmpty, "le notizie arrivano con l'inverno")
         // I nomi delle sue unità sono interni: nessuno è un nome parlato della lista chiusa.
@@ -135,14 +143,21 @@ final class RegniAvversariTest: XCTestCase {
         }
     }
 
-    func test_RDA_163_dopo_un_inverno_il_fronte_piu_debole_trova_il_presidio_rinforzato() throws {
+    func test_RDA_163_dopo_un_inverno_il_fronte_rinforzato_si_trova_davanti_il_presidio_con_le_sue_reclute() throws {
         var stato = try motore.statoIniziale()
         unAnnoDiPace(&stato)
         XCTAssertEqual(stato.anno, 2)
-        // Le leve pronte in primavera — sei fanti leggeri e otto pesanti — sono una formazione nuova, che va
-        // al fronte dove il regno è più debole: guado e pianura sono pari, e vale l'ordine dei fronti.
-        XCTAssertEqual(try presidi(stato), [40, 36, 26])
-        let avversario = try XCTUnwrap(stato.regnoAvversario)
+        // Le leve pronte in primavera — dodici fanti leggeri — sono una formazione nuova. Il governo le tiene
+        // in riserva, che è sotto la sua quota (progetto d'insieme §5.2); qui le si destina al guado, come
+        // farebbe a riserva piena, per guardare che cosa il fronte si trova davanti.
+        XCTAssertEqual(try presidi(stato), [26, 36, 26])
+        var avversario = try XCTUnwrap(stato.regnoAvversario)
+        let nuova = try XCTUnwrap(avversario.riserva.formazioni.first { $0.arrivo == .primavera })
+        XCTAssertEqual(nuova.atomiTotali, 12)
+        avversario.presidi[nuova.nome] = "guado"
+        avversario.regno.forze = avversario.regno.forze.destinando(nuova.nome, alFronte: true)
+        stato.regnoAvversario = avversario
+        XCTAssertEqual(try presidi(stato), [38, 36, 26])
         let guado = avversario.forze(sul: "guado")
         XCTAssertEqual(guado.sulFronteInPrimavera.filter { $0.categoria.eArmata }.count, 2,
                        "una formazione armata in più: è la leva di RDA-163")
@@ -152,7 +167,7 @@ final class RegniAvversariTest: XCTestCase {
             calendario: CalendarioDiCampagna(anno: 2, giornatePerStagione: valoriRegno.giornatePerStagione),
             valori: valoriCampagna)
         XCTAssertEqual(scenario.gruppiAvversario.count, 4)
-        XCTAssertEqual(scenario.gruppiAvversario.map { $0.composizione.reduce(0) { $0 + $1.atomi } }, [26, 3, 4, 14],
+        XCTAssertEqual(scenario.gruppiAvversario.map { $0.composizione.reduce(0) { $0 + $1.atomi } }, [26, 3, 4, 12],
                        "ogni formazione col proprio conto di atomi")
         XCTAssertEqual(Array(scenario.gruppiAvversario.prefix(3)).map(\.casella), base.gruppiAvversario.map(\.casella),
                        "le formazioni di sempre nelle caselle dello scenario")
@@ -169,22 +184,61 @@ final class RegniAvversariTest: XCTestCase {
                       "sul fronte i gruppi avversari hanno un nome della lista chiusa, non quello interno")
     }
 
-    func test_01_5_9_1_8_la_cassa_e_una_cio_che_rafforza_un_fronte_manca_agli_altri() throws {
+    func test_01_5_9_1_8_la_cassa_e_una_e_la_riserva_tende_alla_sua_quota_di_cio_che_il_regno_ha_in_armi() throws {
         var stato = try motore.statoIniziale()
-        var visti: [[Int]] = [try presidi(stato)]
-        for _ in 1...4 { unAnnoDiPace(&stato); visti.append(try presidi(stato)) }
-        // A ogni primavera cresce un fronte solo — quello che era il più debole —, e gli altri restano.
-        for (prima, dopo) in zip(visti, visti.dropFirst()) {
-            let cresciuti = zip(prima, dopo).filter { $0.0 != $0.1 }
-            XCTAssertLessThanOrEqual(cresciuti.count, 2, "\(prima) → \(dopo)")
-            XCTAssertTrue(zip(prima, dopo).allSatisfy { $0.1 >= $0.0 })
+        let quota = try XCTUnwrap(valoriRegno.avversari.quotaRiserva)
+        struct Vista { let presidi: [Int]; let riserva: Int; let totale: Int }
+        func guarda() throws -> Vista {
+            let a = try XCTUnwrap(stato.regnoAvversario)
+            return Vista(presidi: try presidi(stato), riserva: a.riserva.consistenzaInArmi.misura,
+                         totale: a.regno.forze.consistenzaInArmi.misura)
         }
+        var visti = [try guarda()]
+        for _ in 1...4 { unAnnoDiPace(&stato); visti.append(try guarda()) }
+        // All'inizio la riserva è sotto la sua quota di ciò che il regno ha in armi: ciò che si recluta va a
+        // lei, e i fronti restano com'erano (progetto d'insieme §5.2; incarico 37). Nulla cala.
+        XCTAssertLessThan(Int64(visti[0].riserva) * Scalato.fattore, quota.grezzo * Int64(visti[0].totale))
+        for (prima, dopo) in zip(visti, visti.dropFirst()) {
+            XCTAssertTrue(zip(prima.presidi, dopo.presidi).allSatisfy { $0.1 >= $0.0 })
+            XCTAssertGreaterThanOrEqual(dopo.riserva, prima.riserva)
+            XCTAssertGreaterThan(dopo.totale, prima.totale, "ogni inverno il regno recluta")
+            if Int64(dopo.riserva) * Scalato.fattore < quota.grezzo * Int64(dopo.totale) {
+                XCTAssertEqual(dopo.presidi, prima.presidi, "finché la riserva è sotto la quota i fronti non crescono")
+            }
+        }
+        XCTAssertGreaterThan(visti.last!.riserva, visti.first!.riserva)
         let avversario = try XCTUnwrap(stato.regnoAvversario)
-        XCTAssertEqual(Set(avversario.presidi.keys), Set(avversario.regno.forze.nomiDelleUnita))
-        // In quattro anni di pace il regno avversario intero cresce quanto crescerebbe il giocatore: una cassa.
-        let totale = visti.last!.reduce(0, +) - visti.first!.reduce(0, +)
-        XCTAssertGreaterThan(totale, 40)
-        XCTAssertLessThan(totale, 120, "non tre volte tanto: i fronti sono tre, il regno è uno")
+        XCTAssertEqual(Set(avversario.presidi.keys),
+                       Set(avversario.regno.forze.nomiDelleUnita).subtracting(avversario.riserva.nomiDelleUnita))
+        // Una cassa sola: ciò che il regno intero è cresciuto in quattro anni di pace non è tre volte ciò che
+        // crescerebbe un regno con un fronte.
+        let cresciuto = visti.last!.totale - visti.first!.totale
+        XCTAssertGreaterThan(cresciuto, 20)
+        XCTAssertLessThan(cresciuto, 120, "non tre volte tanto: i fronti sono tre, il regno è uno")
+        // Raggiunta la quota, ciò che si recluta va al fronte più debole: lo si vede su un regno i cui presidi
+        // sono piccoli, sicché la riserva con cui comincia è già oltre la metà di ciò che ha in armi.
+        var pieno = try motore.statoIniziale()
+        var a = try XCTUnwrap(pieno.regnoAvversario)
+        let tenute = a.regno.forze.formazioni.map { formazione -> FormazioneDelRegno in
+            guard formazione.categoria.eArmata, !formazione.inPatria else { return formazione }
+            var piccola = formazione
+            piccola.composizione = [Reparto(archetipo: "fanteria_leggera", atomi: 6, ripartizione: [6])]
+            return piccola
+        }
+        let seconda = FormazioneDelRegno(nome: motore.nomiAvversari[60], categoria: .armato,
+                                         composizione: [Reparto(archetipo: "fanteria_pesante", atomi: 32, ripartizione: [16, 16])],
+                                         inPatria: true)
+        a.regno.forze = .sciami(formazioni: tenute + [seconda], prossimoNome: 0)
+        pieno.regnoAvversario = a
+        let riservaPiena = a.riserva.consistenzaInArmi.misura
+        XCTAssertEqual(riservaPiena, 68)
+        let primaDelleLeve = try presidi(pieno)
+        XCTAssertEqual(primaDelleLeve, [6, 6, 6])
+        unAnnoDiPace(&pieno)
+        let dopoLeLeve = try presidi(pieno)
+        XCTAssertGreaterThanOrEqual(zip(primaDelleLeve, dopoLeLeve).filter { $0.0 != $0.1 }.count, 1, "crescono i fronti")
+        XCTAssertGreaterThan(dopoLeLeve[0], primaDelleLeve[0], "il più debole; a parità il primo nell'ordine dei fronti")
+        XCTAssertEqual(try XCTUnwrap(pieno.regnoAvversario).riserva.consistenzaInArmi.misura, riservaPiena, "la riserva resta com'era")
     }
 
     func test_RDA_163_un_fronte_senza_presidio_in_armi_non_si_apre() throws {
@@ -262,9 +316,10 @@ final class RegniAvversariTest: XCTestCase {
         let era = try XCTUnwrap(prima.regnoAvversario), avversario = try XCTUnwrap(stato.regnoAvversario)
         XCTAssertEqual(avversario.regno.momento, .inverno(stazione: 1))
         XCTAssertEqual(avversario.regno.entrataDellAnno, entrata, "una sola entrata, quella del giocatore: la difficoltà è la parità")
-        XCTAssertEqual(avversario.regno.mantenimento[.denaro], 39, "mantiene tutto ciò che tiene in armi, sui tre fronti")
-        XCTAssertEqual(ordini.map(\.voce), ["leva_fanteria_leggera", "leva_fanteria_pesante", "leva_cavalleria_manovrata"],
-                       "ogni voce che può pagare, una volta, nell'ordine dei valori")
+        XCTAssertEqual(avversario.regno.mantenimento[.denaro], 145,
+                       "mantiene tutto ciò che tiene in armi, sui tre fronti e in riserva: una moneta per atomo (incarico 37)")
+        XCTAssertEqual(ordini.map(\.voce), ["leva_fanteria_leggera"],
+                       "ogni voce che può pagare, una volta, nell'ordine dei valori: pagato il mantenimento gli resta la leva leggera")
         XCTAssertEqual(avversario.regno.lavori.map(\.voce), ordini.map(\.voce), "ogni ordine è un lavoro del suo regno")
         // Il conto torna: ciò che aveva, più l'entrata, meno il mantenimento, meno i lavori.
         let speso = avversario.regno.lavori.reduce(Riserve.vuote) { $0 + $1.costo }
@@ -329,8 +384,11 @@ final class RegniAvversariTest: XCTestCase {
         XCTAssertEqual(avversario.regno.campagna, .nonAperta)
         XCTAssertTrue(avversario.regno.lavori.isEmpty)
         XCTAssertTrue(avversario.conoscenza.isEmpty)
-        XCTAssertEqual(avversario.regno.forze.formazioni.count, 11, "due formazioni di reclute: quelle di primavera e quelle d'estate")
-        XCTAssertEqual(Set(avversario.presidi.keys), Set(avversario.regno.forze.nomiDelleUnita), "ogni recluta presidia un fronte")
+        XCTAssertEqual(avversario.regno.forze.formazioni.count, 11, "una formazione di reclute, quella di primavera")
+        XCTAssertEqual(Set(avversario.presidi.keys),
+                       Set(avversario.regno.forze.nomiDelleUnita).subtracting(avversario.riserva.nomiDelleUnita),
+                       "ogni unità presidia un fronte, oppure è della riserva")
+        XCTAssertEqual(avversario.riserva.formazioni.count, 2, "le reclute vanno alla riserva, che è sotto la sua quota")
         // Il riporto vale anche per lui (01 §5.5.1.4).
         let tetto = motore.tettoDelRiporto(entrata: motore.entrata(dopo: nil))
         XCTAssertTrue(Risorsa.allCases.allSatisfy { avversario.regno.riserve[$0] <= tetto[$0] })
@@ -339,7 +397,8 @@ final class RegniAvversariTest: XCTestCase {
         avversario = try XCTUnwrap(stato.regnoAvversario)
         XCTAssertTrue(avversario.regno.forze.formazioni.allSatisfy { $0.arrivo == nil }, "con l'inverno gli arrivi sono giunti")
         XCTAssertFalse(avversario.regno.lavori.isEmpty)
-        XCTAssertEqual(try presidi(stato), [40, 36, 32], "la cavalleria dell'estate presidia il fronte che era rimasto il più debole")
+        XCTAssertEqual(try presidi(stato), [26, 36, 26], "i fronti restano com'erano: la riserva era sotto la sua quota")
+        XCTAssertGreaterThan(avversario.riserva.consistenzaInArmi.misura, 36)
     }
 
     func test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro() throws {
@@ -396,7 +455,10 @@ final class RegniAvversariTest: XCTestCase {
         XCTAssertEqual(dopo.forze(sul: "istmo").formazioni.map(\.composizione), suoi.map(\.composizione))
         XCTAssertEqual(dopo.forze(sul: "guado"), prima.forze(sul: "guado"), "gli altri presidi restano com'erano")
         XCTAssertEqual(dopo.forze(sul: "pianura_lunga"), prima.forze(sul: "pianura_lunga"))
-        XCTAssertEqual(Set(dopo.presidi.keys), Set(dopo.regno.forze.nomiDelleUnita), "nessun nome resta a presidiare senza unità")
+        XCTAssertEqual(Set(dopo.presidi.keys),
+                       Set(dopo.regno.forze.nomiDelleUnita).subtracting(dopo.riserva.nomiDelleUnita),
+                       "nessun nome resta a presidiare senza unità")
+        XCTAssertEqual(dopo.riserva, prima.riserva, "un esito che non porta la riserva non la tocca")
         XCTAssertTrue(Set(dopo.regno.forze.nomiDelleUnita).isDisjoint(with: ["falco", "aquila"]),
                       "chi rientra riprende un nome interno: quelli del fronte non entrano nel suo regno")
         XCTAssertEqual(dopo.conoscenza, ["istmo": conoscenza], "ciò che la campagna ha fatto sapere vale per l'inverno che segue")
@@ -433,27 +495,54 @@ final class RegniAvversariTest: XCTestCase {
         XCTAssertEqual(stato.entrataDellAnno[.denaro], 200, "il giocatore che ha perso ha la sola rendita")
     }
 
-    func test_le_reclute_avversarie_dell_estate_non_raggiungono_il_fronte_nell_anno_e_ci_sono_l_anno_dopo() throws {
+    /// Dalla seconda edizione delle regole (progetto d'insieme §5.2; incarico 37; chiude S31m) le reclute
+    /// avversarie d'estate e d'autunno raggiungono il fronte nell'anno, con la regola del giocatore; e la riserva
+    /// che il governo chiama all'apertura arriva dopo le giornate di viaggio, riunita in una formazione sola.
+    func test_progetto_5_2_la_riserva_e_le_reclute_d_estate_dell_avversario_arrivano_a_campagna_aperta() throws {
         var stato = try motore.statoIniziale()
-        unAnnoDiPace(&stato)
-        let avversario = try XCTUnwrap(stato.regnoAvversario)
-        let inEstate = avversario.regno.forze.formazioni.filter { $0.arrivo == .estate }
-        XCTAssertEqual(inEstate.count, 1, "la cavalleria ordinata d'inverno matura in estate (01 §5.9.1.3)")
-        let fronte = try XCTUnwrap(avversario.presidi[inEstate[0].nome])
-        XCTAssertEqual(fronte, "pianura_lunga")
-        XCTAssertFalse(avversario.forze(sul: fronte).sulFronteInPrimavera.contains { $0.arrivo == .estate },
-                       "non è sul fronte in primavera (scostamento S31m)")
-        // La campagna dell'anno su quel fronte: tornano le formazioni che c'erano; quella dell'estate resta.
-        stato = motore.applica(.apriCampagna(fronte: fronte), stato: stato).0
-        let tornano = avversario.forze(sul: fronte).sulFronteInPrimavera
-        _ = motore.applicaEsito(esito(fronte: fronte, anno: 2, vince: nil, modo: .inverno,
-                                      tornano: stato.forze.formazioni, suoi: tornano), in: &stato)
+        var avversario = try XCTUnwrap(stato.regnoAvversario)
+        let nome = motore.nomiAvversari[50]
+        let estiva = FormazioneDelRegno(nome: nome, categoria: .armato,
+                                        composizione: [Reparto(archetipo: "cavalleria_manovrata", atomi: 6, leva: 1, ripartizione: [6])],
+                                        arrivo: .estate)
+        avversario.regno.forze = .sciami(formazioni: avversario.regno.forze.formazioni + [estiva], prossimoNome: 0)
+        avversario.presidi[nome] = "guado"
+        stato.regnoAvversario = avversario
+        let fronte = try XCTUnwrap(valoriRegno.fronte("guado"))
+        let scenario = try PonteRegnoCampagna.scenario(delFronte: MotoreRegno.base(del: fronte), fronte: "guado",
+                                                       regno: stato, valoriRegno: valoriRegno, valori: valoriCampagna)
+        XCTAssertEqual(scenario.regole?.edizione, RegoleDiCampagna.edizioneCorrente)
+        XCTAssertEqual(scenario.regole?.ufficiale, valoriRegno.avversari.ufficiale(del: "guado"))
+        let viaggio = try XCTUnwrap(valoriRegno.giornateDiViaggio)
+        XCTAssertEqual(scenario.arriviAvversari.map(\.giorno).sorted(), [viaggio + 1, valoriRegno.giornatePerStagione + 1])
+        let riserva = try XCTUnwrap(scenario.arriviAvversari.first { $0.riserva == true })
+        XCTAssertEqual(riserva.giorno, viaggio + 1, "la riserva è chiamata all'apertura, e viaggia")
+        XCTAssertEqual(riserva.composizione.reduce(0) { $0 + $1.atomi }, 36, "tutta la riserva in armi, in una formazione")
+        XCTAssertEqual(scenario.gruppiAvversario.filter { $0.categoria == "armato" }.map { $0.composizione.reduce(0) { $0 + $1.atomi } },
+                       [26], "sul fronte dalla prima giornata c'è il presidio di primavera, e nient'altro")
+        // La campagna nasce; alla sesta giornata la riserva è un gruppo avversario accanto al suo quartier generale.
+        var campagna = try FabbricaCampagna.crea(scenario: scenario, valori: valoriCampagna, archetipiNoti: Set(valori.archetipi.keys))
+        XCTAssertEqual(campagna.arriviInAttesa?.filter { $0.diChi == .avversario }.count, 2)
+        XCTAssertEqual(campagna.riservaAvversaria?.count, 1)
+        campagna.giorno = viaggio + 1
+        _ = MotoreCampagna.consegnaGliArrivi(&campagna)
+        let arrivata = try XCTUnwrap(campagna.gruppi.values.first { $0.nome == campagna.riservaAvversaria?.first })
+        XCTAssertEqual(arrivata.parte, .avversario)
+        XCTAssertEqual(arrivata.atomiTotali, 36)
+        XCTAssertLessThanOrEqual(campagna.griglia.distanza(arrivata.posizione, campagna.mappa.quartierGenerale(di: .avversario)), 2)
+        XCTAssertEqual(campagna.arriviInAttesa?.count, 1, "le reclute d'estate attendono la loro stagione")
+        // A campagna conclusa la riserva torna riserva, e le reclute mai giunte tornano al presidio.
+        campagna.conclusione = ConclusioneCampagna(modo: .inverno, vincitore: nil, giorno: 90)
+        let esito = try XCTUnwrap(PonteRegnoCampagna.esito(da: campagna, fronte: "guado", assetti: valori.assetti))
+        XCTAssertEqual(esito.riservaAvversaria?.consistenzaInArmi.misura, 36)
+        stato = motore.applica(.apriCampagna(fronte: "guado"), stato: stato).0
+        let prima = try XCTUnwrap(stato.regnoAvversario)
+        _ = motore.applicaEsito(esito, in: &stato)
         let dopo = try XCTUnwrap(stato.regnoAvversario)
-        XCTAssertEqual(dopo.forze(sul: fronte).formazioni.reduce(0) { $0 + $1.atomiTotali },
-                       tornano.reduce(0) { $0 + $1.atomiTotali } + inEstate[0].atomiTotali)
-        XCTAssertTrue(dopo.forze(sul: fronte).formazioni.contains { $0.arrivo == .estate })
-        _ = avanti(.attendiInverno, &stato)
-        XCTAssertTrue(try XCTUnwrap(stato.regnoAvversario).regno.forze.formazioni.allSatisfy { $0.arrivo == nil })
+        XCTAssertEqual(dopo.riserva.consistenzaInArmi.misura, 36, "ciò che resta della riserva torna alla riserva")
+        XCTAssertEqual(dopo.forze(sul: "guado").consistenzaInArmi.misura, 26 + 6, "il presidio riprende le sue, reclute comprese")
+        XCTAssertEqual(dopo.regno.forze.consistenzaInArmi.misura, prima.regno.forze.consistenzaInArmi.misura)
+        XCTAssertEqual(dopo.forze(sul: "istmo"), prima.forze(sul: "istmo"))
     }
 
     // MARK: - 01 §5.9.1.7 e la decisione del 4 dicembre: le notizie
@@ -465,7 +554,7 @@ final class RegniAvversariTest: XCTestCase {
             for evento in eventi {
                 if case .notizieArrivate(let arrivo, let notizie) = evento {
                     arrivi.append(arrivo)
-                    XCTAssertEqual(notizie.map(\.fronte), fronti)
+                    XCTAssertEqual(notizie.map(\.fronte), fronti + [Notizia.riserva], "una per fronte, e la riserva")
                     XCTAssertTrue(notizie.allSatisfy { $0.arrivo == arrivo })
                     XCTAssertEqual(stato.notizie, notizie, "le ultime notizie restano nello stato")
                 }
@@ -475,12 +564,12 @@ final class RegniAvversariTest: XCTestCase {
         for _ in 1...4 { raccogli(avanti(.prosegui, &stato).0) }
         XCTAssertEqual(arrivi, [1, 2, 3, 4, 5], "una per schermata, e quelle più nitide con la primavera (01 §5.9.1.1)")
         XCTAssertEqual(stato.momento, .operativo)
-        XCTAssertEqual(stato.notizie.map(\.arrivo), [5, 5, 5], "in primavera restano le ultime: è su quelle che si sceglie il fronte")
+        XCTAssertEqual(stato.notizie.map(\.arrivo), [5, 5, 5, 5], "in primavera restano le ultime: è su quelle che si sceglie il fronte")
         // Ogni notizia è nel registro della patria: quindici in un inverno, tre per arrivo.
         let nelRegistro = stato.registro.compactMap { voce -> Notizia? in
             if case .notiziaArrivata(let notizia) = voce.fatto { return notizia } else { return nil }
         }
-        XCTAssertEqual(nelRegistro.map(\.arrivo), [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5])
+        XCTAssertEqual(nelRegistro.map(\.arrivo), [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5])
         // Le notizie di primavera dicono ciò che il fronte trova davvero: nulla può più cambiare.
         for (notizia, veri) in zip(stato.notizie, try presidi(stato)) { XCTAssertTrue(notizia.misura.contiene(veri), "\(notizia)") }
         // Un regno senza avversario non riceve notizie.
@@ -495,18 +584,33 @@ final class RegniAvversariTest: XCTestCase {
         var viste = 0
         /// Ciò che il regno avversario avrà su ciascun fronte in primavera per come stanno le cose, contato
         /// qui: il presidio, più le leve pronte in primavera sul fronte dove è più debole.
+        /// Ultima la riserva: ciò che è tenuto in patria in armi, più le leve che vi andranno — tutte, finché
+        /// la riserva è sotto la sua quota di ciò che il regno ha in armi (progetto d'insieme §5.2).
         func attesi(_ avversario: RegnoAvversario) -> [Int] {
             var atomi = fronti.map { avversario.forze(sul: $0).consistenzaInPrimavera.misura }
-            var leve = 0
-            for lavoro in avversario.regno.lavori where lavoro.pronto == .primavera {
-                if case .reclutaReparto(_, let reclutati) = lavoro.effetto { leve += reclutati }
+            var riserva = avversario.riserva.consistenzaInArmi.misura
+            let quota = valoriRegno.avversari.quotaRiserva!
+            var perStagione: [(Stagione, Int)] = []
+            for stagione in Stagione.allCases {
+                var leve = 0
+                for lavoro in avversario.regno.lavori where lavoro.pronto == stagione {
+                    if case .reclutaReparto(_, let reclutati) = lavoro.effetto { leve += reclutati }
+                }
+                if leve > 0 { perStagione.append((stagione, leve)) }
             }
-            if leve > 0, let debole = atomi.indices.min(by: { atomi[$0] < atomi[$1] }) { atomi[debole] += leve }
-            return atomi
+            let totale = avversario.regno.forze.consistenzaInArmi.misura + perStagione.reduce(0) { $0 + $1.1 }
+            for (stagione, leve) in perStagione {
+                if Int64(riserva) * Scalato.fattore < quota.grezzo * Int64(totale) {
+                    riserva += leve
+                } else if stagione == .primavera, let debole = atomi.indices.min(by: { atomi[$0] < atomi[$1] }) {
+                    atomi[debole] += leve
+                }
+            }
+            return atomi + [riserva]
         }
         func controlla(_ avversario: RegnoAvversario?, _ notizie: [Notizia]) throws {
             let veri = attesi(try XCTUnwrap(avversario))
-            XCTAssertEqual(notizie.count, 3)
+            XCTAssertEqual(notizie.count, 4)
             for (notizia, vero) in zip(notizie, veri) {
                 XCTAssertTrue(notizia.misura.contiene(vero), "\(notizia): \(vero)")
                 XCTAssertGreaterThanOrEqual(notizia.misura.ampiezza, ValoriNotizie.passoMinimo)
@@ -529,7 +633,7 @@ final class RegniAvversariTest: XCTestCase {
             }
             XCTAssertEqual(stato.anno, anno + 1)
         }
-        XCTAssertEqual(viste, 45, "tre inverni, cinque arrivi, tre fronti")
+        XCTAssertEqual(viste, 60, "tre inverni, cinque arrivi, tre fronti e la riserva")
     }
 
     func test_decisione_del_4_dicembre_la_precisione_cresce_con_l_inverno_e_piu_in_fretta_con_cio_che_la_campagna_ha_fatto_sapere() throws {
@@ -617,8 +721,10 @@ final class RegniAvversariTest: XCTestCase {
         // Alla seconda schermata la notizia conta le leve pronte in primavera che il governo ha ordinato
         // alla prima, sul fronte dove andranno: il guado, il più debole.
         let seconda = motore.applica(.prosegui, stato: conGliOrdini).0
-        XCTAssertTrue(try XCTUnwrap(seconda.notizia(di: "guado")).misura.contiene(26 + 6 + 8),
-                      "il presidio che ha, la leva leggera e la pesante; la cavalleria matura in estate e non c'è")
+        XCTAssertTrue(try XCTUnwrap(seconda.notizia(di: "guado")).misura.contiene(26), "il presidio che ha")
+        let riserva = try XCTUnwrap(seconda.notizia(di: Notizia.riserva))
+        XCTAssertTrue(riserva.eDellaRiserva)
+        XCTAssertTrue(riserva.misura.contiene(36 + 6), "la riserva che ha, e la leva leggera ordinata alla prima schermata")
         XCTAssertTrue(try XCTUnwrap(seconda.notizia(di: "pianura_lunga")).misura.contiene(26), "gli altri fronti non crescono")
     }
 

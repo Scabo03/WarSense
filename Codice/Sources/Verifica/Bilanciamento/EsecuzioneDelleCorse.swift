@@ -20,12 +20,24 @@ struct BancoDelleCorse: Sendable {
     }
     static let fileDegliScontri = "scenari.json"
 
+    /// Lo stesso banco con altri valori di campagna: serve allo specchio, che gioca anche sulle mappe capovolte.
+    init(_ banco: BancoDelleCorse, valoriCampagna nuovi: ValoriCampagna) {
+        valori = banco.valori
+        valoriCampagna = nuovi
+        valoriRegno = banco.valoriRegno
+        campagna = CampagnaASciami(motore: MotoreCampagna(valori: banco.valori, valoriCampagna: nuovi),
+                                   valoriCampagna: nuovi, modello: banco.campagna.modello)
+        modalita = ModalitaASciami(valoriRegno: banco.valoriRegno, valoriCampagna: nuovi, campagnaASciami: campagna)
+        motore = MotoreDelleCorse(motoreRegno: banco.motore.motoreRegno, modalita: modalita)
+    }
+
     init(cartellaValori: URL) throws {
         valori = try CaricatoreValori.carica(da: cartellaValori)
         valoriCampagna = try CaricatoreCampagna.carica(da: cartellaValori)
         valoriRegno = try CaricatoreRegno.carica(da: cartellaValori, archetipiNoti: Set(valori.archetipi.keys),
                                                  miglioramentiNoti: Set(valori.miglioramenti.keys),
-                                                 assetti: valori.assetti, mappeNote: Set(valoriCampagna.mappe.keys))
+                                                 assetti: valori.assetti, mappeNote: Set(valoriCampagna.mappe.keys),
+                                                 ufficialiNoti: Set(valori.ufficiali.keys))
         let prova = try JSONDecoder().decode(
             FileDegliScontri.self,
             from: Data(contentsOf: cartellaValori.appendingPathComponent(Self.fileDegliScontri))).scenarioDiProva
@@ -209,6 +221,9 @@ public enum SpecchioDaRigaDiComando {
     public struct Riga: Codable, Sendable {
         public var tipo: String
         public var mappa: String
+        /// Da quale capo della mappa attacca il giocatore (incarico 37): «com_e», dal suo quartier generale;
+        /// «capovolta», da quello che nel gioco è dell'avversario. Nullo nelle righe a condotta pari.
+        public var orientamento: String?
         public var seme: UInt64
         public var forze: MisuraDelleForze
         public var campagna: CampagnaDellaCorsa
@@ -259,18 +274,120 @@ public enum SpecchioDaRigaDiComando {
                        errori: .nessuno)
     }
 
+    // MARK: - Lo specchio dai due capi (incarico 37)
+
+    static let comE = "com_e"
+    static let capovolta = "capovolta"
+    static let suffissoDellaCapovolta = "_capovolta"
+    static let tipoACondottaPari = "condotta_pari"
+
+    /// LA MAPPA CAPOVOLTA: le righe rovesciate, e i due quartieri generali scambiati di parte, sicché il
+    /// giocatore parte dal capo che nel gioco è dell'avversario e trova davanti il terreno che nel gioco ha
+    /// alle spalle. Tutto il resto — terreni, strade, strettoia — è la stessa mappa.
+    static func capovolta(_ mappa: DefinizioneMappa, righe: Int) throws -> DefinizioneMappa {
+        guard var campi = try JSONSerialization.jsonObject(with: JSONEncoder().encode(mappa)) as? [String: Any] else { return mappa }
+        func rovescia(_ posizione: Any?) -> Any? {
+            guard var p = posizione as? [String: Any], let riga = p[chiaveRiga] as? Int else { return posizione }
+            p[chiaveRiga] = righe + 1 - riga
+            return p
+        }
+        campi[chiaveIdentificatore] = mappa.identificatore + suffissoDellaCapovolta
+        campi[chiaveCaselle] = (campi[chiaveCaselle] as? [Any] ?? []).map { rovescia($0) as Any }
+        if let strettoia = campi[chiaveStrettoia], !(strettoia is NSNull) { campi[chiaveStrettoia] = rovescia(strettoia) }
+        if var qg = campi[chiaveQuartieriGenerali] as? [String: Any] {
+            let giocatore = rovescia(qg[Parte.avversario.rawValue]), avversario = rovescia(qg[Parte.giocatore.rawValue])
+            qg[Parte.giocatore.rawValue] = giocatore
+            qg[Parte.avversario.rawValue] = avversario
+            campi[chiaveQuartieriGenerali] = qg
+        }
+        return try JSONDecoder().decode(DefinizioneMappa.self, from: JSONSerialization.data(withJSONObject: campi))
+    }
+    static let chiaveRiga = "riga"
+    static let chiaveIdentificatore = "identificatore"
+    static let chiaveCaselle = "caselle"
+    static let chiaveStrettoia = "strettoia"
+    static let chiaveQuartieriGenerali = "quartier_generali"
+
+    /// Il banco con, accanto a ogni mappa, la sua capovolta.
+    static func conLeCapovolte(_ banco: BancoDelleCorse, mappe: [String]) throws -> BancoDelleCorse {
+        var tutte = banco.valoriCampagna.mappe
+        for nome in mappe {
+            guard let mappa = tutte[nome], let formato = banco.valoriCampagna.formatiMappa[mappa.formato] else { continue }
+            let rovesciata = try capovolta(mappa, righe: formato.righe)
+            tutte[rovesciata.identificatore] = rovesciata
+        }
+        let v = banco.valoriCampagna
+        return BancoDelleCorse(banco, valoriCampagna: ValoriCampagna(
+            formatiMappa: v.formatiMappa, mappe: tutte, nomiGruppi: v.nomiGruppi, marcia: v.marcia,
+            conoscenza: v.conoscenza, condotta: v.condotta, ricognizione: v.ricognizione, presa: v.presa,
+            stratega: v.stratega))
+    }
+
+    /// IL PROFILO DI CHI ATTACCA, per lo specchio dai due capi: riunisce l'esercito in un gruppo, marcia
+    /// dritto sul quartier generale avversario ed entra, senza guardia e senza esitare. In battaglia ha la
+    /// soglia di resa che il tattico dell'avversario ha davvero. Non è una persona: è il metro con cui si
+    /// misura quanto pesa il capo della mappa da cui si parte.
+    static func profiloDiChiAttacca(_ banco: BancoDelleCorse) -> Profilo {
+        var profilo = profiloASpecchio(banco)
+        profilo.identificatore = Self.attaccante
+        profilo.campagna.condotta = .dritta
+        profilo.campagna.armate = 1
+        profilo.campagna.riprende = false
+        profilo.campagna.imbosca = false
+        return profilo
+    }
+    static let attaccante = "attaccante"
+
+    /// L'ufficiale che comanda il fronte di quella mappa, capovolta o no.
+    static func ufficiale(_ banco: BancoDelleCorse, mappa: String) -> IdentificatoreDati? {
+        let nome = mappa.hasSuffix(suffissoDellaCapovolta) ? String(mappa.dropLast(suffissoDellaCapovolta.count)) : mappa
+        return banco.valoriRegno.fronti.first { $0.mappa == nome }.flatMap { banco.valoriRegno.avversari.ufficiale(del: $0.identificatore) }
+    }
+
+    /// UNA CAMPAGNA DAI DUE CAPI: le stesse forze alle due parti, il giocatore che attacca col profilo di chi
+    /// attacca, l'avversario che difende col suo stratega e con l'ufficiale di quel fronte; sulla mappa com'è
+    /// oppure capovolta.
+    static func giocaDaUnCapo(_ banco: BancoDelleCorse, mappa: String, seme: UInt64, capovolta: Bool) throws -> Riga {
+        let sorte = Sorte(seme: seme)
+        let dichiarate = forze(banco.valoriRegno, sorte: sorte)
+        let mie = try ForzeDelRegno.iniziali(dichiarate, nomi: banco.valoriRegno.nomiDelleUnita)
+        let sue = try ForzeDelRegno.iniziali(dichiarate, nomi: ForzeDelRegno.nomiInterni(dichiarate.count))
+        let scenario = try PonteRegnoCampagna.scenario(
+            delFronte: ScenarioCampagna(mappa: capovolta ? mappa + suffissoDellaCapovolta : mappa, gruppiGiocatore: []),
+            forze: mie, avversarie: sue,
+            calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: banco.valoriRegno.giornatePerStagione),
+            valori: banco.valoriCampagna,
+            edizione: banco.valoriCampagna.stratega == nil ? nil : RegoleDiCampagna.edizioneCorrente,
+            ufficiale: ufficiale(banco, mappa: mappa))
+        let giocata = try banco.campagna.gioca(scenario: scenario, profilo: profiloDiChiAttacca(banco), sorte: sorte, anno: 1,
+                                               limiteGiornate: banco.valoriRegno.giornateOperative + 1)
+        return Riga(tipo: Self.tipo, mappa: mappa, orientamento: capovolta ? Self.capovolta : Self.comE, seme: seme,
+                    forze: banco.modalita.misura(mie), campagna: giocata.campagna, violazioni: giocata.violazioni.sorted())
+    }
+
     public static func esegui(cartellaValori: URL, campagne: Int, mappe: [String], uscita: URL) throws -> String {
-        let banco = try BancoDelleCorse(cartellaValori: cartellaValori)
-        let scelte = mappe.isEmpty ? banco.valoriRegno.fronti.map(\.mappa) : mappe
+        let base = try BancoDelleCorse(cartellaValori: cartellaValori)
+        let scelte = mappe.isEmpty ? base.valoriRegno.fronti.map(\.mappa) : mappe
+        let banco = try conLeCapovolte(base, mappe: scelte)
         let profilo = profiloASpecchio(banco)
-        struct Compito: Sendable { let mappa: String; let seme: UInt64 }
+        // Tre campagne per mappa e per seme: dai due capi, e a condotta pari.
+        struct Compito: Sendable { let mappa: String; let seme: UInt64; let specie: Int }
         var tutti: [Compito] = []
-        for mappa in scelte { for seme in 0..<campagne { tutti.append(Compito(mappa: mappa, seme: UInt64(seme))) } }
+        for mappa in scelte { for seme in 0..<campagne { for specie in 0..<3 { tutti.append(Compito(mappa: mappa, seme: UInt64(seme), specie: specie)) } } }
         let compiti = tutti
         let raccolta = Raccoglitore<Result<Riga, Error>>(compiti.count)
         DispatchQueue.concurrentPerform(iterations: compiti.count) { indice in
             let c = compiti[indice]
-            raccolta.metti(Result { try gioca(banco, profilo: profilo, mappa: c.mappa, seme: c.seme) }, a: indice)
+            raccolta.metti(Result {
+                switch c.specie {
+                case 0: return try giocaDaUnCapo(banco, mappa: c.mappa, seme: c.seme, capovolta: false)
+                case 1: return try giocaDaUnCapo(banco, mappa: c.mappa, seme: c.seme, capovolta: true)
+                default:
+                    var riga = try gioca(banco, profilo: profilo, mappa: c.mappa, seme: c.seme)
+                    riga.tipo = Self.tipoACondottaPari
+                    return riga
+                }
+            }, a: indice)
         }
         var testo = String()
         var conclusioni: [String: Int] = [:]
@@ -278,13 +395,14 @@ public enum SpecchioDaRigaDiComando {
         for esito in raccolta.tutti() {
             guard case .success(let riga) = esito else { errori += 1; continue }
             testo += try DatiGrezzi.riga(riga) + CorseDaRigaDiComando.aCapo
-            let chiave = [riga.mappa, riga.campagna.conclusione, riga.campagna.vincitore ?? Self.nessuno].joined(separator: "|")
+            let chiave = [riga.mappa, riga.orientamento ?? riga.tipo, riga.campagna.conclusione,
+                          riga.campagna.vincitore ?? Self.nessuno].joined(separator: "|")
             conclusioni[chiave, default: 0] += 1
         }
         try FileManager.default.createDirectory(at: uscita, withIntermediateDirectories: true)
         try testo.write(to: uscita.appendingPathComponent(fileDeiDatiGrezzi), atomically: true, encoding: .utf8)
         var righe = ["specchio.campagne_per_mappa=\(campagne),mappe=\(scelte.count),errori=\(errori)",
-                     "mappa|conclusione|vincitore|campagne"]
+                     "mappa|misura|conclusione|vincitore|campagne"]
         for chiave in conclusioni.keys.sorted() { righe.append(chiave + "|" + String(conclusioni[chiave] ?? 0)) }
         return righe.joined(separator: "\n")
     }
@@ -309,14 +427,22 @@ public enum SpecchioDaRigaDiComando {
         let dichiarate = forze(banco.valoriRegno, sorte: sorte)
         let mie = try ForzeDelRegno.iniziali(dichiarate, nomi: banco.valoriRegno.nomiDelleUnita)
         let sue = try ForzeDelRegno.iniziali(dichiarate, nomi: ForzeDelRegno.nomiInterni(dichiarate.count))
+        // Le regole di oggi, con lo stesso ufficiale per le due parti: fra quelli che comandano un fronte, il
+        // più incline all'attacco, su ogni mappa. Lo specchio misura la mappa, e una mappa si misura con chi
+        // la attraversa: due ufficiali prudenti non si muoverebbero, su qualunque mappa.
+        let ufficiale = banco.valoriRegno.avversari.ufficiali.map(\.ufficiale)
+            .compactMap { banco.valori.ufficiali[$0] }
+            .max { ($0.propensioneAttacco, $1.identificatore) < ($1.propensioneAttacco, $0.identificatore) }?.identificatore
         let scenario = try PonteRegnoCampagna.scenario(
             delFronte: ScenarioCampagna(mappa: mappa, gruppiGiocatore: []), forze: mie, avversarie: sue,
             calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: banco.valoriRegno.giornatePerStagione),
-            valori: banco.valoriCampagna)
+            valori: banco.valoriCampagna,
+            edizione: banco.valoriCampagna.stratega == nil ? nil : RegoleDiCampagna.edizioneCorrente,
+            ufficiale: ufficiale)
         let giocata = try banco.campagna.gioca(scenario: scenario, profilo: profilo, sorte: sorte, anno: 1,
                                                limiteGiornate: banco.valoriRegno.giornateOperative + 1,
                                                conTraccia: conTraccia)
-        return (Riga(tipo: Self.tipo, mappa: mappa, seme: seme, forze: banco.modalita.misura(mie),
+        return (Riga(tipo: Self.tipo, mappa: mappa, orientamento: nil, seme: seme, forze: banco.modalita.misura(mie),
                      campagna: giocata.campagna, violazioni: giocata.violazioni.sorted()), giocata.traccia)
     }
 }

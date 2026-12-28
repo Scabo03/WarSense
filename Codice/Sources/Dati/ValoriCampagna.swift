@@ -152,11 +152,26 @@ public struct ValoriMarcia: Codable, Hashable, Sendable {
     /// «una colonna più voluminosa è più lunga e percorre meno strada»). PROVVISORIO
     /// e da tarare giocando; almeno uno, o la divisione sarebbe per zero.
     public let sogliaVolumePerGiornoAggiuntivo: Int
+    /// La stessa soglia com'era per le campagne nate con la PRIMA edizione delle regole (progetto d'insieme
+    /// §7.3; incarico 37): una campagna prosegue con le regole con cui è nata, e il passo delle colonne è una
+    /// di quelle — rigiocato con la soglia nuova, il giornale di una campagna in corso darebbe marce di altra
+    /// durata. Assente, le campagne di ogni edizione hanno la stessa soglia.
+    public let sogliaVolumeDellaPrimaEdizione: Int?
+
+    /// I valori della marcia per una campagna della prima edizione delle regole: gli stessi, con la soglia
+    /// del volume di allora.
+    public var dellaPrimaEdizione: ValoriMarcia {
+        guard let soglia = sogliaVolumeDellaPrimaEdizione else { return self }
+        return ValoriMarcia(costoGiorniBase: costoGiorniBase, posizioniVisive: posizioniVisive,
+                            pesoTerrenoPartenza: pesoTerrenoPartenza, pesoTerrenoArrivo: pesoTerrenoArrivo,
+                            pesoStradaArrivo: pesoStradaArrivo, costoStrettoia: costoStrettoia,
+                            sogliaVolumePerGiornoAggiuntivo: soglia, sogliaVolumeDellaPrimaEdizione: soglia)
+    }
 
     public init(costoGiorniBase: Int, posizioniVisive: Int,
                 pesoTerrenoPartenza: [String: Int], pesoTerrenoArrivo: [String: Int],
                 pesoStradaArrivo: [String: Int], costoStrettoia: Int,
-                sogliaVolumePerGiornoAggiuntivo: Int) {
+                sogliaVolumePerGiornoAggiuntivo: Int, sogliaVolumeDellaPrimaEdizione: Int? = nil) {
         self.costoGiorniBase = costoGiorniBase
         self.posizioniVisive = posizioniVisive
         self.pesoTerrenoPartenza = pesoTerrenoPartenza
@@ -164,6 +179,7 @@ public struct ValoriMarcia: Codable, Hashable, Sendable {
         self.pesoStradaArrivo = pesoStradaArrivo
         self.costoStrettoia = costoStrettoia
         self.sogliaVolumePerGiornoAggiuntivo = sogliaVolumePerGiornoAggiuntivo
+        self.sogliaVolumeDellaPrimaEdizione = sogliaVolumeDellaPrimaEdizione
     }
 
     enum CodingKeys: String, CodingKey {
@@ -174,6 +190,7 @@ public struct ValoriMarcia: Codable, Hashable, Sendable {
         case pesoStradaArrivo = "peso_strada_arrivo"
         case costoStrettoia = "costo_strettoia"
         case sogliaVolumePerGiornoAggiuntivo = "soglia_volume_per_giorno_aggiuntivo"
+        case sogliaVolumeDellaPrimaEdizione = "soglia_volume_della_prima_edizione"
     }
 }
 
@@ -319,6 +336,100 @@ public struct ValoriPresa: Codable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey { case giornateDiOccupazione = "giornate_di_occupazione" }
 }
 
+/// LA FAMA di un ufficiale avversario (01 §14.5; progetto d'insieme §5.4; incarico 37): il gradino della sua
+/// propensione all'attacco, detto con un termine chiuso. Tre gradini, coi termini invariabili per genere.
+public enum FamaDellUfficiale: String, Codable, Hashable, Sendable, CaseIterable {
+    case prudente, intraprendente, irruente
+
+    public var chiaveTesto: String { "ufficiale.fama." + rawValue }
+}
+
+/// I valori dello STRATEGA DI FRONTE (progetto d'insieme §5.3; incarico 37): ciò che regola i compiti che
+/// l'ufficiale avversario assegna ai suoi gruppi in campagna. PROVVISORI, nei dati e mai nel codice
+/// (00 §13.1). Valgono per le campagne che dichiarano le regole della seconda edizione; le altre conservano
+/// la condotta a pesi (`ValoriCondotta`).
+public struct ValoriStratega: Codable, Hashable, Sendable {
+    /// Ciò che un gradino della fama concede all'ufficiale.
+    public struct Grado: Codable, Hashable, Sendable {
+        /// Fin dove, in caselle dal proprio quartier generale, un gruppo esce contro una formazione armata nota.
+        public let raggioSortita: Int
+        /// Quante formazioni armate nemiche note, in più dei propri gruppi armati, accetta di avere davanti
+        /// quando esce o assalta. Negativo: vuole essere in vantaggio di almeno tanto.
+        public let margineDiInferiorita: Int
+        /// Coi gruppi armati che non servono al presidio marcia sul quartier generale del giocatore.
+        public let prendeLOffensiva: Bool
+        /// Assalta un quartier generale tenuto, quando non si vede in inferiorità.
+        public let assalta: Bool
+        /// Chi presidia esce contro chi gli sta accanto, se può essere di ritorno in tempo.
+        public let sortitaDelPresidio: Bool
+        /// Riunisce al presidio i gruppi armati che lo raggiungono: un solo gruppo, più forte, sul quartier
+        /// generale, e nessuno fuori.
+        public let riunisceAlPresidio: Bool
+
+        public init(raggioSortita: Int, margineDiInferiorita: Int, prendeLOffensiva: Bool, assalta: Bool,
+                    sortitaDelPresidio: Bool, riunisceAlPresidio: Bool) {
+            self.raggioSortita = raggioSortita; self.margineDiInferiorita = margineDiInferiorita
+            self.prendeLOffensiva = prendeLOffensiva; self.assalta = assalta
+            self.sortitaDelPresidio = sortitaDelPresidio; self.riunisceAlPresidio = riunisceAlPresidio
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case raggioSortita = "raggio_sortita"
+            case margineDiInferiorita = "margine_di_inferiorita"
+            case prendeLOffensiva = "prende_l_offensiva"
+            case assalta
+            case sortitaDelPresidio = "sortita_del_presidio"
+            case riunisceAlPresidio = "riunisce_al_presidio"
+        }
+    }
+
+    /// Per quante giornate lo stratega ricorda dove ha visto l'ultima volta una formazione che non osserva più.
+    public let memoriaGiornate: Int
+    /// Le soglie della propensione all'attacco che separano i tre gradini della fama.
+    public let sogliaIntraprendente: Scalato
+    public let sogliaIrruente: Scalato
+    public let prudente: Grado
+    public let intraprendente: Grado
+    public let irruente: Grado
+    /// La propensione all'imboscata da cui chi tiene una casella, col nemico accanto, si apposta.
+    public let sogliaImboscata: Scalato
+    /// Fin dove, in caselle dal proprio quartier generale, sta un gruppo armato che non ha un compito.
+    public let raggioDiCopertura: Int
+
+    public init(memoriaGiornate: Int, sogliaIntraprendente: Scalato, sogliaIrruente: Scalato, prudente: Grado,
+                intraprendente: Grado, irruente: Grado, sogliaImboscata: Scalato, raggioDiCopertura: Int) {
+        self.memoriaGiornate = memoriaGiornate
+        self.sogliaIntraprendente = sogliaIntraprendente; self.sogliaIrruente = sogliaIrruente
+        self.prudente = prudente; self.intraprendente = intraprendente; self.irruente = irruente
+        self.sogliaImboscata = sogliaImboscata; self.raggioDiCopertura = raggioDiCopertura
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case memoriaGiornate = "memoria_giornate"
+        case sogliaIntraprendente = "soglia_intraprendente"
+        case sogliaIrruente = "soglia_irruente"
+        case prudente, intraprendente, irruente
+        case sogliaImboscata = "soglia_imboscata"
+        case raggioDiCopertura = "raggio_di_copertura"
+    }
+
+    /// La fama che discende da una propensione all'attacco.
+    public func fama(per propensioneAttacco: Scalato) -> FamaDellUfficiale {
+        if propensioneAttacco >= sogliaIrruente { return .irruente }
+        if propensioneAttacco >= sogliaIntraprendente { return .intraprendente }
+        return .prudente
+    }
+
+    /// Ciò che quella fama concede.
+    public func grado(_ fama: FamaDellUfficiale) -> Grado {
+        switch fama {
+        case .prudente: return prudente
+        case .intraprendente: return intraprendente
+        case .irruente: return irruente
+        }
+    }
+}
+
 /// I valori del piano di campagna caricati e validati.
 public struct ValoriCampagna: Sendable {
     public let formatiMappa: [IdentificatoreDati: FormatoMappa]
@@ -329,12 +440,16 @@ public struct ValoriCampagna: Sendable {
     public let condotta: ValoriCondotta
     public let ricognizione: ValoriRicognizione
     public let presa: ValoriPresa
+    /// Lo stratega di fronte (incarico 37). Nullo nei valori che le prove costruiscono a mano senza
+    /// dichiararlo: allora l'avversario muove con la condotta a pesi, qualunque regola la campagna dichiari.
+    public let stratega: ValoriStratega?
 
     public init(formatiMappa: [IdentificatoreDati: FormatoMappa],
                 mappe: [IdentificatoreDati: DefinizioneMappa],
                 nomiGruppi: [IdentificatoreDati], marcia: ValoriMarcia,
                 conoscenza: ValoriConoscenza, condotta: ValoriCondotta,
-                ricognizione: ValoriRicognizione, presa: ValoriPresa) {
+                ricognizione: ValoriRicognizione, presa: ValoriPresa, stratega: ValoriStratega? = nil) {
+        self.stratega = stratega
         self.formatiMappa = formatiMappa
         self.mappe = mappe
         self.nomiGruppi = nomiGruppi

@@ -1,0 +1,308 @@
+import Foundation
+import Dati
+
+/// LO STRATEGA DI FRONTE (progetto d'insieme §5.3, §8.2; incarico 37): l'organo dell'avversario che decide
+/// le mosse dei suoi gruppi su un fronte (05 §5.3). È l'ufficiale di quel fronte, coi suoi parametri.
+///
+/// Non somma pesi per un gruppo alla volta, come la condotta che sostituisce (`CondottaAvversaria`, che resta
+/// per le campagne nate prima): ASSEGNA COMPITI. Ogni giornata, sulla vista ristretta dell'avversario —
+/// i propri gruppi, la geografia, le formazioni del giocatore che osserva ora e quelle armate che ricorda —
+/// stabilisce chi presidia, chi esce, chi soccorre e chi va all'offensiva, e dà a ciascun gruppo l'ordine
+/// del suo compito.
+///
+/// - **Il presidio.** Sul proprio quartier generale sta un gruppo armato, e finché il fronte ne ha uno il
+///   quartier generale non resta vuoto: se nessuno vi sta, vi torna il gruppo armato che arriva prima.
+/// - **La sortita.** Un gruppo armato esce contro una formazione armata nota entro il raggio dell'ufficiale
+///   quando non si vede in inferiorità — non conta più formazioni armate di quante il suo margine tollera,
+///   oppure sa il bersaglio senza provviste perché è lui a tagliarlo —, e quando il quartier generale resta
+///   tenuto. Chi presidia esce soltanto contro chi gli sta accanto, se nessun altro può prendergli il posto e
+///   se può essere di ritorno prima della presa.
+/// - **Il soccorso.** Chi sa occupato il proprio quartier generale vi torna per la via più breve in
+///   giornate, ed entra.
+/// - **L'offensiva.** I gruppi armati che non servono al presidio marciano sul quartier generale del
+///   giocatore girando attorno alle formazioni armate che conoscono; lo prendono se lo sanno libero, lo
+///   assaltano se è tenuto e non si vedono in inferiorità, altrimenti gli stanno davanti.
+///
+/// Deterministico: nessuna estrazione, parità rotte per ordine di lettura (01 §12.1). Decide soltanto su ciò
+/// che l'avversario sa (05 §5.1): non riceve lo stato della campagna. Restituisce sempre un comando che la
+/// validazione accetta, perché ogni marcia viene da `VistaAvversario.comandoDiMarcia` e l'ultimo riparo è
+/// restare.
+public struct StrategaDiFronte: Sendable {
+    public init() {}
+
+    /// La decisione per un gruppo.
+    public func comando(per gruppo: Gruppo, vista: VistaAvversario, stratega: VistaAvversario.Stratega) -> ComandoCampagna {
+        // Chi deve rifornirsi non ha altra azione (01 §5.2.2.4); gli esploratori esplorano (01 §5.4); le
+        // formazioni non armate stanno dove sono (01 §5.2).
+        if gruppo.deveRifornirsi { return .sostaConRaccolta(gruppo: gruppo.id) }
+        if gruppo.categoria.eRicognizione { return .esplorazione(gruppo: gruppo.id) }
+        if gruppo.categoria.eNonArmata { return .presidio(gruppo: gruppo.id) }
+        return Piano(vista: vista, s: stratega).ordine(per: gruppo)
+    }
+
+    /// Il compito che lo stratega dà a un gruppo armato: serve a chi misura e a chi racconta le mosse.
+    public enum Compito: String, Sendable, CaseIterable {
+        case presidio, rientro, sortita, soccorso, offensiva, assalto, copertura, tiene, riunione
+    }
+
+    /// Il compito del gruppo e l'ordine che ne discende.
+    public func compito(per gruppo: Gruppo, vista: VistaAvversario, stratega: VistaAvversario.Stratega) -> Compito? {
+        guard gruppo.categoria.eArmata, !gruppo.deveRifornirsi else { return nil }
+        return Piano(vista: vista, s: stratega).scelta(per: gruppo).compito
+    }
+
+    /// Il piano di una giornata: ciò che si ricava una volta dalla vista, e l'ordine di ciascun gruppo.
+    struct Piano {
+        let vista: VistaAvversario
+        let s: VistaAvversario.Stratega
+        let grado: ValoriStratega.Grado
+        let armati: [Gruppo]
+        let qg: Cella
+        let qgNemico: Cella
+        /// Le caselle delle formazioni ARMATE del giocatore che l'avversario osserva ora.
+        let viste: Set<Cella>
+        /// Le formazioni armate su cui ragiona: quelle che vede e quelle che ricorda.
+        let minacce: Set<Cella>
+        /// Chi sta sul proprio quartier generale, se c'è.
+        let presidio: Gruppo?
+        /// Chi vi deve tornare, quando nessuno vi sta.
+        let designato: IdGruppo?
+
+        init(vista: VistaAvversario, s: VistaAvversario.Stratega) {
+            self.vista = vista
+            self.s = s
+            grado = s.valori.grado(s.valori.fama(per: s.ufficiale.propensioneAttacco))
+            armati = vista.gruppiPropri.filter { $0.categoria.eArmata }.sorted { $0.id < $1.id }
+            qg = vista.qgProprio
+            qgNemico = vista.qgGiocatore
+            let armateViste = vista.presa?.armateNote ?? vista.formazioniGiocatoreNote
+            viste = armateViste
+            minacce = armateViste.union(s.ricordate.keys)
+            let sulQuartierGenerale = armati.first { $0.posizione == vista.qgProprio }
+            presidio = sulQuartierGenerale
+            if sulQuartierGenerale == nil {
+                // Il gruppo armato che arriva prima al proprio quartier generale; a parità, l'identificatore minore.
+                var migliore: (id: IdGruppo, giornate: Int)?
+                for g in armati {
+                    let giornate = MotoreCampagna.giornate(verso: vista.qgProprio, volumeColonna: vista.volumi[g.id] ?? 0,
+                                                           mappa: vista.mappa, marcia: vista.marcia)[g.posizione] ?? Int.max
+                    if migliore.map({ giornate < $0.giornate }) ?? true { migliore = (g.id, giornate) }
+                }
+                designato = migliore?.id
+            } else {
+                designato = nil
+            }
+        }
+
+        var griglia: GrigliaCampagna { vista.griglia }
+
+        /// NON SI VEDE IN INFERIORITÀ: i propri gruppi armati, più il margine che l'ufficiale tollera, non
+        /// sono meno delle formazioni armate del giocatore di cui sa. Conta le formazioni e non gli uomini:
+        /// nessuna delle due parti conosce la consistenza di ciò che vede (02 §6.4.1).
+        var nonInInferiorita: Bool { armati.count + grado.margineDiInferiorita >= minacce.count }
+
+        /// Vero se una formazione nota in quella casella è SENZA PROVVISTE per mano dell'avversario: un
+        /// proprio gruppo le sta alle spalle (01 §5.2.2.2), e non è nella zona in cui il quartier generale
+        /// del giocatore rifornisce comunque (progetto d'insieme §7.2). È geografia più le proprie posizioni.
+        func tagliata(_ casella: Cella) -> Bool {
+            if s.zonaDelQuartierGeneraleNemicoAttiva,
+               max(abs(casella.riga - qgNemico.riga), abs(casella.colonna - qgNemico.colonna)) <= 1 { return false }
+            let spalle = Set(MotoreCampagna.caselleAlleSpalle(di: casella, qg: qgNemico, griglia: griglia))
+            return vista.gruppiPropri.contains { spalle.contains($0.posizione) }
+        }
+
+        /// Chi tiene una casella: si apposta se ha una formazione nota accanto e l'ufficiale vi è incline,
+        /// altrimenti presidia.
+        func tieni(_ gruppo: Gruppo) -> ComandoCampagna {
+            let accanto = vista.formazioniGiocatoreNote.contains { griglia.distanza($0, gruppo.posizione) == 1 }
+            return accanto && s.ufficiale.propensioneImboscata >= s.valori.sogliaImboscata
+                ? .imboscata(gruppo: gruppo.id) : .presidio(gruppo: gruppo.id)
+        }
+
+        /// Le giornate per raggiungere una meta da ogni casella, per la colonna di quel gruppo.
+        func giornate(di gruppo: Gruppo, verso meta: Cella, evitando: Set<Cella> = []) -> [Cella: Int] {
+            MotoreCampagna.giornate(verso: meta, volumeColonna: vista.volumi[gruppo.id] ?? 0, mappa: vista.mappa,
+                                    marcia: vista.marcia, evitando: evitando.subtracting([meta, gruppo.posizione]))
+        }
+
+        /// IL PASSO verso una meta, per la via più breve in giornate, senza attraversare le caselle da
+        /// evitare. Si marcia soltanto se la casella scelta lascia meno giornate di quante ne restano da
+        /// qui: chi non può avvicinarsi non si muove. `entrando` falso: la meta stessa non si varca.
+        func passo(_ gruppo: Gruppo, verso meta: Cella, evitando: Set<Cella> = [], entrando: Bool = true) -> ComandoCampagna? {
+            let campo = giornate(di: gruppo, verso: meta, evitando: evitando)
+            guard let adesso = campo[gruppo.posizione] else { return nil }
+            var migliore: (comando: ComandoCampagna, giornate: Int)?
+            for casella in griglia.vicini(di: gruppo.posizione).sorted() {
+                if casella == meta, !entrando { continue }
+                if casella != meta, evitando.contains(casella) { continue }
+                guard let resto = campo[casella], resto < adesso,
+                      let comando = vista.comandoDiMarcia(di: gruppo, a: casella) else { continue }
+                let totale = vista.costoInGiorni(di: gruppo, a: casella) + resto
+                if migliore.map({ totale < $0.giornate }) ?? true { migliore = (comando, totale) }
+            }
+            return migliore?.comando
+        }
+
+        struct Scelta {
+            let compito: Compito
+            let comando: ComandoCampagna
+        }
+
+        func ordine(per gruppo: Gruppo) -> ComandoCampagna { scelta(per: gruppo).comando }
+
+        func scelta(per gruppo: Gruppo) -> Scelta {
+            let presa = vista.presa
+            let occupatoIlProprio = presa?.mancanoAlGiocatore
+            let tengoIlSuo = gruppo.posizione == qgNemico
+
+            // 1. CHI OCCUPA IL QUARTIER GENERALE DEL GIOCATORE LO TIENE (01 §5.18.3.5) — salvo che il proprio
+            // stia per cadere prima, che egli possa arrivarvi in tempo e che nessun altro vi stia tornando.
+            if tengoIlSuo {
+                if let scadenza = occupatoIlProprio, let mie = presa?.mancanoAllAvversario, mie >= scadenza,
+                   armati.count == 1,
+                   let ritorno = giornate(di: gruppo, verso: qg)[gruppo.posizione], ritorno <= scadenza,
+                   let comando = passo(gruppo, verso: qg, evitando: minacce) ?? passo(gruppo, verso: qg) {
+                    return Scelta(compito: .soccorso, comando: comando)
+                }
+                return Scelta(compito: .tiene, comando: tieni(gruppo))
+            }
+
+            // 2. IL SOCCORSO: il proprio quartier generale è occupato. Chi vi sta ancora — battuto senza una
+            // casella in cui ripiegare (S25a) — tiene; ogni altro gruppo armato vi torna ed entra.
+            if occupatoIlProprio != nil {
+                if gruppo.posizione == qg {
+                    // Finché sta nella casella nessun altro suo gruppo può entrarvi a dare battaglia (01
+                    // §5.6.0.2: una formazione per parte). Se ha accanto un proprio gruppo armato non più
+                    // piccolo vi confluisce — riunire non costa l'azione, e resta dov'è il maggiore (01
+                    // §5.6.0.3) —, sicché quello può entrare oggi stesso; se chi può soccorrere è più piccolo o
+                    // più lontano, gli fa posto uscendo dalla casella. Se è solo, tiene.
+                    let altri = armati.filter { $0.id != gruppo.id }
+                    if !gruppo.inMarcia,
+                       let vicino = altri.first(where: { griglia.distanza($0.posizione, qg) == 1 && !$0.inMarcia
+                           && (vista.volumi[$0.id] ?? 0) >= (vista.volumi[gruppo.id] ?? 0) }) {
+                        return Scelta(compito: .riunione, comando: .riunione(gruppo: gruppo.id, con: vicino.id))
+                    }
+                    if !altri.isEmpty {
+                        for casella in griglia.vicini(di: qg).sorted() where !vista.formazioniGiocatoreNote.contains(casella) {
+                            if let comando = vista.comandoDiMarcia(di: gruppo, a: casella) {
+                                return Scelta(compito: .soccorso, comando: comando)
+                            }
+                        }
+                    }
+                    return Scelta(compito: .tiene, comando: tieni(gruppo))
+                }
+                if let comando = passo(gruppo, verso: qg, evitando: minacce) ?? passo(gruppo, verso: qg) {
+                    return Scelta(compito: .soccorso, comando: comando)
+                }
+                return Scelta(compito: .tiene, comando: tieni(gruppo))
+            }
+
+            // 3. IL PRESIDIO. Chi sta sul quartier generale lo tiene; esce soltanto contro chi gli sta
+            // accanto, se l'ufficiale lo consente, se nessun'altra formazione armata nota è abbastanza
+            // vicina da prendergli il posto, e se può essere di ritorno prima della presa.
+            if let presidio, presidio.id == gruppo.id {
+                if grado.sortitaDelPresidio, let bersaglio = bersaglioDelPresidio(gruppo),
+                   let comando = vista.comandoDiMarcia(di: gruppo, a: bersaglio) {
+                    return Scelta(compito: .sortita, comando: comando)
+                }
+                return Scelta(compito: .presidio, comando: tieni(gruppo))
+            }
+            // Nessuno sta sul quartier generale: chi arriva prima vi rientra.
+            if designato == gruppo.id {
+                if let comando = passo(gruppo, verso: qg, evitando: minacce) ?? passo(gruppo, verso: qg) {
+                    return Scelta(compito: .rientro, comando: comando)
+                }
+                return Scelta(compito: .tiene, comando: tieni(gruppo))
+            }
+
+            // 4. LA RIUNIONE AL PRESIDIO: l'ufficiale che vuole un solo gruppo, più forte, sul quartier generale
+            // vi riunisce chi gli arriva accanto (01 §5.6.0.3: riunire non costa l'azione). Resta dov'è il
+            // maggiore dei due: se è chi arriva, il quartier generale resta vuoto per una giornata, e allora
+            // la riunione aspetta che nessuna formazione armata nota sia entro la soglia di difesa.
+            if grado.riunisceAlPresidio, let presidio, !gruppo.inMarcia, !presidio.inMarcia,
+               griglia.distanza(gruppo.posizione, qg) == 1 {
+                let soglia = vista.condotta.sogliaDifesaQuartierGenerale
+                let restaSulQuartierGenerale = (vista.volumi[presidio.id] ?? 0) >= (vista.volumi[gruppo.id] ?? 0)
+                if restaSulQuartierGenerale || !minacce.contains(where: { griglia.distanza($0, qg) <= soglia }) {
+                    return Scelta(compito: .riunione, comando: .riunione(gruppo: gruppo.id, con: presidio.id))
+                }
+            }
+            if grado.riunisceAlPresidio, presidio != nil,
+               let comando = passo(gruppo, verso: qg, evitando: minacce, entrando: false) {
+                return Scelta(compito: .copertura, comando: comando)
+            }
+
+            // 4 bis. LA SORTITA dei gruppi che non presidiano: contro la formazione armata nota più vicina entro
+            // il raggio dell'ufficiale, quando non si vede in inferiorità o la sa senza provviste.
+            if let bersaglio = bersaglioDellaSortita(gruppo),
+               let comando = passo(gruppo, verso: bersaglio, evitando: minacce.subtracting([bersaglio])) {
+                return Scelta(compito: .sortita, comando: comando)
+            }
+
+            // 5. L'OFFENSIVA: sul quartier generale del giocatore, con ciò che non serve al presidio.
+            let soglia = vista.condotta.sogliaDifesaQuartierGenerale
+            let minacciaInCasa = minacce.contains { griglia.distanza($0, qg) <= soglia }
+            if grado.prendeLOffensiva, armati.count >= 2, !(minacciaInCasa && !nonInInferiorita) {
+                if griglia.distanza(gruppo.posizione, qgNemico) == 1 {
+                    let tenuto = minacce.contains(qgNemico)
+                    if !tenuto, let comando = vista.comandoDiMarcia(di: gruppo, a: qgNemico) {
+                        return Scelta(compito: .offensiva, comando: comando)
+                    }
+                    if tenuto, grado.assalta, nonInInferiorita,
+                       let comando = vista.comandoDiMarcia(di: gruppo, a: qgNemico) {
+                        return Scelta(compito: .assalto, comando: comando)
+                    }
+                }
+                // Il quartier generale del giocatore è tenuto, per ciò che ne sa, e l'ufficiale non lo assalta:
+                // l'incursione non ha più oggetto, e il gruppo torna a coprire il proprio. Finché lo sa libero,
+                // o non ne sa nulla, vi marcia.
+                let loSaTenuto = minacce.contains(qgNemico)
+                if !loSaTenuto || (grado.assalta && nonInInferiorita) {
+                    if let comando = passo(gruppo, verso: qgNemico, evitando: minacce.subtracting([qgNemico])) {
+                        return Scelta(compito: .offensiva, comando: comando)
+                    }
+                    if griglia.distanza(gruppo.posizione, qgNemico) == 1 { return Scelta(compito: .tiene, comando: tieni(gruppo)) }
+                }
+            }
+
+            // 6. LA COPERTURA: chi non ha un compito sta accanto al proprio quartier generale.
+            if griglia.distanza(gruppo.posizione, qg) > s.valori.raggioDiCopertura,
+               let comando = passo(gruppo, verso: qg, evitando: minacce, entrando: false) {
+                return Scelta(compito: .copertura, comando: comando)
+            }
+            return Scelta(compito: .copertura, comando: tieni(gruppo))
+        }
+
+        /// Il bersaglio di una sortita di chi PRESIDIA: una formazione armata osservata nella casella
+        /// accanto, quando è la sola minaccia entro la soglia di difesa — nessun'altra può entrare nel
+        /// quartier generale mentre è fuori —, quando chi esce può rientrare entro le giornate della presa, e
+        /// quando non si vede in inferiorità oppure sa il bersaglio senza provviste.
+        func bersaglioDelPresidio(_ gruppo: Gruppo) -> Cella? {
+            let soglia = vista.condotta.sogliaDifesaQuartierGenerale
+            let vicine = minacce.filter { griglia.distanza($0, qg) <= soglia }
+            guard vicine.count == 1, let bersaglio = vicine.first, viste.contains(bersaglio),
+                  griglia.distanza(bersaglio, qg) == 1 else { return nil }
+            guard nonInInferiorita || tagliata(bersaglio) else { return nil }
+            let andata = vista.costoInGiorni(di: gruppo, a: bersaglio)
+            let ritorno = MotoreCampagna.costoInGiorni(da: bersaglio, a: qg, volumeColonna: vista.volumi[gruppo.id] ?? 0,
+                                                       mappa: vista.mappa, marcia: vista.marcia)
+            guard andata <= s.giornatePerLaPresa, ritorno <= s.giornatePerLaPresa else { return nil }
+            return bersaglio
+        }
+
+        /// Il bersaglio di una sortita di chi NON presidia: fra le formazioni armate note o ricordate entro
+        /// il raggio dell'ufficiale dal proprio quartier generale, quella che il gruppo raggiunge prima; a
+        /// parità la prima in ordine di lettura. Nulla se non ce ne sono, o se l'ufficiale si vede in
+        /// inferiorità e il bersaglio non è senza provviste.
+        func bersaglioDellaSortita(_ gruppo: Gruppo) -> Cella? {
+            var migliore: (casella: Cella, giornate: Int)?
+            for casella in minacce.sorted() where griglia.distanza(casella, qg) <= grado.raggioSortita {
+                guard nonInInferiorita else { continue }
+                guard let giornate = giornate(di: gruppo, verso: casella,
+                                              evitando: minacce.subtracting([casella]))[gruppo.posizione] else { continue }
+                if migliore.map({ giornate < $0.giornate }) ?? true { migliore = (casella, giornate) }
+            }
+            return migliore?.casella
+        }
+    }
+}

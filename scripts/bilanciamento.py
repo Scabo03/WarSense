@@ -239,9 +239,17 @@ def misure(anni):
     m["forze_avversarie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_avversarie_dopo"]["misura"] for a in ultimi])
     m["unita_proprie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_proprie_dopo"]["unita"] for a in ultimi])
     m["unita_avversarie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_avversarie_dopo"]["unita"] for a in ultimi])
+    # Il rapporto di forze sul fronte: ciò che parte contro ciò che l'avversario vi ha E vi fa accorrere — il
+    # presidio più la riserva che il suo governo chiama (incarico 37). Il solo presidio resta accanto.
+    def contro(a):
+        return a["forze_avversarie_sul_fronte"]["misura"] + (a.get("riserva_avversaria") or {}).get("misura", 0)
     m["rapporto_di_forze_sul_fronte_mediana"] = mediana(
+        [round(a["forze_partite"]["misura"] / contro(a), 2) for a in anni if a.get("campagna") and contro(a) > 0])
+    m["rapporto_di_forze_col_solo_presidio_mediana"] = mediana(
         [round(a["forze_partite"]["misura"] / a["forze_avversarie_sul_fronte"]["misura"], 2)
          for a in anni if a.get("campagna") and a["forze_avversarie_sul_fronte"]["misura"] > 0])
+    m["riserva_avversaria_mediana"] = mediana([(a.get("riserva_avversaria") or {}).get("misura", 0)
+                                              for a in anni if a.get("campagna")])
     # Le notizie.
     scelte = [a for a in anni if a.get("fronte_davvero_piu_debole") is not None]
     m["fronte_davvero_piu_debole_pct"] = quota(sum(1 for a in scelte if a["fronte_davvero_piu_debole"]), len(scelte))
@@ -440,17 +448,22 @@ def rapporto(m, specchio=None):
              for n, v in p.items() for f in [v["per_fronte"].get(fronte)] if f]))
         r.append("")
     if specchio:
-        r.append("## Lo specchio: i fronti a forze pari e a condotta pari")
+        r.append("## Lo specchio: i fronti a forze pari")
         r.append("")
-        r.append("Una campagna sola per riga di dati: le stesse forze alle due parti, e alle due parti la condotta "
-                 "dell'avversario del gioco. Dice se una mappa è vinta o persa in partenza, tolte l'abilità e le forze.")
+        r.append("Le stesse forze alle due parti. DAI DUE CAPI: il giocatore attacca col profilo di chi attacca — un "
+                 "gruppo solo, dritto sul quartier generale avversario — e l'avversario difende col suo stratega e con "
+                 "l'ufficiale di quel fronte, una volta sulla mappa com'è e una sulla mappa capovolta, dove il giocatore "
+                 "parte dal capo che nel gioco è dell'avversario. Dice se una mappa è vinta o persa in partenza da uno "
+                 "dei due capi. A CONDOTTA PARI: alle due parti lo stratega dell'avversario; dice quanto pesa stare dalla "
+                 "parte del giocatore, tolte l'abilità, le forze e la mappa.")
         r.append("")
+        nomi = {"com_e": "dal proprio capo", "capovolta": "dal capo avversario", "condotta_pari": "a condotta pari"}
         r.append(tabella(
-            ["mappa", "campagne", "vince la parte del giocatore %", "vince la parte dell'avversario %", "inverno %",
+            ["mappa", "misura", "campagne", "vince la parte del giocatore %", "vince la parte dell'avversario %", "inverno %",
              "senza battaglie %", "giornate (mediana)", "battaglie vinte dalla parte del giocatore %"],
-            [[n, s["campagne"], s["vinte_dal_giocatore_pct"], s["vinte_dall_avversario_pct"], s["inverno_pct"],
+            [[n, nomi[k], s["campagne"], s["vinte_dal_giocatore_pct"], s["vinte_dall_avversario_pct"], s["inverno_pct"],
               s["senza_battaglie_pct"], s["giornate_mediana"], s["battaglie_vinte_dal_giocatore_pct"]]
-             for n, s in specchio.items()]))
+             for n, voce in specchio.items() for k, s in voce.items() if isinstance(s, dict)]))
         r.append("")
     r.append("## Chi gioca: quanto ordina e che cosa sbaglia")
     r.append("")
@@ -536,20 +549,32 @@ def misure_dello_specchio(cartella):
     per = collections.OrderedDict()
     for riga in file.read_text(encoding="utf-8").splitlines():
         x = json.loads(riga)
-        per.setdefault(x["mappa"], []).append(x)
+        # Tre misure per mappa (incarico 37): la campagna giocata dai due capi — «com_e» e «capovolta» —, e
+        # quella a condotta pari. Le righe scritte fino all'incarico 36 sono tutte a condotta pari.
+        misura = x.get("orientamento") or "condotta_pari"
+        per.setdefault(x["mappa"], collections.OrderedDict()).setdefault(misura, []).append(x)
     esito = collections.OrderedDict()
-    for mappa, righe in per.items():
-        c = [x["campagna"] for x in righe]
-        b = [bb for x in c for bb in x["battaglie"] if bb["conclusa"]]
-        esito[mappa] = collections.OrderedDict(
-            campagne=len(c),
-            vinte_dal_giocatore_pct=quota(sum(1 for x in c if x.get("vincitore") == GIOCATORE), len(c)),
-            vinte_dall_avversario_pct=quota(sum(1 for x in c if x.get("vincitore") == AVVERSARIO), len(c)),
-            inverno_pct=quota(sum(1 for x in c if x["conclusione"] == "inverno"), len(c)),
-            senza_battaglie_pct=quota(sum(1 for x in c if not x["battaglie"]), len(c)),
-            giornate_mediana=mediana([x["giornate"] for x in c]),
-            battaglie_vinte_dal_giocatore_pct=quota(sum(1 for bb in b if bb.get("sconfitto") == AVVERSARIO), len(b)),
-            anni_con_violazioni=sum(1 for x in righe if x["violazioni"]))
+    for mappa, misure_della_mappa in per.items():
+        voce = collections.OrderedDict()
+        for misura in ("com_e", "capovolta", "condotta_pari"):
+            righe = misure_della_mappa.get(misura)
+            if not righe:
+                continue
+            c = [x["campagna"] for x in righe]
+            b = [bb for x in c for bb in x["battaglie"] if bb["conclusa"]]
+            voce[misura] = collections.OrderedDict(
+                campagne=len(c),
+                vinte_dal_giocatore_pct=quota(sum(1 for x in c if x.get("vincitore") == GIOCATORE), len(c)),
+                vinte_dall_avversario_pct=quota(sum(1 for x in c if x.get("vincitore") == AVVERSARIO), len(c)),
+                inverno_pct=quota(sum(1 for x in c if x["conclusione"] == "inverno"), len(c)),
+                senza_battaglie_pct=quota(sum(1 for x in c if not x["battaglie"]), len(c)),
+                giornate_mediana=mediana([x["giornate"] for x in c]),
+                battaglie_vinte_dal_giocatore_pct=quota(sum(1 for bb in b if bb.get("sconfitto") == AVVERSARIO), len(b)),
+                anni_con_violazioni=sum(1 for x in righe if x["violazioni"]))
+        if "com_e" in voce and "capovolta" in voce:
+            a, bb = voce["com_e"]["vinte_dal_giocatore_pct"] or 0, voce["capovolta"]["vinte_dal_giocatore_pct"] or 0
+            voce["scarto_fra_i_due_capi"] = round(abs(a - bb), 1)
+        esito[mappa] = voce
     return esito
 
 

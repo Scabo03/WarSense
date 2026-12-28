@@ -53,22 +53,25 @@ final class SalvataggiBuild33Test: XCTestCase {
         try String(contentsOf: url.appendingPathComponent("giornale.jsonl"), encoding: .utf8).split(separator: "\n").map(String.init)
     }
 
-    // MARK: - Le versioni (RDA-199; dalla build 35, RDA-200; dalla build 36, RDA-206)
+    // MARK: - Le versioni (RDA-199; dalla build 35, RDA-200; dalla build 36, RDA-206; dalla build 37, RDA-212)
 
-    /// Alla build 36 (incarico 36) i valori salgono a 0.19.0 — i fronti del regno hanno una mappa propria e
-    /// all'apertura di una campagna le caselle le dà la regola d'apertura: un regno in corso apre la campagna
-    /// dell'anno seguente su un'altra mappa —, con la 0.18.0 della build 35, la 0.17.0 della build 34 e la
-    /// 0.16.0 della build 33 fra le compatibili; gli schemi dei tre giornali non cambiano.
-    func test_incarico_36_alla_build_36_i_valori_sono_0_19_0_e_gli_schemi_2_9_e_3() throws {
-        XCTAssertEqual(valori.versione, "0.19.0")
+    /// Alla build 37 (incarico 37) i valori salgono a 0.20.0 — lo stratega di fronte, la riserva del governo
+    /// avversario, il passo delle colonne, il mantenimento a una moneta per atomo —, con la 0.19.0 della build
+    /// 36, la 0.18.0 della build 35, la 0.17.0 della build 34 e la 0.16.0 della build 33 fra le compatibili:
+    /// una battaglia e una campagna in corso proseguono con le regole con cui sono nate. Gli schemi dei
+    /// giornali di battaglia e di campagna non cambiano; quello del regno sale a 4 (si veda
+    /// `SalvataggioRegnoSchema3Test`).
+    func test_incarico_37_alla_build_37_i_valori_sono_0_20_0_e_gli_schemi_2_9_e_4() throws {
+        XCTAssertEqual(valori.versione, "0.20.0")
         XCTAssertEqual(valori.versioneEffettiva, valori.versione, "la fabbrica coincide con le proprie impronte")
+        XCTAssertTrue(valori.versioniCompatibili.contains("0.19.0"), "la 0.19.0 della build 36 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.18.0"), "la 0.18.0 della build 35 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.17.0"), "la 0.17.0 della build 34 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains(CopioniBuild33.versione), "la 0.16.0 della build 33 è fra le compatibili")
         XCTAssertFalse(valori.versioniCompatibili.contains(valori.versione), "la versione corrente non si dichiara compatibile con sé stessa")
         XCTAssertEqual(Fondazione.schemaCorrente, 2, "lo schema del giornale di battaglia non è cambiato")
         XCTAssertEqual(FondazioneCampagna.schemaCorrente, 9, "né quello del giornale di campagna")
-        XCTAssertEqual(FondazioneRegno.schemaCorrente, 3, "quello del regno è salito: assetti e regno avversario")
+        XCTAssertEqual(FondazioneRegno.schemaCorrente, 4, "quello del regno è salito: la riserva e il mantenimento")
         for fixture in [Self.campagna, Self.regno, Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagna),
                         Self.inRitirata, Self.inCorso, Self.primoTurno] {
             XCTAssertTrue(try righe(fixture).first?.contains("\"versione_valori\":\"0.16.0\"") == true, fixture.lastPathComponent)
@@ -192,7 +195,7 @@ final class SalvataggiBuild33Test: XCTestCase {
                                       versioneValori: valori.versioneEffettiva, versioniCompatibili: valori.versioniCompatibili)
                 XCTFail("un regno di schema 2 non deve riaprirsi: proseguirebbe con regole diverse (00 §15.2)")
             } catch let errore as SessioneRegno.ErroreSessione {
-                XCTAssertEqual(errore, .schemaIncompatibile(atteso: 3, trovato: 2),
+                XCTAssertEqual(errore, .schemaIncompatibile(atteso: FondazioneRegno.schemaCorrente, trovato: 2),
                                "l'incompatibilità si dichiara come tale, perché l'avvio la sappia dire")
             } catch {
                 XCTFail("la ripresa fallisce con un errore che l'avvio non sa dichiarare: \(error)")

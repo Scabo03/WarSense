@@ -135,7 +135,16 @@ public struct FondazioneRegno: Codable, Sendable {
     /// che era stato lasciato — le stesse leve producono reparti organizzati altrimenti, che in
     /// battaglia scendono in sciami diversi —: lo si DICHIARA incompatibile invece di riaprirlo con una
     /// storia alterata (00 §15.2).
-    public static let schemaCorrente = 3
+    ///
+    /// Versione 4 dal progetto d'insieme (incarico 37): il regno avversario nasce con una riserva e con i
+    /// presidi organizzati in sciami, il governo distribuisce le reclute fra la riserva e i fronti, e il
+    /// mantenimento costa una moneta l'anno per atomo. Un giornale di versione 3 si decodifica ancora, ma
+    /// rigiocato con queste regole dà un altro regno — casse più basse dal primo inverno, ordini del governo
+    /// avversario che non si possono più pagare, notizie d'altro contenuto —: lo si DICHIARA incompatibile
+    /// invece di riaprirlo con una storia alterata (00 §15.2). Le battaglie e le campagne in corso no: una
+    /// campagna prosegue con le regole con cui è nata (`RegoleDiCampagna.edizione`), passo delle colonne
+    /// compreso, e i loro giornali restano negli schemi di prima.
+    public static let schemaCorrente = 4
     /// La sola modalità di battaglia che questa versione costruisce.
     public static let modalitaASciami = "sciami"
 

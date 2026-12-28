@@ -234,20 +234,46 @@ public struct ValoriAvversari: Codable, Hashable, Sendable {
     /// ciascuna la dà la regola (01 §5.2.1.1), come per le formazioni del giocatore. Vuote nei valori che
     /// le prove costruiscono a mano senza dichiararle.
     public let forzeIniziali: [PresidioIniziale]
+    /// LA DOTTRINA DEL GOVERNO (progetto d'insieme §5.2; incarico 37): la quota di ciò che il regno recluta
+    /// che va alla RISERVA, cioè resta in patria finché una campagna non si apre su un suo fronte. Nulla nei
+    /// valori che non la dichiarano: allora non c'è riserva, e tutto ciò che si recluta va ai fronti.
+    public let quotaRiserva: Scalato?
+    /// La riserva con cui il regno avversario comincia: formazioni che non presidiano alcun fronte.
+    public let riservaIniziale: [FormazioneIniziale]
+    /// L'UFFICIALE di ciascun fronte (progetto d'insieme §5.4): l'identificatore fra quelli di `ufficiali.json`.
+    public let ufficiali: [UfficialeDiFronte]
 
-    public init(quotaEntrata: Scalato = .uno, forzeIniziali: [PresidioIniziale] = []) {
+    /// L'ufficiale che comanda un fronte.
+    public struct UfficialeDiFronte: Codable, Hashable, Sendable {
+        public let fronte: IdentificatoreDati
+        public let ufficiale: IdentificatoreDati
+        public init(fronte: IdentificatoreDati, ufficiale: IdentificatoreDati) {
+            self.fronte = fronte; self.ufficiale = ufficiale
+        }
+    }
+
+    public init(quotaEntrata: Scalato = .uno, forzeIniziali: [PresidioIniziale] = [],
+                quotaRiserva: Scalato? = nil, riservaIniziale: [FormazioneIniziale] = [],
+                ufficiali: [UfficialeDiFronte] = []) {
         self.quotaEntrata = quotaEntrata; self.forzeIniziali = forzeIniziali
+        self.quotaRiserva = quotaRiserva; self.riservaIniziale = riservaIniziale; self.ufficiali = ufficiali
     }
 
     enum CodingKeys: String, CodingKey {
         case quotaEntrata = "quota_entrata"
         case forzeIniziali = "forze_iniziali"
+        case quotaRiserva = "quota_riserva"
+        case riservaIniziale = "riserva_iniziale"
+        case ufficiali
     }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         quotaEntrata = try c.decode(Scalato.self, forKey: .quotaEntrata)
         forzeIniziali = try c.decodeIfPresent([PresidioIniziale].self, forKey: .forzeIniziali) ?? []
+        quotaRiserva = try c.decodeIfPresent(Scalato.self, forKey: .quotaRiserva)
+        riservaIniziale = try c.decodeIfPresent([FormazioneIniziale].self, forKey: .riservaIniziale) ?? []
+        ufficiali = try c.decodeIfPresent([UfficialeDiFronte].self, forKey: .ufficiali) ?? []
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -255,6 +281,14 @@ public struct ValoriAvversari: Codable, Hashable, Sendable {
         try c.encode(quotaEntrata, forKey: .quotaEntrata)
         // Omesse quando vuote: i valori che non le dichiarano si ricodificano com'erano.
         if !forzeIniziali.isEmpty { try c.encode(forzeIniziali, forKey: .forzeIniziali) }
+        try c.encodeIfPresent(quotaRiserva, forKey: .quotaRiserva)
+        if !riservaIniziale.isEmpty { try c.encode(riservaIniziale, forKey: .riservaIniziale) }
+        if !ufficiali.isEmpty { try c.encode(ufficiali, forKey: .ufficiali) }
+    }
+
+    /// L'ufficiale del fronte, se i valori lo dichiarano.
+    public func ufficiale(del fronte: IdentificatoreDati) -> IdentificatoreDati? {
+        ufficiali.first { $0.fronte == fronte }?.ufficiale
     }
 }
 
@@ -396,6 +430,12 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     public let avversari: ValoriAvversari
     /// Le notizie d'inverno sugli avversari (01 §5.9.1.7; incarico 33).
     public let notizie: ValoriNotizie
+    /// LA CHIAMATA DALLA PATRIA (progetto d'insieme §5.2; incarico 37): quante giornate di viaggio servono a
+    /// una formazione tenuta in patria per raggiungere il quartier generale del fronte, dalla giornata in cui
+    /// è chiamata. Vale per le due parti: per la riserva che il governo avversario chiama quando la campagna
+    /// si apre, e per le formazioni che il giocatore chiama a campagna aperta. Nulle nei valori che non le
+    /// dichiarano: allora nessuno può essere chiamato.
+    public let giornateDiViaggio: Int?
     /// I NOMI propri che le unità delle forze ricevono (01 §5.6.0.4): la lista chiusa e ordinata
     /// dei nomi dei gruppi, la stessa del fronte (`nomi-gruppi.json`). Non sta in `regno.json`: la
     /// legge il caricatore dal file che già la contiene, perché esista in un posto solo.
@@ -413,7 +453,9 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
                 linguette: [LinguettaDelRegno] = [LinguettaDelRegno(identificatore: "brevi", durataMinima: 1)],
                 mantenimento: ValoriMantenimento = ValoriMantenimento(quotaPerMisura: .zero, quotaMinima: 1),
                 nomiDelleUnita: [IdentificatoreDati] = [],
-                avversari: ValoriAvversari = ValoriAvversari(), notizie: ValoriNotizie = ValoriNotizie()) {
+                avversari: ValoriAvversari = ValoriAvversari(), notizie: ValoriNotizie = ValoriNotizie(),
+                giornateDiViaggio: Int? = nil) {
+        self.giornateDiViaggio = giornateDiViaggio
         self.avversari = avversari
         self.notizie = notizie
         self.stazioniPerStagione = stazioniPerStagione
@@ -448,6 +490,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case forzeIniziali = "forze_iniziali"
         case stazioniPerStagione = "stazioni_per_stagione"
         case linguette, mantenimento, avversari, notizie
+        case giornateDiViaggio = "giornate_di_viaggio"
     }
 
     /// La voce con l'identificatore dato, se esiste.
@@ -505,7 +548,8 @@ public enum CaricatoreRegno {
     public static func carica(da cartella: URL, archetipiNoti: Set<IdentificatoreDati>,
                               miglioramentiNoti: Set<IdentificatoreDati>,
                               assetti: Assetti,
-                              mappeNote: Set<IdentificatoreDati>? = nil) throws -> ValoriRegno {
+                              mappeNote: Set<IdentificatoreDati>? = nil,
+                              ufficialiNoti: Set<IdentificatoreDati>? = nil) throws -> ValoriRegno {
         let url = cartella.appendingPathComponent(nomeFile)
         guard let dati = try? Data(contentsOf: url) else {
             throw ErroreDati(chiave: "errore.dati.file_mancante", file: nomeFile)
@@ -522,7 +566,7 @@ public enum CaricatoreRegno {
         valori.nomiDelleUnita = nomi.chiavi
         valori.assetti = assetti
         try valida(valori, archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti, assetti: assetti,
-                   mappeNote: mappeNote)
+                   mappeNote: mappeNote, ufficialiNoti: ufficialiNoti)
         return valori
     }
 
@@ -532,7 +576,8 @@ public enum CaricatoreRegno {
 
     static func valida(_ valori: ValoriRegno, archetipiNoti: Set<IdentificatoreDati>,
                        miglioramentiNoti: Set<IdentificatoreDati>, assetti: Assetti,
-                       mappeNote: Set<IdentificatoreDati>? = nil) throws {
+                       mappeNote: Set<IdentificatoreDati>? = nil,
+                       ufficialiNoti: Set<IdentificatoreDati>? = nil) throws {
         let risorse = Set(Risorsa.allCases.map(\.rawValue))
         // Il calendario: almeno una giornata per stagione, o l'anno non avrebbe campagna (01 §5.9).
         guard valori.giornatePerStagione >= 1 else { throw rifiuto("giornate_per_stagione") }
@@ -675,6 +720,40 @@ public enum CaricatoreRegno {
                     else { throw rifiuto("avversari.forze_iniziali") }
                 }
             }
+        }
+        // LA DOTTRINA DEL GOVERNO AVVERSARIO E LA CHIAMATA (progetto d'insieme §5.2; incarico 37). La quota
+        // della riserva è una parte di ciò che si recluta: fra zero e uno. La riserva iniziale è fatta di
+        // formazioni coerenti come le altre. Ogni ufficiale è assegnato a un fronte che esiste, uno per
+        // fronte, ed è fra quelli noti. Il viaggio dalla patria dura almeno una giornata.
+        if let quota = valori.avversari.quotaRiserva {
+            guard quota >= .zero, quota <= .uno else { throw rifiuto("avversari.quota_riserva") }
+        }
+        for formazione in valori.avversari.riservaIniziale {
+            guard !formazione.composizione.isEmpty,
+                  formazione.composizione.allSatisfy({ $0.atomi >= 1 && archetipiNoti.contains($0.archetipo) })
+            else { throw rifiuto("avversari.riserva_iniziale") }
+            for reparto in formazione.composizione {
+                guard let ripartizione = reparto.ripartizione else { continue }
+                let negliSciami = ripartizione.reduce(0, +)
+                guard let minima = assetti.tagliaMinima(di: reparto.archetipo),
+                      ripartizione.allSatisfy({ assetti.ammette($0, per: reparto.archetipo) }),
+                      negliSciami <= reparto.atomi, reparto.atomi - negliSciami < minima
+                else { throw rifiuto("avversari.riserva_iniziale") }
+            }
+        }
+        let comandi = valori.avversari.ufficiali
+        if !comandi.isEmpty {
+            let noti = Set(valori.fronti.map(\.identificatore))
+            guard comandi.allSatisfy({ noti.contains($0.fronte) }),
+                  Set(comandi.map(\.fronte)).count == comandi.count else { throw rifiuto("avversari.ufficiali") }
+            if let ufficialiNoti {
+                guard comandi.allSatisfy({ ufficialiNoti.contains($0.ufficiale) }) else {
+                    throw rifiuto("avversari.ufficiali")
+                }
+            }
+        }
+        if let viaggio = valori.giornateDiViaggio {
+            guard viaggio >= 1 else { throw rifiuto("giornate_di_viaggio") }
         }
         // Le forze iniziali: almeno una formazione armata, o nessuna campagna potrebbe concludersi
         // altrimenti che per annientamento immediato; reparti con atomi positivi e archetipi noti.

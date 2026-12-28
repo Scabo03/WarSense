@@ -93,10 +93,17 @@ struct ModalitaASciami: ModalitaDelleCorse {
     func campagna(fronte: FronteDelRegno, stato: StatoRegno, profilo: Profilo, sorte: Sorte,
                   varianti: [Variante], conTraccia: Bool) throws -> CampagnaGiocata {
         let avversarie = stato.regnoAvversario?.forze(sul: fronte.identificatore)
-        var scenario = try PonteRegnoCampagna.scenario(
-            delFronte: MotoreRegno.base(del: fronte), forze: stato.forze, avversarie: avversarie,
-            calendario: CalendarioDiCampagna(anno: stato.anno, giornatePerStagione: valoriRegno.giornatePerStagione),
-            valori: valoriCampagna)
+        var scenario: ScenarioCampagna
+        if varianti.contains(.regoleDiPrima) {
+            scenario = try PonteRegnoCampagna.scenario(
+                delFronte: MotoreRegno.base(del: fronte), forze: stato.forze, avversarie: avversarie,
+                calendario: CalendarioDiCampagna(anno: stato.anno, giornatePerStagione: valoriRegno.giornatePerStagione),
+                valori: valoriCampagna)
+        } else {
+            scenario = try PonteRegnoCampagna.scenario(delFronte: MotoreRegno.base(del: fronte),
+                                                       fronte: fronte.identificatore, regno: stato,
+                                                       valoriRegno: valoriRegno, valori: valoriCampagna)
+        }
         var violazioni = Set<String>()
         if let avversarie {
             violazioni.formUnion(sonda.controllaLeForzeAvversarie(scenario: scenario, avversarie: avversarie)
@@ -107,6 +114,7 @@ struct ModalitaASciami: ModalitaDelleCorse {
         for variante in varianti {
             switch variante {
             case .aperturaInOrdineDElenco: scenario = CampagnaASciami.aperturaInOrdineDElenco(scenario)
+            case .regoleDiPrima: break
             }
         }
         let giocata = try campagnaASciami.gioca(scenario: scenario, profilo: profilo, sorte: sorte, anno: stato.anno,
@@ -267,7 +275,8 @@ struct MotoreDelleCorse: Sendable {
                     }
                     let quando = arrivo == Notizia.arrivoDiPrimavera ? primaDelComando : stato
                     if let avversario = quando.regnoAvversario {
-                        violazioni.formUnion(sonda.controllaLeNotizie(arrivate, avversario: avversario, fronti: fronti)
+                        violazioni.formUnion(sonda.controllaLeNotizie(arrivate, avversario: avversario, fronti: fronti,
+                                                                      quotaRiserva: valori.avversari.quotaRiserva)
                             .map(SondaInvariantiRegno.codice(di:)))
                     }
                 }
@@ -297,6 +306,11 @@ struct MotoreDelleCorse: Sendable {
             let scelta = scegliIlFronte(stato: stato, profilo: profilo, sorte: sorte, forzato: fronteForzato)
             var campagna: CampagnaDellaCorsa?
             var forzeSulFronte = MisuraDelleForze.nulla
+            var riservaAvversaria: MisuraDelleForze?
+            if let avversario = stato.regnoAvversario, valori.avversari.quotaRiserva != nil {
+                let chiamabile = avversario.riserva.scelte(Set(avversario.riserva.nomiDiChiSiPuoChiamare)).consistenzaInArmi
+                riservaAvversaria = MisuraDelleForze(misura: chiamabile.misura, unita: chiamabile.unita)
+            }
             var davveroPiuDebole: Bool?
             var ferma = false
             if let fronte = scelta.fronte {
@@ -332,7 +346,8 @@ struct MotoreDelleCorse: Sendable {
                 tipo: Self.tipoAnno, modalita: modalita.identificatore, profilo: base.identificatore, seme: seme,
                 bivio: bivio, ramo: ramo, anno: anno, fronte: scelta.fronte?.identificatore,
                 sceltaDelFronte: scelta.come, fronteDavveroPiuDebole: davveroPiuDebole, forzeProprie: forzeProprie,
-                forzeAvversarie: forzeAvversarie, forzeAvversarieSulFronte: forzeSulFronte, forzePartite: forzePartite,
+                forzeAvversarie: forzeAvversarie, forzeAvversarieSulFronte: forzeSulFronte,
+                riservaAvversaria: riservaAvversaria, forzePartite: forzePartite,
                 unitaTenuteInPatria: tenuteInPatria, campagna: campagna, entrata: 0, mantenimento: 0, sciolti: 0,
                 misuraSciolta: 0, scioltiAvversari: 0, misuraScioltaAvversaria: 0, leveOrdinate: 0, misuraReclutata: 0,
                 miglioramentiOrdinati: 0, mantenimentiOrdinati: 0, ordiniDelGoverno: 0, notizie: [],
@@ -430,7 +445,9 @@ struct MotoreDelleCorse: Sendable {
             if let avversario = stato.regnoAvversario {
                 riga.forzeAvversarieDopo = modalita.misura(avversario.regno.forze)
                 for indice in notizie.indices {
-                    notizie[indice].vero = avversario.forze(sul: notizie[indice].fronte).consistenzaInPrimavera.misura
+                    notizie[indice].vero = notizie[indice].fronte == Notizia.riserva
+                        ? avversario.riserva.consistenzaInArmi.misura
+                        : avversario.forze(sul: notizie[indice].fronte).consistenzaInPrimavera.misura
                 }
             }
             riga.notizie = notizie

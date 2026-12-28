@@ -179,7 +179,8 @@ final class CaricamentoRegnoTest: XCTestCase {
                        .mantieniMiglioramento(miglioramento: "addestramento_mirato"))
         XCTAssertEqual(valori.linguette.map(\.identificatore), ["lunghi", "medi", "brevi"])
         XCTAssertEqual(valori.linguette.map(\.durataMinima), [5, 3, 1])
-        XCTAssertEqual(valori.mantenimento, ValoriMantenimento(quotaPerMisura: Scalato(millesimi: 400), quotaMinima: 1))
+        XCTAssertEqual(valori.mantenimento, ValoriMantenimento(quotaPerMisura: Scalato(millesimi: 1000), quotaMinima: 1),
+                       "una moneta l'anno per atomo (incarico 37)")
         XCTAssertEqual(valori.durataMassima, 13,
                        "una stazione più tre stagioni di quattro: ordinata all'ultima stazione matura con l'inverno")
         // I nomi sono quelli del fronte, nello stesso ordine: la lista esiste in un posto solo.

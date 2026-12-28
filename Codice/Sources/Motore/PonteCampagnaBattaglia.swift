@@ -66,7 +66,14 @@ public enum PonteCampagnaBattaglia {
             primoOccupante: battaglia.primoOccupante, imboscata: battaglia.daImboscata,
             deckGiocatore: deck(battaglia.gruppoGiocatore),
             deckAvversario: deck(battaglia.gruppoAvversario),
-            ufficialeAvversario: modello.ufficialeAvversario, fase: modello.fase)
+            ufficialeAvversario: ufficiale(per: stato, modello: modello), fase: modello.fase)
+    }
+
+    /// L'UFFICIALE AVVERSARIO di una battaglia nata in campagna (progetto d'insieme §5.4; incarico 37): quello
+    /// del fronte, quando la campagna lo dichiara — lo stesso che muove i gruppi sulla mappa è il tattico
+    /// delle sue battaglie (chiude S24e) —; altrimenti quello del modello, com'era.
+    public static func ufficiale(per stato: StatoCampagna, modello: Modello) -> IdentificatoreDati? {
+        stato.regole?.ufficiale ?? modello.ufficialeAvversario
     }
 
     // MARK: - Ritorno: battaglia → campagna (01 §15)

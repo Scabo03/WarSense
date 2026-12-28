@@ -8,6 +8,9 @@ public enum CaricatoreCampagna {
     /// La cartella delle mappe dentro l'albero dei valori.
     public static let cartellaMappe = "Mappe"
 
+    /// Il file dei valori dello stratega di fronte (incarico 37).
+    public static let fileDelloStratega = "stratega-campagna.json"
+
     public static func carica(da cartella: URL) throws -> ValoriCampagna {
         let decoder = JSONDecoder()
 
@@ -63,7 +66,7 @@ public enum CaricatoreCampagna {
         }
         // La soglia del volume è un divisore: almeno uno, o il costo dividerebbe per
         // zero (01 §5.6.3.2). È provvisoria come i pesi, ma il minimo di uno è fisso.
-        guard marcia.sogliaVolumePerGiornoAggiuntivo >= 1 else {
+        guard marcia.sogliaVolumePerGiornoAggiuntivo >= 1, (marcia.sogliaVolumeDellaPrimaEdizione ?? 1) >= 1 else {
             throw ErroreDati(chiave: "errore.dati.costo_marcia_incoerente",
                              file: "marcia-campagna.json")
         }
@@ -152,9 +155,23 @@ public enum CaricatoreCampagna {
             throw ErroreDati(chiave: "errore.dati.elenco_vuoto", file: cartellaMappe)
         }
 
+        // Lo stratega di fronte (progetto d'insieme §5.3; incarico 37). Il file può mancare nelle cartelle di
+        // valori che le prove compongono a mano: allora non c'è stratega. Se c'è dev'essere coerente: una
+        // memoria non negativa, le due soglie della fama ordinate, i raggi non negativi.
+        var stratega: ValoriStratega?
+        if FileManager.default.fileExists(atPath: cartella.appendingPathComponent(fileDelloStratega).path) {
+            let letto = try leggi(ValoriStratega.self, fileDelloStratega)
+            guard letto.memoriaGiornate >= 0, letto.sogliaIntraprendente <= letto.sogliaIrruente,
+                  letto.raggioDiCopertura >= 0,
+                  [letto.prudente, letto.intraprendente, letto.irruente].allSatisfy({ $0.raggioSortita >= 0 }) else {
+                throw ErroreDati(chiave: "errore.dati.stratega_incoerente", file: fileDelloStratega)
+            }
+            stratega = letto
+        }
+
         return ValoriCampagna(formatiMappa: formati, mappe: mappe,
                               nomiGruppi: nomi.chiavi, marcia: marcia, conoscenza: conoscenza,
-                              condotta: condotta, ricognizione: ricognizione, presa: presa)
+                              condotta: condotta, ricognizione: ricognizione, presa: presa, stratega: stratega)
     }
 
     /// Coerenza di una mappa (05 §7.8): formato noto, caselle dentro i confini e

@@ -110,11 +110,18 @@ public struct EsitoCampagna: Hashable, Codable, Sendable {
     /// che li accoglie; qui c'è chi li accoglie, per la dichiarazione di conclusione e il registro della
     /// patria. Nulli se nessuno rientra così, e nelle righe scritte prima, che si rileggono identiche.
     public let rientratiInPatria: [RientroNelleForze]?
+    /// Ciò che resta della RISERVA che il governo avversario aveva chiamato su quel fronte (progetto d'insieme
+    /// §5.2; incarico 37): torna alla riserva, non al presidio. Nulla nell'esito di una campagna nata prima
+    /// della seconda edizione delle regole, e nelle righe scritte prima, che si rileggono identiche; non
+    /// nulla — anche se vuota — nell'esito di una campagna della seconda edizione, in cui la riserva e le
+    /// reclute d'estate e d'autunno dell'avversario sono partite per il fronte.
+    public let riservaAvversaria: ForzeDelRegno?
 
     public init(fronte: IdentificatoreDati, anno: Int, modo: ConclusioneCampagna.Modo, vincitore: Parte?,
                 giornate: Int, battaglieVinte: Int, battagliePerse: Int, superstiti: ForzeDelRegno,
                 superstitiAvversari: ForzeDelRegno? = nil, conoscenza: ConoscenzaDelFronte? = nil,
-                rientratiInPatria: [RientroNelleForze]? = nil) {
+                rientratiInPatria: [RientroNelleForze]? = nil, riservaAvversaria: ForzeDelRegno? = nil) {
+        self.riservaAvversaria = riservaAvversaria
         self.superstitiAvversari = superstitiAvversari; self.conoscenza = conoscenza
         self.rientratiInPatria = rientratiInPatria
         self.fronte = fronte; self.anno = anno; self.modo = modo; self.vincitore = vincitore
@@ -299,6 +306,14 @@ public struct Notizia: Hashable, Codable, Sendable {
 
     /// L'arrivo che segue la quarta schermata: le notizie con cui comincia la primavera.
     public static let arrivoDiPrimavera = MomentoDellAnno.stazioniInvernali + 1
+
+    /// Il nome che una notizia porta al posto del fronte quando dice LA RISERVA (progetto d'insieme §5.2;
+    /// incarico 37): ciò che il regno avversario tiene in patria in armi, e che accorrerà dove una campagna
+    /// si apre. Non è un fronte, e nessun fronte può chiamarsi così.
+    public static let riserva: IdentificatoreDati = "riserva"
+
+    /// Vero se la notizia dice la riserva, e non un fronte.
+    public var eDellaRiserva: Bool { fronte == Self.riserva }
 }
 
 /// IL REGNO AVVERSARIO (01 §5.9.1.8, §14.7; A §5.3; piano del regno, tappa 3; incarico 33): UNO, con
@@ -329,6 +344,12 @@ public struct RegnoAvversario: Hashable, Codable, Sendable {
     /// Le forze che presidiano quel fronte.
     public func forze(sul fronte: IdentificatoreDati) -> ForzeDelRegno {
         regno.forze.scelte(unita(sul: fronte))
+    }
+
+    /// LA RISERVA (progetto d'insieme §5.2; incarico 37): le unità che non presidiano alcun fronte e che il
+    /// regno tiene in patria, finché il governo non le chiama dove una campagna si apre.
+    public var riserva: ForzeDelRegno {
+        regno.forze.scelte(Set(regno.forze.nomiDelleUnitaInPatria.filter { presidi[$0] == nil }))
     }
 
     /// Ciò che la campagna dell'anno ha fatto sapere su quel fronte.

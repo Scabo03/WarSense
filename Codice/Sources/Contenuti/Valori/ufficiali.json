@@ -14,5 +14,29 @@
   "tendenza_accerchiamento": 0.6,
   "propensione_imboscata": 0.6,
   "propensione_ritirata": 0.7
+ },
+ {
+  "identificatore": "ardan",
+  "propensione_attacco": 0.7,
+  "tolleranza_perdite": 0.4,
+  "tendenza_accerchiamento": 0.3,
+  "propensione_imboscata": 0.4,
+  "propensione_ritirata": 0.8
+ },
+ {
+  "identificatore": "velko",
+  "propensione_attacco": 0.55,
+  "tolleranza_perdite": 0.4,
+  "tendenza_accerchiamento": 0.3,
+  "propensione_imboscata": 0.7,
+  "propensione_ritirata": 0.8
+ },
+ {
+  "identificatore": "tisa",
+  "propensione_attacco": 0.85,
+  "tolleranza_perdite": 0.4,
+  "tendenza_accerchiamento": 0.3,
+  "propensione_imboscata": 0.2,
+  "propensione_ritirata": 0.8
  }
 ]

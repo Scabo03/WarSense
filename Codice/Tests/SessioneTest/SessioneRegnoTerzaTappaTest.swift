@@ -60,11 +60,12 @@ final class SessioneRegnoTerzaTappaTest: XCTestCase {
         var giornale = try righe(cartella)
         XCTAssertTrue(giornale[1].contains(#""comandoRegno":{"comando":{"attendiInverno""#), giornale[1])
         let delGoverno = giornale.dropFirst(2)
-        XCTAssertEqual(delGoverno.count, 3)
+        // Col mantenimento a una moneta per atomo (incarico 37) al governo resta di che pagare una leva.
+        XCTAssertEqual(delGoverno.count, 1)
         XCTAssertTrue(delGoverno.allSatisfy { $0.contains(#""ordineDelGoverno""#) })
         XCTAssertTrue(giornale[2].contains(#""voce":"leva_fanteria_leggera""#), giornale[2])
         stato = await sessione.stato
-        XCTAssertEqual(stato.regnoAvversario?.regno.lavori.count, 3)
+        XCTAssertEqual(stato.regnoAvversario?.regno.lavori.count, 1)
         XCTAssertTrue(stato.lavori.isEmpty, "gli ordini del governo non sono lavori del giocatore")
         // Il giocatore ordina, annulla e azzera: le righe del governo restano dove sono.
         _ = try await sessione.esegui(.ordina(voce: "leva_fanteria_leggera", bersaglio: nil))
@@ -75,10 +76,10 @@ final class SessioneRegnoTerzaTappaTest: XCTestCase {
         let azzerate = try await sessione.azzeraSpese()
         XCTAssertEqual(azzerate, 1)
         giornale = try righe(cartella)
-        XCTAssertEqual(giornale.count, 5, "la fondazione, l'inverno e i tre ordini del governo")
-        XCTAssertEqual(giornale.filter { $0.contains(#""ordineDelGoverno""#) }.count, 3)
+        XCTAssertEqual(giornale.count, 3, "la fondazione, l'inverno e l'ordine del governo")
+        XCTAssertEqual(giornale.filter { $0.contains(#""ordineDelGoverno""#) }.count, 1)
         stato = await sessione.stato
-        XCTAssertEqual(stato.regnoAvversario?.regno.lavori.count, 3, "l'annullamento non tocca ciò che il governo ha ordinato")
+        XCTAssertEqual(stato.regnoAvversario?.regno.lavori.count, 1, "l'annullamento non tocca ciò che il governo ha ordinato")
         do { try await sessione.annullaSpesa(); XCTFail("non c'è più nulla da ritirare") }
         catch let errore as SessioneRegno.ErroreSessione { XCTAssertEqual(errore, .nienteDaRitirare) }
         // Fino alla primavera, e un secondo inverno.
@@ -88,7 +89,7 @@ final class SessioneRegnoTerzaTappaTest: XCTestCase {
         let improntaViva = await sessione.impronta()
         stato = await sessione.stato
         XCTAssertEqual(stato.anno, 2)
-        XCTAssertEqual(stato.notizie.map(\.arrivo), [2, 2, 2])
+        XCTAssertEqual(stato.notizie.map(\.arrivo), [2, 2, 2, 2], "una per fronte, e la riserva")
         // Ripresa dal giornale: lo stesso stato, impronta per impronta.
         let ripresa = try await ripresa(cartella)
         let improntaRipresa = await ripresa.impronta()
@@ -106,7 +107,7 @@ final class SessioneRegnoTerzaTappaTest: XCTestCase {
         _ = try await sessione.esegui(.attendiInverno)
         let file = cartella.appendingPathComponent(SessioneRegno.nomeGiornale)
         var giornale = try righe(cartella)
-        XCTAssertEqual(giornale.count, 5)
+        XCTAssertEqual(giornale.count, 3)
         // Si aggiungono a mano venti leve di cavalleria: il regno avversario non ha di che pagarle.
         let ultima = giornale.count
         for indice in 0..<20 {
@@ -121,9 +122,10 @@ final class SessioneRegnoTerzaTappaTest: XCTestCase {
         }
     }
 
-    /// LA CAMPAGNA CHE IL REGNO APRE SI TROVA DAVANTI IL PRESIDIO DEL REGNO AVVERSARIO (RDA-163): il primo
-    /// anno è lo scenario di sempre; dopo un inverno, sul fronte che il governo ha rinforzato, i gruppi
-    /// armati avversari sono due.
+    /// LA CAMPAGNA CHE IL REGNO APRE SI TROVA DAVANTI IL PRESIDIO DEL REGNO AVVERSARIO (RDA-163), e dalla
+    /// seconda edizione delle regole (progetto d'insieme §5.2, §5.4; incarico 37) l'ufficiale di quel fronte e
+    /// la riserva che il governo avversario vi chiama: dopo un inverno le reclute sono andate alla riserva, e
+    /// arrivano con lei dopo le giornate di viaggio.
     func test_RDA_163_la_campagna_aperta_dal_regno_trova_il_presidio_del_regno_avversario() async throws {
         let cartella = try slot()
         let sessione = try await nuova(cartella)
@@ -140,9 +142,17 @@ final class SessioneRegnoTerzaTappaTest: XCTestCase {
         let campagna = try XCTUnwrap(aperta.campagna)
         let sulFronte = await campagna.stato
         let avversari = sulFronte.gruppiOrdinati.filter { $0.parte == .avversario }
-        XCTAssertEqual(avversari.filter { $0.categoria.eArmata }.count, 2, "il presidio rinforzato: due gruppi armati")
+        XCTAssertEqual(avversari.filter { $0.categoria.eArmata }.count, 1, "dalla prima giornata, il presidio")
         XCTAssertEqual(avversari.reduce(0) { $0 + $1.atomiTotali },
                        presidio.sulFronteInPrimavera.reduce(0) { $0 + $1.atomiTotali })
+        XCTAssertEqual(sulFronte.regole?.edizione, RegoleDiCampagna.edizioneCorrente)
+        XCTAssertEqual(sulFronte.regole?.ufficiale, "ardan", "l'ufficiale che i valori danno al fronte del guado")
+        let inArrivo = (sulFronte.arriviInAttesa ?? []).filter { $0.diChi == .avversario }
+        XCTAssertEqual(inArrivo.count, 1, "la riserva, chiamata all'apertura")
+        XCTAssertEqual(inArrivo.first?.giorno, 6, "cinque giornate di viaggio")
+        let riserva = try XCTUnwrap(stato.regnoAvversario).riserva
+        XCTAssertGreaterThan(riserva.consistenzaInArmi.misura, 36, "con le reclute dell'inverno")
+        XCTAssertEqual(inArrivo.first?.composizione.reduce(0) { $0 + $1.atomi }, riserva.consistenzaInArmi.misura)
         let dopo = await sessione.stato
         XCTAssertEqual(dopo.regnoAvversario?.regno.campagna, .aperta(fronte: "guado"))
     }

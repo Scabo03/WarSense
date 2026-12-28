@@ -253,6 +253,34 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
     /// I nomi delle unità, nell'ordine in cui stanno.
     public var nomiDelleUnita: [IdentificatoreDati] { formazioni.map(\.nome) }
 
+    // MARK: - La riserva e la chiamata (progetto d'insieme §5.2; incarico 37)
+
+    /// I nomi delle unità tenute in patria, nell'ordine in cui stanno.
+    public var nomiDelleUnitaInPatria: [IdentificatoreDati] { formazioni.filter(\.inPatria).map(\.nome) }
+
+    /// I nomi delle unità che partono con la campagna dell'anno, dalla prima giornata o a campagna aperta.
+    public var nomiDiChiParteConLaCampagna: [IdentificatoreDati] {
+        formazioni.filter(\.parteConLaCampagna).map(\.nome)
+    }
+
+    /// I nomi delle unità che una CHIAMATA dalla patria può portare al fronte adesso: quelle in armi che ci
+    /// sono già, o che arrivano con la primavera.
+    public var nomiDiChiSiPuoChiamare: [IdentificatoreDati] {
+        formazioni.filter { $0.categoria.eArmata && ($0.arrivo == nil || $0.arrivo == .primavera) }.map(\.nome)
+    }
+
+    /// La misura in armi di un'unità: nella modalità a sciami gli atomi, se la formazione è armata; zero
+    /// se non lo è o se non esiste.
+    public func misuraInArmi(di unita: IdentificatoreDati) -> Int {
+        formazioni.first { $0.nome == unita && $0.categoria.eArmata }?.atomiTotali ?? 0
+    }
+
+    /// La consistenza di tutte le unità in armi, dovunque siano e quando arrivino.
+    public var consistenzaInArmi: Consistenza {
+        let armate = formazioni.filter { $0.categoria.eArmata }
+        return Consistenza(misura: armate.reduce(0) { $0 + $1.atomiTotali }, unita: armate.count)
+    }
+
     /// I NOMI INTERNI del regno avversario: tanti quanti ne servono, perché le sue unità stanno su più
     /// fronti e la lista chiusa dei nomi parlati non basterebbe. Non si dicono a nessuno (02 §6.4.1) e
     /// non entrano in una campagna: lì i gruppi avversari prendono un nome della lista chiusa.

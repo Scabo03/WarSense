@@ -164,7 +164,7 @@ public struct SondaInvariantiRegno: Sendable {
         func atomi(_ reparti: [Reparto]) -> Int { reparti.reduce(0) { $0 + $1.atomi } }
         let rientrati = (campagna.rientratiInPatria ?? []).filter { $0.parte == .giocatore }.reduce(0) { $0 + $1.atomi }
         let sulFronte = campagna.gruppiOrdinati.filter { $0.parte == .giocatore }.reduce(0) { $0 + atomi($1.composizione) }
-        let inArrivo = (campagna.arriviInAttesa ?? []).reduce(0) { $0 + atomi($1.composizione) }
+        let inArrivo = (campagna.arriviInAttesa ?? []).filter { $0.diChi == .giocatore }.reduce(0) { $0 + atomi($1.composizione) }
         guard Self.atomi(esito.superstiti) == sulFronte + inArrivo + rientrati,
               (esito.rientratiInPatria ?? []).reduce(0, { $0 + atomi($1.composizione) }) == rientrati
         else { return [.rientratiNonAccolti] }
@@ -205,36 +205,110 @@ public struct SondaInvariantiRegno: Sendable {
                                              esito: EsitoCampagna) -> [Violazione] {
         guard let era = prima.regnoAvversario, let ora = dopo.regnoAvversario,
               let tornati = esito.superstitiAvversari else { return [] }
-        let partiti = era.forze(sul: esito.fronte).formazioni
-            .filter { !$0.inPatria && ($0.arrivo == nil || $0.arrivo == .primavera) }
+        // Chi era partito per quel fronte. Fino alla build 36: il presidio di primavera. Dalla seconda
+        // edizione delle regole (incarico 37), che l'esito dichiara portando la riserva: anche le reclute
+        // d'estate e d'autunno del presidio, e la riserva in armi che il governo ha chiamato.
+        let seconda = esito.riservaAvversaria != nil
+        var partiti = era.forze(sul: esito.fronte).formazioni
+            .filter { !$0.inPatria && (seconda ? $0.arrivo != .inverno : ($0.arrivo == nil || $0.arrivo == .primavera)) }
             .reduce(0) { $0 + $1.atomiTotali }
-        let conservati = Self.atomi(ora.regno.forze) == Self.atomi(era.regno.forze) - partiti + Self.atomi(tornati)
+        func dellaRiserva(_ regno: RegnoAvversario) -> [FormazioneDelRegno] {
+            regno.regno.forze.formazioni.filter { regno.presidi[$0.nome] == nil && $0.inPatria }
+        }
+        var tornatiInTutto = Self.atomi(tornati)
+        if let riserva = esito.riservaAvversaria {
+            partiti += dellaRiserva(era).filter { $0.categoria.eArmata && ($0.arrivo == nil || $0.arrivo == .primavera) }
+                .reduce(0) { $0 + $1.atomiTotali }
+            tornatiInTutto += Self.atomi(riserva)
+        }
+        let conservati = Self.atomi(ora.regno.forze) == Self.atomi(era.regno.forze) - partiti + tornatiInTutto
         let altriFronti = Set(era.presidi.values).subtracting([esito.fronte])
         let altriIntatti = altriFronti.allSatisfy { era.forze(sul: $0) == ora.forze(sul: $0) }
-        let presidiati = Set(ora.regno.forze.formazioni.map(\.nome)) == Set(ora.presidi.keys)
-        return conservati && altriIntatti && presidiati ? [] : [.ritornoAvversarioNonConservato]
+        // Ogni unità presidia un fronte, oppure è della riserva: tenuta in patria, senza un fronte.
+        let presidiati = Set(ora.regno.forze.formazioni.map(\.nome))
+            == Set(ora.presidi.keys).union(dellaRiserva(ora).map(\.nome))
+        // La riserva che torna resta riserva: nessuna sua formazione presidia un fronte dopo il rientro.
+        let riservaIntatta = !seconda
+            || dellaRiserva(ora).reduce(0) { $0 + $1.atomiTotali }
+                == dellaRiserva(era).reduce(0) { $0 + $1.atomiTotali }
+                   - dellaRiserva(era).filter { $0.categoria.eArmata && ($0.arrivo == nil || $0.arrivo == .primavera) }
+                       .reduce(0) { $0 + $1.atomiTotali }
+                   + Self.atomi(esito.riservaAvversaria ?? .vuote)
+        return conservati && altriIntatti && presidiati && riservaIntatta ? [] : [.ritornoAvversarioNonConservato]
     }
 
     /// LE NOTIZIE (01 §5.9.1.7): ciascuna dichiara un intervallo che contiene ciò che descrive — gli
     /// atomi armati che il regno avversario avrà su quel fronte in primavera per come stanno le cose
     /// adesso, contati qui per conto proprio: il presidio che c'è, più le leve già ordinate pronte in
     /// primavera sul fronte dove il regno è più debole — e nessuna dichiara un numero solo.
+    ///
+    /// Dove il regno avversario tiene una RISERVA (`quotaRiserva`; incarico 37) le leve di ciascuna stagione,
+    /// una formazione per stagione nell'ordine delle stagioni, vanno alla riserva o a un fronte secondo la
+    /// regola del governo, rifatta qui per conto proprio: alla riserva finché la riserva è sotto la quota di
+    /// tutto ciò che il regno ha in armi, altrimenti al fronte più debole; e prima di tutto al fronte rimasto
+    /// senza nulla in armi. La riserva ha la sua notizia, col nome `Notizia.riserva`: ciò che è tenuto in
+    /// patria in armi, più le leve che vi andranno.
     public func controllaLeNotizie(_ notizie: [Notizia], avversario: RegnoAvversario,
-                                   fronti: [IdentificatoreDati]) -> [Violazione] {
+                                   fronti: [IdentificatoreDati], quotaRiserva: Scalato? = nil) -> [Violazione] {
         var atomi: [IdentificatoreDati: Int] = [:], formazioni: [IdentificatoreDati: Int] = [:]
         for fronte in fronti {
             let armati = Self.armatiInPrimavera(avversario.forze(sul: fronte))
             atomi[fronte] = armati.atomi; formazioni[fronte] = armati.formazioni
         }
-        var leveDiPrimavera = 0
-        for lavoro in avversario.regno.lavori where lavoro.pronto == .primavera {
-            if case .reclutaReparto(_, let reclutati) = lavoro.effetto { leveDiPrimavera += reclutati }
+        // Le leve per stagione: ciascuna stagione dà una formazione nuova.
+        var levePerStagione: [(stagione: Stagione, atomi: Int)] = []
+        for stagione in Stagione.allCases {
+            var reclutati = 0
+            for lavoro in avversario.regno.lavori where lavoro.pronto == stagione {
+                if case .reclutaReparto(_, let quanti) = lavoro.effetto { reclutati += quanti }
+            }
+            if reclutati > 0 { levePerStagione.append((stagione, reclutati)) }
         }
-        // Le leve di una stagione sono una formazione nuova, che va dove il regno è più debole.
-        if leveDiPrimavera > 0, let debole = fronti.min(by: { (atomi[$0] ?? 0) < (atomi[$1] ?? 0) }) {
-            atomi[debole, default: 0] += leveDiPrimavera
-            formazioni[debole, default: 0] += 1
+        let riservaDiOggi = avversario.regno.forze.formazioni
+            .filter { avversario.presidi[$0.nome] == nil && $0.inPatria && $0.categoria.eArmata }
+        var atomiDellaRiserva = riservaDiOggi.reduce(0) { $0 + $1.atomiTotali }
+        var formazioniDellaRiserva = riservaDiOggi.count
+        var riservaPronta = riservaDiOggi.filter { $0.arrivo == nil || $0.arrivo == .primavera }
+        // Tutto ciò che il regno ha in armi, con le leve ordinate: è la base della quota.
+        let totaleInArmi = avversario.regno.forze.formazioni.filter { $0.categoria.eArmata }.reduce(0) { $0 + $1.atomiTotali }
+            + levePerStagione.reduce(0) { $0 + $1.atomi }
+        // Prima di ogni quota, ogni fronte ha un presidio: il fronte rimasto senza nulla in armi riceve la
+        // leva di primavera, se c'è, e altrimenti la formazione più grande della riserva che c'è già.
+        if quotaRiserva != nil {
+            for fronte in fronti where (formazioni[fronte] ?? 0) == 0 {
+                if let posto = levePerStagione.firstIndex(where: { $0.stagione == .primavera }) {
+                    atomi[fronte] = levePerStagione[posto].atomi
+                    formazioni[fronte] = 1
+                    levePerStagione.remove(at: posto)
+                } else if let grande = riservaPronta.max(by: { ($0.atomiTotali, $1.nome) < ($1.atomiTotali, $0.nome) }) {
+                    atomi[fronte] = grande.atomiTotali
+                    formazioni[fronte] = 1
+                    riservaPronta.removeAll { $0.nome == grande.nome }
+                    atomiDellaRiserva -= grande.atomiTotali
+                    formazioniDellaRiserva -= 1
+                } else {
+                    break
+                }
+            }
         }
+        for leva in levePerStagione {
+            var vaAllaRiserva = false
+            if let quota = quotaRiserva {
+                vaAllaRiserva = Int64(atomiDellaRiserva) * Scalato.fattore < quota.grezzo * Int64(totaleInArmi)
+            }
+            if vaAllaRiserva {
+                // La riserva conta tutto ciò che il regno tiene in patria in armi, quando arrivi.
+                atomiDellaRiserva += leva.atomi
+                formazioniDellaRiserva += 1
+            } else if let debole = fronti.min(by: { (atomi[$0] ?? 0) < (atomi[$1] ?? 0) }), leva.stagione == .primavera {
+                // Chi va a un fronte va al più debole; nella consistenza di primavera entra soltanto la leva
+                // di primavera.
+                atomi[debole, default: 0] += leva.atomi
+                formazioni[debole, default: 0] += 1
+            }
+        }
+        atomi[Notizia.riserva] = atomiDellaRiserva
+        formazioni[Notizia.riserva] = formazioniDellaRiserva
         var v: [Violazione] = []
         for notizia in notizie {
             guard let veri = atomi[notizia.fronte], let vere = formazioni[notizia.fronte] else {
@@ -629,7 +703,11 @@ public struct BancoRegno: Sendable {
         /// Gli atomi armati del presidio di ciascun fronte alla primavera che segue.
         public let atomiInPrimavera: [String: Int]
         public let formazioniInPrimavera: [String: Int]
+        /// Gli atomi in armi della riserva alla primavera che segue (progetto d'insieme §5.2; incarico 37):
+        /// assenti dove il regno avversario non tiene una riserva.
+        public var riservaInPrimavera: Int?
         enum CodingKeys: String, CodingKey {
+            case riservaInPrimavera = "riserva_in_primavera"
             case atomiSulFronte = "atomi_sul_fronte"
             case formazioniSulFronte = "formazioni_sul_fronte"
             case atomiRientrati = "atomi_rientrati"
@@ -751,7 +829,8 @@ public struct BancoRegno: Sendable {
                     }
                 }
                 // Le notizie appena arrivate sono vere per lo stato che descrivono, e nessuna è certa.
-                violazioni.formUnion(sonda.controllaLeNotizie(giocate, avversario: avversario, fronti: fronti)
+                violazioni.formUnion(sonda.controllaLeNotizie(giocate, avversario: avversario, fronti: fronti,
+                                                              quotaRiserva: motoreRegno.valori.avversari.quotaRiserva)
                     .map(SondaInvariantiRegno.codice(di:)))
                 return misurate
             }
@@ -833,16 +912,19 @@ public struct BancoRegno: Sendable {
                 // Ciò che il regno avversario di quel fronte manda in campo (RDA-163), contato qui per
                 // conto proprio: deve essere ciò che lo scenario porta, atomo per atomo.
                 let avversarie = stato.regnoAvversario?.forze(sul: fronte.identificatore)
-                let scenario = try PonteRegnoCampagna.scenario(
-                    delFronte: base, forze: stato.forze, avversarie: avversarie,
-                    calendario: CalendarioDiCampagna(anno: stato.anno,
-                                                     giornatePerStagione: motoreRegno.valori.giornatePerStagione),
-                    valori: valoriCampagna)
+                // Lo scenario è quello che il gioco costruisce (incarico 37): l'edizione delle regole, l'ufficiale
+                // del fronte e la riserva che il governo avversario chiama, dove i valori li dichiarano.
+                let scenario = try PonteRegnoCampagna.scenario(delFronte: base, fronte: fronte.identificatore,
+                                                               regno: stato, valoriRegno: motoreRegno.valori,
+                                                               valori: valoriCampagna)
                 if let avversarie {
                     violazioni.formUnion(sonda.controllaLeForzeAvversarie(scenario: scenario, avversarie: avversarie)
                         .map(SondaInvariantiRegno.codice(di:)))
                     atomiAvversariSulFronte = SondaInvariantiRegno.armatiInPrimavera(avversarie).atomi
+                    // Le formazioni armate che il fronte si trova davanti: il presidio dalla prima giornata, e
+                    // ciò che arriva a campagna aperta — la riserva, le reclute dell'estate e dell'autunno.
                     formazioniAvversarieSulFronte = scenario.gruppiAvversario.filter { $0.categoria == "armato" }.count
+                        + scenario.arriviAvversari.filter { $0.categoria == "armato" }.count
                 }
                 let (partita, statoCampagna) = try misura.giocaConStato(
                     scenario: scenario, formato: fronte.identificatore, condotta: condotta,
@@ -1010,6 +1092,9 @@ public struct BancoRegno: Sendable {
                     atomiSulFronte: atomiAvversariSulFronte, formazioniSulFronte: formazioniAvversarieSulFronte,
                     atomiRientrati: atomiAvversariRientrati, ordiniDelGoverno: ordiniDelGoverno,
                     atomiInPrimavera: atomiInPrimavera, formazioniInPrimavera: formazioniInPrimavera)
+                if motoreRegno.valori.avversari.quotaRiserva != nil {
+                    annoGiocato.avversari?.riservaInPrimavera = stato.regnoAvversario?.riserva.consistenzaInArmi.misura
+                }
                 annoGiocato.notizie = notizieDellInverno
             }
             if gruppiRientrati + gruppiAvversariRientrati > 0 {

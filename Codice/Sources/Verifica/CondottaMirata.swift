@@ -24,7 +24,7 @@ extension MisuraFrequenzaBattaglie {
         func marcia(verso meta: Cella) -> ComandoCampagna? {
             let giornate = MotoreCampagna.giornate(
                 verso: meta, volumeColonna: motore.volume(di: gruppo), mappa: stato.mappa,
-                marcia: motore.valoriCampagna.marcia, evitando: noti.subtracting([meta, gruppo.posizione]))
+                marcia: motore.marcia(per: stato), evitando: noti.subtracting([meta, gruppo.posizione]))
             var migliore: (comando: ComandoCampagna, giornate: Int)?
             for casella in stato.griglia.vicini(di: gruppo.posizione).sorted() {
                 guard let resto = giornate[casella], let comando = vista.comandoDiMarcia(per: gruppo.id, a: casella),

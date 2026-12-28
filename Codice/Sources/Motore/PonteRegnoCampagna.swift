@@ -70,10 +70,21 @@ public enum PonteRegnoCampagna {
     /// chiude S32a); le altre prendono le caselle che seguono, nell'ordine in cui il regno le conserva.
     /// L'ordine dei gruppi nello scenario — e quindi dei loro identificatori — resta quello del regno:
     /// cambia soltanto chi sta in quale casella.
+    ///
+    /// LA SECONDA EDIZIONE DELLE REGOLE (progetto d'insieme §5.2, §5.4, §7; incarico 37). Chi costruisce lo
+    /// scenario per il gioco di oggi dichiara l'`edizione`, e con essa: l'`ufficiale` che comanda il fronte;
+    /// la `riserva` che il governo avversario chiama all'apertura della campagna, che arriva al suo quartier
+    /// generale dopo le `giornateDiViaggio`, riunita in una formazione sola; e le reclute avversarie
+    /// d'estate e d'autunno, che arrivano con la prima giornata della loro stagione come quelle del
+    /// giocatore (chiude S31m). Senza edizione lo scenario è quello della build 36.
     public static func scenario(delFronte base: ScenarioCampagna, forze: ForzeDelRegno,
                                 avversarie: ForzeDelRegno? = nil,
                                 calendario: CalendarioDiCampagna,
-                                valori: ValoriCampagna) throws -> ScenarioCampagna {
+                                valori: ValoriCampagna,
+                                edizione: Int? = nil,
+                                ufficiale: IdentificatoreDati? = nil,
+                                riserva: ForzeDelRegno? = nil,
+                                giornateDiViaggio: Int? = nil) throws -> ScenarioCampagna {
         guard case .sciami(let tutte, _) = forze else { throw Errore.forzeDiAltraModalita }
         var nemiche: [FormazioneDelRegno]? = avversarie.map { $0.sulFronteInPrimavera }
         if let nemiche, !nemiche.contains(where: { $0.categoria.eArmata }) {
@@ -96,6 +107,40 @@ public enum PonteRegnoCampagna {
         }
         let mappa = MappaCampagna(definizione: definizione, formato: formato)
         let griglia = mappa.griglia
+
+        func dichiarata(_ categoria: CategoriaFormazione) -> (String, Int?, Int?, Int?) {
+            switch categoria {
+            case .armato: return ("armato", nil, nil, nil)
+            case .ricognizione(let competenza): return ("ricognizione", competenza, nil, nil)
+            case .nonArmata(let carico, let sogliaProtezione): return ("non_armata", nil, carico, sogliaProtezione)
+            }
+        }
+
+        // GLI ARRIVI DELL'AVVERSARIO (incarico 37), nelle campagne della seconda edizione. Le sue reclute
+        // d'estate e d'autunno, con la regola del giocatore; e la RISERVA chiamata dal suo governo, che
+        // arriva riunita in una formazione sola dopo le giornate di viaggio. I nomi sono quelli interni del
+        // suo regno: la fabbrica dà a chi arriva un nome della lista chiusa.
+        var arriviAvversari: [ScenarioCampagna.ArrivoProgrammato] = []
+        let secondaEdizione = (edizione ?? 1) >= 2
+        if secondaEdizione, let avversarie {
+            for formazione in avversarie.formazioni where !formazione.inPatria {
+                guard let stagione = formazione.arrivo, stagione != .primavera,
+                      let posizione = Stagione.operative.firstIndex(of: stagione) else { continue }
+                let (categoria, competenza, carico, soglia) = dichiarata(formazione.categoria)
+                arriviAvversari.append(.init(giorno: posizione * calendario.giornatePerStagione + 1, nome: formazione.nome,
+                                             composizione: formazione.composizione.map(ScenarioCampagna.RepartoIniziale.init),
+                                             categoria: categoria, competenza: competenza, carico: carico,
+                                             sogliaProtezione: soglia))
+            }
+        }
+        if secondaEdizione, let riserva, let viaggio = giornateDiViaggio {
+            let armate = riserva.formazioni.filter { $0.categoria.eArmata && ($0.arrivo == nil || $0.arrivo == .primavera) }
+            if let prima = armate.first {
+                arriviAvversari.append(.init(giorno: viaggio + 1, nome: prima.nome,
+                                             composizione: armate.flatMap(\.composizione).map(ScenarioCampagna.RepartoIniziale.init),
+                                             riserva: true))
+            }
+        }
 
         // Il tetto: le caselle della mappa, e i nomi della lista chiusa che restano all'avversario
         // dopo quelli che il regno tiene per sé (01 §5.6.0.4). Oltre il tetto delle caselle le
@@ -149,18 +194,10 @@ public enum PonteRegnoCampagna {
         // I nomi: devono bastare ai gruppi avversari. Senza un regno avversario confluiscono le
         // armate del giocatore, come sempre; con un regno avversario confluisce per prima un'armata
         // di chi ne ha di più — a parità dell'avversario —, e poi di chi ancora può.
-        while nomiLiberi() < (nemiche?.count ?? base.gruppiAvversario.count) {
+        while nomiLiberi() < (nemiche?.count ?? base.gruppiAvversario.count) + arriviAvversari.count {
             if let elenco = nemiche, armate(elenco) >= armate(formazioni), confluisconoLeAvversarie() { continue }
             if confluisconoLeProprie() { continue }
             guard confluisconoLeAvversarie() else { break }
-        }
-
-        func dichiarata(_ categoria: CategoriaFormazione) -> (String, Int?, Int?, Int?) {
-            switch categoria {
-            case .armato: return ("armato", nil, nil, nil)
-            case .ricognizione(let competenza): return ("ricognizione", competenza, nil, nil)
-            case .nonArmata(let carico, let sogliaProtezione): return ("non_armata", nil, carico, sogliaProtezione)
-            }
         }
 
         var gruppi: [ScenarioCampagna.GruppoIniziale] = []
@@ -215,7 +252,28 @@ public enum PonteRegnoCampagna {
                                 calendario: calendario,
                                 nomiRiservati: restano.map(\.nome),
                                 arrivi: arrivi,
-                                regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione))
+                                regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione,
+                                                         edizione: edizione, ufficiale: secondaEdizione ? ufficiale : nil),
+                                arriviAvversari: arriviAvversari)
+    }
+
+    /// LO SCENARIO DELLA CAMPAGNA DELL'ANNO COME LO DÀ IL GIOCO DI OGGI (incarico 37): dal regno e dai suoi
+    /// valori si ricavano le forze che partono, il presidio avversario di quel fronte, la sua riserva, le
+    /// giornate di viaggio, l'ufficiale, e l'edizione corrente delle regole. È la via di chi fa nascere una
+    /// campagna dal regno — la Sessione, il programma di verifica —, perché nessuno dei due ricomponga a mano
+    /// ciò che il regno sa.
+    public static func scenario(delFronte base: ScenarioCampagna, fronte: IdentificatoreDati, regno stato: StatoRegno,
+                                valoriRegno: ValoriRegno, valori: ValoriCampagna) throws -> ScenarioCampagna {
+        let avversario = stato.regnoAvversario
+        return try scenario(
+            delFronte: base, forze: stato.forze,
+            avversarie: avversario?.forze(sul: fronte),
+            calendario: CalendarioDiCampagna(anno: stato.anno, giornatePerStagione: valoriRegno.giornatePerStagione),
+            valori: valori,
+            edizione: valori.stratega == nil ? nil : RegoleDiCampagna.edizioneCorrente,
+            ufficiale: valoriRegno.avversari.ufficiale(del: fronte),
+            riserva: avversario?.riserva,
+            giornateDiViaggio: valoriRegno.giornateDiViaggio)
     }
 
     /// LA REGOLA D'APERTURA (01 §5.2.1.1; incarico 36): a ciascuna formazione, nell'ordine dato, la sua
@@ -249,7 +307,7 @@ public enum PonteRegnoCampagna {
             sulFronte[gruppo.nome] = .init(casella: gruppo.posizione, composizione: gruppo.composizione)
         }
         return SituazioneDelFronte(sulFronte: sulFronte,
-                                   inArrivo: Set((stato.arriviInAttesa ?? []).map(\.nome)))
+                                   inArrivo: Set((stato.arriviInAttesa ?? []).filter { $0.diChi == .giocatore }.map(\.nome)))
     }
 
     /// L'esito che una campagna CONCLUSA porta al regno; nulla se la campagna non è conclusa o non
@@ -272,7 +330,7 @@ public enum PonteRegnoCampagna {
                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
             rientrati: rientrati.filter { $0.parte == .giocatore }, assetti: assetti)
         var superstiti = tornati
-        for arrivo in stato.arriviInAttesa ?? [] {
+        for arrivo in stato.arriviInAttesa ?? [] where arrivo.diChi == .giocatore {
             superstiti.append(FormazioneDelRegno(nome: arrivo.nome, categoria: arrivo.categoria,
                                                  composizione: arrivo.composizione,
                                                  arrivo: calendario.stagione(del: arrivo.giorno)))
@@ -287,18 +345,39 @@ public enum PonteRegnoCampagna {
         // di ogni categoria. Tornano al regno avversario di quel fronte, che li rinomina per posizione.
         // Coi loro uomini che avevano lasciato il fronte, con la stessa regola (01 §4.10.2): rientrano nel
         // regno avversario, e chi li accoglie non si dichiara, perché i nomi avversari non si dicono.
-        let avversari = ForzeDelRegno.coiRientrati(
+        // Nelle campagne della seconda edizione (incarico 37) i gruppi venuti dalla RISERVA tornano alla
+        // riserva, a parte: li si riconosce dal nome che la campagna ha annotato. Con loro, e con gli altri,
+        // tornano gli arrivi avversari che la campagna non ha fatto in tempo a ricevere.
+        let dellaRiserva = Set(stato.riservaAvversaria ?? [])
+        var avversari = ForzeDelRegno.coiRientrati(
             stato.gruppiOrdinati
-                .filter { $0.parte == .avversario }
+                .filter { $0.parte == .avversario && !dellaRiserva.contains($0.nome) }
                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
-            rientrati: rientrati.filter { $0.parte == .avversario }, assetti: assetti).formazioni
+            rientrati: rientrati.filter { $0.parte == .avversario && !dellaRiserva.contains($0.nome) },
+            assetti: assetti).formazioni
+        var riserva: [FormazioneDelRegno] = stato.gruppiOrdinati
+            .filter { $0.parte == .avversario && dellaRiserva.contains($0.nome) }
+            .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione, inPatria: true) }
+        // Gli uomini di un gruppo della riserva che non formava più uno sciame tornano anch'essi alla riserva.
+        for rientro in rientrati where rientro.parte == .avversario && dellaRiserva.contains(rientro.nome) {
+            riserva.append(FormazioneDelRegno(nome: rientro.nome, categoria: rientro.categoria,
+                                              composizione: rientro.composizione.map { $0.con(ripartizione: nil) },
+                                              inPatria: true))
+        }
+        for arrivo in stato.arriviInAttesa ?? [] where arrivo.diChi == .avversario {
+            let formazione = FormazioneDelRegno(nome: arrivo.nome, categoria: arrivo.categoria,
+                                                composizione: arrivo.composizione,
+                                                inPatria: dellaRiserva.contains(arrivo.nome))
+            if dellaRiserva.contains(arrivo.nome) { riserva.append(formazione) } else { avversari.append(formazione) }
+        }
         return EsitoCampagna(fronte: fronte, anno: calendario.anno, modo: conclusione.modo,
                              vincitore: conclusione.vincitore, giornate: conclusione.giorno,
                              battaglieVinte: vinte, battagliePerse: perse,
                              superstiti: .sciami(formazioni: superstiti, prossimoNome: 0),
                              superstitiAvversari: .sciami(formazioni: avversari, prossimoNome: 0),
                              conoscenza: conoscenza(da: stato, conclusione: conclusione),
-                             rientratiInPatria: rientri.isEmpty ? nil : rientri)
+                             rientratiInPatria: rientri.isEmpty ? nil : rientri,
+                             riservaAvversaria: stato.secondaEdizione ? .sciami(formazioni: riserva, prossimoNome: 0) : nil)
     }
 
     /// CIÒ CHE LA CAMPAGNA HA FATTO SAPERE del regno avversario (01 §5.9.1.7), letto sullo stato alla
@@ -346,11 +425,16 @@ public enum PonteRegnoCampagna {
     /// (RDA-163; incarico 36): le formazioni nell'ordine dichiarato, coi nomi interni, e per ciascun nome
     /// il fronte che presidia. È la via del gioco; quella qui sopra resta alle prove che danno a un
     /// fronte una base con uno schieramento avversario fisso.
-    public static func avversarioIniziale(dichiarato presidi: [PresidioIniziale], nomi: [IdentificatoreDati]) throws
+    ///
+    /// LA RISERVA INIZIALE (progetto d'insieme §5.2; incarico 37) segue i presidi nell'elenco: non presidia
+    /// alcun fronte, ed è tenuta in patria.
+    public static func avversarioIniziale(dichiarato presidi: [PresidioIniziale], riserva: [FormazioneIniziale] = [],
+                                          nomi: [IdentificatoreDati]) throws
         -> (forze: ForzeDelRegno, presidi: [IdentificatoreDati: IdentificatoreDati]) {
-        let forze = try ForzeDelRegno.iniziali(presidi.map(\.formazione), nomi: nomi)
+        var forze = try ForzeDelRegno.iniziali(presidi.map(\.formazione) + riserva, nomi: nomi)
         var fronteDi: [IdentificatoreDati: IdentificatoreDati] = [:]
         for (indice, presidio) in presidi.enumerated() { fronteDi[nomi[indice]] = presidio.fronte }
+        for indice in riserva.indices { forze = forze.destinando(nomi[presidi.count + indice], alFronte: false) }
         return (forze, fronteDi)
     }
 

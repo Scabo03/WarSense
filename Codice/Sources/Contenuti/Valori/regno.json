@@ -9,17 +9,27 @@
  "premio_battaglia_vinta": 0.1,
  "premio_campagna_vinta": 0.5,
  "base_leva": { "denaro": 5, "uomini": 1, "metalli": 1, "materiale": 0, "animali": 1 },
- "mantenimento": { "quota_per_misura": 0.4, "quota_minima": 1 },
+ "mantenimento": { "quota_per_misura": 1, "quota_minima": 1 },
+ "giornate_di_viaggio": 5,
  "avversari": {
   "quota_entrata": 1,
+  "quota_riserva": 0.5,
+  "riserva_iniziale": [
+   { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12] }, { "archetipo": "cavalleria_manovrata", "atomi": 6, "ripartizione": [6] } ] }
+  ],
+  "ufficiali": [
+   { "fronte": "guado", "ufficiale": "ardan" },
+   { "fronte": "istmo", "ufficiale": "velko" },
+   { "fronte": "pianura_lunga", "ufficiale": "tisa" }
+  ],
   "forze_iniziali": [
-   { "fronte": "guado", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18 }, { "archetipo": "fanteria_pesante", "atomi": 8 } ] },
+   { "fronte": "guado", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 8, "ripartizione": [8] } ] },
    { "fronte": "guado", "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
    { "fronte": "guado", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] },
-   { "fronte": "istmo", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_pesante", "atomi": 24 }, { "archetipo": "cavalleria_manovrata", "atomi": 12 } ] },
+   { "fronte": "istmo", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12] }, { "archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6] } ] },
    { "fronte": "istmo", "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
    { "fronte": "istmo", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] },
-   { "fronte": "pianura_lunga", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18 }, { "archetipo": "fanteria_pesante", "atomi": 8 } ] },
+   { "fronte": "pianura_lunga", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 8, "ripartizione": [8] } ] },
    { "fronte": "pianura_lunga", "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
    { "fronte": "pianura_lunga", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] }
   ]

@@ -355,12 +355,34 @@ public struct MotoreCampagna: Sendable {
         return celle
     }
 
+    /// IL PROPRIO QUARTIER GENERALE RIFORNISCE CHI GLI STA ATTORNO (progetto d'insieme §7.2; incarico 37): è
+    /// l'origine dei rifornimenti (01 §5.2.1), e chi sta sulla sua casella o in una delle otto attorno non
+    /// resta senza viveri, come attorno a una fortezza (01 §5.2.2.6) — finché un gruppo armato dell'altra
+    /// parte non lo occupa. Vale per le due parti, nelle campagne nate con la seconda edizione delle regole.
+    public func nellaZonaDelProprioQuartierGenerale(_ gruppo: Gruppo, stato: StatoCampagna) -> Bool {
+        guard stato.secondaEdizione else { return false }
+        return Self.nellaZonaDelQuartierGenerale(gruppo.posizione, di: gruppo.parte, stato: stato)
+    }
+
+    /// La geometria della zona: la casella del quartier generale di quella parte e le otto attorno, se
+    /// nessun gruppo armato dell'altra parte lo occupa.
+    public static func nellaZonaDelQuartierGenerale(_ casella: Cella, di parte: Parte, stato: StatoCampagna) -> Bool {
+        let qg = stato.mappa.quartierGenerale(di: parte)
+        guard max(abs(qg.riga - casella.riga), abs(qg.colonna - casella.colonna)) <= 1 else { return false }
+        return !stato.quartierGeneraleOccupato(su: qg, da: parte.avversaria)
+    }
+
+    /// Vero se il gruppo è rifornito da una zona: una struttura, oppure il proprio quartier generale.
+    public func rifornitoDaUnaZona(_ gruppo: Gruppo, stato: StatoCampagna) -> Bool {
+        inZonaDiRifornimento(gruppo.posizione, stato: stato) || nellaZonaDelProprioQuartierGenerale(gruppo, stato: stato)
+    }
+
     /// Vero se il rifornimento del gruppo è tagliato (01 §5.2.2.2): forze OSTILI alla
     /// sua parte in una delle caselle alle spalle. In una zona di rifornimento il taglio
     /// non produce effetto (01 §5.2.2.6): la zona vince sul taglio, e un gruppo in zona
     /// non risulta mai tagliato (invariante).
     public func rifornimentoTagliato(di gruppo: Gruppo, stato: StatoCampagna) -> Bool {
-        guard !inZonaDiRifornimento(gruppo.posizione, stato: stato) else { return false }
+        guard !rifornitoDaUnaZona(gruppo, stato: stato) else { return false }
         let ostili = caselleOstili(a: gruppo.parte, stato: stato)
         return caselleAlleSpalle(di: gruppo, mappa: stato.mappa).contains(where: ostili.contains)
     }
@@ -370,7 +392,7 @@ public struct MotoreCampagna: Sendable {
     /// è la condizione ordinaria e restituisce nil, perché non si annuncia (02 §8.7).
     public func statoDiRifornimento(di gruppo: Gruppo, stato: StatoCampagna) -> StatoRifornimento? {
         if gruppo.sostaDovuta > 0 { return .inSosta(giorniDovuti: gruppo.sostaDovuta) }
-        if inZonaDiRifornimento(gruppo.posizione, stato: stato) { return .inZona }
+        if rifornitoDaUnaZona(gruppo, stato: stato) { return .inZona }
         if gruppo.turniSenzaProvviste > 0 { return .senzaProvviste(giorno: gruppo.turniSenzaProvviste) }
         return nil
     }
@@ -461,7 +483,44 @@ public struct MotoreCampagna: Sendable {
             for cella in caselleOsservate(da: parte, stato: stato) { memoria[cella] = 0 }
             stato.conoscenza[parte] = memoria
         }
+        ricordaLeFormazioni(&stato)
         return []
+    }
+
+    /// Vero se l'avversario SA ORA dov'è quel gruppo del giocatore: lo osserva, e non è appostato senza essere
+    /// stato scoperto (01 §5.11.1); oppure è il gruppo che gli occupa il quartier generale, che sa sempre
+    /// (01 §5.18.3.3). È la sola porta da cui una posizione del giocatore arriva all'avversario.
+    func notaAllAvversario(_ g: Gruppo, stato: StatoCampagna) -> Bool {
+        let confermata = g.ordineImboscata
+            ? stato.imboscateScoperte[.avversario]?.contains(g.posizione) == true
+            : osservata(g.posizione, da: .avversario, stato: stato)
+        return confermata || stato.quartierGeneraleOccupato(su: g.posizione, da: .giocatore)
+    }
+
+    /// LA MEMORIA DELLO STRATEGA (progetto d'insieme §5.3; incarico 37): passo di fine giornata, dentro la
+    /// conoscenza. Ogni formazione del giocatore che l'avversario sa ora dov'è si ricorda lì, con la
+    /// giornata; un ricordo la cui casella l'avversario osserva senza più trovarvi nessuno si cancella —
+    /// sa che non c'è più —; e un ricordo più vecchio delle giornate dei valori si perde. Soltanto nelle
+    /// campagne della seconda edizione, e soltanto se i valori dichiarano lo stratega.
+    func ricordaLeFormazioni(_ stato: inout StatoCampagna) {
+        guard stato.secondaEdizione, let stratega = valoriCampagna.stratega else { return }
+        var ricordi = stato.ricordiAvversari ?? []
+        let viste = caselleOsservate(da: .avversario, stato: stato)
+        var noti = Set<IdGruppo>()
+        for g in stato.gruppi(di: .giocatore) where notaAllAvversario(g, stato: stato) {
+            noti.insert(g.id)
+            let ricordo = RicordoDiFormazione(gruppo: g.id, casella: g.posizione, giorno: stato.giorno,
+                                              armata: g.categoria.eArmata)
+            if let posto = ricordi.firstIndex(where: { $0.gruppo == g.id }) { ricordi[posto] = ricordo }
+            else { ricordi.append(ricordo) }
+        }
+        ricordi.removeAll { ricordo in
+            if noti.contains(ricordo.gruppo) { return false }
+            if viste.contains(ricordo.casella) { return true }
+            return stato.giorno - ricordo.giorno >= stratega.memoriaGiornate
+        }
+        ricordi.sort { $0.gruppo < $1.gruppo }
+        if !ricordi.isEmpty || stato.ricordiAvversari != nil { stato.ricordiAvversari = ricordi }
     }
 
     // MARK: - La vista ristretta dell'avversario (01 §5.6.11, §5.11.1, RDA-114)
@@ -480,24 +539,49 @@ public struct MotoreCampagna: Sendable {
         var volumi: [IdGruppo: Int64] = [:]
         for g in propri { volumi[g.id] = volume(di: g) }
         var note = Set<Cella>()
+        var notiPerId = Set<IdGruppo>()
         for g in stato.gruppi.values where g.parte == .giocatore {
             // Un gruppo del giocatore APPOSTATO resta occulto per l'avversario (01 §5.11.1,
             // incarico 21): non entra fra le note — l'avversario decide sulla propria conoscenza e
             // vi può cadere — finché i propri esploratori non lo SCOPRONO. Scoperto, l'avversario lo
             // tratta come ostacolo e ne sta alla larga (aggiramento). Un gruppo non appostato entra
-            // fra le note appena l'avversario lo osserva, come sempre (incarico 18).
-            let confermata = g.ordineImboscata
-                ? stato.imboscateScoperte[.avversario]?.contains(g.posizione) == true
-                : osservata(g.posizione, da: .avversario, stato: stato)
-            // Il proprio quartier generale occupato lo sa sempre (01 §5.18.3.3), come il giocatore.
-            if confermata || stato.quartierGeneraleOccupato(su: g.posizione, da: .giocatore) {
+            // fra le note appena l'avversario lo osserva, come sempre (incarico 18). Il proprio quartier
+            // generale occupato lo sa sempre (01 §5.18.3.3), come il giocatore.
+            if notaAllAvversario(g, stato: stato) {
                 note.insert(g.posizione)
+                notiPerId.insert(g.id)
             }
         }
-        return VistaAvversario(mappa: stato.mappa, marcia: valoriCampagna.marcia,
+        return VistaAvversario(mappa: stato.mappa, marcia: marcia(per: stato),
                                condotta: valoriCampagna.condotta,
                                gruppiPropri: propri, volumi: volumi,
-                               formazioniGiocatoreNote: note, presa: presaNota(stato, note: note))
+                               formazioniGiocatoreNote: note, presa: presaNota(stato, note: note),
+                               stratega: vistaDelloStratega(stato, notiPerId: notiPerId))
+    }
+
+    /// CIÒ CHE LO STRATEGA DI FRONTE RICEVE in più della vista (progetto d'insieme §5.3, §8.2; incarico 37):
+    /// l'ufficiale del fronte coi suoi valori, la giornata, le giornate della presa, e i RICORDI — le
+    /// formazioni ARMATE del giocatore che l'avversario non osserva ora ma ha osservato, con le giornate
+    /// passate da allora. Nulla se la campagna non è della seconda edizione, se i valori non dichiarano lo
+    /// stratega, o se il fronte non ha un ufficiale noto: allora decide la condotta a pesi.
+    func vistaDelloStratega(_ stato: StatoCampagna, notiPerId: Set<IdGruppo>) -> VistaAvversario.Stratega? {
+        guard let regole = stato.regole, regole.secondaEdizione, let valoriStratega = valoriCampagna.stratega,
+              let id = regole.ufficiale, let ufficiale = valori.ufficiali[id] else { return nil }
+        var ricordate: [Cella: Int] = [:]
+        for ricordo in stato.ricordiAvversari ?? [] where ricordo.armata && !notiPerId.contains(ricordo.gruppo) {
+            let eta = max(1, stato.giorno - ricordo.giorno)
+            ricordate[ricordo.casella] = min(ricordate[ricordo.casella] ?? eta, eta)
+        }
+        let prossimoArrivo = (stato.arriviInAttesa ?? []).filter { $0.diChi == .avversario && $0.categoria.eArmata }
+            .map { max(0, $0.giorno - stato.giorno) }.min()
+        // Le caselle attorno al quartier generale del giocatore in cui chi sta è rifornito comunque (§7.2):
+        // geografia e regola pubblica, più ciò che l'avversario sa del proprio occupare quel quartier generale.
+        let qgGiocatore = stato.mappa.quartierGenerale(di: .giocatore)
+        let zonaAttiva = !stato.quartierGeneraleOccupato(su: qgGiocatore, da: .avversario)
+        return VistaAvversario.Stratega(valori: valoriStratega, ufficiale: ufficiale, giorno: stato.giorno,
+                                        giornatePerLaPresa: regole.giornatePerLaPresa, ricordate: ricordate,
+                                        giornateAlProssimoArrivo: prossimoArrivo,
+                                        zonaDelQuartierGeneraleNemicoAttiva: zonaAttiva)
     }
 
     /// Ciò che l'avversario sa della presa dei quartieri generali (01 §5.18.3): il proprio occupato, e il
@@ -590,7 +674,15 @@ public struct MotoreCampagna: Sendable {
                               parte: Parte = .giocatore, stato: StatoCampagna) -> Int {
         let volumeColonna = stato.occupante(di: partenza, parte: parte).map(volume(di:)) ?? 0
         return Self.costoInGiorni(da: partenza, a: arrivo, volumeColonna: volumeColonna,
-                                  mappa: stato.mappa, marcia: valoriCampagna.marcia)
+                                  mappa: stato.mappa, marcia: marcia(per: stato))
+    }
+
+    /// I valori della marcia CHE VALGONO PER QUESTA CAMPAGNA: una campagna prosegue con le regole con cui è
+    /// nata, e il passo delle colonne è una di quelle (progetto d'insieme §7.3; incarico 37). Chiunque calcoli
+    /// un costo di marcia su uno stato passa di qui, sicché il motore, la vista e le condotte contano gli
+    /// stessi giorni.
+    public func marcia(per stato: StatoCampagna) -> ValoriMarcia {
+        stato.secondaEdizione ? valoriCampagna.marcia : valoriCampagna.marcia.dellaPrimaEdizione
     }
 
     /// Il nucleo PURO del costo in giorni (01 §5.6.3.2): funzione soltanto della
@@ -988,7 +1080,8 @@ public struct MotoreCampagna: Sendable {
             // Gli ARRIVI DALLA PATRIA di questa giornata (01 §5.2.1; incarico 31): raggiungono il
             // quartier generale all'apertura, dopo il cambio di stagione che li porta. Un gruppo
             // appena arrivato attende una decisione, e la giornata non si chiude da sé.
-            eventi.append(contentsOf: Self.consegnaGliArrivi(&stato))
+            let raggio = valoriCampagna.conoscenza.raggioOsservazione
+            eventi.append(contentsOf: Self.consegnaGliArrivi(&stato, raggioDiOsservazione: raggio))
         }
         return eventi
     }
@@ -1019,13 +1112,13 @@ public struct MotoreCampagna: Sendable {
     /// libera. Una campagna nata prima della build 33, che non dichiara regole, conserva l'ordine di
     /// allora — a parità di distanza il solo ordine di lettura —, o rigiocandola le reclute
     /// entrerebbero altrove.
-    public static func casellaDiArrivo(_ stato: StatoCampagna) -> Cella? {
+    public static func casellaDiArrivo(_ stato: StatoCampagna, parte: Parte = .giocatore) -> Cella? {
         var occupate = Set(stato.gruppi.values.map(\.posizione)).union(stato.forzeNemiche)
-        for gruppo in stato.gruppi.values where gruppo.parte == .giocatore {
+        for gruppo in stato.gruppi.values where gruppo.parte == parte {
             if let meta = gruppo.marcia?.destinazione { occupate.insert(meta) }
         }
         guard stato.regole == nil else {
-            return stato.mappa.caselleDallaPatria(di: .giocatore).first { !occupate.contains($0) }
+            return stato.mappa.caselleDallaPatria(di: parte).first { !occupate.contains($0) }
         }
         let quartierGenerale = stato.mappa.quartierGenerale(di: .giocatore)
         let griglia = stato.griglia
@@ -1043,20 +1136,36 @@ public struct MotoreCampagna: Sendable {
     /// deciso adesso — e si annuncia. Un arrivo per cui non c'è una casella libera attende la
     /// giornata successiva. Funzione dello stato soltanto: la usa la fabbrica per la prima
     /// giornata e l'apertura di ogni giornata successiva.
-    static func consegnaGliArrivi(_ stato: inout StatoCampagna) -> [EventoCampagna] {
+    ///
+    /// Gli arrivi dell'AVVERSARIO (incarico 37) — la riserva che il suo governo ha chiamato, le sue reclute
+    /// d'estate e d'autunno — entrano con la stessa regola, dalla parte del suo quartier generale. Il
+    /// giocatore lo viene a sapere soltanto se osserva la casella in cui entrano: allora è un avvistamento
+    /// come ogni altro, annunciato e nel registro; altrimenti nulla lo rivela (01 §5.6.11).
+    public static func consegnaGliArrivi(_ stato: inout StatoCampagna, raggioDiOsservazione: Int? = nil) -> [EventoCampagna] {
         guard let attesa = stato.arriviInAttesa, !attesa.isEmpty else { return [] }
         var eventi: [EventoCampagna] = []
         var restano: [ArrivoInAttesa] = []
         for arrivo in attesa {
-            guard arrivo.giorno <= stato.giorno, let casella = casellaDiArrivo(stato) else {
+            guard arrivo.giorno <= stato.giorno, let casella = casellaDiArrivo(stato, parte: arrivo.diChi) else {
                 restano.append(arrivo)
                 continue
             }
             let id = IdGruppo(stato.prossimoIdGruppo)
-            stato.gruppi[id] = Gruppo(id: id, parte: .giocatore, nome: arrivo.nome, posizione: casella,
+            stato.gruppi[id] = Gruppo(id: id, parte: arrivo.diChi, nome: arrivo.nome, posizione: casella,
                                       composizione: arrivo.composizione, categoria: arrivo.categoria,
                                       azioneSpesa: false)
             stato.prossimoIdGruppo += 1
+            guard arrivo.diChi == .giocatore else {
+                let griglia = stato.griglia
+                if let raggio = raggioDiOsservazione, stato.gruppi.values.contains(where: {
+                    $0.parte == .giocatore && griglia.distanza($0.posizione, casella) <= raggio }) {
+                    stato.registro.append(VoceRegistro(numero: stato.prossimoNumeroVoce, giorno: stato.giorno,
+                                                       fatto: .formazioneAvversariaAvvistata(casella: casella)))
+                    stato.prossimoNumeroVoce += 1
+                    eventi.append(.formazioneAvversariaAvvistata(casella: casella))
+                }
+                continue
+            }
             stato.registro.append(VoceRegistro(numero: stato.prossimoNumeroVoce, giorno: stato.giorno,
                                                fatto: .arrivoDallaPatria(gruppo: arrivo.nome, casella: casella)))
             stato.prossimoNumeroVoce += 1
@@ -1092,14 +1201,25 @@ public struct MotoreCampagna: Sendable {
     /// dell'annientamento simultaneo — vince il giocatore: è il vantaggio nascosto di 01 §15.2.5, e la
     /// sua voce di dati lo spegne anche qui (S28f, chiuso dall'incarico 32). Vero se ha concluso ora.
     private func concludiPerAnnientamentoSeServe(_ stato: inout StatoCampagna,
-                                                 _ eventi: inout [EventoCampagna]) -> Bool {
+                                                 _ eventi: inout [EventoCampagna],
+                                                 vincitoreDellaBattaglia: Parte) -> Bool {
         guard stato.conclusione == nil, let calendario = stato.calendario else { return false }
         let vincitore: Parte
         switch (stato.gruppiArmati(di: .giocatore) == 0, stato.gruppiArmati(di: .avversario) == 0) {
         case (false, false): return false
         case (false, true): vincitore = .giocatore
         case (true, false): vincitore = .avversario
-        case (true, true): vincitore = valori.vantaggi.annientamentoSimultaneoAlGiocatore ? .giocatore : .avversario
+        case (true, true):
+            // NESSUNA DELLE DUE PARTI HA PIÙ GRUPPI ARMATI. Dalla seconda edizione delle regole il fronte è
+            // di chi ha vinto la battaglia che li ha tolti (progetto d'insieme §7.1; incarico 37): fino alla
+            // build 36 andava al giocatore in ogni caso, anche quando quella battaglia l'aveva perduta (S33k).
+            // L'annientamento simultaneo DENTRO la battaglia resta al giocatore (01 §15.2.5): lì il vincitore
+            // della battaglia è lui, e il fronte lo segue.
+            if stato.secondaEdizione {
+                vincitore = vincitoreDellaBattaglia
+            } else {
+                vincitore = valori.vantaggi.annientamentoSimultaneoAlGiocatore ? .giocatore : .avversario
+            }
         }
         eventi.append(Self.concludi(&stato, modo: .annientamento, vincitore: vincitore,
                                     giorno: min(stato.giorno, calendario.ultimaGiornata)))
@@ -1345,7 +1465,7 @@ public struct MotoreCampagna: Sendable {
         eventi.append(contentsOf: rientri)
         // L'ANNIENTAMENTO (incarico 30, RDA-164): se la battaglia ha tolto a una parte l'ultimo
         // gruppo armato, la campagna del regno si conclude qui e nulla più avanza.
-        if concludiPerAnnientamentoSeServe(&stato, &eventi) { return eventi }
+        if concludiPerAnnientamentoSeServe(&stato, &eventi, vincitoreDellaBattaglia: esito.vincitore) { return eventi }
         // L'occupazione dei quartieri generali (01 §5.18.3.2): chi ha perduto la battaglia nata su quello
         // che occupava vede azzerarsi il conteggio, chi l'ha vinta contro il difensore la comincia.
         eventi.append(contentsOf: rivediLeOccupazioni(dopo: esito, &stato))
@@ -1562,7 +1682,7 @@ public struct MotoreCampagna: Sendable {
 
             // In zona: rifornito comunque. Se veniva da un digiuno, la zona lo chiude e
             // il rifornimento riprende.
-            if inZonaDiRifornimento(casella, stato: stato) {
+            if rifornitoDaUnaZona(gruppo, stato: stato) {
                 if gruppo.turniSenzaProvviste > 0 {
                     stato.gruppi[id]!.turniSenzaProvviste = 0
                     riporta(.rifornimentoRipreso(gruppo: id, nome: gruppo.nome, casella: casella),

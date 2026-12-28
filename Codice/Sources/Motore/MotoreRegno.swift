@@ -65,7 +65,9 @@ public struct MotoreRegno: Sendable {
         let dichiarate = valori.avversari.forzeIniziali.filter { fronti[$0.fronte] != nil }
         var iniziale: (forze: ForzeDelRegno, presidi: [IdentificatoreDati: IdentificatoreDati])?
         if !fronti.isEmpty, !dichiarate.isEmpty {
-            iniziale = try PonteRegnoCampagna.avversarioIniziale(dichiarato: dichiarate, nomi: nomiAvversari)
+            iniziale = try PonteRegnoCampagna.avversarioIniziale(dichiarato: dichiarate,
+                                                                 riserva: valori.avversari.riservaIniziale,
+                                                                 nomi: nomiAvversari)
         } else {
             let ordinati = valori.fronti.compactMap { fronte in
                 fronti[fronte.identificatore].map { (fronte: fronte.identificatore, scenario: $0) }
@@ -432,9 +434,22 @@ public struct MotoreRegno: Sendable {
         // l'entrata che quell'esito comporta, con la regola del giocatore. Ciò che la campagna ha fatto
         // sapere di lui su quel fronte vale per le notizie dell'inverno che segue (01 §5.9.1.7).
         if var avversario = stato.regnoAvversario, let tornano = esito.superstitiAvversari {
-            let partite = Set(avversario.forze(sul: esito.fronte).sulFronteInPrimavera.map(\.nome))
-            let dopo = avversario.regno.forze.dopoLaCampagnaAvversaria(partite: partite, rientrano: tornano,
+            // Chi era partito per quel fronte: il presidio di primavera; e, nelle campagne della seconda
+            // edizione (incarico 37), anche le sue reclute d'estate e d'autunno, che ora raggiungono il fronte
+            // nell'anno come quelle del giocatore.
+            let delPresidio = avversario.forze(sul: esito.fronte)
+            let partite = Set(esito.riservaAvversaria == nil ? delPresidio.sulFronteInPrimavera.map(\.nome)
+                                                             : delPresidio.nomiDiChiParteConLaCampagna)
+            var dopo = avversario.regno.forze.dopoLaCampagnaAvversaria(partite: partite, rientrano: tornano,
                                                                       nomi: nomiAvversari)
+            // LA RISERVA CHIAMATA torna alla riserva (progetto d'insieme §5.2): ciò che ne resta prende il
+            // posto di ciò che era partito, e non presidia alcun fronte.
+            if let resta = esito.riservaAvversaria {
+                let chiamata = Set(avversario.riserva.nomiDiChiSiPuoChiamare)
+                let conLaRiserva = dopo.forze.dopoLaCampagnaAvversaria(partite: chiamata, rientrano: resta,
+                                                                       nomi: nomiAvversari)
+                dopo = (conLaRiserva.forze, dopo.rientrate)
+            }
             avversario.regno.campagna = .conclusa(esito.perLAvversario)
             avversario.regno.forze = dopo.forze
             for nome in partite { avversario.presidi[nome] = nil }
@@ -494,6 +509,20 @@ public struct MotoreRegno: Sendable {
                        unita: passi.passoUnita.map { Self.intervallo(attesa.unita, passo: $0, daUno: true) })
     }
 
+    /// LA NOTIZIA SULLA RISERVA (progetto d'insieme §5.2; incarico 37): ciò che il regno avversario tiene in
+    /// patria in armi nel momento in cui la notizia parte, con le leve già ordinate che vi andranno. Si
+    /// precisa soltanto con l'avanzare dell'inverno: nessuna campagna la fa conoscere meglio, perché non sta
+    /// su alcun fronte.
+    public func notiziaDellaRiserva(su avversario: RegnoAvversario, arrivo: Int) -> Notizia {
+        let punti = punti(arrivo: arrivo, conoscenza: .nessuna)
+        let livello = valori.notizie.livello(per: punti)
+        let passi = valori.notizie.livelli[livello - 1]
+        let attesa = inPrimavera(avversario).riserva.consistenzaInArmi
+        return Notizia(fronte: Notizia.riserva, arrivo: arrivo, punti: punti, livello: livello,
+                       misura: Self.intervallo(attesa.misura, passo: passi.passoMisura, daUno: false),
+                       unita: passi.passoUnita.map { Self.intervallo(attesa.unita, passo: $0, daUno: true) })
+    }
+
     /// CIÒ CHE UNA NOTIZIA CONTA, prima di dirlo per intervalli: il presidio che il regno avversario
     /// ha su quel fronte e le leve già ordinate che per la primavera vi saranno. È ciò che c'è nel
     /// momento in cui la notizia parte; non ciò che ci sarà, perché il governo può ancora ordinare.
@@ -518,11 +547,52 @@ public struct MotoreRegno: Sendable {
     /// il primo nell'ordine dei fronti —, una dopo l'altra. È una regola e non una scelta del governo:
     /// funzione dello stato, senza alcuna estrazione. Chi ha battuto un presidio lo ritrova rinforzato
     /// per primo, e intanto gli altri fronti non crescono.
+    ///
+    /// LA DISTRIBUZIONE È DEL GOVERNO (decisione del titolare; progetto d'insieme §5.2; incarico 37): dove i
+    /// valori dichiarano la quota della riserva, il governo tiene in patria quella parte di tutto ciò che il
+    /// regno ha in armi — è la RISERVA, che accorre dove una campagna si apre — e il resto sui fronti. Ogni
+    /// unità nuova va alla riserva finché la riserva è sotto la quota, e altrimenti al fronte più debole. È
+    /// una regola senza memoria, che si corregge da sé: una riserva distrutta si ricostituisce per prima. Le
+    /// unità che sono già della riserva non si toccano: le si riconosce perché non presidiano alcun fronte e
+    /// sono tenute in patria.
     func assegnaAiFronti(_ avversario: inout RegnoAvversario) {
         Self.riallinea(&avversario)
         let fronti = valori.fronti.map(\.identificatore).filter { self.fronti[$0] != nil }
         guard !fronti.isEmpty else { return }
-        for nome in avversario.regno.forze.nomiDelleUnita where avversario.presidi[nome] == nil {
+        var inPatria = Set(avversario.regno.forze.nomiDelleUnitaInPatria)
+        // OGNI FRONTE HA UN PRESIDIO (progetto d'insieme §5.2): prima di ogni quota, il fronte rimasto senza
+        // nulla in armi riceve la prima unità in armi che c'è già o arriva in primavera — fra le nuove, e se
+        // non ce ne sono dalla riserva, la più grande. Un fronte vuoto è un fronte che non si può difendere,
+        // e contro il quale nemmeno si apre una campagna.
+        if valori.avversari.quotaRiserva != nil {
+            let pronte = Set(avversario.regno.forze.nomiDiChiSiPuoChiamare)
+            for fronte in fronti where avversario.forze(sul: fronte).consistenzaInPrimavera.unita == 0 {
+                let nuove = avversario.regno.forze.nomiDelleUnita.filter {
+                    avversario.presidi[$0] == nil && !inPatria.contains($0) && pronte.contains($0) }
+                let dellaRiserva = avversario.regno.forze.nomiDelleUnita
+                    .filter { avversario.presidi[$0] == nil && inPatria.contains($0) && pronte.contains($0) }
+                    .sorted { (avversario.regno.forze.misuraInArmi(di: $0), $1) > (avversario.regno.forze.misuraInArmi(di: $1), $0) }
+                guard let scelta = nuove.first ?? dellaRiserva.first else { break }
+                avversario.presidi[scelta] = fronte
+                if inPatria.contains(scelta) {
+                    avversario.regno.forze = avversario.regno.forze.destinando(scelta, alFronte: true)
+                    inPatria.remove(scelta)
+                }
+            }
+        }
+        for nome in avversario.regno.forze.nomiDelleUnita where avversario.presidi[nome] == nil && !inPatria.contains(nome) {
+            let misura = Int64(avversario.regno.forze.misuraInArmi(di: nome))
+            if let quota = valori.avversari.quotaRiserva, misura > 0 {
+                // La riserva è sotto la quota di tutto ciò che il regno ha in armi? Allora l'unità è sua.
+                // Tutto in interi: quota = grezzo / fattore.
+                let riserva = Int64(avversario.riserva.consistenzaInArmi.misura)
+                let totale = Int64(avversario.regno.forze.consistenzaInArmi.misura)
+                if riserva * Scalato.fattore < quota.grezzo * totale {
+                    avversario.regno.forze = avversario.regno.forze.destinando(nome, alFronte: false)
+                    inPatria.insert(nome)
+                    continue
+                }
+            }
             var scelto = fronti[0]
             var minima = Int.max
             for fronte in fronti {
@@ -547,6 +617,9 @@ public struct MotoreRegno: Sendable {
         guard let avversario = stato.regnoAvversario else { return [] }
         stato.notizie = valori.fronti.map(\.identificatore).filter { fronti[$0] != nil }
             .map { notizia(su: avversario, fronte: $0, arrivo: arrivo) }
+        // La riserva ha la sua notizia, dopo quelle dei fronti (progetto d'insieme §5.2; incarico 37): chi
+        // sceglie un fronte deve poter sapere che cosa vi accorrerà.
+        if valori.avversari.quotaRiserva != nil { stato.notizie.append(notiziaDellaRiserva(su: avversario, arrivo: arrivo)) }
         if annotando { for notizia in stato.notizie { annota(.notiziaArrivata(notizia), in: &stato) } }
         return [.notizieArrivate(arrivo: arrivo, notizie: stato.notizie)]
     }

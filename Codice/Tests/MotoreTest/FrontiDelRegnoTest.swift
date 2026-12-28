@@ -54,8 +54,8 @@ final class FrontiDelRegnoTest: XCTestCase {
         XCTAssertEqual(Set(basi.keys), Set(valoriRegno.fronti.map(\.identificatore)))
         XCTAssertTrue(basi.values.allSatisfy { $0.gruppiGiocatore.isEmpty && $0.gruppiAvversario.isEmpty })
         XCTAssertEqual(try motore.statoIniziale().regnoAvversario?.regno.forze.formazioni.count,
-                       valoriRegno.avversari.forzeIniziali.count,
-                       "le forze con cui il regno avversario comincia sono quelle che i valori dichiarano")
+                       valoriRegno.avversari.forzeIniziali.count + valoriRegno.avversari.riservaIniziale.count,
+                       "le forze con cui il regno avversario comincia sono quelle che i valori dichiarano: i presidi e la riserva")
     }
 
     // MARK: - All'apertura ciascuno sta nella propria metà

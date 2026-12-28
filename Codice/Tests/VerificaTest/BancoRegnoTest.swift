@@ -304,9 +304,10 @@ final class BancoRegnoTest: XCTestCase {
         esito["primavera_col_miglioramento_perduto"] = Transizione(
             prima: prima, dopo: stato, passo: .primavera(quotaRiporto: valoriRegno.quotaRiporto, entrata: secondaEntrata))
 
-        // L'inverno povero: la rendita è di dieci monete, e la quota di ciò che il regno tiene in
-        // armi è di sedici. Il gioco scioglie per primi i reparti reclutati per ultimi.
-        let povero = MotoreRegno(valori: valoriPoveri(renditaDiDenaro: 10))
+        // L'inverno povero: la rendita è di venticinque monete, e la quota di ciò che il regno tiene in
+        // armi è di quarantaquattro, una moneta per atomo (incarico 37). Il gioco scioglie per primi i
+        // reparti reclutati per ultimi.
+        let povero = MotoreRegno(valori: valoriPoveri(renditaDiDenaro: 25))
         var riserve = Riserve(valoriRegno.dotazioneIniziale)
         riserve[.denaro] = 0
         let primaDelPovero = StatoRegno(anno: 3, momento: .operativo, fase: valoriRegno.faseIniziale, riserve: riserve,
@@ -361,8 +362,8 @@ final class BancoRegnoTest: XCTestCase {
         XCTAssertEqual(povero.sciolti.map(\.unita), ["falco", "lupo"], "prima l'ultimo reclutato che sta più in fondo")
         XCTAssertEqual(povero.sciolti.map(\.reparto.atomi), [12, 18])
         XCTAssertEqual(povero.forze.formazioni.map(\.nome), ["corvo", "lupo"], "la formazione rimasta vuota sparisce")
-        XCTAssertEqual(povero.mantenimento[.denaro], 5)
-        XCTAssertEqual(povero.riserve[.denaro], 5)
+        XCTAssertEqual(povero.mantenimento[.denaro], 14, "i sei di Corvo e gli otto di Lupo")
+        XCTAssertEqual(povero.riserve[.denaro], 11)
     }
 
     /// Su ogni voce di fabbrica, ordinata a ciascuna delle quattro stazioni, la sonda tace: la
@@ -593,8 +594,9 @@ final class BancoRegnoTest: XCTestCase {
         let cervo = try XCTUnwrap(m.forze.formazioni.first { $0.nome == "cervo" })
         m.forze = conFormazioni(m.forze) { $0.filter { $0.nome != "cervo" } }
         m.sciolti = cervo.composizione.map { ElementoDelleForze(unita: "cervo", reparto: $0) }
-        m.mantenimento[.denaro] -= 1
-        m.riserve[.denaro] += 1
+        let quotaDiCervo = cervo.composizione.reduce(0) { $0 + ForzeDelRegno.quota(di: $1, valori: valoriRegno.mantenimento) }
+        m.mantenimento[.denaro] -= quotaDiCervo
+        m.riserve[.denaro] += quotaDiCervo
         XCTAssertEqual(codici(t["inverno"]!, dopo: m), ["sciolto_senza_necessita"])
         attendi("sciolto_senza_necessita", codici(t["inverno"]!, dopo: m))
         // Un reparto sparisce senza che nessuno lo dichiari sciolto: gli atomi non tornano.
@@ -603,14 +605,14 @@ final class BancoRegnoTest: XCTestCase {
         attendi("sciolto_senza_necessita", codici(t["inverno"]!, dopo: m))
         // Nell'inverno povero si scioglie un reparto più anziano mentre ne resta uno più recente:
         // restano Corvo e la cavalleria di Falco, levata nell'anno 2; sciolti i due di Lupo, uno dei
-        // quali levato nell'anno 1. La quota dei rimasti — due più quattro — rientra nelle dieci monete.
+        // quali levato nell'anno 1. La quota dei rimasti — sei più dodici — rientra nelle venticinque monete.
         m = t["inverno_povero"]!.dopo
         let primaDelPovero = t["inverno_povero"]!.prima
         m.forze = conFormazioni(primaDelPovero.forze) { $0.filter { $0.nome != "lupo" } }
         m.sciolti = try XCTUnwrap(primaDelPovero.forze.formazioni.first { $0.nome == "lupo" }).composizione
             .map { ElementoDelleForze(unita: "lupo", reparto: $0) }
-        m.mantenimento[.denaro] = 6
-        m.riserve[.denaro] = 4
+        m.mantenimento[.denaro] = 18
+        m.riserve[.denaro] = 7
         XCTAssertEqual(codici(t["inverno_povero"]!, dopo: m), ["sciolto_fuori_ordine"])
         attendi("sciolto_fuori_ordine", codici(t["inverno_povero"]!, dopo: m))
 
@@ -803,13 +805,26 @@ final class BancoRegnoTest: XCTestCase {
                             misura: IntervalloDiNotizia(minimo: vera.misura.massimo + 1, massimo: vera.misura.massimo + 9),
                             unita: vera.unita)
         XCTAssertEqual(codici(sonda.controllaLeNotizie([falsa], avversario: avversario, fronti: fronti)), ["notizia_falsa"])
-        // Ciò che il regno avrà sul guado in primavera, contato qui: il presidio e le leve pronte in
-        // primavera, che vanno al fronte più debole — il guado stesso.
+        // Ciò che il regno avrà sul guado in primavera, contato qui: il presidio, e nient'altro — la leva
+        // pronta in primavera va alla riserva, che è sotto la sua quota (progetto d'insieme §5.2).
         XCTAssertEqual(vera.fronte, "guado")
         let certa = Notizia(fronte: "guado", arrivo: 2, punti: vera.punti, livello: vera.livello,
-                            misura: IntervalloDiNotizia(minimo: 40, massimo: 40), unita: nil)
-        XCTAssertEqual(codici(sonda.controllaLeNotizie([certa], avversario: avversario, fronti: fronti)), ["notizia_certa"],
-                       "ventisei, la leva leggera e la pesante: il numero vero, detto come un numero solo, non è falso ma è certo")
+                            misura: IntervalloDiNotizia(minimo: 26, massimo: 26), unita: nil)
+        XCTAssertEqual(codici(sonda.controllaLeNotizie([certa], avversario: avversario, fronti: fronti,
+                                                       quotaRiserva: valoriRegno.avversari.quotaRiserva)), ["notizia_certa"],
+                       "ventisei: il numero vero, detto come un numero solo, non è falso ma è certo")
+        // La notizia della riserva: ciò che è tenuto in patria in armi e la leva che vi andrà. Detta senza
+        // la leva è falsa; e senza dire alla sonda che il regno tiene una riserva, la leva andrebbe al guado.
+        let dellaRiserva = Notizia(fronte: Notizia.riserva, arrivo: 2, punti: 0, livello: 4,
+                                   misura: IntervalloDiNotizia(minimo: 36 + 6, massimo: 36 + 6 + 8), unita: nil)
+        XCTAssertEqual(sonda.controllaLeNotizie([dellaRiserva], avversario: avversario, fronti: fronti,
+                                                quotaRiserva: valoriRegno.avversari.quotaRiserva), [])
+        let senzaLaLeva = Notizia(fronte: Notizia.riserva, arrivo: 2, punti: 0, livello: 4,
+                                  misura: IntervalloDiNotizia(minimo: 30, massimo: 40), unita: nil)
+        XCTAssertEqual(codici(sonda.controllaLeNotizie([senzaLaLeva], avversario: avversario, fronti: fronti,
+                                                       quotaRiserva: valoriRegno.avversari.quotaRiserva)), ["notizia_falsa"])
+        XCTAssertEqual(codici(sonda.controllaLeNotizie([certa], avversario: avversario, fronti: fronti)), ["notizia_falsa", "notizia_certa"],
+                       "senza la regola della riserva la leva andrebbe al guado: ventisei non sarebbe più il vero")
         // La stessa notizia, detta di un altro fronte, è falsa: le leve non vanno lì.
         let altrove = Notizia(fronte: "pianura_lunga", arrivo: 2, punti: 0, livello: 4,
                               misura: IntervalloDiNotizia(minimo: 40, massimo: 48), unita: nil)
@@ -882,7 +897,13 @@ final class BancoRegnoTest: XCTestCase {
         XCTAssertGreaterThanOrEqual(conclusi.count, 18)
         for anno in conclusi {
             let avversari = try XCTUnwrap(anno.avversari, "ogni anno porta il regno avversario")
-            XCTAssertGreaterThan(avversari.ordiniDelGoverno, 0, "\(anno.condotta.rawValue)/\(anno.seme)/\(anno.anno): il governo ordina")
+            // Il governo ordina finché, pagato il mantenimento, gli resta di che reclutare: nel primo inverno
+            // sempre; più avanti un regno cresciuto può non avere di che pagare una leva (una moneta per
+            // atomo: è il freno alla crescita del progetto d'insieme §6.2).
+            if anno.anno == 1 {
+                XCTAssertGreaterThan(avversari.ordiniDelGoverno, 0, "\(anno.condotta.rawValue)/\(anno.seme)/\(anno.anno): il governo ordina")
+                XCTAssertGreaterThanOrEqual(avversari.formazioniSulFronte, 2, "il presidio e la riserva con cui il regno comincia")
+            }
             XCTAssertEqual(Set(avversari.atomiInPrimavera.keys), ["guado", "istmo", "pianura_lunga"])
             let notizie = try XCTUnwrap(anno.notizie)
             // Tre fronti, cinque arrivi, la notizia giocata e le quattro configurazioni.
@@ -893,11 +914,14 @@ final class BancoRegnoTest: XCTestCase {
                 XCTAssertTrue(notizia.minimo <= notizia.vero && notizia.vero <= notizia.massimo, "\(notizia)")
             }
         }
-        // Dal secondo anno il fronte trova più del gruppo armato solo dello scenario (RDA-163).
-        XCTAssertTrue(conclusi.contains { ($0.avversari?.formazioniSulFronte ?? 0) >= 2 },
-                      "nessun anno con due formazioni armate avversarie sul fronte")
-        // Il regno avversario cresce negli anni: alla fine un suo presidio ha più di ciò con cui è cominciato.
-        XCTAssertTrue(conclusi.contains { ($0.avversari?.atomiInPrimavera.values.max() ?? 0) > 36 })
+        // Il fronte trova più del gruppo armato solo dello scenario (RDA-163): il presidio, e la riserva
+        // che il governo avversario chiama (progetto d'insieme §5.2; incarico 37).
+        XCTAssertTrue(conclusi.contains { $0.anno > 1 && ($0.avversari?.formazioniSulFronte ?? 0) >= 2 },
+                      "nessun anno dopo il primo con due formazioni armate avversarie sul fronte")
+        XCTAssertGreaterThan(conclusi.reduce(0) { $0 + ($1.avversari?.ordiniDelGoverno ?? 0) }, conclusi.count / 2,
+                             "negli anni il governo continua a ordinare")
+        // Il regno avversario cresce negli anni: la sua riserva arriva ad avere più di ciò con cui è cominciata.
+        XCTAssertTrue(conclusi.contains { ($0.avversari?.riservaInPrimavera ?? 0) > 36 })
         // Con le torri e la ricognizione le notizie sono più precise che senza.
         func ampiezzaMedia(_ configurazione: String) -> Double {
             let scelte = conclusi.flatMap { $0.notizie ?? [] }.filter { $0.configurazione == configurazione }

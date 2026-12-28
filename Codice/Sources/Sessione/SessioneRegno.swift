@@ -176,12 +176,11 @@ public actor SessioneRegno {
                                  valoriCampagna: ValoriCampagna, versioneTesti: String,
                                  cartellaDelRegno: URL, seme: UInt64,
                                  identificatore: String) throws -> SessioneCampagna {
-        let calendario = CalendarioDiCampagna(anno: stato.anno,
-                                              giornatePerStagione: motore.valori.giornatePerStagione)
-        // Le forze avversarie sono quelle del regno avversario di quel fronte, se c'è (RDA-163).
-        let scenario = try PonteRegnoCampagna.scenario(delFronte: scenarioDelFronte, forze: stato.forze,
-                                                       avversarie: stato.regnoAvversario?.forze(sul: fronte),
-                                                       calendario: calendario, valori: valoriCampagna)
+        // Le forze avversarie sono quelle del regno avversario di quel fronte, se c'è (RDA-163); con esse,
+        // dalla seconda edizione delle regole, l'ufficiale del fronte e la riserva che il suo governo chiama
+        // (progetto d'insieme §5.2, §5.4; incarico 37).
+        let scenario = try PonteRegnoCampagna.scenario(delFronte: scenarioDelFronte, fronte: fronte, regno: stato,
+                                                       valoriRegno: motore.valori, valori: valoriCampagna)
         let cartella = cartellaDelRegno.appendingPathComponent(Self.cartellaCampagna)
         try? FileManager.default.removeItem(at: cartella)
         return try SessioneCampagna(nuova: scenario, valori: valori, valoriCampagna: valoriCampagna,

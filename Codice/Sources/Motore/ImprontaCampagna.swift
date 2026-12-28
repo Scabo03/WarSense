@@ -258,6 +258,10 @@ extension StatoCampagna {
         if let regole {
             c.testo("regole")
             c.intero(Int64(regole.giornatePerLaPresa))
+            // L'edizione e l'ufficiale (incarico 37): omessi quando nulli, sicché le campagne nate prima
+            // conservano l'impronta che avevano.
+            if let edizione = regole.edizione { c.testo("edizione"); c.intero(Int64(edizione)) }
+            if let ufficiale = regole.ufficiale { c.testo("ufficiale"); c.testo(ufficiale) }
         }
         // Le occupazioni in corso, i quartieri generali presi e le fortezze, quando ce ne sono.
         if let occupazioni, !occupazioni.isEmpty {
@@ -290,6 +294,7 @@ extension StatoCampagna {
             c.intero(Int64(arriviInAttesa.count))
             for arrivo in arriviInAttesa {
                 c.intero(Int64(arrivo.giorno)); c.testo(arrivo.nome)
+                if let parte = arrivo.parte { c.testo(parte.rawValue) }
                 c.intero(Int64(arrivo.composizione.count))
                 for reparto in arrivo.composizione { reparto.codifica(in: &c) }
                 switch arrivo.categoria {
@@ -312,6 +317,20 @@ extension StatoCampagna {
                 c.intero(Int64(rientro.composizione.count))
                 for reparto in rientro.composizione { reparto.codifica(in: &c) }
             }
+        }
+        // La memoria dello stratega e la riserva avversaria (incarico 37): omesse quando nulle, come sopra.
+        if let ricordiAvversari {
+            c.testo("ricordi_avversari")
+            c.intero(Int64(ricordiAvversari.count))
+            for ricordo in ricordiAvversari.sorted(by: { $0.gruppo < $1.gruppo }) {
+                c.intero(Int64(ricordo.gruppo.numero)); ricordo.casella.codifica(in: &c)
+                c.intero(Int64(ricordo.giorno)); c.intero(ricordo.armata ? 1 : 0)
+            }
+        }
+        if let riservaAvversaria {
+            c.testo("riserva_avversaria")
+            c.intero(Int64(riservaAvversaria.count))
+            for nome in riservaAvversaria { c.testo(nome) }
         }
         return SHA256.improntaEsadecimale(c.byte)
     }

@@ -10,10 +10,32 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// Le giornate di fila che un gruppo armato deve tenere un quartier generale dell'altra parte,
     /// senza esserne scacciato, perché sia preso (01 §5.18.3).
     public let giornatePerLaPresa: Int
+    /// L'EDIZIONE delle regole con cui la campagna è nata (progetto d'insieme §7, §8.2; incarico 37). Nulla
+    /// nelle campagne nate fino alla build 36, che proseguono con le regole di allora (00 §15): la condotta
+    /// avversaria a pesi, il fronte al giocatore quando nessuna delle due parti ha più gruppi armati, il
+    /// taglio che vale anche attorno al proprio quartier generale. Dalla seconda: lo stratega di fronte, il
+    /// fronte a chi ha vinto la battaglia che ha lasciato le due parti senza gruppi armati, il quartier
+    /// generale che rifornisce chi gli sta attorno, gli arrivi dalla patria per le due parti.
+    public let edizione: Int?
+    /// L'UFFICIALE avversario che comanda il fronte (progetto d'insieme §5.4): l'identificatore fra quelli
+    /// dei valori. È lo stratega del fronte e il tattico delle sue battaglie. Nullo: nessun ufficiale
+    /// dichiarato, e l'avversario muove con la condotta a pesi.
+    public let ufficiale: IdentificatoreDati?
 
-    public init(giornatePerLaPresa: Int) { self.giornatePerLaPresa = giornatePerLaPresa }
+    /// L'edizione con cui nascono le campagne di oggi.
+    public static let edizioneCorrente = 2
 
-    enum CodingKeys: String, CodingKey { case giornatePerLaPresa = "giornate_per_la_presa" }
+    public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil) {
+        self.giornatePerLaPresa = giornatePerLaPresa; self.edizione = edizione; self.ufficiale = ufficiale
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case giornatePerLaPresa = "giornate_per_la_presa"
+        case edizione, ufficiale
+    }
+
+    /// Vero se la campagna è nata con le regole della seconda edizione, o successive.
+    public var secondaEdizione: Bool { (edizione ?? 1) >= 2 }
 }
 
 /// La definizione dichiarativa di una campagna: da qui nasce lo stato iniziale.
@@ -60,18 +82,23 @@ public struct ScenarioCampagna: Hashable, Codable, Sendable {
         public let competenza: Int?
         public let carico: Int?
         public let sogliaProtezione: Int?
+        /// Vero se chi arriva è della RISERVA che il governo ha chiamato (incarico 37): a campagna conclusa
+        /// torna alla riserva, e non al presidio del fronte. Nullo per ogni altro arrivo, e allora omesso.
+        public let riserva: Bool?
 
         public init(giorno: Int, nome: IdentificatoreDati, composizione: [RepartoIniziale],
                     categoria: String = "armato", competenza: Int? = nil,
-                    carico: Int? = nil, sogliaProtezione: Int? = nil) {
+                    carico: Int? = nil, sogliaProtezione: Int? = nil, riserva: Bool? = nil) {
             self.giorno = giorno; self.nome = nome; self.composizione = composizione
             self.categoria = categoria; self.competenza = competenza
             self.carico = carico; self.sogliaProtezione = sogliaProtezione
+            self.riserva = riserva
         }
 
         enum CodingKeys: String, CodingKey {
             case giorno, nome, composizione, categoria, competenza, carico
             case sogliaProtezione = "soglia_protezione"
+            case riserva
         }
 
         /// La stessa dichiarazione nella forma di un gruppo iniziale, per tradurne la categoria con
@@ -195,13 +222,20 @@ public struct ScenarioCampagna: Hashable, Codable, Sendable {
     /// Le FORTEZZE che valgono come secondi quartieri generali (01 §5.14.3): dati minimi di verifica,
     /// vuoti in gioco e allora omessi.
     public let fortezze: [Fortezza]
+    /// Gli ARRIVI DALLA PATRIA DELL'AVVERSARIO (progetto d'insieme §5.2; incarico 37): la riserva che il suo
+    /// governo ha chiamato all'apertura della campagna, e le sue reclute che maturano a campagna aperta. Il
+    /// nome che portano è quello interno del suo regno, che non si dice: sul fronte prendono un nome della
+    /// lista chiusa, come ogni gruppo avversario. Vuoti negli scenari che non ne dichiarano, e allora omessi.
+    public let arriviAvversari: [ArrivoProgrammato]
 
     public init(mappa: IdentificatoreDati, gruppiGiocatore: [GruppoIniziale],
                 gruppiAvversario: [GruppoIniziale] = [],
                 forzeNemiche: [Cella] = [], struttureDiRifornimento: [Cella] = [],
                 calendario: CalendarioDiCampagna? = nil,
                 nomiRiservati: [IdentificatoreDati] = [], arrivi: [ArrivoProgrammato] = [],
-                regole: RegoleDiCampagna? = nil, fortezze: [Fortezza] = []) {
+                regole: RegoleDiCampagna? = nil, fortezze: [Fortezza] = [],
+                arriviAvversari: [ArrivoProgrammato] = []) {
+        self.arriviAvversari = arriviAvversari
         self.mappa = mappa
         self.gruppiGiocatore = gruppiGiocatore
         self.gruppiAvversario = gruppiAvversario
@@ -223,6 +257,7 @@ public struct ScenarioCampagna: Hashable, Codable, Sendable {
         case calendario
         case nomiRiservati = "nomi_riservati"
         case arrivi, regole, fortezze
+        case arriviAvversari = "arrivi_avversari"
     }
 
     public init(from decoder: Decoder) throws {
@@ -238,6 +273,7 @@ public struct ScenarioCampagna: Hashable, Codable, Sendable {
         arrivi = try c.decodeIfPresent([ArrivoProgrammato].self, forKey: .arrivi) ?? []
         regole = try c.decodeIfPresent(RegoleDiCampagna.self, forKey: .regole)
         fortezze = try c.decodeIfPresent([Fortezza].self, forKey: .fortezze) ?? []
+        arriviAvversari = try c.decodeIfPresent([ArrivoProgrammato].self, forKey: .arriviAvversari) ?? []
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -256,6 +292,7 @@ public struct ScenarioCampagna: Hashable, Codable, Sendable {
         if !arrivi.isEmpty { try c.encode(arrivi, forKey: .arrivi) }
         try c.encodeIfPresent(regole, forKey: .regole)
         if !fortezze.isEmpty { try c.encode(fortezze, forKey: .fortezze) }
+        if !arriviAvversari.isEmpty { try c.encode(arriviAvversari, forKey: .arriviAvversari) }
     }
 }
 
@@ -370,7 +407,9 @@ public enum FabbricaCampagna {
             guard visti.insert(nome).inserted else { throw ErroreScenario.nomeDuplicato(nome) }
         }
         let riservati = visti.union(scenario.nomiRiservati)
+        // Gli arrivi avversari prendono anch'essi un nome della lista chiusa, come ogni gruppo avversario.
         let senzaNome = (scenario.gruppiGiocatore + scenario.gruppiAvversario).filter { $0.nome == nil }.count
+            + scenario.arriviAvversari.count
         let liberi = valori.nomiGruppi.filter { !riservati.contains($0) }.count
         guard senzaNome <= liberi else {
             throw ErroreScenario.nomiInsufficienti(richiesti: senzaNome, disponibili: liberi)
@@ -496,6 +535,41 @@ public enum FabbricaCampagna {
                                          composizione: composizione,
                                          categoria: try categoria(di: dichiarato.comeGruppo(in: quartierGenerale))))
         }
+        // Gli ARRIVI DELL'AVVERSARIO (incarico 37): verificati allo stesso modo. Il nome lo dà la fabbrica,
+        // dal fondo della lista come agli altri gruppi avversari; chi è della riserva lo si ricorda per nome,
+        // perché a campagna conclusa torni alla riserva.
+        var riservaAvversaria: [IdentificatoreDati] = []
+        for dichiarato in scenario.arriviAvversari {
+            guard dichiarato.giorno >= 1, !dichiarato.composizione.isEmpty else {
+                throw ErroreScenario.arrivoIncoerente(dichiarato.nome)
+            }
+            var composizione: [Reparto] = []
+            for reparto in dichiarato.composizione {
+                guard reparto.atomi > 0 else { throw ErroreScenario.arrivoIncoerente(dichiarato.nome) }
+                guard archetipiNoti.contains(reparto.archetipo) else {
+                    throw ErroreScenario.archetipoIgnoto(reparto.archetipo)
+                }
+                composizione.append(Reparto(archetipo: reparto.archetipo, atomi: reparto.atomi,
+                                            miglioramento: reparto.miglioramento, leva: reparto.leva,
+                                            ripartizione: reparto.ripartizione))
+            }
+            let nome: IdentificatoreDati
+            if dalFondo {
+                while riservati.contains(valori.nomiGruppi[ultimoNome]) { ultimoNome -= 1 }
+                nome = valori.nomiGruppi[ultimoNome]
+                ultimoNome -= 1
+            } else {
+                while riservati.contains(valori.nomiGruppi[prossimoNome]) { prossimoNome += 1 }
+                nome = valori.nomiGruppi[prossimoNome]
+                prossimoNome += 1
+            }
+            presiDalFondo.append(nome)
+            if dichiarato.riserva == true { riservaAvversaria.append(nome) }
+            let quartierGenerale = mappa.quartierGenerale(di: .avversario)
+            arrivi.append(ArrivoInAttesa(giorno: dichiarato.giorno, nome: nome, composizione: composizione,
+                                         categoria: try categoria(di: dichiarato.comeGruppo(in: quartierGenerale)),
+                                         parte: .avversario))
+        }
         let inOrdine = arrivi.enumerated()
             .sorted { $0.element.giorno == $1.element.giorno ? $0.offset < $1.offset
                                                                : $0.element.giorno < $1.element.giorno }
@@ -513,9 +587,10 @@ public enum FabbricaCampagna {
                                   calendario: scenario.calendario,
                                   nomiRiservati: tenuti.isEmpty ? nil : valori.nomiGruppi.filter { tenuti.contains($0) }
                                       + tenuti.filter { !valori.nomiGruppi.contains($0) }.sorted(),
-                                  arriviInAttesa: scenario.arrivi.isEmpty ? nil : inOrdine,
+                                  arriviInAttesa: scenario.arrivi.isEmpty && scenario.arriviAvversari.isEmpty ? nil : inOrdine,
                                   regole: scenario.regole,
-                                  fortezze: scenario.fortezze.isEmpty ? nil : scenario.fortezze)
+                                  fortezze: scenario.fortezze.isEmpty ? nil : scenario.fortezze,
+                                  riservaAvversaria: riservaAvversaria.isEmpty ? nil : riservaAvversaria)
         // Le reclute pronte in primavera entrano con la prima giornata: gli arrivi della giornata
         // d'apertura si consegnano qui, e il registro nasce già con la loro voce.
         _ = MotoreCampagna.consegnaGliArrivi(&stato)
