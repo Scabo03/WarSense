@@ -52,3 +52,9 @@ AGGIUNTA DELLE 03:30, dalle seconde partite (esiti del pilota).
   misura). Trenta secondi di quiete non bastavano: scripts/tester.py ora ne aspetta 75. Che dopo quei 44 secondi le notizie arrivino, in
   questa partita non è stato sentito: lo dicono la prova qui sopra, con l'annuncio breve, e la partita dell'iPad.
 
+AGGIUNTA DELLE 04:15: LA MISURA. Nella sesta corsa della seconda partita dell'iPhone il tester ha ascoltato la primavera con 75 secondi di
+quiete (esiti del pilota, attivazione «Prosegui alla primavera», ascolto di 112,89 s): a 0 comincia «Comincia la primavera dell'anno 2…»
+(594 caratteri), a 1,11 VoiceOver legge «Anno 2, primavera», e a 37,82 secondi cominciano le notizie («Notizie sull'avversario: atomi in
+armi…», 374 caratteri), per intero. Le notizie dunque ci sono, e con due formazioni di reclute arrivano 37,8 secondi dopo aver proseguito;
+la stima di 44 secondi fatta sopra dalla lunghezza era larga di sei.
+

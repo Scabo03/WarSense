@@ -1,0 +1,22 @@
+IL RIEPILOGO DELLE QUATTRO PARTITE VALIDE, da riepilogo.py sui diari.
+
+iphone/partita-di-due-anni: dalle 01:16:10 alle 01:47:08; 1912 s di gioco (tempi.txt); attivazioni 384, di cui rapide 374; comandi al pilota 759; finita dal tester: sì
+  anno 1, guado: Vittoria: il quartier generale avversario sul fronte del guado è caduto; 15 giornate; battaglie vinte 0, perse 0; giornate chiuse dal tester 15, ordini 48, senza un ordine 0
+  anno 2, pianura_lunga: Vittoria: l'avversario non ha più gruppi armati sul fronte della pianura lunga; 12 giornate; battaglie vinte 0, perse 1 (turni giocati dal tester: 16); giornate chiuse dal tester 11, ordini 44, senza un ordine 0
+  blocchi: 2 × leva non confermata; 2 × notizie non annunciate; 1 × riordino non confermato; pannelli non aperti al primo colpo: 0; chiusure lette dalla mappa perché non sentite: 1
+  notizie: sentite 8 volte su 10; non sentite: primavera dell'anno 2; non sentite: primavera dell'anno 3
+ipad/partita-di-due-anni: dalle 01:17:22 alle 01:56:53; 2420 s di gioco (tempi.txt); attivazioni 527, di cui rapide 524; comandi al pilota 1116; finita dal tester: sì
+  anno 1, istmo: Vittoria: il quartier generale avversario sul fronte dell'istmo è caduto; 17 giornate; battaglie vinte 1, perse 0 (turni giocati dal tester: 18); giornate chiuse dal tester 17, ordini 46, senza un ordine 0
+  anno 2, istmo: Vittoria: l'avversario non ha più gruppi armati sul fronte dell'istmo; 18 giornate; battaglie vinte 2, perse 0 (turni giocati dal tester: 10, 16); giornate chiuse dal tester 17, ordini 54, senza un ordine 0
+  blocchi: 4 × leva non confermata; 1 × notizie non annunciate; 2 × riordino non confermato; pannelli non aperti al primo colpo: 0; chiusure lette dalla mappa perché non sentite: 2
+  notizie: sentite 9 volte su 10; non sentite: primavera dell'anno 2
+ipad/seconda-partita: dalle 02:00:16 alle 02:34:12; 2080 s di gioco (tempi.txt); attivazioni 383, di cui rapide 381; comandi al pilota 801; finita dal tester: sì
+  anno 1, guado: Vittoria: il quartier generale avversario sul fronte del guado è caduto; 15 giornate; battaglie vinte 0, perse 0; giornate chiuse dal tester 15, ordini 48, senza un ordine 0
+  anno 2, pianura_lunga: Vittoria: l'avversario non ha più gruppi armati sul fronte della pianura lunga; 12 giornate; battaglie vinte 0, perse 1 (turni giocati dal tester: 16); giornate chiuse dal tester 11, ordini 44, senza un ordine 0
+  blocchi: 2 × riordino non confermato; pannelli non aperti al primo colpo: 0; chiusure lette dalla mappa perché non sentite: 6
+  notizie: sentite 10 volte su 10
+iphone/seconda-partita: dalle 03:49:02 alle 04:34:20; 2760 s di gioco (tempi.txt); attivazioni 415, di cui rapide 414; comandi al pilota 840; finita dal tester: sì
+  anno 1, pianura_lunga: Vittoria: il quartier generale avversario sul fronte della pianura lunga è caduto; 20 giornate; battaglie vinte 0, perse 0; giornate chiuse dal tester 20, ordini 62, senza un ordine 0
+  anno 2, pianura_lunga: Vittoria: l'avversario non ha più gruppi armati sul fronte della pianura lunga; 12 giornate; battaglie vinte 0, perse 1 (turni giocati dal tester: 16); giornate chiuse dal tester 11, ordini 44, senza un ordine 0
+  blocchi: nessuno; pannelli non aperti al primo colpo: 1; chiusure lette dalla mappa perché non sentite: 0
+  notizie: sentite 10 volte su 10

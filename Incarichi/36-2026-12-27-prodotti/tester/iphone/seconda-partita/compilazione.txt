@@ -1,0 +1,14 @@
+commit ccb3e33, ramo incarico-36, righe di «git status --short»: 10, compilato in 3 s (date +%s) il 2026-12-28 03:45:24
+«git status --short» al momento della copia:
+ M Applicazione/Esplorazione/SessioneInterattivaTest.swift
+ M Incarichi/36-2026-12-27-prodotti/tester/prova-delle-notizie-di-primavera/esito.txt
+ M build-caricate.md
+ M memoria-infrastruttura.md
+ M registro-scostamenti.md
+ M scripts/tester.py
+?? Incarichi/36-2026-12-27-prodotti/collaudo/app-store-connect.txt
+?? Incarichi/36-2026-12-27-prodotti/collaudo/caricamento.txt
+?? Incarichi/36-2026-12-27-prodotti/tester/iphone/seconda-partita/
+?? Incarichi/36-2026-12-27-prodotti/tester/riepilogo.py
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 09df7cd6a2f2224e087bb331669662006189ea74a3b4206927d410f048b6fbeb
+Xcode 27.3 Build version 27C47 
