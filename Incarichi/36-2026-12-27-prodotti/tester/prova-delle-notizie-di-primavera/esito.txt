@@ -1,0 +1,41 @@
+LA PROVA DELLE NOTIZIE DI PRIMAVERA (28 dicembre 2026, 01:42–01:46; simulatore «WarSense iPhone Air · 3», iOS 27.2).
+
+Perché. Nelle due partite di due anni il tester non ha sentito le notizie in primavera («notizie non annunciate», una volta per
+apparecchio). Qui lo stesso passaggio dall'inverno alla primavera è rifatto a mano col pilota, con l'attivazione ORDINARIA (tocco e
+doppio tocco) e un ascolto più lungo (90 secondi, 30 di quiete), in un regno nuovo senza leve ordinate.
+
+Che cosa si è sentito (istanti in secondi dall'inizio dell'ascolto; testo intero dagli appunti):
+
+«Attendi l'inverno»: ascolto di 30.29 s
+    a 1.59 s: Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 200, uomini 24, metalli 30, materiale da costruzione 30, animali 12. Mantenimento dell'esercito: monete di bronzo 27.
+    a 2.82 s: Anno 1, inverno, schermata 1 di 4
+    a 15.14 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 16 e 32. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32.
+
+«Prosegui alla schermata 2 di 4»: ascolto di 7.41 s
+    a 0.93 s: Inverno, schermata 2 di 4
+    a 2.02 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 32 e 48. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32.
+
+«Prosegui alla schermata 3 di 4»: ascolto di 7.46 s
+    a 0.99 s: Inverno, schermata 3 di 4
+    a 2.08 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie incerte: fra 36 e 48. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie incerte: fra 24 e 36.
+
+«Prosegui alla schermata 4 di 4»: ascolto di 7.51 s
+    a 1.02 s: Inverno, schermata 4 di 4
+    a 2.1 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie incerte: fra 36 e 48. Sul fronte dell'istmo, per notizie incerte: fra 36 e 48. Sul fronte della pianura lunga, per notizie incerte: fra 24 e 36.
+
+«Prosegui alla primavera»: ascolto di 41.89 s
+    a 0.98 s: Comincia la primavera dell'anno 2. Il riporto ha tolto: monete di bronzo 173, uomini 24, metalli 30, materiale da costruzione 30, animali 12.
+    a 2.14 s: Anno 2, primavera
+    a 12.54 s: Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie attendibili: fra 40 e 48; le formazioni armate sono fra 1 e 3. Sul fronte dell'istmo, per notizie attendibili: fra 32 e 40; le formazioni armate sono fra 1 e 3. Sul fronte della pianura lunga, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3.
+
+Esito. Le notizie si sentono: in primavera cominciano a 11,6 secondi, dopo l'annuncio «Comincia la primavera dell'anno 2. Il riporto
+ha tolto…», che qui è breve (circa 140 caratteri) perché non c'erano reclute. Nelle due partite quell'annuncio diceva anche le reclute
+nate dall'inverno, una frase per formazione, ed era lungo circa 520 caratteri: alla stessa velocità di voce una quarantina di secondi
+(STIMA dalla lunghezza, non misura), contro i 16 secondi di quiete con cui il tester ascoltava. L'ascolto si è dunque chiuso prima
+delle notizie: è un limite dell'ascolto del tester, corretto in scripts/tester.py (30 secondi di quiete in inverno e in primavera),
+e le seconde partite, giocate col tester corretto, lo misurano. Resta un fatto per chi gioca: con le reclute, le notizie di primavera
+arrivano dopo un annuncio lungo.
+
+In entrambi i passaggi VoiceOver legge l'intestazione della schermata nuova («Anno 2, primavera») a 1,2 secondi dall'inizio
+dell'annuncio: l'annuncio prosegue dopo (le notizie arrivano), ma che la lettura dell'intestazione lo tagli o lo sospenda dagli
+istanti non si distingue; non accertato.

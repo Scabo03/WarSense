@@ -20,7 +20,7 @@ Compila lo strumento, fa correre il piano sul codice com'è adesso, e scrive che
 | `scripts/bilanciamento.py ritrova` | la prova che il sistema ritrova da solo i difetti noti (`difetti-noti.json`) |
 | `scripts/bilanciamento.py specchio [campagne]` | lo specchio: ogni fronte a forze pari e a condotta pari |
 
-Opzioni: `--piano <file>`, `--profili <file>`, `--uscita <cartella>`, `--senza-compilare`. Una corsa singola raccontata giornata per giornata: `Codice/.build/bilanciamento/release/StrumentoVerifica --traccia <profilo> [--seme n] [--anni n]`.
+Opzioni: `--piano <file>`, `--profili <file>`, `--uscita <cartella>`, `--senza-compilare`. Una corsa singola raccontata giornata per giornata: `Codice/.build/bilanciamento/release/StrumentoVerifica --traccia <profilo> --profili Bilanciamento/profili.json [--seme n] [--anni n]` (un esempio è `Incarichi/36-2026-12-27-prodotti/bilanciamento/traccia-metodico.txt`: l'apertura con le caselle e gli atomi di ogni gruppo, poi un ordine per riga, delle due parti).
 
 ## I file
 

@@ -295,7 +295,9 @@ def ascolto_dell_ordine(ultimo, giorno):
     che nasce; la chiusura che apre l'estate o l'autunno dice di più, e le si lascia più quiete."""
     if not ultimo:
         return dict(ascolto=1.5, intere=True)
-    return dict(ascolto=50, quiete=11, intere=True) if giorno % 30 == 0 else dict(ascolto=35, quiete=6, intere=True)
+    # Nove secondi di quiete: l'annuncio dell'occupazione di un quartier generale dura sette secondi, e con sei
+    # l'ascolto si chiudeva prima di «Giornata conclusa», che lo segue (partite dell'incarico 36).
+    return dict(ascolto=50, quiete=11, intere=True) if giorno % 30 == 0 else dict(ascolto=40, quiete=9, intere=True)
 
 
 def ordina(voce, voci, ultimo, giorno):
@@ -838,6 +840,15 @@ def chi_resta_in_patria(anno):
                 blocco("destinazione non cambiata", anno=anno, nome=f["nome"], riga=ora.get("riga"))
 
 
+def monete():
+    """Le monete in riserva, come la patria le mostra."""
+    for n in etichette():
+        m = re.match(r"^monete di \w+: (\d+)$", n)
+        if m:
+            return int(m.group(1))
+    return None
+
+
 def costo_in_monete(voce):
     m = re.search(r"Costa: monete di \w+ (\d+) su (\d+)", voce)
     return (int(m.group(1)), int(m.group(2))) if m else None
@@ -847,9 +858,9 @@ def inverno(anno):
     """L'inverno: le notizie a ogni schermata; il mantenimento dei miglioramenti; un addestramento il primo
     inverno; le leve che si possono pagare, una per voce nelle prime tre schermate e tutte quelle che restano
     nell'ultima; poi la primavera, con le sue notizie."""
-    # La quiete si misura sulle pronunce nuove: l'annuncio dell'inverno dura quattordici secondi a voce normale, e
-    # con meno quiete l'ascolto si chiudeva prima delle notizie che lo seguono (incarico 34).
-    e = attiva(etichetta="Attendi l'inverno", tipo="pulsante", ascolto=60, quiete=16, intere=True)
+    # La quiete si misura sulle pronunce nuove: l'annuncio dell'inverno dura quattordici secondi a voce normale, e di
+    # più se dice gli scioglimenti; con meno quiete l'ascolto si chiudeva prima delle notizie che lo seguono.
+    e = attiva(etichetta="Attendi l'inverno", tipo="pulsante", ascolto=90, quiete=30, intere=True)
     ascolta_le_notizie(anno, "schermata 1", e)
     nomi = etichette()
     diario("inverno", anno=anno, sentito=sentito(e), riserve=[n for n in nomi if RISERVA.match(n)],
@@ -893,12 +904,19 @@ def inverno(anno):
             if voce is None:
                 break
             provate.add(voce.split(".")[0])
+            prima = monete()
             e = attiva(prefisso=voce.split(".")[0] + ".", tipo="pulsante", ascolto=2.2, intere=True)
             s = sentito(e)
-            diario("leva", anno=anno, voce=voce.split(".")[0], sentito=s)
-            if "ordinat" in s:
+            # La conferma a voce può arrivare dopo che VoiceOver ha finito di leggere altro: se non la si è sentita,
+            # che la leva sia ordinata lo dicono le riserve, che sono scese.
+            dopo = monete()
+            pagata = prima is not None and dopo is not None and dopo < prima
+            diario("leva", anno=anno, voce=voce.split(".")[0], sentito=s, monete_prima=prima, monete_dopo=dopo)
+            if "ordinat" in s or pagata:
                 ordinate += 1
                 CONTI["leve_ordinate"] += 1
+                if "ordinat" not in s:
+                    CONTI["leve_confermate_dalle_sole_riserve"] += 1
             else:
                 blocco("leva non confermata", anno=anno, voce=voce, sentito=s)
                 break
@@ -910,7 +928,9 @@ def inverno(anno):
         ascolta_le_notizie(anno, f"schermata {stazione}", e)
         ordina_le_leve(stazione == 4)
     diario("lavori_ordinati", anno=anno, lavori=[n for n in etichette() if (n.startswith("Leva di") or n.startswith("Addestramento")) and "Costa" not in n])
-    e = attiva(etichetta="Prosegui alla primavera", tipo="pulsante", ascolto=60, quiete=16, intere=True)
+    # In primavera l'annuncio dice anche le reclute nate dall'inverno, una frase per formazione, e le notizie lo
+    # seguono: con sedici secondi di quiete l'ascolto si chiudeva prima (partite dell'incarico 36).
+    e = attiva(etichetta="Prosegui alla primavera", tipo="pulsante", ascolto=120, quiete=30, intere=True)
     ascolta_le_notizie(anno + 1, "primavera", e)
     diario("primavera", anno=anno + 1, sentito=sentito(e), riserve=[n for n in etichette() if RISERVA.match(n)],
            forze=[f["riga"] for f in forze_in_patria()])

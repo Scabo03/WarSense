@@ -1,0 +1,28 @@
+LA MISURA DEL TOCCO SINTETICO CON VOICEOVER ACCESO (incarico 36, 28 dicembre 2026; simulatore «WarSense iPhone Air · 2», iOS 27.2, Xcode 27.3).
+
+I numeri vengono dagli esiti del pilota (Applicazione/Esplorazione/SessioneInterattivaTest.swift), che cronometra ogni azione con Date():
+durata_azione_s è il tempo dell'azione senza l'ascolto; tocco_s e doppio_tocco_s i due gesti; istantanea_s la lettura dell'albero.
+Lo strumento che li ha letti è lo script che ha scritto questo file (statistics.mean, min, max sugli esiti.jsonl delle sessioni).
+
+1. Via ordinaria — interrogazione dell'elemento, tocco, doppio tocco (sessione «prova», 00:44–00:51): 34 attivazioni; durata_azione_s media 6.80 (da 6.35 a 8.51, 34 valori); doppio_tocco_s media 0.70 (da 0.40 a 1.28, 34 valori)
+2. Bersaglio dall'istantanea, tocco e doppio tocco sul punto (sessione «prova-2», 00:52–00:57): 24 attivazioni; durata_azione_s media 6.02 (da 5.74 a 6.39, 24 valori); istantanea_s media 0.02 (da 0.01 a 0.04, 24 valori); tocco_s media 5.35 (da 5.32 a 5.47, 24 valori); doppio_tocco_s media 0.64 (da 0.40 a 0.94, 24 valori)
+3. Bersaglio dall'istantanea e SOLO doppio tocco (la partita di due anni sull'iPhone, 01:15–01:47; le sole attivazioni rapide): 374 attivazioni; durata_azione_s media 0.70 (da 0.42 a 1.01, 374 valori); istantanea_s media 0.03 (da 0.01 a 0.05, 374 valori); tocco_s media 0.00 (da 0.00 a 0.00, 374 valori); doppio_tocco_s media 0.67 (da 0.40 a 0.99, 374 valori)
+   nella stessa partita, le attivazioni tornate alla via ordinaria perché l'elemento non era in vista: 10 attivazioni; durata_azione_s media 6.45 (da 6.41 a 6.50, 10 valori); doppio_tocco_s media 0.43 (da 0.41 a 0.49, 10 valori)
+
+Dal registro delle attività di XCUITest (pilota.log della sessione «prova-2»), un tocco e il doppio tocco che lo segue:
+    t =    67.27s Tap Window (First Match)[0.50, 0.72]
+    t =    67.29s     Synthesize event
+    t =    72.61s     Wait for com.scabo.warsense to idle
+    t =    72.62s Double tap Window at {{0.0, 0.0}, {420.0, 912.0}}[0.50, 0.72]
+Il tempo del tocco sta tutto dentro «Synthesize event»: 5,3 secondi, uguali per ogni elemento.
+
+Le due vie scartate. Una pressione di un decimo di secondo al posto del tocco (sessione «sonda», 00:59): tocco_s 5,54, cioè lo stesso
+tempo. Il tocco lanciato su un'altra coda, col doppio tocco dato subito dalla coda principale (sessione «sonda», 01:00): il pilota non
+ha risposto in 120 secondi e la prova è finita con «TEST EXECUTE FAILED».
+
+Come si è trovata la terza via. La prima stesura di un'attivazione «vicina» spostava il fuoco coi passi del servizio VoiceOver e poi
+dava il doppio tocco al centro della finestra, contando che VoiceOver attivasse l'elemento col fuoco. Nella partita lanciata alle 01:04
+il fuoco era su «Riordina gli assetti» e il doppio tocco ha attivato due volte la voce che stava al centro dello schermo: la prima volta
+ha riunito Falco con Corvo («Falco riunito in riga 8, casella 5»), la seconda ha aperto «Dividi Lupo». Il doppio tocco sintetico porta
+dunque il fuoco su ciò che sta sotto il dito e lo attiva. La partita è stata fermata, lo scorrimento tolto, e il doppio tocco fatto
+cadere sul bersaglio.
