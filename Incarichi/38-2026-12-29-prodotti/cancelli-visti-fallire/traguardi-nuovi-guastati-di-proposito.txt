@@ -1,0 +1,5 @@
+Tre traguardi nuovi guastati di proposito (due fronti con la soglia a 40; giornate di guerra e difesa del territorio dichiarati raggiunti): il cancello li rifiuta, uscita 1.
+traguardi: 30 letti su corsa-7, 18 raggiunti, 9 da raggiungere, 3 rifiuti
+traguardi: RIFIUTO — due_fronti_nello_stesso_anno: vale 31.8, fascia almeno 40: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — giornate_di_guerra: vale 40.0, fascia almeno 45: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — difendere_un_territorio_paga: vale -6.0, fascia almeno 0: dichiarato raggiunto, ma è fuori dalla fascia

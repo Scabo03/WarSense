@@ -1,0 +1,20 @@
+Il cancello dei traguardi con le dichiarazioni dell'incarico 37, letto sulla corsa dell'incarico 38 dopo la correzione del contrattacco (scripts/bilanciamento.py traguardi <corsa> --senza-compilare):
+traguardi: 20 letti su corsa-7, 6 raggiunti, 7 da raggiungere, 7 rifiuti
+traguardi: RIFIUTO — le_notizie_contano: vale 5.7, fascia almeno 10: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — chi_gioca_male_perde: vale 51.1, fascia da 20 a 50: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — rapporto_di_forze_sul_fronte: vale 0.64, fascia al più 1.99: è raggiunto, e il file lo dichiara da raggiungere
+traguardi: RIFIUTO — freno_alla_crescita_di_chi_combatte: vale 132.0, fascia al più 135: è raggiunto, e il file lo dichiara da raggiungere
+traguardi: RIFIUTO — chi_gioca_bene_vince_il_giusto: vale 63.4, fascia da 50 a 75: è raggiunto, e il file lo dichiara da raggiungere
+traguardi: RIFIUTO — chi_gioca_bene_perde_qualcosa: vale 23.1, fascia da 10 a 25: è raggiunto, e il file lo dichiara da raggiungere
+traguardi: RIFIUTO — chi_gioca_male_vince_poco: vale 44.7, fascia da 20 a 50: è raggiunto, e il file lo dichiara da raggiungere
+
+Lo stesso, sulla corsa di prima della correzione (le prese senza battaglia nei contrattacchi):
+traguardi: 20 letti su corsa-6, 5 raggiunti, 7 da raggiungere, 8 rifiuti
+traguardi: RIFIUTO — prese_senza_battaglia: vale 88, fascia al più 49: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — le_notizie_contano: vale 5.9, fascia almeno 10: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — chi_gioca_male_perde: vale 53.7, fascia da 20 a 50: dichiarato raggiunto, ma è fuori dalla fascia
+traguardi: RIFIUTO — rapporto_di_forze_sul_fronte: vale 0.67, fascia al più 1.99: è raggiunto, e il file lo dichiara da raggiungere
+traguardi: RIFIUTO — freno_alla_crescita_di_chi_combatte: vale 126.0, fascia al più 135: è raggiunto, e il file lo dichiara da raggiungere
+traguardi: RIFIUTO — chi_gioca_bene_vince_il_giusto: vale 63.2, fascia da 50 a 75: è raggiunto, e il file lo dichiara da raggiungere
+traguardi: RIFIUTO — chi_gioca_bene_perde_qualcosa: vale 24.0, fascia da 10 a 25: è raggiunto, e il file lo dichiara da raggiungere
+traguardi: RIFIUTO — chi_gioca_male_vince_poco: vale 41.5, fascia da 20 a 50: è raggiunto, e il file lo dichiara da raggiungere
