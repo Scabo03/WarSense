@@ -248,7 +248,7 @@
 "regno.non_valido.voce_ignota" = "lavoro non disponibile";
 "regno.non_valido.e_inverno" = "è inverno, non si conduce campagna";
 "regno.non_valido.non_e_inverno" = "si ordina soltanto d'inverno";
-"regno.non_valido.campagna_aperta" = "su quel territorio c'è già un fronte aperto";
+"regno.non_valido.campagna_aperta" = "c'è un fronte aperto";
 "regno.non_valido.campagna_gia_condotta" = "il fronte di quest'anno è già concluso";
 "regno.non_valido.nessuna_forza" = "nessun gruppo armato da mandare";
 "regno.non_valido.risorse_insufficienti" = "risorse insufficienti";

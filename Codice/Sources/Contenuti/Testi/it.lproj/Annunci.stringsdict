@@ -1113,4 +1113,15 @@
       <key>other</key><string>%d giornate</string>
     </dict>
   </dict>
+  <key>patria.fronti_conclusi</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Nessun fronte aperto: %#@conclusi@</string>
+    <key>conclusi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>uno concluso quest'anno</string>
+      <key>other</key><string>%d conclusi quest'anno</string>
+    </dict>
+  </dict>
 </dict></plist>

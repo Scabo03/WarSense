@@ -45,6 +45,7 @@ final class SchermataPatria: UIViewController {
     private let pilaNotizie = UIStackView()
     /// I fronti dell'anno, una riga per fronte: aperti e conclusi (progetto d'insieme §4.3.1; incarico 38).
     private let pilaFronti = UIStackView()
+    private weak var intestazioneFronti: UILabel?
     /// Ciò che il regno possiede oltre la patria, e il livello di difficoltà (§4.4, §5.5).
     private let etichettaTerritori = UILabel()
     private let etichettaDifficolta = UILabel()
@@ -173,14 +174,15 @@ final class SchermataPatria: UIViewController {
                            testi.termine(stagione.chiaveTesto).testo).testo
     }
 
-    /// I fronti dell'anno in una frase, sotto la data: quanti sono aperti; se nessuno lo è, com'è finito
-    /// l'ultimo; se non ce ne sono stati, che non ce ne sono.
+    /// I fronti dell'anno in una frase, sotto la data: quanti sono aperti; se nessuno lo è, quanti se ne sono
+    /// conclusi; se non ce ne sono stati, che non ce ne sono. Com'è finito ciascuno lo dice la sua riga, nei
+    /// fronti dell'anno, e non lo si ripete qui: chi ascolta sentirebbe la stessa frase due volte.
     private func testoDeiFronti(_ stato: StatoRegno) -> String {
         if !stato.frontiAperti.isEmpty {
             return testi.frase("campagne.fronti_aperti", stato.frontiAperti.count).testo
         }
-        if let ultimo = stato.frontiDellAnno.last(where: { $0.esito == stato.ultimoEsito }) ?? stato.frontiDellAnno.last {
-            return traduttore.fronteConcluso(ultimo, conIlMondo: partita.motore.haIlMondo)
+        if !stato.frontiDellAnno.isEmpty {
+            return testi.frase("patria.fronti_conclusi", stato.frontiDellAnno.count).testo
         }
         return testi.frase(stato.momento.eInverno ? "patria.nessuna_campagna_condotta"
                                                    : "patria.campagna_non_aperta").testo
@@ -291,7 +293,10 @@ final class SchermataPatria: UIViewController {
 
         // I FRONTI DELL'ANNO (progetto d'insieme §4.3.1; incarico 38): una riga per fronte, aperto o concluso.
         // Vi si agisce dalla schermata delle campagne; qui si legge che cosa c'è da fare (01 §5.6.10.3).
-        corpo.addArrangedSubview(intestazione("patria.fronti_dell_anno"))
+        // Finché l'anno non ha fronti la sezione non si vede: che non ce ne sono lo dice già la riga sotto la data.
+        let fronti = intestazione("patria.fronti_dell_anno")
+        intestazioneFronti = fronti
+        corpo.addArrangedSubview(fronti)
         corpo.addArrangedSubview(pilaFronti)
 
         // I TERRITORI che il regno possiede oltre la patria (§4.4), e il livello di difficoltà (§5.5).
@@ -376,13 +381,8 @@ final class SchermataPatria: UIViewController {
         // I fronti dell'anno: le righe si rifanno, perché il loro numero cambia quando un fronte si apre.
         for vista in pilaFronti.arrangedSubviews { vista.removeFromSuperview() }
         let righe = righeDeiFronti(stato)
-        if righe.isEmpty {
-            let etichetta = TestoDinamico.applica(UILabel(), stile: .body)
-            etichetta.text = testi.frase(stato.momento.eInverno ? "patria.nessuna_campagna_condotta"
-                                                                 : "patria.campagna_non_aperta").testo
-            etichetta.accessibilityIdentifier = "fronte.nessuno"
-            pilaFronti.addArrangedSubview(etichetta)
-        }
+        intestazioneFronti?.isHidden = righe.isEmpty
+        pilaFronti.isHidden = righe.isEmpty
         for riga in righe {
             let etichetta = TestoDinamico.applica(UILabel(), stile: .body)
             etichetta.text = riga.testo

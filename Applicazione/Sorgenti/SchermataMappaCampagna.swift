@@ -1090,6 +1090,10 @@ final class SchermataMappaCampagna: UIViewController {
     /// Il pulsante «Chiudi la giornata» quale il titolare lo preme (incarico 26).
     func chiudiGiornataPerProva() { chiudiGiornata() }
     func richiamaPerProva() { richiama() }
+    /// Il comando d'uscita dalla mappa, com'è premuto dal giocatore.
+    func esciPerProva() { esci() }
+    /// L'ultimo scarto dagli altri fronti che la mappa ha letto (incarico 38).
+    var scartoPerProva: ScartoDelFronte? { scarto }
     var motorePerProva: MotoreCampagna { partita.motore }
     /// Il colore di riempimento che la mappa disegna per una casella, letto dallo STESSO
     /// blocco che il disegno usa (`vistaMappa.coloreCasella`): la prova d'interfaccia verifica

@@ -133,7 +133,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertEqual(riga("Cervo", in: schermata), cervoAlFronte)
         let comando = try elemento(prefisso: "Cervo,", in: schermata)
         XCTAssertTrue(comando is UIControl, "in primavera la riga di una formazione è un comando")
-        XCTAssertEqual(comando.accessibilityHint, "Attiva per scegliere se parte per il fronte o resta in patria")
+        XCTAssertEqual(comando.accessibilityHint, "Attiva per scegliere se parte col prossimo fronte o resta in patria")
 
         // Attivata, la formazione resta in patria: la riga si aggiorna sul posto, il fuoco non si
         // muove (00 §11.3), e la conferma si sente.
@@ -155,18 +155,21 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             try premi(nome + ",", in: schermata)
             try await attendi("\(nome) resta in patria") { self.riga(nome, in: schermata).hasSuffix("Resta in patria") }
         }
+        // I fronti si aprono dalla schermata delle campagne (01 §5.6.10; incarico 38).
+        var campagne = try await FlussoDelMondo.campagne(da: schermata)
         ambiente.segnali.azzeraAnnunciPronunciati()
-        await schermata.apriLaCampagnaPerProva(sul: "guado")
-        XCTAssertNil(schermata.presentedViewController, "nessuna campagna senza un gruppo armato che parta")
+        await campagne.apriPerProva(su: "guado")
+        XCTAssertNil(campagne.presentedViewController, "nessun fronte senza un gruppo armato che parta")
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["nessun gruppo armato da mandare"])
-        // E lo dice prima che la scelta del fronte si apra (S29q, punto c; incarico 32): premuto il
+        // E lo dice prima che la scelta del territorio si apra (S29q, punto c; incarico 32): premuto il
         // comando si sente il motivo, e nessun pannello compare.
         ambiente.segnali.azzeraAnnunciPronunciati()
-        try premi("Apri un fronte", in: schermata)
+        try premi("Apri un fronte", in: campagne)
         try await attendi("il rifiuto si dichiara") { !ambiente.segnali.annunciPronunciati.isEmpty }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["nessun gruppo armato da mandare"])
         try await Task.sleep(nanoseconds: 500_000_000)
-        XCTAssertNil(schermata.presentedViewController, "la scelta del fronte non si apre")
+        XCTAssertNil(campagne.presentedViewController, "la scelta del territorio non si apre")
+        try await FlussoDelMondo.tornaInPatria(dalle: campagne, patria: schermata)
 
         // Partono Lupo, Falco e gli esploratori; Corvo e Cervo restano.
         for nome in ["Lupo", "Falco", "Cervo"] {
@@ -174,10 +177,9 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             let attesa = nome == "Cervo" ? "Resta in patria" : "Parte col prossimo fronte"
             try await attendi("\(nome): \(attesa)") { self.riga(nome, in: schermata).hasSuffix(attesa) }
         }
-        await schermata.apriLaCampagnaPerProva(sul: "guado")
-        try await attendi("si entra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
-        try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty }
+        let aperto = try await FlussoDelMondo.apriUnFronte(da: schermata, su: "guado")
+        campagne = aperto.campagne
+        let mappa = aperto.mappa
         let sulFronte = try XCTUnwrap(mappa.statoPerProva)
         XCTAssertEqual(sulFronte.gruppiOrdinati.filter { $0.parte == .giocatore }.map(\.nome), ["lupo", "falco", "orso"],
                        "sul fronte i gruppi sono le formazioni partite, col nome che hanno in patria")
@@ -197,15 +199,16 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
                 giorno < 3 ? mappa.statoPerProva?.giorno == giorno + 1 : mappa.statoPerProva?.conclusione != nil
             }
         }
-        try await attendi("compare la dichiarazione di conclusione") { schermata.presentedViewController is SchermataResoconto }
-        let dichiarazione = try XCTUnwrap(schermata.presentedViewController as? SchermataResoconto)
+        try await attendi("compare la dichiarazione di conclusione") { campagne.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(campagne.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
         XCTAssertTrue(lettura(dichiarazione).contains("Rientrano in patria: 3 formazioni"), "\(lettura(dichiarazione))")
         dichiarazione.chiudiTuttoPerProva()
-        try await attendi("si torna in patria") { schermata.presentedViewController == nil }
+        try await attendi("si torna alle campagne") { campagne.presentedViewController == nil }
+        try await FlussoDelMondo.tornaInPatria(dalle: campagne, patria: schermata)
 
         // In patria le cinque formazioni sono quelle di prima, con lo stesso nome, nello stesso
-        // ordine, e la scelta di chi parte è rimasta. Fuori dalla primavera le righe sono testo.
+        // ordine, e la scelta di chi parte è rimasta.
         let attese = [
             "Corvo, gruppo armato: 6 atomi di fanteria leggera. Resta in patria",
             "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col prossimo fronte",
@@ -215,8 +218,11 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         ]
         func forze() -> [String] { lettura(schermata).filter { $0.contains(" atomi di ") && $0.contains(": ") && !$0.hasPrefix("Leva") } }
         XCTAssertEqual(forze(), attese)
-        XCTAssertFalse(try elemento(prefisso: "Corvo,", in: schermata) is UIControl,
-                       "a campagna condotta la scelta non ha oggetto: la riga è testo")
+        // Fino alla build 37, condotta la campagna dell'anno, la scelta non aveva più oggetto e la riga era
+        // testo. Col mondo (progetto d'insieme §4.3; incarico 38) chiuso un fronte se ne può aprire un altro
+        // nello stesso anno, finché restano giornate: la riga resta un comando fino all'inverno.
+        XCTAssertTrue(try elemento(prefisso: "Corvo,", in: schermata) is UIControl,
+                      "finché non è inverno si può aprire un altro fronte: la scelta di chi parte ha ancora oggetto")
 
         // L'anno dopo: stessi nomi, stessa scelta.
         try premi("Attendi l'inverno", in: schermata)
@@ -447,11 +453,8 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertEqual(riga("Lince", in: schermata),
                        "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Raggiunge il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
 
-        // La campagna del secondo anno: Lince non c'è alla prima giornata, arriva con l'estate.
-        await schermata.apriLaCampagnaPerProva(sul: "guado")
-        try await attendi("si entra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
-        try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty }
+        // Il fronte del secondo anno: Lince non c'è alla prima giornata, arriva con l'estate.
+        let (campagne, mappa) = try await FlussoDelMondo.apriUnFronte(da: schermata, su: "guado")
         XCTAssertEqual(mappa.statoPerProva?.gruppi(di: .giocatore).count, 5)
         // Fra chi è atteso c'è anche la riserva avversaria (incarico 37): qui si guardano gli arrivi del giocatore.
         XCTAssertEqual(mappa.statoPerProva?.arriviInAttesa?.filter { $0.diChi == .giocatore }.map(\.nome), ["lince"])
@@ -462,7 +465,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // armata più numerosa; Corvo, primo dell'elenco, prende la casella libera più vicina e più lontana dal
         // nemico: delle tre a una casella — riga 7 casella 5, riga 8 casella 4, riga 8 casella 6 — è la terza,
         // a nove caselle dal quartier generale avversario contro sette (01 §5.2.1.1; incarico 36).
-        XCTAssertEqual(riga("Corvo", in: schermata), "Corvo, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 8, casella 6")
+        XCTAssertEqual(riga("Corvo", in: schermata), "Corvo, gruppo armato: 6 atomi di fanteria leggera. Sul fronte del guado, in riga 8, casella 6")
         XCTAssertEqual(riga("Lince", in: schermata),
                        "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Raggiunge il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
         ambiente.segnali.azzeraAnnunciPronunciati()
@@ -485,7 +488,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // Arrivata, la sua riga in patria non ne parla più al futuro e dice la casella vera.
         await schermata.aggiornaPerProva()
         XCTAssertEqual(riga("Lince", in: schermata),
-                       "Lince, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga \(casella.riga), casella \(casella.colonna)")
+                       "Lince, gruppo armato: 6 atomi di fanteria leggera. Sul fronte del guado, in riga \(casella.riga), casella \(casella.colonna)")
         // Il registro della campagna annota l'arrivo, con il luogo.
         mappa.apriRegistroPerProva()
         try await attendi("si apre il registro") { mappa.presentedViewController is SchermataRegistro }
@@ -502,12 +505,13 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
                 giorno < 3 ? mappa.statoPerProva?.giorno == giorno + 1 : mappa.statoPerProva?.conclusione != nil
             }
         }
-        try await attendi("compare la dichiarazione di conclusione") { schermata.presentedViewController is SchermataResoconto }
-        let dichiarazione = try XCTUnwrap(schermata.presentedViewController as? SchermataResoconto)
+        try await attendi("compare la dichiarazione di conclusione") { campagne.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(campagne.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
         XCTAssertTrue(lettura(dichiarazione).contains("Rientrano in patria: 6 formazioni"), "\(lettura(dichiarazione))")
         dichiarazione.chiudiTuttoPerProva()
-        try await attendi("si torna in patria") { schermata.presentedViewController == nil }
+        try await attendi("si torna alle campagne") { campagne.presentedViewController == nil }
+        try await FlussoDelMondo.tornaInPatria(dalle: campagne, patria: schermata)
         XCTAssertEqual(riga("Lince", in: schermata), "Lince, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte")
     }
 
@@ -520,10 +524,9 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         try premi("Leva di fanteria leggera.", in: schermata)
         try await attendi("la leva è ordinata") { self.lettura(schermata).contains("Leva di fanteria leggera, pronta in primavera") }
         try await finoAllaPrimavera(schermata, anno: 1)
+        let campagne = try await FlussoDelMondo.campagne(da: schermata)
         ambiente.segnali.azzeraAnnunciPronunciati()
-        await schermata.apriLaCampagnaPerProva(sul: "guado")
-        try await attendi("si entra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
+        let mappa = try await FlussoDelMondo.apriUnFronte(dalle: campagne, su: "guado")
         // Sulla mappa del fronte del guado (incarico 36), otto per otto col quartier generale in riga 8
         // casella 5, le cinque formazioni che ci sono occupano il quartier generale, le tre caselle a una
         // casella e, delle cinque a due caselle, la più lontana dal quartier generale avversario (riga 8,
@@ -534,13 +537,12 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.last?.testo, atteso, "dopo l'apertura e lo stato")
         XCTAssertEqual(mappa.statoPerProva?.gruppi(di: .giocatore).first { $0.nome == "lince" }?.posizione, Cella(riga: 7, colonna: 6))
         await schermata.aggiornaPerProva()
-        XCTAssertEqual(riga("Lince", in: schermata), "Lince, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 7, casella 6")
+        XCTAssertEqual(riga("Lince", in: schermata), "Lince, gruppo armato: 6 atomi di fanteria leggera. Sul fronte del guado, in riga 7, casella 6")
         // Uscendo e rientrando l'arrivo non si ripete: è già stato detto, ed è nel registro.
-        mappa.dismiss(animated: false)
-        try await attendi("si torna in patria") { schermata.presentedViewController == nil }
+        try await FlussoDelMondo.esci(dalla: mappa, alle: campagne)
         ambiente.segnali.azzeraAnnunciPronunciati()
-        try premi("Entra nel fronte", in: schermata)
-        try await attendi("si rientra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
+        try premi("Entra nel fronte", in: campagne)
+        try await attendi("si rientra nel fronte") { campagne.presentedViewController is SchermataMappaCampagna }
         try await attendi("la mappa si annuncia") { ambiente.segnali.annunciPronunciati.count >= 2 }
         XCTAssertFalse(ambiente.segnali.annunciPronunciati.contains { $0.testo == atteso })
     }
@@ -566,10 +568,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             try premi(nome + ",", in: schermata)
             try await attendi("\(nome) resta in patria") { self.riga(nome, in: schermata).hasSuffix("Resta in patria") }
         }
-        await schermata.apriLaCampagnaPerProva(sul: "guado")
-        try await attendi("si entra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
-        try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty }
+        let (_, mappa) = try await FlussoDelMondo.apriUnFronte(da: schermata, su: "guado")
         let lupo = try XCTUnwrap(mappa.statoPerProva?.gruppi(di: .giocatore).first { $0.nome == "lupo" })
         XCTAssertEqual(lupo.composizione.map(\.miglioramento), [nil, "addestramento_mirato"])
         // Sulla mappa la casella di Lupo dichiara il reparto migliorato.
