@@ -88,8 +88,11 @@ compila() {
     local stato="$(git -C "$RADICE" status --short)"
     if [ $esito -eq 0 ]; then ( cd "$ALBERO/Applicazione" && xcodegen generate --quiet ) || esito=1; fi
     if [ $esito -eq 0 ]; then
+      # zsh non divide in parole un'espansione: il limite dei processi va dato come due argomenti.
+      local limite=()
+      [ -n "${TESTER_PROCESSI:-}" ] && limite=(-jobs "$TESTER_PROCESSI")
       xcodebuild build-for-testing -project "$ALBERO/Applicazione/WarSense.xcodeproj" -scheme WarSenseEsplorazione \
-        -destination "id=$(udid_di iphone 2)" -derivedDataPath "$DERIVATI" ${TESTER_PROCESSI:+-jobs $TESTER_PROCESSI} -quiet > "$LAVORO/compilazione.log" 2>&1 || esito=1
+        -destination "id=$(udid_di iphone 2)" -derivedDataPath "$DERIVATI" "${limite[@]}" -quiet > "$LAVORO/compilazione.log" 2>&1 || esito=1
     fi
     if [ $esito -eq 0 ]; then
       echo "$nuova" > "$LAVORO/firma.txt"
