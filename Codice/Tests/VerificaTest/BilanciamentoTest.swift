@@ -155,12 +155,13 @@ final class BilanciamentoTest: XCTestCase {
                                 (.evita, "false"), (.guardie, "2"), (.riprende, "false"), (.armate, "1"),
                                 (.ritirata, "500"), (.riordina, "false"), (.stile, "manovriero"), (.resa, "0"),
                                 (.fronte, "rotazione"), (.secondoFronte, "insieme"), (.difesa, "mai"),
-                                (.chiamata, "subito"), (.difficolta, "difficile"), (.forzaPerUnAltroFronte, "2000")] {
+                                (.chiamata, "subito"), (.difficolta, "difficile"), (.forzaPerUnAltroFronte, "2000"),
+                                (.guardieInDifesa, "2")] {
             let prima = p
             XCTAssertTrue(p.forza(punto, valore), "\(punto.rawValue)=\(valore) non è riconosciuto")
             XCTAssertNotEqual(p, prima, "\(punto.rawValue)=\(valore) non cambia il profilo")
         }
-        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 21, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 22, "un punto nuovo va aggiunto a questa prova")
         // Le scelte del mondo (incarico 38): un valore che il punto non conosce è rifiutato, e la forza per un
         // altro fronte a zero vuol dire «comunque».
         XCTAssertFalse(p.forza(.secondoFronte, "sempre"))

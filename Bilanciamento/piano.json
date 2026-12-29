@@ -739,6 +739,43 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "guardia_in_difesa",
+   "profili": [
+    "metodico",
+    "principiante"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "nessuna",
+     "forzature": [
+      {
+       "punto": "guardie_in_difesa",
+       "valore": "0"
+      }
+     ]
+    },
+    {
+     "identificatore": "una",
+     "forzature": [
+      {
+       "punto": "guardie_in_difesa",
+       "valore": "1"
+      }
+     ]
+    },
+    {
+     "identificatore": "due",
+     "forzature": [
+      {
+       "punto": "guardie_in_difesa",
+       "valore": "2"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

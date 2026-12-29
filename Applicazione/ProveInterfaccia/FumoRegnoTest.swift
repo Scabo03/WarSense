@@ -3,8 +3,9 @@ import XCTest
 /// Fumo dell'interfaccia del regno (05 §14.4; incarico 30), gemello di quelli dello scontro e della
 /// mappa: qui risponde il servizio di accessibilità VERO del simulatore, e ciò che si prova è il
 /// comportamento col tocco vero — il tocco apre la patria, l'inverno arriva, la leva si ordina e la
-/// riserva scende, la primavera comincia, la campagna si apre e si torna in patria —, non la sola
-/// geometria, che le prove ospitate già coprono (`PatriaTest`, `AnnoDelRegnoTest`).
+/// riserva scende, la primavera comincia, dalle campagne si apre un fronte e si torna in patria —, non la
+/// sola geometria, che le prove ospitate già coprono (`PatriaTest`, `AnnoDelRegnoTest`,
+/// `MondoNellInterfacciaTest`).
 final class FumoRegnoTest: XCTestCase {
 
     override func tearDownWithError() throws {
@@ -15,14 +16,27 @@ final class FumoRegnoTest: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefisso)).firstMatch
     }
 
+    /// Il regno nuovo nasce scegliendo la difficoltà (progetto d'insieme §5.5; incarico 38): tre livelli, e
+    /// ciascuno dice ciò che fa.
+    private func nasceIlRegno(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let nuovo = app.buttons["Nuovo regno"]
+        XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno", file: file, line: line)
+        nuovo.tap()
+        XCTAssertTrue(app.staticTexts["Con quale difficoltà?"].waitForExistence(timeout: 10),
+                      "il regno nuovo chiede la difficoltà", file: file, line: line)
+        for livello in ["facile", "media", "difficile"] {
+            XCTAssertTrue(elemento(app, cheComincia: "Difficoltà \(livello): il regno avversario riceve ").exists,
+                          livello, file: file, line: line)
+        }
+        elemento(app, cheComincia: "Difficoltà media: ").tap()
+    }
+
     @MainActor
     func test_dalla_patria_all_inverno_alla_primavera_e_alla_campagna() throws {
         let app = XCUIApplication()
         app.launch()
 
-        let nuovo = app.buttons["Nuovo regno"]
-        XCTAssertTrue(nuovo.waitForExistence(timeout: 10), "l'avvio espone l'ingresso al regno")
-        nuovo.tap()
+        nasceIlRegno(app)
 
         // La patria: la data, le riserve voce per voce, le forze, i comandi dell'anno.
         XCTAssertTrue(app.staticTexts["Patria"].waitForExistence(timeout: 10), "si apre la patria")
@@ -30,7 +44,8 @@ final class FumoRegnoTest: XCTestCase {
         XCTAssertTrue(app.staticTexts["monete di bronzo: 20"].exists, "il riquadro delle riserve, voce per voce")
         XCTAssertTrue(elemento(app, cheComincia: "Corvo, gruppo armato: ").exists,
                       "le forze del regno, ciascuna col suo nome")
-        XCTAssertTrue(app.buttons["Apri un fronte"].exists)
+        XCTAssertTrue(app.staticTexts["Difficoltà media"].exists, "la patria dice la difficoltà scelta")
+        XCTAssertTrue(app.buttons["Campagne"].exists, "i fronti si aprono dalla schermata delle campagne")
 
         // Chi parte si sceglie col dito (incarico 31): toccata, la formazione resta in patria; toccata
         // di nuovo, riparte. La riga dice sempre dove va.
@@ -101,20 +116,34 @@ final class FumoRegnoTest: XCTestCase {
         XCTAssertTrue(elemento(app, cheComincia: "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Entra sul fronte in primavera").exists)
         XCTAssertTrue(elemento(app, cheComincia: "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato").exists)
 
-        // La campagna dell'anno si apre scegliendo il fronte, e dalla mappa si torna in patria.
+        // LE CAMPAGNE (01 §5.6.10; incarico 38): dalla patria alla schermata delle campagne, dove stanno i fronti
+        // dell'anno e i territori; di lì si apre un fronte scegliendo il territorio, e dalla mappa vi si torna.
+        app.buttons["Campagne"].tap()
+        XCTAssertTrue(app.staticTexts["Campagna contro il regno avversario. Nessun fronte aperto"].waitForExistence(timeout: 5),
+                      "la schermata delle campagne dice lo stato complessivo")
+        XCTAssertTrue(elemento(app, cheComincia: "Il territorio della capitale è dell'avversario, e lo comanda Sevra, prudente").exists,
+                      "i territori del mondo, ciascuno con chi lo comanda")
         app.buttons["Apri un fronte"].tap()
-        let fronte = app.buttons["fronte del guado, mappa 8 per 8"]
-        XCTAssertTrue(fronte.waitForExistence(timeout: 5), "la scelta del fronte, una voce per fronte")
+        XCTAssertTrue(app.staticTexts["Contro quale territorio?"].waitForExistence(timeout: 5), "si apre la scelta del territorio")
+        // I tre confini: la voce dice la mappa, chi comanda e, in primavera, la notizia che se ne ha.
+        let fronte = elemento(app, cheComincia: "Il territorio del guado, mappa 8 per 8. Lo comanda Ardan, intraprendente")
+        XCTAssertTrue(fronte.waitForExistence(timeout: 5), "la scelta del territorio, una voce per territorio")
+        XCTAssertFalse(elemento(app, cheComincia: "Il territorio della selva, mappa").exists,
+                       "all'interno non si arriva finché non si è preso un confine")
         fronte.tap()
         let primaCasella = elemento(app, cheComincia: "riga 1, casella 1")
         XCTAssertTrue(primaCasella.waitForExistence(timeout: 10), "si entra nella mappa del fronte")
-        let torna = app.buttons["Torna in patria"]
+        let torna = app.buttons["Torna alle campagne"]
         XCTAssertTrue(torna.waitForExistence(timeout: 5), "il comando d'uscita dice dove porta")
         torna.tap()
         XCTAssertTrue(app.buttons["Entra nel fronte del guado"].waitForExistence(timeout: 5),
-                      "la patria dichiara la campagna aperta")
+                      "le campagne dichiarano il fronte aperto")
+        XCTAssertTrue(app.buttons["Chiama una formazione sul fronte del guado"].exists, "e vi si chiama dalla patria")
+        XCTAssertTrue(app.staticTexts["Campagna contro il regno avversario. Un fronte aperto"].exists)
+        app.buttons["Torna in patria"].tap()
         XCTAssertTrue(app.staticTexts["Anno 2, primavera, giorno 1 di 90"].waitForExistence(timeout: 5),
-                      "con la campagna aperta la data è quella del fronte")
+                      "col fronte aperto la data è quella del fronte")
+        XCTAssertTrue(app.staticTexts["Un fronte aperto"].exists, "la patria dichiara il fronte aperto")
     }
 
     /// In ORIZZONTALE e a TESTO MASSIMO, col tocco vero: la patria d'inverno si percorre fino
@@ -132,9 +161,7 @@ final class FumoRegnoTest: XCTestCase {
                                 "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
 
-        let nuovo = app.buttons["Nuovo regno"]
-        XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno")
-        nuovo.tap()
+        nasceIlRegno(app)
         let inverno = app.buttons["Attendi l'inverno"]
         XCTAssertTrue(inverno.waitForExistence(timeout: 10), "il comando dell'inverno esiste")
         inverno.tap()

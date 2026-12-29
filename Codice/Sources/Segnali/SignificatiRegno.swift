@@ -847,8 +847,10 @@ public struct TraduttoreEventiRegno: Sendable {
         if voce.daDove.isEmpty {
             frasi.append(testi.frase("campagne.di_confine").testo)
         } else {
-            // «il territorio del guado, il territorio dell'istmo o il territorio della pianura lunga».
-            var daDove = voce.daDove.map(territorio)
+            // «prima va preso il territorio del guado, il territorio dell'istmo o il territorio della pianura
+            // lunga»; «vi si arriva dal territorio della selva».
+            let forma = raggiungibile ? "campagne.dal_territorio" : "campagne.il_territorio"
+            var daDove = voce.daDove.map { testi.frase(forma, territorio($0)).testo }
             let ultimo = daDove.removeLast()
             let elenco = daDove.isEmpty ? ultimo
                 : testi.frase("campagne.elenco_o", daDove.joined(separator: separatoreDiElenco), ultimo).testo

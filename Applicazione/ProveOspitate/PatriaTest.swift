@@ -97,7 +97,7 @@ final class PatriaTest: XCTestCase {
         XCTAssertEqual(lettura(schermata), [
             "Patria",
             "Anno 1, primavera",
-            "Nessuna campagna aperta quest'anno",
+            "Nessun fronte aperto quest'anno",
             "Riserve",
             "monete di bronzo: 20", "uomini: 2", "metalli: 3", "materiale da costruzione: 3", "animali: 1",
             "Forze",
@@ -106,11 +106,17 @@ final class PatriaTest: XCTestCase {
             "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte col prossimo fronte",
             "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte",
             "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte col prossimo fronte",
+            // IL MONDO (progetto d'insieme §4.4, §5.5; incarico 38): ciò che il regno possiede oltre la patria, e
+            // il livello di difficoltà. I fronti dell'anno hanno la loro sezione quando ce ne sono.
+            "Territori",
+            "Nessun territorio preso: hai la sola patria",
+            "Difficoltà media",
             // Le notizie sull'avversario stanno sempre qui, dopo le forze e prima dei comandi (02 §6.5.8;
             // incarico 33): il primo anno, prima dell'inverno, non ne sono ancora arrivate.
             "Notizie sull'avversario",
             "Nessuna notizia sull'avversario: arrivano con l'inverno",
-            "Apri un fronte",
+            // I fronti si aprono dalla schermata delle campagne (01 §5.6.10): la patria vi porta.
+            "Campagne",
             "Attendi l'inverno",
             "Registro della patria",
             "Torna all'inizio",
@@ -125,7 +131,7 @@ final class PatriaTest: XCTestCase {
         XCTAssertEqual(Fuoco.registro, [.schermataAperta])
         XCTAssertEqual(LettoreAccessibilita.etichetta(di: try XCTUnwrap(Fuoco.ultimoBersaglio as? NSObject)), "Patria")
         // Il tocco magico dà l'informazione di stato; il gesto di fuga risale.
-        XCTAssertEqual(schermata.informazioneDiStatoPerProva(), "Anno 1, primavera. Nessuna campagna aperta quest'anno")
+        XCTAssertEqual(schermata.informazioneDiStatoPerProva(), "Anno 1, primavera. Nessun fronte aperto quest'anno")
         var uscito = false
         schermata.alTermine = { uscito = true }
         XCTAssertTrue(schermata.accessibilityPerformEscape())
@@ -143,12 +149,12 @@ final class PatriaTest: XCTestCase {
         // Le notizie sull'avversario stanno fra le forze e i lavori, sotto la propria intestazione: le
         // prova `InvernoDegliAvversariInterfacciaTest`; qui si legge tutto il resto, nell'ordine.
         let letta = lettura(schermata)
-        XCTAssertEqual(letta.filter { $0.hasPrefix("Sul fronte ") }.count, 3)
+        XCTAssertEqual(letta.filter { $0.hasPrefix("Sul fronte ") }.count, 5, "una notizia per territorio: sono cinque (incarico 38)")
         XCTAssertEqual(letta.filter { $0.hasPrefix("In riserva, ") }.count, 1, "la riserva ha la sua notizia (incarico 37)")
         XCTAssertEqual(letta.filter { !$0.hasPrefix("Sul fronte ") && !$0.hasPrefix("In riserva, ") && $0 != "Notizie sull'avversario" }, [
             "Patria",
             "Anno 1, inverno, schermata 1 di 4",
-            "Quest'anno nessuna campagna",
+            "Quest'anno nessun fronte",
             "Riserve",
             "monete di bronzo: 145", "uomini: 26", "metalli: 33", "materiale da costruzione: 33", "animali: 13",
             // Il mantenimento che il gioco ha prelevato da sé, dichiarato nella prima schermata
@@ -160,6 +166,9 @@ final class PatriaTest: XCTestCase {
             "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte col prossimo fronte",
             "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte",
             "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte col prossimo fronte",
+            "Territori",
+            "Nessun territorio preso: hai la sola patria",
+            "Difficoltà media",
             "Lavori da ordinare",
             // Le linguette, dalla più lunga alla più breve (01 §5.9.1.3); ogni voce dichiara quando
             // sarà pronta, non quanto dura (01 §5.9.1.4).
@@ -175,7 +184,10 @@ final class PatriaTest: XCTestCase {
             "Nessun lavoro ordinato in questo inverno",
             "Annulla l'ultima spesa",
             "Azzera le spese di questa schermata",
+            // La difficoltà si cambia d'inverno (progetto d'insieme §5.5); le campagne, d'inverno, vengono dopo i lavori.
+            "Cambia la difficoltà",
             "Prosegui alla schermata 2 di 4",
+            "Campagne",
             "Registro della patria",
             "Torna all'inizio",
         ])
@@ -326,7 +338,7 @@ final class PatriaTest: XCTestCase {
             "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte col prossimo fronte",
             "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Entra sul fronte in primavera, al quartier generale o nella casella libera più vicina",
         ])
-        XCTAssertTrue(letta.contains("Apri un fronte"))
+        XCTAssertTrue(letta.contains("Campagne"))
         XCTAssertEqual(Fuoco.registro, [.schermataAperta], "la primavera è una schermata nuova")
 
         // Il registro della patria: i fatti che il giocatore non ha deciso, dal più recente.
@@ -550,11 +562,23 @@ final class PatriaTest: XCTestCase {
         XCTAssertNil(avvio.presentedViewController, "il regno incompatibile non si apre")
         XCTAssertEqual(try Data(contentsOf: giornale), salvato, "il giornale rifiutato resta com'era")
 
-        // «Nuovo regno» resta la via: ne comincia uno, al posto di quello che non si può aprire.
+        // «Nuovo regno» resta la via: ne comincia uno, al posto di quello che non si può aprire. Nasce a un
+        // livello di difficoltà, che si sceglie qui (progetto d'insieme §5.5; incarico 38): ogni voce dice che
+        // cosa il livello fa.
         try premi("Nuovo regno", in: avvio)
+        try await attendi("si apre la scelta della difficoltà") { avvio.presentedViewController is PannelloAzioni }
+        let scelta = try XCTUnwrap(avvio.presentedViewController as? PannelloAzioni)
+        XCTAssertEqual(scelta.titolo, "Con quale difficoltà?")
+        XCTAssertEqual(scelta.voci.map(\.titolo), [
+            "Difficoltà facile: il regno avversario riceve 80 centesimi della rendita dei suoi territori",
+            "Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori",
+            "Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori",
+            "Chiudi il pannello"])
+        scelta.attivaPerProva(2)
         try await attendi("si apre la patria") { avvio.presentedViewController is SchermataPatria }
         let patria = try XCTUnwrap(avvio.presentedViewController as? SchermataPatria)
         try await attendi("la patria nuova si carica") { self.lettura(patria).contains("Anno 1, primavera") }
+        XCTAssertTrue(lettura(patria).contains("Difficoltà difficile"), "il regno è nato al livello scelto, e la patria lo dice")
         XCTAssertEqual(Giornale.schemaDelRegno(a: giornale), FondazioneRegno.schemaCorrente, "il regno nuovo ha lo schema di oggi")
     }
 

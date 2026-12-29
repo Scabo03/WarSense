@@ -243,14 +243,40 @@ final class FrontiDelRegnoTest: XCTestCase {
             avversari["forze_iniziali"] = forze
             regno["avversari"] = avversari
         }
-        // Un fronte senza una formazione armata: la campagna non vi si potrebbe aprire.
-        try rifiutato("avversari.forze_iniziali") { regno in
+        // Un fronte senza una formazione armata. SENZA IL MONDO la campagna non vi si potrebbe aprire, e il
+        // caricatore lo rifiuta com'era. COL MONDO (incarico 38) la ragione è caduta: il territorio che nessuno
+        // difende si prende senza campagna (progetto d'insieme §4.4.1), i valori si caricano, e il regno che ne
+        // nasce lo fa.
+        func senzaArmatiSullIstmo(_ regno: inout [String: Any]) {
             var avversari = regno["avversari"] as! [String: Any]
             var forze = avversari["forze_iniziali"] as! [[String: Any]]
             forze.removeAll { ($0["fronte"] as? String) == "istmo" && ($0["categoria"] as? String) == "armato" }
             avversari["forze_iniziali"] = forze
             regno["avversari"] = avversari
         }
+        func senzaIlMondo(_ regno: inout [String: Any]) {
+            regno.removeValue(forKey: "mondo")
+            var avversari = regno["avversari"] as! [String: Any]
+            avversari.removeValue(forKey: "soglia_del_contrattacco")
+            regno["avversari"] = avversari
+            regno["fronti"] = (regno["fronti"] as! [[String: Any]]).map { fronte in
+                var nudo = fronte
+                for chiave in ["genere", "accesso", "rendita"] { nudo.removeValue(forKey: chiave) }
+                return nudo
+            }
+        }
+        XCTAssertNoThrow(try carica(da: try valoriAlterati { senzaIlMondo(&$0) }), "senza il mondo, coi presidi interi, si carica")
+        try rifiutato("avversari.forze_iniziali") { regno in
+            senzaIlMondo(&regno)
+            senzaArmatiSullIstmo(&regno)
+        }
+        let indifeso = MotoreRegno.delGioco(valori: try carica(da: try valoriAlterati { senzaArmatiSullIstmo(&$0) }))
+        let nato = try indifeso.statoIniziale()
+        XCTAssertTrue(indifeso.senzaDifesa("istmo", stato: nato))
+        XCTAssertFalse(indifeso.senzaDifesa("guado", stato: nato))
+        guard case .campagnaConclusa(let preso)? = indifeso.applica(.apriCampagna(fronte: "istmo"), stato: nato).1.first
+        else { return XCTFail("col mondo, il fronte sul territorio indifeso si conclude aprendosi") }
+        XCTAssertEqual(preso.senzaDifesa, true)
         // Un reparto di un archetipo ignoto.
         try rifiutato("avversari.forze_iniziali") { regno in
             var avversari = regno["avversari"] as! [String: Any]

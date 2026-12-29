@@ -439,7 +439,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         XCTAssertEqual(traduttore.annuncio(per: .unitaDestinata(unita: "lupo", alFronte: false), fase: .arcaica)?.testo,
                        "Lupo resta in patria.")
         XCTAssertEqual(traduttore.annuncio(per: .unitaDestinata(unita: "lupo", alFronte: true), fase: .arcaica)?.testo,
-                       "Lupo parte per il fronte.")
+                       "Lupo parte col prossimo fronte.")
         XCTAssertEqual(traduttore.annuncio(per: .unitaDestinata(unita: "aquila", alFronte: false), fase: .arcaica)?.testo,
                        "Aquila resta in patria.")
         XCTAssertEqual(traduttore.significato(per: .unitaDestinata(unita: "lupo", alFronte: false)), .conferma)

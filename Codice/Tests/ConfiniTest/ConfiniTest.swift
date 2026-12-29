@@ -211,7 +211,11 @@ final class ConfiniTest: XCTestCase {
     /// voci è `PannelloAzioni`, lo stesso sulla battaglia, sulla mappa e in patria. Senza questo cancello il
     /// primo pannello nuovo scritto con l'avviso di sistema riporterebbe quella parola, e nessuna prova
     /// ospitata se ne accorgerebbe, perché ciò che VoiceOver dice di un avviso non sta nell'app.
-    static let schermateColPannello = ["SchermataBattaglia.swift", "SchermataMappaCampagna.swift", "SchermataPatria.swift"]
+    ///
+    /// Dall'incarico 38 lo aprono anche la schermata delle campagne — la scelta del territorio contro cui aprire
+    /// un fronte, che fino alla build 37 stava in patria — e l'avvio, per la difficoltà del regno che nasce.
+    static let schermateColPannello = ["SchermataBattaglia.swift", "SchermataCampagne.swift", "SchermataMappaCampagna.swift",
+                                       "SchermataPatria.swift", "SchermateContorno.swift"]
 
     func test_00_7_nessun_avviso_di_sistema_il_pannello_delle_azioni_e_uno() throws {
         var righeLette = 0

@@ -863,16 +863,22 @@ public enum CaricatoreRegno {
             }
         }
         // Le forze con cui il regno avversario comincia (RDA-163; incarico 36): se dichiarate, ogni
-        // formazione presidia un fronte che esiste, ogni fronte ha almeno una formazione ARMATA — o la
-        // prima campagna su quel fronte non si potrebbe aprire (01 §5.9.1.8.1) —, e ciascuna è coerente
-        // come quelle del giocatore: reparti con atomi positivi, archetipi noti, ripartizione ammessa.
+        // formazione presidia un fronte che esiste, e ciascuna è coerente come quelle del giocatore: reparti
+        // con atomi positivi, archetipi noti, ripartizione ammessa. SENZA IL MONDO ogni fronte ha almeno una
+        // formazione ARMATA, o la prima campagna su quel fronte non si potrebbe aprire (01 §5.9.1.8.1). COL
+        // MONDO quella ragione è caduta, e il rifiuto con lei (incarico 38): il territorio che nessuno difende
+        // si prende senza campagna (progetto d'insieme §4.4.1). Nelle corse di bilanciamento dell'incarico 38
+        // quello stato non si è mai presentato da sé: la regola è la rete che chiude S35i, e chi scrive i
+        // valori può dichiarare un territorio che comincia senza nessuno in armi.
         let presidi = valori.avversari.forzeIniziali
         if !presidi.isEmpty {
             let noti = Set(valori.fronti.map(\.identificatore))
             guard presidi.allSatisfy({ noti.contains($0.fronte) }) else { throw rifiuto("avversari.forze_iniziali") }
-            for fronte in valori.fronti {
-                guard presidi.contains(where: { $0.fronte == fronte.identificatore && $0.formazione.categoria == "armato" })
-                else { throw rifiuto("avversari.forze_iniziali") }
+            if valori.mondo == nil {
+                for fronte in valori.fronti {
+                    guard presidi.contains(where: { $0.fronte == fronte.identificatore && $0.formazione.categoria == "armato" })
+                    else { throw rifiuto("avversari.forze_iniziali") }
+                }
             }
             for presidio in presidi {
                 let formazione = presidio.formazione

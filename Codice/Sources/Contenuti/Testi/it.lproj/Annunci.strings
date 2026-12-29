@@ -983,10 +983,10 @@
 "regno.miglioramento_perduto.maschile_plurale" = "%1$@ hanno %2$@ senza più %3$@, per mancato mantenimento";
 "regno.miglioramento_perduto.femminile_plurale" = "%1$@ hanno %2$@ senza più %3$@, per mancato mantenimento";
 /* La scelta di chi parte (incarico 31). */
-"regno.unita_al_fronte.maschile" = "%1$@ parte per il fronte.";
-"regno.unita_al_fronte.femminile" = "%1$@ parte per il fronte.";
-"regno.unita_al_fronte.maschile_plurale" = "%1$@ partono per il fronte.";
-"regno.unita_al_fronte.femminile_plurale" = "%1$@ partono per il fronte.";
+"regno.unita_al_fronte.maschile" = "%1$@ parte col prossimo fronte.";
+"regno.unita_al_fronte.femminile" = "%1$@ parte col prossimo fronte.";
+"regno.unita_al_fronte.maschile_plurale" = "%1$@ partono col prossimo fronte.";
+"regno.unita_al_fronte.femminile_plurale" = "%1$@ partono col prossimo fronte.";
 "regno.unita_in_patria.maschile" = "%1$@ resta in patria.";
 "regno.unita_in_patria.femminile" = "%1$@ resta in patria.";
 "regno.unita_in_patria.maschile_plurale" = "%1$@ restano in patria.";
@@ -1075,7 +1075,9 @@
 "campagne.territorio_tuo" = "Il %1$@ è tuo. Rendita: %2$@";
 "campagne.territorio_avversario" = "Il %1$@ è dell'avversario, e lo comanda %2$@, %3$@. Rendita: %4$@";
 "campagne.di_confine" = "È di confine: lo attacchi dalla patria";
-"campagne.vi_si_arriva" = "Vi si arriva da %@";
+"campagne.vi_si_arriva" = "Vi si arriva %@";
+"campagne.il_territorio" = "il %@";
+"campagne.dal_territorio" = "dal %@";
 "campagne.non_raggiungibile" = "Non lo puoi ancora attaccare: prima va preso %@";
 "campagne.elenco_o" = "%1$@ o %2$@";
 "campagne.stato" = "%1$@. %2$@";

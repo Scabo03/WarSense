@@ -154,6 +154,11 @@ public struct Profilo: Codable, Sendable, Hashable {
         /// Dà ordini soltanto nelle prime giornate della campagna, e le altre le chiude col comando: il
         /// tester dell'incarico 34. Nullo: ordini ogni giornata.
         public var giornateDiOrdini: Int?
+        /// Quante formazioni armate lascia sul proprio quartier generale quando DIFENDE un territorio che
+        /// l'avversario attacca (progetto d'insieme §4.4.2, §5.2; incarico 38). Nullo: quante ne lascia quando
+        /// attacca (`guardie`). Sul fronte che l'avversario ha aperto il gioco dice che il nemico marcia sul
+        /// quartier generale: chi attaccando non lascia guardie può volerne una qui, ed è una scelta del profilo.
+        public var guardieInDifesa: Int? = nil
     }
 
     // MARK: La battaglia
@@ -246,6 +251,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .guardie:
             guard let scelta = Int(valore), scelta >= 0 else { return false }
             campagna.guardie = scelta
+        case .guardieInDifesa:
+            guard let scelta = Int(valore), scelta >= 0 else { return false }
+            campagna.guardieInDifesa = scelta
         case .riprende:
             guard let scelta = Bool(valore) else { return false }
             campagna.riprende = scelta
@@ -282,6 +290,7 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case secondoFronte = "secondo_fronte"
         case difesa, chiamata, difficolta
         case forzaPerUnAltroFronte = "forza_per_un_altro_fronte"
+        case guardieInDifesa = "guardie_in_difesa"
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"

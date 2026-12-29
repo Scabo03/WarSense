@@ -1,17 +1,28 @@
 #!/usr/bin/env python3
-"""IL TESTER CON VOICEOVER, rifatto (incarico 36): una PARTITA INTERA del regno giocata attraverso l'interfaccia,
-come la gioca una persona che ascolta.
+"""IL TESTER CON VOICEOVER, rifatto (incarico 36) e portato nel mondo (incarico 38): una PARTITA INTERA del regno
+giocata attraverso l'interfaccia, come la gioca una persona che ascolta.
 
 Che cosa fa. Con VoiceOver acceso, attraverso il pilota (`Applicazione/Esplorazione/SessioneInterattivaTest.swift`):
-apre un regno nuovo; in primavera ascolta le notizie e sceglie il fronte che danno più debole, tiene in patria la
-formazione non armata, apre la campagna; sulla mappa DÀ ORDINI OGNI GIORNATA a ogni gruppo che attende — il primo
+apre un regno nuovo e sceglie la difficoltà; in primavera ascolta le notizie, tiene in patria la formazione non
+armata, passa alla schermata delle campagne e apre un fronte contro un territorio — la capitale se vi si arriva,
+poi l'interno, poi il confine che le notizie danno più debole —; sulla mappa DÀ ORDINI OGNI GIORNATA a ogni gruppo
+che attende — il primo
 giorno riordina gli assetti del gruppo più grosso; i gruppi armati marciano verso il quartier generale avversario
 girando attorno alle formazioni armate che la mappa mostra, e VI ENTRANO; il più piccolo resta di guardia sul
 proprio; se il proprio quartier generale è occupato il gruppo più vicino torna; la ricognizione esplora; chi non
 combatte fa strada — ascolta ciò che ogni chiusura di giornata annuncia; COMBATTE OGNI BATTAGLIA FINO ALLA FINE;
-ascolta la dichiarazione di conclusione e torna in patria; d'inverno ascolta le notizie a ogni schermata, paga il
-mantenimento dei miglioramenti, addestra un reparto il primo inverno, ordina le leve che può pagare; e ricomincia,
-per gli anni chiesti.
+ascolta la dichiarazione di conclusione, che dice che ne è del territorio, torna alle campagne e di lì in patria;
+d'inverno ascolta le notizie a ogni schermata, paga il mantenimento dei miglioramenti, addestra un reparto il primo
+inverno, ordina le leve che può pagare; e ricomincia, per gli anni chiesti.
+
+IL MONDO (incarico 38; 01 §5.6.9, §5.6.10; progetto d'insieme §4, §5.2). Con `secondo_fronte=dopo`, vinto un fronte
+prima della giornata 60, ne apre un altro nello stesso anno. Con `secondo_fronte=insieme` tiene in patria il gruppo
+armato più piccolo, apre il primo fronte con gli altri, torna in patria, destina quel gruppo e apre con lui un
+secondo fronte, su cui sta in difesa: gioca il secondo finché il calendario lo BLOCCA sull'altro (ne ascolta
+l'avviso e il blocco), poi porta avanti il primo, e così via. Se in primavera l'avversario ha aperto un fronte
+contro un territorio preso, con `difendi=si` (di serie) chiama dalla patria i gruppi armati, uno alla volta, chiude
+le giornate del viaggio e difende; conclusa la difesa apre il proprio fronte, se restano giornate. Con `difendi=no`
+non chiama nessuno, apre il proprio fronte e porta avanti l'altro quando il calendario lo chiede.
 
 Non conosce lo stato del gioco se non per ciò che si sente e si legge: le etichette degli elementi, gli annunci,
 l'informazione di stato. Ciò che non riesce a fare lo scrive nel diario come BLOCCO, col punto in cui è accaduto.
@@ -31,7 +42,9 @@ di un modo di condurre i gruppi armati, e li si sceglie con `modo=`.
 Uso:
   python3 scripts/tester.py <cartella del pilota> [anni=2] [primo_fronte=guado|istmo|pianura_lunga]
                             [giornate=90] [turni=40] [rapido=si|no] [modo=assalto|senza_guardia|attesa|difesa]
-                            [ordini_fino_a=N]
+                            [ordini_fino_a=N] [difficolta=facile|media|difficile] [secondo_fronte=mai|dopo|insieme]
+                            [difendi=si|no] [cambia_difficolta=facile|media|difficile]
+`cambia_difficolta=L`: nel primo inverno cambia la difficoltà del regno al livello L, dal comando della patria.
 `ordini_fino_a=N`: dalla giornata N+1 il tester non dà più ordini e chiude ogni giornata col comando «Chiudi la
 giornata», come chi aspetta o difende e non ha altro da ordinare (il passo sempre possibile, 01 §5.6.0.6); una
 battaglia che nasce la combatte lo stesso. Serve ai modi «attesa» e «difesa», che altrimenti danno un ordine a ogni
@@ -61,9 +74,30 @@ MODO = OPZIONI.get("modo", "assalto")
 ORDINI_FINO_A = int(OPZIONI.get("ordini_fino_a", "0")) or None
 if MODO not in MODI:
     sys.exit(f"tester: modo «{MODO}» sconosciuto; i modi sono: {', '.join(MODI)}")
+LIVELLI = ("facile", "media", "difficile")
+DIFFICOLTA = OPZIONI.get("difficolta", "media")
+CAMBIA_DIFFICOLTA = OPZIONI.get("cambia_difficolta")
+SECONDO_FRONTE = OPZIONI.get("secondo_fronte", "mai")
+DIFENDI = OPZIONI.get("difendi", "si") != "no"
+if DIFFICOLTA not in LIVELLI or CAMBIA_DIFFICOLTA not in LIVELLI + (None,):
+    sys.exit(f"tester: livello di difficoltà sconosciuto; i livelli sono: {', '.join(LIVELLI)}")
+if SECONDO_FRONTE not in ("mai", "dopo", "insieme"):
+    sys.exit(f"tester: secondo_fronte «{SECONDO_FRONTE}» sconosciuto; vale mai, dopo o insieme")
+# Il modo in cui si conduce il fronte su cui si è, quando non è quello chiesto: la difesa, sul fronte che ha
+# aperto l'avversario e sul secondo dei due fronti aperti insieme.
+MODO_DEL_FRONTE = None
+# Oltre questa giornata il tester non apre un altro fronte nello stesso anno: non resterebbe il tempo di condurlo.
+ULTIMA_GIORNATA_PER_APRIRE = 60
 
 PROPRIO = re.compile(r"\btu(o|a|oi|e) ")
-FRONTI = {"guado": "fronte del guado", "istmo": "fronte dell'istmo", "pianura_lunga": "fronte della pianura lunga"}
+TERRITORI = {"guado": "del guado", "istmo": "dell'istmo", "pianura_lunga": "della pianura lunga",
+             "selva": "della selva", "capitale": "della capitale"}
+FRONTI = {t: "fronte " + nome for t, nome in TERRITORI.items()}
+CAMPAGNE = "Campagne"
+APRI_UN_FRONTE = "Apri un fronte"
+TORNA_ALLE_CAMPAGNE = "Torna alle campagne"
+TORNA_IN_PATRIA = "Torna in patria"
+BLOCCATO = "Fronte bloccato"
 P_MARCIA = "Marcia: scegli la casella sulla mappa"
 P_PRESIDIO = "Presidia: resta fermo in guardia"
 P_SOSTA = "Sosta con raccolta: resta fermo e raccogli provviste"
@@ -75,7 +109,7 @@ P_RIORDINA = "Riordina gli assetti"
 BATTAGLIA_IN = re.compile(r"[Bb]attaglia in sospeso(?: da imboscata)? in riga (\d+), casella (\d+)")
 CHIUDI_GIORNATA = "Chiudi la giornata"
 REGISTRO = "Registro del fronte"
-CONCLUSA = "Campagna conclusa"
+CONCLUSA = "Fronte concluso"
 RISERVA = re.compile(r"^(monete di bronzo|uomini|metalli|materiale da costruzione|animali): \d+$")
 RIGA_FORZE = re.compile(r"^(\w+), (gruppo armato|formazione di ricognizione|formazione non armata)"
                         r"(, reclute dell'inverno)?: (.*)\. ([^.]+)$")
@@ -455,7 +489,7 @@ def giornata(anno, giorno):
     # Il proprio quartier generale è occupato quando la mappa vi mostra una formazione armata avversaria.
     occupato = mio is not None and armata_avversaria(mappa[mio])
     # La guardia: il gruppo armato più piccolo, se ce ne sono almeno due.
-    guardia = min(armati, key=lambda c: (armati[c]["atomi"], c)) if len(armati) >= 2 and MODO != "senza_guardia" else None
+    guardia = min(armati, key=lambda c: (armati[c]["atomi"], c)) if len(armati) >= 2 and modo() != "senza_guardia" else None
     # Chi torna a riprendere il proprio quartier generale: il più vicino.
     torna = None
     if occupato and armati:
@@ -513,7 +547,7 @@ def giornata(anno, giorno):
             s = s if s is not None else ordina(P_PRESIDIO, voci, ultimo, giorno)
         else:
             meta, evitando = suo, nemiche
-            if MODO == "difesa":
+            if modo() == "difesa":
                 # Chi difende non esce: sta sul proprio quartier generale, o gli torna accanto.
                 meta, evitando = mio, set()
             if casella == torna and casella != mio:
@@ -537,7 +571,7 @@ def giornata(anno, giorno):
                     # Un passo alla volta, come chi ascolta che cosa cambia: fra le caselle a non più di due giorni
                     # quella che avvicina di più; se non ce n'è, la più vicina in giorni fra quelle che avvicinano.
                     # Chi aspetta non entra nel quartier generale avversario: gli si ferma accanto.
-                    entra = not (MODO == "attesa" and meta == suo)
+                    entra = not (modo() == "attesa" and meta == suo)
                     buone = [c for c in raggiungibili if ((c == meta and entra) or (c != meta and c not in evitando and c not in gruppi))
                              and campo.get(c, 1e9) < qui]
                     brevi = [c for c in buone if raggiungibili[c] <= 2]
@@ -594,7 +628,9 @@ def ascolta_la_chiusura(anno, giorno, s, ordini=0):
     diario("giornata_chiusa", anno=anno, giorno=giorno, ordini=ordini, sentito=s)
     for parola, conto in (("arrivat", "arrivi_sentiti"), ("ccup", "occupazioni_sentite"), ("estate", "stagioni_sentite"),
                           ("autunno", "stagioni_sentite"), ("rifornimento", "tagli_sentiti"), ("avvistat", "avvistamenti_sentiti"),
-                          ("osservat", "avvistamenti_sentiti"), ("mboscata", "imboscate_sentite")):
+                          ("osservat", "avvistamenti_sentiti"), ("mboscata", "imboscate_sentite"),
+                          ("si blocca", "avvisi_dello_scarto_sentiti"), ("arrivato dalla patria", "arrivi_dalla_patria_sentiti"),
+                          ("arrivata dalla patria", "arrivi_dalla_patria_sentiti"), ("non è più bloccato", "sblocchi_sentiti")):
         if parola in s:
             CONTI[conto] += 1
 
@@ -806,63 +842,241 @@ def conclusa():
     return CONCLUSA in etichette()
 
 
-def campagna(anno, fronte):
-    attiva(etichetta="Apri un fronte", tipo="pulsante", ascolto=2.0)
-    e = attiva(prefisso=FRONTI[fronte], tipo="pulsante", ascolto=10.0, intere=True)
+def modo():
+    """Il modo in cui si conduce il fronte su cui si è."""
+    return MODO_DEL_FRONTE or MODO
+
+
+def voci_nuove():
+    """Le etichette della schermata, ciascuna una volta, nell'ordine in cui si leggono."""
+    return list(dict.fromkeys(etichette()))
+
+
+def fronti_aperti_letti():
+    """I fronti aperti come la schermata li mostra, in patria o nelle campagne: territorio -> la sua riga."""
+    out = {}
+    for n in voci_nuove():
+        m = re.match(r"^Aperto il (fronte [^:]+): ", n)
+        territorio = next((k for k, v in FRONTI.items() if m and v == m.group(1)), None)
+        if territorio:
+            out[territorio] = n
+    return out
+
+
+def apri_le_campagne(anno, leggi=False):
+    """Dalla patria alla schermata delle campagne (01 §5.6.10). Con `leggi` la si ascolta per intero."""
+    e = attiva(etichetta=CAMPAGNE, tipo="pulsante", ascolto=3.0, intere=True)
+    nomi = voci_nuove()
+    if TORNA_IN_PATRIA not in nomi:
+        blocco("le campagne non si aprono", anno=anno, sentito=sentito(e), voci=nomi[:12])
+        return False
+    CONTI["visite_alle_campagne"] += 1
+    if leggi:
+        cmd({"azione": "schermata", "nome": f"campagne-anno-{anno}", "ascolto": 0.2})
+        diario("campagne", anno=anno, sentito=sentito(e), stato=tocco_magico(bersagli=(TORNA_IN_PATRIA,)),
+               letta=letta_per_intero())
+    else:
+        diario("campagne", anno=anno, sentito=sentito(e), fronti=list(fronti_aperti_letti().values()))
+    return True
+
+
+def torna_in_patria(anno):
+    e = attiva(etichetta=TORNA_IN_PATRIA, tipo="pulsante", ascolto=4.0, intere=True)
+    nomi = voci_nuove()
+    if CAMPAGNE not in nomi:
+        blocco("dalle campagne non si torna in patria", anno=anno, sentito=sentito(e), voci=nomi[:12])
+        return False
+    diario("ritorno_in_patria", anno=anno, sentito=sentito(e), forze=[f["riga"] for f in forze_in_patria()],
+           data=next((n for n in nomi if n.startswith(f"Anno {anno}, ")), None),
+           fronti=[n for n in nomi if n.startswith(("Aperto il fronte", "Un fronte", "Nessun fronte")) or " fronti " in n])
+    return True
+
+
+def preferito(offerti):
+    """Fra i territori che la scelta offre: la capitale, poi l'interno, poi il confine che le notizie danno più
+    debole — la voce di ciascuno porta la sua notizia, quando c'è."""
+    for territorio in ("capitale", "selva"):
+        if territorio in offerti:
+            return territorio, "il più avanti verso la capitale"
+
+    def peso(territorio):
+        m = re.search(r"fra (\d+) e (\d+)", offerti[territorio])
+        return int(m.group(1)) + int(m.group(2)) if m else None
+
+    pesati = [x for x in offerti if peso(x) is not None]
+    if pesati:
+        scelto = min(pesati, key=peso)
+        return scelto, f"il più debole per le notizie: {offerti[scelto]}"
+    return next(iter(offerti)), "il primo che la scelta offre: nessuna notizia"
+
+
+def apri_un_fronte(anno, chiesto=None, esclusi=(), come=None):
+    """Dalla schermata delle campagne: «Apri un fronte», la scelta del territorio, la mappa. Restituisce il
+    territorio e ciò che si è aperto — «mappa», oppure «preso» se nessuno lo difendeva e il fronte si è concluso
+    aprendosi (progetto d'insieme §4.4.1) —, o (None, None) se non si è aperto nulla."""
+    global MODO_DEL_FRONTE
+    if APRI_UN_FRONTE not in voci_nuove():
+        diario("nessun_fronte_da_aprire", anno=anno, voci=voci_nuove()[:16])
+        return None, None
+    e = attiva(etichetta=APRI_UN_FRONTE, tipo="pulsante", ascolto=2.5, intere=True)
+    voci = [n for n in voci_nuove() if n.startswith("Il territorio ") and ", mappa " in n]
+    offerti = {}
+    for voce in voci:
+        territorio = next((k for k, v in TERRITORI.items() if voce.startswith(f"Il territorio {v},")), None)
+        if territorio and territorio not in esclusi:
+            offerti[territorio] = voce
+    if not offerti:
+        if voci:
+            diario("nessun_territorio_nuovo", anno=anno, voci=voci, esclusi=list(esclusi))
+            chiudi_pannello()
+        else:
+            blocco("la scelta del territorio non si apre", anno=anno, sentito=sentito(e), voci=voci_nuove()[:12])
+        return None, None
+    fronte, perche = (chiesto, "chiesto") if chiesto in offerti else preferito(offerti)
+    diario("scelta_del_fronte", anno=anno, fronte=fronte, perche=perche, sentito=sentito(e), voci=voci)
+    e = attiva(prefisso=f"Il territorio {TERRITORI[fronte]},", tipo="pulsante", ascolto=10.0, intere=True)
     nomi = etichette()
+    CONTI["fronti_aperti"] += 1
+    if CONCLUSA in nomi:
+        diario("fronte_concluso_aprendosi", anno=anno, fronte=fronte, sentito=sentito(e))
+        return fronte, "preso"
     mappa = caselle(nomi)
     if not mappa:
-        blocco("la campagna non si è aperta", anno=anno, fronte=fronte, sentito=sentito(e))
-        return False
+        blocco("il fronte non si è aperto", anno=anno, fronte=fronte, sentito=sentito(e), voci=list(dict.fromkeys(nomi))[:12])
+        return None, None
     mio, suo = quartieri_generali(mappa)
     diario("campagna_aperta", anno=anno, fronte=fronte, sentito=sentito(e), caselle=len(mappa),
            proprio_quartier_generale=mio, quartier_generale_avversario=suo,
            proprie=[f"{c[0]},{c[1]}: {p['testo'][:90]}" for c, ee in sorted(mappa.items()) for p in [proprio_in(ee)] if p],
            avversarie_viste=[f"{c[0]},{c[1]}: {ee[:70]}" for c, ee in sorted(mappa.items()) if "avversari" in ee and "quartier generale avversario" not in ee])
-    cmd({"azione": "schermata", "nome": f"campagna-anno-{anno}-apertura", "ascolto": 0.2})
-    diario("stato_all_apertura", anno=anno, sentito=tocco_magico())
-    riordina(mappa, anno)
+    cmd({"azione": "schermata", "nome": f"fronte-anno-{anno}-{fronte}-apertura", "ascolto": 0.2})
+    diario("stato_all_apertura", anno=anno, fronte=fronte, sentito=tocco_magico())
+    MODO_DEL_FRONTE = come
+    try:
+        riordina(mappa, anno)
+    finally:
+        MODO_DEL_FRONTE = None
+    return fronte, "mappa"
+
+
+def entra_nel_fronte(anno, fronte):
+    """Dalla schermata delle campagne nella mappa di un fronte aperto. Restituisce il giorno che la mappa dichiara."""
+    e = attiva(etichetta=f"Entra nel {FRONTI[fronte]}", tipo="pulsante", ascolto=6.0, intere=True)
+    nomi = etichette()
+    if CONCLUSA in nomi:
+        return 0
+    if TORNA_ALLE_CAMPAGNE not in nomi:
+        blocco("nel fronte non si entra", anno=anno, fronte=fronte, sentito=sentito(e), voci=list(dict.fromkeys(nomi))[:12])
+        return None
+    stato = tocco_magico()
+    m = re.search(r"Giorno (\d+)", stato)
+    diario("entrato_nel_fronte", anno=anno, fronte=fronte, sentito=sentito(e), stato=stato)
+    CONTI["ingressi_in_un_fronte"] += 1
+    return int(m.group(1)) if m else 1
+
+
+def esci_dal_fronte(anno, fronte):
+    """Dalla mappa alla schermata delle campagne, col fronte che resta aperto."""
+    e = attiva(etichetta=TORNA_ALLE_CAMPAGNE, tipo="pulsante", ascolto=3.0, intere=True)
+    if TORNA_IN_PATRIA not in voci_nuove():
+        blocco("dal fronte non si torna alle campagne", anno=anno, fronte=fronte, sentito=sentito(e), voci=voci_nuove()[:12])
+        return False
+    diario("uscito_dal_fronte", anno=anno, fronte=fronte, sentito=sentito(e), fronti=list(fronti_aperti_letti().values()))
+    return True
+
+
+def chiama(anno, fronte):
+    """Chiama sul fronte, dalla schermata delle campagne, i gruppi armati che sono in patria: uno alla volta, il
+    più numeroso per primo (progetto d'insieme §5.2). Restituisce quanti ne ha chiamati."""
+    chiamati = 0
+    for _ in range(8):
+        e = attiva(etichetta=f"Chiama una formazione sul {FRONTI[fronte]}", tipo="pulsante", ascolto=3.0, intere=True)
+        voci = [n for n in voci_nuove() if RIGA_FORZE.match(n)]
+        armate = [v for v in voci if ", gruppo armato" in v]
+        if not armate:
+            diario("nessuno_da_chiamare", anno=anno, fronte=fronte, sentito=sentito(e), voci=voci)
+            if voci:
+                # La scelta si è aperta, e offre soltanto chi non combatte: la si lascia.
+                uscita = next((n for n in voci_nuove() if n.startswith(("Annulla", "Chiudi", "Torna", "Rinuncia"))), None)
+                if uscita:
+                    attiva(etichetta=uscita, tipo="pulsante", ascolto=1.5)
+            break
+        voce = max(armate, key=atomi_in)
+        e = attiva(prefisso=voce.split(":")[0] + ":", tipo="pulsante", ascolto=7.0, intere=True)
+        riga = fronti_aperti_letti().get(fronte)
+        diario("chiamata", anno=anno, fronte=fronte, voce=voce, sentito=sentito(e), riga_del_fronte=riga)
+        CONTI["chiamate"] += 1
+        chiamati += 1
+        if "chiamat" not in sentito(e) and not (riga and "In viaggio" in riga):
+            blocco("chiamata non confermata", anno=anno, fronte=fronte, voce=voce, sentito=sentito(e))
+            break
+    return chiamati
+
+
+def gioca_il_fronte(anno, fronte, giorno, come=None):
+    """Gioca, dalla mappa aperta, il fronte finché si conclude o finché il calendario lo blocca sugli altri (01
+    §5.6.9.1). Restituisce l'esito — «concluso», «bloccato», «fermo» — e il giorno a cui si è arrivati."""
+    global MODO_DEL_FRONTE
+    MODO_DEL_FRONTE = come
+    try:
+        return gioca(anno, fronte, giorno)
+    finally:
+        MODO_DEL_FRONTE = None
+
+
+def gioca(anno, fronte, giorno):
+    def bloccato(sentita):
+        CONTI["blocchi_del_calendario_sentiti"] += 1
+        diario("fronte_bloccato", anno=anno, fronte=fronte, giorno=giorno, sentito=sentita[:600])
+        return "bloccato", giorno
+
     ferme = 0
-    giorno = 1
     for _ in range(GIORNATE_MASSIME * 3):
         if ORDINI_FINO_A and giorno > ORDINI_FINO_A and not conclusa():
             # Chi aspetta non ha più nulla da ordinare: chiude la giornata col comando, e ascolta. Se la chiusura
             # dice una battaglia in sospeso, o non avviene perché ce n'è una, la giornata si gioca come le altre.
             sentita = chiudi_la_giornata(anno, giorno)
+            if BLOCCATO in sentita and not chiusa(sentita):
+                return bloccato(sentita)
             if chiusa(sentita) and not BATTAGLIA_IN.search(sentita):
                 CONTI["giornate"] += 1
                 ascolta_la_chiusura(anno, giorno, sentita, 0)
                 annunciati = re.findall(r"comincia il giorno (\d+)", sentita)
                 giorno = int(annunciati[-1]) if annunciati else giorno + 1
+                if BLOCCATO in sentita:
+                    return bloccato(sentita)
                 continue
         g = giornata(anno, giorno)
         esito = g["esito"]
         if esito == "conclusa":
-            break
+            return "concluso", giorno
         if esito == "senza_mappa":
             # Davanti alla mappa c'è qualcosa che il tester non si aspettava: lo dice, e prova a toglierlo.
             ferme += 1
             voci = g.get("voci") or etichette()
-            blocco("la mappa non si legge", anno=anno, giorno=giorno, voci=voci)
+            blocco("la mappa non si legge", anno=anno, fronte=fronte, giorno=giorno, voci=voci)
             uscita = next((v for v in voci if v.startswith(("Chiudi", "Annulla", "Rinuncia", "Torna sulla mappa"))), None)
             if uscita:
                 attiva(etichetta=uscita, tipo="pulsante", ascolto=1.5)
             if ferme >= 6:
-                return False
+                return "fermo", giorno
             continue
         if esito == "battaglia":
             if not combatti(anno, giorno, g.get("dove")):
                 ferme += 1
                 if ferme >= 6:
-                    return False
+                    return "fermo", giorno
             continue
         if esito == "da_chiudere":
             sentita = (g.get("sentito") or "") + " | " + chiudi_la_giornata(anno, giorno)
+            if BLOCCATO in sentita and not chiusa(sentita):
+                # Il calendario non lascia chiudere la giornata: non è un difetto, è il limite fra i fronti.
+                return bloccato(sentita)
             if not chiusa(sentita) and not conclusa():
                 ferme += 1
-                blocco("la giornata non si chiude", anno=anno, giorno=giorno, sentito=sentita[:400])
+                blocco("la giornata non si chiude", anno=anno, fronte=fronte, giorno=giorno, sentito=sentita[:400])
                 if ferme >= 6:
-                    return False
+                    return "fermo", giorno
         else:
             sentita = g.get("sentito") or ""
         if g.get("ordini"):
@@ -879,20 +1093,125 @@ def campagna(anno, fronte):
             giorno = int(annunciati[-1])
         if not annunciati or giorno % 10 == 0:
             stato = tocco_magico()
-            diario("stato", anno=anno, giorno_creduto=giorno, sentito=stato)
+            diario("stato", anno=anno, fronte=fronte, giorno_creduto=giorno, sentito=stato)
             m = re.search(r"Giorno (\d+)", stato)
             giorno = int(m.group(1)) if m else giorno + (0 if annunciati else 1)
-    if not conclusa():
-        blocco("la campagna non si è conclusa nelle giornate giocate", anno=anno)
-        return False
-    cmd({"azione": "schermata", "nome": f"campagna-anno-{anno}-conclusione", "ascolto": 0.2})
+            if "Bloccato" in stato and not conclusa():
+                return bloccato(stato)
+        if BLOCCATO in sentita and not conclusa():
+            # La giornata nuova è cominciata oltre il limite: il fronte lo dichiara, e non si chiuderebbe.
+            return bloccato(sentita)
+    return ("concluso" if conclusa() else "fermo"), giorno
+
+
+def dichiarazione(anno, fronte):
+    """La dichiarazione di conclusione di un fronte, ascoltata per intero: l'esito, e che ne è del territorio. Poi
+    si torna alle campagne. Restituisce vero se il fronte è vinto."""
+    cmd({"azione": "schermata", "nome": f"fronte-anno-{anno}-{fronte}-conclusione", "ascolto": 0.2})
     pronunce = letta_per_intero()
-    diario("dichiarazione_di_conclusione", anno=anno, pronunce=pronunce)
+    diario("dichiarazione_di_conclusione", anno=anno, fronte=fronte, pronunce=pronunce)
     testo = " ".join(pronunce)
-    CONTI["campagne_vinte" if "Vittoria" in testo else "campagne_perdute" if "Sconfitta" in testo else "campagne_senza_vincitore"] += 1
-    e = attiva(etichetta="Torna in patria", tipo="pulsante", ascolto=4.0, intere=True)
-    diario("ritorno_in_patria", anno=anno, sentito=sentito(e), forze=[f["riga"] for f in forze_in_patria()])
-    return True
+    vinto = "Vittoria" in testo or "senza combattere" in testo
+    CONTI["campagne_vinte" if vinto else "campagne_perdute" if "Sconfitta" in testo else "campagne_senza_vincitore"] += 1
+    for parola, conto in (("è tuo dall'inverno", "territori_presi"), ("senza combattere", "territori_presi_senza_difesa"),
+                          ("resta tuo", "territori_difesi"), ("torna all'avversario", "territori_perduti"),
+                          ("resta all'avversario", "territori_non_presi")):
+        if parola in testo:
+            CONTI[conto] += 1
+    e = attiva(etichetta=TORNA_ALLE_CAMPAGNE, tipo="pulsante", ascolto=4.0, intere=True)
+    diario("ritorno_alle_campagne", anno=anno, fronte=fronte, sentito=sentito(e), letta=voci_nuove()[:24])
+    return vinto
+
+
+def anno_di_guerra(anno):
+    """La primavera, l'estate e l'autunno di un anno: i fronti che si aprono e si giocano, fino a che l'ultimo è
+    concluso e si è di nuovo in patria. Restituisce falso se il tester si è fermato."""
+    letti = fronti_aperti_letti()
+    attaccati = [f for f, riga in letti.items() if "Lo ha aperto l'avversario" in riga]
+    if attaccati:
+        CONTI["fronti_aperti_dall_avversario"] += len(attaccati)
+        diario("fronte_aperto_dall_avversario", anno=anno, righe=[letti[f] for f in attaccati])
+    tenuta = chi_resta_in_patria(anno, tieni_una=SECONDO_FRONTE == "insieme" and not attaccati)
+    if not apri_le_campagne(anno, leggi=anno == 1 or bool(attaccati)):
+        return False
+    aperti, come, dell_anno = {}, {}, []
+    sulla_mappa = None
+
+    def apri(chiesto=None, modo_del_fronte=None):
+        """Apre un fronte e ne prende nota; se si conclude aprendosi ne ascolta la dichiarazione."""
+        nonlocal sulla_mappa
+        fronte, che = apri_un_fronte(anno, chiesto, esclusi=dell_anno, come=modo_del_fronte)
+        if fronte is None:
+            return None
+        dell_anno.append(fronte)
+        if che == "preso":
+            dichiarazione(anno, fronte)
+            return fronte
+        stato = tocco_magico()
+        m = re.search(r"Giorno (\d+)", stato)
+        aperti[fronte] = int(m.group(1)) if m else 1
+        if modo_del_fronte:
+            come[fronte] = modo_del_fronte
+        sulla_mappa = fronte
+        return fronte
+
+    for fronte in attaccati:
+        aperti[fronte], come[fronte] = 1, "difesa"
+        dell_anno.append(fronte)
+        if DIFENDI:
+            chiama(anno, fronte)
+    if not (attaccati and DIFENDI):
+        if apri(PRIMO_FRONTE if anno == 1 else None) is None and not aperti:
+            torna_in_patria(anno)
+            return False
+        if tenuta and sulla_mappa:
+            # Il secondo fronte nello stesso momento: si esce dal primo, in patria si destina chi era rimasto, e
+            # con lui si apre l'altro.
+            primo = sulla_mappa
+            if not esci_dal_fronte(anno, primo) or not torna_in_patria(anno):
+                return False
+            sulla_mappa = None
+            destina(anno, tenuta, True)
+            if not apri_le_campagne(anno):
+                return False
+            if apri(modo_del_fronte="difesa"):
+                CONTI["secondi_fronti_aperti"] += 1
+    bloccati = set()
+    for _ in range(60):
+        if not aperti:
+            break
+        # Si gioca il fronte su cui si è; altrimenti l'ultimo aperto che il calendario non blocca.
+        liberi = [f for f in aperti if f not in bloccati] or list(aperti)
+        fronte = sulla_mappa if sulla_mappa in liberi else liberi[-1]
+        if sulla_mappa != fronte:
+            giorno = entra_nel_fronte(anno, fronte)
+            if giorno is None:
+                return False
+            aperti[fronte] = giorno or aperti[fronte]
+        esito, giorno = gioca_il_fronte(anno, fronte, aperti[fronte], come.get(fronte))
+        sulla_mappa = None
+        diario("fronte_lasciato", anno=anno, fronte=fronte, esito=esito, giorno=giorno, aperti=dict(aperti))
+        if esito == "concluso":
+            vinto = dichiarazione(anno, fronte)
+            del aperti[fronte]
+            bloccati.clear()
+            propri = [f for f in dell_anno if f not in attaccati]
+            vuole = not propri or (SECONDO_FRONTE == "dopo" and vinto and len(propri) < 2)
+            if vuole and giorno <= ULTIMA_GIORNATA_PER_APRIRE:
+                if apri(PRIMO_FRONTE if anno == 1 and not propri else None) and propri:
+                    CONTI["secondi_fronti_aperti"] += 1
+        elif esito == "bloccato":
+            if not esci_dal_fronte(anno, fronte):
+                return False
+            aperti[fronte] = giorno
+            bloccati = {fronte}
+        else:
+            blocco("il fronte non si è concluso nelle giornate giocate", anno=anno, fronte=fronte, giorno=giorno)
+            return False
+    if aperti:
+        blocco("l'anno non si chiude: restano fronti aperti", anno=anno, aperti=dict(aperti))
+        return False
+    return torna_in_patria(anno)
 
 
 # ------------------------------------------------------------------ la patria
@@ -929,32 +1248,30 @@ def ascolta_le_notizie(anno, quando, e):
     return righe
 
 
-def scegli_il_fronte(anno):
-    """Il fronte che le notizie danno più debole; il primo anno, senza notizie, quello chiesto o il primo."""
-    righe = notizie_in_patria()
-    if anno == 1 and PRIMO_FRONTE:
-        return PRIMO_FRONTE, "chiesto"
-    if righe:
-        nome = min(righe, key=lambda f: righe[f][0] + righe[f][1])
-        fronte = next((k for k, v in FRONTI.items() if v == nome), None)
-        if fronte:
-            return fronte, f"il più debole per le notizie: {righe[nome][2]}"
-    return PRIMO_FRONTE or "guado", "senza notizie"
+def destina(anno, nome, al_fronte):
+    """Attiva la riga di una formazione, che ne cambia la destinazione, e ascolta."""
+    e = attiva(prefisso=nome + ",", tipo="pulsante", ascolto=2.5, intere=True)
+    ora = next((r for r in forze_in_patria() if r["nome"] == nome), {})
+    diario("destinazione", anno=anno, nome=nome, al_fronte=al_fronte, sentito=sentito(e), riga=ora.get("riga"))
+    CONTI["destinazioni"] += 1
+    if ora.get("dove", "").startswith("Part") != al_fronte:
+        blocco("destinazione non cambiata", anno=anno, nome=nome, riga=ora.get("riga"))
 
 
-def chi_resta_in_patria(anno):
-    """In primavera: la formazione non armata resta in patria, le altre partono. Si attiva la riga, e si ascolta."""
-    for f in forze_in_patria():
-        if f["reclute"]:
+def chi_resta_in_patria(anno, tieni_una=False):
+    """In primavera: la formazione non armata resta in patria, le altre partono. Con `tieni_una` resta anche il
+    gruppo armato più piccolo, che aprirà il secondo fronte: se ne restituisce il nome."""
+    forze = [f for f in forze_in_patria() if not f["reclute"]]
+    armati = [f for f in forze if f["categoria"] == "gruppo armato"]
+    tenuta = min(armati, key=lambda f: atomi_in(f["reparti"]))["nome"] if tieni_una and len(armati) >= 2 else None
+    for f in forze:
+        # Chi è su un fronte o in viaggio non si destina: la sua riga dice dov'è.
+        if not f["dove"].startswith(("Part", "Rest")):
             continue
-        vuole_partire = f["categoria"] != "formazione non armata"
+        vuole_partire = f["categoria"] != "formazione non armata" and f["nome"] != tenuta
         if vuole_partire != f["dove"].startswith("Part"):
-            e = attiva(prefisso=f["nome"] + ",", tipo="pulsante", ascolto=2.5, intere=True)
-            ora = next((r for r in forze_in_patria() if r["nome"] == f["nome"]), {})
-            diario("destinazione", anno=anno, nome=f["nome"], al_fronte=vuole_partire, sentito=sentito(e), riga=ora.get("riga"))
-            CONTI["destinazioni"] += 1
-            if ora.get("dove", "").startswith("Part") != vuole_partire:
-                blocco("destinazione non cambiata", anno=anno, nome=f["nome"], riga=ora.get("riga"))
+            destina(anno, f["nome"], vuole_partire)
+    return tenuta
 
 
 def monete():
@@ -982,7 +1299,19 @@ def inverno(anno):
     nomi = etichette()
     diario("inverno", anno=anno, sentito=sentito(e), riserve=[n for n in nomi if RISERVA.match(n)],
            mantenimento=[n for n in nomi if n.startswith("Mantenimento dell'esercito") or "sciolt" in n],
+           territori=[n for n in nomi if n.startswith(("Territori presi", "Nessun territorio", "Il regno avversario è vinto"))],
            forze=[f["riga"] for f in forze_in_patria()])
+    for parola, conto in (("è tuo.", "territori_annunciati_propri"), ("torna all'avversario.", "territori_annunciati_perduti"),
+                          ("il regno avversario è vinto", "regni_vinti")):
+        if parola in sentito(e):
+            CONTI[conto] += 1
+    if anno == 1 and CAMBIA_DIFFICOLTA:
+        attiva(etichetta="Cambia la difficoltà", tipo="pulsante", ascolto=2.0)
+        voci = [n for n in voci_nuove() if n.startswith("Difficoltà ") and ":" in n]
+        scelta = attiva(prefisso=f"Difficoltà {CAMBIA_DIFFICOLTA}:", tipo="pulsante", ascolto=6.0, intere=True)
+        diario("difficolta_cambiata", anno=anno, voci=voci, sentito=sentito(scelta),
+               riga=next((n for n in voci_nuove() if n.startswith("Difficoltà ") and ":" not in n), None))
+        CONTI["cambi_di_difficolta"] += 1
     if any("sciolt" in n for n in nomi):
         CONTI["inverni_con_scioglimenti"] += 1
     # Chi porta un miglioramento lo conserva soltanto se lo si mantiene (01 §4.14).
@@ -1057,17 +1386,20 @@ def inverno(anno):
 
 
 def partita():
-    e = attiva(etichetta="Nuovo regno", tipo="pulsante", ascolto=4.0, intere=True)
-    if e.get("errore"):
+    e = attiva(etichetta="Nuovo regno", tipo="pulsante", ascolto=3.0, intere=True)
+    voci = [n for n in voci_nuove() if n.startswith("Difficoltà ") and ":" in n]
+    if e.get("errore") or not voci:
+        blocco("la scelta della difficoltà non si apre", errore=e.get("errore"), sentito=sentito(e), etichette=etichette()[:12])
+        return
+    diario("scelta_della_difficolta", difficolta=DIFFICOLTA, sentito=sentito(e), voci=voci)
+    e = attiva(prefisso=f"Difficoltà {DIFFICOLTA}:", tipo="pulsante", ascolto=4.0, intere=True)
+    if e.get("errore") or CAMPAGNE not in etichette():
         blocco("il regno non si apre", errore=e.get("errore"), etichette=etichette()[:12])
         return
     diario("patria", anno=1, sentito=sentito(e), letta=letta_per_intero())
     for anno in range(1, ANNI + 1):
-        chi_resta_in_patria(anno)
-        fronte, perche = scegli_il_fronte(anno)
-        diario("scelta_del_fronte", anno=anno, fronte=fronte, perche=perche)
         CONTI["anni_cominciati"] += 1
-        if not campagna(anno, fronte):
+        if not anno_di_guerra(anno):
             break
         inverno(anno)
         CONTI["anni_finiti"] += 1

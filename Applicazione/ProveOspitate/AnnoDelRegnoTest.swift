@@ -174,7 +174,9 @@ final class AnnoDelRegnoTest: XCTestCase {
         let stagioni = Set(await patria.partitaPerProva.stato.lavori.map(\.pronto))
         let nomiPrima = await patria.partitaPerProva.stato.forze.formazioni.map(\.nome)
         try premi("Prosegui alla primavera", in: patria)
-        try await attendi("comincia la primavera") { self.lettura(patria).contains("Anno 2, primavera") }
+        // Se l'avversario apre con la primavera il suo fronte contro il territorio preso (progetto d'insieme
+        // §5.2; incarico 38), la data della patria è già quella di quel fronte: «Anno 2, primavera, giorno 1 di 90».
+        try await attendi("comincia la primavera") { self.lettura(patria).contains { $0.hasPrefix("Anno 2, primavera") } }
         stato = await patria.partitaPerProva.stato
         XCTAssertEqual(stato.forze.formazioni.count, rientrate + stagioni.count,
                        "le reclute sono una formazione nuova per ciascuna stagione in cui maturano")

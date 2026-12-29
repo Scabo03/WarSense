@@ -1054,7 +1054,10 @@ public struct MotoreCampagna: Sendable {
     /// `ancheVuota` (incarico 38): sul fronte su cui non c'è ancora NESSUNO — quello che l'avversario ha aperto
     /// contro un territorio preso, finché il suo esercito e i difensori sono in viaggio (progetto d'insieme
     /// §5.2) — la giornata non si chiude da sé, perché nessun gruppo la conclude: la chiude il comando del
-    /// giocatore, UNA alla volta, e fra una e l'altra si possono chiamare le formazioni dalla patria.
+    /// giocatore, UNA alla volta, e fra una e l'altra si possono chiamare le formazioni dalla patria. Arrivato
+    /// l'esercito avversario la regola è quella di sempre: la giornata si chiude quando ogni gruppo sulla mappa
+    /// l'ha conclusa. Finché il giocatore non vi ha nessuno la conclude la mossa dell'avversario, e le giornate
+    /// scorrono da sé fino all'arrivo di una formazione chiamata, al blocco o alla conclusione del fronte.
     func chiudiLaGiornataSeServe(_ stato: inout StatoCampagna, ancheVuota: Bool = false) -> [EventoCampagna] {
         var eventi: [EventoCampagna] = []
         // L'inverno già arrivato, rimasto in attesa di una battaglia nata dall'ultima risoluzione

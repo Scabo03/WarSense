@@ -178,6 +178,10 @@ struct ModalitaASciami: ModalitaDelleCorse {
             case .regoleDiPrima: break
             }
         }
+        // CHI DIFENDE un territorio che l'avversario attacca tiene sul quartier generale le guardie che il
+        // profilo dichiara per la difesa, se ne dichiara.
+        var profilo = profilo
+        if contrattacco, let guardie = profilo.campagna.guardieInDifesa { profilo.campagna.guardie = guardie }
         // Le giornate che restano all'anno, più una: il tetto oltre il quale la campagna si dichiara ferma.
         let partita = try CampagnaASciami.Partita(campagnaASciami, scenario: scenario, profilo: profilo, sorte: sorte,
                                                   anno: stato.anno,

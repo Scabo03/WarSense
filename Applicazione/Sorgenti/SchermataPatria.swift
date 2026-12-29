@@ -314,10 +314,12 @@ final class SchermataPatria: UIViewController {
             corpo.addArrangedSubview(pilaNotizie)
         }
 
-        // Le CAMPAGNE (01 §5.6.10): la schermata da cui si aprono i fronti e vi si entra. Sempre raggiungibile.
-        corpo.addArrangedSubview(comando("patria.campagne", #selector(apriLeCampagne)))
+        // Le CAMPAGNE (01 §5.6.10): la schermata da cui si aprono i fronti e vi si entra. Sempre raggiungibile:
+        // fuori dall'inverno è il primo comando; d'inverno, quando ciò che si fa è ordinare i lavori, viene dopo
+        // di essi, e mostra il mondo com'è.
         switch quale {
         case .operativo:
+            corpo.addArrangedSubview(comando("patria.campagne", #selector(apriLeCampagne)))
             corpo.addArrangedSubview(comando("patria.attendi_inverno", #selector(attendiLInverno)))
         case .inverno:
             // Ciascuna delle quattro schermate contiene sempre tutte le voci, nella stessa forma
@@ -360,6 +362,7 @@ final class SchermataPatria: UIViewController {
             prosegui.addTarget(self, action: #selector(proseguiNellInverno), for: .touchUpInside)
             pulsanteProsegui = prosegui
             corpo.addArrangedSubview(prosegui)
+            corpo.addArrangedSubview(comando("patria.campagne", #selector(apriLeCampagne)))
         }
         corpo.addArrangedSubview(comando("patria.registro", #selector(apriRegistro)))
         corpo.addArrangedSubview(comando("resoconto.torna", #selector(esci)))

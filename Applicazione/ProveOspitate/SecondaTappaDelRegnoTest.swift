@@ -148,7 +148,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         ambiente.segnali.azzeraAnnunciPronunciati()
         try premi("Cervo,", in: schermata)
         try await attendi("Cervo riparte") { self.riga("Cervo", in: schermata) == cervoAlFronte }
-        XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["Cervo parte per il fronte."])
+        XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["Cervo parte col prossimo fronte."])
 
         // Senza un gruppo armato che parta la campagna non si apre, e il gioco dice perché.
         for nome in ["Corvo", "Lupo", "Falco"] {
@@ -300,7 +300,8 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         registro.loadViewIfNeeded()
         // Dall'incarico 33 il registro porta anche le notizie sull'avversario, le più recenti in testa: una per fronte
         // a ciascuna delle due schermate aperte. Sotto, le tre voci del mantenimento restano quelle, nell'ordine.
-        XCTAssertEqual(lettura(registro).filter { $0.hasPrefix("Anno 2, inverno: Sul fronte ") }.count, 6,
+        // Col mondo i territori dell'avversario sono cinque (incarico 38): dieci notizie in due schermate.
+        XCTAssertEqual(lettura(registro).filter { $0.hasPrefix("Anno 2, inverno: Sul fronte ") }.count, 10,
                        "\(lettura(registro))")
         // Con la riserva (incarico 37) le notizie di ogni arrivo sono quattro: i tre fronti e la riserva.
         XCTAssertEqual(lettura(registro).filter { $0.hasPrefix("Anno 2, inverno: In riserva, ") }.count, 2)

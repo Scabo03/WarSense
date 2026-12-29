@@ -225,11 +225,10 @@ final class SchermataCampagne: UIViewController {
             }
         }
         guard !attaccabili.isEmpty else {
-            if stato.regnoAvversario?.eVinto == true {
-                annuncia(testi.frase("patria.regno_vinto").testo)
-            } else if let motivo {
-                annuncia(traduttore.motivo(motivo, fase: fase).testo)
-            }
+            // L'annuncio di un rifiuto: il regno vinto, o il motivo della validazione. Nessun fuoco lo segue.
+            let rifiuto = stato.regnoAvversario?.eVinto == true ? testi.frase("patria.regno_vinto").testo
+                                                                 : motivo.map { traduttore.motivo($0, fase: fase).testo }
+            if let rifiuto { annuncia(rifiuto) }
             return
         }
         var voci: [VocePannello] = []

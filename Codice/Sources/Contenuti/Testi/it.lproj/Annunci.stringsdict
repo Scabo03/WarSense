@@ -983,7 +983,7 @@
   </dict>
   <key>regno.unita_chiamata.maschile</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>%1$@ è chiamato sul %2$@: arriva al quartier generale fra %3$#@giornate@</string>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ è chiamato sul %2$@: arriva al quartier generale fra %3$#@giornate@.</string>
     <key>giornate</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
@@ -994,7 +994,7 @@
   </dict>
   <key>regno.unita_chiamata.femminile</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>%1$@ è chiamata sul %2$@: arriva al quartier generale fra %3$#@giornate@</string>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ è chiamata sul %2$@: arriva al quartier generale fra %3$#@giornate@.</string>
     <key>giornate</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
@@ -1005,7 +1005,7 @@
   </dict>
   <key>regno.unita_chiamata.maschile_plurale</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>%1$@ sono chiamati sul %2$@: arrivano al quartier generale fra %3$#@giornate@</string>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ sono chiamati sul %2$@: arrivano al quartier generale fra %3$#@giornate@.</string>
     <key>giornate</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
@@ -1016,7 +1016,7 @@
   </dict>
   <key>regno.unita_chiamata.femminile_plurale</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>%1$@ sono chiamate sul %2$@: arrivano al quartier generale fra %3$#@giornate@</string>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ sono chiamate sul %2$@: arrivano al quartier generale fra %3$#@giornate@.</string>
     <key>giornate</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
@@ -1027,7 +1027,7 @@
   </dict>
   <key>regno.fronte_aperto_dall_avversario</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>L'avversario marcia sul %1$@: vi arriva fra %3$#@giornate@. Il %2$@ è aperto: per difenderlo chiama le formazioni dalla patria, che impiegano lo stesso tempo</string>
+    <key>NSStringLocalizedFormatKey</key><string>L'avversario marcia sul %1$@: vi arriva fra %3$#@giornate@. Il %2$@ è aperto: per difenderlo chiama le formazioni dalla patria, che impiegano lo stesso tempo.</string>
     <key>giornate</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
