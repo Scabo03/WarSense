@@ -612,6 +612,73 @@ def evacua():
             chiudi_pannello()
 
 
+CELLA_CHE_ACCETTA = re.compile(r", libera, costa \d+, restano \d+$")
+
+
+def tessere_del_mazzo():
+    """Le tessere del mazzo come le dice VoiceOver: il nome, il valore («9 atomi, volume 270, 1 esemplare»), gli
+    esemplari che restano, e se è la tessera scelta («selezionato»). Due sciami della stessa specie e di taglia
+    diversa portano LO STESSO NOME: l'«indice» è il posto della tessera fra quelle col suo nome, e il pilota attiva
+    quella. Fino alla build 37 il tester attivava una tessera per il solo nome, e fra due tessere di cavalleria
+    toccava sempre la prima, anche esaurita: le riserve non scendevano più (S35j)."""
+    visti = collections.Counter()
+    tessere = []
+    for e in cmd({"azione": "elementi", "ascolto": 0.1}).get("elementi", []):
+        valore = e.get("valore", "")
+        m = re.search(r"(\d+) esemplar", valore)
+        if not m:
+            continue
+        nome = e.get("etichetta", "")
+        tessere.append(dict(nome=nome, indice=visti[nome], esemplari=int(m.group(1)), valore=valore,
+                            scelta=bool(e.get("selezionato")) or "selezionato" in (e.get("nomi_dei_tratti") or [])))
+        visti[nome] += 1
+    return tessere
+
+
+def attiva_tessera(tessera, ascolto=0.7):
+    return attiva(etichetta=tessera["nome"], indice=tessera["indice"], ascolto=ascolto)
+
+
+def schiera():
+    """Lo schieramento del turno: ogni tessera che ha esemplari, nella prima cella che la accetta, finché il volume
+    del turno ne paga una. Restituisce quanti sciami sono scesi.
+
+    Due cose il tester sbagliava fino alla build 37, e le battaglie si fermavano per lui (S35j). Il doppio tocco su
+    una tessera GIÀ SCELTA la lascia: dopo il primo esemplare di una tessera da due la tessera resta scelta, e
+    riattivarla per piazzare il secondo la lasciava; il giro seguente la risceglieva e si fermava lì, con la tessera
+    scelta — e con una tessera scelta il doppio tocco su un proprio reparto è un piazzamento su una cella occupata
+    («occupata»), sicché nessun reparto riceveva più un ordine. E una tessera che il volume del turno non paga
+    fermava lo schieramento anche quando la successiva, più piccola, sarebbe scesa. Ora: se una tessera è scelta si
+    piazza quella; la tessera che nessuna cella accetta si lascia e si prova la successiva; alla fine nessuna tessera
+    resta scelta."""
+    scesi = 0
+    senza_cella = set()
+    for _ in range(12):
+        tessere = tessere_del_mazzo()
+        tessera = next((t for t in tessere if t["scelta"]), None)
+        if tessera is None:
+            tessera = next((t for t in tessere if t["esemplari"] > 0 and (t["nome"], t["indice"]) not in senza_cella), None)
+            if tessera is None:
+                break
+            attiva_tessera(tessera)
+        valide = [n for n in etichette() if CELLA_CHE_ACCETTA.search(n)]
+        m = re.search(r"riga \d+, cella \d+", valide[0]) if valide else None
+        if not m:
+            # Nessuna cella la accetta in questo turno: costa più del volume che resta. La si lascia.
+            senza_cella.add((tessera["nome"], tessera["indice"]))
+            if any(t["scelta"] for t in tessere_del_mazzo()):
+                attiva_tessera(tessera, ascolto=0.5)
+            continue
+        attiva(contiene=m.group(0) + ",", ascolto=1.0)
+        scesi += 1
+        CONTI["schieramenti"] += 1
+    for tessera in tessere_del_mazzo():
+        if tessera["scelta"]:
+            attiva_tessera(tessera, ascolto=0.5)
+            CONTI["tessere_lasciate_dopo_lo_schieramento"] += 1
+    return scesi
+
+
 def battaglia(anno, giorno):
     """La battaglia combattuta fino alla fine: schieramento, ingaggi e tiri, avanzate; nessuna resa finché il
     tetto dei turni non dice che la battaglia non finisce — e allora la resa è un blocco, e lo si dichiara."""
@@ -625,20 +692,10 @@ def battaglia(anno, giorno):
         if "Resoconto della battaglia" in nomi:
             break
         turni = turno
-        # Lo schieramento: la prima tessera con esemplari, nella prima cella che la accetta; fino a quattro.
-        for _ in range(4):
-            tessere = [r for r in albero_con_valori() if "esemplar" in r and "=" in r and "0 esemplari" not in r]
-            if not tessere:
-                break
-            nome = re.sub(r" \[.*$", "", tessere[0])
-            attiva(etichetta=nome, ascolto=0.7)
-            valide = [n for n in etichette() if re.search(r", libera, costa \d+, restano \d+$", n)]
-            m = re.search(r"riga \d+, cella \d+", valide[0]) if valide else None
-            if not m:
-                attiva(etichetta=nome, ascolto=0.5)
-                break
-            attiva(contiene=m.group(0) + ",", ascolto=1.0)
-            CONTI["schieramenti"] += 1
+        scesi = schiera()
+        if scesi:
+            diario("schieramento", anno=anno, giorno=giorno, turno=turno, scesi=scesi,
+                   restano=[f"{t['nome']}: {t['valore']}" for t in tessere_del_mazzo() if t["esemplari"] > 0])
         # Ogni proprio reparto: ingaggia o tira se può, altrimenti avanza verso il nemico.
         nomi = etichette()
         propri = [re.search(r"riga \d+, cella \d+", n).group(0) for n in nomi if re.search(r"riga \d+, cella \d+, tu(o|a|oi|e) ", n)]
@@ -688,6 +745,10 @@ def battaglia(anno, giorno):
         e = attiva(etichetta="Fine del turno", tipo="pulsante", ascolto=3.0, intere=(turno <= 3 or turno % 5 == 0))
         if turno <= 3 or turno % 5 == 0:
             diario("turno", anno=anno, giorno=giorno, numero=turno, sentito=sentito(e))
+    # Una battaglia che finisce mentre si danno gli ordini ai reparti lascia in coda gli annunci dei colpi: finché
+    # VoiceOver li dice, il giro della schermata riporta quelli e non le voci del resoconto (visto nell'incarico 38,
+    # sull'iPad). Si aspetta che la voce taccia, e poi si legge.
+    cmd({"azione": "parla", "ascolto": 45, "quiete": 3.0})
     resoconto = letta_per_intero()
     cmd({"azione": "schermata", "nome": f"resoconto-anno-{anno}-giorno-{giorno}", "ascolto": 0.2})
     diario("resoconto_della_battaglia", anno=anno, giorno=giorno, turni=turni, pronunce=resoconto)

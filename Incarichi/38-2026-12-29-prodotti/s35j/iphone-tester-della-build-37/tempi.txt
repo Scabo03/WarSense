@@ -1,0 +1,1 @@
+2026-12-29 20:09:05 scontro di prova «tester-della-build-37» su iphone 2 col tester tester-della-build-37.py: avvio 31 s, scontro 448 s, chiusura 29 s (date +%s)

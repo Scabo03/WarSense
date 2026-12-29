@@ -1,0 +1,10 @@
+commit 5f254b8, ramo incarico-37, righe di «git status --short»: 5, compilato in 8 s (date +%s) il 2026-12-28 20:45:05
+«git status --short» al momento della copia:
+ M note-di-rilascio.txt
+ M valori-provvisori.md
+?? .claude/
+?? Incarichi/37-2026-12-28-prodotti/collaudo/
+?? nota-per-il-titolare-l-avversario-che-fa-la-guerra.md
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 833277247c0d887f91298cd8c3f1133f07bba9470fabbf7fc912a466e8212589
+Xcode 27.3 Build version 27C47 
+anche al commit a056e38 (2026-12-29 20:00:37) ciò da cui dipendono app e pilota ha la stessa impronta: nessuna ricompilazione
