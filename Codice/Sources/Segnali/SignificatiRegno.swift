@@ -47,10 +47,27 @@ public struct TraduttoreEventiRegno: Sendable {
     /// non si annuncia. Se l'azione apre un altro momento dell'anno, il PRIMO annuncio supera ciò che
     /// attende e gli altri lo seguono in coda: l'ordine è sempre quello dei fatti — la schermata o la
     /// primavera, poi le sue notizie (02 §6.5.8).
+    ///
+    /// I TERRITORI CHE CAMBIANO PADRONE SI DICONO CON L'INVERNO CHE LI CAMBIA (incarico 38): la loro frase sta
+    /// in testa all'annuncio dell'inverno, nello stesso annuncio — «Il territorio del guado è tuo. Comincia
+    /// l'inverno dell'anno 1. Entrate: …» —, perché l'entrata che segue ne dipende. Detta come annuncio a sé,
+    /// nelle partite con VoiceOver arrivava dopo le notizie: l'annuncio dell'inverno accompagna lo
+    /// spostamento del fuoco e passa avanti, e ciò che lo precedeva finiva in coda.
     public func annunci(per eventi: [EventoRegno], fase: Fase, forze: ForzeDelRegno? = nil) -> [AnnuncioDaDire?] {
         var daSuperare = eventi.contains(where: Self.supera)
+        let conLInverno = eventi.contains { if case .invernoCominciato = $0 { return true } else { return false } }
+        var deiTerritori: String? = conLInverno ? eventi.lazy.compactMap { evento -> String? in
+            guard case .territoriCambiati = evento else { return nil }
+            return self.annuncio(per: evento, fase: fase, forze: forze)?.testo
+        }.first : nil
+        let insieme = deiTerritori != nil
         return eventi.map { evento in
-            guard let testo = annuncio(per: evento, fase: fase, forze: forze) else { return nil }
+            if insieme, case .territoriCambiati = evento { return nil }
+            guard var testo = annuncio(per: evento, fase: fase, forze: forze) else { return nil }
+            if let prima = deiTerritori, case .invernoCominciato = evento {
+                testo = TestoLocalizzato(testo: prima + separatoreDiFrasi + testo.testo, lingua: testo.lingua)
+                deiTerritori = nil
+            }
             defer { daSuperare = false }
             return AnnuncioDaDire(testo: testo, supera: daSuperare)
         }

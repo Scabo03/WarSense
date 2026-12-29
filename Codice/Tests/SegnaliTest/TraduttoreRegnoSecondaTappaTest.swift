@@ -696,6 +696,29 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
     /// GLI UFFICIALI DEI FRONTI HANNO UN NOME E UNA FAMA NEI TESTI (progetto d'insieme §5.4; incarico 37): ogni
     /// ufficiale che i valori del regno assegnano a un fronte ha il proprio nome nel vocabolario, ogni gradino
     /// della fama il proprio termine, e la frase che li dice nell'informazione di stato si risolve.
+    /// I TERRITORI CHE CAMBIANO PADRONE SI DICONO CON L'INVERNO CHE LI CAMBIA (incarico 38): in testa allo stesso
+    /// annuncio, non in uno a parte — che con VoiceOver arrivava dopo le notizie —, e le notizie lo seguono.
+    func test_incarico_38_il_territorio_che_cambia_padrone_sta_in_testa_all_annuncio_dell_inverno() {
+        let inverno = EventoRegno.invernoCominciato(anno: 1, entrata: Riserve(["denaro": 245]), mantenimento: .vuote, sciolti: [])
+        let eventi: [EventoRegno] = [.territoriCambiati(presi: ["guado"], perduti: ["istmo"], regnoVinto: false), inverno]
+        let annunci = traduttore.annunci(per: eventi, fase: .arcaica)
+        XCTAssertEqual(annunci.count, 2, "uno per fatto, nello stesso ordine")
+        XCTAssertNil(annunci[0], "il cambio dei territori non ha un annuncio a sé, quando l'inverno lo porta")
+        let detto = annunci[1]?.testo.testo ?? ""
+        let soloInverno = traduttore.annunci(per: [inverno], fase: .arcaica)[0]?.testo.testo ?? ""
+        XCTAssertFalse(soloInverno.isEmpty)
+        XCTAssertEqual(detto, "Il territorio del guado è tuo. Il territorio dell'istmo torna all'avversario. " + soloInverno)
+        XCTAssertEqual(annunci[1]?.supera, true, "è l'annuncio che apre l'inverno: supera ciò che attende")
+        risolta(detto, "l'inverno coi territori")
+        // Presa la capitale lo dice quella frase, e non i territori uno per uno.
+        let vinto = traduttore.annunci(per: [.territoriCambiati(presi: ["capitale", "selva"], perduti: [], regnoVinto: true), inverno],
+                                       fase: .arcaica)[1]?.testo.testo ?? ""
+        XCTAssertTrue(vinto.hasPrefix("La capitale è caduta: il regno avversario è vinto, e i suoi territori sono tutti tuoi. Comincia l'inverno"), vinto)
+        // Senza l'inverno accanto — non accade nel gioco di oggi — il fatto si annuncerebbe da sé.
+        XCTAssertEqual(traduttore.annunci(per: [.territoriCambiati(presi: ["guado"], perduti: [], regnoVinto: false)], fase: .arcaica)[0]?.testo.testo,
+                       "Il territorio del guado è tuo.")
+    }
+
     func test_incarico_37_ogni_ufficiale_di_un_fronte_ha_il_nome_e_ogni_fama_il_termine() {
         XCTAssertEqual(valoriRegno.avversari.ufficiali.count, valoriRegno.fronti.count, "un ufficiale per fronte")
         for comando in valoriRegno.avversari.ufficiali {

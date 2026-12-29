@@ -492,6 +492,7 @@ final class SessioneInterattivaTest: XCTestCase {
             let passi = portaIlFuoco(su: c)
             esito["passi_del_fuoco"] = passi
             if let ancora = chiLoCopre(c) {
+                esito["fuoco_percorso"] = Array(percorsoDelFuoco.suffix(40))
                 esito["errore"] = "coperto da «\(ancora)» anche dopo avervi portato il fuoco: non toccato"
                 esito["rapido"] = true
                 return true
@@ -566,19 +567,33 @@ final class SessioneInterattivaTest: XCTestCase {
     /// Porta il fuoco di VoiceOver sul bersaglio scorrendo gli elementi, prima in avanti e poi indietro,
     /// finché la pronuncia comincia come l'etichetta cercata: VoiceOver fa scorrere in vista ciò che riceve
     /// il fuoco. Restituisce i passi fatti, negativi se il bersaglio non si è sentito.
+    ///
+    /// Il fuoco si dichiara fermo — in fondo, o in cima — alla TERZA pronuncia uguale di fila, non alla
+    /// seconda (incarico 38): due elementi vicini possono dire la stessa cosa (due leve uguali fra i lavori
+    /// ordinati), e a simulatore affaticato VoiceOver ripete una volta la pronuncia di prima. Fermandosi alla
+    /// seconda il cammino si è interrotto prima di «Prosegui», che stava appena sotto la finestra dell'iPad,
+    /// e il tester è rimasto alla seconda schermata dell'inverno. Le ultime pronunce del cammino restano
+    /// nell'esito (`fuoco_percorso`), perché un cammino fallito si possa leggere.
+    private var percorsoDelFuoco: [String] = []
+
     private func portaIlFuoco(su c: [String: Any]) -> Int {
+        percorsoDelFuoco = []
         guard vo.isEnabled, let cercata = (c["etichetta"] ?? c["prefisso"] ?? c["contiene"]) as? String else { return -1 }
         let capo = String(cercata.prefix(56))
         if parla().hasPrefix(capo) { return 0 }
         var passi = 0
         for (avanti, massimo) in [(true, 130), (false, 260)] {
             var ultima = ""
+            var uguali = 0
+            percorsoDelFuoco.append(avanti ? ">> avanti" : "<< indietro")
             for _ in 0..<massimo {
                 guard let grezza = try? (avanti ? vo.moveForward() : vo.moveBackward()).utterance else { break }
                 let detta = ripulita(grezza)
                 passi += 1
+                percorsoDelFuoco.append(String(detta.prefix(60)))
                 if detta.hasPrefix(capo) { return passi }
-                if detta == ultima { break }  // in fondo, o in cima: il fuoco non si muove più
+                uguali = detta == ultima ? uguali + 1 : 0
+                if uguali >= 2 { break }  // tre volte la stessa pronuncia: in fondo, o in cima
                 ultima = detta
             }
         }

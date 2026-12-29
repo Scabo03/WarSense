@@ -19,6 +19,8 @@
 #
 #   TESTER_PRODOTTI   dove vanno i prodotti in testo (predefinito Applicazione/build-interattivo/tester-prodotti)
 #   TESTER_LAVORO     la cartella di lavoro (predefinita Applicazione/build-interattivo/pilota)
+#   TESTER_PROCESSI   quanti processi dare alla compilazione (incarico 38): una compilazione a pieno carico,
+#                     mentre un'altra partita gira, le toglie il simulatore — e il tester non sente più
 #
 # Convivenza: soltanto i simulatori di WarSense, e MAI il primo iPhone né il primo iPad, che sono del collaudo:
 # l'istanza 1 è rifiutata. Nessun comando agisce su tutti i simulatori; si spegne soltanto ciò che questo script ha
@@ -87,7 +89,7 @@ compila() {
     if [ $esito -eq 0 ]; then ( cd "$ALBERO/Applicazione" && xcodegen generate --quiet ) || esito=1; fi
     if [ $esito -eq 0 ]; then
       xcodebuild build-for-testing -project "$ALBERO/Applicazione/WarSense.xcodeproj" -scheme WarSenseEsplorazione \
-        -destination "id=$(udid_di iphone 2)" -derivedDataPath "$DERIVATI" -quiet > "$LAVORO/compilazione.log" 2>&1 || esito=1
+        -destination "id=$(udid_di iphone 2)" -derivedDataPath "$DERIVATI" ${TESTER_PROCESSI:+-jobs $TESTER_PROCESSI} -quiet > "$LAVORO/compilazione.log" 2>&1 || esito=1
     fi
     if [ $esito -eq 0 ]; then
       echo "$nuova" > "$LAVORO/firma.txt"

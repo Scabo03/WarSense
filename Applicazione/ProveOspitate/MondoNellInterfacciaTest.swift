@@ -349,9 +349,15 @@ final class MondoNellInterfacciaTest: XCTestCase {
         try premi("Attendi l'inverno", in: schermata)
         try await attendi("arriva l'inverno") { self.lettura(schermata).contains("Anno 1, inverno, schermata 1 di 4") }
         let annunci = ambiente.segnali.annunciPronunciati.map(\.testo)
-        XCTAssertTrue(annunci.contains("Il territorio del guado è tuo."), "\(annunci)")
-        XCTAssertTrue(annunci.contains { $0.hasPrefix("Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 245, uomini 29, "
-                                                      + "metalli 37, materiale da costruzione 37, animali 15.") }, "\(annunci)")
+        // Il territorio che cambia padrone si dice con l'inverno che lo cambia, in testa allo stesso annuncio:
+        // l'entrata che segue ne dipende. Detto a parte, con VoiceOver arrivava dopo le notizie.
+        XCTAssertTrue(annunci.contains { $0.hasPrefix("Il territorio del guado è tuo. Comincia l'inverno dell'anno 1. Entrate: "
+                                                      + "monete di bronzo 245, uomini 29, metalli 37, materiale da costruzione 37, animali 15.") },
+                      "\(annunci)")
+        XCTAssertFalse(annunci.contains("Il territorio del guado è tuo."), "non anche a parte: \(annunci)")
+        let primoDelleNotizie = try XCTUnwrap(annunci.firstIndex { $0.hasPrefix("Notizie sull'avversario") }, "\(annunci)")
+        XCTAssertLessThan(try XCTUnwrap(annunci.firstIndex { $0.hasPrefix("Il territorio del guado è tuo.") }), primoDelleNotizie,
+                          "il territorio prima delle notizie")
         XCTAssertTrue(lettura(schermata).contains("Territori presi: territorio del guado"), "\(lettura(schermata))")
         // Le notizie sono dei territori che l'avversario tiene ancora: quattro, e la riserva.
         XCTAssertEqual(lettura(schermata).filter { $0.hasPrefix("Sul fronte ") }.count, 4)

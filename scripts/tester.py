@@ -209,9 +209,20 @@ def attiva(ascolto=1.2, intere=False, quiete=None, lento=False, **chi):
     CONTI["attivazioni"] += 1
     if e.get("rapido"):
         CONTI["attivazioni_rapide"] += 1
+    if e.get("errore") and "non toccato" in str(e.get("errore")) and RAPIDO and not lento:
+        # L'elemento è rimasto fuori dalla finestra o coperto anche dopo avervi portato il fuoco: lo si dice, e si
+        # riprova per la via ordinaria — tocco, poi doppio tocco —, in cui è XCUITest a portarlo in vista.
+        diario("attivazione_riprovata", chi=chi, errore=e.get("errore"), percorso=e.get("fuoco_percorso"))
+        CONTI["attivazioni_riprovate"] += 1
+        c.pop("rapido", None)
+        e = cmd(c)
     if e.get("errore"):
         CONTI["attivazioni_non_riuscite"] += 1
     return e
+
+
+class PartitaFerma(Exception):
+    """Il gioco non è dove il tester crede: si ferma, invece di giocare un anno che non c'è."""
 
 
 def etichette():
@@ -873,7 +884,7 @@ def apri_le_campagne(anno, leggi=False):
     CONTI["visite_alle_campagne"] += 1
     if leggi:
         cmd({"azione": "schermata", "nome": f"campagne-anno-{anno}", "ascolto": 0.2})
-        diario("campagne", anno=anno, sentito=sentito(e), stato=tocco_magico(bersagli=(TORNA_IN_PATRIA,)),
+        diario("campagne", anno=anno, sentito=sentito(e), stato=tocco_magico(bersagli=(APRI_UN_FRONTE, TORNA_IN_PATRIA)),
                letta=letta_per_intero())
     else:
         diario("campagne", anno=anno, sentito=sentito(e), fronti=list(fronti_aperti_letti().values()))
@@ -1371,6 +1382,10 @@ def inverno(anno):
     ordina_le_leve(False)
     for stazione in (2, 3, 4):
         e = attiva(etichetta=f"Prosegui alla schermata {stazione} di 4", tipo="pulsante", ascolto=40, quiete=6, intere=True)
+        if f"Anno {anno}, inverno, schermata {stazione} di 4" not in etichette():
+            blocco("l'inverno non avanza", anno=anno, stazione=stazione, errore=e.get("errore"), sentito=sentito(e),
+                   data=[n for n in voci_nuove() if n.startswith(f"Anno {anno}")])
+            raise PartitaFerma(f"inverno dell'anno {anno}, schermata {stazione}")
         ascolta_le_notizie(anno, f"schermata {stazione}", e)
         ordina_le_leve(stazione == 4)
     diario("lavori_ordinati", anno=anno, lavori=[n for n in etichette() if (n.startswith("Leva di") or n.startswith("Addestramento")) and "Costa" not in n])
@@ -1379,6 +1394,10 @@ def inverno(anno):
     # (misurato nell'incarico 36): in quel tempo nessuna pronuncia NUOVA comincia. Con 16 e poi con 30 secondi
     # di quiete l'ascolto si chiudeva prima delle notizie; con più reclute l'annuncio è più lungo ancora.
     e = attiva(etichetta="Prosegui alla primavera", tipo="pulsante", ascolto=240, quiete=75, intere=True)
+    if not any(n.startswith(f"Anno {anno + 1}, primavera") for n in etichette()):
+        blocco("la primavera non arriva", anno=anno, errore=e.get("errore"), sentito=sentito(e),
+               data=[n for n in voci_nuove() if n.startswith("Anno ")])
+        raise PartitaFerma(f"primavera dell'anno {anno + 1}")
     ascolta_le_notizie(anno + 1, "primavera", e)
     diario("primavera", anno=anno + 1, sentito=sentito(e), riserve=[n for n in etichette() if RISERVA.match(n)],
            forze=[f["riga"] for f in forze_in_patria()])
@@ -1401,7 +1420,11 @@ def partita():
         CONTI["anni_cominciati"] += 1
         if not anno_di_guerra(anno):
             break
-        inverno(anno)
+        try:
+            inverno(anno)
+        except PartitaFerma as ferma:
+            diario("partita_ferma", anno=anno, dove=str(ferma))
+            break
         CONTI["anni_finiti"] += 1
         diario("conti", anno=anno, **CONTI)
 
