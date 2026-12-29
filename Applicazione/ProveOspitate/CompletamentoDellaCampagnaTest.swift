@@ -154,7 +154,7 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         mappa.chiudiGiornataPerProva()
         try await attendi("la campagna si conclude") { mappa.statoPerProva?.conclusione != nil }
         XCTAssertTrue(ambiente.segnali.annunciPronunciati.map(\.testo)
-            .contains("Campagna conclusa: il quartier generale avversario è caduto. Hai vinto"))
+            .contains("Fronte concluso: il quartier generale avversario è caduto. Hai vinto"))
         try await attendi("compare la dichiarazione di conclusione") { patria.presentedViewController is SchermataResoconto }
         let dichiarazione = try XCTUnwrap(patria.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
@@ -195,7 +195,7 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         mappa.chiudiGiornataPerProva()
         try await attendi("la campagna si conclude") { mappa.statoPerProva?.conclusione != nil }
         XCTAssertTrue(ambiente.segnali.annunciPronunciati.map(\.testo)
-            .contains("Campagna conclusa: il tuo quartier generale è caduto. Hai perso"))
+            .contains("Fronte concluso: il tuo quartier generale è caduto. Hai perso"))
         try await attendi("compare la dichiarazione di conclusione") { patria.presentedViewController is SchermataResoconto }
         let dichiarazione = try XCTUnwrap(patria.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
@@ -223,9 +223,9 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
             dispersiAvversario: 2, rientratiAvversario: [Reparto(archetipo: "fanteria_leggera", atomi: 2)])
     }
 
-    private static let nessoSullaMappa = "Campagna conclusa: hai perso la battaglia, ma la formazione avversaria ne esce "
+    private static let nessoSullaMappa = "Fronte concluso: hai perso la battaglia, ma la formazione avversaria ne esce "
         + "con 2 atomi, che non bastano a formare uno sciame, e rientra nel suo regno. L'avversario non ha più gruppi armati: hai vinto"
-    private static let conclusioneSenzaNesso = "Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto"
+    private static let conclusioneSenzaNesso = "Fronte concluso: l'avversario non ha più gruppi armati. Hai vinto"
 
     /// Una battaglia PERSA che chiude la campagna con una VITTORIA. Fino alla build 36 si sentiva «Sconfitta:
     /// le tue forze sono state annientate» nel resoconto della battaglia e, tornati sulla mappa, «Campagna
@@ -320,11 +320,11 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         mappa.presentedViewController?.dismiss(animated: false)
         try await attendi("compare la dichiarazione di conclusione") { patria.presentedViewController is SchermataResoconto }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo).first,
-                       "Campagna conclusa: hai richiamato l'esercito in patria. Conta come perduta")
+                       "Fronte concluso: hai richiamato l'esercito in patria. Conta come perduto")
         let dichiarazione = try XCTUnwrap(patria.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
         let letta = lettura(dichiarazione)
-        XCTAssertTrue(letta.contains("Hai richiamato l'esercito dal fronte del guado: la campagna conta come perduta"), "\(letta)")
+        XCTAssertTrue(letta.contains("Hai richiamato l'esercito dal fronte del guado: il fronte conta come perduto"), "\(letta)")
         XCTAssertTrue(letta.contains("Rientrano in patria: 5 formazioni"), "\(letta)")
         dichiarazione.chiudiTuttoPerProva()
         try await attendi("si torna in patria") { patria.presentedViewController == nil }

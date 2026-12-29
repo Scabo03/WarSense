@@ -12,7 +12,7 @@
  "mantenimento": { "quota_per_misura": 1, "quota_minima": 1 },
  "giornate_di_viaggio": 5,
  "nomi_per_l_avversario": 6,
- "mondo": { "fronti_aperti_massimi": 3, "scarto_massimo_fra_i_fronti": 14 },
+ "mondo": { "fronti_aperti_massimi": 3, "scarto_massimo_fra_i_fronti": 14, "avviso_dello_scarto": 3 },
  "difficolta": [
   { "identificatore": "facile", "quota_entrata": 0.8 },
   { "identificatore": "media", "quota_entrata": 1 },

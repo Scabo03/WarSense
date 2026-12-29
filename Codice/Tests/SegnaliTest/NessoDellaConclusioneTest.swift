@@ -8,7 +8,7 @@ import Contenuti
 ///
 /// Sentito dal tester dell'incarico 36 in tre partite su quattro, al secondo anno sulla pianura lunga: il
 /// resoconto della battaglia dice «Sconfitta: le tue forze sono state annientate», e tornando sulla mappa
-/// «Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto»; la dichiarazione: «Vittoria»,
+/// «Fronte concluso: l'avversario non ha più gruppi armati. Hai vinto»; la dichiarazione: «Vittoria»,
 /// «Battaglie vinte: 0. Battaglie perse: 1». Le regole sono rispettate, e nulla di ciò che si sente dice
 /// perché una battaglia perduta vinca la campagna.
 ///
@@ -142,7 +142,7 @@ final class NessoDellaConclusioneTest: XCTestCase {
         XCTAssertEqual(unaPerUna, [
             "Battaglia persa in riga 4, casella 3",
             "La formazione avversaria esce dalla battaglia con 2 atomi, che non bastano a formare uno sciame, e rientra nel suo regno",
-            "Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto"])
+            "Fronte concluso: l'avversario non ha più gruppi armati. Hai vinto"])
         XCTAssertEqual(eventi.map(TraduttoreEventiCampagna.supera), [false, false, true],
                        "la conclusione supera ciò che attende: delle tre si sentiva la sola ultima")
     }
@@ -157,12 +157,12 @@ final class NessoDellaConclusioneTest: XCTestCase {
         XCTAssertEqual(annunci.count, 3, "un annuncio per fatto, nell'ordine dei fatti")
         XCTAssertEqual(annunci.map(\.supera), [false, false, true])
         XCTAssertEqual(annunci[2].testo.testo,
-                       "Campagna conclusa: hai perso la battaglia, ma la formazione avversaria ne esce con 2 atomi, che non "
+                       "Fronte concluso: hai perso la battaglia, ma la formazione avversaria ne esce con 2 atomi, che non "
                        + "bastano a formare uno sciame, e rientra nel suo regno. L'avversario non ha più gruppi armati: hai vinto")
         XCTAssertEqual(annunci[2].testo.lingua, "it")
         // Un atomo solo: il plurale viene dal meccanismo di sistema (00 §14.3).
         XCTAssertEqual(traduttore.conclusione(col: .vintaDopoUnaBattagliaPersa(avversari: .rientrato(atomi: 1)), verbosita: .normale).testo,
-                       "Campagna conclusa: hai perso la battaglia, ma la formazione avversaria ne esce con 1 atomo, che non "
+                       "Fronte concluso: hai perso la battaglia, ma la formazione avversaria ne esce con 1 atomo, che non "
                        + "basta a formare uno sciame, e rientra nel suo regno. L'avversario non ha più gruppi armati: hai vinto")
     }
 
@@ -179,7 +179,7 @@ final class NessoDellaConclusioneTest: XCTestCase {
         XCTAssertTrue(detto.supera)
         let soggetto = testi.nomeIsolato(testi.soggetto(.gruppo, nome)).testo
         XCTAssertEqual(detto.testo.testo,
-                       "Campagna conclusa: hai vinto la battaglia, ma \(soggetto) ne esce con 3 atomi, che non bastano a "
+                       "Fronte concluso: hai vinto la battaglia, ma \(soggetto) ne esce con 3 atomi, che non bastano a "
                        + "formare uno sciame, e rientra in patria. Non hai più gruppi armati: hai perso")
         // Le quattro forme accordate esistono (`AccordoDiGenereTest`), e ciascuna dice le due cose e ciò che le lega.
         for genere in Genere.allCases {
@@ -196,15 +196,15 @@ final class NessoDellaConclusioneTest: XCTestCase {
         let (stato, battaglia) = try campagna(miei: [[pesante(8)]], suoi: [[leggera(6)]])
         var (_, eventi) = applica(esito(battaglia, sconfitto: .avversario, miei: [pesante(8)], suoi: []), a: stato)
         XCTAssertNil(TraduttoreEventiCampagna.nesso(fra: eventi, parte: .giocatore))
-        XCTAssertEqual(detti(eventi).last?.testo.testo, "Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto")
+        XCTAssertEqual(detti(eventi).last?.testo.testo, "Fronte concluso: l'avversario non ha più gruppi armati. Hai vinto")
         // Battaglia vinta, e i superstiti avversari non formano uno sciame: campagna vinta, e nessun «ma».
         (_, eventi) = applica(esito(battaglia, sconfitto: .avversario, miei: [pesante(8)], suoi: [leggera(2)]), a: stato)
         XCTAssertNil(TraduttoreEventiCampagna.nesso(fra: eventi, parte: .giocatore))
-        XCTAssertEqual(detti(eventi).last?.testo.testo, "Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto")
+        XCTAssertEqual(detti(eventi).last?.testo.testo, "Fronte concluso: l'avversario non ha più gruppi armati. Hai vinto")
         // Battaglia perduta, proprio gruppo annientato: campagna perduta.
         (_, eventi) = applica(esito(battaglia, sconfitto: .giocatore, miei: [], suoi: [leggera(6)]), a: stato)
         XCTAssertNil(TraduttoreEventiCampagna.nesso(fra: eventi, parte: .giocatore))
-        XCTAssertEqual(detti(eventi).last?.testo.testo, "Campagna conclusa: non hai più gruppi armati. Hai perso")
+        XCTAssertEqual(detti(eventi).last?.testo.testo, "Fronte concluso: non hai più gruppi armati. Hai perso")
         // Una battaglia che non conclude la campagna: nessuna conclusione, nessun nesso.
         let (aperta, altra) = try campagna(miei: [[pesante(8)], [leggera(18)]], suoi: [[leggera(6)], [leggera(18)]])
         (_, eventi) = applica(esito(altra, sconfitto: .giocatore, miei: [], suoi: [leggera(2)]), a: aperta)
@@ -306,13 +306,13 @@ final class NessoDellaConclusioneTest: XCTestCase {
                        .vintaDopoUnaBattagliaPersa(avversari: .rientrato(atomi: 2)))
         XCTAssertNil(TraduttoreEventiCampagna.nesso(fra: fatti(persa: true, vincitore: .avversario), parte: .giocatore))
         XCTAssertEqual(detti(fatti(persa: true, vincitore: .avversario)).last?.testo.testo,
-                       "Campagna conclusa: non hai più gruppi armati. Hai perso")
+                       "Fronte concluso: non hai più gruppi armati. Hai perso")
         // Battaglia vinta: campagna all'avversario, nesso; campagna al giocatore, nessun nesso.
         XCTAssertEqual(TraduttoreEventiCampagna.nesso(fra: fatti(persa: false, vincitore: .avversario), parte: .giocatore),
                        .perdutaDopoUnaBattagliaVinta(gruppo: "volpe", propri: .rientrato(atomi: 2)))
         XCTAssertNil(TraduttoreEventiCampagna.nesso(fra: fatti(persa: false, vincitore: .giocatore), parte: .giocatore))
         XCTAssertEqual(detti(fatti(persa: false, vincitore: .giocatore)).last?.testo.testo,
-                       "Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto")
+                       "Fronte concluso: l'avversario non ha più gruppi armati. Hai vinto")
 
         // Sullo stato: le due parti insieme senza gruppi armati dopo una battaglia perduta, e la conclusione
         // scritta dal Motore per l'una o per l'altra parte.
@@ -343,7 +343,7 @@ final class NessoDellaConclusioneTest: XCTestCase {
         let dopo = try partitaDelTester().dopo
         XCTAssertEqual(TraduttoreEventiCampagna.nesso(dellaConclusioneDi: dopo), .vintaDopoUnaBattagliaPersa(avversari: nil))
         XCTAssertEqual(traduttore.conclusione(col: .vintaDopoUnaBattagliaPersa(avversari: nil), verbosita: .normale).testo,
-                       "Campagna conclusa: hai perso la battaglia, ma dopo di essa l'avversario non ha più gruppi armati. Hai vinto")
+                       "Fronte concluso: hai perso la battaglia, ma dopo di essa l'avversario non ha più gruppi armati. Hai vinto")
         // La battaglia vinta che perde la campagna: il ritorno del proprio gruppo è nel registro, e il nesso è esatto.
         let (ultimo, battagliaVinta) = try campagna(miei: [[pesante(8)]], suoi: [[leggera(6)], [leggera(18)]])
         let nome = try XCTUnwrap(ultimo.gruppi[battagliaVinta.gruppoGiocatore]?.nome)

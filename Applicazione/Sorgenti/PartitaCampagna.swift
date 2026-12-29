@@ -16,7 +16,9 @@ import Contenuti
 final class PartitaCampagna {
     let ambiente: Ambiente
     let motore: MotoreCampagna
-    private let sessione: SessioneCampagna
+    /// La Sessione del fronte. La partita del regno la legge per ciò che il regno e il fronte si dicono: le
+    /// chiamate dalla patria, la riserva che accorre, il limite del calendario (incarico 38).
+    let sessione: SessioneCampagna
     /// Lo slot su disco di questa campagna: quello delle campagne di prova, oppure lo slot annidato
     /// della campagna dell'anno dentro il regno (incarico 30, RDA-162).
     let cartella: URL
@@ -136,6 +138,12 @@ final class PartitaCampagna {
         guard appenaAperta else { return [] }
         appenaAperta = false
         return await sessione.stato.arriviDallaPatria(delGiorno: 1)
+    }
+
+    /// Impone il limite del calendario che gli altri fronti aperti danno a questo (01 §5.6.9.1). I fatti che
+    /// un limite alzato mette in moto restano nel registro del fronte.
+    func imponi(limite: Int?) async throws {
+        _ = try await sessione.imponi(limite: limite)
     }
 
     // MARK: - Letture

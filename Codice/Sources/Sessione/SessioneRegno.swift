@@ -38,12 +38,17 @@ public actor SessioneRegno {
 
     // MARK: - Nascita e ripresa
 
+    /// Fa nascere un regno nuovo nel suo slot, con l'atto di fondazione in testa al giornale (05 §6.1).
+    /// `difficolta` è il livello con cui il regno nasce (progetto d'insieme §5.5; incarico 38): l'identificatore
+    /// di uno di quelli dei valori; nullo, quello di riferimento. Un livello che i valori non dichiarano non fa
+    /// nascere il regno, e lo slot resta com'era.
     public init(nuovo valori: ValoriRegno, fronti: [IdentificatoreDati: ScenarioCampagna] = [:],
                 versioneValori: String, versioneTesti: String,
-                cartella: URL, seme: UInt64, identificatore: String) throws {
-        try FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
+                cartella: URL, seme: UInt64, identificatore: String,
+                difficolta: IdentificatoreDati? = nil) throws {
         self.motore = MotoreRegno(valori: valori, fronti: fronti)
-        let iniziale = try motore.statoIniziale()
+        let iniziale = try motore.statoIniziale(difficolta: difficolta)
+        try FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
         let fondazione = FondazioneRegno(versioneSchema: FondazioneRegno.schemaCorrente,
                                          versioneValori: versioneValori, versioneTesti: versioneTesti,
                                          seme: seme, identificatore: identificatore,
@@ -251,6 +256,24 @@ public actor SessioneRegno {
             if try registraLaChiamata(.chiama(unita: formazione.nome, fronte: fronte)).esito.eValido { completate += 1 }
         }
         return completate
+    }
+
+    /// CONSEGNA LA RISERVA AVVERSARIA al fronte su cui il governo l'ha mandata (progetto d'insieme §5.2):
+    /// quando un fronte si conclude e la riserva, tornata in patria, è chiamata a un altro fronte aperto, quel
+    /// fronte la riceve fra i propri arrivi, dopo le giornate di viaggio. Il regno lo decide concludendo il
+    /// primo fronte; qui lo si porta nel giornale del secondo. Senza effetto se la riserva non è su quel fronte,
+    /// o se il fronte la conosce già — vi era accorsa all'apertura, o gli è già stata consegnata —: chi
+    /// riprende dopo un'interruzione la può richiamare senza danno. Vero se l'ha consegnata adesso.
+    @discardableResult
+    public func consegnaLaRiserva(sul fronte: IdentificatoreDati, campagna: SessioneCampagna) async throws -> Bool {
+        guard stato.fronteAperto(su: fronte)?.attaccante == .giocatore,
+              stato.regnoAvversario?.riservaSulFronte == fronte else { return false }
+        let delFronte = await campagna.stato
+        guard delFronte.conclusione == nil, (delFronte.riservaAvversaria ?? []).isEmpty,
+              let chiamata = PonteRegnoCampagna.chiamataDellaRiserva(sul: fronte, regno: stato,
+                                                                     giornoDelFronte: delFronte.giorno,
+                                                                     valoriRegno: motore.valori) else { return false }
+        return try await campagna.accogli(chiamata)
     }
 
     /// Se il fronte si è concluso, ne riporta l'esito in patria e restituisce gli eventi; nulla se non è

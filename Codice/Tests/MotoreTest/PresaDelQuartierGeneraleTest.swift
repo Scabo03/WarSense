@@ -105,7 +105,7 @@ final class PresaDelQuartierGeneraleTest: XCTestCase {
     // MARK: - Il conteggio (01 §5.18.3.1)
 
     /// La chiusura in cui il gruppo entra comincia l'occupazione e non conta; ciascuna delle tre seguenti
-    /// conta, e alla terza il quartier generale cade: la campagna è conclusa e vinta da chi l'ha preso.
+    /// conta, e alla terza il quartier generale cade: il fronte è concluso e vinta da chi l'ha preso.
     func test_01_5_18_3_il_quartier_generale_cade_dopo_le_giornate_della_regola_per_le_due_parti() throws {
         for (chi, casella, iniziale) in [(Parte.giocatore, suo, try crea([armato(2, 2)], [armato(1, 4)])),
                                          (Parte.avversario, mio, try crea([armato(4, 4)], [armato(3, 2)]))] {

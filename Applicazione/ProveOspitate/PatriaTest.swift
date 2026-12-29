@@ -101,16 +101,16 @@ final class PatriaTest: XCTestCase {
             "Riserve",
             "monete di bronzo: 20", "uomini: 2", "metalli: 3", "materiale da costruzione: 3", "animali: 1",
             "Forze",
-            "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte per il fronte",
-            "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte per il fronte",
-            "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte per il fronte",
-            "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte per il fronte",
-            "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte per il fronte",
+            "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte",
+            "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col prossimo fronte",
+            "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte col prossimo fronte",
+            "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte",
+            "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte col prossimo fronte",
             // Le notizie sull'avversario stanno sempre qui, dopo le forze e prima dei comandi (02 §6.5.8;
             // incarico 33): il primo anno, prima dell'inverno, non ne sono ancora arrivate.
             "Notizie sull'avversario",
             "Nessuna notizia sull'avversario: arrivano con l'inverno",
-            "Apri la campagna",
+            "Apri un fronte",
             "Attendi l'inverno",
             "Registro della patria",
             "Torna all'inizio",
@@ -155,11 +155,11 @@ final class PatriaTest: XCTestCase {
             // (01 §4.14.1.1): 75 monete per i 75 atomi dei sette reparti, una per atomo (incarico 37).
             "Mantenimento dell'esercito, prelevato all'inizio dell'inverno: monete di bronzo 75",
             "Forze",
-            "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte per il fronte",
-            "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte per il fronte",
-            "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte per il fronte",
-            "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte per il fronte",
-            "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte per il fronte",
+            "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte",
+            "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col prossimo fronte",
+            "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte col prossimo fronte",
+            "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte",
+            "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte col prossimo fronte",
             "Lavori da ordinare",
             // Le linguette, dalla più lunga alla più breve (01 §5.9.1.3); ogni voce dichiara quando
             // sarà pronta, non quanto dura (01 §5.9.1.4).
@@ -321,12 +321,12 @@ final class PatriaTest: XCTestCase {
         // Le reclute sono una formazione nuova, in coda, col proprio nome; dichiara dove e come
         // entra (incarico 31). Le altre conservano il nome che avevano.
         XCTAssertEqual(letta.filter { $0.contains(", gruppo armato") }, [
-            "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte per il fronte",
-            "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte per il fronte",
-            "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte per il fronte",
+            "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte",
+            "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col prossimo fronte",
+            "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte col prossimo fronte",
             "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Entra sul fronte in primavera, al quartier generale o nella casella libera più vicina",
         ])
-        XCTAssertTrue(letta.contains("Apri la campagna"))
+        XCTAssertTrue(letta.contains("Apri un fronte"))
         XCTAssertEqual(Fuoco.registro, [.schermataAperta], "la primavera è una schermata nuova")
 
         // Il registro della patria: i fatti che il giocatore non ha deciso, dal più recente.
@@ -348,7 +348,7 @@ final class PatriaTest: XCTestCase {
 
     func test_la_campagna_si_apre_dalla_patria_dichiara_la_stagione_e_torna_in_patria() async throws {
         let (schermata, ambiente) = try await patria()
-        try premi("Apri la campagna", in: schermata)
+        try premi("Apri un fronte", in: schermata)
         try await attendi("si apre la scelta del fronte") { schermata.presentedViewController is PannelloAzioni }
         let pannello = try XCTUnwrap(schermata.presentedViewController as? PannelloAzioni)
         XCTAssertEqual(pannello.titolo, "Su quale fronte?")
@@ -369,7 +369,7 @@ final class PatriaTest: XCTestCase {
         // Sul fronte ogni gruppo porta il nome che la formazione ha in patria (incarico 31).
         XCTAssertEqual(stato.gruppiOrdinati.filter { $0.parte == .giocatore }.map(\.nome),
                        ["corvo", "lupo", "falco", "orso", "cervo"])
-        XCTAssertTrue(ambiente.segnali.annunciPronunciati.map(\.testo).contains("Campagna aperta sul fronte dell'istmo"))
+        XCTAssertTrue(ambiente.segnali.annunciPronunciati.map(\.testo).contains("Aperto il fronte dell'istmo"))
         // Il comando d'uscita dice dove porta, e l'informazione di stato dichiara la data.
         XCTAssertTrue(lettura(mappa).contains("Torna in patria"))
         XCTAssertFalse(lettura(mappa).contains("Torna all'inizio"))
@@ -389,9 +389,9 @@ final class PatriaTest: XCTestCase {
         await schermata.tornatoDalFrontePerProva()
         let letta = lettura(schermata)
         XCTAssertTrue(letta.contains("Anno 1, primavera, giorno 2 di 90"), "\(letta)")
-        XCTAssertTrue(letta.contains("Campagna aperta sul fronte dell'istmo"))
+        XCTAssertTrue(letta.contains("Aperto il fronte dell'istmo"))
         XCTAssertTrue(letta.contains("Entra nel fronte dell'istmo"))
-        XCTAssertFalse(letta.contains("Apri la campagna"))
+        XCTAssertFalse(letta.contains("Apri un fronte"))
         XCTAssertFalse(letta.contains("Attendi l'inverno"), "l'inverno non arriva finché la campagna dura")
 
         // La ripresa dal giornale: il regno dichiara la campagna aperta e la ritrova allo stesso giorno.
@@ -423,7 +423,7 @@ final class PatriaTest: XCTestCase {
         let annunci = ambiente.segnali.annunciPronunciati.map(\.testo)
         XCTAssertTrue(annunci.contains("Nuova stagione: estate"), "\(annunci)")
         XCTAssertTrue(annunci.contains("Nuova stagione: autunno"))
-        XCTAssertTrue(annunci.contains("È arrivato l'inverno: la campagna è conclusa, senza vincitore"))
+        XCTAssertTrue(annunci.contains("È arrivato l'inverno: il fronte è concluso, senza vincitore"))
 
         // La mappa si chiude da sé e la patria mostra la dichiarazione di conclusione (05 §9.3).
         try await attendi("compare la dichiarazione di conclusione") { schermata.presentedViewController is SchermataResoconto }
@@ -431,7 +431,7 @@ final class PatriaTest: XCTestCase {
         dichiarazione.loadViewIfNeeded()
         XCTAssertEqual(lettura(dichiarazione), [
             "Campagna conclusa",
-            "L'inverno ha interrotto la campagna sul fronte della pianura lunga: nessun vincitore",
+            "L'inverno ha interrotto la guerra sul fronte della pianura lunga: nessun vincitore",
             "Durata: 3 giornate",
             "Battaglie vinte: 0. Battaglie perse: 0",
             "Rientrano in patria: 5 formazioni",
@@ -452,7 +452,7 @@ final class PatriaTest: XCTestCase {
         XCTAssertTrue(letta.contains("Anno 1, autunno"), "\(letta)")
         XCTAssertTrue(letta.contains("Campagna sul fronte della pianura lunga interrotta dall'inverno, senza vincitore"))
         XCTAssertTrue(letta.contains("Attendi l'inverno"))
-        XCTAssertFalse(letta.contains("Apri la campagna"), "la campagna dell'anno è già stata condotta")
+        XCTAssertFalse(letta.contains("Apri un fronte"), "la campagna dell'anno è già stata condotta")
         try await attendi("il fuoco torna in testa") { Fuoco.registro == [.schermataAperta] }
 
         // L'inverno: il bilancio nasce dall'esito — qui, senza vittorie, la sola rendita.
@@ -477,7 +477,7 @@ final class PatriaTest: XCTestCase {
         for _ in 1...3 { try await campagna.chiudiGiornata() }
         let conclusa = await campagna.stato.conclusione
         XCTAssertNotNil(conclusa)
-        // Il gioco si chiude qui: la campagna è conclusa nel suo giornale, l'esito non è in patria.
+        // Il gioco si chiude qui: il fronte è concluso nel suo giornale, l'esito non è in patria.
         let statoPrima = await regno.stato
         XCTAssertEqual(statoPrima.campagna.fronteAperto, "pianura_lunga")
 

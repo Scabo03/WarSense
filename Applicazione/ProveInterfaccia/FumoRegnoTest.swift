@@ -30,18 +30,18 @@ final class FumoRegnoTest: XCTestCase {
         XCTAssertTrue(app.staticTexts["monete di bronzo: 20"].exists, "il riquadro delle riserve, voce per voce")
         XCTAssertTrue(elemento(app, cheComincia: "Corvo, gruppo armato: ").exists,
                       "le forze del regno, ciascuna col suo nome")
-        XCTAssertTrue(app.buttons["Apri la campagna"].exists)
+        XCTAssertTrue(app.buttons["Apri un fronte"].exists)
 
         // Chi parte si sceglie col dito (incarico 31): toccata, la formazione resta in patria; toccata
         // di nuovo, riparte. La riga dice sempre dove va.
         let cervo = elemento(app, cheComincia: "Cervo, formazione non armata: ")
         XCTAssertTrue(cervo.exists)
-        XCTAssertTrue(cervo.label.hasSuffix("Parte per il fronte"), cervo.label)
+        XCTAssertTrue(cervo.label.hasSuffix("Parte col prossimo fronte"), cervo.label)
         cervo.tap()
         XCTAssertTrue(elemento(app, cheComincia: "Cervo, formazione non armata: 4 atomi di fanteria leggera. Resta in patria")
             .waitForExistence(timeout: 5), "la formazione toccata resta in patria")
         elemento(app, cheComincia: "Cervo, formazione non armata: ").tap()
-        XCTAssertTrue(elemento(app, cheComincia: "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte per il fronte")
+        XCTAssertTrue(elemento(app, cheComincia: "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte col prossimo fronte")
             .waitForExistence(timeout: 5), "toccata di nuovo, riparte")
 
         // L'inverno arriva col suo comando, e il bilancio nasce.
@@ -102,7 +102,7 @@ final class FumoRegnoTest: XCTestCase {
         XCTAssertTrue(elemento(app, cheComincia: "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato").exists)
 
         // La campagna dell'anno si apre scegliendo il fronte, e dalla mappa si torna in patria.
-        app.buttons["Apri la campagna"].tap()
+        app.buttons["Apri un fronte"].tap()
         let fronte = app.buttons["fronte del guado, mappa 8 per 8"]
         XCTAssertTrue(fronte.waitForExistence(timeout: 5), "la scelta del fronte, una voce per fronte")
         fronte.tap()

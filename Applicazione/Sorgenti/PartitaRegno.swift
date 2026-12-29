@@ -6,9 +6,14 @@ import Segnali
 import Contenuti
 
 /// Il coordinatore del regno in corso (incarico 30, RDA-162): possiede la Sessione del regno,
-/// smista i suoi eventi ai Segnali e tiene insieme il regno e la campagna dell'anno, che vive in
-/// uno slot annidato. Gemello di `PartitaCampagna` e di `PartitaCorrente`; l'interfaccia non calcola
-/// mai un dato di gioco (00 §3.2).
+/// smista i suoi eventi ai Segnali e tiene insieme il regno e i FRONTI dell'anno, ciascuno nel proprio
+/// slot annidato (progetto d'insieme §4.3.1, §8.1; incarico 38). Gemello di `PartitaCampagna` e di
+/// `PartitaCorrente`; l'interfaccia non calcola mai un dato di gioco (00 §3.2).
+///
+/// CHI TIENE I FRONTI è questa classe, non il regno: il regno sa quali fronti sono aperti e nient'altro
+/// (RDA-162), e i calendari dei fronti li conoscono le loro Sessioni. Qui si leggono le giornate in corso,
+/// si chiede al regno il limite di ciascuno (01 §5.6.9.1) e lo si impone; qui un fronte che si conclude
+/// porta l'esito in patria, e la riserva avversaria che il governo richiama arriva al fronte dove va.
 ///
 /// Il regno vive in uno SLOT PROPRIO: cominciarne o riprenderne uno non tocca né lo scontro di
 /// prova né le campagne di prova, che restano dov'erano.
@@ -22,18 +27,22 @@ final class PartitaRegno {
         Ambiente.cartellaPartite.appendingPathComponent("regno")
     }
 
-    /// Lo slot annidato della campagna dell'anno.
-    static var cartellaCampagna: URL {
-        cartellaRegno.appendingPathComponent(SessioneRegno.cartellaCampagna)
+    /// Lo slot annidato del fronte aperto su un territorio.
+    static func cartella(delFronte territorio: IdentificatoreDati) -> URL {
+        cartellaRegno.appendingPathComponent(SessioneRegno.cartella(delFronte: territorio))
     }
+
+    /// Le partite dei fronti aperti, per territorio: riprese dal loro slot la prima volta che servono.
+    private var partite: [IdentificatoreDati: PartitaCampagna] = [:]
 
     static func esisteRegnoInCorso() -> Bool {
         FileManager.default.fileExists(
             atPath: cartellaRegno.appendingPathComponent(SessioneRegno.nomeGiornale).path)
     }
 
-    /// Crea un regno nuovo, sostituendo l'eventuale slot precedente.
-    init(nuovo ambiente: Ambiente) async throws {
+    /// Crea un regno nuovo, sostituendo l'eventuale slot precedente, al livello di difficoltà scelto
+    /// (progetto d'insieme §5.5); nullo: quello di riferimento dei valori.
+    init(nuovo ambiente: Ambiente, difficolta: IdentificatoreDati? = nil) async throws {
         self.ambiente = ambiente
         let fronti = Self.scenariDeiFronti(ambiente)
         self.motore = MotoreRegno(valori: ambiente.valoriRegno, fronti: fronti)
@@ -42,7 +51,7 @@ final class PartitaRegno {
         self.sessione = try await SessioneRegno(
             nuovo: ambiente.valoriRegno, fronti: fronti, versioneValori: ambiente.valori.versioneEffettiva,
             versioneTesti: ambiente.testi.versione, cartella: Self.cartellaRegno,
-            seme: generatore.next(), identificatore: UUID().uuidString)
+            seme: generatore.next(), identificatore: UUID().uuidString, difficolta: difficolta)
     }
 
     /// Riprende il regno salvato dal giornale (00 §3.5, 05 §6.3).
@@ -99,7 +108,7 @@ final class PartitaRegno {
         try await sessione.azzeraSpese()
     }
 
-    // MARK: - La campagna dell'anno (RDA-162, RDA-166)
+    // MARK: - I fronti dell'anno (RDA-162, RDA-166; progetto d'insieme §4.3.1; incarico 38)
 
     /// La base di un fronte: la sua mappa (incarico 36).
     private func scenario(delFronte fronte: IdentificatoreDati) throws -> ScenarioCampagna {
@@ -116,55 +125,177 @@ final class PartitaRegno {
         return ambiente.valoriCampagna.formatiMappa[definizione.formato]
     }
 
-    /// Apre la campagna dell'anno sul fronte scelto: la Sessione del regno fa nascere quella del
-    /// fronte nello slot annidato, con le forze del regno e il calendario dell'anno. Restituisce la
-    /// campagna, oppure il motivo per cui il regno la rifiuta.
-    func apriCampagna(fronte: IdentificatoreDati) async throws
-        -> (campagna: PartitaCampagna?, esito: EsitoValidazioneRegno) {
+    /// Chi comanda un territorio avversario, e la fama che ha (progetto d'insieme §5.4): l'ufficiale che i
+    /// valori del regno assegnano a quel fronte, col gradino della sua propensione all'attacco. Nullo se i
+    /// valori non lo dichiarano.
+    func ufficiale(del territorio: IdentificatoreDati) -> UfficialeDelFronte? {
+        guard let identificatore = valori.avversari.ufficiale(del: territorio),
+              let ufficiale = ambiente.valori.ufficiali[identificatore],
+              let stratega = ambiente.valoriCampagna.stratega else { return nil }
+        return UfficialeDelFronte(identificatore: identificatore, fama: stratega.fama(per: ufficiale.propensioneAttacco))
+    }
+
+    /// Un fronte aperto, con la sua partita.
+    struct FronteAperto {
+        let territorio: IdentificatoreDati
+        let attaccante: Parte
+        let partita: PartitaCampagna
+    }
+
+    /// I FRONTI APERTI, nell'ordine in cui si sono aperti, ciascuno con la sua partita: ripresa dal suo slot,
+    /// oppure fatta nascere adesso se il regno lo dichiara aperto e lo slot non c'è — il fronte che
+    /// l'AVVERSARIO ha aperto con la primavera (§5.2), o uno slot perduto, che rinasce da ciò che il regno sa.
+    /// Ogni volta riconcilia ciò che un'interruzione può avere lasciato a metà — una chiamata che il fronte
+    /// ha accolto e il regno non ha registrato, la riserva avversaria richiamata e non ancora consegnata —
+    /// e impone a ciascun fronte il limite che gli altri gli danno.
+    func frontiAperti() async throws -> [FronteAperto] {
+        var aperti: [FronteAperto] = []
+        for fronte in await sessione.stato.frontiAperti {
+            let partita: PartitaCampagna
+            if let nota = partite[fronte.territorio] {
+                partita = nota
+            } else {
+                let cartella = Self.cartella(delFronte: fronte.territorio)
+                let sessioneCampagna: SessioneCampagna
+                var nata = false
+                if FileManager.default.fileExists(atPath: cartella.appendingPathComponent("giornale.jsonl").path) {
+                    sessioneCampagna = try await SessioneCampagna(riprendi: cartella, valori: ambiente.valori,
+                                                                  valoriCampagna: ambiente.valoriCampagna)
+                } else {
+                    var generatore = SystemRandomNumberGenerator()
+                    guard let ricreata = try await sessione.nasceIlFronte(
+                        fronte.territorio, scenarioDelFronte: try scenario(delFronte: fronte.territorio),
+                        valori: ambiente.valori, valoriCampagna: ambiente.valoriCampagna,
+                        versioneTesti: ambiente.testi.versione, cartellaDelRegno: Self.cartellaRegno,
+                        seme: generatore.next(), identificatore: UUID().uuidString) else { continue }
+                    sessioneCampagna = ricreata
+                    nata = true
+                }
+                partita = PartitaCampagna(delRegno: ambiente, sessione: sessioneCampagna, cartella: cartella,
+                                          appenaAperta: nata)
+                partite[fronte.territorio] = partita
+            }
+            try await sessione.completaLeChiamate(sul: fronte.territorio, campagna: await partita.stato)
+            try await sessione.consegnaLaRiserva(sul: fronte.territorio, campagna: partita.sessione)
+            aperti.append(FronteAperto(territorio: fronte.territorio, attaccante: fronte.attaccante, partita: partita))
+        }
+        // Chi non è più aperto non ha più una partita.
+        for territorio in Array(partite.keys) where !aperti.contains(where: { $0.territorio == territorio }) {
+            partite[territorio] = nil
+        }
+        try await imponiILimiti(aperti)
+        return aperti
+    }
+
+    /// Le giornate in corso dei fronti aperti, per territorio: le sanno le loro Sessioni.
+    private func giornate(_ aperti: [FronteAperto]) async -> [IdentificatoreDati: Int] {
+        var giornate: [IdentificatoreDati: Int] = [:]
+        for fronte in aperti where await fronte.partita.stato.conclusione == nil {
+            giornate[fronte.territorio] = await fronte.partita.stato.giorno
+        }
+        return giornate
+    }
+
+    /// IMPONE A CIASCUN FRONTE APERTO IL LIMITE che gli altri gli danno (01 §5.6.9.1): lo scarto massimo sul
+    /// più arretrato. I fatti che un limite alzato mette in moto — l'avversario che riprende il turno su un
+    /// fronte sbloccato — restano nel registro di quel fronte, e si sentono entrandovi.
+    private func imponiILimiti(_ aperti: [FronteAperto]) async throws {
+        let limiti = await sessione.limitiDeiFronti(giornate: await giornate(aperti))
+        for fronte in aperti where await fronte.partita.stato.conclusione == nil {
+            try await fronte.partita.imponi(limite: limiti[fronte.territorio])
+        }
+    }
+
+    /// La situazione di ogni fronte aperto, per ciò che la patria e la schermata delle campagne dicono.
+    func situazioni() async throws -> [IdentificatoreDati: SituazioneDelFronte] {
+        var situazioni: [IdentificatoreDati: SituazioneDelFronte] = [:]
+        for fronte in try await frontiAperti() {
+            situazioni[fronte.territorio] = PonteRegnoCampagna.situazione(di: await fronte.partita.stato)
+        }
+        return situazioni
+    }
+
+    /// Il fronte che è rimasto più indietro rispetto a quello dato: ciò che un fronte bloccato dichiara
+    /// (01 §5.6.9.3).
+    func fronteRimastoIndietro(rispetto territorio: IdentificatoreDati) async throws -> IdentificatoreDati? {
+        let aperti = try await frontiAperti()
+        return motore.fronteRimastoIndietro(rispetto: territorio, stato: await sessione.stato,
+                                            giornate: await giornate(aperti))
+    }
+
+    /// APRE UN FRONTE sul territorio scelto, alla giornata più avanzata che il regno ha raggiunto (§4.3.1): la
+    /// Sessione del regno fa nascere quella del fronte nello slot annidato, con le forze che partono e il
+    /// calendario dell'anno. Restituisce la partita del fronte; oppure, se il territorio non aveva difesa,
+    /// l'esito con cui è stato preso senza una campagna (§4.4.1); oppure il motivo del rifiuto.
+    func apriFronte(su territorio: IdentificatoreDati) async throws
+        -> (campagna: PartitaCampagna?, esito: EsitoValidazioneRegno, presoSenzaDifesa: EsitoCampagna?) {
+        let aperti = try await frontiAperti()
+        let giorno = await sessione.giornoDiApertura(giornate: await giornate(aperti))
         var generatore = SystemRandomNumberGenerator()
         let aperta = try await sessione.apriCampagna(
-            fronte: fronte, scenarioDelFronte: try scenario(delFronte: fronte),
+            fronte: territorio, scenarioDelFronte: try scenario(delFronte: territorio),
             valori: ambiente.valori, valoriCampagna: ambiente.valoriCampagna,
             versioneTesti: ambiente.testi.versione, cartellaDelRegno: Self.cartellaRegno,
-            seme: generatore.next(), identificatore: UUID().uuidString)
+            seme: generatore.next(), identificatore: UUID().uuidString, giorno: giorno)
         await segnala(aperta.eventi)
-        guard let sessioneCampagna = aperta.campagna else { return (nil, aperta.esito) }
-        return (PartitaCampagna(delRegno: ambiente, sessione: sessioneCampagna,
-                                cartella: Self.cartellaCampagna, appenaAperta: true), aperta.esito)
-    }
-
-    /// La campagna che il regno dichiara aperta, ripresa dal proprio slot. Se lo slot è perduto la
-    /// campagna rinasce identica, perché le forze del regno non sono cambiate dall'apertura. Nulla
-    /// se il regno non ha una campagna aperta.
-    func campagnaAperta() async throws -> PartitaCampagna? {
-        guard let fronte = await sessione.stato.campagna.fronteAperto else { return nil }
-        let cartella = Self.cartellaCampagna
-        let sessioneCampagna: SessioneCampagna
-        if FileManager.default.fileExists(atPath: cartella.appendingPathComponent("giornale.jsonl").path) {
-            sessioneCampagna = try await SessioneCampagna(riprendi: cartella, valori: ambiente.valori,
-                                                          valoriCampagna: ambiente.valoriCampagna)
-        } else {
-            var generatore = SystemRandomNumberGenerator()
-            guard let ricreata = try await sessione.ricreaCampagnaAperta(
-                scenarioDelFronte: try scenario(delFronte: fronte), valori: ambiente.valori,
-                valoriCampagna: ambiente.valoriCampagna, versioneTesti: ambiente.testi.versione,
-                cartellaDelRegno: Self.cartellaRegno, seme: generatore.next(),
-                identificatore: UUID().uuidString) else { return nil }
-            sessioneCampagna = ricreata
+        guard aperta.esito.eValido else { return (nil, aperta.esito, nil) }
+        guard let sessioneCampagna = aperta.campagna else {
+            // Nessuno lo difendeva: il fronte si è concluso aprendosi.
+            let preso = await sessione.stato.frontiDellAnno.last { $0.territorio == territorio }?.esito
+            return (nil, aperta.esito, preso)
         }
-        return PartitaCampagna(delRegno: ambiente, sessione: sessioneCampagna, cartella: cartella,
-                               appenaAperta: false)
+        let partita = PartitaCampagna(delRegno: ambiente, sessione: sessioneCampagna,
+                                      cartella: Self.cartella(delFronte: territorio), appenaAperta: true)
+        partite[territorio] = partita
+        _ = try await frontiAperti()
+        return (partita, aperta.esito, nil)
     }
 
-    /// Se la campagna aperta si è conclusa, ne riporta l'esito in patria — lo iscrive nel giornale
-    /// del regno — e rimuove lo slot della campagna, che ha esaurito il suo compito. Restituisce
-    /// l'esito, oppure nulla se la campagna è ancora in corso. Vale anche alla ripresa: una
-    /// campagna conclusa il cui esito non era ancora arrivato in patria lo porta adesso.
-    func riportaEsitoSeConclusa(_ campagna: PartitaCampagna) async throws -> EsitoCampagna? {
-        let statoCampagna = await campagna.stato
-        guard try await sessione.riceviEsito(dalla: statoCampagna) != nil else { return nil }
-        try? FileManager.default.removeItem(at: Self.cartellaCampagna)
-        return await sessione.stato.campagna.esito
+    /// CHIAMA DALLA PATRIA una formazione sul fronte aperto di quel territorio (§5.2): arriva al quartier
+    /// generale dopo le giornate di viaggio. Restituisce l'esito, col motivo se il regno la rifiuta.
+    @discardableResult
+    func chiama(_ unita: IdentificatoreDati, sul territorio: IdentificatoreDati) async throws -> EsitoValidazioneRegno {
+        guard let fronte = try await frontiAperti().first(where: { $0.territorio == territorio }) else {
+            return .nonValido(.fronteNonAperto)
+        }
+        let chiamata = try await sessione.chiama(unita, sul: territorio, campagna: fronte.partita.sessione)
+        if chiamata.esito.eValido { await segnala(chiamata.eventi) }
+        return chiamata.esito
+    }
+
+    /// Un fronte concluso, con ciò che serve a dichiararlo.
+    struct FronteConcluso {
+        let esito: EsitoCampagna
+        let sorte: TraduttoreEventiRegno.SorteDelTerritorio?
+        let nesso: TraduttoreEventiCampagna.NessoDellaConclusione?
+    }
+
+    /// PORTA IN PATRIA GLI ESITI dei fronti che si sono conclusi — li iscrive nel giornale del regno — e
+    /// rimuove i loro slot, che hanno esaurito il compito. Se la riserva avversaria, tornata in patria, è
+    /// chiamata a un altro fronte aperto, la consegna a quel fronte; poi rifà i limiti, perché un fronte
+    /// concluso non trattiene più gli altri. Vale anche alla ripresa: un fronte concluso il cui esito non era
+    /// ancora arrivato in patria lo porta adesso. Restituisce i fronti conclusi, nell'ordine in cui si erano aperti.
+    func riportaGliEsiti() async throws -> [FronteConcluso] {
+        var conclusi: [FronteConcluso] = []
+        for fronte in try await frontiAperti() {
+            let statoCampagna = await fronte.partita.stato
+            guard statoCampagna.conclusione != nil else { continue }
+            // Il nesso fra l'ultima battaglia e la conclusione si legge prima che lo slot sparisca (S33k).
+            let nesso = await fronte.partita.nessoDellaConclusione()
+            guard try await sessione.riceviEsito(dalla: statoCampagna, fronte: fronte.territorio) != nil else { continue }
+            partite[fronte.territorio] = nil
+            try? FileManager.default.removeItem(at: Self.cartella(delFronte: fronte.territorio))
+            guard let concluso = await sessione.stato.frontiDellAnno.last(where: { $0.territorio == fronte.territorio }),
+                  let esito = concluso.esito else { continue }
+            conclusi.append(FronteConcluso(esito: esito, sorte: sorte(di: concluso), nesso: nesso))
+        }
+        if !conclusi.isEmpty { _ = try await frontiAperti() }
+        return conclusi
+    }
+
+    /// Che cosa un fronte concluso fa del suo territorio, se il regno ha il mondo.
+    func sorte(di fronte: FronteDellAnno) -> TraduttoreEventiRegno.SorteDelTerritorio? {
+        motore.haIlMondo ? TraduttoreEventiRegno.SorteDelTerritorio(fronte) : nil
     }
 
     /// I premi che l'esito aggiunge alla rendita dell'anno: li calcola il Motore (05 §9.4).

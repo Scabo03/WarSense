@@ -482,6 +482,7 @@ final class CaricamentoRegnoTest: XCTestCase {
         let mondo = try XCTUnwrap(fabbrica.mondo)
         XCTAssertEqual(mondo.frontiApertiMassimi, 3)
         XCTAssertEqual(mondo.scartoMassimoFraIFronti, 14, "due settimane (01 §5.6.9.1)")
+        XCTAssertEqual(mondo.avvisoDelloScarto, 3, "il gioco avvisa tre giornate prima del blocco (01 §5.6.9.3)")
         XCTAssertEqual(fabbrica.fronti.map(\.identificatore), ["guado", "istmo", "pianura_lunga", "selva", "capitale"])
         XCTAssertEqual(fabbrica.fronti.map(\.genere), [.confine, .confine, .confine, .interno, .capitale])
         XCTAssertEqual(fabbrica.fronti.map { $0.accesso ?? [] }, [[], [], [], ["guado", "istmo", "pianura_lunga"], ["selva"]])
@@ -511,6 +512,10 @@ final class CaricamentoRegnoTest: XCTestCase {
         // I fronti aperti insieme sono almeno uno, e lo scarto almeno una giornata.
         attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "mondo.fronti_aperti_massimi", nelMondo { $0["fronti_aperti_massimi"] = 0 })
         attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "mondo.scarto_massimo_fra_i_fronti", nelMondo { $0["scarto_massimo_fra_i_fronti"] = 0 })
+        // L'avviso precede il blocco di almeno una giornata, e non lo eguaglia.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "mondo.avviso_dello_scarto", nelMondo { $0["avviso_dello_scarto"] = 0 })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "mondo.avviso_dello_scarto", nelMondo { $0["avviso_dello_scarto"] = 14 })
+        XCTAssertNil(try carica(nelMondo { $0.removeValue(forKey: "avviso_dello_scarto") }).mondo?.avvisoDelloScarto)
         // Ogni territorio ha una rendita per tutte e cinque le risorse, mai negativa, e un accesso fatto di
         // territori che esistono, diversi da lui e non ripetuti.
         attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.rendita", fronte(0) { $0.removeValue(forKey: "rendita") })

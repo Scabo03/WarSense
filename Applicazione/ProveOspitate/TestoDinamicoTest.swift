@@ -248,7 +248,7 @@ final class TestoDinamicoTest: XCTestCase {
     /// La dichiarazione di conclusione della campagna (05 §9.3; incarico 30).
     func test_02_10_4_dichiarazione_di_conclusione_della_campagna() async throws {
         let ambiente = try Ambiente()
-        let voci = ["L'inverno ha interrotto la campagna sul fronte della pianura lunga: nessun vincitore",
+        let voci = ["L'inverno ha interrotto la guerra sul fronte della pianura lunga: nessun vincitore",
                     "Durata: 90 giornate", "Battaglie vinte: 0. Battaglie perse: 0",
                     "Rientrano in patria: 5 formazioni", "Nessun premio: quest'inverno arriva la sola rendita"]
         let difetti = try await confronta("dichiarazione di conclusione", {

@@ -168,7 +168,7 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
                        Self.intestazioneDelleNotizie + " " + diPrimavera.map { Self.inFila($0) + "." }.joined(separator: " "))
         let inPrimavera = lettura(schermata)
         XCTAssertLessThan(try XCTUnwrap(inPrimavera.firstIndex(of: "Notizie sull'avversario")),
-                          try XCTUnwrap(inPrimavera.firstIndex(of: "Apri la campagna")),
+                          try XCTUnwrap(inPrimavera.firstIndex(of: "Apri un fronte")),
                           "si leggono prima di scegliere il fronte")
         // Nessuna riga dice un numero solo, e ogni riga è un elemento agganciabile.
         let schermo = try XCTUnwrap(schermata.view.window).bounds

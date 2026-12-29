@@ -30,6 +30,55 @@ final class SchermataMappaCampagna: UIViewController {
     var allaConclusione: (() -> Void)?
     private var conclusioneNotificata = false
 
+    /// LO SCARTO DI QUESTO FRONTE DAGLI ALTRI APERTI (01 §5.6.9.1, §5.6.9.3; incarico 38): di quante giornate è
+    /// avanti sul più arretrato, quale fronte è rimasto indietro, a quante giornate si blocca e da quante il
+    /// gioco avvisa, e se è bloccato adesso. Lo sa chi tiene i fronti, non il fronte.
+    struct ScartoDelFronte: Equatable {
+        let giornate: Int
+        let indietro: String
+        let massimo: Int
+        let avviso: Int?
+        let bloccato: Bool
+    }
+    /// Chi ha aperto la mappa da un regno con più fronti lo dà: la mappa lo chiede entrando e a ogni giornata chiusa.
+    var scartoDelFronte: (() async -> ScartoDelFronte?)?
+    /// L'ultimo scarto letto, per l'informazione di stato.
+    private var scarto: ScartoDelFronte?
+    /// Lo scarto di cui si è già dato l'avviso: lo si dà una volta per ogni giornata in più.
+    private var scartoAvvisato: Int?
+
+    /// Legge lo scarto e dichiara ciò che conta: IL BLOCCO, appena si entra e ogni volta che lo si incontra —
+    /// la ragione, e quale fronte è rimasto indietro, perché chi non vede lo stato complessivo distingua un
+    /// fronte bloccato da uno in cui ha già mosso tutti e da un malfunzionamento (02 §6.5.4.2) —, e L'AVVISO
+    /// quando la distanza si avvicina al limite, una volta per giornata.
+    private func dichiaraLoScarto(sempre: Bool) async {
+        scarto = await scartoDelFronte?()
+        guard let scarto else { return }
+        if scarto.bloccato {
+            if sempre || scartoAvvisato != scarto.giornate {
+                partita.ambiente.segnali.annuncia(TestoLocalizzato(
+                    testo: testi.frase("campagna.bloccato_all_ingresso", scarto.giornate, scarto.indietro).testo,
+                    lingua: testi.lingua))
+            }
+            scartoAvvisato = scarto.giornate
+        } else if let avviso = scarto.avviso, scarto.giornate >= scarto.massimo - avviso, scarto.giornate > 0 {
+            if sempre || scartoAvvisato != scarto.giornate {
+                partita.ambiente.segnali.annuncia(TestoLocalizzato(
+                    testo: testi.frase("campagna.vicino_al_blocco", scarto.giornate, scarto.indietro, scarto.massimo).testo,
+                    lingua: testi.lingua))
+            }
+            scartoAvvisato = scarto.giornate
+        }
+    }
+
+    /// Il blocco, detto a chi tenta un comando sul fronte bloccato: la ragione e il fronte rimasto indietro.
+    private func annunciaIlBlocco() async {
+        scarto = await scartoDelFronte?()
+        let testo = scarto.map { testi.frase("campagna.bloccato_all_ingresso", $0.giornate, $0.indietro).testo }
+            ?? testi.termine(MotivoNonValidoCampagna.fronteBloccato.rawValue).testo
+        partita.ambiente.segnali.annuncia(TestoLocalizzato(testo: testo, lingua: testi.lingua), interrompente: true)
+    }
+
     private let scorrimento = UIScrollView()
     private let vistaMappa = VistaMappa()
     private let colonnaComandi = UIStackView()
@@ -195,6 +244,8 @@ final class SchermataMappaCampagna: UIViewController {
         partita.ambiente.segnali.annuncia(
             TestoLocalizzato(testo: costruttore.informazioneDiStato(), lingua: testi.lingua))
         partita.segnala(arriviDellApertura)
+        // Un fronte bloccato dichiara di esserlo appena vi si entra (01 §5.6.9.3).
+        Task { await dichiaraLoScarto(sempre: true) }
     }
 
     // MARK: - Aggiornamento sul posto (RDA-03)
@@ -700,8 +751,13 @@ final class SchermataMappaCampagna: UIViewController {
         do {
             let esito = try await partita.esegui(comando)
             if case .nonValido(let motivo) = esito {
-                partita.ambiente.segnali.annuncia(
-                    TestoLocalizzato(testo: testi.termine(motivo.rawValue).testo, lingua: testi.lingua))
+                // Il fronte bloccato dice anche quale fronte è rimasto indietro (01 §5.6.9.3).
+                if motivo == .fronteBloccato {
+                    await annunciaIlBlocco()
+                } else {
+                    partita.ambiente.segnali.annuncia(
+                        TestoLocalizzato(testo: testi.termine(motivo.rawValue).testo, lingua: testi.lingua))
+                }
             }
         } catch { }
         await ricaricaStato()
@@ -750,6 +806,10 @@ final class SchermataMappaCampagna: UIViewController {
                     TestoLocalizzato(testo: testo, lingua: testi.lingua), interrompente: true,
                     significato: .conferma)
                 partita.segnala(esito.eventi)
+                // La giornata chiusa ha portato il fronte più avanti: se si avvicina al limite, o lo tocca, lo dice.
+                await dichiaraLoScarto(sempre: false)
+            } catch SessioneCampagna.ErroreSessione.fronteBloccato {
+                await annunciaIlBlocco()
             } catch SessioneCampagna.ErroreSessione.battagliaInSospeso {
                 partita.ambiente.segnali.annuncia(TestoLocalizzato(
                     testo: testi.termine(MotivoNonValidoCampagna.battagliaInSospeso.rawValue).testo,
@@ -919,9 +979,13 @@ final class SchermataMappaCampagna: UIViewController {
     /// (02 §6.4, §6.5, §6.7): stesso gesto, stesso significato dei due piani.
     override func accessibilityPerformMagicTap() -> Bool {
         guard let costruttore else { return false }
-        partita.ambiente.segnali.annuncia(
-            TestoLocalizzato(testo: costruttore.informazioneDiStato(), lingua: testi.lingua),
-            interrompente: true)
+        var testo = costruttore.informazioneDiStato()
+        // Lo scarto dagli altri fronti, in coda (01 §5.6.10.2): il blocco, o di quanto il fronte è avanti.
+        if let scarto, scarto.giornate > 0 || scarto.bloccato {
+            let chiave = scarto.bloccato ? "campagne.bloccato" : "campagne.avanti_di"
+            testo += testi.frase("campagna.stato_seguito", testi.frase(chiave, scarto.giornate, scarto.indietro).testo).testo
+        }
+        partita.ambiente.segnali.annuncia(TestoLocalizzato(testo: testo, lingua: testi.lingua), interrompente: true)
         return true
     }
 

@@ -281,7 +281,11 @@ struct CostruttoreAnnunciCampagna {
         // I gruppi in marcia lunga si dichiarano a parte (01 §5.16): quattro forme,
         // secondo che vi siano gruppi in marcia e che qualcuno abbia già agito.
         var frase: String
-        if info.gruppiInMarcia > 0 {
+        if info.gruppiTotali == 0 {
+            // IL FRONTE SU CUI NON C'È NESSUNO DEI PROPRI (progetto d'insieme §4.4.2, §5.2; incarico 38): quello
+            // che l'avversario ha aperto, finché i difensori sono in viaggio — o non sono stati chiamati.
+            frase = testi.frase("campagna.stato_senza_formazioni", info.giorno).testo
+        } else if info.gruppiInMarcia > 0 {
             if info.gruppiCheHannoAgito == 0 {
                 frase = testi.frase("campagna.stato_solo_marcia", info.giorno,
                                     info.gruppiInMarcia, info.gruppiTotali).testo
@@ -322,6 +326,18 @@ struct CostruttoreAnnunciCampagna {
         }
         if let mancano = info.presaInCorso {
             frase += testi.frase("campagna.stato_qg_avversario_occupato", mancano).testo
+        }
+        // CHI È IN VIAGGIO DALLA PATRIA verso questo fronte, e quando arriva; e l'esercito avversario che è
+        // ancora in marcia, finché l'avversario non ha nessuno qui (progetto d'insieme §5.2; incarico 38).
+        let situazione = PonteRegnoCampagna.situazione(di: stato)
+        if !situazione.inViaggio.isEmpty {
+            let voci = situazione.inViaggio.sorted { ($0.value, $0.key) < ($1.value, $1.key) }.map {
+                testi.frase("campagne.in_viaggio_voce", soggetto: testi.soggetto(.gruppo, $0.key), $0.value).testo
+            }
+            frase += testi.frase("campagna.stato_in_viaggio", voci.joined(separator: testi.frase("regno.separatore_elenco").testo)).testo
+        }
+        if let arrivo = situazione.arrivoAvversario, arrivo > info.giorno {
+            frase += testi.frase("campagna.stato_seguito", testi.frase("campagna.avversario_in_marcia", arrivo - info.giorno).testo).testo
         }
         // Chi comanda il fronte avversario, e la fama che ha (progetto d'insieme §5.4; incarico 37): in coda,
         // perché è ciò che cambia di meno. Lo si sente all'apertura, con lo stato, e ogni volta che lo si chiede.

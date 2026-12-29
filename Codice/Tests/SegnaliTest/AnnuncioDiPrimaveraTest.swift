@@ -139,7 +139,7 @@ final class AnnuncioDiPrimaveraTest: XCTestCase {
         XCTAssertEqual(traduttore.voceDiRegistro(VoceRegistroPatria(numero: 0, anno: 2, stagione: .primavera,
                                                                     fatto: .recluteEntrate(reclute[1])), fase: .arcaica).testo,
                        "Anno 2, primavera: Aquila nasce dalle reclute dell'inverno, con 12 atomi di cavalleria manovrata, "
-                       + "e raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
+                       + "e raggiunge il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
         // Un reparto migliorato e uno no sono due cose diverse da dire, e restano distinti.
         XCTAssertEqual(traduttore.composizionePerTotali([
             Reparto(archetipo: "fanteria_leggera", atomi: 6), Reparto(archetipo: "fanteria_pesante", atomi: 8),

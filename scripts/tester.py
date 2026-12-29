@@ -74,7 +74,7 @@ P_AGGUATO = "Mettiti in agguato"
 P_RIORDINA = "Riordina gli assetti"
 BATTAGLIA_IN = re.compile(r"[Bb]attaglia in sospeso(?: da imboscata)? in riga (\d+), casella (\d+)")
 CHIUDI_GIORNATA = "Chiudi la giornata"
-REGISTRO = "Registro della campagna"
+REGISTRO = "Registro del fronte"
 CONCLUSA = "Campagna conclusa"
 RISERVA = re.compile(r"^(monete di bronzo|uomini|metalli|materiale da costruzione|animali): \d+$")
 RIGA_FORZE = re.compile(r"^(\w+), (gruppo armato|formazione di ricognizione|formazione non armata)"
@@ -807,7 +807,7 @@ def conclusa():
 
 
 def campagna(anno, fronte):
-    attiva(etichetta="Apri la campagna", tipo="pulsante", ascolto=2.0)
+    attiva(etichetta="Apri un fronte", tipo="pulsante", ascolto=2.0)
     e = attiva(prefisso=FRONTI[fronte], tipo="pulsante", ascolto=10.0, intere=True)
     nomi = etichette()
     mappa = caselle(nomi)

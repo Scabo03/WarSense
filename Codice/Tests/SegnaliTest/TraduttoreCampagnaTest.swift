@@ -94,11 +94,11 @@ final class TraduttoreCampagnaTest: XCTestCase {
         }
         // La conclusione dice la caduta, o il richiamo.
         XCTAssertEqual(detto(.campagnaConclusa(modo: .presa, vincitore: .giocatore)),
-                       "Campagna conclusa: il quartier generale avversario è caduto. Hai vinto")
+                       "Fronte concluso: il quartier generale avversario è caduto. Hai vinto")
         XCTAssertEqual(detto(.campagnaConclusa(modo: .presa, vincitore: .avversario)),
-                       "Campagna conclusa: il tuo quartier generale è caduto. Hai perso")
+                       "Fronte concluso: il tuo quartier generale è caduto. Hai perso")
         XCTAssertEqual(detto(.campagnaConclusa(modo: .richiamo, vincitore: .avversario)),
-                       "Campagna conclusa: hai richiamato l'esercito in patria. Conta come perduta")
+                       "Fronte concluso: hai richiamato l'esercito in patria. Conta come perduto")
         // Il registro.
         func voce(_ fatto: FattoRegistrato) -> String {
             traduttore.voceDiRegistro(VoceRegistro(numero: 1, giorno: 12, fatto: fatto)).testo
@@ -123,7 +123,7 @@ final class TraduttoreCampagnaTest: XCTestCase {
                        "Lupo ha il rifornimento tagliato in riga 2, casella 3")
         XCTAssertEqual(detto(.aContatto(gruppo: "aquila", casella: casella)),
                        "Aquila è a contatto con l'avversario in riga 2, casella 3")
-        XCTAssertEqual(detto(.campagnaConclusa), "la campagna è conclusa")
+        XCTAssertEqual(detto(.campagnaConclusa), "il fronte è concluso")
         let valori = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
         for nome in valori.nomiGruppi {
             XCTAssertFalse(detto(.rifornimentoTagliato(gruppo: nome, casella: casella)).contains(Testi.segnaposto), nome)

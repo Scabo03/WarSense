@@ -15,9 +15,27 @@ public struct SituazioneDelFronte: Hashable, Sendable {
     }
     public let sulFronte: [IdentificatoreDati: Presenza]
     public let inArrivo: Set<IdentificatoreDati>
+    /// Le formazioni CHIAMATE dalla patria che sono in viaggio verso il fronte, con la giornata in cui vi
+    /// arrivano (progetto d'insieme §5.2; incarico 38).
+    public let inViaggio: [IdentificatoreDati: Int]
+    /// La giornata in corso sul fronte, e quante il suo calendario ne conta.
+    public let data: DataDiCampagna?
+    /// Quanti gruppi del giocatore non hanno ancora concluso la giornata (01 §5.6.9.2).
+    public let daMuovere: Int
+    /// La giornata alla quale il fronte è bloccato, se un altro fronte gliene dà una (01 §5.6.9.1).
+    public let limite: Int?
+    /// Vero se è bloccato adesso.
+    public let bloccato: Bool
+    /// La giornata in cui arriva l'esercito avversario che è ancora in marcia verso il fronte, se ce n'è uno
+    /// e l'avversario non ha ancora nessuno sul fronte: è il contrattacco prima che arrivi (§5.2).
+    public let arrivoAvversario: Int?
 
-    public init(sulFronte: [IdentificatoreDati: Presenza], inArrivo: Set<IdentificatoreDati>) {
-        self.sulFronte = sulFronte; self.inArrivo = inArrivo
+    public init(sulFronte: [IdentificatoreDati: Presenza], inArrivo: Set<IdentificatoreDati>,
+                inViaggio: [IdentificatoreDati: Int] = [:], data: DataDiCampagna? = nil, daMuovere: Int = 0,
+                limite: Int? = nil, bloccato: Bool = false, arrivoAvversario: Int? = nil) {
+        self.sulFronte = sulFronte; self.inArrivo = inArrivo; self.inViaggio = inViaggio
+        self.data = data; self.daMuovere = daMuovere; self.limite = limite; self.bloccato = bloccato
+        self.arrivoAvversario = arrivoAvversario
     }
 }
 
@@ -468,8 +486,20 @@ public enum PonteRegnoCampagna {
         for gruppo in stato.gruppiOrdinati where gruppo.parte == .giocatore {
             sulFronte[gruppo.nome] = .init(casella: gruppo.posizione, composizione: gruppo.composizione)
         }
+        let attesi = stato.arriviInAttesa ?? []
+        var inViaggio: [IdentificatoreDati: Int] = [:]
+        for arrivo in attesi where arrivo.diChi == .giocatore && arrivo.chiamato == true { inViaggio[arrivo.nome] = arrivo.giorno }
+        // L'esercito avversario in marcia si dichiara soltanto finché l'avversario non ha nessuno sul fronte:
+        // è la regola del contrattacco, che il giocatore conosce, e non un'osservazione.
+        let avversarioAssente = !stato.gruppi.values.contains { $0.parte == .avversario }
+        let arrivoAvversario = avversarioAssente
+            ? attesi.filter { $0.diChi == .avversario && $0.categoria.eArmata }.map(\.giorno).min() : nil
         return SituazioneDelFronte(sulFronte: sulFronte,
-                                   inArrivo: Set((stato.arriviInAttesa ?? []).filter { $0.diChi == .giocatore }.map(\.nome)))
+                                   inArrivo: Set(attesi.filter { $0.diChi == .giocatore }.map(\.nome)),
+                                   inViaggio: inViaggio, data: stato.data,
+                                   daMuovere: stato.gruppiInAttesa(di: .giocatore).count,
+                                   limite: stato.limiteDelGiorno, bloccato: stato.eBloccato,
+                                   arrivoAvversario: arrivoAvversario)
     }
 
     /// L'esito che una campagna CONCLUSA porta al regno; nulla se la campagna non è conclusa o non

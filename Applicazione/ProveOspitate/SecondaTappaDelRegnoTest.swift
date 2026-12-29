@@ -128,7 +128,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
     func test_incarico_31_chi_parte_si_sceglie_in_patria_e_ogni_formazione_conserva_il_suo_nome() async throws {
         let ambiente = try ambiente { $0["giornate_per_stagione"] = 1 }
         let (schermata, _) = try await patria(ambiente)
-        let cervoAlFronte = "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte per il fronte"
+        let cervoAlFronte = "Cervo, formazione non armata: 4 atomi di fanteria leggera. Parte col prossimo fronte"
         let cervoInPatria = "Cervo, formazione non armata: 4 atomi di fanteria leggera. Resta in patria"
         XCTAssertEqual(riga("Cervo", in: schermata), cervoAlFronte)
         let comando = try elemento(prefisso: "Cervo,", in: schermata)
@@ -162,7 +162,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // E lo dice prima che la scelta del fronte si apra (S29q, punto c; incarico 32): premuto il
         // comando si sente il motivo, e nessun pannello compare.
         ambiente.segnali.azzeraAnnunciPronunciati()
-        try premi("Apri la campagna", in: schermata)
+        try premi("Apri un fronte", in: schermata)
         try await attendi("il rifiuto si dichiara") { !ambiente.segnali.annunciPronunciati.isEmpty }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["nessun gruppo armato da mandare"])
         try await Task.sleep(nanoseconds: 500_000_000)
@@ -171,7 +171,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // Partono Lupo, Falco e gli esploratori; Corvo e Cervo restano.
         for nome in ["Lupo", "Falco", "Cervo"] {
             try premi(nome + ",", in: schermata)
-            let attesa = nome == "Cervo" ? "Resta in patria" : "Parte per il fronte"
+            let attesa = nome == "Cervo" ? "Resta in patria" : "Parte col prossimo fronte"
             try await attendi("\(nome): \(attesa)") { self.riga(nome, in: schermata).hasSuffix(attesa) }
         }
         await schermata.apriLaCampagnaPerProva(sul: "guado")
@@ -208,9 +208,9 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // ordine, e la scelta di chi parte è rimasta. Fuori dalla primavera le righe sono testo.
         let attese = [
             "Corvo, gruppo armato: 6 atomi di fanteria leggera. Resta in patria",
-            "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte per il fronte",
-            "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte per il fronte",
-            "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte per il fronte",
+            "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col prossimo fronte",
+            "Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Parte col prossimo fronte",
+            "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte",
             "Cervo, formazione non armata: 4 atomi di fanteria leggera. Resta in patria",
         ]
         func forze() -> [String] { lettura(schermata).filter { $0.contains(" atomi di ") && $0.contains(": ") && !$0.hasPrefix("Leva") } }
@@ -363,7 +363,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
                        ["Addestramento mirato ordinato per 8 atomi di fanteria pesante di Lupo: pronto in primavera."])
         XCTAssertTrue(lettura(schermata).contains("monete di bronzo: 45"))
         XCTAssertEqual(riga("Lupo", in: schermata),
-                       "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, addestramento mirato in corso. Parte per il fronte")
+                       "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, addestramento mirato in corso. Parte col prossimo fronte")
         // Lo stesso reparto non si addestra due volte nello stesso inverno: non è più fra le scelte.
         try premi("Addestramento mirato.", in: schermata)
         try await attendi("si riapre la scelta") { schermata.presentedViewController is SchermataScelta }
@@ -380,12 +380,12 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertTrue(annunciSenzaLeNotizie(ambiente).last?.hasSuffix("Lupo ha ora 8 atomi di fanteria pesante con addestramento mirato.") ?? false,
                       "\(ambiente.segnali.annunciPronunciati.map(\.testo))")
         XCTAssertEqual(riga("Lupo", in: schermata),
-                       "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato. Parte per il fronte")
+                       "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato. Parte col prossimo fronte")
 
         // Il secondo inverno: il miglioramento va mantenuto, e la patria lo dice sul reparto.
         try premi("Attendi l'inverno", in: schermata)
         try await attendi("arriva il secondo inverno") { self.lettura(schermata).contains("Anno 2, inverno, schermata 1 di 4") }
-        let daMantenere = "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato, da mantenere entro l'inverno. Parte per il fronte"
+        let daMantenere = "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato, da mantenere entro l'inverno. Parte col prossimo fronte"
         XCTAssertEqual(riga("Lupo", in: schermata), daMantenere)
         XCTAssertTrue(lettura(schermata).contains("Mantenimento dell'addestramento mirato. Si sceglie il reparto. Conserva il miglioramento del reparto per un altro anno, pronto in primavera."))
         try premi("Mantenimento dell'addestramento mirato.", in: schermata)
@@ -402,7 +402,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         try premi("Lupo: 8 atomi di fanteria pesante con addestramento mirato.", in: scelta)
         try await attendi("il mantenimento è pagato") { self.riga("Lupo", in: schermata).contains("mantenimento pagato") }
         XCTAssertEqual(riga("Lupo", in: schermata),
-                       "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato, mantenimento pagato. Parte per il fronte")
+                       "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato, mantenimento pagato. Parte col prossimo fronte")
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), [
             "Mantenimento dell'addestramento mirato ordinato per 8 atomi di fanteria pesante con addestramento mirato di Lupo: pronto in primavera."])
 
@@ -414,7 +414,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertTrue(annunciSenzaLeNotizie(ambiente).last?.hasSuffix("Lupo ha 8 atomi di fanteria pesante senza più addestramento mirato, per mancato mantenimento.") ?? false,
                       "\(ambiente.segnali.annunciPronunciati.map(\.testo))")
         XCTAssertEqual(riga("Lupo", in: schermata),
-                       "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte per il fronte")
+                       "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col prossimo fronte")
     }
 
     // MARK: - Le durate e gli arrivi a campagna aperta (01 §5.9.1.3–5.9.1.4, §5.2.1; terza parte)
@@ -445,7 +445,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             " Reclute dell'inverno. Lince, 6 atomi di fanteria leggera: al fronte in estate.") ?? false,
                       "\(ambiente.segnali.annunciPronunciati.map(\.testo))")
         XCTAssertEqual(riga("Lince", in: schermata),
-                       "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
+                       "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Raggiunge il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
 
         // La campagna del secondo anno: Lince non c'è alla prima giornata, arriva con l'estate.
         await schermata.apriLaCampagnaPerProva(sul: "guado")
@@ -464,7 +464,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         // a nove caselle dal quartier generale avversario contro sette (01 §5.2.1.1; incarico 36).
         XCTAssertEqual(riga("Corvo", in: schermata), "Corvo, gruppo armato: 6 atomi di fanteria leggera. Sul fronte, in riga 8, casella 6")
         XCTAssertEqual(riga("Lince", in: schermata),
-                       "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
+                       "Lince, gruppo armato, reclute dell'inverno: 6 atomi di fanteria leggera. Raggiunge il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
         ambiente.segnali.azzeraAnnunciPronunciati()
         mappa.chiudiGiornataPerProva()
         try await attendi("comincia l'estate") { mappa.statoPerProva?.giorno == 2 }
@@ -508,7 +508,7 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         XCTAssertTrue(lettura(dichiarazione).contains("Rientrano in patria: 6 formazioni"), "\(lettura(dichiarazione))")
         dichiarazione.chiudiTuttoPerProva()
         try await attendi("si torna in patria") { schermata.presentedViewController == nil }
-        XCTAssertEqual(riga("Lince", in: schermata), "Lince, gruppo armato: 6 atomi di fanteria leggera. Parte per il fronte")
+        XCTAssertEqual(riga("Lince", in: schermata), "Lince, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte")
     }
 
     /// Le reclute pronte in primavera entrano con la prima giornata: aperta la campagna, la mappa dice

@@ -134,7 +134,7 @@ final class TraduttoreRegnoTest: XCTestCase {
         let esito = EsitoCampagna(fronte: "guado", anno: 1, modo: .annientamento, vincitore: .giocatore,
                                   giornate: 12, battaglieVinte: 1, battagliePerse: 0, superstiti: forze)
         XCTAssertEqual(traduttore.annuncio(per: .campagnaAperta(fronte: "guado"), fase: .arcaica)?.testo,
-                       "Campagna aperta sul fronte del guado")
+                       "Aperto il fronte del guado")
         XCTAssertNil(traduttore.annuncio(per: .campagnaConclusa(esito: esito), fase: .arcaica),
                      "la conclusione ha la propria schermata (05 §9.3)")
         // Senza nulla da mantenere l'inverno si annuncia com'era: le condizioni assenti non si
@@ -209,7 +209,7 @@ final class TraduttoreRegnoTest: XCTestCase {
             numero: 0, anno: 1, stagione: .estate,
             fatto: .campagnaConclusa(fronte: "istmo", modo: .annientamento, vincitore: .giocatore)),
             fase: .arcaica).testo,
-            "Anno 1, estate: campagna sul fronte dell'istmo vinta")
+            "Anno 1, estate: vinto il fronte dell'istmo")
         // Il «lavoro pronto» della prima tappa non è più un fatto del registro (incarico 31): al suo
         // posto la patria annota ciò che il lavoro ha dato — qui le reclute di una leva, con dove e
         // quando entrano. Gli altri fatti nuovi sono in `TraduttoreRegnoSecondaTappaTest`.
@@ -257,7 +257,7 @@ final class TraduttoreRegnoTest: XCTestCase {
                                        superstiti: .sciami(formazioni: [forze.formazioni[0]], prossimoNome: 0))
         XCTAssertEqual(traduttore.dichiarazioneDiConclusione(interrotta, premi: motore.premi(per: interrotta),
                                                              fase: .arcaica), [
-            "L'inverno ha interrotto la campagna sul fronte della pianura lunga: nessun vincitore",
+            "L'inverno ha interrotto la guerra sul fronte della pianura lunga: nessun vincitore",
             "Durata: 90 giornate",
             "Battaglie vinte: 0. Battaglie perse: 0",
             "Rientrano in patria: 1 formazione",
@@ -320,26 +320,26 @@ final class TraduttoreRegnoTest: XCTestCase {
         XCTAssertEqual(prima(esito(.presa, .giocatore)), "Vittoria: il quartier generale avversario sul fronte del guado è caduto")
         XCTAssertEqual(prima(esito(.presa, .avversario)), "Sconfitta: il tuo quartier generale sul fronte del guado è caduto")
         XCTAssertEqual(prima(esito(.richiamo, .avversario)),
-                       "Hai richiamato l'esercito dal fronte del guado: la campagna conta come perduta")
+                       "Hai richiamato l'esercito dal fronte del guado: il fronte conta come perduto")
         func registrata(_ modo: ConclusioneCampagna.Modo, _ vincitore: Parte) -> String {
             traduttore.voceDiRegistro(VoceRegistroPatria(numero: 1, anno: 2, stagione: .estate,
                                                          fatto: .campagnaConclusa(fronte: "guado", modo: modo, vincitore: vincitore)),
                                       fase: .arcaica).testo
         }
         XCTAssertEqual(registrata(.presa, .giocatore),
-                       "Anno 2, estate: campagna sul fronte del guado vinta, preso il quartier generale avversario")
+                       "Anno 2, estate: vinto il fronte del guado, preso il quartier generale avversario")
         XCTAssertEqual(registrata(.presa, .avversario),
-                       "Anno 2, estate: campagna sul fronte del guado perduta, caduto il tuo quartier generale")
+                       "Anno 2, estate: perduto il fronte del guado, caduto il tuo quartier generale")
         XCTAssertEqual(registrata(.richiamo, .avversario),
-                       "Anno 2, estate: campagna sul fronte del guado perduta, esercito richiamato in patria")
+                       "Anno 2, estate: perduto il fronte del guado, esercito richiamato in patria")
         XCTAssertEqual(campagna.annuncio(per: .campagnaConclusa(modo: .inverno, vincitore: nil), verbosita: .normale)?.testo,
-                       "È arrivato l'inverno: la campagna è conclusa, senza vincitore")
+                       "È arrivato l'inverno: il fronte è concluso, senza vincitore")
         XCTAssertEqual(campagna.annuncio(per: .campagnaConclusa(modo: .annientamento, vincitore: .giocatore),
                                          verbosita: .normale)?.testo,
-                       "Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto")
+                       "Fronte concluso: l'avversario non ha più gruppi armati. Hai vinto")
         XCTAssertEqual(campagna.annuncio(per: .campagnaConclusa(modo: .annientamento, vincitore: .avversario),
                                          verbosita: .normale)?.testo,
-                       "Campagna conclusa: non hai più gruppi armati. Hai perso")
+                       "Fronte concluso: non hai più gruppi armati. Hai perso")
         XCTAssertEqual(campagna.voceDiRegistro(VoceRegistro(numero: 0, giorno: 31,
                                                            fatto: .stagioneCambiata(stagione: .estate))).testo,
                        "Giorno 31: nuova stagione, estate")

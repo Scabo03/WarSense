@@ -851,7 +851,7 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     /// (progetto d'insieme §5.2; incarico 38).
     case unitaChiamata(unita: IdentificatoreDati, fronte: IdentificatoreDati, giornateDiViaggio: Int)
     /// L'avversario ha aperto un fronte contro un territorio del regno: il contrattacco (progetto d'insieme §5.2).
-    case fronteApertoDallAvversario(territorio: IdentificatoreDati)
+    case fronteApertoDallAvversario(territorio: IdentificatoreDati, giornateDiViaggio: Int)
     /// Con l'inverno i territori hanno cambiato padrone per i fronti dell'anno (progetto d'insieme §4.4): quelli
     /// presi, quelli perduti, e se con essi il regno avversario è vinto.
     case territoriCambiati(presi: [IdentificatoreDati], perduti: [IdentificatoreDati], regnoVinto: Bool)

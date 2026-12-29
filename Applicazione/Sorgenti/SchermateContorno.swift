@@ -186,12 +186,34 @@ final class SchermataAvvio: UIViewController {
         Fuoco.azzeraRegistro()
     }
 
+    /// Il regno nuovo nasce a un LIVELLO DI DIFFICOLTÀ (progetto d'insieme §5.5; incarico 38): lo si sceglie
+    /// qui, fra quelli dei valori — ciascuna voce dice ciò che il livello fa —, e d'inverno lo si può cambiare.
+    /// Chi rinuncia torna sul comando da cui la scelta si era aperta, e nessun regno nasce.
     @objc private func nuovoRegno() {
+        let livelli = ambiente.valoriRegno.difficolta
+        guard !livelli.isEmpty else { return creaIlRegno(difficolta: nil) }
+        let traduttore = TraduttoreEventiRegno(testi: testi)
+        var voci = livelli.map { livello in
+            VocePannello(titolo: traduttore.voceDiDifficolta(livello), stile: .ordinaria) { [weak self] in
+                Fuoco.staPerSpostarsi()
+                self?.creaIlRegno(difficolta: livello.identificatore)
+            }
+        }
+        voci.append(VocePannello(titolo: testi.frase("pannello.chiudi").testo, stile: .congedo) { [weak self] in
+            self?.riportaIlFuoco()
+        })
+        present(PannelloAzioni(titolo: testi.frase("avvio.scegli_difficolta").testo, voci: voci), animated: false)
+    }
+
+    private func creaIlRegno(difficolta: IdentificatoreDati?) {
         Task {
-            do { try await presentaPatria(PartitaRegno(nuovo: ambiente)) }
+            do { try await presentaPatria(PartitaRegno(nuovo: ambiente, difficolta: difficolta)) }
             catch { }
         }
     }
+
+    /// Attrezzo per le prove ospitate: il regno nuovo a un livello dato, senza passare dalla scelta.
+    func nuovoRegnoPerProva(difficolta: IdentificatoreDati?) { creaIlRegno(difficolta: difficolta) }
 
     @objc private func riprendiRegno() {
         Task {

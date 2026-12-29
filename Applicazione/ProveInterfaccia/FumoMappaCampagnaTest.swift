@@ -23,7 +23,7 @@ final class FumoMappaCampagnaTest: XCTestCase {
                       "le caselle sono elementi, non disegno")
 
         // I comandi globali esistono, sono raggiungibili e agganciabili.
-        for titolo in ["Registro della campagna", "Annulla l'ultima operazione",
+        for titolo in ["Registro del fronte", "Annulla l'ultima operazione",
                        "Azzera lo schieramento del turno"] {
             let comando = app.buttons[titolo]
             XCTAssertTrue(comando.waitForExistence(timeout: 5), "il comando «\(titolo)» esiste")
@@ -50,7 +50,7 @@ final class FumoMappaCampagnaTest: XCTestCase {
         // Il registro si apre. All'apertura della campagna non è ancora avvenuto
         // nulla — l'apertura della giornata NON è un fatto da annotare (02 §6.6) —
         // e il registro lo dichiara invece di presentarsi muto (00 §9.1).
-        app.buttons["Registro della campagna"].tap()
+        app.buttons["Registro del fronte"].tap()
         let vuoto = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "non contiene ancora")).firstMatch
         XCTAssertTrue(vuoto.waitForExistence(timeout: 5),

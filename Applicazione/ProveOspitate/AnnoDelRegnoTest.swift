@@ -104,7 +104,7 @@ final class AnnoDelRegnoTest: XCTestCase {
         f.makeKeyAndVisible()
         patria.loadViewIfNeeded()
         finestra = f
-        try await attendi("la patria si carica") { self.lettura(patria).contains("Apri la campagna") }
+        try await attendi("la patria si carica") { self.lettura(patria).contains("Apri un fronte") }
         let formazioniIniziali = await patria.partitaPerProva.stato.forze.numeroDiUnita
 
         // 1. La campagna dell'anno, sul fronte del guado.
@@ -220,7 +220,7 @@ final class AnnoDelRegnoTest: XCTestCase {
         f.makeKeyAndVisible()
         patria.loadViewIfNeeded()
         finestra = f
-        try await attendi("la patria si carica") { self.lettura(patria).contains("Apri la campagna") }
+        try await attendi("la patria si carica") { self.lettura(patria).contains("Apri un fronte") }
         await patria.apriLaCampagnaPerProva(sul: "guado")
         try await attendi("si entra nel fronte") { patria.presentedViewController is SchermataMappaCampagna }
         let mappa = try XCTUnwrap(patria.presentedViewController as? SchermataMappaCampagna)

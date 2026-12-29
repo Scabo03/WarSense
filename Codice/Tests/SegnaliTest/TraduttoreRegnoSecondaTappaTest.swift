@@ -156,9 +156,9 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         // 1. Al fronte.
         XCTAssertEqual(traduttore.formazione(try formazione("lupo")),
                        "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato. "
-                       + "Parte per il fronte")
+                       + "Parte col prossimo fronte")
         XCTAssertEqual(traduttore.formazione(try formazione("orso")),
-                       "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte per il fronte")
+                       "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte")
         // 2. In patria.
         XCTAssertEqual(traduttore.formazione(try formazione("cervo")),
                        "Cervo, formazione non armata: 4 atomi di fanteria leggera. Resta in patria")
@@ -169,12 +169,12 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         // 4. Le reclute che arrivano a campagna aperta: in estate, in autunno.
         XCTAssertEqual(traduttore.formazione(try formazione("aquila")),
                        "Aquila, gruppo armato, reclute dell'inverno: 6 atomi di cavalleria manovrata. "
-                       + "Raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
+                       + "Raggiunge il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
         var inAutunno = try formazione("aquila")
         inAutunno.arrivo = .autunno
         XCTAssertEqual(traduttore.formazione(inAutunno),
                        "Aquila, gruppo armato, reclute dell'inverno: 6 atomi di cavalleria manovrata. "
-                       + "Raggiunge il fronte in autunno, a campagna aperta, al quartier generale o nella casella libera più vicina")
+                       + "Raggiunge il fronte in autunno, a fronte aperto, al quartier generale o nella casella libera più vicina")
         // 5. Le reclute che maturano con l'inverno successivo.
         XCTAssertEqual(traduttore.formazione(try formazione("volpe")),
                        "Volpe, gruppo armato, reclute dell'inverno: 6 atomi di cavalleria manovrata. "
@@ -200,7 +200,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         XCTAssertEqual(righe.map(\.unita), ["corvo", "lupo", "orso", "cervo", "lince", "aquila", "volpe"],
                        "una riga per formazione, nell'ordine in cui il regno le conserva")
         for riga in righe { risolta(riga.testo, riga.unita) }
-        XCTAssertEqual(righe[0].testo, "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte per il fronte")
+        XCTAssertEqual(righe[0].testo, "Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte")
         XCTAssertEqual(Set(righe.map { $0.testo.components(separatedBy: ". ").last ?? "" }).count, 5,
                        "cinque destinazioni diverse fra le sette formazioni")
     }
@@ -212,41 +212,55 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
             sulFronte: ["lupo": .init(casella: Cella(riga: 2, colonna: 3), composizione: [leggera(10)]),
                         "lince": .init(casella: Cella(riga: 3, colonna: 1), composizione: [pesante(8), leggera(6)]),
                         "orso": .init(casella: Cella(riga: 4, colonna: 4), composizione: [leggera(3)])],
-            inArrivo: ["aquila"])
-        func riga(_ nome: IdentificatoreDati) throws -> String { traduttore.formazione(try formazione(nome), fronte: fronte) }
-        // Partita: la casella, e i reparti che le restano.
-        XCTAssertEqual(try riga("lupo"), "Lupo, gruppo armato: 10 atomi di fanteria leggera. Sul fronte, in riga 2, casella 3")
-        XCTAssertEqual(try riga("orso"), "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Sul fronte, in riga 4, casella 4")
+            inArrivo: ["aquila"], inViaggio: ["falco": 17])
+        // Col mondo (incarico 38) chi è partito è su un fronte che ha un nome: il regno lo segna aprendo il fronte.
+        let partite = forze.partendo(per: "guado")
+        func riga(_ nome: IdentificatoreDati) throws -> String {
+            traduttore.formazione(try XCTUnwrap(partite.formazione(nome)), fronti: ["guado": fronte])
+        }
+        // Partita: il fronte, la casella, e i reparti che le restano.
+        XCTAssertEqual(try riga("lupo"), "Lupo, gruppo armato: 10 atomi di fanteria leggera. Sul fronte del guado, in riga 2, casella 3")
+        XCTAssertEqual(try riga("orso"), "Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Sul fronte del guado, in riga 4, casella 4")
         // Le reclute già arrivate: non ne parla più al futuro, e dice la casella vera.
         XCTAssertEqual(try riga("lince"),
-                       "Lince, gruppo armato: 8 atomi di fanteria pesante, 6 atomi di fanteria leggera. Sul fronte, in riga 3, casella 1")
+                       "Lince, gruppo armato: 8 atomi di fanteria pesante, 6 atomi di fanteria leggera. Sul fronte del guado, in riga 3, casella 1")
         // Le reclute che devono ancora arrivare: il futuro è il loro.
         XCTAssertEqual(try riga("aquila"),
                        "Aquila, gruppo armato, reclute dell'inverno: 6 atomi di cavalleria manovrata. "
-                       + "Raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
+                       + "Raggiunge il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
         // Partita, e sul fronte non c'è più: distrutta, o riunita a un'altra.
-        XCTAssertEqual(try riga("corvo"), "Corvo, gruppo armato. Non è più sul fronte")
+        XCTAssertEqual(try riga("corvo"), "Corvo, gruppo armato. Non è più sul fronte del guado")
         // Chi non è partito non cambia riga.
         XCTAssertEqual(try riga("cervo"), traduttore.formazione(try formazione("cervo")))
         XCTAssertEqual(try riga("volpe"), traduttore.formazione(try formazione("volpe")))
+        // CHI È STATO CHIAMATO DALLA PATRIA è in viaggio, e la riga dice verso quale fronte e quando arriva
+        // (progetto d'insieme §5.2; incarico 38).
+        let chiamata = FormazioneDelRegno(nome: "falco", categoria: .armato, composizione: [leggera(6)], inPatria: true,
+                                          fronte: "guado")
+        XCTAssertEqual(traduttore.formazione(chiamata, fronti: ["guado": fronte]),
+                       "Falco, gruppo armato: 6 atomi di fanteria leggera. In viaggio verso il fronte del guado: vi arriva al giorno 17")
+        // Chi è su un fronte di cui la patria non ha la situazione — un altro fronte — dice ciò che il regno sa.
+        XCTAssertEqual(traduttore.formazione(chiamata, fronti: ["istmo": fronte]), traduttore.formazione(chiamata))
         // Conclusa la campagna, chi doveva ancora arrivarvi resta in patria.
         XCTAssertEqual(traduttore.formazione(try formazione("aquila"), condotta: true),
                        "Aquila, gruppo armato, reclute dell'inverno: 6 atomi di cavalleria manovrata. Arriva in estate e resta in patria")
-        XCTAssertEqual(traduttore.forze(forze, fronte: fronte).map(\.unita), forze.formazioni.map(\.nome))
-        for riga in traduttore.forze(forze, fronte: fronte) { risolta(riga.testo, riga.unita) }
-        // Ogni nome della lista chiusa regge le righe nuove, nelle due forme.
+        XCTAssertEqual(traduttore.forze(partite, fronti: ["guado": fronte]).map(\.unita), forze.formazioni.map(\.nome))
+        for riga in traduttore.forze(partite, fronti: ["guado": fronte]) { risolta(riga.testo, riga.unita) }
+        // Ogni nome della lista chiusa regge le righe nuove, nelle tre forme.
         for nome in valoriRegno.nomiDelleUnita {
-            let sola = FormazioneDelRegno(nome: nome, categoria: .armato, composizione: [leggera(6)])
-            risolta(traduttore.formazione(sola, fronte: SituazioneDelFronte(
-                sulFronte: [nome: .init(casella: Cella(riga: 1, colonna: 1), composizione: [leggera(6)])], inArrivo: [])), nome)
-            risolta(traduttore.formazione(sola, fronte: SituazioneDelFronte(sulFronte: [:], inArrivo: [])), nome)
+            let sola = FormazioneDelRegno(nome: nome, categoria: .armato, composizione: [leggera(6)], fronte: "selva")
+            risolta(traduttore.formazione(sola, fronti: ["selva": SituazioneDelFronte(
+                sulFronte: [nome: .init(casella: Cella(riga: 1, colonna: 1), composizione: [leggera(6)])], inArrivo: [])]), nome)
+            risolta(traduttore.formazione(sola, fronti: ["selva": SituazioneDelFronte(sulFronte: [:], inArrivo: [])]), nome)
+            risolta(traduttore.formazione(sola, fronti: ["selva": SituazioneDelFronte(sulFronte: [:], inArrivo: [nome],
+                                                                                      inViaggio: [nome: 9])]), nome)
         }
     }
 
     func test_incarico_31_la_riga_si_accorda_al_numero_degli_atomi_e_al_genere_del_nome() throws {
         // Un atomo solo, e un nome femminile: le forme sono scritte per ciascun genere (02 §4.6).
         let sola = FormazioneDelRegno(nome: "aquila", categoria: .armato, composizione: [leggera(1)])
-        XCTAssertEqual(traduttore.formazione(sola), "Aquila, gruppo armato: 1 atomo di fanteria leggera. Parte per il fronte")
+        XCTAssertEqual(traduttore.formazione(sola), "Aquila, gruppo armato: 1 atomo di fanteria leggera. Parte col prossimo fronte")
         XCTAssertEqual(traduttore.reparto(pesante(1, migliorata: true)), "1 atomo di fanteria pesante con addestramento mirato")
         XCTAssertEqual(traduttore.reparto(pesante(8, migliorata: true)), "8 atomi di fanteria pesante con addestramento mirato")
         XCTAssertEqual(traduttore.reparto(pesante(8, migliorata: true), conMiglioramento: false), "8 atomi di fanteria pesante")
@@ -277,29 +291,29 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         // Nessun lavoro: il reparto addestrato va ancora mantenuto.
         XCTAssertEqual(traduttore.formazione(lupo, lavori: []),
                        "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato, "
-                       + "da mantenere entro l'inverno. Parte per il fronte")
+                       + "da mantenere entro l'inverno. Parte col prossimo fronte")
         // Il mantenimento è stato ordinato.
         let mantenuto = lavoro("mantenimento_addestramento", .mantieniMiglioramento(miglioramento: "addestramento_mirato"),
                                pesanteDiLupo)
         XCTAssertEqual(traduttore.formazione(lupo, lavori: [mantenuto]),
                        "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato, "
-                       + "mantenimento pagato. Parte per il fronte")
+                       + "mantenimento pagato. Parte col prossimo fronte")
         // L'altro reparto è in addestramento.
         let inCorso = lavoro("addestramento_mirato", .miglioraReparto(miglioramento: "addestramento_mirato"), leggeraDiLupo)
         XCTAssertEqual(traduttore.formazione(lupo, lavori: [mantenuto, inCorso]),
                        "Lupo, gruppo armato: 18 atomi di fanteria leggera, addestramento mirato in corso, "
-                       + "8 atomi di fanteria pesante con addestramento mirato, mantenimento pagato. Parte per il fronte")
+                       + "8 atomi di fanteria pesante con addestramento mirato, mantenimento pagato. Parte col prossimo fronte")
         // Una leva non riguarda alcun reparto, e i lavori di un'altra formazione non toccano questa.
         let leva = lavoro("leva_fanteria_leggera", .reclutaReparto(archetipo: "fanteria_leggera", atomi: 6), nil)
         let altrove = lavoro("addestramento_mirato", .miglioraReparto(miglioramento: "addestramento_mirato"),
                              BersaglioMilitare(unita: "corvo", elemento: 0))
         XCTAssertEqual(traduttore.formazione(lupo, lavori: [leva, altrove]), traduttore.formazione(lupo, lavori: []))
         XCTAssertEqual(traduttore.formazione(try formazione("corvo"), lavori: [leva, altrove]),
-                       "Corvo, gruppo armato: 6 atomi di fanteria leggera, addestramento mirato in corso. Parte per il fronte")
+                       "Corvo, gruppo armato: 6 atomi di fanteria leggera, addestramento mirato in corso. Parte col prossimo fronte")
         // Fuori dall'inverno la riga non dice nulla del mantenimento.
         XCTAssertEqual(traduttore.formazione(lupo),
                        "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante con addestramento mirato. "
-                       + "Parte per il fronte")
+                       + "Parte col prossimo fronte")
         XCTAssertEqual(traduttore.forze(forze, lavori: [mantenuto]).first { $0.unita == "lupo" }?.testo,
                        traduttore.formazione(lupo, lavori: [mantenuto]))
     }
@@ -312,10 +326,10 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
                        + "al quartier generale o nella casella libera più vicina")
         XCTAssertEqual(traduttore.ingresso(Esemplari.ingresso(.estate, confluite: false)),
                        "Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, e raggiunge il fronte "
-                       + "in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
+                       + "in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
         XCTAssertEqual(traduttore.ingresso(Esemplari.ingresso(.autunno, confluite: false)),
                        "Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, e raggiunge il fronte "
-                       + "in autunno, a campagna aperta, al quartier generale o nella casella libera più vicina")
+                       + "in autunno, a fronte aperto, al quartier generale o nella casella libera più vicina")
         XCTAssertEqual(traduttore.ingresso(Esemplari.ingresso(.inverno, confluite: false)),
                        "Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, e arriva in patria con l'inverno")
         // A nomi esauriti le reclute si uniscono a una formazione che c'è già.
@@ -450,7 +464,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
                        + "il denaro non è bastato al mantenimento")
         XCTAssertEqual(voce(.recluteEntrate(Esemplari.ingresso(.estate, confluite: false))),
                        "Anno 2, primavera: Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, "
-                       + "e raggiunge il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina")
+                       + "e raggiunge il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
         XCTAssertEqual(voce(.recluteEntrate(Esemplari.ingresso(.inverno, confluite: false))),
                        "Anno 2, primavera: Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, "
                        + "e arriva in patria con l'inverno")
@@ -507,7 +521,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
             "Anno 2, primavera: Lince nasce dalle reclute dell'inverno, con 6 atomi di fanteria leggera, ed entra sul fronte "
                 + "in primavera, al quartier generale o nella casella libera più vicina",
             "Anno 2, primavera: Aquila nasce dalle reclute dell'inverno, con 6 atomi di cavalleria manovrata, e raggiunge "
-                + "il fronte in estate, a campagna aperta, al quartier generale o nella casella libera più vicina",
+                + "il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina",
             "Anno 2, primavera: Orso ha ora 3 atomi di fanteria leggera con addestramento mirato",
             "Anno 2, inverno: comincia l'inverno e arriva l'entrata dell'anno",
             "Anno 2, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 87",

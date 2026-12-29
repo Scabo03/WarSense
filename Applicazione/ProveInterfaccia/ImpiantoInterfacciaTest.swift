@@ -128,7 +128,7 @@ final class ImpiantoInterfacciaTest: XCTestCase {
                 mancanti.append("riga \(riga), casella \(colonna)")
             }
         }
-        for comando in ["Registro della campagna", "Annulla l'ultima operazione",
+        for comando in ["Registro del fronte", "Annulla l'ultima operazione",
                         "Azzera lo schieramento del turno", "Torna all'inizio"]
         where !etichette.contains(comando) {
             mancanti.append(comando)
@@ -167,7 +167,7 @@ final class ImpiantoInterfacciaTest: XCTestCase {
     func test_02_6_7_da_ogni_schermata_si_torna_indietro() throws {
         apriLaMappaPiccola()
         // Il registro si apre e si chiude tornando alla mappa.
-        app.buttons["Registro della campagna"].tap()
+        app.buttons["Registro del fronte"].tap()
         XCTAssertTrue(app.buttons["Chiudi il registro"].waitForExistence(timeout: 10),
                       "il registro si apre e dichiara come uscirne")
         app.buttons["Chiudi il registro"].tap()
@@ -227,7 +227,7 @@ final class ImpiantoInterfacciaTest: XCTestCase {
         // (RDA-104) il registro annota i soli fatti che il giocatore non ha deciso
         // (01 §5.17.1). L'ordine è arrivato al gioco — il gruppo ha agito — ma non vi
         // lascia una voce; il compimento della marcia, quello sì (provato altrove).
-        app.buttons["Registro della campagna"].tap()
+        app.buttons["Registro del fronte"].tap()
         let vocePresidio = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "presidia")).firstMatch
         XCTAssertFalse(vocePresidio.waitForExistence(timeout: 3),

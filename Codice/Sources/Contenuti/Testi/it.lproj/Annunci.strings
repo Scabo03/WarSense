@@ -228,11 +228,11 @@
 "registro.battaglia_persa" = "Giorno %1$d: battaglia persa in riga %2$d, casella %3$d";
 "registro.ordine_annullato" = "Giorno %d: ordine annullato";
 "registro.giornata_azzerata" = "Giorno %d: ordini della giornata azzerati";
-"registro.titolo" = "Registro della campagna";
+"registro.titolo" = "Registro del fronte";
 "registro.vuoto" = "Il registro non contiene ancora alcun fatto";
 "registro.senza_luogo" = "Questa voce non riguarda un luogo della mappa";
 "registro.con_luogo" = "Attiva per portare il fuoco sul luogo del fatto";
-"registro.apri" = "Registro della campagna";
+"registro.apri" = "Registro del fronte";
 "registro.chiudi" = "Chiudi il registro";
 "giornata.chiudi" = "Chiudi la giornata";
 "giornata.chiusa_conferma" = "Giornata chiusa.";
@@ -686,9 +686,9 @@
 /* La campagna del regno: stagioni e conclusione (01 §5.9; RDA-164). */
 "campagna.stagione_cambiata" = "Nuova stagione: %@";
 "registro.stagione_cambiata" = "Giorno %1$d: nuova stagione, %2$@";
-"campagna.conclusa_vittoria" = "Campagna conclusa: l'avversario non ha più gruppi armati. Hai vinto";
-"campagna.conclusa_sconfitta" = "Campagna conclusa: non hai più gruppi armati. Hai perso";
-"campagna.conclusa_inverno" = "È arrivato l'inverno: la campagna è conclusa, senza vincitore";
+"campagna.conclusa_vittoria" = "Fronte concluso: l'avversario non ha più gruppi armati. Hai vinto";
+"campagna.conclusa_sconfitta" = "Fronte concluso: non hai più gruppi armati. Hai perso";
+"campagna.conclusa_inverno" = "È arrivato l'inverno: il fronte è concluso, senza vincitore";
 /* Il NESSO fra l'ultima battaglia e la conclusione, quando i due esiti sono opposti (S33k; incarico 37): il gruppo
    che vince la battaglia ne esce con atomi che non bastano a formare uno sciame, lascia il fronte (01 §4.10.2), ed
    era l'ultimo gruppo armato della sua parte. Le frasi, che portano il plurale sugli atomi, stanno nel
@@ -697,17 +697,17 @@
    conclusione.sconfitta_dopo_battaglia_vinta. Qui stanno le frasi senza atomi: il gruppo che ha vinto la battaglia
    ne è uscito annientato — sconfitto è chi dichiara per primo la ritirata, quali che siano le perdite (01 §15.2.2) —,
    e «comunque», per quando alla ripresa non si sa come la formazione avversaria abbia lasciato il fronte. */
-"campagna.conclusa_vittoria_dopo_battaglia_persa_annientata" = "Campagna conclusa: hai perso la battaglia, ma la formazione avversaria è stata annientata. L'avversario non ha più gruppi armati: hai vinto";
-"campagna.conclusa_vittoria_dopo_battaglia_persa_comunque" = "Campagna conclusa: hai perso la battaglia, ma dopo di essa l'avversario non ha più gruppi armati. Hai vinto";
-"campagna.conclusa_sconfitta_dopo_battaglia_vinta_annientato" = "Campagna conclusa: hai vinto la battaglia, ma il tuo gruppo è stato annientato. Non hai più gruppi armati: hai perso";
+"campagna.conclusa_vittoria_dopo_battaglia_persa_annientata" = "Fronte concluso: hai perso la battaglia, ma la formazione avversaria è stata annientata. L'avversario non ha più gruppi armati: hai vinto";
+"campagna.conclusa_vittoria_dopo_battaglia_persa_comunque" = "Fronte concluso: hai perso la battaglia, ma dopo di essa l'avversario non ha più gruppi armati. Hai vinto";
+"campagna.conclusa_sconfitta_dopo_battaglia_vinta_annientato" = "Fronte concluso: hai vinto la battaglia, ma il tuo gruppo è stato annientato. Non hai più gruppi armati: hai perso";
 "conclusione.vittoria_dopo_battaglia_persa_annientata" = "Vittoria: hai perso l'ultima battaglia, ma la formazione avversaria è stata annientata. L'avversario non ha più gruppi armati sul %@";
 "conclusione.vittoria_dopo_battaglia_persa_comunque" = "Vittoria: hai perso l'ultima battaglia, ma dopo di essa l'avversario non ha più gruppi armati sul %@";
 "conclusione.sconfitta_dopo_battaglia_vinta_annientato" = "Sconfitta: hai vinto l'ultima battaglia, ma il tuo gruppo è stato annientato. Non hai più gruppi armati sul %@";
 /* La presa del quartier generale e il richiamo dell'esercito (01 §5.18.2, §5.18.3; incarico 32): la
    campagna che vi si conclude. Le frasi con le giornate che mancano stanno nel .stringsdict. */
-"campagna.conclusa_presa_vittoria" = "Campagna conclusa: il quartier generale avversario è caduto. Hai vinto";
-"campagna.conclusa_presa_sconfitta" = "Campagna conclusa: il tuo quartier generale è caduto. Hai perso";
-"campagna.conclusa_richiamo" = "Campagna conclusa: hai richiamato l'esercito in patria. Conta come perduta";
+"campagna.conclusa_presa_vittoria" = "Fronte concluso: il quartier generale avversario è caduto. Hai vinto";
+"campagna.conclusa_presa_sconfitta" = "Fronte concluso: il tuo quartier generale è caduto. Hai perso";
+"campagna.conclusa_richiamo" = "Fronte concluso: hai richiamato l'esercito in patria. Conta come perduto";
 "campagna.qg_proprio_liberato" = "L'avversario non occupa più il tuo quartier generale: il conteggio si azzera";
 "campagna.qg_proprio_liberato.sintetico" = "Tuo quartier generale non più occupato";
 "campagna.qg_avversario_lasciato" = "Non occupi più il quartier generale avversario: il conteggio si azzera";
@@ -737,7 +737,7 @@
 "richiamo.a_contatto.femminile" = "%1$@ è a contatto con l'avversario in riga %2$d, casella %3$d";
 "richiamo.a_contatto.maschile_plurale" = "%1$@ sono a contatto con l'avversario in riga %2$d, casella %3$d";
 "richiamo.a_contatto.femminile_plurale" = "%1$@ sono a contatto con l'avversario in riga %2$d, casella %3$d";
-"campagna.torna_in_patria" = "Torna in patria";
+"campagna.torna_in_patria" = "Torna alle campagne";
 /* L'arrivo di una formazione dalla patria (01 §5.2.1, §5.17.1; incarico 31): chi arriva e dove è
    entrato. Il nome della formazione è il soggetto (02 §4.6). */
 "campagna.arrivo_dalla_patria.maschile" = "%1$@ è arrivato dalla patria in riga %2$d, casella %3$d";
@@ -753,13 +753,13 @@
 "registro.arrivo_dalla_patria.maschile_plurale" = "Giorno %2$d: %1$@ sono arrivati dalla patria in riga %3$d, casella %4$d";
 "registro.arrivo_dalla_patria.femminile_plurale" = "Giorno %2$d: %1$@ sono arrivate dalla patria in riga %3$d, casella %4$d";
 /* La dichiarazione di conclusione della campagna (05 §9.3): voci in ordine fisso, una frase ciascuna. */
-"conclusione.titolo" = "Campagna conclusa";
+"conclusione.titolo" = "Fronte concluso";
 "conclusione.vittoria" = "Vittoria: l'avversario non ha più gruppi armati sul %@";
 "conclusione.sconfitta" = "Sconfitta: non hai più gruppi armati sul %@";
-"conclusione.inverno" = "L'inverno ha interrotto la campagna sul %@: nessun vincitore";
+"conclusione.inverno" = "L'inverno ha interrotto la guerra sul %@: nessun vincitore";
 "conclusione.presa_vittoria" = "Vittoria: il quartier generale avversario sul %@ è caduto";
 "conclusione.presa_sconfitta" = "Sconfitta: il tuo quartier generale sul %@ è caduto";
-"conclusione.richiamo" = "Hai richiamato l'esercito dal %@: la campagna conta come perduta";
+"conclusione.richiamo" = "Hai richiamato l'esercito dal %@: il fronte conta come perduto";
 "conclusione.battaglie" = "Battaglie vinte: %1$d. Battaglie perse: %2$d";
 "conclusione.nessun_rientro" = "Nessuna formazione rientra in patria";
 "conclusione.premio" = "Premi che si aggiungono alla rendita dell'anno: %@";
@@ -770,13 +770,13 @@
 "patria.data_operativa" = "Anno %1$d, %2$@";
 "patria.data_fronte" = "Anno %1$d, %2$@, giorno %3$d di %4$d";
 "patria.data_inverno" = "Anno %1$d, inverno, schermata %2$d di %3$d";
-"patria.campagna_non_aperta" = "Nessuna campagna aperta quest'anno";
-"patria.campagna_aperta" = "Campagna aperta sul %@";
-"patria.campagna_vinta" = "Campagna sul %@ vinta";
-"patria.campagna_perduta" = "Campagna sul %@ perduta";
-"patria.campagna_interrotta" = "Campagna sul %@ interrotta dall'inverno, senza vincitore";
-"patria.campagna_richiamata" = "Campagna sul %@ perduta: esercito richiamato in patria";
-"patria.nessuna_campagna_condotta" = "Quest'anno nessuna campagna";
+"patria.campagna_non_aperta" = "Nessun fronte aperto quest'anno";
+"patria.campagna_aperta" = "Aperto il %@";
+"patria.campagna_vinta" = "Vinto il %@";
+"patria.campagna_perduta" = "Perduto il %@";
+"patria.campagna_interrotta" = "Interrotto dall'inverno il %@, senza vincitore";
+"patria.campagna_richiamata" = "Perduto il %@: esercito richiamato in patria";
+"patria.nessuna_campagna_condotta" = "Quest'anno nessun fronte";
 /* L'informazione di stato del regno (02 §6.5): la data, poi la campagna dell'anno. */
 "patria.stato" = "%1$@. %2$@";
 "patria.riserve" = "Riserve";
@@ -785,32 +785,32 @@
 /* Le forze in patria (incarico 31): una riga per formazione. Il nome è il soggetto (02 §4.6) e resta
    lo stesso da un anno all'altro; seguono la categoria, i reparti, e dove va. Per le reclute
    dell'inverno la riga dichiara dove e quando entrano. */
-"patria.formazione_al_fronte.maschile" = "%1$@, %2$@: %3$@. Parte per il fronte";
-"patria.formazione_al_fronte.femminile" = "%1$@, %2$@: %3$@. Parte per il fronte";
-"patria.formazione_al_fronte.maschile_plurale" = "%1$@, %2$@: %3$@. Partono per il fronte";
-"patria.formazione_al_fronte.femminile_plurale" = "%1$@, %2$@: %3$@. Partono per il fronte";
+"patria.formazione_al_fronte.maschile" = "%1$@, %2$@: %3$@. Parte col prossimo fronte";
+"patria.formazione_al_fronte.femminile" = "%1$@, %2$@: %3$@. Parte col prossimo fronte";
+"patria.formazione_al_fronte.maschile_plurale" = "%1$@, %2$@: %3$@. Partono col prossimo fronte";
+"patria.formazione_al_fronte.femminile_plurale" = "%1$@, %2$@: %3$@. Partono col prossimo fronte";
 "patria.formazione_in_patria.maschile" = "%1$@, %2$@: %3$@. Resta in patria";
 "patria.formazione_in_patria.femminile" = "%1$@, %2$@: %3$@. Resta in patria";
 "patria.formazione_in_patria.maschile_plurale" = "%1$@, %2$@: %3$@. Restano in patria";
 "patria.formazione_in_patria.femminile_plurale" = "%1$@, %2$@: %3$@. Restano in patria";
 /* A campagna APERTA (incarico 32): dov'è adesso la formazione partita, con i reparti che ha; e la
    formazione partita che sul fronte non c'è più, distrutta o riunita a un'altra. */
-"patria.formazione_sul_fronte.maschile" = "%1$@, %2$@: %3$@. Sul fronte, in riga %4$d, casella %5$d";
-"patria.formazione_sul_fronte.femminile" = "%1$@, %2$@: %3$@. Sul fronte, in riga %4$d, casella %5$d";
-"patria.formazione_sul_fronte.maschile_plurale" = "%1$@, %2$@: %3$@. Sul fronte, in riga %4$d, casella %5$d";
-"patria.formazione_sul_fronte.femminile_plurale" = "%1$@, %2$@: %3$@. Sul fronte, in riga %4$d, casella %5$d";
-"patria.formazione_perduta.maschile" = "%1$@, %2$@. Non è più sul fronte";
-"patria.formazione_perduta.femminile" = "%1$@, %2$@. Non è più sul fronte";
-"patria.formazione_perduta.maschile_plurale" = "%1$@, %2$@. Non sono più sul fronte";
-"patria.formazione_perduta.femminile_plurale" = "%1$@, %2$@. Non sono più sul fronte";
+"patria.formazione_sul_fronte.maschile" = "%1$@, %2$@: %3$@. Sul %6$@, in riga %4$d, casella %5$d";
+"patria.formazione_sul_fronte.femminile" = "%1$@, %2$@: %3$@. Sul %6$@, in riga %4$d, casella %5$d";
+"patria.formazione_sul_fronte.maschile_plurale" = "%1$@, %2$@: %3$@. Sul %6$@, in riga %4$d, casella %5$d";
+"patria.formazione_sul_fronte.femminile_plurale" = "%1$@, %2$@: %3$@. Sul %6$@, in riga %4$d, casella %5$d";
+"patria.formazione_perduta.maschile" = "%1$@, %2$@. Non è più sul %3$@";
+"patria.formazione_perduta.femminile" = "%1$@, %2$@. Non è più sul %3$@";
+"patria.formazione_perduta.maschile_plurale" = "%1$@, %2$@. Non sono più sul %3$@";
+"patria.formazione_perduta.femminile_plurale" = "%1$@, %2$@. Non sono più sul %3$@";
 "patria.reclute_in_primavera.maschile" = "%1$@, %2$@, reclute dell'inverno: %3$@. Entra sul fronte in primavera, al quartier generale o nella casella libera più vicina";
 "patria.reclute_in_primavera.femminile" = "%1$@, %2$@, reclute dell'inverno: %3$@. Entra sul fronte in primavera, al quartier generale o nella casella libera più vicina";
 "patria.reclute_in_primavera.maschile_plurale" = "%1$@, %2$@, reclute dell'inverno: %3$@. Entrano sul fronte in primavera, al quartier generale o nella casella libera più vicina";
 "patria.reclute_in_primavera.femminile_plurale" = "%1$@, %2$@, reclute dell'inverno: %3$@. Entrano sul fronte in primavera, al quartier generale o nella casella libera più vicina";
-"patria.reclute_a_campagna_aperta.maschile" = "%1$@, %2$@, reclute dell'inverno: %3$@. Raggiunge il fronte in %4$@, a campagna aperta, al quartier generale o nella casella libera più vicina";
-"patria.reclute_a_campagna_aperta.femminile" = "%1$@, %2$@, reclute dell'inverno: %3$@. Raggiunge il fronte in %4$@, a campagna aperta, al quartier generale o nella casella libera più vicina";
-"patria.reclute_a_campagna_aperta.maschile_plurale" = "%1$@, %2$@, reclute dell'inverno: %3$@. Raggiungono il fronte in %4$@, a campagna aperta, al quartier generale o nella casella libera più vicina";
-"patria.reclute_a_campagna_aperta.femminile_plurale" = "%1$@, %2$@, reclute dell'inverno: %3$@. Raggiungono il fronte in %4$@, a campagna aperta, al quartier generale o nella casella libera più vicina";
+"patria.reclute_a_campagna_aperta.maschile" = "%1$@, %2$@, reclute dell'inverno: %3$@. Raggiunge il fronte in %4$@, a fronte aperto, al quartier generale o nella casella libera più vicina";
+"patria.reclute_a_campagna_aperta.femminile" = "%1$@, %2$@, reclute dell'inverno: %3$@. Raggiunge il fronte in %4$@, a fronte aperto, al quartier generale o nella casella libera più vicina";
+"patria.reclute_a_campagna_aperta.maschile_plurale" = "%1$@, %2$@, reclute dell'inverno: %3$@. Raggiungono il fronte in %4$@, a fronte aperto, al quartier generale o nella casella libera più vicina";
+"patria.reclute_a_campagna_aperta.femminile_plurale" = "%1$@, %2$@, reclute dell'inverno: %3$@. Raggiungono il fronte in %4$@, a fronte aperto, al quartier generale o nella casella libera più vicina";
 "patria.reclute_con_l_inverno.maschile" = "%1$@, %2$@, reclute dell'inverno: %3$@. Arriva in patria con l'inverno";
 "patria.reclute_con_l_inverno.femminile" = "%1$@, %2$@, reclute dell'inverno: %3$@. Arriva in patria con l'inverno";
 "patria.reclute_con_l_inverno.maschile_plurale" = "%1$@, %2$@, reclute dell'inverno: %3$@. Arrivano in patria con l'inverno";
@@ -830,12 +830,12 @@
 "patria.mantenimento" = "Mantenimento dell'esercito, prelevato all'inizio dell'inverno: %@";
 "patria.mantenimento_insufficiente" = "Il denaro non è bastato al mantenimento: sciolti per primi i reparti reclutati per ultimi";
 "patria.scegli_bersaglio" = "Per quale reparto?";
-"patria.destina_suggerimento" = "Attiva per scegliere se parte per il fronte o resta in patria";
+"patria.destina_suggerimento" = "Attiva per scegliere se parte col prossimo fronte o resta in patria";
 "patria.nessun_bersaglio" = "Nessun reparto disponibile";
 "patria.lavori_ordinati" = "Lavori ordinati";
 "patria.nessun_lavoro_ordinato" = "Nessun lavoro ordinato in questo inverno";
-"patria.apri_campagna" = "Apri la campagna";
-"patria.scegli_fronte" = "Su quale fronte?";
+"patria.apri_campagna" = "Apri un fronte";
+"patria.scegli_fronte" = "Contro quale territorio?";
 "patria.fronte_voce" = "%1$@, mappa %2$d per %3$d";
 "patria.entra_nel_fronte" = "Entra nel %@";
 "patria.attendi_inverno" = "Attendi l'inverno";
@@ -844,7 +844,7 @@
 "patria.prosegui_stazione" = "Prosegui alla schermata %1$d di %2$d";
 "patria.prosegui_primavera" = "Prosegui alla primavera";
 "patria.registro" = "Registro della patria";
-"patria.campagna_non_apribile" = "La campagna non si può aprire";
+"patria.campagna_non_apribile" = "Il fronte non si può aprire";
 /* L'annuncio del costo (01 §5.9.1.5, 02 §8.7): per ciascuna risorsa che la voce consuma, quanto
    costa su quanto se ne possiede. Il nome della risorsa sta sempre in testa (02 §4.4.1.4). */
 "regno.costo" = "Costa: %@.";
@@ -857,7 +857,7 @@
 "regno.manca.animali" = "mancano animali";
 "regno.niente_da_annullare" = "Nessuna spesa da annullare in questa schermata";
 "regno.niente_da_azzerare" = "Nessuna spesa da azzerare in questa schermata";
-"regno.campagna_aperta" = "Campagna aperta sul %@";
+"regno.campagna_aperta" = "Aperto il %@";
 "regno.inverno_cominciato" = "Comincia l'inverno dell'anno %1$d. Entrate: %2$@.";
 "regno.mantenimento_prelevato" = " Mantenimento dell'esercito: %@.";
 "regno.mantenimento_insufficiente" = " Il denaro non basta al mantenimento.";
@@ -870,12 +870,12 @@
 "regno.riporto_perduto" = " Il riporto ha tolto: %@.";
 /* Il registro della patria (01 §5.17): ogni voce dichiara l'anno e la stagione cui si riferisce. */
 "registro_patria.titolo" = "Registro della patria";
-"registro_patria.campagna_vinta" = "Anno %1$d, %2$@: campagna sul %3$@ vinta";
-"registro_patria.campagna_perduta" = "Anno %1$d, %2$@: campagna sul %3$@ perduta";
-"registro_patria.campagna_interrotta" = "Anno %1$d, %2$@: campagna sul %3$@ interrotta dall'inverno";
-"registro_patria.campagna_presa_vinta" = "Anno %1$d, %2$@: campagna sul %3$@ vinta, preso il quartier generale avversario";
-"registro_patria.campagna_presa_perduta" = "Anno %1$d, %2$@: campagna sul %3$@ perduta, caduto il tuo quartier generale";
-"registro_patria.campagna_richiamata" = "Anno %1$d, %2$@: campagna sul %3$@ perduta, esercito richiamato in patria";
+"registro_patria.campagna_vinta" = "Anno %1$d, %2$@: vinto il %3$@";
+"registro_patria.campagna_perduta" = "Anno %1$d, %2$@: perduto il %3$@";
+"registro_patria.campagna_interrotta" = "Anno %1$d, %2$@: interrotto dall'inverno il %3$@";
+"registro_patria.campagna_presa_vinta" = "Anno %1$d, %2$@: vinto il %3$@, preso il quartier generale avversario";
+"registro_patria.campagna_presa_perduta" = "Anno %1$d, %2$@: perduto il %3$@, caduto il tuo quartier generale";
+"registro_patria.campagna_richiamata" = "Anno %1$d, %2$@: perduto il %3$@, esercito richiamato in patria";
 "registro_patria.inverno_cominciato" = "Anno %1$d, %2$@: comincia l'inverno e arriva l'entrata dell'anno";
 "registro_patria.primavera" = "Anno %1$d, %2$@: comincia la primavera";
 "registro_patria.primavera_con_riporto" = "Anno %1$d, %2$@: comincia la primavera; il riporto ha tolto ciò che eccedeva";
@@ -936,10 +936,10 @@
 "regno.reclute_in_primavera.femminile" = "%1$@ nasce dalle reclute dell'inverno, con %2$@, ed entra sul fronte in primavera, al quartier generale o nella casella libera più vicina";
 "regno.reclute_in_primavera.maschile_plurale" = "%1$@ nascono dalle reclute dell'inverno, con %2$@, ed entrano sul fronte in primavera, al quartier generale o nella casella libera più vicina";
 "regno.reclute_in_primavera.femminile_plurale" = "%1$@ nascono dalle reclute dell'inverno, con %2$@, ed entrano sul fronte in primavera, al quartier generale o nella casella libera più vicina";
-"regno.reclute_a_campagna_aperta.maschile" = "%1$@ nasce dalle reclute dell'inverno, con %2$@, e raggiunge il fronte in %3$@, a campagna aperta, al quartier generale o nella casella libera più vicina";
-"regno.reclute_a_campagna_aperta.femminile" = "%1$@ nasce dalle reclute dell'inverno, con %2$@, e raggiunge il fronte in %3$@, a campagna aperta, al quartier generale o nella casella libera più vicina";
-"regno.reclute_a_campagna_aperta.maschile_plurale" = "%1$@ nascono dalle reclute dell'inverno, con %2$@, e raggiungono il fronte in %3$@, a campagna aperta, al quartier generale o nella casella libera più vicina";
-"regno.reclute_a_campagna_aperta.femminile_plurale" = "%1$@ nascono dalle reclute dell'inverno, con %2$@, e raggiungono il fronte in %3$@, a campagna aperta, al quartier generale o nella casella libera più vicina";
+"regno.reclute_a_campagna_aperta.maschile" = "%1$@ nasce dalle reclute dell'inverno, con %2$@, e raggiunge il fronte in %3$@, a fronte aperto, al quartier generale o nella casella libera più vicina";
+"regno.reclute_a_campagna_aperta.femminile" = "%1$@ nasce dalle reclute dell'inverno, con %2$@, e raggiunge il fronte in %3$@, a fronte aperto, al quartier generale o nella casella libera più vicina";
+"regno.reclute_a_campagna_aperta.maschile_plurale" = "%1$@ nascono dalle reclute dell'inverno, con %2$@, e raggiungono il fronte in %3$@, a fronte aperto, al quartier generale o nella casella libera più vicina";
+"regno.reclute_a_campagna_aperta.femminile_plurale" = "%1$@ nascono dalle reclute dell'inverno, con %2$@, e raggiungono il fronte in %3$@, a fronte aperto, al quartier generale o nella casella libera più vicina";
 "regno.reclute_con_l_inverno.maschile" = "%1$@ nasce dalle reclute dell'inverno, con %2$@, e arriva in patria con l'inverno";
 "regno.reclute_con_l_inverno.femminile" = "%1$@ nasce dalle reclute dell'inverno, con %2$@, e arriva in patria con l'inverno";
 "regno.reclute_con_l_inverno.maschile_plurale" = "%1$@ nascono dalle reclute dell'inverno, con %2$@, e arrivano in patria con l'inverno";
@@ -992,12 +992,7 @@
 "regno.unita_in_patria.maschile_plurale" = "%1$@ restano in patria.";
 "regno.unita_in_patria.femminile_plurale" = "%1$@ restano in patria.";
 /* La chiamata dalla patria (progetto d'insieme §5.2; incarico 38): la formazione, il fronte, le giornate di viaggio. */
-"regno.unita_chiamata.maschile" = "%1$@ è chiamato sul %2$@: arriva al quartier generale fra %3$d giornate.";
-"regno.unita_chiamata.femminile" = "%1$@ è chiamata sul %2$@: arriva al quartier generale fra %3$d giornate.";
-"regno.unita_chiamata.maschile_plurale" = "%1$@ sono chiamati sul %2$@: arrivano al quartier generale fra %3$d giornate.";
-"regno.unita_chiamata.femminile_plurale" = "%1$@ sono chiamate sul %2$@: arrivano al quartier generale fra %3$d giornate.";
 /* Il contrattacco e i territori che cambiano padrone (progetto d'insieme §4.4, §5.2; incarico 38). */
-"regno.fronte_aperto_dall_avversario" = "L'avversario attacca il %1$@: il %2$@ è aperto. Per difenderlo chiama le formazioni dalla patria.";
 "regno.territorio_preso" = "Il %@ è tuo.";
 "regno.territorio_perduto" = "Il %@ torna all'avversario.";
 "regno.regno_vinto" = "La capitale è caduta: il regno avversario è vinto, e i suoi territori sono tutti tuoi.";
@@ -1041,3 +1036,61 @@
 "errore.dati.notizia_certa" = "In %@ un livello delle notizie alla voce %@ ha un passo minore di due: una notizia non può essere certa";
 "regno.separatore_elenco" = ", ";
 "regno.separatore_frasi" = " ";
+
+/* Il mondo nelle schermate (incarico 38; 01 §5.6.10, 02 §6.5.4): la patria, le campagne, il fronte bloccato. */
+"patria.campagne" = "Campagne";
+"patria.territori" = "Territori";
+"patria.nessun_territorio" = "Nessun territorio preso: hai la sola patria";
+"patria.territori_presi" = "Territori presi: %@";
+"patria.regno_vinto" = "Il regno avversario è vinto: non resta nessuno contro cui aprire un fronte";
+"patria.difficolta" = "Difficoltà %@";
+"patria.cambia_difficolta" = "Cambia la difficoltà";
+"patria.scegli_difficolta" = "Con quale difficoltà?";
+"patria.difficolta_voce" = "Difficoltà %1$@: il regno avversario riceve %2$d centesimi della rendita dei suoi territori";
+"patria.data_del_piu_indietro" = "Anno %1$d, %2$@, giorno %3$d di %4$d: è la data del %5$@, il più indietro";
+"patria.formazione_in_viaggio.maschile" = "%1$@, %2$@: %3$@. In viaggio verso il %4$@: vi arriva al giorno %5$d";
+"patria.formazione_in_viaggio.femminile" = "%1$@, %2$@: %3$@. In viaggio verso il %4$@: vi arriva al giorno %5$d";
+"patria.formazione_in_viaggio.maschile_plurale" = "%1$@, %2$@: %3$@. In viaggio verso il %4$@: vi arrivano al giorno %5$d";
+"patria.formazione_in_viaggio.femminile_plurale" = "%1$@, %2$@: %3$@. In viaggio verso il %4$@: vi arrivano al giorno %5$d";
+"patria.fronti_dell_anno" = "Fronti dell'anno";
+"patria.territorio_voce" = "Il %1$@, mappa %2$d per %3$d";
+"patria.notizia_con_ufficiale" = "%1$@. Lo comanda %2$@, %3$@";
+"campagne.titolo" = "Campagne";
+"campagne.contro" = "Campagna contro il regno avversario";
+"campagne.nessun_fronte" = "Nessun fronte aperto";
+"campagne.fronte_aperto" = "Aperto il %1$@: %2$@, giorno %3$d di %4$d";
+"campagne.attaccato" = "Lo ha aperto l'avversario: difendi il %@";
+"campagne.nessuno_da_muovere" = "Nessun gruppo da muovere";
+"campagne.nessuno_sul_fronte" = "Nessuna tua formazione è sul fronte";
+"campagne.piu_indietro" = "È il fronte più indietro";
+"campagne.solo" = "È il solo fronte aperto";
+"campagne.entra" = "Entra nel %@";
+"campagne.chiama" = "Chiama una formazione sul %@";
+"campagne.scegli_formazione" = "Quale formazione chiami sul %@?";
+"campagne.nessuna_da_chiamare" = "Nessuna formazione in patria da chiamare";
+"campagne.apri_fronte" = "Apri un fronte";
+"campagne.torna" = "Torna in patria";
+"campagne.torna_alle_campagne" = "Torna alle campagne";
+"campagne.territori" = "Territori";
+"campagne.territorio_tuo" = "Il %1$@ è tuo. Rendita: %2$@";
+"campagne.territorio_avversario" = "Il %1$@ è dell'avversario, e lo comanda %2$@, %3$@. Rendita: %4$@";
+"campagne.di_confine" = "È di confine: lo attacchi dalla patria";
+"campagne.vi_si_arriva" = "Vi si arriva da %@";
+"campagne.non_raggiungibile" = "Non lo puoi ancora attaccare: prima va preso %@";
+"campagne.elenco_o" = "%1$@ o %2$@";
+"campagne.stato" = "%1$@. %2$@";
+"campagne.comanda" = "Lo comanda %1$@, %2$@";
+"campagne.in_viaggio" = "In viaggio dalla patria: %@";
+"campagne.in_viaggio_voce.maschile" = "%1$@, che vi arriva al giorno %2$d";
+"campagne.in_viaggio_voce.femminile" = "%1$@, che vi arriva al giorno %2$d";
+"campagne.in_viaggio_voce.maschile_plurale" = "%1$@, che vi arrivano al giorno %2$d";
+"campagne.in_viaggio_voce.femminile_plurale" = "%1$@, che vi arrivano al giorno %2$d";
+"campagne.territorio_avversario_senza_ufficiale" = "Il %1$@ è dell'avversario. Rendita: %2$@";
+"campagne.frasi" = "%1$@. %2$@";
+"campagna.senza_formazioni" = "Nessuna tua formazione è su questo fronte";
+"campagna.stato_senza_formazioni" = "Giorno %d. Nessuna tua formazione è su questo fronte";
+"campagna.stato_in_viaggio" = ". In viaggio dalla patria: %@";
+"campagna.stato_in_viaggio_voce" = "%1$@, al giorno %2$d";
+"campagna.stato_seguito" = ". %@";
+"campagna.fronte_sbloccato" = "Il fronte non è più bloccato";
+"avvio.scegli_difficolta" = "Con quale difficoltà?";

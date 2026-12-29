@@ -218,14 +218,19 @@ public enum GenereDelTerritorio: String, Codable, Hashable, Sendable, CaseIterab
 public struct ValoriDelMondo: Codable, Hashable, Sendable {
     public let frontiApertiMassimi: Int
     public let scartoMassimoFraIFronti: Int
+    /// A quante giornate dal blocco il gioco AVVISA che un fronte si sta avvicinando allo scarto massimo,
+    /// perché il blocco non sopraggiunga di sorpresa a metà di una manovra (01 §5.6.9.3). Nullo: nessun avviso.
+    public let avvisoDelloScarto: Int?
 
-    public init(frontiApertiMassimi: Int, scartoMassimoFraIFronti: Int) {
+    public init(frontiApertiMassimi: Int, scartoMassimoFraIFronti: Int, avvisoDelloScarto: Int? = nil) {
         self.frontiApertiMassimi = frontiApertiMassimi; self.scartoMassimoFraIFronti = scartoMassimoFraIFronti
+        self.avvisoDelloScarto = avvisoDelloScarto
     }
 
     enum CodingKeys: String, CodingKey {
         case frontiApertiMassimi = "fronti_aperti_massimi"
         case scartoMassimoFraIFronti = "scarto_massimo_fra_i_fronti"
+        case avvisoDelloScarto = "avviso_dello_scarto"
     }
 }
 
@@ -928,6 +933,10 @@ public enum CaricatoreRegno {
         if let mondo = valori.mondo {
             guard mondo.frontiApertiMassimi >= 1 else { throw rifiuto("mondo.fronti_aperti_massimi") }
             guard mondo.scartoMassimoFraIFronti >= 1 else { throw rifiuto("mondo.scarto_massimo_fra_i_fronti") }
+            // L'avviso precede il blocco: almeno una giornata prima, e non più dello scarto.
+            if let avviso = mondo.avvisoDelloScarto {
+                guard avviso >= 1, avviso < mondo.scartoMassimoFraIFronti else { throw rifiuto("mondo.avviso_dello_scarto") }
+            }
             // Con l'esito territoriale la campagna vinta non dà più un premio una tantum: alza la rendita
             // (01 §5.5.1.6.1). Un premio dichiarato accanto al mondo si sommerebbe al territorio.
             guard valori.premioCampagnaVinta == .zero else { throw rifiuto("premio_campagna_vinta") }

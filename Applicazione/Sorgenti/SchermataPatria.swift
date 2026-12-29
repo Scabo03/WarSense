@@ -5,8 +5,9 @@ import Segnali
 import Sessione
 
 /// La patria (01 §5.6.10, 05 §9.3; incarico 30): la schermata del regno. È il livello più alto
-/// dell'architettura dei luoghi — patria, campagne, fronte (02 §6.5.4) —: da qui si apre la campagna
-/// dell'anno e qui, d'inverno, si spende il bilancio nelle quattro schermate (01 §5.9.1.1).
+/// dell'architettura dei luoghi — patria, campagne, fronte (02 §6.5.4) —: da qui si passa alla schermata
+/// delle campagne, dove si aprono i fronti e vi si entra (incarico 38), e qui, d'inverno, si spende il
+/// bilancio nelle quattro schermate (01 §5.9.1.1).
 ///
 /// Il linguaggio è quello delle altre schermate (00 §7): una colonna che scorre, letta nell'ordine
 /// in cui è disposta; il tocco magico per l'informazione di stato; il gesto di fuga per risalire.
@@ -19,11 +20,9 @@ final class SchermataPatria: UIViewController {
 
     private let partita: PartitaRegno
     private var stato: StatoRegno?
-    /// La campagna dell'anno, quando il regno ne ha una aperta.
-    private var campagna: PartitaCampagna?
-    private var dataDelFronte: DataDiCampagna?
-    /// Dove sono le formazioni sul fronte della campagna aperta (incarico 32).
-    private var situazione: SituazioneDelFronte?
+    /// La situazione di ogni fronte aperto: dove sono le formazioni, la sua data, i gruppi da muovere
+    /// (incarichi 32 e 38).
+    private var situazioni: [IdentificatoreDati: SituazioneDelFronte] = [:]
     var alTermine: (() -> Void)?
 
     private let colonna = UIStackView()
@@ -44,12 +43,17 @@ final class SchermataPatria: UIViewController {
     private let pilaLavori = UIStackView()
     /// Le ultime notizie sul regno avversario, una riga per fronte (01 §5.9.1.7; 02 §6.5.8; incarico 33).
     private let pilaNotizie = UIStackView()
+    /// I fronti dell'anno, una riga per fronte: aperti e conclusi (progetto d'insieme §4.3.1; incarico 38).
+    private let pilaFronti = UIStackView()
+    /// Ciò che il regno possiede oltre la patria, e il livello di difficoltà (§4.4, §5.5).
+    private let etichettaTerritori = UILabel()
+    private let etichettaDifficolta = UILabel()
     private var pulsanteProsegui: PulsanteMultiriga?
     /// Ciò che il corpo mostra: quando cambia, il corpo si ricostruisce e il fuoco torna in testa.
     private var corpoMostrato: Corpo?
 
     private enum Corpo: Equatable {
-        case daAprire, aperta, condotta, inverno
+        case operativo, inverno
     }
 
     init(partita: PartitaRegno) {
@@ -85,6 +89,12 @@ final class SchermataPatria: UIViewController {
         pilaMantenimento.spacing = 6
         pilaNotizie.axis = .vertical
         pilaNotizie.spacing = 6
+        pilaFronti.axis = .vertical
+        pilaFronti.spacing = 6
+        TestoDinamico.applica(etichettaTerritori, stile: .body)
+        etichettaTerritori.accessibilityIdentifier = "patria.territori"
+        TestoDinamico.applica(etichettaDifficolta, stile: .body)
+        etichettaDifficolta.accessibilityIdentifier = "patria.difficolta"
         Task { await carica() }
     }
 
@@ -98,25 +108,13 @@ final class SchermataPatria: UIViewController {
     }
     private var fuocoDApertura = false
 
-    /// Legge lo stato del regno e, se il regno ha una campagna aperta, la riprende dal suo slot. Una
-    /// campagna conclusa il cui esito non era ancora arrivato in patria lo porta adesso, con la sua
-    /// dichiarazione di conclusione.
+    /// Legge lo stato del regno e i suoi fronti aperti. Un fronte concluso il cui esito non era ancora
+    /// arrivato in patria lo porta adesso, con la sua dichiarazione di conclusione.
     private func carica() async {
         stato = await partita.stato
-        if stato?.campagna.fronteAperto != nil, campagna == nil {
-            campagna = try? await partita.campagnaAperta()
-        }
-        // Il nesso fra l'ultima battaglia e la conclusione si legge prima che l'esito arrivi in patria e lo
-        // slot della campagna sparisca (S33k; incarico 37).
-        let nesso = await campagna?.nessoDellaConclusione()
-        if let campagna, let esito = try? await partita.riportaEsitoSeConclusa(campagna) {
-            self.campagna = nil
-            stato = await partita.stato
-            await aggiorna()
-            mostraLaConclusione(esito, nesso: nesso)
-            return
-        }
+        let conclusi = (try? await partita.riportaGliEsiti()) ?? []
         await aggiorna()
+        if !conclusi.isEmpty { mostraLeConclusioni(conclusi) }
     }
 
     // MARK: - Aggiornamento sul posto (00 §11.1)
@@ -127,11 +125,9 @@ final class SchermataPatria: UIViewController {
     private func aggiorna() async -> Bool {
         stato = await partita.stato
         guard let stato else { return false }
-        let delFronte = await campagna?.stato
-        dataDelFronte = delFronte?.data
-        situazione = stato.campagna.fronteAperto == nil ? nil : delFronte.map(PonteRegnoCampagna.situazione)
+        situazioni = (try? await partita.situazioni()) ?? [:]
         etichettaData.text = testoDellaData(stato)
-        etichettaCampagna.text = testoDellaCampagna(stato)
+        etichettaCampagna.text = testoDeiFronti(stato)
         let nuovo = corpo(per: stato)
         let cambiato = nuovo != corpoMostrato
         if cambiato {
@@ -143,12 +139,17 @@ final class SchermataPatria: UIViewController {
     }
 
     private func corpo(per stato: StatoRegno) -> Corpo {
-        if stato.momento.eInverno { return .inverno }
-        switch stato.campagna {
-        case .nonAperta: return .daAprire
-        case .aperta: return .aperta
-        case .conclusa: return .condotta
+        stato.momento.eInverno ? .inverno : .operativo
+    }
+
+    /// Il fronte aperto che è più indietro, con la sua data: è quella che comanda (01 §5.6.10.2).
+    private func ilPiuIndietro(_ stato: StatoRegno) -> (territorio: IdentificatoreDati, data: DataDiCampagna)? {
+        var indietro: (territorio: IdentificatoreDati, data: DataDiCampagna)?
+        for fronte in stato.frontiAperti {
+            guard let data = situazioni[fronte.territorio]?.data else { continue }
+            if indietro.map({ data.giorno < $0.data.giorno }) ?? true { indietro = (fronte.territorio, data) }
         }
+        return indietro
     }
 
     private func testoDellaData(_ stato: StatoRegno) -> String {
@@ -156,32 +157,55 @@ final class SchermataPatria: UIViewController {
             return testi.frase("patria.data_inverno", stato.anno, stazione,
                                MomentoDellAnno.stazioniInvernali).testo
         }
-        // Con la campagna aperta la data è quella del fronte (01 §5.6.10.2).
-        if stato.campagna.fronteAperto != nil, let data = dataDelFronte {
-            return testi.frase("patria.data_fronte", data.anno,
-                               testi.termine(data.stagione.chiaveTesto).testo,
-                               data.giorno, data.giornateOperative).testo
+        // Coi fronti aperti la data è quella del più arretrato (01 §5.6.10.2): è quella che comanda, perché
+        // dice di quanto si possono ancora spingere gli altri prima che si blocchino.
+        if let indietro = ilPiuIndietro(stato) {
+            let stagione = testi.termine(indietro.data.stagione.chiaveTesto).testo
+            if stato.frontiAperti.count > 1 {
+                return testi.frase("patria.data_del_piu_indietro", indietro.data.anno, stagione, indietro.data.giorno,
+                                   indietro.data.giornateOperative, traduttore.fronte(indietro.territorio)).testo
+            }
+            return testi.frase("patria.data_fronte", indietro.data.anno, stagione,
+                               indietro.data.giorno, indietro.data.giornateOperative).testo
         }
         let stagione = stato.stagione(giornatePerStagione: partita.valori.giornatePerStagione)
         return testi.frase("patria.data_operativa", stato.anno,
                            testi.termine(stagione.chiaveTesto).testo).testo
     }
 
-    private func testoDellaCampagna(_ stato: StatoRegno) -> String {
-        switch stato.campagna {
-        case .nonAperta:
-            return testi.frase(stato.momento.eInverno ? "patria.nessuna_campagna_condotta"
-                                                       : "patria.campagna_non_aperta").testo
-        case .aperta(let fronte):
-            return testi.frase("patria.campagna_aperta", traduttore.fronte(fronte)).testo
-        case .conclusa(let esito):
-            let nome = traduttore.fronte(esito.fronte)
-            switch esito.modo {
-            case .inverno: return testi.frase("patria.campagna_interrotta", nome).testo
-            case .annientamento, .presa:
-                return testi.frase(esito.vinta ? "patria.campagna_vinta" : "patria.campagna_perduta", nome).testo
-            case .richiamo: return testi.frase("patria.campagna_richiamata", nome).testo
+    /// I fronti dell'anno in una frase, sotto la data: quanti sono aperti; se nessuno lo è, com'è finito
+    /// l'ultimo; se non ce ne sono stati, che non ce ne sono.
+    private func testoDeiFronti(_ stato: StatoRegno) -> String {
+        if !stato.frontiAperti.isEmpty {
+            return testi.frase("campagne.fronti_aperti", stato.frontiAperti.count).testo
+        }
+        if let ultimo = stato.frontiDellAnno.last(where: { $0.esito == stato.ultimoEsito }) ?? stato.frontiDellAnno.last {
+            return traduttore.fronteConcluso(ultimo, conIlMondo: partita.motore.haIlMondo)
+        }
+        return testi.frase(stato.momento.eInverno ? "patria.nessuna_campagna_condotta"
+                                                   : "patria.campagna_non_aperta").testo
+    }
+
+    /// Di quante giornate un fronte è avanti sul più arretrato degli altri aperti, e qual è; nullo se è solo.
+    private func avanti(_ territorio: IdentificatoreDati, _ stato: StatoRegno) -> (giornate: Int, indietro: IdentificatoreDati)? {
+        guard let mia = situazioni[territorio]?.data?.giorno else { return nil }
+        var arretrato: (territorio: IdentificatoreDati, giorno: Int)?
+        for fronte in stato.frontiAperti where fronte.territorio != territorio {
+            guard let giorno = situazioni[fronte.territorio]?.data?.giorno else { continue }
+            if arretrato.map({ giorno < $0.giorno }) ?? true { arretrato = (fronte.territorio, giorno) }
+        }
+        return arretrato.map { (max(0, mia - $0.giorno), $0.territorio) }
+    }
+
+    /// Le righe dei fronti dell'anno: gli aperti con la loro situazione, i conclusi con ciò che hanno fatto.
+    private func righeDeiFronti(_ stato: StatoRegno) -> [(identificatore: String, testo: String)] {
+        stato.frontiDellAnno.map { fronte in
+            if fronte.eAperto, let situazione = situazioni[fronte.territorio] {
+                return ("fronte." + fronte.territorio,
+                        traduttore.fronteAperto(fronte.territorio, attaccante: fronte.attaccante, situazione: situazione,
+                                                avantiDi: avanti(fronte.territorio, stato)))
             }
+            return ("fronte." + fronte.territorio, traduttore.fronteConcluso(fronte, conIlMondo: partita.motore.haIlMondo))
         }
     }
 
@@ -189,7 +213,11 @@ final class SchermataPatria: UIViewController {
     /// quanti lavori sono ordinati.
     private func informazioneDiStato() -> String {
         guard let stato else { return "" }
-        var testo = testi.frase("patria.stato", testoDellaData(stato), testoDellaCampagna(stato)).testo
+        var testo = testi.frase("patria.stato", testoDellaData(stato), testoDeiFronti(stato)).testo
+        // Coi fronti aperti, di ciascuno la riga: è ciò che la patria ha da dire di ciò che c'è da fare (01 §5.6.10.3).
+        if !stato.frontiAperti.isEmpty {
+            for riga in righeDeiFronti(stato) { testo = testi.frase("campagne.stato", testo, riga.testo).testo }
+        }
         if stato.momento.eInverno {
             testo += testi.frase("regno.stato_lavori", stato.lavori.count).testo
         }
@@ -232,10 +260,10 @@ final class SchermataPatria: UIViewController {
         if quale == .inverno { corpo.addArrangedSubview(pilaMantenimento) }
 
         // Le forze: una riga per formazione, col nome che resta lo stesso da un anno all'altro
-        // (01 §5.6.0.4). In primavera, prima di aprire la campagna, ogni riga è un comando: lo si
-        // attiva per tenere la formazione in patria o rimandarla al fronte, e la riga dice sempre
-        // dove va. Negli altri momenti è testo. Il numero delle righe cambia soltanto quando
-        // cambia il momento dell'anno; fra un cambio e l'altro i testi si aggiornano sul posto.
+        // (01 §5.6.0.4). Fuori dall'inverno ogni riga è un comando: lo si attiva per tenere la formazione in
+        // patria o farla partire col prossimo fronte, e la riga dice sempre dov'è e dove va — in patria, in
+        // viaggio, su quale fronte. D'inverno è testo. Il numero delle righe cambia soltanto quando cambia il
+        // momento dell'anno; fra un cambio e l'altro i testi si aggiornano sul posto.
         corpo.addArrangedSubview(intestazione("patria.forze"))
         let forze = traduttore.forze(stato.forze)
         if forze.isEmpty {
@@ -244,7 +272,7 @@ final class SchermataPatria: UIViewController {
             corpo.addArrangedSubview(etichetta)
         }
         for riga in forze {
-            if quale == .daAprire {
+            if quale == .operativo {
                 let pulsante = PulsanteMultiriga.crea(titolo: "", stile: .body, allineamento: .natural)
                 pulsante.accessibilityIdentifier = "formazione." + riga.unita
                 pulsante.accessibilityHint = testi.frase("patria.destina_suggerimento").testo
@@ -261,6 +289,18 @@ final class SchermataPatria: UIViewController {
             }
         }
 
+        // I FRONTI DELL'ANNO (progetto d'insieme §4.3.1; incarico 38): una riga per fronte, aperto o concluso.
+        // Vi si agisce dalla schermata delle campagne; qui si legge che cosa c'è da fare (01 §5.6.10.3).
+        corpo.addArrangedSubview(intestazione("patria.fronti_dell_anno"))
+        corpo.addArrangedSubview(pilaFronti)
+
+        // I TERRITORI che il regno possiede oltre la patria (§4.4), e il livello di difficoltà (§5.5).
+        if partita.motore.haIlMondo {
+            corpo.addArrangedSubview(intestazione("patria.territori"))
+            corpo.addArrangedSubview(etichettaTerritori)
+            if stato.difficolta != nil { corpo.addArrangedSubview(etichettaDifficolta) }
+        }
+
         // Le notizie sull'avversario (01 §5.9.1.7; 02 §6.5.8): sempre nello stesso posto, dopo le forze
         // proprie e prima dei comandi, in ognuna delle quattro schermate dell'inverno e in primavera,
         // quando su quelle si sceglie il fronte. Una riga per fronte: ciascuna è un elemento solo.
@@ -269,18 +309,10 @@ final class SchermataPatria: UIViewController {
             corpo.addArrangedSubview(pilaNotizie)
         }
 
+        // Le CAMPAGNE (01 §5.6.10): la schermata da cui si aprono i fronti e vi si entra. Sempre raggiungibile.
+        corpo.addArrangedSubview(comando("patria.campagne", #selector(apriLeCampagne)))
         switch quale {
-        case .daAprire:
-            corpo.addArrangedSubview(comando("patria.apri_campagna", #selector(scegliIlFronte)))
-            corpo.addArrangedSubview(comando("patria.attendi_inverno", #selector(attendiLInverno)))
-        case .aperta:
-            let pulsante = PulsanteMultiriga.crea(
-                titolo: testi.frase("patria.entra_nel_fronte",
-                                    traduttore.fronte(stato.campagna.fronteAperto ?? "")).testo, stile: .body)
-            pulsante.accessibilityIdentifier = "patria.entra_nel_fronte"
-            pulsante.addTarget(self, action: #selector(entraNelFronte), for: .touchUpInside)
-            corpo.addArrangedSubview(pulsante)
-        case .condotta:
+        case .operativo:
             corpo.addArrangedSubview(comando("patria.attendi_inverno", #selector(attendiLInverno)))
         case .inverno:
             // Ciascuna delle quattro schermate contiene sempre tutte le voci, nella stessa forma
@@ -314,6 +346,10 @@ final class SchermataPatria: UIViewController {
             // consuma li richiede (00 §13.8).
             corpo.addArrangedSubview(comando("patria.annulla_spesa", #selector(annullaSpesa)))
             corpo.addArrangedSubview(comando("patria.azzera_spese", #selector(azzeraSpese)))
+            // La difficoltà si cambia d'inverno, con effetto dall'entrata seguente (progetto d'insieme §5.5).
+            if !partita.valori.difficolta.isEmpty {
+                corpo.addArrangedSubview(comando("patria.cambia_difficolta", #selector(cambiaLaDifficolta)))
+            }
             let prosegui = PulsanteMultiriga.crea(titolo: "", stile: .body)
             prosegui.accessibilityIdentifier = "patria.prosegui"
             prosegui.addTarget(self, action: #selector(proseguiNellInverno), for: .touchUpInside)
@@ -333,9 +369,29 @@ final class SchermataPatria: UIViewController {
                                          stato.riserve[risorsa]).testo
         }
         // D'inverno ogni reparto dice anche lo stato del proprio miglioramento (01 §4.14).
-        // A campagna aperta ogni riga dice dov'è adesso la formazione (S29q, punto d; incarico 32).
+        // Coi fronti aperti ogni riga dice dov'è adesso la formazione (S29q, punto d; incarichi 32 e 38).
         let forze = traduttore.forze(stato.forze, lavori: stato.momento.eInverno ? stato.lavori : nil,
-                                     fronte: situazione, condotta: corpo(per: stato) == .condotta)
+                                     fronti: situazioni,
+                                     condotta: stato.frontiAperti.isEmpty && !stato.frontiDellAnno.isEmpty)
+        // I fronti dell'anno: le righe si rifanno, perché il loro numero cambia quando un fronte si apre.
+        for vista in pilaFronti.arrangedSubviews { vista.removeFromSuperview() }
+        let righe = righeDeiFronti(stato)
+        if righe.isEmpty {
+            let etichetta = TestoDinamico.applica(UILabel(), stile: .body)
+            etichetta.text = testi.frase(stato.momento.eInverno ? "patria.nessuna_campagna_condotta"
+                                                                 : "patria.campagna_non_aperta").testo
+            etichetta.accessibilityIdentifier = "fronte.nessuno"
+            pilaFronti.addArrangedSubview(etichetta)
+        }
+        for riga in righe {
+            let etichetta = TestoDinamico.applica(UILabel(), stile: .body)
+            etichetta.text = riga.testo
+            etichetta.accessibilityIdentifier = riga.identificatore
+            pilaFronti.addArrangedSubview(etichetta)
+        }
+        etichettaTerritori.text = stato.regnoAvversario?.eVinto == true
+            ? testi.frase("patria.regno_vinto").testo : traduttore.territoriPresi(stato.territoriPresi ?? [])
+        if let livello = stato.difficolta { etichettaDifficolta.text = traduttore.difficoltaInCorso(livello) }
         for (riga, elemento) in zip(forze, righeForze) where riga.unita == elemento.unita {
             if let pulsante = elemento.vista as? PulsanteMultiriga {
                 pulsante.setTitle(riga.testo, for: .normal)
@@ -357,7 +413,8 @@ final class SchermataPatria: UIViewController {
             }
             for notizia in stato.notizie {
                 let etichetta = TestoDinamico.applica(UILabel(), stile: .body)
-                etichetta.text = traduttore.notizia(notizia).testo
+                // Con la notizia, chi comanda quel territorio e la fama che ha (progetto d'insieme §5.4).
+                etichetta.text = traduttore.notizia(notizia, ufficiale: partita.ufficiale(del: notizia.fronte))
                 etichetta.accessibilityIdentifier = "notizia." + notizia.fronte
                 pilaNotizie.addArrangedSubview(etichetta)
             }
@@ -507,133 +564,73 @@ final class SchermataPatria: UIViewController {
         }
     }
 
-    // MARK: - La campagna dell'anno
+    // MARK: - Le campagne (01 §5.6.10; incarico 38)
 
-    /// La scelta del fronte: una voce per fronte, ciascuna in una frase, e il congedo (00 §8.2: si
-    /// seleziona da una lista e si conferma).
-    @objc private func scegliIlFronte() { Task { await offriLaSceltaDelFronte() } }
-
-    /// Se il regno rifiuterebbe la campagna su qualunque fronte — non c'è un gruppo armato da mandare —
-    /// il rifiuto si dichiara PRIMA di aprire la scelta (S29q, punto c; incarico 32): scegliere un fronte
-    /// per sentirsi dire che non si poteva è un'operazione a vuoto. Il motivo è quello della validazione.
-    private func offriLaSceltaDelFronte() async {
-        var motivo: MotivoNonValidoRegno?
-        var apribile = false
-        for fronte in partita.valori.fronti {
-            let esito = await partita.anteprima(.apriCampagna(fronte: fronte.identificatore))
-            if esito.eValido { apribile = true; break }
-            motivo = motivo ?? esito.motivo
-        }
-        guard apribile else {
-            if let motivo {
-                annuncia(traduttore.motivo(motivo, fase: stato?.fase ?? partita.valori.faseIniziale).testo)
-            }
-            return
-        }
-        mostraLaSceltaDelFronte()
-    }
-
-    private func mostraLaSceltaDelFronte() {
-        var voci: [VocePannello] = []
-        for fronte in partita.valori.fronti {
-            var titolo = traduttore.fronte(fronte.identificatore)
-            if let formato = partita.mappa(delFronte: fronte.identificatore) {
-                titolo = testi.frase("patria.fronte_voce", titolo, formato.righe, formato.colonne).testo
-            }
-            voci.append(VocePannello(titolo: titolo, stile: .ordinaria) { [weak self] in
-                // Il pannello si chiude e la schermata cambia: gli annunci dell'apertura li
-                // accompagnano (incarico 32, RDA-183).
-                Fuoco.staPerSpostarsi()
-                Task { await self?.apriLaCampagna(sul: fronte.identificatore) }
-            })
-        }
-        // Chi rinuncia torna sul comando da cui la scelta si era aperta (02 §5.7).
-        voci.append(VocePannello(titolo: testi.frase("pannello.chiudi").testo, stile: .congedo) { [weak self] in
-            let origine = self?.corpo.arrangedSubviews.first { $0.accessibilityIdentifier == "patria.apri_campagna" }
-            Fuoco.sposta(a: origine, perche: .schermataChiusa)
-        })
-        // Il pannello del gioco, lo stesso della mappa e della battaglia (00 §7; incarico 37).
-        present(PannelloAzioni(titolo: testi.frase("patria.scegli_fronte").testo, voci: voci), animated: false)
-    }
-
-    private func apriLaCampagna(sul fronte: IdentificatoreDati) async {
-        do {
-            let aperta = try await partita.apriCampagna(fronte: fronte)
-            guard let nuova = aperta.campagna else {
-                if let motivo = aperta.esito.motivo {
-                    annuncia(traduttore.motivo(motivo, fase: stato?.fase ?? partita.valori.faseIniziale).testo)
-                }
-                return
-            }
-            campagna = nuova
-            await aggiorna()
-            // Il pannello della scelta si è appena congedato, e VoiceOver sta ancora rifocalizzando la
-            // patria: presentata subito, la mappa perdeva il proprio fuoco d'apertura, che finiva su
-            // «Torna in patria» (trovato e misurato nell'incarico 32; era così anche prima).
-            try? await Task.sleep(nanoseconds: UInt64(Fuoco.attesaDelSistema * 1_000_000_000))
-            presentaIlFronte(nuova)
-        } catch {
-            annuncia(testi.frase("patria.campagna_non_apribile").testo, interrompente: true)
-        }
-    }
-
-    @objc private func entraNelFronte() {
-        Task {
-            if campagna == nil { campagna = try? await partita.campagnaAperta() }
-            guard let campagna else {
-                annuncia(testi.frase("patria.campagna_non_apribile").testo, interrompente: true)
-                return
-            }
-            presentaIlFronte(campagna)
-        }
-    }
-
-    /// Entra nel fronte: la mappa di campagna (02 §6.5.4). Uscendone si torna qui; se la campagna
-    /// vi si conclude, la mappa lo dice e si torna qui con la dichiarazione di conclusione.
-    private func presentaIlFronte(_ campagna: PartitaCampagna) {
-        let schermata = SchermataMappaCampagna(partita: campagna)
+    /// Apre la schermata delle campagne: il livello di mezzo, da cui si aprono i fronti e vi si entra.
+    /// Tornandone la patria si rilegge — i fronti, le forze, la data sono cambiati — e il fuoco torna sul
+    /// comando da cui si era partiti.
+    @objc private func apriLeCampagne() {
+        let schermata = SchermataCampagne(partita: partita)
         schermata.modalPresentationStyle = .fullScreen
         schermata.alTermine = { [weak self] in
-            self?.dismiss(animated: false) { Task { await self?.tornatoDalFronte() } }
+            self?.dismiss(animated: false) { Task { await self?.tornatoDalleCampagne() } }
         }
-        schermata.allaConclusione = { [weak self] in
-            self?.dismiss(animated: false) { Task { await self?.tornatoDalFronte() } }
-        }
+        campagneAperte = schermata
         present(schermata, animated: false)
         Fuoco.azzeraRegistro()
     }
+    /// La schermata delle campagne in corso, se è aperta: attrezzo per le prove ospitate.
+    private weak var campagneAperte: SchermataCampagne?
 
-    /// Al ritorno dal fronte: se la campagna si è conclusa l'esito arriva in patria e si dichiara;
-    /// altrimenti la patria si aggiorna — la data è quella del fronte — e il fuoco torna sul comando
-    /// da cui si era entrati.
-    private func tornatoDalFronte() async {
-        let nesso = await campagna?.nessoDellaConclusione()
-        if let campagna, let esito = try? await partita.riportaEsitoSeConclusa(campagna) {
-            self.campagna = nil
-            await aggiorna()
-            mostraLaConclusione(esito, nesso: nesso)
+    private func tornatoDalleCampagne() async {
+        let conclusi = (try? await partita.riportaGliEsiti()) ?? []
+        await aggiorna()
+        if !conclusi.isEmpty {
+            mostraLeConclusioni(conclusi)
             return
         }
-        await aggiorna()
-        let origine = corpo.arrangedSubviews.first { $0.accessibilityIdentifier == "patria.entra_nel_fronte" }
+        let origine = corpo.arrangedSubviews.first { $0.accessibilityIdentifier == "patria.campagne" }
         Fuoco.sposta(a: origine ?? etichettaData, perche: .schermataChiusa)
     }
 
-    /// La dichiarazione di conclusione della campagna, con l'esito e le conseguenze (05 §9.3):
-    /// voci in ordine fisso, una frase ciascuna; congedata, il fuoco torna in testa alla patria. Quando
-    /// l'ultima battaglia e la campagna hanno esiti opposti la prima voce ne dice il nesso (S33k; incarico 37).
-    private func mostraLaConclusione(_ esito: EsitoCampagna,
-                                     nesso: TraduttoreEventiCampagna.NessoDellaConclusione? = nil) {
+    /// Le dichiarazioni di conclusione dei fronti conclusi, una dopo l'altra (05 §9.3): voci in ordine fisso, una
+    /// frase ciascuna, e fra esse ciò che il fronte fa del territorio; congedata l'ultima il fuoco torna in testa
+    /// alla patria. Quando l'ultima battaglia e il fronte hanno esiti opposti la prima voce ne dice il nesso
+    /// (S33k; incarico 37). Qui arriva il fronte concluso il cui esito non era ancora in patria alla ripresa: di
+    /// norma la conclusione si dichiara nella schermata delle campagne, da cui si era entrati nel fronte.
+    private func mostraLeConclusioni(_ conclusi: [PartitaRegno.FronteConcluso]) {
+        guard let primo = conclusi.first else { return }
         let fase = stato?.fase ?? partita.valori.faseIniziale
         let schermata = SchermataResoconto(
-            voci: traduttore.dichiarazioneDiConclusione(esito, premi: partita.premi(per: esito), fase: fase,
-                                                        nesso: nesso),
+            voci: traduttore.dichiarazioneDiConclusione(primo.esito, premi: partita.premi(per: primo.esito), fase: fase,
+                                                        nesso: primo.nesso, territorio: primo.sorte),
             testi: testi, chiaveTitolo: "conclusione.titolo", chiaveCongedo: "conclusione.torna")
         schermata.modalPresentationStyle = .fullScreen
+        let restanti = Array(conclusi.dropFirst())
         // Congedata la dichiarazione il fuoco torna in testa, e la richiesta si conferma (RDA-192): sull'iPhone,
         // quasi una volta su due, VoiceOver la applicava su un comando in fondo. Attendere non serviva.
-        schermata.alTermine = { [weak self] in self?.portaIlFuocoInTesta() }
+        schermata.alTermine = { [weak self] in
+            if restanti.isEmpty { self?.portaIlFuocoInTesta() } else { self?.mostraLeConclusioni(restanti) }
+        }
         present(schermata, animated: false)
+    }
+
+    // MARK: - La difficoltà (progetto d'insieme §5.5; incarico 38)
+
+    /// La scelta del livello di difficoltà, d'inverno: una voce per livello, ciascuna con ciò che fa, e il
+    /// congedo. Vale dall'entrata dell'inverno seguente; l'annuncio lo dice, e la riga della patria cambia.
+    @objc private func cambiaLaDifficolta() {
+        let origine = corpo.arrangedSubviews.first { $0.accessibilityIdentifier == "patria.cambia_difficolta" }
+        var voci: [VocePannello] = partita.valori.difficolta.map { livello in
+            VocePannello(titolo: traduttore.voceDiDifficolta(livello), stile: .ordinaria) { [weak self] in
+                Fuoco.sposta(a: origine, perche: .schermataChiusa)
+                Task { await self?.esegui(.scegliDifficolta(livello: livello.identificatore)) }
+            }
+        }
+        voci.append(VocePannello(titolo: testi.frase("pannello.chiudi").testo, stile: .congedo) {
+            Fuoco.sposta(a: origine, perche: .schermataChiusa)
+        })
+        present(PannelloAzioni(titolo: testi.frase("patria.scegli_difficolta").testo, voci: voci), animated: false)
     }
 
     // MARK: - Registro, uscita, gesti (02 §6.6, §6.7)
@@ -671,11 +668,12 @@ final class SchermataPatria: UIViewController {
     func eseguiPerProva(_ comando: ComandoRegno) async { await esegui(comando) }
     func annullaSpesaPerProva() { annullaSpesa() }
     func azzeraSpesePerProva() { azzeraSpese() }
-    func apriLaCampagnaPerProva(sul fronte: IdentificatoreDati) async { await apriLaCampagna(sul: fronte) }
-    func tornatoDalFrontePerProva() async { await tornatoDalFronte() }
+    func apriLeCampagnePerProva() { apriLeCampagne() }
+    func tornatoDalleCampagnePerProva() async { await tornatoDalleCampagne() }
+    func cambiaLaDifficoltaPerProva() { cambiaLaDifficolta() }
     func informazioneDiStatoPerProva() -> String { informazioneDiStato() }
     var partitaPerProva: PartitaRegno { partita }
-    var campagnaPerProva: PartitaCampagna? { campagna }
+    var campagnePerProva: SchermataCampagne? { campagneAperte }
     var colonnaPerProva: UIStackView { colonna }
     var corpoPerProva: UIStackView { corpo }
     var sceltaPerProva: SchermataScelta? { sceltaAperta }

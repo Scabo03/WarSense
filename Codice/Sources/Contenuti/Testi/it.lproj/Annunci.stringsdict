@@ -873,7 +873,7 @@
   </dict>
   <key>campagna.conclusa_vittoria_dopo_battaglia_persa</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai perso la battaglia, ma la formazione avversaria ne esce con %1$#@atomi@ e rientra nel suo regno. L'avversario non ha più gruppi armati: hai vinto</string>
+    <key>NSStringLocalizedFormatKey</key><string>Fronte concluso: hai perso la battaglia, ma la formazione avversaria ne esce con %1$#@atomi@ e rientra nel suo regno. L'avversario non ha più gruppi armati: hai vinto</string>
     <key>atomi</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
@@ -884,7 +884,7 @@
   </dict>
   <key>campagna.conclusa_sconfitta_dopo_battaglia_vinta.maschile</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai vinto la battaglia, ma %1$@ ne esce con %2$#@atomi@ e rientra in patria. Non hai più gruppi armati: hai perso</string>
+    <key>NSStringLocalizedFormatKey</key><string>Fronte concluso: hai vinto la battaglia, ma %1$@ ne esce con %2$#@atomi@ e rientra in patria. Non hai più gruppi armati: hai perso</string>
     <key>atomi</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
@@ -895,7 +895,7 @@
   </dict>
   <key>campagna.conclusa_sconfitta_dopo_battaglia_vinta.femminile</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai vinto la battaglia, ma %1$@ ne esce con %2$#@atomi@ e rientra in patria. Non hai più gruppi armati: hai perso</string>
+    <key>NSStringLocalizedFormatKey</key><string>Fronte concluso: hai vinto la battaglia, ma %1$@ ne esce con %2$#@atomi@ e rientra in patria. Non hai più gruppi armati: hai perso</string>
     <key>atomi</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
@@ -906,7 +906,7 @@
   </dict>
   <key>campagna.conclusa_sconfitta_dopo_battaglia_vinta.maschile_plurale</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai vinto la battaglia, ma %1$@ ne escono con %2$#@atomi@ e rientrano in patria. Non hai più gruppi armati: hai perso</string>
+    <key>NSStringLocalizedFormatKey</key><string>Fronte concluso: hai vinto la battaglia, ma %1$@ ne escono con %2$#@atomi@ e rientrano in patria. Non hai più gruppi armati: hai perso</string>
     <key>atomi</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
@@ -917,7 +917,7 @@
   </dict>
   <key>campagna.conclusa_sconfitta_dopo_battaglia_vinta.femminile_plurale</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>Campagna conclusa: hai vinto la battaglia, ma %1$@ ne escono con %2$#@atomi@ e rientrano in patria. Non hai più gruppi armati: hai perso</string>
+    <key>NSStringLocalizedFormatKey</key><string>Fronte concluso: hai vinto la battaglia, ma %1$@ ne escono con %2$#@atomi@ e rientrano in patria. Non hai più gruppi armati: hai perso</string>
     <key>atomi</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
@@ -979,6 +979,138 @@
       <key>NSStringFormatValueTypeKey</key><string>d</string>
       <key>one</key><string>%2$d atomo, che non bastava a formare uno sciame,</string>
       <key>other</key><string>%2$d atomi, che non bastavano a formare uno sciame,</string>
+    </dict>
+  </dict>
+  <key>regno.unita_chiamata.maschile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ è chiamato sul %2$@: arriva al quartier generale fra %3$#@giornate@</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%3$d giornata</string>
+      <key>other</key><string>%3$d giornate</string>
+    </dict>
+  </dict>
+  <key>regno.unita_chiamata.femminile</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ è chiamata sul %2$@: arriva al quartier generale fra %3$#@giornate@</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%3$d giornata</string>
+      <key>other</key><string>%3$d giornate</string>
+    </dict>
+  </dict>
+  <key>regno.unita_chiamata.maschile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ sono chiamati sul %2$@: arrivano al quartier generale fra %3$#@giornate@</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%3$d giornata</string>
+      <key>other</key><string>%3$d giornate</string>
+    </dict>
+  </dict>
+  <key>regno.unita_chiamata.femminile_plurale</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%1$@ sono chiamate sul %2$@: arrivano al quartier generale fra %3$#@giornate@</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%3$d giornata</string>
+      <key>other</key><string>%3$d giornate</string>
+    </dict>
+  </dict>
+  <key>regno.fronte_aperto_dall_avversario</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>L'avversario marcia sul %1$@: vi arriva fra %3$#@giornate@. Il %2$@ è aperto: per difenderlo chiama le formazioni dalla patria, che impiegano lo stesso tempo</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%3$d giornata</string>
+      <key>other</key><string>%3$d giornate</string>
+    </dict>
+  </dict>
+  <key>campagne.gruppi_da_muovere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%#@gruppi@</string>
+    <key>gruppi</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%d gruppo da muovere</string>
+      <key>other</key><string>%d gruppi da muovere</string>
+    </dict>
+  </dict>
+  <key>campagne.avanti_di</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>È avanti di %1$#@giornate@ sul %2$@, il più indietro</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d giornata</string>
+      <key>other</key><string>%1$d giornate</string>
+    </dict>
+  </dict>
+  <key>campagne.bloccato</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Bloccato: è avanti di %1$#@giornate@ sul %2$@, che è rimasto indietro</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d giornata</string>
+      <key>other</key><string>%1$d giornate</string>
+    </dict>
+  </dict>
+  <key>campagne.fronti_aperti</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>%#@fronti@</string>
+    <key>fronti</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>Un fronte aperto</string>
+      <key>other</key><string>%d fronti aperti</string>
+    </dict>
+  </dict>
+  <key>campagna.bloccato_all_ingresso</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Fronte bloccato: è avanti di %1$#@giornate@ sul %2$@, che è rimasto indietro. Porta avanti quello, e questo si sblocca</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d giornata</string>
+      <key>other</key><string>%1$d giornate</string>
+    </dict>
+  </dict>
+  <key>campagna.vicino_al_blocco</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Questo fronte è avanti di %1$#@giornate@ sul %2$@: a %3$d si blocca</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d giornata</string>
+      <key>other</key><string>%1$d giornate</string>
+    </dict>
+  </dict>
+  <key>campagna.avversario_in_marcia</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>L'esercito avversario è in marcia: arriva fra %#@giornate@</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%d giornata</string>
+      <key>other</key><string>%d giornate</string>
     </dict>
   </dict>
 </dict></plist>

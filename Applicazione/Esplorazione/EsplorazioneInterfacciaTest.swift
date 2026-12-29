@@ -453,7 +453,7 @@ final class EsplorazioneInterfacciaTest: XCTestCase {
         let m = "mappa-\(formato)"
         esplora(m, massimo: 320)
 
-        attivaConVoiceOver(pulsante("Registro della campagna"), "apri il registro", schermata: m)
+        attivaConVoiceOver(pulsante("Registro del fronte"), "apri il registro", schermata: m)
         esplora("registro-\(formato)")
         attivaConVoiceOver(pulsante("Chiudi il registro"), "chiudi il registro", schermata: "registro-\(formato)")
 

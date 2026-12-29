@@ -185,22 +185,30 @@ public struct TraduttoreEventiRegno: Sendable {
     /// La riga di una formazione in patria (incarico 31): il nome — che è il soggetto, e che il
     /// giocatore ritrova uguale da un anno all'altro —, la categoria, i reparti, e DOVE VA: se parte
     /// per il fronte o resta in patria; per le reclute dell'inverno, dove e quando entrano.
-    /// `lavori`, d'inverno, aggiungono a ciascun reparto lo stato del suo miglioramento. `fronte`, a
-    /// campagna aperta, dice dov'è ADESSO la formazione partita (S29q, punto d; incarico 32): una
-    /// formazione già sul fronte dichiara la casella e i reparti che ha, una distrutta che non c'è più,
-    /// e soltanto quella che deve ancora arrivare parla al futuro. `condotta` è vero quando la campagna
-    /// dell'anno è già conclusa: chi doveva ancora arrivarvi resta in patria.
+    /// `lavori`, d'inverno, aggiungono a ciascun reparto lo stato del suo miglioramento. `fronti`, coi
+    /// fronti aperti, dicono dov'è ADESSO la formazione che è su uno di essi (S29q, punto d; incarico 32;
+    /// col mondo il fronte ha un nome, incarico 38): una formazione già sul fronte dichiara il fronte, la
+    /// casella e i reparti che ha, una distrutta che non c'è più; quella chiamata dalla patria è in viaggio, e
+    /// dice quando arriva; e soltanto la recluta che deve ancora maturare parla al futuro. `condotta` è vero
+    /// quando nessun fronte dell'anno è più aperto: chi doveva ancora arrivarvi resta in patria.
     public func formazione(_ formazione: FormazioneDelRegno, lavori: [LavoroOrdinato]? = nil,
-                           fronte: SituazioneDelFronte? = nil, condotta: Bool = false) -> String {
+                           fronti: [IdentificatoreDati: SituazioneDelFronte] = [:], condotta: Bool = false) -> String {
         let nome = testi.soggetto(.gruppo, formazione.nome)
         let categoria = testi.termine(formazione.categoria.chiaveCategoria).testo
-        if let fronte, formazione.parteConLaCampagna, !fronte.inArrivo.contains(formazione.nome) {
-            guard let presenza = fronte.sulFronte[formazione.nome] else {
-                return testi.frase("patria.formazione_perduta", soggetto: nome, categoria).testo
+        if let territorio = formazione.fronte, let situazione = fronti[territorio] {
+            let delFronte = self.fronte(territorio)
+            if let giorno = situazione.inViaggio[formazione.nome] {
+                return testi.frase("patria.formazione_in_viaggio", soggetto: nome, categoria,
+                                   composizione(formazione.composizione), delFronte, giorno).testo
             }
-            return testi.frase("patria.formazione_sul_fronte", soggetto: nome, categoria,
-                               composizione(presenza.composizione),
-                               presenza.casella.riga, presenza.casella.colonna).testo
+            if !situazione.inArrivo.contains(formazione.nome) {
+                guard let presenza = situazione.sulFronte[formazione.nome] else {
+                    return testi.frase("patria.formazione_perduta", soggetto: nome, categoria, delFronte).testo
+                }
+                return testi.frase("patria.formazione_sul_fronte", soggetto: nome, categoria,
+                                   composizione(presenza.composizione),
+                                   presenza.casella.riga, presenza.casella.colonna, delFronte).testo
+            }
         }
         let reparti: String
         if let lavori {
@@ -230,11 +238,11 @@ public struct TraduttoreEventiRegno: Sendable {
 
     /// Le forze in parole, una riga per unità: è ciò che la patria elenca.
     public func forze(_ forze: ForzeDelRegno, lavori: [LavoroOrdinato]? = nil,
-                      fronte: SituazioneDelFronte? = nil,
+                      fronti: [IdentificatoreDati: SituazioneDelFronte] = [:],
                       condotta: Bool = false) -> [(unita: IdentificatoreDati, testo: String)] {
         switch forze {
         case .sciami(let formazioni, _):
-            return formazioni.map { ($0.nome, formazione($0, lavori: lavori, fronte: fronte, condotta: condotta)) }
+            return formazioni.map { ($0.nome, formazione($0, lavori: lavori, fronti: fronti, condotta: condotta)) }
         }
     }
 
@@ -532,8 +540,8 @@ public struct TraduttoreEventiRegno: Sendable {
             return TestoLocalizzato(testo: testo, lingua: testi.lingua)
         case .unitaChiamata(let unita, let fronte, let giornate):
             return testi.frase("regno.unita_chiamata", soggetto: testi.soggetto(.gruppo, unita), self.fronte(fronte), giornate)
-        case .fronteApertoDallAvversario(let territorio):
-            return testi.frase("regno.fronte_aperto_dall_avversario", self.territorio(territorio), self.fronte(territorio))
+        case .fronteApertoDallAvversario(let territorio, let giornate):
+            return testi.frase("regno.fronte_aperto_dall_avversario", self.territorio(territorio), self.fronte(territorio), giornate)
         case .territoriCambiati(let presi, let perduti, let regnoVinto):
             // Una frase per fatto, in fila: il regno vinto per primo, se lo è; poi ogni territorio preso e
             // ogni territorio perduto. Con il regno vinto i territori presi sono tutti i suoi, e li dice quella frase.
@@ -735,6 +743,152 @@ public struct TraduttoreEventiRegno: Sendable {
         voci.append(premi.sonoVuote ? testi.frase("conclusione.nessun_premio").testo
                                     : testi.frase("conclusione.premio", elenco(premi, fase: fase)).testo)
         return voci
+    }
+
+    // MARK: - Il mondo nelle schermate (01 §5.6.10; 02 §6.5.4; progetto d'insieme §4; incarico 38)
+
+    /// Più frasi in fila, ciascuna chiusa dal punto tranne l'ultima: la forma delle righe della patria e della
+    /// schermata delle campagne, che sono elementi soli (02 §10.3).
+    private func inFila(_ frasi: [String]) -> String {
+        guard var testo = frasi.first else { return "" }
+        for frase in frasi.dropFirst() { testo = testi.frase("campagne.frasi", testo, frase).testo }
+        return testo
+    }
+
+    /// Chi comanda un territorio avversario, e la fama che ha (progetto d'insieme §5.4): «Lo comanda Ardan,
+    /// intraprendente».
+    public func comanda(_ ufficiale: UfficialeDelFronte) -> String {
+        testi.frase("campagne.comanda", testi.termine(ufficiale.chiaveDelNome).testo,
+                    testi.termine(ufficiale.fama.chiaveTesto).testo).testo
+    }
+
+    /// LA RIGA DI UN FRONTE APERTO (01 §5.6.10.1, §5.6.10.2): il fronte e la sua data; se lo ha aperto
+    /// l'avversario; quanti gruppi vi attendono un ordine, o che non vi è nessuno e chi è in viaggio; l'esercito
+    /// avversario ancora in marcia; e lo scarto dagli altri fronti — se è il più indietro, di quanto è avanti, o
+    /// che è bloccato e chi è rimasto indietro. `avantiDi` è quante giornate è avanti sul più arretrato degli
+    /// altri fronti aperti, col suo territorio; nullo se è il solo fronte aperto.
+    public func fronteAperto(_ territorio: IdentificatoreDati, attaccante: Parte, situazione: SituazioneDelFronte,
+                             avantiDi: (giornate: Int, indietro: IdentificatoreDati)?) -> String {
+        let nome = fronte(territorio)
+        var frasi: [String] = []
+        if let data = situazione.data {
+            frasi.append(testi.frase("campagne.fronte_aperto", nome, testi.termine(data.stagione.chiaveTesto).testo,
+                                     data.giorno, data.giornateOperative).testo)
+        } else {
+            frasi.append(testi.frase("patria.campagna_aperta", nome).testo)
+        }
+        if attaccante == .avversario { frasi.append(testi.frase("campagne.attaccato", self.territorio(territorio)).testo) }
+        if situazione.sulFronte.isEmpty {
+            frasi.append(testi.frase("campagne.nessuno_sul_fronte").testo)
+        } else if situazione.daMuovere > 0 {
+            frasi.append(testi.frase("campagne.gruppi_da_muovere", situazione.daMuovere).testo)
+        } else {
+            frasi.append(testi.frase("campagne.nessuno_da_muovere").testo)
+        }
+        if !situazione.inViaggio.isEmpty {
+            let voci = situazione.inViaggio.sorted { ($0.value, $0.key) < ($1.value, $1.key) }.map {
+                testi.frase("campagne.in_viaggio_voce", soggetto: testi.soggetto(.gruppo, $0.key), $0.value).testo
+            }
+            frasi.append(testi.frase("campagne.in_viaggio", voci.joined(separator: separatoreDiElenco)).testo)
+        }
+        if let arrivo = situazione.arrivoAvversario, let data = situazione.data, arrivo > data.giorno {
+            frasi.append(testi.frase("campagna.avversario_in_marcia", arrivo - data.giorno).testo)
+        }
+        if let avantiDi {
+            if situazione.bloccato {
+                frasi.append(testi.frase("campagne.bloccato", avantiDi.giornate, fronte(avantiDi.indietro)).testo)
+            } else if avantiDi.giornate > 0 {
+                frasi.append(testi.frase("campagne.avanti_di", avantiDi.giornate, fronte(avantiDi.indietro)).testo)
+            } else {
+                frasi.append(testi.frase("campagne.piu_indietro").testo)
+            }
+        }
+        return inFila(frasi)
+    }
+
+    /// LA RIGA DI UN FRONTE CONCLUSO nell'anno: com'è finito, e che cosa ha fatto del territorio.
+    public func fronteConcluso(_ concluso: FronteDellAnno, conIlMondo: Bool) -> String {
+        guard let esito = concluso.esito else { return testi.frase("patria.campagna_aperta", fronte(concluso.territorio)).testo }
+        let sorte = conIlMondo ? SorteDelTerritorio(concluso).map { self.sorte($0, di: concluso.territorio) } : nil
+        if esito.senzaDifesa == true {
+            return inFila([testi.frase("conclusione.senza_difesa", territorio(concluso.territorio)).testo] + (sorte.map { [$0] } ?? []))
+        }
+        let nome = fronte(esito.fronte)
+        let come: String
+        switch esito.modo {
+        case .inverno: come = testi.frase("patria.campagna_interrotta", nome).testo
+        case .annientamento, .presa:
+            come = testi.frase(esito.vinta ? "patria.campagna_vinta" : "patria.campagna_perduta", nome).testo
+        case .richiamo: come = testi.frase("patria.campagna_richiamata", nome).testo
+        }
+        return inFila([come] + (sorte.map { [$0] } ?? []))
+    }
+
+    /// I territori che il regno ha preso, in una frase: è ciò che la patria dice di ciò che possiede.
+    public func territoriPresi(_ presi: [IdentificatoreDati]) -> String {
+        presi.isEmpty ? testi.frase("patria.nessun_territorio").testo
+                      : testi.frase("patria.territori_presi", presi.map(territorio).joined(separator: separatoreDiElenco)).testo
+    }
+
+    /// LA RIGA DI UN TERRITORIO nella schermata delle campagne (progetto d'insieme §4.1, §4.2): di chi è, chi lo
+    /// comanda se è dell'avversario, che cosa rende, e come vi si arriva — o perché non lo si può ancora attaccare.
+    public func territorio(_ voce: FronteDelRegno, tuo: Bool, ufficiale: UfficialeDelFronte?, raggiungibile: Bool,
+                           fase: Fase) -> String {
+        let nome = territorio(voce.identificatore)
+        let rendita = elenco(Riserve(voce.rendita ?? [:]), fase: fase)
+        if tuo { return testi.frase("campagne.territorio_tuo", nome, rendita).testo }
+        var frasi: [String] = []
+        if let ufficiale {
+            frasi.append(testi.frase("campagne.territorio_avversario", nome, testi.termine(ufficiale.chiaveDelNome).testo,
+                                     testi.termine(ufficiale.fama.chiaveTesto).testo, rendita).testo)
+        } else {
+            frasi.append(testi.frase("campagne.territorio_avversario_senza_ufficiale", nome, rendita).testo)
+        }
+        if voce.daDove.isEmpty {
+            frasi.append(testi.frase("campagne.di_confine").testo)
+        } else {
+            // «il territorio del guado, il territorio dell'istmo o il territorio della pianura lunga».
+            var daDove = voce.daDove.map(territorio)
+            let ultimo = daDove.removeLast()
+            let elenco = daDove.isEmpty ? ultimo
+                : testi.frase("campagne.elenco_o", daDove.joined(separator: separatoreDiElenco), ultimo).testo
+            frasi.append(testi.frase(raggiungibile ? "campagne.vi_si_arriva" : "campagne.non_raggiungibile", elenco).testo)
+        }
+        return inFila(frasi)
+    }
+
+    /// LA VOCE DI UN TERRITORIO nella scelta del fronte da aprire: il territorio e la sua mappa, chi lo comanda,
+    /// e l'ultima notizia che se ne ha — è su questo che si sceglie (01 §5.9.1.7; progetto d'insieme §5.4).
+    public func territorioDaAttaccare(_ identificatore: IdentificatoreDati, righe: Int?, colonne: Int?,
+                                      ufficiale: UfficialeDelFronte?, notizia: Notizia?) -> String {
+        var frasi: [String] = []
+        if let righe, let colonne {
+            frasi.append(testi.frase("patria.territorio_voce", territorio(identificatore), righe, colonne).testo)
+        } else {
+            frasi.append(territorio(identificatore))
+        }
+        if let ufficiale { frasi.append(comanda(ufficiale)) }
+        if let notizia { frasi.append(self.notizia(notizia).testo) }
+        return inFila(frasi)
+    }
+
+    /// LA NOTIZIA DI UN TERRITORIO con chi lo comanda (progetto d'insieme §5.4): la notizia, e in coda l'ufficiale.
+    public func notizia(_ notizia: Notizia, ufficiale: UfficialeDelFronte?) -> String {
+        guard let ufficiale, !notizia.eDellaRiserva else { return self.notizia(notizia).testo }
+        return testi.frase("patria.notizia_con_ufficiale", self.notizia(notizia).testo,
+                           testi.termine(ufficiale.chiaveDelNome).testo, testi.termine(ufficiale.fama.chiaveTesto).testo).testo
+    }
+
+    /// LA VOCE DI UN LIVELLO DI DIFFICOLTÀ nella scelta (progetto d'insieme §5.5): il livello, e ciò che fa —
+    /// i centesimi della rendita dei suoi territori che il regno avversario riceve.
+    public func voceDiDifficolta(_ livello: LivelloDiDifficolta) -> String {
+        testi.frase("patria.difficolta_voce", difficolta(livello.identificatore),
+                    Int(livello.quotaEntrata.grezzo * 100 / Scalato.fattore)).testo
+    }
+
+    /// Il livello di difficoltà in corso, in una frase: «Difficoltà media».
+    public func difficoltaInCorso(_ livello: IdentificatoreDati) -> String {
+        testi.frase("patria.difficolta", difficolta(livello)).testo
     }
 
     /// Che cosa un fronte concluso fa del suo territorio (progetto d'insieme §4.4).
