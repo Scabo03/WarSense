@@ -25,7 +25,8 @@
   "soglia_del_contrattacco": 0.25,
   "ufficiale_della_riserva": "karsa",
   "riserva_iniziale": [
-   { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12] }, { "archetipo": "cavalleria_manovrata", "atomi": 6, "ripartizione": [6] } ] }
+   { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12] } ] },
+   { "categoria": "armato", "composizione": [ { "archetipo": "cavalleria_manovrata", "atomi": 6, "ripartizione": [6] } ] }
   ],
   "ufficiali": [
    { "fronte": "guado", "ufficiale": "ardan" },

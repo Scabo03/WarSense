@@ -410,8 +410,9 @@ final class CaricamentoRegnoTest: XCTestCase {
     func test_incarico_37_la_riserva_gli_ufficiali_il_viaggio_e_i_nomi_dell_avversario_si_caricano_e_i_guasti_sono_respinti() throws {
         let fabbrica = try carica { _ in }
         XCTAssertEqual(fabbrica.avversari.quotaRiserva, Scalato(millesimi: 500), "metà di ciò che il regno ha in armi")
-        XCTAssertEqual(fabbrica.avversari.riservaIniziale.count, 1)
-        XCTAssertEqual(fabbrica.avversari.riservaIniziale.first?.composizione.reduce(0) { $0 + $1.atomi }, 36)
+        // Due formazioni (incarico 38): il corpo che attacca e la guardia che tiene il campo; trentasei atomi
+        // in tutto, come quando era una sola.
+        XCTAssertEqual(fabbrica.avversari.riservaIniziale.map { $0.composizione.reduce(0) { $0 + $1.atomi } }, [30, 6])
         XCTAssertEqual(fabbrica.avversari.ufficiali.map(\.fronte), ["guado", "istmo", "pianura_lunga", "selva", "capitale"],
                        "un ufficiale per territorio: i tre confini, l'interno, la capitale (incarico 38)")
         XCTAssertEqual(fabbrica.avversari.ufficiale(del: "guado"), "ardan")

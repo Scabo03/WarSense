@@ -157,6 +157,44 @@ final class StrategaDiFronteTest: XCTestCase {
         }
     }
 
+    /// IL FRONTE CHE HA APERTO L'AVVERSARIO (progetto d'insieme §5.3; incarico 38): il gruppo armato minore
+    /// tiene il campo e gli altri marciano sul quartier generale del giocatore; l'ULTIMO gruppo armato rimasto
+    /// è la guardia, e non esce a perdere il campo a chi lo aggira.
+    func test_incarico_38_in_offensiva_il_minore_tiene_il_campo_e_l_ultimo_gruppo_armato_non_lo_lascia() throws {
+        func contrattacco(_ avversario: [ScenarioCampagna.GruppoIniziale]) throws -> StatoCampagna {
+            try FabbricaCampagna.crea(
+                scenario: ScenarioCampagna(mappa: "fronte_guado", gruppiGiocatore: [armato(mio, 12)], gruppiAvversario: avversario,
+                                           calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: 30),
+                                           regole: RegoleDiCampagna(giornatePerLaPresa: 3, edizione: RegoleDiCampagna.edizioneCorrente,
+                                                                    ufficiale: "karsa", attaccante: .avversario)),
+                valori: valoriCampagna, archetipiNoti: Set(valori.archetipi.keys))
+        }
+        // In due: il corpo, accanto al campo, marcia verso il quartier generale del giocatore; la guardia resta.
+        let base = try contrattacco([armato(suo, 6)])
+        let accanto = try casella(a: 1, da: suo, verso: mio, base)
+        let inDue = try contrattacco([armato(suo, 6), armato(accanto, 12)])
+        let guardia = try XCTUnwrap(suoi(inDue).first { $0.posizione == suo })
+        let corpo = try XCTUnwrap(suoi(inDue).first { $0.posizione == accanto })
+        XCTAssertEqual(try scelta(inDue, guardia).compito, .presidio)
+        XCTAssertNil(destinazione(try scelta(inDue, guardia).comando))
+        let delCorpo = try scelta(inDue, corpo)
+        XCTAssertEqual(delCorpo.compito, .offensiva)
+        let meta = try XCTUnwrap(destinazione(delCorpo.comando), "il corpo marcia: \(delCorpo.comando)")
+        XCTAssertLessThan(inDue.griglia.distanza(meta, mio), inDue.griglia.distanza(accanto, mio), "verso il quartier generale del giocatore")
+        // Da solo sul campo: lo tiene. Fino all'incarico 38 usciva all'offensiva, e il campo restava vuoto.
+        let solo = try contrattacco([armato(suo, 12)])
+        let ultimo = suoi(solo)[0]
+        XCTAssertEqual(try scelta(solo, ultimo).compito, .presidio, "l'ultimo gruppo armato è la guardia")
+        XCTAssertNil(destinazione(try scelta(solo, ultimo).comando))
+        // Da solo e fuori dal campo: vi torna.
+        let fuori = try casella(a: 2, da: suo, verso: mio, base)
+        let lontano = try contrattacco([armato(fuori, 12)])
+        let rientra = try scelta(lontano, suoi(lontano)[0])
+        XCTAssertEqual(rientra.compito, .rientro)
+        let ritorno = try XCTUnwrap(destinazione(rientra.comando), "torna al campo: \(rientra.comando)")
+        XCTAssertLessThan(lontano.griglia.distanza(ritorno, suo), lontano.griglia.distanza(fuori, suo))
+    }
+
     /// Se nessuno sta sul quartier generale, vi torna il gruppo armato che arriva prima; gli altri fanno ciò
     /// che l'ufficiale vuole da loro.
     func test_progetto_5_3_il_quartier_generale_vuoto_si_ripresidia() throws {

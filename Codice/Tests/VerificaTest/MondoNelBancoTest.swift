@@ -309,9 +309,9 @@ final class MondoNelBancoTest: XCTestCase {
         let insieme = try attacchiPerAnno([Forzatura(punto: .secondoFronte, valore: "insieme")])
         XCTAssertGreaterThanOrEqual(insieme.max() ?? 0, 2)
         // LA GUARDIA IN DIFESA è una scelta che il profilo può fare, e che il bivio `guardia_in_difesa` misura.
-        // Nessun profilo la impone. Sul piano intero (`scripts/bilanciamento.py corri`, incarico 38) chi difendendo
-        // lascia una guardia al quartier generale respinge MENO contrattacchi: il metodico 52,5 su cento con una
-        // guardia contro 71,8 senza, il principiante 17,2 contro 21,8. Ogni profilo difende dunque come attacca.
+        // Nessun profilo la impone. Sul piano intero (`scripts/bilanciamento.py base`, incarico 38) chi difendendo
+        // lascia una guardia al quartier generale non respinge più contrattacchi: il metodico 58,4 su cento con
+        // una guardia contro 74,5 senza, il principiante 20,4 contro 20,2. Ogni profilo difende dunque come attacca.
         func perduti(_ guardie: String) throws -> (perduti: Int, difese: Int) {
             let d = difese(try fronti([Forzatura(punto: .guardieInDifesa, valore: guardie)], profilo: "principiante"))
             return (d.filter { $0.territorioEsito == MotoreDelleCorse.perduto }.count, d.count)

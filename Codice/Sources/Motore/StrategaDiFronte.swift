@@ -205,10 +205,11 @@ public struct StrategaDiFronte: Sendable {
             // assaltano quando non si vedono in inferiorità, o quando l'ufficiale è di quelli che assaltano
             // comunque; altrimenti gli stanno accanto, e chi vi è dentro resta tagliato dai rifornimenti.
             if s.offensiva {
-                // LA GUARDIA DEL CAMPO: con più di un gruppo armato il minore tiene il proprio quartier generale,
-                // e vi torna se ne è fuori; con uno solo attacca, e il campo resta a chi lo aggira.
-                if armati.count >= 2,
-                   let guardia = armati.min(by: { (vista.volumi[$0.id] ?? 0, $0.id) < (vista.volumi[$1.id] ?? 0, $1.id) }),
+                // LA GUARDIA DEL CAMPO: il gruppo armato minore tiene il proprio quartier generale, e vi torna se
+                // ne è fuori. L'ULTIMO gruppo armato rimasto È la guardia: distrutto il corpo che attaccava, non
+                // esce a perdere il campo a chi lo aggira — fino all'incarico 38 usciva, e il contrattacco si
+                // respingeva entrando in un campo vuoto.
+                if let guardia = armati.min(by: { (vista.volumi[$0.id] ?? 0, $0.id) < (vista.volumi[$1.id] ?? 0, $1.id) }),
                    guardia.id == gruppo.id {
                     if gruppo.posizione == qg { return Scelta(compito: .presidio, comando: tieni(gruppo)) }
                     if let comando = passo(gruppo, verso: qg, evitando: minacce) ?? passo(gruppo, verso: qg) {

@@ -796,15 +796,19 @@ public struct MotoreRegno: Sendable {
 
     /// IL CONTRATTACCO che il governo avversario apre con questa primavera, se ne apre uno (progetto d'insieme
     /// §5.2): il territorio che il giocatore ha preso per ultimo, purché la riserva che può muovere non sia
-    /// sotto la soglia della dottrina — una quota di tutto ciò che il regno ha in armi. Funzione dello stato
-    /// e dei valori, senza alcuna estrazione.
+    /// sotto la soglia della dottrina — una quota di tutto ciò che il regno ha in armi — e purché abbia in
+    /// armi almeno DUE unità: una va all'attacco e una resta a guardia del campo. Con una sola il campo
+    /// restava vuoto a chi lo aggirava, e il contrattacco si respingeva senza combattere (misura
+    /// dell'incarico 38: da 30 a 88 prese senza battaglia per profilo). Funzione dello stato e dei valori,
+    /// senza alcuna estrazione.
     public func contrattacco(_ stato: StatoRegno) -> IdentificatoreDati? {
         guard haIlMondo, let avversario = stato.regnoAvversario, !avversario.eVinto,
               let soglia = valori.avversari.sogliaDelContrattacco, valori.giornateDiViaggio != nil,
               let territorio = stato.territoriPresi?.last, fronti[territorio] != nil else { return nil }
-        let riserva = Int64(avversario.riservaChePuoAccorrere.consistenzaInArmi.misura)
+        let inArmi = avversario.riservaChePuoAccorrere.consistenzaInArmi
+        let riserva = Int64(inArmi.misura)
         let totale = Int64(avversario.regno.forze.consistenzaInArmi.misura)
-        guard riserva > 0, riserva * Scalato.fattore >= soglia.grezzo * totale else { return nil }
+        guard inArmi.unita >= 2, riserva > 0, riserva * Scalato.fattore >= soglia.grezzo * totale else { return nil }
         return territorio
     }
 

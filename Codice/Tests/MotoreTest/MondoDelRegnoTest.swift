@@ -436,6 +436,36 @@ final class MondoDelRegnoTest: XCTestCase {
         XCTAssertNil(motore.contrattacco(try motore.statoIniziale()))
     }
 
+    /// Il governo contrattacca soltanto se può lasciare una guardia al campo: con tutta la riserva in una sola
+    /// unità, per quanto grande, il campo resterebbe vuoto a chi lo aggira (misura dell'incarico 38).
+    func test_incarico_38_il_governo_non_contrattacca_con_una_sola_unita_in_armi() throws {
+        var stato = try colGuadoPreso()
+        var avversario = try XCTUnwrap(stato.regnoAvversario)
+        let dellaRiserva = Set(avversario.riserva.nomiDelleUnita)
+        let armate = avversario.regno.forze.formazioni.filter { dellaRiserva.contains($0.nome) && $0.categoria.eArmata }
+        XCTAssertGreaterThanOrEqual(armate.count, 2, "di fabbrica la riserva ha il corpo e la guardia")
+        XCTAssertEqual(motore.contrattacco(stato), "guado")
+        let prima = avversario.riservaChePuoAccorrere.consistenzaInArmi
+        // Tutta quella forza in una sola unità: la soglia è superata come prima, e nessuno farebbe la guardia.
+        avversario.regno.forze = .sciami(formazioni: avversario.regno.forze.formazioni.compactMap { formazione in
+            guard armate.contains(where: { $0.nome == formazione.nome }) else { return formazione }
+            guard formazione.nome == armate[0].nome else { return nil }
+            var unica = formazione
+            unica.composizione = armate.flatMap(\.composizione)
+            return unica
+        }, prossimoNome: 0)
+        // Nessuna leva in corso: in primavera non nasce una seconda unità.
+        avversario.regno.lavori = []
+        stato.regnoAvversario = avversario
+        let dopo = avversario.riservaChePuoAccorrere.consistenzaInArmi
+        XCTAssertEqual(dopo.misura, prima.misura, "la forza è la stessa")
+        XCTAssertEqual(dopo.unita, 1)
+        XCTAssertNil(motore.contrattacco(stato), "una sola unità in armi non lascia una guardia: nessun contrattacco")
+        let eventi = avanti(.prosegui, &stato)
+        XCTAssertTrue(stato.frontiAperti.isEmpty)
+        XCTAssertFalse(eventi.contains { if case .fronteApertoDallAvversario = $0 { return true } else { return false } })
+    }
+
     func test_progetto_4_4_1_il_contrattacco_vinto_toglie_il_territorio_e_la_riserva_lo_presidia() throws {
         var stato = try colGuadoPreso()
         avanti(.prosegui, &stato)

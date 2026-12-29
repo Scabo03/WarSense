@@ -1,0 +1,11 @@
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.171 (0.171) seconds
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.017 (0.017) seconds
+	 Executed 2 tests, with 7 failures (0 unexpected) in 0.188 (0.188) seconds
+	 Executed 2 tests, with 7 failures (0 unexpected) in 0.188 (0.189) seconds
+Codice/Tests/MotoreTest/MondoDelRegnoTest.swift:461: error: -[MotoreTest.MondoDelRegnoTest test_incarico_38_il_governo_non_contrattacca_con_una_sola_unita_in_armi] : XCTAssertNil failed: "guado" - una sola unità in armi non lascia una guardia: nessun contrattacco
+Codice/Tests/MotoreTest/MondoDelRegnoTest.swift:463: error: -[MotoreTest.MondoDelRegnoTest test_incarico_38_il_governo_non_contrattacca_con_una_sola_unita_in_armi] : XCTAssertTrue failed
+Codice/Tests/MotoreTest/MondoDelRegnoTest.swift:464: error: -[MotoreTest.MondoDelRegnoTest test_incarico_38_il_governo_non_contrattacca_con_una_sola_unita_in_armi] : XCTAssertFalse failed
+Codice/Tests/MotoreTest/StrategaDiFronteTest.swift:187: error: -[MotoreTest.StrategaDiFronteTest test_incarico_38_in_offensiva_il_minore_tiene_il_campo_e_l_ultimo_gruppo_armato_non_lo_lascia] : XCTAssertEqual failed: ("Optional(Motore.StrategaDiFronte.Compito.offensiva)") is not equal to ("Optional(Motore.StrategaDiFronte.Compito.presidio)") - l'ultimo gruppo armato è la guardia
+Codice/Tests/MotoreTest/StrategaDiFronteTest.swift:188: error: -[MotoreTest.StrategaDiFronteTest test_incarico_38_in_offensiva_il_minore_tiene_il_campo_e_l_ultimo_gruppo_armato_non_lo_lascia] : XCTAssertNil failed: "Cella(riga: 1, colonna: 5)"
+Codice/Tests/MotoreTest/StrategaDiFronteTest.swift:193: error: -[MotoreTest.StrategaDiFronteTest test_incarico_38_in_offensiva_il_minore_tiene_il_campo_e_l_ultimo_gruppo_armato_non_lo_lascia] : XCTAssertEqual failed: ("Optional(Motore.StrategaDiFronte.Compito.offensiva)") is not equal to ("Optional(Motore.StrategaDiFronte.Compito.rientro)")
+Codice/Tests/MotoreTest/StrategaDiFronteTest.swift:195: error: -[MotoreTest.StrategaDiFronteTest test_incarico_38_in_offensiva_il_minore_tiene_il_campo_e_l_ultimo_gruppo_armato_non_lo_lascia] : XCTAssertLessThan failed: ("3") is not less than ("2")
