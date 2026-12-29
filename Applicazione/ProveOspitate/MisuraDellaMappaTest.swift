@@ -72,9 +72,8 @@ final class MisuraDellaMappaTest: XCTestCase {
             return LettoreAccessibilita.ordineDiLettura(radice: patria.view as Any)
                 .contains { LettoreAccessibilita.etichetta(di: $0) == "Riserve" }
         }
-        await patria.apriLaCampagnaPerProva(sul: "guado")
-        try await attendi("si entra nel fronte") { patria.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(patria.presentedViewController as? SchermataMappaCampagna)
+        // Dalla patria alle campagne, e da lì nel fronte: la via per cui la apre chi gioca (incarico 38).
+        let (_, mappa) = try await FlussoDelMondo.apriUnFronte(da: patria, su: "guado")
         try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty && mappa.statoPerProva != nil }
         finestra.layoutIfNeeded()
         return (mappa, finestra)
@@ -84,8 +83,13 @@ final class MisuraDellaMappaTest: XCTestCase {
         finestra.frame = CGRect(origin: .zero, size: misura)
         finestra.setNeedsLayout()
         finestra.layoutIfNeeded()
-        finestra.rootViewController?.presentedViewController?.view.setNeedsLayout()
-        finestra.rootViewController?.presentedViewController?.view.layoutIfNeeded()
+        // Tutta la catena delle schermate presentate: la patria, le campagne, e sopra la mappa (incarico 38).
+        var presentata = finestra.rootViewController?.presentedViewController
+        while let schermata = presentata {
+            schermata.view.setNeedsLayout()
+            schermata.view.layoutIfNeeded()
+            presentata = schermata.presentedViewController
+        }
     }
 
     private func scorrimento(di mappa: SchermataMappaCampagna) throws -> UIScrollView {

@@ -344,25 +344,32 @@ final class PatriaTest: XCTestCase {
         ])
     }
 
-    // MARK: - La campagna aperta dalla patria (RDA-162, RDA-164)
+    // MARK: - Il fronte aperto dalle campagne (RDA-162, RDA-164; 01 §5.6.10; incarico 38)
 
-    func test_la_campagna_si_apre_dalla_patria_dichiara_la_stagione_e_torna_in_patria() async throws {
+    /// Fino alla build 37 la campagna dell'anno si apriva dalla patria. Col mondo (progetto d'insieme §4.3.1;
+    /// incarico 38) la patria porta alla schermata delle campagne, e da lì si apre un fronte contro un
+    /// territorio e vi si entra: sono i tre livelli di 01 §5.6.10.
+    func test_il_fronte_si_apre_dalle_campagne_dichiara_la_stagione_e_torna_alle_campagne() async throws {
         let (schermata, ambiente) = try await patria()
-        try premi("Apri un fronte", in: schermata)
-        try await attendi("si apre la scelta del fronte") { schermata.presentedViewController is PannelloAzioni }
-        let pannello = try XCTUnwrap(schermata.presentedViewController as? PannelloAzioni)
-        XCTAssertEqual(pannello.titolo, "Su quale fronte?")
+        try premi("Campagne", in: schermata)
+        let campagne = try await FlussoDelMondo.campagne(da: schermata)
+        try premi("Apri un fronte", in: campagne)
+        try await attendi("si apre la scelta del territorio") { campagne.presentedViewController is PannelloAzioni }
+        let pannello = try XCTUnwrap(campagne.presentedViewController as? PannelloAzioni)
+        XCTAssertEqual(pannello.titolo, "Contro quale territorio?")
+        // I tre confini: all'interno e alla capitale non si arriva ancora (progetto d'insieme §4.2). Ogni voce
+        // dice la mappa e chi comanda il territorio, con la fama che ha (§5.4): le notizie non sono ancora
+        // arrivate, e non le dice.
         XCTAssertEqual(pannello.voci.map(\.titolo), [
-            "fronte del guado, mappa 8 per 8", "fronte dell'istmo, mappa 6 per 6",
-            "fronte della pianura lunga, mappa 10 per 10", "Chiudi il pannello"])
+            "Il territorio del guado, mappa 8 per 8. Lo comanda Ardan, intraprendente",
+            "Il territorio dell'istmo, mappa 6 per 6. Lo comanda Velko, prudente",
+            "Il territorio della pianura lunga, mappa 10 per 10. Lo comanda Tisa, irruente",
+            "Chiudi il pannello"])
         pannello.dismiss(animated: false)
-        try await attendi("il pannello si chiude") { schermata.presentedViewController == nil }
+        try await attendi("il pannello si chiude") { campagne.presentedViewController == nil }
 
         ambiente.segnali.azzeraAnnunciPronunciati()
-        await schermata.apriLaCampagnaPerProva(sul: "istmo")
-        try await attendi("si entra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
-        try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty }
+        let mappa = try await FlussoDelMondo.apriUnFronte(dalle: campagne, su: "istmo")
         let stato = try XCTUnwrap(mappa.statoPerProva)
         XCTAssertEqual(stato.calendario, CalendarioDiCampagna(anno: 1, giornatePerStagione: 30))
         XCTAssertEqual(stato.gruppi(di: .giocatore).count, 5, "partono tutte le formazioni del regno")
@@ -371,7 +378,7 @@ final class PatriaTest: XCTestCase {
                        ["corvo", "lupo", "falco", "orso", "cervo"])
         XCTAssertTrue(ambiente.segnali.annunciPronunciati.map(\.testo).contains("Aperto il fronte dell'istmo"))
         // Il comando d'uscita dice dove porta, e l'informazione di stato dichiara la data.
-        XCTAssertTrue(lettura(mappa).contains("Torna in patria"))
+        XCTAssertTrue(lettura(mappa).contains("Torna alle campagne"))
         XCTAssertFalse(lettura(mappa).contains("Torna all'inizio"))
         ambiente.segnali.azzeraAnnunciPronunciati()
         XCTAssertTrue(mappa.accessibilityPerformMagicTap())
@@ -382,34 +389,42 @@ final class PatriaTest: XCTestCase {
         XCTAssertEqual(stato.regole?.ufficiale, "velko")
         XCTAssertEqual(stato.regole?.edizione, RegoleDiCampagna.edizioneCorrente)
 
-        // Una giornata, poi il ritorno in patria: la data è quella del fronte.
+        // Una giornata, poi il ritorno alle campagne: la riga del fronte dice la sua data.
         mappa.chiudiGiornataPerProva()
         try await attendi("la giornata si chiude") { mappa.statoPerProva?.giorno == 2 }
         mappa.dismiss(animated: false)
-        await schermata.tornatoDalFrontePerProva()
+        await campagne.tornatoPerProva(dal: "istmo")
+        let delleCampagne = lettura(campagne)
+        XCTAssertTrue(delleCampagne.contains { $0.hasPrefix("Aperto il fronte dell'istmo: primavera, giorno 2 di 90") }, "\(delleCampagne)")
+        XCTAssertTrue(delleCampagne.contains("Entra nel fronte dell'istmo"))
+        XCTAssertTrue(delleCampagne.contains("Chiama una formazione sul fronte dell'istmo"))
+        // E in patria: la data è quella del fronte, il fronte è nei fronti dell'anno, e l'inverno non si attende.
+        try await FlussoDelMondo.tornaInPatria(dalle: campagne, patria: schermata)
+        try await attendi("la patria si rilegge") { self.lettura(schermata).contains("Anno 1, primavera, giorno 2 di 90") }
         let letta = lettura(schermata)
-        XCTAssertTrue(letta.contains("Anno 1, primavera, giorno 2 di 90"), "\(letta)")
-        XCTAssertTrue(letta.contains("Aperto il fronte dell'istmo"))
-        XCTAssertTrue(letta.contains("Entra nel fronte dell'istmo"))
-        XCTAssertFalse(letta.contains("Apri un fronte"))
-        XCTAssertFalse(letta.contains("Attendi l'inverno"), "l'inverno non arriva finché la campagna dura")
+        XCTAssertTrue(letta.contains("Un fronte aperto"), "\(letta)")
+        XCTAssertTrue(letta.contains { $0.hasPrefix("Aperto il fronte dell'istmo: primavera, giorno 2 di 90") }, "\(letta)")
+        XCTAssertTrue(letta.contains("Campagne"))
+        ambiente.segnali.azzeraAnnunciPronunciati()
+        try premi("Attendi l'inverno", in: schermata)
+        try await attendi("il rifiuto si annuncia") { !ambiente.segnali.annunciPronunciati.isEmpty }
+        XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo), ["c'è un fronte aperto"],
+                       "l'inverno non arriva finché un fronte è aperto")
+        XCTAssertTrue(lettura(schermata).contains("Anno 1, primavera, giorno 2 di 90"))
 
-        // La ripresa dal giornale: il regno dichiara la campagna aperta e la ritrova allo stesso giorno.
+        // La ripresa dal giornale: il regno dichiara il fronte aperto e lo ritrova allo stesso giorno.
         let ripresa = SchermataPatria(partita: try await PartitaRegno(riprendi: ambiente))
         monta(ripresa)
-        try await attendi("la patria ripresa si carica") { self.lettura(ripresa).contains("Entra nel fronte dell'istmo") }
-        XCTAssertTrue(lettura(ripresa).contains("Anno 1, primavera, giorno 2 di 90"))
-        let giornoRipreso = await ripresa.campagnaPerProva?.stato.giorno
+        try await attendi("la patria ripresa si carica") { self.lettura(ripresa).contains("Anno 1, primavera, giorno 2 di 90") }
+        XCTAssertTrue(lettura(ripresa).contains { $0.hasPrefix("Aperto il fronte dell'istmo: primavera, giorno 2 di 90") })
+        let giornoRipreso = await (try FlussoDelMondo.partita(delFronte: "istmo", in: ripresa.partitaPerProva)).stato.giorno
         XCTAssertEqual(giornoRipreso, 2)
     }
 
-    func test_la_campagna_che_l_inverno_conclude_torna_con_la_dichiarazione_e_il_bilancio_ne_nasce() async throws {
+    func test_il_fronte_che_l_inverno_conclude_torna_con_la_dichiarazione_e_il_bilancio_ne_nasce() async throws {
         let ambiente = try ambienteConStagioniDiUnaGiornata()
         let (schermata, _) = try await patria(ambiente)
-        await schermata.apriLaCampagnaPerProva(sul: "pianura_lunga")
-        try await attendi("si entra nel fronte") { schermata.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
-        try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty }
+        let (campagne, mappa) = try await FlussoDelMondo.apriUnFronte(da: schermata, su: "pianura_lunga")
         XCTAssertEqual(mappa.statoPerProva?.calendario?.ultimaGiornata, 3)
 
         ambiente.segnali.azzeraAnnunciPronunciati()
@@ -425,35 +440,45 @@ final class PatriaTest: XCTestCase {
         XCTAssertTrue(annunci.contains("Nuova stagione: autunno"))
         XCTAssertTrue(annunci.contains("È arrivato l'inverno: il fronte è concluso, senza vincitore"))
 
-        // La mappa si chiude da sé e la patria mostra la dichiarazione di conclusione (05 §9.3).
-        try await attendi("compare la dichiarazione di conclusione") { schermata.presentedViewController is SchermataResoconto }
-        let dichiarazione = try XCTUnwrap(schermata.presentedViewController as? SchermataResoconto)
+        // La mappa si chiude da sé e la schermata delle campagne mostra la dichiarazione di conclusione (05 §9.3):
+        // fra l'esito e la durata dice ciò che il fronte ha fatto del territorio (progetto d'insieme §4.4).
+        try await attendi("compare la dichiarazione di conclusione") { campagne.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(campagne.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
         XCTAssertEqual(lettura(dichiarazione), [
-            "Campagna conclusa",
+            "Fronte concluso",
             "L'inverno ha interrotto la guerra sul fronte della pianura lunga: nessun vincitore",
+            "Il territorio della pianura lunga resta all'avversario",
             "Durata: 3 giornate",
             "Battaglie vinte: 0. Battaglie perse: 0",
             "Rientrano in patria: 5 formazioni",
             "Nessun premio: quest'inverno arriva la sola rendita",
-            "Torna in patria",
+            "Torna alle campagne",
         ])
-        // Lo slot della campagna ha esaurito il suo compito: l'esito vive nel giornale del regno.
-        XCTAssertFalse(FileManager.default.fileExists(atPath: PartitaRegno.cartellaCampagna.path))
+        // Lo slot del fronte ha esaurito il suo compito: l'esito vive nel giornale del regno.
+        XCTAssertFalse(FileManager.default.fileExists(atPath: PartitaRegno.cartella(delFronte: "pianura_lunga").path))
 
         // La dichiarazione prende il fuoco sul proprio titolo, alla comparsa (02 §2.9; incarico 32).
         try await attendi("il fuoco va sul titolo della dichiarazione") {
-            Fuoco.registro.last == .schermataAperta && (Fuoco.ultimoBersaglio as? UILabel)?.text == "Campagna conclusa"
+            Fuoco.registro.last == .schermataAperta && (Fuoco.ultimoBersaglio as? UILabel)?.text == "Fronte concluso"
         }
         Fuoco.azzeraRegistro()
         dichiarazione.chiudiTuttoPerProva()
-        try await attendi("si torna in patria") { schermata.presentedViewController == nil }
-        let letta = lettura(schermata)
-        XCTAssertTrue(letta.contains("Anno 1, autunno"), "\(letta)")
-        XCTAssertTrue(letta.contains("Campagna sul fronte della pianura lunga interrotta dall'inverno, senza vincitore"))
-        XCTAssertTrue(letta.contains("Attendi l'inverno"))
-        XCTAssertFalse(letta.contains("Apri un fronte"), "la campagna dell'anno è già stata condotta")
+        try await attendi("si torna alle campagne") { campagne.presentedViewController == nil }
+        // Congedata la dichiarazione il fuoco torna in testa alla schermata delle campagne.
         try await attendi("il fuoco torna in testa") { Fuoco.registro == [.schermataAperta] }
+        XCTAssertEqual((Fuoco.ultimoBersaglio as? UILabel)?.text, "Campagne")
+        let delleCampagne = lettura(campagne)
+        XCTAssertTrue(delleCampagne.contains("Interrotto dall'inverno il fronte della pianura lunga, senza vincitore. "
+                                             + "Il territorio della pianura lunga resta all'avversario"), "\(delleCampagne)")
+        XCTAssertFalse(delleCampagne.contains("Entra nel fronte della pianura lunga"))
+
+        try await FlussoDelMondo.tornaInPatria(dalle: campagne, patria: schermata)
+        try await attendi("la patria si rilegge") { self.lettura(schermata).contains("Anno 1, autunno") }
+        let letta = lettura(schermata)
+        XCTAssertTrue(letta.contains("Interrotto dall'inverno il fronte della pianura lunga, senza vincitore. "
+                                     + "Il territorio della pianura lunga resta all'avversario"), "\(letta)")
+        XCTAssertTrue(letta.contains("Attendi l'inverno"))
 
         // L'inverno: il bilancio nasce dall'esito — qui, senza vittorie, la sola rendita.
         try premi("Attendi l'inverno", in: schermata)
@@ -465,28 +490,35 @@ final class PatriaTest: XCTestCase {
         XCTAssertEqual(Array(lettura(registro).dropFirst().filter { !$0.contains(": Sul fronte ") && !$0.contains(": In riserva, ") }.prefix(3)), [
             "Anno 1, inverno: prelevato il mantenimento dell'esercito, monete di bronzo 75",
             "Anno 1, inverno: comincia l'inverno e arriva l'entrata dell'anno",
-            "Anno 1, autunno: campagna sul fronte della pianura lunga interrotta dall'inverno",
+            "Anno 1, autunno: interrotto dall'inverno il fronte della pianura lunga",
         ])
     }
 
-    func test_la_campagna_conclusa_a_gioco_chiuso_porta_l_esito_in_patria_alla_ripresa() async throws {
+    func test_il_fronte_concluso_a_gioco_chiuso_porta_l_esito_in_patria_alla_ripresa() async throws {
         let ambiente = try ambienteConStagioniDiUnaGiornata()
         let regno = try await PartitaRegno(nuovo: ambiente)
-        let aperta = try await regno.apriCampagna(fronte: "pianura_lunga")
+        let aperta = try await regno.apriFronte(su: "pianura_lunga")
         let campagna = try XCTUnwrap(aperta.campagna)
         for _ in 1...3 { try await campagna.chiudiGiornata() }
         let conclusa = await campagna.stato.conclusione
         XCTAssertNotNil(conclusa)
         // Il gioco si chiude qui: il fronte è concluso nel suo giornale, l'esito non è in patria.
         let statoPrima = await regno.stato
-        XCTAssertEqual(statoPrima.campagna.fronteAperto, "pianura_lunga")
+        XCTAssertEqual(statoPrima.frontiAperti.map(\.territorio), ["pianura_lunga"])
 
+        // Alla ripresa la patria porta l'esito nel regno e lo dichiara: è la sola conclusione che si dichiara
+        // in patria e non nella schermata delle campagne, da cui di norma si entra nel fronte.
         let ripresa = SchermataPatria(partita: try await PartitaRegno(riprendi: ambiente))
         monta(ripresa)
         try await attendi("alla ripresa compare la dichiarazione") { ripresa.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(ripresa.presentedViewController as? SchermataResoconto)
+        dichiarazione.loadViewIfNeeded()
+        XCTAssertEqual(lettura(dichiarazione).first, "Fronte concluso")
+        XCTAssertEqual(lettura(dichiarazione).last, "Torna in patria")
         let statoDopo = await ripresa.partitaPerProva.stato
-        XCTAssertEqual(statoDopo.campagna.esito?.modo, .inverno)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: PartitaRegno.cartellaCampagna.path))
+        XCTAssertTrue(statoDopo.frontiAperti.isEmpty)
+        XCTAssertEqual(statoDopo.frontiDellAnno.map { $0.esito?.modo }, [.inverno])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: PartitaRegno.cartella(delFronte: "pianura_lunga").path))
     }
 
     // MARK: - Il regno salvato con la build 31 (00 §15.2; incarico 31)

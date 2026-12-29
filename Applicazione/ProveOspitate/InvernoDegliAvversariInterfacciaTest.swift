@@ -199,10 +199,7 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
         try await attendi("comincia la primavera") { self.lettura(schermata).contains("Anno 2, primavera") }
         XCTAssertTrue(notizie(schermata)[0].contains("fra 24 e 32 atomi in armi"), "la notizia lo aveva detto: \(notizie(schermata))")
         XCTAssertTrue(notizie(schermata)[3].contains("tiene fra 48 e 56 atomi in armi"), "e così la riserva: \(notizie(schermata))")
-        await schermata.apriLaCampagnaPerProva(sul: "guado")
-        try await attendi("si apre il fronte") { schermata.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(schermata.presentedViewController as? SchermataMappaCampagna)
-        try await attendi("la mappa si carica") { mappa.statoPerProva != nil }
+        let (_, mappa) = try await FlussoDelMondo.apriUnFronte(da: schermata, su: "guado")
         let stato = try XCTUnwrap(mappa.statoPerProva)
         let avversari = stato.gruppiOrdinati.filter { $0.parte == .avversario }
         XCTAssertEqual(avversari.filter { $0.categoria.eArmata }.map(\.atomiTotali), [26], "il presidio di sempre")

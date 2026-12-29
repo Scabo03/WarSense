@@ -104,35 +104,36 @@ final class AnnoDelRegnoTest: XCTestCase {
         f.makeKeyAndVisible()
         patria.loadViewIfNeeded()
         finestra = f
-        try await attendi("la patria si carica") { self.lettura(patria).contains("Apri un fronte") }
+        try await attendi("la patria si carica") { self.lettura(patria).contains("Campagne") }
         let formazioniIniziali = await patria.partitaPerProva.stato.forze.numeroDiUnita
 
-        // 1. La campagna dell'anno, sul fronte del guado.
-        await patria.apriLaCampagnaPerProva(sul: "guado")
-        try await attendi("si entra nel fronte") { patria.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(patria.presentedViewController as? SchermataMappaCampagna)
-        try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty }
+        // 1. Il fronte dell'anno, sul guado: dalla patria alle campagne, e da lì nel fronte (01 §5.6.10; incarico 38).
+        let (campagne, mappa) = try await FlussoDelMondo.apriUnFronte(da: patria, su: "guado")
         XCTAssertEqual(mappa.statoPerProva?.gruppi(di: .giocatore).count, formazioniIniziali)
         let battaglie = try await giocaLaCampagna(mappa, ambiente: ambiente)
-        let conclusione = try XCTUnwrap(mappa.statoPerProva?.conclusione, "la campagna si conclude")
+        let conclusione = try XCTUnwrap(mappa.statoPerProva?.conclusione, "il fronte si conclude")
         XCTAssertLessThanOrEqual(conclusione.giorno, giornateOperative)
 
-        // 2. La dichiarazione di conclusione, in patria.
-        try await attendi("compare la dichiarazione di conclusione") { patria.presentedViewController is SchermataResoconto }
-        let dichiarazione = try XCTUnwrap(patria.presentedViewController as? SchermataResoconto)
+        // 2. La dichiarazione di conclusione, nella schermata delle campagne da cui si era entrati.
+        try await attendi("compare la dichiarazione di conclusione") { campagne.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(campagne.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
         let voci = lettura(dichiarazione)
-        XCTAssertEqual(voci.first, "Campagna conclusa")
-        XCTAssertEqual(voci.last, "Torna in patria")
-        // Sette voci, più una per ogni gruppo i cui superstiti sono rientrati in patria perché non formavano
-        // più uno sciame (01 §4.10.2): con la riserva che accorre (incarico 37) la campagna costa più uomini,
-        // e quelle voci ci sono.
+        XCTAssertEqual(voci.first, "Fronte concluso")
+        XCTAssertEqual(voci.last, "Torna alle campagne")
+        // Otto voci — fra l'esito e la durata, ciò che il fronte ha fatto del territorio (progetto d'insieme
+        // §4.4; incarico 38) —, più una per ogni gruppo i cui superstiti sono rientrati in patria perché non
+        // formavano più uno sciame (01 §4.10.2): con la riserva che accorre (incarico 37) il fronte costa più
+        // uomini, e quelle voci ci sono.
         let rientri = voci.filter { $0.contains(" è rientrato in patria con ") }.count
-        XCTAssertEqual(voci.count, 7 + rientri, "\(voci)")
+        XCTAssertEqual(voci.count, 8 + rientri, "\(voci)")
+        XCTAssertTrue(voci[2].hasPrefix("Il territorio del guado "), "\(voci)")
         dichiarazione.chiudiTuttoPerProva()
-        try await attendi("si torna in patria") { patria.presentedViewController == nil }
+        try await attendi("si torna alle campagne") { campagne.presentedViewController == nil }
+        try await FlussoDelMondo.tornaInPatria(dalle: campagne, patria: patria)
         var stato = await patria.partitaPerProva.stato
-        let esito = try XCTUnwrap(stato.campagna.esito)
+        let esito = try XCTUnwrap(stato.frontiDellAnno.first { $0.territorio == "guado" }?.esito)
+        XCTAssertTrue(stato.frontiAperti.isEmpty)
         XCTAssertEqual(esito.modo, conclusione.modo)
         XCTAssertEqual(esito.battaglieVinte + esito.battagliePerse, battaglie,
                        "le battaglie combattute sullo schermo sono quelle che l'esito porta in patria")
@@ -183,11 +184,10 @@ final class AnnoDelRegnoTest: XCTestCase {
         XCTAssertEqual(Array(stato.forze.formazioni.map(\.nome).prefix(nomiPrima.count)), nomiPrima,
                        "le formazioni che c'erano conservano il nome e il posto")
 
-        // 4. La campagna del secondo anno porta al fronte anche le reclute.
-        await patria.apriLaCampagnaPerProva(sul: "istmo")
-        try await attendi("si entra nel fronte del secondo anno") { patria.presentedViewController is SchermataMappaCampagna }
-        let seconda = try XCTUnwrap(patria.presentedViewController as? SchermataMappaCampagna)
-        try await attendi("la mappa del secondo anno si carica") { !seconda.elementiPerProva.isEmpty }
+        // 4. Il fronte del secondo anno porta con sé anche le reclute. Se il primo anno ha dato il territorio del
+        // guado, con questa primavera l'avversario può avere aperto il suo fronte per riprenderlo (progetto
+        // d'insieme §5.2; incarico 38): il fronte del giocatore si apre lo stesso, e parte chi è in patria.
+        let (_, seconda) = try await FlussoDelMondo.apriUnFronte(da: patria, su: "istmo")
         XCTAssertEqual(seconda.statoPerProva?.calendario?.anno, 2)
         // Sul fronte, dalla prima giornata: chi c'era e le reclute pronte in primavera, ciascuno col
         // nome che ha in patria; le reclute che maturano più tardi sono arrivi in attesa.
@@ -208,8 +208,8 @@ final class AnnoDelRegnoTest: XCTestCase {
         print("ANNO-DEL-REGNO-30 fronte=guado conclusione=\(conclusione.modo.rawValue) vincitore=\(conclusione.vincitore?.rawValue ?? "nessuno") giornate=\(conclusione.giorno) battaglie=\(battaglie) vinte=\(esito.battaglieVinte) perse=\(esito.battagliePerse) formazioni_partite=\(formazioniIniziali) rientrate=\(rientrate) leve=\(leve) formazioni_anno_2=\(stato.forze.formazioni.count)")
     }
 
-    /// La battaglia di una campagna del regno vive TRE slot sotto: regno, campagna, battaglia
-    /// (RDA-162). Chiusa l'applicazione a battaglia aperta, il regno si riprende identico, la
+    /// La battaglia di un fronte del regno vive TRE slot sotto: regno, fronte, battaglia
+    /// (RDA-162; dall'incarico 38 il fronte ha lo slot del proprio territorio, `fronti/<territorio>`). Chiusa l'applicazione a battaglia aperta, il regno si riprende identico, la
     /// campagna è quella, la battaglia si riprende identica dal proprio slot; combattuta, l'esito
     /// torna nella campagna e sopravvive a un altro riavvio (05 §6.1, §6.3).
     func test_la_battaglia_di_una_campagna_del_regno_si_riprende_dopo_un_riavvio() async throws {
@@ -220,11 +220,8 @@ final class AnnoDelRegnoTest: XCTestCase {
         f.makeKeyAndVisible()
         patria.loadViewIfNeeded()
         finestra = f
-        try await attendi("la patria si carica") { self.lettura(patria).contains("Apri un fronte") }
-        await patria.apriLaCampagnaPerProva(sul: "guado")
-        try await attendi("si entra nel fronte") { patria.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(patria.presentedViewController as? SchermataMappaCampagna)
-        try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty }
+        try await attendi("la patria si carica") { self.lettura(patria).contains("Campagne") }
+        let (_, mappa) = try await FlussoDelMondo.apriUnFronte(da: patria, su: "guado")
         let guida = PassaggioBattagliaInterfacciaTest()
         let battaglia = try await guida.portaAContatto(mappa)
 
@@ -234,7 +231,7 @@ final class AnnoDelRegnoTest: XCTestCase {
         let improntaCampagna = await mappa.partitaPerProva.stato.impronta()
         let improntaRegno = await patria.partitaPerProva.stato.impronta()
         aperta = nil
-        let slotBattaglia = PartitaRegno.cartellaCampagna.appendingPathComponent("battaglie")
+        let slotBattaglia = PartitaRegno.cartella(delFronte: "guado").appendingPathComponent("battaglie")
             .appendingPathComponent(battaglia.identificatore)
         XCTAssertTrue(FileManager.default.fileExists(atPath: slotBattaglia.appendingPathComponent("giornale.jsonl").path),
                       "la battaglia ha il proprio slot dentro quello della campagna, dentro quello del regno")
@@ -243,8 +240,7 @@ final class AnnoDelRegnoTest: XCTestCase {
         let regno = try await PartitaRegno(riprendi: ambiente)
         let improntaRegnoRipreso = await regno.stato.impronta()
         XCTAssertEqual(improntaRegnoRipreso, improntaRegno, "il regno si riprende identico")
-        let campagnaRipresa = try await regno.campagnaAperta()
-        let campagna = try XCTUnwrap(campagnaRipresa, "il regno ritrova la campagna aperta")
+        let campagna = try await FlussoDelMondo.partita(delFronte: "guado", in: regno)
         let statoCampagna = await campagna.stato
         XCTAssertEqual(statoCampagna.impronta(), improntaCampagna, "la campagna si riprende identica")
         let inSospeso = try XCTUnwrap(statoCampagna.battaglieInSospeso.first, "la battaglia è ancora in sospeso")
@@ -261,8 +257,7 @@ final class AnnoDelRegnoTest: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: slotBattaglia.path),
                        "lo slot della battaglia si rimuove quando l'esito è nel giornale della campagna")
         let regnoDiNuovo = try await PartitaRegno(riprendi: ambiente)
-        let campagnaDiNuovo = try await regnoDiNuovo.campagnaAperta()
-        let ritrovata = try XCTUnwrap(campagnaDiNuovo)
+        let ritrovata = try await FlussoDelMondo.partita(delFronte: "guado", in: regnoDiNuovo)
         let statoDiNuovo = await ritrovata.stato
         XCTAssertEqual(statoDiNuovo.impronta(), dopoLaBattaglia.impronta(), "l'esito sopravvive al riavvio")
         XCTAssertTrue(statoDiNuovo.battaglieInSospeso.isEmpty)
@@ -273,8 +268,9 @@ final class AnnoDelRegnoTest: XCTestCase {
         var esitoInPatria = "campagna ancora aperta"
         if statoDiNuovo.conclusione != nil {
             // La battaglia ha tolto a una parte l'ultimo gruppo armato: alla ripresa l'esito arriva in patria.
-            let riportato = try await regnoDiNuovo.riportaEsitoSeConclusa(ritrovata)
-            let esitoCampagna = try XCTUnwrap(riportato, "la campagna conclusa porta l'esito in patria alla ripresa")
+            let riportati = try await regnoDiNuovo.riportaGliEsiti()
+            XCTAssertEqual(riportati.map(\.esito.fronte), ["guado"])
+            let esitoCampagna = try XCTUnwrap(riportati.first?.esito, "il fronte concluso porta l'esito in patria alla ripresa")
             XCTAssertEqual(esitoCampagna.battaglieVinte + esitoCampagna.battagliePerse, 1)
             esitoInPatria = "campagna conclusa: \(esitoCampagna.modo.rawValue)"
         }
