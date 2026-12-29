@@ -144,7 +144,14 @@ public struct FondazioneRegno: Codable, Sendable {
     /// invece di riaprirlo con una storia alterata (00 §15.2). Le battaglie e le campagne in corso no: una
     /// campagna prosegue con le regole con cui è nata (`RegoleDiCampagna.edizione`), passo delle colonne
     /// compreso, e i loro giornali restano negli schemi di prima.
-    public static let schemaCorrente = 4
+    ///
+    /// Versione 5 dal mondo (incarico 38): i territori cambiano padrone e danno la rendita, l'anno ha più
+    /// fronti e non una campagna sola, il regno avversario ne ha cinque e non tre e contrattacca, la campagna
+    /// vinta non ha più un premio suo. Un giornale di versione 4 si decodifica ancora — lo stato che porta la
+    /// sola campagna dell'anno si legge com'era —, ma rigiocato con queste regole dà un altro regno: l'entrata
+    /// dell'avversario è la rendita di cinque territori, e ogni campagna vinta sposta un territorio. Lo si
+    /// DICHIARA incompatibile invece di riaprirlo con una storia alterata (00 §15.2).
+    public static let schemaCorrente = 5
     /// La sola modalità di battaglia che questa versione costruisce.
     public static let modalitaASciami = "sciami"
 
@@ -250,6 +257,18 @@ public enum VoceGiornale: Codable, Sendable {
     /// frattempo è cambiata. Aggiunto in coda: i casi preesistenti si ricodificano
     /// identici (`CompatibilitaGiornaleTest`).
     case ordineDelGoverno(ordine: OrdineDelGoverno)
+    /// IL LIMITE DEL CALENDARIO di un fronte (01 §5.6.9.1; progetto d'insieme §4.3.1, §8.1; incarico 38): la
+    /// giornata alla quale il fronte è bloccato perché è avanti dello scarto massimo sul più arretrato dei
+    /// fronti aperti, o nulla quando nessuno lo trattiene. Lo calcola il regno sugli altri fronti e lo dà a
+    /// questo come un dato: sta nel giornale del fronte, sicché rigiocarlo riproduce le soste — le giornate
+    /// che non si sono chiuse da sé finché il limite non è salito — senza rileggere gli altri fronti.
+    /// Aggiunto in coda: i casi preesistenti si ricodificano identici (`CompatibilitaGiornaleTest`).
+    case limiteDelCalendario(giorno: Int?)
+    /// UNA CHIAMATA DALLA PATRIA arrivata su un fronte aperto (progetto d'insieme §5.2, §8.1; incarico 38): una
+    /// formazione del giocatore, o la riserva che il governo avversario vi manda, che raggiungerà il proprio
+    /// quartier generale alla giornata dichiarata. Dato autosufficiente, come l'esito di una battaglia: il
+    /// regno della sua parte la dichiara partita nel proprio giornale, e qui sta ciò che arriva.
+    case chiamataDallaPatria(chiamata: ChiamataDallaPatria)
 }
 
 /// Una riga del giornale, numerata progressivamente.

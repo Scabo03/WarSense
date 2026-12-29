@@ -52,6 +52,36 @@ public struct Profilo: Codable, Sendable, Hashable {
         case subito, distribuito, tardi
     }
 
+    /// Se e quando apre un SECONDO FRONTE nello stesso anno (progetto d'insieme §4.3.1; incarico 38).
+    public enum SecondoFronte: String, Codable, Sendable, CaseIterable {
+        case mai
+        /// Insieme al primo, dividendo l'esercito: al secondo fronte va la seconda formazione armata per
+        /// numero, al primo tutto il resto.
+        case insieme
+        /// Dopo che il primo si è concluso, con ciò che ne è rientrato, se restano abbastanza giornate.
+        case dopo
+    }
+
+    /// Come risponde quando l'avversario apre un fronte contro un suo territorio (progetto d'insieme §4.4.2).
+    public enum Difesa: String, Codable, Sendable, CaseIterable {
+        /// Vi chiama ogni formazione armata che ha in patria: quell'anno, prima di tutto, difende.
+        case tutto
+        /// Vi chiama soltanto le formazioni che tiene in patria, e col resto attacca.
+        case riserva
+        /// Non vi manda nessuno: il territorio cade.
+        case mai
+    }
+
+    /// Quando chiama dalla patria, su un fronte che ha aperto, le formazioni armate che vi ha tenuto
+    /// (progetto d'insieme §5.2).
+    public enum Chiamata: String, Codable, Sendable, CaseIterable {
+        case mai
+        /// Appena il fronte è aperto: arrivano dopo le giornate di viaggio, come la riserva avversaria.
+        case subito
+        /// Quando su quel fronte perde una battaglia.
+        case dopoUnaSconfitta = "dopo_una_sconfitta"
+    }
+
     public struct Regno: Codable, Sendable, Hashable {
         public var fronte: SceltaDelFronte
         public var inPatria: SceltaDiPatria
@@ -61,6 +91,23 @@ public struct Profilo: Codable, Sendable, Hashable {
         public var addestra: Bool
         /// Paga il mantenimento dei miglioramenti che ha: chi non lo paga li perde (01 §4.14).
         public var mantiene: Bool
+        /// Le scelte del mondo (incarico 38). Nulle nei profili scritti prima: nessun secondo fronte, difesa
+        /// con tutto, nessuna chiamata.
+        public var secondoFronte: SecondoFronte?
+        public var difesa: Difesa?
+        public var chiamata: Chiamata?
+        /// Quante giornate devono restare all'anno perché apra un altro fronte dopo il primo. Nullo: trenta.
+        public var giornatePerUnAltroFronte: Int?
+        /// Con quante forze apre un altro fronte dopo il primo: ciò che parte, in millesimi di ciò che le notizie
+        /// dicono del presidio di quel territorio (il centro dell'intervallo). Nullo: lo apre comunque.
+        public var forzaPerUnAltroFronte: Int?
+        /// Il livello di difficoltà con cui gioca; nullo: quello di riferimento dei valori.
+        public var difficolta: String?
+
+        public var comeApreIlSecondoFronte: SecondoFronte { secondoFronte ?? .mai }
+        public var comeDifende: Difesa { difesa ?? .tutto }
+        public var quandoChiama: Chiamata { chiamata ?? .mai }
+        public var giornateCheDevonoRestare: Int { giornatePerUnAltroFronte ?? 30 }
     }
 
     // MARK: La campagna
@@ -172,6 +219,21 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .mantiene:
             guard let scelta = Bool(valore) else { return false }
             regno.mantiene = scelta
+        case .secondoFronte:
+            guard let scelta = SecondoFronte(rawValue: valore) else { return false }
+            regno.secondoFronte = scelta
+        case .difesa:
+            guard let scelta = Difesa(rawValue: valore) else { return false }
+            regno.difesa = scelta
+        case .chiamata:
+            guard let scelta = Chiamata(rawValue: valore) else { return false }
+            regno.chiamata = scelta
+        case .forzaPerUnAltroFronte:
+            guard let millesimi = Int(valore), millesimi >= 0 else { return false }
+            regno.forzaPerUnAltroFronte = millesimi == 0 ? nil : millesimi
+        case .difficolta:
+            // L'identificatore di un livello dei valori: lo verifica chi fa nascere il regno.
+            regno.difficolta = valore
         case .condotta:
             guard let scelta = Condotta(rawValue: valore) else { return false }
             campagna.condotta = scelta
@@ -217,6 +279,9 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case fronte, patria, leve
         case quandoSpende = "quando_spende"
         case addestra, mantiene, condotta, entra, evita, guardie, riprende, armate, ritirata, riordina, stile, resa
+        case secondoFronte = "secondo_fronte"
+        case difesa, chiamata, difficolta
+        case forzaPerUnAltroFronte = "forza_per_un_altro_fronte"
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"

@@ -7,7 +7,10 @@
    "leve": "tutte",
    "quando_spende": "distribuito",
    "addestra": true,
-   "mantiene": true
+   "mantiene": true,
+   "secondo_fronte": "dopo",
+   "difesa": "tutto",
+   "forza_per_un_altro_fronte": 1500
   },
   "campagna": {
    "condotta": "aggira",
@@ -44,7 +47,9 @@
    "leve": "tutte",
    "quando_spende": "distribuito",
    "addestra": false,
-   "mantiene": true
+   "mantiene": true,
+   "secondo_fronte": "dopo",
+   "difesa": "tutto"
   },
   "campagna": {
    "condotta": "dritta",
@@ -155,7 +160,9 @@
    "leve": "tutte",
    "quando_spende": "distribuito",
    "addestra": false,
-   "mantiene": true
+   "mantiene": true,
+   "secondo_fronte": "insieme",
+   "difesa": "tutto"
   },
   "campagna": {
    "condotta": "aggira",
@@ -192,7 +199,10 @@
    "leve": "tutte",
    "quando_spende": "distribuito",
    "addestra": false,
-   "mantiene": true
+   "mantiene": true,
+   "secondo_fronte": "mai",
+   "difesa": "riserva",
+   "chiamata": "dopo_una_sconfitta"
   },
   "campagna": {
    "condotta": "dritta",
@@ -229,7 +239,10 @@
    "leve": "tutte",
    "quando_spende": "distribuito",
    "addestra": true,
-   "mantiene": true
+   "mantiene": true,
+   "secondo_fronte": "dopo",
+   "difesa": "tutto",
+   "forza_per_un_altro_fronte": 1500
   },
   "campagna": {
    "condotta": "aggira",
@@ -303,7 +316,10 @@
    "leve": "tutte",
    "quando_spende": "distribuito",
    "addestra": true,
-   "mantiene": true
+   "mantiene": true,
+   "secondo_fronte": "dopo",
+   "difesa": "tutto",
+   "forza_per_un_altro_fronte": 1500
   },
   "campagna": {
    "condotta": "aggira",

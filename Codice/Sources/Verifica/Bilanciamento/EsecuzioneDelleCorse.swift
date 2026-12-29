@@ -52,6 +52,38 @@ struct BancoDelleCorse: Sendable {
     }
 }
 
+/// I COMPITI IN PARALLELO, quanti la macchina ne regge o quanti se ne chiedono (incarico 38). Di serie su tutti
+/// i nuclei; con `WARSENSE_PROCESSORI=n` su `n` soltanto, perché una corsa non tolga la macchina agli altri
+/// progetti che vi girano insieme (CLAUDE.md, «Convivenza»). Il risultato non dipende da quanti sono: ogni
+/// compito scrive nel proprio posto.
+enum InParallelo {
+    static let variabile = "WARSENSE_PROCESSORI"
+
+    /// Un contatore da cui i lavoratori prendono il prossimo compito.
+    private final class Contatore: @unchecked Sendable {
+        private var prossimo = 0
+        private let serratura = NSLock()
+        func prendi(_ quanti: Int) -> Int? {
+            serratura.lock(); defer { serratura.unlock() }
+            guard prossimo < quanti else { return nil }
+            prossimo += 1
+            return prossimo - 1
+        }
+    }
+
+    static func esegui(_ quanti: Int, _ corpo: @Sendable (Int) -> Void) {
+        let voluti = ProcessInfo.processInfo.environment[variabile].flatMap { Int($0) }.map { max(1, $0) }
+        guard let voluti, voluti < ProcessInfo.processInfo.activeProcessorCount else {
+            DispatchQueue.concurrentPerform(iterations: quanti, execute: corpo)
+            return
+        }
+        let contatore = Contatore()
+        DispatchQueue.concurrentPerform(iterations: min(voluti, quanti)) { _ in
+            while let indice = contatore.prendi(quanti) { corpo(indice) }
+        }
+    }
+}
+
 /// Un raccoglitore per i compiti giocati in parallelo: ciascuno scrive nel proprio posto.
 final class Raccoglitore<Valore: Sendable>: @unchecked Sendable {
     private var valori: [Valore?]
@@ -148,7 +180,7 @@ public enum CorseDaRigaDiComando {
             let lotto = Array(tutti[da..<min(da + Self.lotto, tutti.count)])
             let raccolta = Raccoglitore<Result<[AnnoDellaCorsa], Error>>(lotto.count)
             let motore = banco.motore
-            DispatchQueue.concurrentPerform(iterations: lotto.count) { indice in
+            InParallelo.esegui(lotto.count) { indice in
                 let c = lotto[indice]
                 raccolta.metti(Result { try motore.corri(profilo: c.profilo, seme: c.seme, anni: piano.anni,
                                                         forzature: c.forzature, bivio: c.bivio, ramo: c.ramo,
@@ -164,7 +196,11 @@ public enum CorseDaRigaDiComando {
                         righe += 1
                         if !anno.violazioni.isEmpty { conViolazioni += 1 }
                     }
-                    if anni.last?.campagna?.conclusione == CampagnaASciami.ferma { ferme += 1 }
+                    // Ferma è la corsa in cui una campagna non si è conclusa: quella dell'anno, o una dei suoi fronti.
+                    if anni.last?.campagna?.conclusione == CampagnaASciami.ferma
+                        || (anni.last?.fronti ?? []).contains(where: { $0.campagna.conclusione == CampagnaASciami.ferma && !$0.senzaDifesa }) {
+                        ferme += 1
+                    }
                 case .failure(let errore):
                     errori.append([c.profilo.identificatore, String(c.seme), c.bivio ?? Self.tronco, c.ramo ?? Self.tronco,
                                    String(describing: errore)].joined(separator: ":"))
@@ -376,7 +412,7 @@ public enum SpecchioDaRigaDiComando {
         for mappa in scelte { for seme in 0..<campagne { for specie in 0..<3 { tutti.append(Compito(mappa: mappa, seme: UInt64(seme), specie: specie)) } } }
         let compiti = tutti
         let raccolta = Raccoglitore<Result<Riga, Error>>(compiti.count)
-        DispatchQueue.concurrentPerform(iterations: compiti.count) { indice in
+        InParallelo.esegui(compiti.count) { indice in
             let c = compiti[indice]
             raccolta.metti(Result {
                 switch c.specie {

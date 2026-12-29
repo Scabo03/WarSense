@@ -37,6 +37,9 @@ extension ForzeDelRegno: CodificabileCanonico {
                 for reparto in formazione.composizione { reparto.codifica(in: &c) }
                 c.vero(formazione.inPatria)
                 c.testo(formazione.arrivo?.rawValue ?? "")
+                // Il fronte su cui la formazione è (incarico 38), soltanto quando è su un fronte: chi è in
+                // patria conserva l'impronta di prima.
+                if let fronte = formazione.fronte { c.testo("sul_fronte"); c.testo(fronte) }
             }
             c.intero(Int64(prossimoNome))
         }
@@ -93,6 +96,10 @@ extension EsitoCampagna: CodificabileCanonico {
             c.testo("rientrati_in_patria"); c.intero(Int64(rientratiInPatria.count))
             for rientro in rientratiInPatria { rientro.codifica(in: &c) }
         }
+        // La riserva avversaria che torna (incarico 37) e il territorio preso senza difesa (incarico 38),
+        // soltanto quando ci sono.
+        if let riservaAvversaria { c.testo("riserva_avversaria"); riservaAvversaria.codifica(in: &c) }
+        if let senzaDifesa { c.testo("senza_difesa"); c.vero(senzaDifesa) }
     }
 }
 
@@ -143,6 +150,16 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo("notizia_arrivata"); notizia.codifica(in: &c)
         case .superstitiRientrati(let rientro):
             c.testo("superstiti_rientrati"); rientro.codifica(in: &c)
+        case .territorioPreso(let territorio):
+            c.testo("territorio_preso"); c.testo(territorio)
+        case .territorioPerduto(let territorio):
+            c.testo("territorio_perduto"); c.testo(territorio)
+        case .fronteApertoDallAvversario(let territorio):
+            c.testo("fronte_aperto_dall_avversario"); c.testo(territorio)
+        case .regnoAvversarioVinto:
+            c.testo("regno_avversario_vinto")
+        case .territorioSenzaDifesa(let territorio):
+            c.testo("territorio_senza_difesa"); c.testo(territorio)
         }
     }
 }
@@ -172,6 +189,21 @@ extension StatoRegno {
         case .aperta(let fronte): c.testo("aperta"); c.testo(fronte)
         case .conclusa(let esito): c.testo("conclusa"); esito.codifica(in: &c)
         }
+        // I FRONTI DELL'ANNO (incarico 38), in coda al fronte «di adesso» e soltanto quando dicono di più di
+        // esso: più d'uno, uno aperto dall'avversario, o uno aperto dopo la prima giornata. Un regno con un
+        // fronte solo per anno, aperto dal giocatore alla prima giornata, conserva l'impronta di prima.
+        if frontiDellAnno.count > 1 || frontiDellAnno.contains(where: { $0.attaccante != .giocatore || $0.giornoDiApertura != 1 }) {
+            c.testo("fronti"); c.intero(Int64(frontiDellAnno.count))
+            for fronte in frontiDellAnno {
+                c.testo(fronte.territorio); c.testo(fronte.attaccante.rawValue); c.intero(Int64(fronte.giornoDiApertura))
+                c.opzionale(fronte.esito) { cc, esito in esito.codifica(in: &cc) }
+            }
+        }
+        if let territoriPresi {
+            c.testo("territori"); c.intero(Int64(territoriPresi.count))
+            for territorio in territoriPresi { c.testo(territorio) }
+        }
+        if let difficolta { c.testo("difficolta"); c.testo(difficolta) }
         // I lavori, nell'ordine in cui sono stati ordinati: è l'ordine in cui si annullano.
         c.intero(Int64(lavori.count))
         for lavoro in lavori {
@@ -201,6 +233,13 @@ extension StatoRegno {
             for fronte in avversario.conoscenza.keys.sorted() {
                 c.testo(fronte); avversario.conoscenza[fronte]!.codifica(in: &c)
             }
+            // La riserva su un fronte e il regno vinto (incarico 38), soltanto quando ci sono.
+            if let fronte = avversario.riservaSulFronte {
+                c.testo("riserva_sul_fronte"); c.testo(fronte)
+                c.intero(Int64(avversario.riservaPartita?.count ?? 0))
+                for nome in avversario.riservaPartita ?? [] { c.testo(nome) }
+            }
+            if avversario.eVinto { c.testo("vinto") }
         }
         if !notizie.isEmpty {
             c.testo("notizie"); c.intero(Int64(notizie.count))

@@ -72,6 +72,9 @@ public actor SessioneCampagna {
         /// Il richiamo dell'esercito è chiesto mentre qualcosa lo impedisce (01 §5.18.2): il rifiuto
         /// porta l'impedimento, che la Presentazione dichiara (02 §6.5).
         case richiamoImpedito(ImpedimentoDelRichiamo)
+        /// L'operazione è chiesta su un fronte BLOCCATO dallo scarto fra i calendari (01 §5.6.9.1; incarico
+        /// 38): finché gli altri fronti non lo raggiungono nulla vi avanza, e nemmeno la giornata si chiude.
+        case fronteBloccato
     }
 
     private let motore: MotoreCampagna
@@ -226,6 +229,7 @@ public actor SessioneCampagna {
     public func chiudiGiornata() throws -> EsitoChiusura {
         guard stato.conclusione == nil else { throw ErroreSessione.campagnaConclusa }
         guard stato.battaglieInSospeso.isEmpty else { throw ErroreSessione.battagliaInSospeso }
+        guard !stato.eBloccato else { throw ErroreSessione.fronteBloccato }
         let giorno = stato.giorno
         // La diagnostica si raccoglie PRIMA della chiusura, sullo stato che l'ha resa necessaria.
         var giocatore = gruppiNonAgiti(di: .giocatore)
@@ -262,6 +266,38 @@ public actor SessioneCampagna {
         return EsitoChiusura(diagnostica: DiagnosticaChiusura(giorno: giorno, giocatore: giocatore,
                                                               avversario: avversario),
                              eventi: motore.proiettaPerIlGiocatore(eventi, stato: stato))
+    }
+
+    // MARK: - Il limite del calendario e le chiamate dalla patria (progetto d'insieme §4.3.1, §5.2; incarico 38)
+
+    /// IMPONE IL LIMITE DEL CALENDARIO che il regno ha calcolato sugli altri fronti aperti (01 §5.6.9.1): lo
+    /// iscrive nel giornale e lo piega sullo stato. Se il limite si alza, le giornate rimaste in sospeso si
+    /// chiudono e l'avversario riprende il suo turno. Senza effetto, e senza una riga, se il limite è già
+    /// quello. Restituisce i fatti che il giocatore è titolato a conoscere, già proiettati.
+    @discardableResult
+    public func imponi(limite: Int?) throws -> [EventoCampagna] {
+        guard stato.conclusione == nil, stato.limiteDelGiorno != limite else { return [] }
+        do { try giornale.appendi(.limiteDelCalendario(giorno: limite)) }
+        catch { throw ErroreSessione.scritturaFallita }
+        var eventi = motore.imponi(limite: limite, a: &stato)
+        try Self.registraChiusura(eventi, avversarioHaAgito: false, giornale: giornale, cartella: cartella, stato: stato)
+        eventi += try Self.svolgiTurnoAvversario(giornale: giornale, motore: motore, condotta: condotta,
+                                                 cartella: cartella, stato: &stato).eventi
+        return motore.proiettaPerIlGiocatore(eventi, stato: stato)
+    }
+
+    /// ACCOGLIE UNA CHIAMATA DALLA PATRIA (progetto d'insieme §5.2): la iscrive nel giornale del fronte e la
+    /// mette fra gli arrivi attesi. Falso, senza una riga, se il fronte non la può accogliere — è concluso,
+    /// o quel nome vi è già.
+    @discardableResult
+    public func accogli(_ chiamata: ChiamataDallaPatria) throws -> Bool {
+        var prova = stato
+        guard motore.accogli(chiamata, in: &prova) else { return false }
+        do { try giornale.appendi(.chiamataDallaPatria(chiamata: chiamata)) }
+        catch { throw ErroreSessione.scritturaFallita }
+        stato = prova
+        try Self.scattaIstantanea(giornale: giornale, stato: stato, cartella: cartella, forzata: true)
+        return true
     }
 
     /// Perché l'esercito non si può richiamare adesso, oppure nulla se si può (01 §5.18.2, 02 §6.5).
@@ -373,6 +409,7 @@ public actor SessioneCampagna {
         while stato.gruppiInAttesa(di: .giocatore).isEmpty,
               stato.conclusione == nil, // una campagna conclusa non avanza più (RDA-164)
               stato.battaglieInSospeso.isEmpty, // una battaglia in sospeso ferma anche l'avversario (01 §6.4)
+              !stato.eBloccato, // sul fronte bloccato l'avversario non muove (01 §5.6.9.1; incarico 38)
               !stato.gruppiInAttesa(di: .avversario).isEmpty {
             let vista = motore.vistaAvversario(stato: stato)
             guard let proposto = condotta.prossimoComando(vista: vista) else { break }
@@ -654,6 +691,15 @@ public actor SessioneCampagna {
                     throw ErroreSessione.giornaleCorrotto(riga: riga.numero)
                 }
                 _ = motore.richiama(&statoCorrente)
+            case .limiteDelCalendario(let giorno):
+                // Il limite che il regno ha dato al fronte (incarico 38): rigiocato, ferma e scioglie le
+                // giornate come dal vivo. Il turno dell'avversario che l'ha seguito sta nelle righe dopo.
+                _ = motore.imponi(limite: giorno, a: &statoCorrente)
+            case .chiamataDallaPatria(let chiamata):
+                // Chi è stato chiamato dalla patria arriva come dal vivo (incarico 38).
+                guard motore.accogli(chiamata, in: &statoCorrente) else {
+                    throw ErroreSessione.giornaleCorrotto(riga: riga.numero)
+                }
             default:
                 continue
             }

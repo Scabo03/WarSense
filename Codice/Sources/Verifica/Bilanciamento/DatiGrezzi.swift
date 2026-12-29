@@ -11,7 +11,7 @@ import Foundation
 /// campioni entrerà scrivendo righe con `modalita` propria e le proprie misure.
 public enum DatiGrezzi {
     /// La versione del formato: sale quando un campo cambia significato o sparisce. Aggiungerne non la muove.
-    public static let formato = 1
+    public static let formato = 2
 
     static var codificatore: JSONEncoder {
         let c = JSONEncoder()
@@ -90,6 +90,39 @@ public struct CampagnaDellaCorsa: Codable, Sendable {
     public var motivoFerma: String?
 }
 
+/// UN FRONTE DELL'ANNO (progetto d'insieme §4.3.1; incarico 38; formato 2): la guerra dell'anno su un
+/// territorio, com'è andata.
+public struct FronteDellaCorsa: Codable, Sendable {
+    public var territorio: String
+    /// Chi lo ha aperto: «giocatore» se attacca un territorio avversario, «avversario» se è il contrattacco.
+    public var attaccante: String
+    /// La giornata dell'anno con cui si è aperto, e quella in cui si è concluso.
+    public var apertura: Int
+    public var chiusura: Int
+    /// Le forze in armi che il giocatore vi ha mandato, all'apertura e con le chiamate.
+    public var forzeProprie: MisuraDelleForze
+    /// Le forze in armi che l'avversario vi aveva all'apertura: il presidio, o l'esercito che contrattacca.
+    public var forzeAvversarie: MisuraDelleForze
+    /// La riserva avversaria che vi è accorsa, se vi è accorsa.
+    public var riservaAccorsa: MisuraDelleForze?
+    /// Quante formazioni il giocatore vi ha chiamato dalla patria a fronte aperto.
+    public var chiamate: Int
+    /// Vero se il territorio non aveva nulla in armi e il fronte non è diventato una campagna.
+    public var senzaDifesa: Bool
+    /// Che cosa il fronte ha fatto del territorio: «preso», «non_preso», «tenuto», «perduto».
+    public var territorioEsito: String
+    public var campagna: CampagnaDellaCorsa
+}
+
+extension AnnoDellaCorsa {
+    /// LE CAMPAGNE DELL'ANNO: quelle dei fronti che sono diventati una campagna — non il territorio preso senza
+    /// difesa —, nell'ordine in cui si sono aperti; per le righe di prima del mondo, la sola campagna dell'anno.
+    public var campagne: [CampagnaDellaCorsa] {
+        if let fronti { return fronti.filter { !$0.senzaDifesa }.map(\.campagna) }
+        return campagna.map { [$0] } ?? []
+    }
+}
+
 /// Una notizia dell'inverno, misurata contro ciò che la primavera ha poi mostrato.
 public struct NotiziaDellaCorsa: Codable, Sendable {
     public var fronte: String
@@ -153,6 +186,23 @@ public struct AnnoDellaCorsa: Codable, Sendable {
 
     /// I codici degli invarianti violati nell'anno, del regno e della campagna.
     public var violazioni: [String]
+
+    // Il mondo (incarico 38; formato 2). Nulli nelle righe di un regno senza il mondo.
+    /// TUTTI i fronti dell'anno, nell'ordine in cui si sono aperti. `fronte` e `campagna`, qui sopra, restano
+    /// il primo fronte che il giocatore ha aperto: è quello che ha scelto con le notizie.
+    public var fronti: [FronteDellaCorsa]?
+    /// I territori che il regno possedeva oltre la patria in primavera, e dopo l'inverno.
+    public var territori: Int?
+    public var territoriDopo: Int?
+    /// Vero se con quest'anno il regno avversario è vinto.
+    public var regnoVinto: Bool?
+    /// Le giornate dell'anno in cui almeno un fronte era aperto.
+    public var giornateDiGuerra: Int?
+    /// La rendita in denaro dei due regni all'inverno: ciò che possiedono, senza i premi.
+    public var rendita: Int?
+    public var renditaAvversaria: Int?
+    /// Il livello di difficoltà dell'anno.
+    public var difficolta: String?
 }
 
 /// I nomi delle misure della campagna nella modalità a sciami. Sono chiavi di `CampagnaDellaCorsa.misure`.

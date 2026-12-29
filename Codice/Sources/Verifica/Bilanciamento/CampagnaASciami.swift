@@ -107,53 +107,113 @@ struct CampagnaASciami: Sendable {
     /// Gioca la campagna fino alla sua conclusione, o finché si ferma.
     func gioca(scenario: ScenarioCampagna, profilo: Profilo, sorte: Sorte, anno: Int,
                limiteGiornate: Int, conTraccia: Bool = false) throws -> Giocata {
-        var stato = try FabbricaCampagna.crea(scenario: scenario, valori: valoriCampagna,
-                                              archetipiNoti: Set(motore.valori.archetipi.keys))
-        var traccia: [String] = []
-        func annota(_ parti: String...) {
+        var partita = try Partita(self, scenario: scenario, profilo: profilo, sorte: sorte, anno: anno,
+                                  limiteGiornate: limiteGiornate, conTraccia: conTraccia)
+        while partita.passo() == .avanti {}
+        return partita.giocata()
+    }
+
+    /// UNA CAMPAGNA IN CORSO, che si gioca UN PASSO ALLA VOLTA (incarico 38). Con più fronti aperti nello
+    /// stesso anno il motore delle corse li porta avanti a turno, come fa chi gioca: il più arretrato per
+    /// primo, e nessuno oltre lo scarto fra i calendari (progetto d'insieme §4.3.1). Un passo è ciò che il
+    /// giocatore fa in un gesto — una battaglia combattuta, un ordine, una giornata chiusa col comando — con
+    /// ciò che il gioco ne fa seguire, il turno dell'avversario compreso.
+    struct Partita {
+        /// Com'è andato un passo.
+        enum Passo: Equatable {
+            /// La campagna prosegue.
+            case avanti
+            /// La campagna è conclusa, o si è fermata: non c'è altro da giocare.
+            case finita
+            /// Il fronte è bloccato dallo scarto fra i calendari: finché il limite non sale non vi accade nulla.
+            case bloccata
+        }
+
+        let gioco: CampagnaASciami
+        let profilo: Profilo
+        let sorte: Sorte
+        let anno: Int
+        let limiteGiornate: Int
+        let conTraccia: Bool
+        let mappa: String
+        private(set) var stato: StatoCampagna
+        private(set) var traccia: [String] = []
+        private var misure: [String: Int] = [:]
+        private let mio: Cella, suo: Cella
+        private let giornoIniziale: Int
+        private var atomiPartiti: Int
+        private var battaglie: [BattagliaDellaCorsa] = []
+        private var caselleCombattute = Set<Cella>()
+        private var violazioni = Set<String>()
+        private var precedente: StatoCampagna
+        private var cercate: [String: MisuraFrequenzaBattaglie.Cercata] = [:]
+        private(set) var motivoFerma: String?
+        private var giornoDelControllo: Int
+        private var passiNelGiorno = 0
+        private var dimenticati = Set<IdGruppo>()
+        private var giornoDeiDimenticati = Int.min
+        // A specchio la parte del giocatore ha la memoria che il Motore tiene per l'avversario (incarico 37).
+        private var ricordiASpecchio: [RicordoDiFormazione] = []
+        private var giornoDeiRicordi: Int
+        private var giornoDelRichiamoImpedito = Int.min
+        private var giornoDelleMarce = Int.min
+
+        init(_ gioco: CampagnaASciami, scenario: ScenarioCampagna, profilo: Profilo, sorte: Sorte, anno: Int,
+             limiteGiornate: Int, conTraccia: Bool = false) throws {
+            self.gioco = gioco; self.profilo = profilo; self.sorte = sorte; self.anno = anno
+            self.limiteGiornate = limiteGiornate; self.conTraccia = conTraccia
+            mappa = scenario.mappa
+            stato = try FabbricaCampagna.crea(scenario: scenario, valori: gioco.valoriCampagna,
+                                              archetipiNoti: Set(gioco.motore.valori.archetipi.keys))
+            mio = stato.mappa.quartierGenerale(di: .giocatore)
+            suo = stato.mappa.quartierGenerale(di: .avversario)
+            giornoIniziale = stato.giorno
+            atomiPartiti = stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata }
+                .reduce(0) { $0 + CampagnaASciami.atomi($1.composizione) }
+            precedente = stato
+            giornoDelControllo = stato.giorno
+            giornoDeiRicordi = stato.giorno
+            if conTraccia {
+                traccia.append((["apertura", scenario.mappa] + stato.gruppiOrdinati.map(CampagnaASciami.descritto)).joined(separator: "|"))
+            }
+            // In un fronte che apre l'avversario il quartier generale del giocatore comincia vuoto: non è
+            // un'apertura scoperta, è la regola (progetto d'insieme §4.4.2).
+            if stato.occupante(di: suo, parte: .avversario)?.categoria.eArmata != true, stato.attaccante == .giocatore {
+                conta(MisureDellaCampagna.aperturaScoperta)
+            }
+            if stato.occupante(di: mio, parte: .giocatore)?.categoria.eArmata != true, stato.attaccante == .giocatore {
+                conta(MisureDellaCampagna.aperturaScopertaPropria)
+            }
+        }
+
+        /// La giornata in corso sul fronte.
+        var giorno: Int { stato.giorno }
+        /// Vero se la campagna è conclusa o si è fermata.
+        var eFinita: Bool { stato.conclusione != nil || motivoFerma != nil }
+
+        private mutating func annota(_ parti: String...) {
             if conTraccia { traccia.append(([String(stato.giorno)] + parti).joined(separator: "|")) }
         }
-        if conTraccia {
-            traccia.append((["apertura", scenario.mappa] + stato.gruppiOrdinati.map(Self.descritto)).joined(separator: "|"))
-        }
-        let mio = stato.mappa.quartierGenerale(di: .giocatore), suo = stato.mappa.quartierGenerale(di: .avversario)
-        var misure: [String: Int] = [:]
-        func conta(_ chiave: String, _ quanto: Int = 1) { if quanto != 0 { misure[chiave, default: 0] += quanto } }
-        if stato.occupante(di: suo, parte: .avversario)?.categoria.eArmata != true { conta(MisureDellaCampagna.aperturaScoperta) }
-        if stato.occupante(di: mio, parte: .giocatore)?.categoria.eArmata != true { conta(MisureDellaCampagna.aperturaScopertaPropria) }
 
-        let giornoIniziale = stato.giorno
-        let atomiPartiti = stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata }
-            .reduce(0) { $0 + Self.atomi($1.composizione) }
-        var battaglie: [BattagliaDellaCorsa] = []
-        var caselleCombattute = Set<Cella>()
-        var violazioni = Set<String>()
-        var precedente = stato
-        var cercate: [String: MisuraFrequenzaBattaglie.Cercata] = [:]
-        var motivoFerma: String?
-        var giornoDelControllo = stato.giorno, passiNelGiorno = 0
-        var dimenticati = Set<IdGruppo>(), giornoDeiDimenticati = Int.min
-        // A specchio la parte del giocatore ha la memoria che il Motore tiene per l'avversario (incarico 37).
-        var ricordiASpecchio: [RicordoDiFormazione] = []
-        var giornoDeiRicordi = stato.giorno
-        var giornoDelRichiamoImpedito = Int.min
-        var giornoDelleMarce = Int.min
+        private mutating func conta(_ chiave: String, _ quanto: Int = 1) {
+            if quanto != 0 { misure[chiave, default: 0] += quanto }
+        }
 
         /// La sonda degli invarianti, dopo ogni cambiamento dello stato.
-        func sorveglia() {
+        private mutating func sorveglia() {
             if profilo.campagna.condotta == .specchio, stato.giorno != giornoDeiRicordi {
-                ricordiASpecchio = ricordiDellaParteDelGiocatore(ricordiASpecchio, stato: stato, giorno: stato.giorno - 1)
+                ricordiASpecchio = gioco.ricordiDellaParteDelGiocatore(ricordiASpecchio, stato: stato, giorno: stato.giorno - 1)
                 giornoDeiRicordi = stato.giorno
             }
             let chiuse = stato.giorno - precedente.giorno + (stato.conclusione != nil && precedente.conclusione == nil ? 1 : 0)
-            let viste = sonda.controlla(stato: stato)
-                + sonda.controllaConteggioDellOccupazione(prima: precedente, dopo: stato, giornateChiuse: chiuse)
+            let viste = gioco.sonda.controlla(stato: stato)
+                + gioco.sonda.controllaConteggioDellOccupazione(prima: precedente, dopo: stato, giornateChiuse: chiuse)
             precedente = stato
             violazioni.formUnion(viste.map(SondaInvariantiCampagna.codice(di:)))
         }
 
         /// Ciò che si misura a ogni passo, dagli eventi che il Motore ne ha dato.
-        func osserva(_ eventi: [EventoCampagna]) {
+        private mutating func osserva(_ eventi: [EventoCampagna]) {
             for battaglia in stato.battaglieInSospeso where cercate[battaglia.identificatore] == nil {
                 cercate[battaglia.identificatore] = MisuraFrequenzaBattaglie.cercata(battaglia, eventi: eventi)
             }
@@ -171,6 +231,10 @@ struct CampagnaASciami: Sendable {
                         conta(MisureDellaCampagna.gruppiRientrati)
                         conta(MisureDellaCampagna.atomiRientrati, atomi)
                     }
+                case .arrivoDallaPatria:
+                    // Chi arriva dalla patria a campagna aperta entra fra gli atomi partiti: è su di essi che il
+                    // profilo misura quanto ha perduto (incarico 38).
+                    break
                 default: break
                 }
             }
@@ -193,53 +257,86 @@ struct CampagnaASciami: Sendable {
             if !mie.contains(where: { $0.posizione == mio }) { conta(MisureDellaCampagna.giornateColQuartierGeneraleScoperto) }
         }
 
-        partita: while true {
+        // MARK: Ciò che il regno dà al fronte (progetto d'insieme §4.3.1, §5.2; incarico 38)
+
+        /// Impone il limite del calendario che il regno ha calcolato sugli altri fronti aperti.
+        mutating func imponi(limite: Int?) {
+            guard stato.conclusione == nil, stato.limiteDelGiorno != limite else { return }
+            let eventi = gioco.motore.imponi(limite: limite, a: &stato)
+            sorveglia()
+            osserva(eventi)
+        }
+
+        /// Accoglie una chiamata dalla patria, di una delle due parti.
+        @discardableResult
+        mutating func accogli(_ chiamata: ChiamataDallaPatria) -> Bool {
+            let accolta = gioco.motore.accogli(chiamata, in: &stato)
+            if accolta {
+                annota("chiamata", chiamata.parte.rawValue, String(chiamata.giorno), String(CampagnaASciami.atomi(chiamata.composizione)))
+                if chiamata.parte == .giocatore, chiamata.categoria.eArmata {
+                    atomiPartiti += CampagnaASciami.atomi(chiamata.composizione)
+                }
+                sorveglia()
+            }
+            return accolta
+        }
+
+        // MARK: Il passo
+
+        /// UN PASSO della campagna: una battaglia in sospeso combattuta, oppure la ritirata, una riunione, una
+        /// marcia revocata, un ordine a un gruppo o la giornata chiusa col comando — e poi il turno
+        /// dell'avversario, quando il giocatore ha concluso.
+        mutating func passo() -> Passo {
+            if motivoFerma != nil { return .finita }
+            let motore = gioco.motore
             if stato.giorno != giornoDelControllo { giornoDelControllo = stato.giorno; passiNelGiorno = 0 }
             passiNelGiorno += 1
-            if passiNelGiorno > Self.tettoPassiPerGiornata {
-                motivoFerma = ["passi_oltre_il_tetto", String(stato.giorno)].joined(separator: ":"); break
+            if passiNelGiorno > CampagnaASciami.tettoPassiPerGiornata {
+                motivoFerma = ["passi_oltre_il_tetto", String(stato.giorno)].joined(separator: ":"); return .finita
             }
             // Le battaglie in sospeso si combattono per prime: la campagna è bloccata (01 §6.4).
             if let battaglia = stato.battaglieInSospeso.first {
                 let prima = stato
-                let combattuta = combatti(battaglia, stato: stato, profilo: profilo)
+                let combattuta = gioco.combatti(battaglia, stato: stato, profilo: profilo)
                 var riga = combattuta.riga
                 riga.giorno = battaglia.giorno - giornoIniziale + 1
                 switch cercate[battaglia.identificatore] ?? MisuraFrequenzaBattaglie.cercata(battaglia, eventi: []) {
                 case .dalGiocatore: riga.cercata = Parte.giocatore.rawValue
                 case .dallAvversario: riga.cercata = Parte.avversario.rawValue
-                case .daEntrambi: riga.cercata = Self.cercataDaEntrambi
+                case .daEntrambi: riga.cercata = CampagnaASciami.cercataDaEntrambi
                 }
                 riga.sulQuartierGeneraleDi = prima.mappa.quartierGeneraleSu(battaglia.casella)?.rawValue
                 battaglie.append(riga)
                 caselleCombattute.insert(battaglia.casella)
-                annota("battaglia", String(battaglia.casella.riga) + Self.virgola + String(battaglia.casella.colonna),
+                annota("battaglia", String(battaglia.casella.riga) + CampagnaASciami.virgola + String(battaglia.casella.colonna),
                        riga.cercata, String(riga.forzeGiocatore), String(riga.forzeAvversario),
-                       riga.sconfitto ?? Self.ferma, String(riga.perditeGiocatore), String(riga.perditeAvversario), String(riga.giri))
+                       riga.sconfitto ?? CampagnaASciami.ferma, String(riga.perditeGiocatore), String(riga.perditeAvversario), String(riga.giri))
                 guard let esito = combattuta.esito else {
-                    motivoFerma = ["battaglia_non_conclusa", String(battaglia.giorno)].joined(separator: ":"); break
+                    motivoFerma = ["battaglia_non_conclusa", String(battaglia.giorno)].joined(separator: ":"); return .finita
                 }
                 let eventi = motore.applicaEsitoInCampagna(esito, in: &stato)
                 sorveglia()
                 osserva(eventi)
-                continue
+                return .avanti
             }
-            if stato.conclusione != nil { break }
+            if stato.conclusione != nil { return .finita }
             if stato.giorno - giornoIniziale >= limiteGiornate {
-                motivoFerma = ["oltre_il_calendario", String(stato.giorno)].joined(separator: ":"); break
+                motivoFerma = ["oltre_il_calendario", String(stato.giorno)].joined(separator: ":"); return .finita
             }
+            // IL FRONTE BLOCCATO dallo scarto fra i calendari (01 §5.6.9.1): non vi accade nulla.
+            if stato.eBloccato { passiNelGiorno -= 1; return .bloccata }
 
             // LA RITIRATA: chi ha perduto troppo richiama l'esercito, se il gioco glielo lascia fare (01 §5.18.2).
             if let quota = profilo.campagna.ritirata, atomiPartiti > 0, !stato.gruppiInAttesa(di: .giocatore).isEmpty {
                 let restano = stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata }
-                    .reduce(0) { $0 + Self.atomi($1.composizione) }
+                    .reduce(0) { $0 + CampagnaASciami.atomi($1.composizione) }
                 if restano * 1000 < atomiPartiti * quota {
                     if motore.impedimentoDelRichiamo(stato) == nil {
                         annota("richiamo")
                         let eventi = motore.richiama(&stato)
                         sorveglia()
                         osserva(eventi)
-                        continue
+                        return .avanti
                     } else if giornoDelRichiamoImpedito != stato.giorno {
                         giornoDelRichiamoImpedito = stato.giorno
                         conta(MisureDellaCampagna.richiamiImpediti)
@@ -250,7 +347,6 @@ struct CampagnaASciami: Sendable {
             // LA RIUNIONE: chi vuole pochi gruppi da muovere riunisce i due gruppi armati vicini più piccoli,
             // finché ne ha più di quanti ne vuole. Non è un'azione e non spende la giornata (01 §5.6.0.3).
             if let volute = profilo.campagna.armate, profilo.campagna.giornateDiOrdini.map({ stato.giorno - giornoIniziale + 1 <= $0 }) ?? true {
-                var riunito = false
                 let armate = stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata }
                 if armate.count > volute {
                     var migliore: (a: IdGruppo, b: IdGruppo, atomi: Int)?
@@ -258,21 +354,20 @@ struct CampagnaASciami: Sendable {
                         for b in armate where a.id < b.id && stato.griglia.adiacenti(a.posizione, b.posizione) {
                             let comando = ComandoCampagna.riunione(gruppo: a.id, con: b.id)
                             guard motore.valida(comando, parte: .giocatore, stato: stato).eValido else { continue }
-                            let atomi = Self.atomi(a.composizione) + Self.atomi(b.composizione)
+                            let atomi = CampagnaASciami.atomi(a.composizione) + CampagnaASciami.atomi(b.composizione)
                             if migliore.map({ atomi < $0.atomi }) ?? true { migliore = (a.id, b.id, atomi) }
                         }
                     }
                     if let migliore {
-                        annota(Self.descritto(.riunione(gruppo: migliore.a, con: migliore.b), stato))
+                        annota(CampagnaASciami.descritto(.riunione(gruppo: migliore.a, con: migliore.b), stato))
                         let applicato = motore.applica(.riunione(gruppo: migliore.a, con: migliore.b), parte: .giocatore, stato: stato)
                         stato = applicato.0
                         sorveglia()
                         osserva(applicato.1)
                         conta(MisureDellaCampagna.riunioni)
-                        riunito = true
+                        return .avanti
                     }
                 }
-                if riunito { continue }
             }
 
             // CHI TORNA A RIPRENDERE IL PROPRIO QUARTIER GENERALE e sta marciando altrove revoca la marcia: perde
@@ -280,15 +375,15 @@ struct CampagnaASciami: Sendable {
             if profilo.campagna.riprende, profilo.campagna.condotta != .specchio,
                stato.quartierGeneraleOccupato(su: mio, da: .avversario),
                !sorte.accade(profilo.errori.occupazioneNonSentita, .occupazioneNonSentita, anno, stato.giorno),
-               let chi = chiTorna(stato), chi.inMarcia, chi.marcia?.destinazione != mio,
+               let chi = gioco.chiTorna(stato), chi.inMarcia, chi.marcia?.destinazione != mio,
                motore.valida(.revocaMarcia(gruppo: chi.id), parte: .giocatore, stato: stato).eValido {
-                annota(Self.descritto(.revocaMarcia(gruppo: chi.id), stato))
+                annota(CampagnaASciami.descritto(.revocaMarcia(gruppo: chi.id), stato))
                 let applicato = motore.applica(.revocaMarcia(gruppo: chi.id), parte: .giocatore, stato: stato)
                 stato = applicato.0
                 sorveglia()
                 osserva(applicato.1)
                 conta(MisureDellaCampagna.marceRevocate)
-                continue
+                return .avanti
             }
 
             // GLI ORDINI DEL GIOCATORE: un gruppo alla volta, nell'ordine di lettura. Chi ascolta può non
@@ -307,15 +402,15 @@ struct CampagnaASciami: Sendable {
             var haOrdinato = false
             if let gruppo = daOrdinare.first {
                 let vista = VistaCampagna(motore: motore, stato: stato, parte: .giocatore)
-                var scelta = ordine(per: gruppo, stato: stato, vista: vista, profilo: profilo, sorte: sorte,
-                                    anno: anno, primaGiornata: stato.giorno == giornoIniziale)
+                var scelta = gioco.ordine(per: gruppo, stato: stato, vista: vista, profilo: profilo, sorte: sorte,
+                                          anno: anno, primaGiornata: stato.giorno == giornoIniziale)
                 if profilo.campagna.condotta == .specchio {
                     // A specchio decide la condotta dell'avversario, per il gruppo che essa sceglie; se il
                     // Motore respinge la proposta il gruppo resta, com'è per l'avversario.
                     // Ciò che osserva mentre decide lo ricorda, come l'avversario prima che le marce avanzino.
-                    ricordiASpecchio = ricordiDellaParteDelGiocatore(ricordiASpecchio, stato: stato, giorno: stato.giorno,
-                                                                     soloNota: true)
-                    let proposto = condottaAvversaria.prossimoComando(vista: vistaASpecchio(stato: stato, ricordi: ricordiASpecchio))
+                    ricordiASpecchio = gioco.ricordiDellaParteDelGiocatore(ricordiASpecchio, stato: stato, giorno: stato.giorno,
+                                                                           soloNota: true)
+                    let proposto = gioco.condottaAvversaria.prossimoComando(vista: gioco.vistaASpecchio(stato: stato, ricordi: ricordiASpecchio))
                     if let proposto, motore.valida(proposto, parte: .giocatore, stato: stato).eValido {
                         scelta = Scelta(comando: proposto)
                     } else if let proposto, let restare = motore.ordineDiRestare(per: proposto.gruppo, parte: .giocatore, stato: stato) {
@@ -323,7 +418,7 @@ struct CampagnaASciami: Sendable {
                     }
                 }
                 guard motore.valida(scelta.comando, parte: .giocatore, stato: stato).eValido else {
-                    motivoFerma = ["comando_respinto", String(stato.giorno)].joined(separator: ":"); break partita
+                    motivoFerma = ["comando_respinto", String(stato.giorno)].joined(separator: ":"); return .finita
                 }
                 if scelta.sbagliata { conta(MisureDellaCampagna.marceSbagliate) }
                 if case .marcia = scelta.comando, giornoDelleMarce != stato.giorno {
@@ -331,7 +426,7 @@ struct CampagnaASciami: Sendable {
                     conta(MisureDellaCampagna.giornateConMarce)
                 }
                 conta(MisureDellaCampagna.ordini)
-                annota(Self.descritto(scelta.comando, stato))
+                annota(CampagnaASciami.descritto(scelta.comando, stato))
                 let applicato = motore.applica(scelta.comando, parte: .giocatore, stato: stato)
                 stato = applicato.0
                 sorveglia()
@@ -350,25 +445,29 @@ struct CampagnaASciami: Sendable {
             }
 
             // Il turno dell'avversario, quando il giocatore ha concluso (01 §5.6.11): la condotta del gioco,
-            // convalidata come nella Sessione.
+            // convalidata come nella Sessione. In un fronte senza gruppi del giocatore — quello che l'avversario
+            // ha aperto, finché nessuno vi è arrivato — è UNA giornata per passo: chi tiene i fronti deve poter
+            // portare avanti gli altri, e chiamare le formazioni, fra una giornata e l'altra.
+            let giornoDelTurno = stato.giorno
             var passiAvversario = 0
             while stato.gruppiInAttesa(di: .giocatore).isEmpty, stato.battaglieInSospeso.isEmpty,
-                  stato.conclusione == nil, !stato.gruppiInAttesa(di: .avversario).isEmpty {
+                  stato.conclusione == nil, !stato.eBloccato, !stato.gruppiInAttesa(di: .avversario).isEmpty,
+                  stato.giorno == giornoDelTurno || !stato.gruppi(di: .giocatore).isEmpty {
                 passiAvversario += 1
-                if passiAvversario > Self.tettoPassiAvversario {
-                    motivoFerma = ["avversario_oltre_il_tetto", String(stato.giorno)].joined(separator: ":"); break partita
+                if passiAvversario > CampagnaASciami.tettoPassiAvversario {
+                    motivoFerma = ["avversario_oltre_il_tetto", String(stato.giorno)].joined(separator: ":"); return .finita
                 }
-                guard let proposto = condottaAvversaria.prossimoComando(vista: motore.vistaAvversario(stato: stato))
+                guard let proposto = gioco.condottaAvversaria.prossimoComando(vista: motore.vistaAvversario(stato: stato))
                 else { break }
                 var comando = proposto
                 if !motore.valida(proposto, parte: .avversario, stato: stato).eValido {
                     conta(MisureDellaCampagna.proposteAvversarieRespinte)
                     guard let restare = motore.ordineDiRestare(per: proposto.gruppo, parte: .avversario, stato: stato) else {
-                        motivoFerma = ["avversario_senza_ordine", String(stato.giorno)].joined(separator: ":"); break partita
+                        motivoFerma = ["avversario_senza_ordine", String(stato.giorno)].joined(separator: ":"); return .finita
                     }
                     comando = restare
                 }
-                annota(Self.descritto(comando, stato))
+                annota(CampagnaASciami.descritto(comando, stato))
                 let applicato = motore.applica(comando, parte: .avversario, stato: stato)
                 stato = applicato.0
                 sorveglia()
@@ -376,31 +475,38 @@ struct CampagnaASciami: Sendable {
             }
             // Nessuno attende e la giornata non si è chiusa: la chiude il comando del giocatore.
             if !haOrdinato, stato.gruppiInAttesa(di: .giocatore).isEmpty, stato.gruppiInAttesa(di: .avversario).isEmpty,
-               stato.battaglieInSospeso.isEmpty, stato.conclusione == nil {
+               stato.battaglieInSospeso.isEmpty, stato.conclusione == nil, !stato.eBloccato {
                 let chiusura = motore.concludiLaGiornataDelGiocatore(&stato)
                 sorveglia()
                 osserva(chiusura.eventi)
             }
+            return .avanti
         }
 
-        var conclusione = Self.ferma, vincitore: String?
-        if let conclusa = stato.conclusione, motivoFerma == nil {
-            conclusione = conclusa.modo.rawValue
-            vincitore = conclusa.vincitore?.rawValue
-            // La presa di un quartier generale su cui non si è mai combattuto.
-            if conclusa.modo == .presa, let chi = conclusa.vincitore,
-               !caselleCombattute.contains(stato.mappa.quartierGenerale(di: chi.avversaria)) {
-                conta(chi == .giocatore ? MisureDellaCampagna.presaSenzaBattaglia : MisureDellaCampagna.presaSubitaSenzaBattaglia)
+        /// La campagna com'è andata, per i dati grezzi.
+        func giocata() -> Giocata {
+            var misure = misure
+            var conclusione = CampagnaASciami.ferma, vincitore: String?
+            if let conclusa = stato.conclusione, motivoFerma == nil {
+                conclusione = conclusa.modo.rawValue
+                vincitore = conclusa.vincitore?.rawValue
+                // La presa di un quartier generale su cui non si è mai combattuto.
+                if conclusa.modo == .presa, let chi = conclusa.vincitore,
+                   !caselleCombattute.contains(stato.mappa.quartierGenerale(di: chi.avversaria)) {
+                    let chiave = chi == .giocatore ? MisureDellaCampagna.presaSenzaBattaglia : MisureDellaCampagna.presaSubitaSenzaBattaglia
+                    misure[chiave, default: 0] += 1
+                }
             }
+            let campagna = CampagnaDellaCorsa(conclusione: conclusione, vincitore: vincitore,
+                                              giornate: stato.conclusione?.giorno ?? (stato.giorno - giornoIniziale),
+                                              battaglie: battaglie, misure: misure, motivoFerma: motivoFerma)
+            var traccia = traccia
+            if conTraccia {
+                traccia.append((["conclusione", conclusione, vincitore ?? CampagnaASciami.ferma, String(campagna.giornate)]
+                                + stato.gruppiOrdinati.map(CampagnaASciami.descritto)).joined(separator: "|"))
+            }
+            return Giocata(stato: stato, campagna: campagna, violazioni: violazioni, traccia: traccia)
         }
-        let campagna = CampagnaDellaCorsa(conclusione: conclusione, vincitore: vincitore,
-                                          giornate: stato.conclusione?.giorno ?? (stato.giorno - giornoIniziale),
-                                          battaglie: battaglie, misure: misure, motivoFerma: motivoFerma)
-        if conTraccia {
-            traccia.append((["conclusione", conclusione, vincitore ?? Self.ferma, String(campagna.giornate)]
-                            + stato.gruppiOrdinati.map(Self.descritto)).joined(separator: "|"))
-        }
-        return Giocata(stato: stato, campagna: campagna, violazioni: violazioni, traccia: traccia)
     }
 
     static let ferma = "ferma"

@@ -21,17 +21,25 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// dei valori. È lo stratega del fronte e il tattico delle sue battaglie. Nullo: nessun ufficiale
     /// dichiarato, e l'avversario muove con la condotta a pesi.
     public let ufficiale: IdentificatoreDati?
+    /// CHI HA APERTO IL FRONTE, cioè chi attacca (progetto d'insieme §4.4.2, §5.2, §5.3; incarico 38). Nullo
+    /// per il fronte che apre il giocatore, com'erano tutti fino alla build 37, e allora omesso dalla
+    /// codifica. Quando è l'avversario — il contrattacco contro un territorio preso — il fronte può nascere
+    /// senza alcun gruppo del giocatore, che vi manda le formazioni dalla patria; e lo stratega avversario
+    /// vi ha il compito dell'offensiva, qualunque sia la fama dell'ufficiale.
+    public let attaccante: Parte?
 
     /// L'edizione con cui nascono le campagne di oggi.
     public static let edizioneCorrente = 2
 
-    public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil) {
+    public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
+                attaccante: Parte? = nil) {
         self.giornatePerLaPresa = giornatePerLaPresa; self.edizione = edizione; self.ufficiale = ufficiale
+        self.attaccante = attaccante == .giocatore ? nil : attaccante
     }
 
     enum CodingKeys: String, CodingKey {
         case giornatePerLaPresa = "giornate_per_la_presa"
-        case edizione, ufficiale
+        case edizione, ufficiale, attaccante
     }
 
     /// Vero se la campagna è nata con le regole della seconda edizione, o successive.
@@ -389,7 +397,14 @@ public enum FabbricaCampagna {
         // automatica di 01 §5.6.0.6 presuppone che qualcuno debba agire. I gruppi
         // avversari possono mancare (scenario senza condotta): allora nessuno si muove
         // dopo il giocatore, e la campagna resta quella di prima dell'avversario.
-        guard !scenario.gruppiGiocatore.isEmpty else { throw ErroreScenario.nessunGruppo }
+        //
+        // Fa eccezione il fronte che APRE L'AVVERSARIO (progetto d'insieme §4.4.2; incarico 38): il giocatore
+        // non vi tiene un presidio, e vi manda le formazioni dalla patria. Finché non arrivano le giornate vi
+        // scorrono senza ordini — le chiude il comando del giocatore, o scorrono da sé col turno
+        // dell'avversario —, e l'avversario marcia.
+        guard !scenario.gruppiGiocatore.isEmpty || scenario.regole?.attaccante == .avversario else {
+            throw ErroreScenario.nessunGruppo
+        }
 
         // I NOMI (01 §5.6.0.4; incarico 31). Un gruppo che dichiara il proprio nome lo conserva: è
         // la formazione del regno, che lo porta da un anno all'altro. Gli altri prendono i nomi
@@ -498,7 +513,8 @@ public enum FabbricaCampagna {
         // Il calendario, quando lo scenario lo dichiara (incarico 30): almeno una giornata per
         // stagione e un anno positivo, o la campagna nascerebbe già oltre la propria fine.
         if let calendario = scenario.calendario {
-            guard calendario.anno >= 1, calendario.giornatePerStagione >= 1 else {
+            guard calendario.anno >= 1, calendario.giornatePerStagione >= 1,
+                  calendario.giornoIniziale >= 1, calendario.giornoIniziale <= calendario.ultimaGiornata else {
                 throw ErroreScenario.calendarioIncoerente
             }
         }
@@ -578,7 +594,7 @@ public enum FabbricaCampagna {
         // Ciò che chi nasce sul fronte non deve prendere: i nomi del regno e quelli che
         // l'avversario ha preso dal fondo.
         let tenuti = riservati.union(presiDalFondo)
-        var stato = StatoCampagna(mappa: mappa, giorno: 1, gruppi: gruppi,
+        var stato = StatoCampagna(mappa: mappa, giorno: scenario.calendario?.giornoIniziale ?? 1, gruppi: gruppi,
                                   prossimoIdGruppo: prossimoId,
                                   prossimoIndiceNome: prossimoNome,
                                   registro: [], prossimoNumeroVoce: 0,

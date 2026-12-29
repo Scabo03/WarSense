@@ -75,8 +75,9 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         // Quattordici dall'incarico 31, più i tre modi nuovi in cui una campagna si conclude (incarico 32),
         // più la notizia d'inverno, col livello che non dichiara le formazioni e con quello che le dichiara
         // (incarico 33), più gli uomini rientrati, accolti da una formazione o rimasti una formazione a sé
-        // (incarico 34).
-        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 21)
+        // (incarico 34), più i cinque del mondo: il territorio preso, quello perduto, quello preso senza difesa,
+        // il fronte che l'avversario apre e il regno avversario vinto (incarico 38).
+        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 26)
         var frasi = Set<String>()
         for fatto in FattoDiPatria.casiDiRiferimento {
             for stagione in Stagione.allCases {
@@ -94,7 +95,9 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
     }
 
     func test_incarico_31_ogni_motivo_del_regno_ha_la_propria_frase_risolta() {
-        XCTAssertEqual(MotivoNonValidoRegno.casiDiRiferimento.count, 13)
+        // Tredici fino alla build 37, più i dieci del mondo (incarico 38): i fronti che non si aprono, le
+        // chiamate che non si fanno, il livello di difficoltà che non c'è.
+        XCTAssertEqual(MotivoNonValidoRegno.casiDiRiferimento.count, 23)
         var frasi = Set<String>()
         for motivo in MotivoNonValidoRegno.casiDiRiferimento {
             XCTAssertTrue(testi.esiste(motivo.chiaveTesto, tavola: "Vocabolario"), "manca il termine \(motivo.chiaveTesto)")

@@ -342,6 +342,8 @@
 "mappa.fronte_guado" = "Guado";
 "mappa.fronte_istmo" = "Istmo";
 "mappa.fronte_pianura_lunga" = "Pianura lunga";
+"mappa.fronte_selva" = "Selva";
+"mappa.fronte_capitale" = "Capitale";
 
 /* Avvio della campagna. */
 "avvio.nuova_campagna_piccola" = "Nuova campagna, mappa piccola";
@@ -671,6 +673,16 @@
 "fronte.guado" = "fronte del guado";
 "fronte.istmo" = "fronte dell'istmo";
 "fronte.pianura_lunga" = "fronte della pianura lunga";
+"fronte.selva" = "fronte della selva";
+"fronte.capitale" = "fronte della capitale";
+/* I territori (progetto d'insieme §4.1; incarico 38): lo stesso punto di riferimento del fronte. Ogni nome comincia
+   con «territorio», sicché le frasi che lo ricevono dopo «il» e «sul» restano accordate. Il fronte è la guerra
+   dell'anno; il territorio è ciò che si prende, si possiede e rende. */
+"territorio.guado" = "territorio del guado";
+"territorio.istmo" = "territorio dell'istmo";
+"territorio.pianura_lunga" = "territorio della pianura lunga";
+"territorio.selva" = "territorio della selva";
+"territorio.capitale" = "territorio della capitale";
 /* La campagna del regno: stagioni e conclusione (01 §5.9; RDA-164). */
 "campagna.stagione_cambiata" = "Nuova stagione: %@";
 "registro.stagione_cambiata" = "Giorno %1$d: nuova stagione, %2$@";
@@ -979,6 +991,27 @@
 "regno.unita_in_patria.femminile" = "%1$@ resta in patria.";
 "regno.unita_in_patria.maschile_plurale" = "%1$@ restano in patria.";
 "regno.unita_in_patria.femminile_plurale" = "%1$@ restano in patria.";
+/* La chiamata dalla patria (progetto d'insieme §5.2; incarico 38): la formazione, il fronte, le giornate di viaggio. */
+"regno.unita_chiamata.maschile" = "%1$@ è chiamato sul %2$@: arriva al quartier generale fra %3$d giornate.";
+"regno.unita_chiamata.femminile" = "%1$@ è chiamata sul %2$@: arriva al quartier generale fra %3$d giornate.";
+"regno.unita_chiamata.maschile_plurale" = "%1$@ sono chiamati sul %2$@: arrivano al quartier generale fra %3$d giornate.";
+"regno.unita_chiamata.femminile_plurale" = "%1$@ sono chiamate sul %2$@: arrivano al quartier generale fra %3$d giornate.";
+/* Il contrattacco e i territori che cambiano padrone (progetto d'insieme §4.4, §5.2; incarico 38). */
+"regno.fronte_aperto_dall_avversario" = "L'avversario attacca il %1$@: il %2$@ è aperto. Per difenderlo chiama le formazioni dalla patria.";
+"regno.territorio_preso" = "Il %@ è tuo.";
+"regno.territorio_perduto" = "Il %@ torna all'avversario.";
+"regno.regno_vinto" = "La capitale è caduta: il regno avversario è vinto, e i suoi territori sono tutti tuoi.";
+"regno.difficolta_scelta" = "Difficoltà %@, dall'entrata del prossimo inverno.";
+"registro_patria.territorio_preso" = "Anno %1$d, %2$@: il %3$@ è tuo";
+"registro_patria.territorio_perduto" = "Anno %1$d, %2$@: il %3$@ è tornato all'avversario";
+"registro_patria.fronte_aperto_dall_avversario" = "Anno %1$d, %2$@: l'avversario attacca il %3$@";
+"registro_patria.regno_vinto" = "Anno %1$d, %2$@: la capitale è caduta, il regno avversario è vinto";
+"registro_patria.territorio_senza_difesa" = "Anno %1$d, %2$@: nessuno difendeva il %3$@, preso senza combattere";
+"conclusione.senza_difesa" = "Nessuno difendeva il %@: lo hai preso senza combattere";
+"conclusione.territorio_preso" = "Il %@ è tuo dall'inverno, con la sua rendita";
+"conclusione.territorio_non_preso" = "Il %@ resta all'avversario";
+"conclusione.territorio_tenuto" = "Il %@ resta tuo";
+"conclusione.territorio_perduto" = "Il %@ torna all'avversario con l'inverno";
 /* Ciò che separa le voci di un elenco e le frasi di un'etichetta del regno: testo anch'esso. */
 /* Le notizie d'inverno sull'avversario (01 §5.9.1.6, §5.9.1.7; decisione del titolare del 4 dicembre
    2026; 02 §6.5.8; incarico 33). Ogni notizia è una frase intera: il fronte, quanto è precisa, e ciò

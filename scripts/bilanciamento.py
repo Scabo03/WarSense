@@ -135,12 +135,60 @@ def media(valori):
     return round(sum(valori) / len(valori), 2) if valori else None
 
 
-def misure(anni):
-    """Le grandezze di un insieme di anni giocati: ciò che il rapporto dice di un profilo, di un fronte, di un ramo."""
+def fronti_di(a):
+    """I fronti di un anno. Dal formato 2 (incarico 38) l'anno li porta tutti; per le righe di prima il fronte
+    dell'anno è uno, quello della sola campagna."""
+    if a.get("fronti") is not None:
+        return a["fronti"]
+    if not a.get("campagna"):
+        return []
+    c = a["campagna"]
+    preso = c.get("vincitore") == GIOCATORE and c["conclusione"] in ("presa", "annientamento")
+    return [dict(territorio=a.get("fronte"), attaccante=GIOCATORE, apertura=1, chiusura=c["giornate"],
+                 forze_proprie=a["forze_partite"], forze_avversarie=a["forze_avversarie_sul_fronte"],
+                 riserva_accorsa=a.get("riserva_avversaria"), chiamate=0, senza_difesa=False,
+                 territorio_esito="preso" if preso else "non_preso", campagna=c)]
+
+
+def durata(f):
+    """Le giornate che un fronte è durato: da quella con cui si è aperto a quella in cui si è concluso."""
+    return f["chiusura"] - f["apertura"] + 1
+
+
+def chiave_della_corsa(a):
+    return (a["profilo"], a["seme"], a.get("bivio"), a.get("ramo"))
+
+
+def ultimi_anni(anni):
+    """L'ultimo anno giocato di ogni corsa: una corsa finisce prima dell'ultimo anno del piano se il regno
+    avversario è vinto, o se una campagna si ferma."""
+    ultimi = {}
+    for a in anni:
+        k = chiave_della_corsa(a)
+        if k not in ultimi or a["anno"] > ultimi[k]["anno"]:
+            ultimi[k] = a
+    return list(ultimi.values())
+
+
+def misure(anni, territorio=None):
+    """Le grandezze di un insieme di anni giocati: ciò che il rapporto dice di un profilo, di un fronte, di un ramo.
+    Con `territorio`, le grandezze delle campagne sono dei soli fronti su quel territorio, e quelle dei regni
+    degli anni in cui vi si è combattuto."""
     m = collections.OrderedDict()
-    campagne = [a["campagna"] for a in anni if a.get("campagna")]
+    if territorio is not None:
+        anni = [a for a in anni if any(f["territorio"] == territorio for f in fronti_di(a))]
+
+    def fronti_dell_anno(a):
+        return [f for f in fronti_di(a) if territorio is None or f["territorio"] == territorio]
+
+    # Le campagne sono i fronti che sono diventati una campagna: non il territorio preso senza difesa.
+    veri = [f for a in anni for f in fronti_dell_anno(a) if not f.get("senza_difesa")]
+    campagne = [f["campagna"] for f in veri]
     battaglie = [b for c in campagne for b in c["battaglie"]]
     concluse = [b for b in battaglie if b["conclusa"]]
+
+    def battaglie_dell_anno(a):
+        return sum(len(f["campagna"]["battaglie"]) for f in fronti_dell_anno(a))
 
     def conta(c, conclusione=None, vincitore=None):
         return sum(1 for x in c if (conclusione is None or x["conclusione"] == conclusione)
@@ -150,9 +198,10 @@ def misure(anni):
         return sum(c["misure"].get(chiave, 0) for c in campagne)
 
     m["anni"] = len(anni)
-    m["corse"] = len({(a["profilo"], a["seme"], a.get("bivio"), a.get("ramo")) for a in anni})
+    m["corse"] = len({chiave_della_corsa(a) for a in anni})
     m["campagne"] = len(campagne)
-    m["anni_senza_campagna_pct"] = quota(len(anni) - len(campagne), len(anni))
+    m["anni_senza_campagna_pct"] = quota(
+        sum(1 for a in anni if not any(not f.get("senza_difesa") for f in fronti_dell_anno(a))), len(anni))
     # Come finiscono le campagne.
     vinte = conta(campagne, vincitore=GIOCATORE)
     richiami = conta(campagne, "richiamo")
@@ -167,12 +216,12 @@ def misure(anni):
     m["perse_per_presa_pct"] = quota(conta(campagne, "presa", AVVERSARIO), len(campagne))
     m["perse_per_annientamento_pct"] = quota(conta(campagne, "annientamento", AVVERSARIO), len(campagne))
     # Quanto durano.
-    m["giornate_mediana"] = mediana([c["giornate"] for c in campagne])
-    m["giornate_mediana_delle_decise"] = mediana([c["giornate"] for c in campagne
-                                                  if c["conclusione"] in ("presa", "annientamento")])
+    m["giornate_mediana"] = mediana([durata(f) for f in veri])
+    m["giornate_mediana_delle_decise"] = mediana([durata(f) for f in veri
+                                                  if f["campagna"]["conclusione"] in ("presa", "annientamento")])
     # Le battaglie.
-    m["battaglie_per_anno"] = media([len(a["campagna"]["battaglie"]) if a.get("campagna") else 0 for a in anni])
-    m["anni_senza_battaglie_pct"] = quota(sum(1 for a in anni if not (a.get("campagna") or {}).get("battaglie")), len(anni))
+    m["battaglie_per_anno"] = media([battaglie_dell_anno(a) for a in anni])
+    m["anni_senza_battaglie_pct"] = quota(sum(1 for a in anni if not battaglie_dell_anno(a)), len(anni))
     m["battaglie"] = len(battaglie)
     m["battaglie_vinte_pct"] = quota(sum(1 for b in concluse if b.get("sconfitto") == AVVERSARIO), len(concluse))
     m["battaglie_cercate_dal_giocatore_pct"] = quota(sum(1 for b in battaglie if b["cercata"] == GIOCATORE), len(battaglie))
@@ -235,9 +284,8 @@ def misure(anni):
     m["misura_sciolta_avversaria_per_anno"] = media([a["misura_sciolta_avversaria"] for a in anni])
     m["misura_reclutata_per_anno"] = media([a["misura_reclutata"] for a in anni])
     m["mantenimento_mediana"] = mediana([a["mantenimento"] for a in anni])
-    ultimo = max((a["anno"] for a in anni), default=0)
     primi = [a for a in anni if a["anno"] == 1]
-    ultimi = [a for a in anni if a["anno"] == ultimo]
+    ultimi = ultimi_anni(anni)
     m["forze_proprie_al_primo_anno_mediana"] = mediana([a["forze_proprie"]["misura"] for a in primi])
     m["forze_proprie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_proprie_dopo"]["misura"] for a in ultimi])
     m["forze_avversarie_al_primo_anno_mediana"] = mediana([a["forze_avversarie"]["misura"] for a in primi])
@@ -246,15 +294,47 @@ def misure(anni):
     m["unita_avversarie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_avversarie_dopo"]["unita"] for a in ultimi])
     # Il rapporto di forze sul fronte: ciò che parte contro ciò che l'avversario vi ha E vi fa accorrere — il
     # presidio più la riserva che il suo governo chiama (incarico 37). Il solo presidio resta accanto.
-    def contro(a):
-        return a["forze_avversarie_sul_fronte"]["misura"] + (a.get("riserva_avversaria") or {}).get("misura", 0)
+    # Si misura sui fronti che il giocatore apre: nel contrattacco il rapporto è un'altra cosa, e ha la sua riga.
+    def contro(f):
+        return f["forze_avversarie"]["misura"] + (f.get("riserva_accorsa") or {}).get("misura", 0)
+    attacchi = [f for f in veri if f["attaccante"] == GIOCATORE]
     m["rapporto_di_forze_sul_fronte_mediana"] = mediana(
-        [round(a["forze_partite"]["misura"] / contro(a), 2) for a in anni if a.get("campagna") and contro(a) > 0])
+        [round(f["forze_proprie"]["misura"] / contro(f), 2) for f in attacchi if contro(f) > 0])
     m["rapporto_di_forze_col_solo_presidio_mediana"] = mediana(
-        [round(a["forze_partite"]["misura"] / a["forze_avversarie_sul_fronte"]["misura"], 2)
-         for a in anni if a.get("campagna") and a["forze_avversarie_sul_fronte"]["misura"] > 0])
+        [round(f["forze_proprie"]["misura"] / f["forze_avversarie"]["misura"], 2)
+         for f in attacchi if f["forze_avversarie"]["misura"] > 0])
     m["riserva_avversaria_mediana"] = mediana([(a.get("riserva_avversaria") or {}).get("misura", 0)
-                                              for a in anni if a.get("campagna")])
+                                              for a in anni if fronti_dell_anno(a)])
+    # IL MONDO (progetto d'insieme §4; incarico 38): i fronti dell'anno, i territori, la guerra che finisce.
+    tutti = [f for a in anni for f in fronti_dell_anno(a)]
+    difese = [f for f in veri if f["attaccante"] == AVVERSARIO]
+    m["fronti_per_anno"] = media([len(fronti_dell_anno(a)) for a in anni])
+    m["anni_con_due_fronti_pct"] = quota(sum(1 for a in anni if len(fronti_dell_anno(a)) >= 2), len(anni))
+    m["giornate_di_guerra_mediana"] = mediana(
+        [a["giornate_di_guerra"] if a.get("giornate_di_guerra") is not None
+         else max([f["chiusura"] for f in fronti_di(a)], default=0) for a in anni])
+    m["fronti_aperti_dal_giocatore"] = len([f for f in tutti if f["attaccante"] == GIOCATORE])
+    m["territori_presi_pct"] = quota(sum(1 for f in tutti if f["territorio_esito"] == "preso"),
+                                     len([f for f in tutti if f["attaccante"] == GIOCATORE]))
+    m["territori_presi_senza_difesa"] = sum(1 for f in tutti if f.get("senza_difesa"))
+    m["contrattacchi"] = len(difese)
+    m["contrattacchi_per_cento_anni"] = quota(len(difese), len(anni))
+    m["contrattacchi_respinti_pct"] = quota(sum(1 for f in difese if f["territorio_esito"] == "tenuto"), len(difese))
+    m["contrattacchi_senza_difensori_pct"] = quota(
+        sum(1 for f in difese if f["forze_proprie"]["unita"] == 0), len(difese))
+    m["rapporto_di_forze_nel_contrattacco_mediana"] = mediana(
+        [round(f["forze_proprie"]["misura"] / f["forze_avversarie"]["misura"], 2)
+         for f in difese if f["forze_avversarie"]["misura"] > 0])
+    m["chiamate_per_cento_fronti"] = quota(sum(f.get("chiamate", 0) for f in tutti), len(tutti))
+    m["territori_dopo_l_ultimo_anno_mediana"] = mediana(
+        [a["territori_dopo"] for a in ultimi if a.get("territori_dopo") is not None])
+    corse = {chiave_della_corsa(a) for a in anni}
+    vinte_le_guerre = [a["anno"] for a in anni if a.get("regno_vinto")]
+    m["regni_vinti_pct"] = quota(len(vinte_le_guerre), len(corse))
+    m["anno_del_regno_vinto_mediana"] = mediana(vinte_le_guerre)
+    m["rendita_dopo_l_ultimo_anno_mediana"] = mediana([a["rendita"] for a in ultimi if a.get("rendita") is not None])
+    m["rendita_avversaria_dopo_l_ultimo_anno_mediana"] = mediana(
+        [a["rendita_avversaria"] for a in ultimi if a.get("rendita_avversaria") is not None])
     # Le notizie.
     scelte = [a for a in anni if a.get("fronte_davvero_piu_debole") is not None]
     m["fronte_davvero_piu_debole_pct"] = quota(sum(1 for a in scelte if a["fronte_davvero_piu_debole"]), len(scelte))
@@ -268,14 +348,17 @@ def per_anno(anni):
     esito = collections.OrderedDict()
     for anno in sorted({a["anno"] for a in anni}):
         suoi = [a for a in anni if a["anno"] == anno]
-        campagne = [a["campagna"] for a in suoi if a.get("campagna")]
+        veri = [f for a in suoi for f in fronti_di(a) if not f.get("senza_difesa")]
+        campagne = [f["campagna"] for f in veri]
         esito[str(anno)] = collections.OrderedDict(
             corse=len(suoi),
             forze_proprie=mediana([a["forze_proprie"]["misura"] for a in suoi]),
             unita_proprie=mediana([a["forze_proprie"]["unita"] for a in suoi]),
             forze_avversarie=mediana([a["forze_avversarie"]["misura"] for a in suoi]),
             unita_avversarie=mediana([a["forze_avversarie"]["unita"] for a in suoi]),
-            forze_avversarie_sul_fronte=mediana([a["forze_avversarie_sul_fronte"]["misura"] for a in suoi if a.get("campagna")]),
+            forze_avversarie_sul_fronte=mediana([f["forze_avversarie"]["misura"] for f in veri if f["attaccante"] == GIOCATORE]),
+            territori=mediana([a["territori"] for a in suoi if a.get("territori") is not None]),
+            giornate_di_guerra=mediana([a["giornate_di_guerra"] for a in suoi if a.get("giornate_di_guerra") is not None]),
             campagne_vinte_pct=quota(sum(1 for c in campagne if c.get("vincitore") == GIOCATORE), len(campagne)),
             campagne_perse_pct=quota(sum(1 for c in campagne if c.get("vincitore") == AVVERSARIO and c["conclusione"] != "richiamo"), len(campagne)),
             battaglie=media([len(c["battaglie"]) for c in campagne]))
@@ -301,7 +384,7 @@ def notizie(anni):
 def metriche(intestazione, anni, origine=None):
     """Tutte le grandezze di una corsa: per profilo, per fronte, per anno, per ramo di ogni bivio."""
     tronco = [a for a in anni if not a.get("bivio")]
-    m = collections.OrderedDict(formato=1, intestazione=intestazione, origine=origine or {})
+    m = collections.OrderedDict(formato=2, intestazione=intestazione, origine=origine or {})
     m["profili"] = collections.OrderedDict()
     for profilo in intestazione["profili"]:
         suoi = [a for a in tronco if a["profilo"] == profilo]
@@ -309,8 +392,8 @@ def metriche(intestazione, anni, origine=None):
             continue
         voce = misure(suoi)
         voce["per_fronte"] = collections.OrderedDict(
-            (fronte, misure([a for a in suoi if a.get("fronte") == fronte]))
-            for fronte in sorted({a["fronte"] for a in suoi if a.get("fronte")}))
+            (fronte, misure(suoi, territorio=fronte))
+            for fronte in sorted({f["territorio"] for a in suoi for f in fronti_di(a) if f.get("territorio")}))
         voce["per_anno"] = per_anno(suoi)
         voce["notizie"] = notizie(suoi)
         m["profili"][profilo] = voce
@@ -362,9 +445,11 @@ def rapporto(m, specchio=None):
              f"{len(i['bivi'])} bivi; {i['corse']} corse in tutto. "
              f"Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.")
     r.append("")
-    r.append("Le percentuali delle campagne sono sul numero delle campagne aperte; quelle delle battaglie sulle battaglie "
-             "concluse. «Decise» sono le campagne finite per presa o per annientamento. Le forze sono in atomi delle "
-             "formazioni armate, le unità sono le formazioni armate.")
+    r.append("Una «campagna» è un fronte dell'anno che si è combattuto: quelli che il giocatore apre e quelli in cui "
+             "difende un territorio preso. Le percentuali delle campagne sono sul loro numero; quelle delle battaglie "
+             "sulle battaglie concluse. «Decise» sono le campagne finite per presa o per annientamento; le giornate di "
+             "una campagna vanno da quella con cui il fronte si apre a quella in cui si conclude. Le forze sono in "
+             "atomi delle formazioni armate, le unità sono le formazioni armate.")
     r.append("")
     r.append("## Come finiscono le campagne, per profilo")
     r.append("")
@@ -374,6 +459,24 @@ def rapporto(m, specchio=None):
         [[n, v["campagne"], v["campagne_vinte_pct"], v["campagne_perse_pct"], v["campagne_interrotte_dall_inverno_pct"],
           v["campagne_richiamate_pct"], v["vinte_per_presa_pct"], v["perse_per_presa_pct"], v["giornate_mediana"],
           v["giornate_mediana_delle_decise"], v["campagne_ferme"]] for n, v in p.items()]))
+    r.append("")
+    r.append("## Il mondo, per profilo")
+    r.append("")
+    r.append("I fronti dell'anno sono quelli che il giocatore apre e quelli che l'avversario apre contro un territorio "
+             "preso (il contrattacco). Le giornate di guerra sono le giornate dell'anno in cui almeno un fronte era "
+             "aperto. Una corsa finisce quando il regno avversario è vinto: l'ultimo anno di una corsa è l'ultimo giocato.")
+    r.append("")
+    r.append(tabella(
+        ["profilo", "fronti per anno", "anni con due fronti %", "giornate di guerra (mediana)",
+         "fronti aperti dal giocatore", "territorio preso %", "presi senza difesa", "contrattacchi ogni 100 anni",
+         "respinti %", "senza difensori %", "rapporto di forze nel contrattacco", "chiamate ogni 100 fronti",
+         "territori dopo l'ultimo anno", "regni vinti %", "anno del regno vinto (mediana)"],
+        [[n, v["fronti_per_anno"], v["anni_con_due_fronti_pct"], v["giornate_di_guerra_mediana"],
+          v["fronti_aperti_dal_giocatore"], v["territori_presi_pct"], v["territori_presi_senza_difesa"],
+          v["contrattacchi_per_cento_anni"], v["contrattacchi_respinti_pct"], v["contrattacchi_senza_difensori_pct"],
+          v["rapporto_di_forze_nel_contrattacco_mediana"], v["chiamate_per_cento_fronti"],
+          v["territori_dopo_l_ultimo_anno_mediana"], v["regni_vinti_pct"], v["anno_del_regno_vinto_mediana"]]
+         for n, v in p.items()]))
     r.append("")
     r.append("## Le battaglie, per profilo")
     r.append("")
@@ -418,8 +521,8 @@ def rapporto(m, specchio=None):
           v["misura_sciolta_per_anno"], v["anni_con_scioglimenti_avversari_pct"],
           v["misura_sciolta_avversaria_per_anno"]] for n, v in p.items()]))
     r.append("")
-    r.append("Il rapporto di forze sul fronte è la mediana, sulle campagne, degli atomi armati partiti divisi per quelli "
-             "che il regno avversario aveva su quel fronte.")
+    r.append("Il rapporto di forze sul fronte è la mediana, sui fronti che il giocatore apre, degli atomi armati che vi "
+             "manda — alla partenza e con le chiamate — divisi per quelli che il regno avversario vi ha e vi fa accorrere.")
     r.append("")
     r.append("## La crescita delle forze, anno per anno")
     r.append("")
@@ -516,11 +619,15 @@ def rapporto(m, specchio=None):
             r.append(tabella(
                 ["profilo", "ramo", "campagne vinte %", "perse %", "inverno %", "battaglie per anno",
                  "anni senza battaglie %", "battaglie vinte %", "forze proprie dopo l'ultimo anno",
-                 "forze avversarie dopo l'ultimo anno", "fronte davvero più debole %", "anni con scioglimenti %"],
+                 "forze avversarie dopo l'ultimo anno", "fronte davvero più debole %", "anni con scioglimenti %",
+                 "anni con due fronti %", "giornate di guerra", "contrattacchi respinti %", "territori dopo l'ultimo anno",
+                 "regni vinti %", "anno del regno vinto"],
                 [[n, ramo, v["campagne_vinte_pct"], v["campagne_perse_pct"], v["campagne_interrotte_dall_inverno_pct"],
                   v["battaglie_per_anno"], v["anni_senza_battaglie_pct"], v["battaglie_vinte_pct"],
                   v["forze_proprie_dopo_l_ultimo_anno_mediana"], v["forze_avversarie_dopo_l_ultimo_anno_mediana"],
-                  v["fronte_davvero_piu_debole_pct"], v["anni_con_scioglimenti_pct"]]
+                  v["fronte_davvero_piu_debole_pct"], v["anni_con_scioglimenti_pct"],
+                  v["anni_con_due_fronti_pct"], v["giornate_di_guerra_mediana"], v["contrattacchi_respinti_pct"],
+                  v["territori_dopo_l_ultimo_anno_mediana"], v["regni_vinti_pct"], v["anno_del_regno_vinto_mediana"]]
                  for n, rami in profili.items() for ramo, v in rami.items()]))
             r.append("")
     r.append("## Gli invarianti e le corse ferme")

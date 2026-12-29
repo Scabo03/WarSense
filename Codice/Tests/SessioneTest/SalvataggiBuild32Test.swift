@@ -73,7 +73,7 @@ final class SalvataggiBuild32Test: XCTestCase {
         XCTAssertEqual(valori.versioneEffettiva, valori.versione, "la fabbrica coincide con le proprie impronte")
         XCTAssertTrue(valori.versioniCompatibili.contains(CopioniBuild32.versione))
         XCTAssertFalse(valori.versioniCompatibili.contains(valori.versione), "la versione corrente non si dichiara compatibile con sé stessa")
-        for fixture in [Self.campagna, Self.regno, Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagna),
+        for fixture in [Self.campagna, Self.regno, Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagnaFinoAllaBuild37),
                         Self.inRitirata, Self.inCorso, Self.chiusaAlPrimoComando] {
             XCTAssertTrue(try righe(fixture).first?.contains("\"versione_valori\":\"0.15.0\"") == true, fixture.path)
         }
@@ -150,9 +150,9 @@ final class SalvataggiBuild32Test: XCTestCase {
                 XCTFail("la ripresa fallisce con un errore che l'avvio non sa dichiarare: \(error)")
             }
             XCTAssertEqual(try Data(contentsOf: giornale), prima, "il giornale rifiutato resta com'era: non lo si tronca")
-            let campagna = try riprendiCampagna(cartella.appendingPathComponent(SessioneRegno.cartellaCampagna))
+            let campagna = try riprendiCampagna(cartella.appendingPathComponent(SessioneRegno.cartellaCampagnaFinoAllaBuild37))
             let improntaDellaCampagna = await campagna.impronta()
-            XCTAssertEqual(improntaDellaCampagna, try impronta(Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagna)),
+            XCTAssertEqual(improntaDellaCampagna, try impronta(Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagnaFinoAllaBuild37)),
                            "istantanee \(istantanee): il giornale della campagna dell'anno non ha cambiato schema")
         }
     }

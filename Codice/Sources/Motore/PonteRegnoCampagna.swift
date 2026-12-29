@@ -85,15 +85,28 @@ public enum PonteRegnoCampagna {
                                 ufficiale: IdentificatoreDati? = nil,
                                 riserva: ForzeDelRegno? = nil,
                                 giornateDiViaggio: Int? = nil,
-                                nomiPerLAvversario: Int? = nil) throws -> ScenarioCampagna {
+                                nomiPerLAvversario: Int? = nil,
+                                territorio: IdentificatoreDati? = nil) throws -> ScenarioCampagna {
         guard case .sciami(let tutte, _) = forze else { throw Errore.forzeDiAltraModalita }
         var nemiche: [FormazioneDelRegno]? = avversarie.map { $0.sulFronteInPrimavera }
         if let nemiche, !nemiche.contains(where: { $0.categoria.eArmata }) {
             throw Errore.fronteSenzaAvversarioArmato
         }
-        var formazioni = tutte.filter { $0.parteConLaCampagna && $0.arrivo == nil }
-        let inArrivo = tutte.filter { $0.parteConLaCampagna && $0.arrivo != nil }
-        let restano = tutte.filter { !$0.parteConLaCampagna }
+        // CHI PARTE PER QUESTO FRONTE (progetto d'insieme §4.3.1; incarico 38). Se il regno ha già aperto il
+        // fronte, chi è su quel territorio; se non lo ha ancora aperto — è la via ordinaria: lo scenario si
+        // compone prima che il comando entri nel giornale del regno —, chi partirebbe ad aprirlo adesso.
+        // Tutti gli altri restano, e i loro nomi sono riservati: in patria, o su un altro fronte.
+        let gia = territorio.map { t in tutte.contains { $0.fronte == t } } ?? false
+        // Senza dire il territorio — chi compone lo scenario della sola campagna dell'anno, com'era fino alla
+        // build 37 — parte chi è destinato a partire, che il regno lo abbia già segnato su un fronte o no.
+        func parte(_ formazione: FormazioneDelRegno) -> Bool {
+            if gia { return formazione.fronte == territorio }
+            if territorio == nil { return !formazione.inPatria && formazione.arrivo != .inverno }
+            return formazione.parteConLaCampagna
+        }
+        var formazioni = tutte.filter { parte($0) && $0.arrivo == nil }
+        let inArrivo = tutte.filter { parte($0) && $0.arrivo != nil }
+        let restano = tutte.filter { !parte($0) }
         guard formazioni.contains(where: { $0.categoria.eArmata }) else {
             throw Errore.nessunaFormazioneArmata
         }
@@ -137,7 +150,8 @@ public enum PonteRegnoCampagna {
         if secondaEdizione, let riserva, let viaggio = giornateDiViaggio {
             let armate = riserva.formazioni.filter { $0.categoria.eArmata && ($0.arrivo == nil || $0.arrivo == .primavera) }
             if let prima = armate.first {
-                arriviAvversari.append(.init(giorno: viaggio + 1, nome: prima.nome,
+                // Dalla giornata con cui il fronte si apre: la prima dell'anno, o quella più avanzata.
+                arriviAvversari.append(.init(giorno: calendario.giornoIniziale + viaggio, nome: prima.nome,
                                              composizione: armate.flatMap(\.composizione).map(ScenarioCampagna.RepartoIniziale.init),
                                              riserva: true))
             }
@@ -279,19 +293,149 @@ public enum PonteRegnoCampagna {
     /// giornate di viaggio, l'ufficiale, e l'edizione corrente delle regole. È la via di chi fa nascere una
     /// campagna dal regno — la Sessione, il programma di verifica —, perché nessuno dei due ricomponga a mano
     /// ciò che il regno sa.
+    ///
+    /// COL MONDO (progetto d'insieme §4.3.1, §5.2; incarico 38). Il fronte si apre alla giornata `giorno`, o a
+    /// quella che il regno dà — quella con cui lo ha aperto, se l'ha già aperto; la prossima, altrimenti. La
+    /// riserva avversaria vi accorre soltanto se è in patria, o se è già su questo fronte: se è su un altro, il
+    /// fronte ha il solo presidio. Se è l'AVVERSARIO ad avere aperto il fronte, lo scenario è quello del
+    /// contrattacco (`scenarioDelContrattacco`).
     public static func scenario(delFronte base: ScenarioCampagna, fronte: IdentificatoreDati, regno stato: StatoRegno,
-                                valoriRegno: ValoriRegno, valori: ValoriCampagna) throws -> ScenarioCampagna {
+                                valoriRegno: ValoriRegno, valori: ValoriCampagna,
+                                giorno: Int? = nil) throws -> ScenarioCampagna {
         let avversario = stato.regnoAvversario
+        let aperto = stato.fronteAperto(su: fronte)
+        let primaGiornata = giorno ?? aperto?.giornoDiApertura ?? stato.giornoDellaProssimaApertura
+        let calendario = CalendarioDiCampagna(anno: stato.anno, giornatePerStagione: valoriRegno.giornatePerStagione,
+                                              primaGiornata: primaGiornata)
+        if aperto?.attaccante == .avversario {
+            return try scenarioDelContrattacco(delFronte: base, fronte: fronte, regno: stato, calendario: calendario,
+                                               valoriRegno: valoriRegno, valori: valori)
+        }
+        // Senza il mondo la riserva accorre sempre, com'era. Col mondo: quella che può accorrere adesso, se
+        // il fronte non è ancora aperto; quella che vi è partita, se lo è già.
+        var riserva = avversario?.riserva
+        if valoriRegno.mondo != nil, let avversario {
+            riserva = aperto == nil ? avversario.riservaChePuoAccorrere : avversario.riservaPartita(per: fronte)
+        }
         return try scenario(
             delFronte: base, forze: stato.forze,
             avversarie: avversario?.forze(sul: fronte),
-            calendario: CalendarioDiCampagna(anno: stato.anno, giornatePerStagione: valoriRegno.giornatePerStagione),
+            calendario: calendario,
             valori: valori,
             edizione: valori.stratega == nil ? nil : RegoleDiCampagna.edizioneCorrente,
             ufficiale: valoriRegno.avversari.ufficiale(del: fronte),
-            riserva: avversario?.riserva,
+            riserva: riserva,
             giornateDiViaggio: valoriRegno.giornateDiViaggio,
-            nomiPerLAvversario: valoriRegno.nomiPerLAvversario)
+            nomiPerLAvversario: valoriRegno.nomiPerLAvversario,
+            territorio: fronte)
+    }
+
+    /// LO SCENARIO DEL CONTRATTACCO (progetto d'insieme §4.4.2, §5.2; incarico 38): il fronte che l'avversario
+    /// apre contro un territorio che il giocatore ha preso. Sulla mappa, alla prima giornata, sta soltanto
+    /// l'esercito che attacca — la riserva del regno avversario, riunita in una formazione sola al proprio
+    /// quartier generale —; il giocatore non vi tiene un presidio, e vi manda le formazioni dalla patria con
+    /// la chiamata. Chi fosse già su quel fronte per il regno (lo slot perduto e ricomposto) vi sta dalla
+    /// prima giornata. Lo comanda l'ufficiale della riserva, e le regole dicono chi attacca.
+    public static func scenarioDelContrattacco(delFronte base: ScenarioCampagna, fronte: IdentificatoreDati,
+                                               regno stato: StatoRegno, calendario: CalendarioDiCampagna,
+                                               valoriRegno: ValoriRegno, valori: ValoriCampagna) throws -> ScenarioCampagna {
+        guard case .sciami(let tutte, _) = stato.forze else { throw Errore.forzeDiAltraModalita }
+        guard let definizione = valori.mappe[base.mappa] else { throw Errore.mappaIgnota(base.mappa) }
+        guard let formato = valori.formatiMappa[definizione.formato] else { throw Errore.formatoIgnoto(definizione.formato) }
+        let mappa = MappaCampagna(definizione: definizione, formato: formato)
+        let attaccano = stato.regnoAvversario?.riservaPartita(per: fronte).formazioni.filter { $0.categoria.eArmata } ?? []
+        guard let prima = attaccano.first else { throw Errore.fronteSenzaAvversarioArmato }
+        // L'ESERCITO CHE CONTRATTACCA VIENE DALLA PATRIA, e paga le giornate di viaggio come ogni riserva che
+        // accorre (progetto d'insieme §5.2): entra nel territorio dopo quelle giornate, al suo quartier
+        // generale. Chi il giocatore chiama alla prima giornata arriva insieme a lui. La prima stesura lo
+        // metteva sul fronte dalla prima giornata: prendeva il quartier generale vuoto prima che un difensore
+        // potesse arrivare (misura dell'incarico 38: 8 717 territori perduti su 10 531 contrattacchi, 7 874
+        // per presa).
+        //
+        // LA GUARDIA DEL CAMPO: se l'esercito ha più di una formazione, la minore arriva per conto suo e tiene
+        // il quartier generale, e le altre arrivano riunite e attaccano (`StrategaDiFronte`). Riunito in una
+        // formazione sola lasciava vuoto il proprio quartier generale, e bastava aggirarlo per prenderglielo
+        // senza combattere (misura dell'incarico 38).
+        let giorno = calendario.giornoIniziale + (valoriRegno.giornateDiViaggio ?? 0)
+        var corpo = attaccano
+        var arriviAvversari: [ScenarioCampagna.ArrivoProgrammato] = []
+        // I nomi della lista chiusa che restano all'avversario su questo fronte: la guardia ne vuole uno suo.
+        let nomiLiberi = valori.nomiGruppi.filter { nome in !tutte.contains { $0.nome == nome } }.count
+        if attaccano.count >= 2, nomiLiberi >= 2,
+           let guardia = attaccano.enumerated().min(by: { ($0.element.atomiTotali, -$0.offset) < ($1.element.atomiTotali, -$1.offset) }) {
+            corpo.remove(at: guardia.offset)
+            arriviAvversari.append(.init(giorno: giorno, nome: guardia.element.nome,
+                                         composizione: guardia.element.composizione.map(ScenarioCampagna.RepartoIniziale.init),
+                                         riserva: true))
+        }
+        // Il corpo per primo: è chi arriva sul quartier generale, e la guardia gli sta accanto finché non parte.
+        arriviAvversari.insert(.init(giorno: giorno, nome: corpo.first?.nome ?? prima.nome,
+                                     composizione: corpo.flatMap(\.composizione).map(ScenarioCampagna.RepartoIniziale.init),
+                                     riserva: true), at: 0)
+        // Chi del giocatore è già su questo fronte: nelle caselle della propria metà, come a ogni apertura.
+        let presenti = tutte.filter { $0.fronte == fronte && $0.arrivo == nil }
+        let caselle = mappa.caselleDallaPatria(di: .giocatore).filter { mappa.nellaMeta(di: .giocatore, $0) }
+        let posti = caselleDApertura(presenti, caselle: caselle)
+        var gruppi: [ScenarioCampagna.GruppoIniziale] = []
+        for (indice, formazione) in presenti.enumerated() {
+            guard let casella = posti[indice] else { continue }
+            let (categoria, competenza, carico, soglia) = dichiarata(formazione.categoria)
+            gruppi.append(.init(riga: casella.riga, colonna: casella.colonna,
+                                composizione: formazione.composizione.map(ScenarioCampagna.RepartoIniziale.init),
+                                categoria: categoria, competenza: competenza, carico: carico,
+                                sogliaProtezione: soglia, nome: formazione.nome))
+        }
+        // I nomi: quelli di ogni formazione del regno che non è su questo fronte restano suoi — vi potrà
+        // essere chiamata —, e con essi quelli che il regno lascia all'avversario e che questo non usa.
+        let delRegno = Set(tutte.map(\.nome))
+        var riservati = tutte.filter { !presenti.contains($0) }.map(\.nome)
+        if let lasciati = valoriRegno.nomiPerLAvversario {
+            let liberi = valori.nomiGruppi.filter { !delRegno.contains($0) }
+            let servono = arriviAvversari.count
+            let quanti = max(0, min(lasciati - servono, liberi.count - servono))
+            riservati += Array(liberi.dropLast(servono).suffix(quanti))
+        }
+        return ScenarioCampagna(mappa: base.mappa, gruppiGiocatore: gruppi, gruppiAvversario: [],
+                                forzeNemiche: base.forzeNemiche,
+                                struttureDiRifornimento: base.struttureDiRifornimento,
+                                calendario: calendario, nomiRiservati: riservati, arrivi: [],
+                                regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione,
+                                                         edizione: RegoleDiCampagna.edizioneCorrente,
+                                                         ufficiale: valoriRegno.avversari.ufficialeDellaRiserva,
+                                                         attaccante: .avversario),
+                                arriviAvversari: arriviAvversari)
+    }
+
+    /// La categoria di una formazione nella forma dichiarativa degli scenari.
+    static func dichiarata(_ categoria: CategoriaFormazione) -> (String, Int?, Int?, Int?) {
+        switch categoria {
+        case .armato: return ("armato", nil, nil, nil)
+        case .ricognizione(let competenza): return ("ricognizione", competenza, nil, nil)
+        case .nonArmata(let carico, let sogliaProtezione): return ("non_armata", nil, carico, sogliaProtezione)
+        }
+    }
+
+    /// LA CHIAMATA DALLA PATRIA di una formazione del giocatore (progetto d'insieme §5.2; incarico 38): il dato
+    /// che il fronte riceve e iscrive nel proprio giornale. Arriva dopo le giornate di viaggio, contate dalla
+    /// giornata del fronte in cui è chiamata. Nulla se la formazione non esiste o i valori non dichiarano il
+    /// viaggio.
+    public static func chiamata(di unita: IdentificatoreDati, forze: ForzeDelRegno, giornoDelFronte: Int,
+                                valoriRegno: ValoriRegno) -> ChiamataDallaPatria? {
+        guard let formazione = forze.formazione(unita), let viaggio = valoriRegno.giornateDiViaggio else { return nil }
+        return ChiamataDallaPatria(parte: .giocatore, giorno: giornoDelFronte + viaggio, nome: formazione.nome,
+                                   composizione: formazione.composizione, categoria: formazione.categoria)
+    }
+
+    /// LA CHIAMATA DELLA RISERVA AVVERSARIA su un fronte già aperto (progetto d'insieme §5.2; incarico 38): la
+    /// riserva che il governo vi ha mandato, riunita in una formazione sola, che arriva dopo le giornate di
+    /// viaggio. Nulla se su quel fronte non c'è la riserva, o se non ha nulla in armi.
+    public static func chiamataDellaRiserva(sul fronte: IdentificatoreDati, regno stato: StatoRegno,
+                                            giornoDelFronte: Int, valoriRegno: ValoriRegno) -> ChiamataDallaPatria? {
+        guard let viaggio = valoriRegno.giornateDiViaggio,
+              let armate = stato.regnoAvversario?.riservaPartita(per: fronte).formazioni.filter({ $0.categoria.eArmata }),
+              !armate.isEmpty else { return nil }
+        return ChiamataDallaPatria(parte: .avversario, giorno: giornoDelFronte + viaggio, nome: nil,
+                                   composizione: armate.flatMap(\.composizione), categoria: .armato, riserva: true)
     }
 
     /// LA REGOLA D'APERTURA (01 §5.2.1.1; incarico 36): a ciascuna formazione, nell'ordine dato, la sua
@@ -349,9 +493,11 @@ public enum PonteRegnoCampagna {
             rientrati: rientrati.filter { $0.parte == .giocatore }, assetti: assetti)
         var superstiti = tornati
         for arrivo in stato.arriviInAttesa ?? [] where arrivo.diChi == .giocatore {
+            // Chi era stato chiamato dalla patria e non è arrivato in tempo torna com'era (incarico 38); la
+            // recluta che non era ancora maturata resta in arrivo, nella sua stagione.
             superstiti.append(FormazioneDelRegno(nome: arrivo.nome, categoria: arrivo.categoria,
                                                  composizione: arrivo.composizione,
-                                                 arrivo: calendario.stagione(del: arrivo.giorno)))
+                                                 arrivo: arrivo.chiamato == true ? nil : calendario.stagione(del: arrivo.giorno)))
         }
         var vinte = 0, perse = 0
         for voce in stato.registro {

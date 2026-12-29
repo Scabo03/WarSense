@@ -61,9 +61,14 @@ final class SalvataggiBuild33Test: XCTestCase {
     /// una battaglia e una campagna in corso proseguono con le regole con cui sono nate. Gli schemi dei
     /// giornali di battaglia e di campagna non cambiano; quello del regno sale a 4 (si veda
     /// `SalvataggioRegnoSchema3Test`).
-    func test_incarico_37_alla_build_37_i_valori_sono_0_20_0_e_gli_schemi_2_9_e_4() throws {
-        XCTAssertEqual(valori.versione, "0.20.0")
+    ///
+    /// Alla build 38 (incarico 38) i valori sono alla 0.21.0, con la 0.20.0 della build 37 fra le compatibili:
+    /// il mondo cambia il regno, e non le battaglie né le campagne in corso. Lo schema del regno sale a 5 (si
+    /// veda `SalvataggioRegnoSchema4Test`).
+    func test_incarico_38_alla_build_38_i_valori_sono_0_21_0_e_gli_schemi_2_9_e_5() throws {
+        XCTAssertEqual(valori.versione, "0.21.0")
         XCTAssertEqual(valori.versioneEffettiva, valori.versione, "la fabbrica coincide con le proprie impronte")
+        XCTAssertTrue(valori.versioniCompatibili.contains("0.20.0"), "la 0.20.0 della build 37 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.19.0"), "la 0.19.0 della build 36 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.18.0"), "la 0.18.0 della build 35 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.17.0"), "la 0.17.0 della build 34 è fra le compatibili")
@@ -71,8 +76,8 @@ final class SalvataggiBuild33Test: XCTestCase {
         XCTAssertFalse(valori.versioniCompatibili.contains(valori.versione), "la versione corrente non si dichiara compatibile con sé stessa")
         XCTAssertEqual(Fondazione.schemaCorrente, 2, "lo schema del giornale di battaglia non è cambiato")
         XCTAssertEqual(FondazioneCampagna.schemaCorrente, 9, "né quello del giornale di campagna")
-        XCTAssertEqual(FondazioneRegno.schemaCorrente, 4, "quello del regno è salito: la riserva e il mantenimento")
-        for fixture in [Self.campagna, Self.regno, Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagna),
+        XCTAssertEqual(FondazioneRegno.schemaCorrente, 5, "quello del regno è salito: il mondo")
+        for fixture in [Self.campagna, Self.regno, Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagnaFinoAllaBuild37),
                         Self.inRitirata, Self.inCorso, Self.primoTurno] {
             XCTAssertTrue(try righe(fixture).first?.contains("\"versione_valori\":\"0.16.0\"") == true, fixture.lastPathComponent)
         }
@@ -201,10 +206,10 @@ final class SalvataggiBuild33Test: XCTestCase {
                 XCTFail("la ripresa fallisce con un errore che l'avvio non sa dichiarare: \(error)")
             }
             XCTAssertEqual(try Data(contentsOf: giornale), prima, "il giornale rifiutato resta com'era: non lo si tronca")
-            let campagna = try SessioneCampagna(riprendi: cartella.appendingPathComponent(SessioneRegno.cartellaCampagna),
+            let campagna = try SessioneCampagna(riprendi: cartella.appendingPathComponent(SessioneRegno.cartellaCampagnaFinoAllaBuild37),
                                                 valori: valori, valoriCampagna: valoriCampagna)
             let improntaDellaCampagna = await campagna.impronta()
-            XCTAssertEqual(improntaDellaCampagna, try impronta(Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagna)),
+            XCTAssertEqual(improntaDellaCampagna, try impronta(Self.regno.appendingPathComponent(SessioneRegno.cartellaCampagnaFinoAllaBuild37)),
                            "istantanee \(istantanee): il giornale della campagna dell'anno non ha cambiato schema")
         }
     }

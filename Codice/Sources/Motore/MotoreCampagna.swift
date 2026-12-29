@@ -35,6 +35,11 @@ public struct MotoreCampagna: Sendable {
         if !stato.battaglieInSospeso.isEmpty {
             return .nonValido(.battagliaInSospeso)
         }
+        // IL FRONTE BLOCCATO dallo scarto fra i calendari (01 §5.6.9.1; incarico 38): tutto vi resta fermo
+        // finché i fronti rimasti indietro non lo raggiungono. Lo stesso motivo per ogni comando.
+        if stato.eBloccato {
+            return .nonValido(.fronteBloccato)
+        }
         switch comando {
         case .marcia(let idGruppo, let destinazione, let giorni):
             guard let gruppo = stato.gruppi[idGruppo], gruppo.parte == parte else {
@@ -597,7 +602,8 @@ public struct MotoreCampagna: Sendable {
         return VistaAvversario.Stratega(valori: valoriStratega, ufficiale: ufficiale, giorno: stato.giorno,
                                         giornatePerLaPresa: regole.giornatePerLaPresa, ricordate: ricordate,
                                         giornateAlProssimoArrivo: prossimoArrivo,
-                                        zonaDelQuartierGeneraleNemicoAttiva: zonaAttiva)
+                                        zonaDelQuartierGeneraleNemicoAttiva: zonaAttiva,
+                                        offensiva: regole.attaccante == .avversario)
     }
 
     /// Ciò che l'avversario sa della presa dei quartieri generali (01 §5.18.3): il proprio occupato, e il
@@ -1044,15 +1050,23 @@ public struct MotoreCampagna: Sendable {
     /// scorrono da sé finché una marcia non si compie e libera un gruppo. Il ciclo
     /// termina perché ogni giro avanza tutte le marce di un giorno, e una marcia si
     /// compie entro i propri giorni totali.
-    func chiudiLaGiornataSeServe(_ stato: inout StatoCampagna) -> [EventoCampagna] {
+    ///
+    /// `ancheVuota` (incarico 38): sul fronte su cui non c'è ancora NESSUNO — quello che l'avversario ha aperto
+    /// contro un territorio preso, finché il suo esercito e i difensori sono in viaggio (progetto d'insieme
+    /// §5.2) — la giornata non si chiude da sé, perché nessun gruppo la conclude: la chiude il comando del
+    /// giocatore, UNA alla volta, e fra una e l'altra si possono chiamare le formazioni dalla patria.
+    func chiudiLaGiornataSeServe(_ stato: inout StatoCampagna, ancheVuota: Bool = false) -> [EventoCampagna] {
         var eventi: [EventoCampagna] = []
         // L'inverno già arrivato, rimasto in attesa di una battaglia nata dall'ultima risoluzione
         // dell'anno (incarico 30): conclusa quella, la campagna si conclude e nulla più si apre.
         if concludiPerInvernoSeServe(&stato, &eventi) { return eventi }
-        while !stato.gruppi.isEmpty,
+        var vuota = ancheVuota && stato.gruppi.isEmpty
+        while !stato.gruppi.isEmpty || vuota,
               stato.conclusione == nil, // una campagna conclusa non avanza più (RDA-164)
               stato.battaglieInSospeso.isEmpty, // una battaglia in sospeso ferma il corso della campagna (01 §6.4)
+              !stato.eBloccato, // sul fronte bloccato nessuna giornata si chiude, nemmeno da sé (01 §5.6.9.1)
               stato.gruppi.values.allSatisfy({ $0.haConclusoLaGiornata }) {
+            vuota = false
             let chiuso = stato.giorno
             eventi.append(.giornataChiusa(giorno: chiuso))
             eventi.append(contentsOf: risolviFineGiornata(&stato))
@@ -1191,6 +1205,50 @@ public struct MotoreCampagna: Sendable {
         return eventi
     }
 
+    // MARK: - Il limite del calendario e le chiamate dalla patria (progetto d'insieme §4.3.1, §5.2; incarico 38)
+
+    /// IMPONE IL LIMITE DEL CALENDARIO che il regno ha calcolato sugli altri fronti aperti (01 §5.6.9.1): la
+    /// giornata alla quale questo fronte è bloccato, o nulla se nessuno lo trattiene. Se il limite si alza e la
+    /// giornata era rimasta in sospeso — tutti i gruppi l'avevano conclusa, e il blocco le impediva di
+    /// chiudersi —, si chiude adesso. Restituisce gli eventi di quelle chiusure.
+    public func imponi(limite: Int?, a stato: inout StatoCampagna) -> [EventoCampagna] {
+        guard stato.limiteDelGiorno != limite else { return [] }
+        stato.limiteDelGiorno = limite
+        return chiudiLaGiornataSeServe(&stato)
+    }
+
+    /// ACCOGLIE UNA CHIAMATA DALLA PATRIA (progetto d'insieme §5.2): chi è chiamato entra fra gli arrivi attesi
+    /// e raggiunge il proprio quartier generale all'apertura della giornata dichiarata, con la regola di ogni
+    /// arrivo (01 §5.2.1). Il nome di chi arriva dall'avversario lo dà il fronte: l'ultimo della lista chiusa
+    /// che nessuno porta, attende o tiene per sé; se la lista non ne ha più, la chiamata non ha effetto — i
+    /// nomi lasciati all'avversario bastano (`ValoriRegno.nomiPerLAvversario`), e le sonde lo sorvegliano.
+    /// Vero se la chiamata è stata accolta.
+    @discardableResult
+    public func accogli(_ chiamata: ChiamataDallaPatria, in stato: inout StatoCampagna) -> Bool {
+        guard stato.conclusione == nil, !chiamata.composizione.isEmpty else { return false }
+        var tenuti = stato.nomiRiservati ?? []
+        let inUso = Set(stato.gruppi.values.map(\.nome)).union((stato.arriviInAttesa ?? []).map(\.nome))
+        let nome: IdentificatoreDati
+        if chiamata.parte == .giocatore, let suo = chiamata.nome {
+            guard !inUso.contains(suo) else { return false }
+            nome = suo
+        } else {
+            guard let libero = valoriCampagna.nomiGruppi.last(where: { !inUso.contains($0) && !tenuti.contains($0) })
+            else { return false }
+            nome = libero
+        }
+        if !tenuti.contains(nome) { tenuti.append(nome); stato.nomiRiservati = tenuti }
+        let arrivo = ArrivoInAttesa(giorno: chiamata.giorno, nome: nome, composizione: chiamata.composizione,
+                                    categoria: chiamata.categoria,
+                                    parte: chiamata.parte == .giocatore ? nil : chiamata.parte, chiamato: true)
+        // Nell'ordine in cui arriveranno; a parità di giornata, dopo chi era già atteso.
+        stato.arriviInAttesa = ((stato.arriviInAttesa ?? []) + [arrivo]).enumerated()
+            .sorted { $0.element.giorno == $1.element.giorno ? $0.offset < $1.offset : $0.element.giorno < $1.element.giorno }
+            .map(\.element)
+        if chiamata.riserva == true { stato.riservaAvversaria = (stato.riservaAvversaria ?? []) + [nome] }
+        return true
+    }
+
     /// La campagna si CONCLUDE (01 §5.18): il modo, chi ha vinto, l'ultima giornata. Nessuna occupazione
     /// di un quartier generale prosegue oltre la campagna (incarico 32).
     static func concludi(_ stato: inout StatoCampagna, modo: ConclusioneCampagna.Modo, vincitore: Parte?,
@@ -1274,8 +1332,7 @@ public struct MotoreCampagna: Sendable {
     /// giornale dà lo stesso esito. Ritorna, per ciascun gruppo, l'ordine dato (nil: senza ordine).
     public func concludiLaGiornataDelGiocatore(_ stato: inout StatoCampagna)
         -> (ordini: [(gruppo: IdGruppo, ordine: ComandoCampagna?)], eventi: [EventoCampagna]) {
-        guard !stato.gruppi.isEmpty, stato.battaglieInSospeso.isEmpty,
-              stato.conclusione == nil else { return ([], []) }
+        guard stato.battaglieInSospeso.isEmpty, stato.conclusione == nil, !stato.eBloccato else { return ([], []) }
         let giorno = stato.giorno
         var ordini: [(gruppo: IdGruppo, ordine: ComandoCampagna?)] = []
         var eventi: [EventoCampagna] = []
@@ -1293,7 +1350,7 @@ public struct MotoreCampagna: Sendable {
                 ordini.append((id, nil))
             }
         }
-        if stato.giorno == giorno { eventi += chiudiLaGiornataSeServe(&stato) }
+        if stato.giorno == giorno { eventi += chiudiLaGiornataSeServe(&stato, ancheVuota: true) }
         return (ordini, eventi)
     }
 

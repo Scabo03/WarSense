@@ -118,11 +118,14 @@ final class BilanciamentoTest: XCTestCase {
     }
 
     func test_un_bivio_e_la_stessa_storia_fino_alla_scelta_forzata() throws {
-        let p = try profilo("metodico")
+        // L'attendista non entra nel quartier generale avversario e non prende territori: al terzo anno i tre
+        // confini sono ancora tutti da attaccare, e il fronte forzato è quello che si apre. Chi ne ha preso
+        // uno non può più aprirvi un fronte: la scelta forzata cade allora sul primo che lo segue (incarico 38).
+        let p = try profilo("attendista")
         let tronco = try banco.motore.corri(profilo: p, seme: 3, anni: 5)
         // Tre rami sul fronte del terzo anno: i primi due anni sono quelli del tronco, riga per riga.
         var terziAnni = Set<String>()
-        for fronte in banco.valoriRegno.fronti.map(\.identificatore) {
+        for fronte in banco.valoriRegno.fronti.filter({ $0.daDove.isEmpty }).map(\.identificatore) {
             let ramo = try banco.motore.corri(profilo: p, seme: 3, anni: 5,
                                               forzature: [Forzatura(punto: .fronte, anno: 3, valore: fronte)],
                                               bivio: "fronte_del_terzo_anno", ramo: fronte)
@@ -131,7 +134,8 @@ final class BilanciamentoTest: XCTestCase {
                            "\(fronte): prima della scelta forzata il ramo non è il tronco")
             XCTAssertEqual(ramo[2].fronte, fronte, "il terzo anno il ramo apre il fronte forzato")
             XCTAssertEqual(ramo[2].sceltaDelFronte, MotoreDelleCorse.forzato)
-            terziAnni.insert(try DatiGrezzi.riga(ramo[2].campagna))
+            XCTAssertEqual(ramo[2].fronti?.map(\.territorio), [fronte])
+            terziAnni.insert(try DatiGrezzi.riga(ramo[2].campagne))
         }
         XCTAssertGreaterThan(terziAnni.count, 1, "i tre rami danno la stessa campagna: la forzatura non ha effetto")
         // Il ramo che forza ciò che il profilo fa già da sé è il tronco, per tutti gli anni.
@@ -140,7 +144,7 @@ final class BilanciamentoTest: XCTestCase {
                                                         Forzatura(punto: .guardie, valore: String(p.campagna.guardie))])
         XCTAssertEqual(try senzaRamo(stesso), try senzaRamo(tronco), "forzare la scelta del profilo cambia la corsa")
         // E una scelta diversa, forzata in tutti gli anni, cambia la corsa.
-        let altro = try banco.motore.corri(profilo: p, seme: 3, anni: 5, forzature: [Forzatura(punto: .condotta, valore: "difende")])
+        let altro = try banco.motore.corri(profilo: p, seme: 3, anni: 5, forzature: [Forzatura(punto: .condotta, valore: "aggira")])
         XCTAssertNotEqual(try senzaRamo(altro), try senzaRamo(tronco))
     }
 
@@ -150,12 +154,21 @@ final class BilanciamentoTest: XCTestCase {
                                 (.addestra, "false"), (.mantiene, "false"), (.condotta, "dritta"), (.entra, "false"),
                                 (.evita, "false"), (.guardie, "2"), (.riprende, "false"), (.armate, "1"),
                                 (.ritirata, "500"), (.riordina, "false"), (.stile, "manovriero"), (.resa, "0"),
-                                (.fronte, "rotazione")] {
+                                (.fronte, "rotazione"), (.secondoFronte, "insieme"), (.difesa, "mai"),
+                                (.chiamata, "subito"), (.difficolta, "difficile"), (.forzaPerUnAltroFronte, "2000")] {
             let prima = p
             XCTAssertTrue(p.forza(punto, valore), "\(punto.rawValue)=\(valore) non è riconosciuto")
             XCTAssertNotEqual(p, prima, "\(punto.rawValue)=\(valore) non cambia il profilo")
         }
-        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 16, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 21, "un punto nuovo va aggiunto a questa prova")
+        // Le scelte del mondo (incarico 38): un valore che il punto non conosce è rifiutato, e la forza per un
+        // altro fronte a zero vuol dire «comunque».
+        XCTAssertFalse(p.forza(.secondoFronte, "sempre"))
+        XCTAssertFalse(p.forza(.difesa, "forse"))
+        XCTAssertFalse(p.forza(.chiamata, "domani"))
+        XCTAssertFalse(p.forza(.forzaPerUnAltroFronte, "molta"))
+        XCTAssertTrue(p.forza(.forzaPerUnAltroFronte, "0"))
+        XCTAssertNil(p.regno.forzaPerUnAltroFronte)
         XCTAssertFalse(p.forza(.stile, "a_caso"))
         XCTAssertFalse(p.forza(.resa, "sempre"))
         XCTAssertTrue(p.forza(.resa, Forzatura.resaDiSerie))
@@ -171,9 +184,11 @@ final class BilanciamentoTest: XCTestCase {
                 XCTAssertEqual(anni.count, 4, "\(p.identificatore)/\(seme): la corsa si è fermata")
                 for anno in anni {
                     XCTAssertEqual(anno.violazioni, [], "\(p.identificatore)/\(seme)/\(anno.anno)")
-                    XCTAssertNotEqual(anno.campagna?.conclusione, CampagnaASciami.ferma,
-                                      "\(p.identificatore)/\(seme)/\(anno.anno): \(anno.campagna?.motivoFerma ?? "")")
-                    XCTAssertEqual(anno.campagna?.battaglie.filter { !$0.conclusa }.count ?? 0, 0)
+                    for campagna in anno.campagne {
+                        XCTAssertNotEqual(campagna.conclusione, CampagnaASciami.ferma,
+                                          "\(p.identificatore)/\(seme)/\(anno.anno): \(campagna.motivoFerma ?? "")")
+                        XCTAssertEqual(campagna.battaglie.filter { !$0.conclusa }.count, 0)
+                    }
                     // La riga si rilegge com'è scritta: il formato è uno.
                     let riga = try DatiGrezzi.riga(anno)
                     let riletta = try DatiGrezzi.decodificatore.decode(AnnoDellaCorsa.self, from: Data(riga.utf8))
@@ -191,7 +206,7 @@ final class BilanciamentoTest: XCTestCase {
     func test_i_profili_giocano_in_modi_diversi() throws {
         func campagne(_ nome: String, anni: Int = 4) throws -> [CampagnaDellaCorsa] {
             try (0..<3).flatMap { try banco.motore.corri(profilo: try profilo(nome), seme: UInt64($0), anni: anni) }
-                .compactMap(\.campagna)
+                .flatMap(\.campagne)
         }
         func misura(_ c: [CampagnaDellaCorsa], _ chiave: String) -> Int { c.reduce(0) { $0 + ($1.misure[chiave] ?? 0) } }
         // Chi dà ordini soltanto nelle prime dodici giornate chiude le altre col comando.
@@ -219,7 +234,7 @@ final class BilanciamentoTest: XCTestCase {
             var aperture = 0, violazioni = 0
             for seme in 0..<8 {
                 let anni = try banco.motore.corri(profilo: try profilo("diretto"), seme: UInt64(seme), anni: 8, varianti: varianti)
-                aperture += anni.compactMap(\.campagna).reduce(0) { $0 + ($1.misure[MisureDellaCampagna.aperturaScoperta] ?? 0) }
+                aperture += anni.flatMap(\.campagne).reduce(0) { $0 + ($1.misure[MisureDellaCampagna.aperturaScoperta] ?? 0) }
                 violazioni += anni.filter { !$0.violazioni.isEmpty }.count
             }
             return (aperture, violazioni)
@@ -237,7 +252,7 @@ final class BilanciamentoTest: XCTestCase {
     func test_il_sistema_ritrova_chi_aspetta_accanto_al_quartier_generale_e_non_combatte() throws {
         var campagne: [CampagnaDellaCorsa] = []
         for seme in 0..<4 {
-            campagne += try banco.motore.corri(profilo: try profilo("attendista"), seme: UInt64(seme), anni: 6).compactMap(\.campagna)
+            campagne += try banco.motore.corri(profilo: try profilo("attendista"), seme: UInt64(seme), anni: 6).flatMap(\.campagne)
         }
         let attese = campagne.filter {
             ($0.misure[MisureDellaCampagna.giornateAccantoAlQuartierGeneraleAvversario] ?? 0) >= 30
@@ -255,7 +270,7 @@ final class BilanciamentoTest: XCTestCase {
         XCTAssertTrue(chiEntra.forza(.entra, "true"))
         var diChiEntra: [CampagnaDellaCorsa] = []
         for seme in 0..<4 {
-            diChiEntra += try banco.motore.corri(profilo: chiEntra, seme: UInt64(seme), anni: 6).compactMap(\.campagna)
+            diChiEntra += try banco.motore.corri(profilo: chiEntra, seme: UInt64(seme), anni: 6).flatMap(\.campagne)
         }
         let decise = diChiEntra.filter { $0.conclusione != ConclusioneCampagna.Modo.inverno.rawValue }
         XCTAssertGreaterThan(decise.count * 2, diChiEntra.count, "anche chi entra finisce con l'inverno: \(decise.count) decise su \(diChiEntra.count)")

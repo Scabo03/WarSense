@@ -231,8 +231,26 @@ final class TraduttoreRegnoTest: XCTestCase {
             "Durata: 12 giornate",
             "Battaglie vinte: 1. Battaglie perse: 0",
             "Rientrano in patria: 5 formazioni",
-            "Premi che si aggiungono alla rendita dell'anno: monete di bronzo 120, uomini 14, metalli 18, "
-                + "materiale da costruzione 18, animali 7",
+            // Un decimo della rendita della patria per la battaglia vinta: con l'esito territoriale la campagna
+            // vinta non ha più un premio suo (progetto d'insieme §4.4; incarico 38).
+            "Premi che si aggiungono alla rendita dell'anno: monete di bronzo 20, uomini 2, metalli 3, "
+                + "materiale da costruzione 3, animali 1",
+        ])
+        // CHE COSA IL FRONTE FA DEL TERRITORIO (progetto d'insieme §4.4): la dichiarazione lo dice subito dopo
+        // l'esito, nei quattro casi; e il territorio che nessuno difendeva ha la sua dichiarazione, di due voci.
+        func seconda(_ sorte: TraduttoreEventiRegno.SorteDelTerritorio) -> String {
+            traduttore.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, territorio: sorte)[1]
+        }
+        XCTAssertEqual(seconda(.preso), "Il territorio del guado è tuo dall'inverno, con la sua rendita")
+        XCTAssertEqual(seconda(.nonPreso), "Il territorio del guado resta all'avversario")
+        XCTAssertEqual(seconda(.tenuto), "Il territorio del guado resta tuo")
+        XCTAssertEqual(seconda(.perduto), "Il territorio del guado torna all'avversario con l'inverno")
+        XCTAssertEqual(traduttore.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, territorio: .preso).count, 6)
+        let indifeso = EsitoCampagna(fronte: "selva", anno: 2, modo: .presa, vincitore: .giocatore, giornate: 20,
+                                     battaglieVinte: 0, battagliePerse: 0, superstiti: .vuote, senzaDifesa: true)
+        XCTAssertEqual(traduttore.dichiarazioneDiConclusione(indifeso, premi: .vuote, fase: .arcaica, territorio: .preso), [
+            "Nessuno difendeva il territorio della selva: lo hai preso senza combattere",
+            "Il territorio della selva è tuo dall'inverno, con la sua rendita",
         ])
         let interrotta = EsitoCampagna(fronte: "pianura_lunga", anno: 1, modo: .inverno, vincitore: nil,
                                        giornate: 90, battaglieVinte: 0, battagliePerse: 0,

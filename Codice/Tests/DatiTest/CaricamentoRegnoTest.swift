@@ -412,7 +412,8 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertEqual(fabbrica.avversari.quotaRiserva, Scalato(millesimi: 500), "metà di ciò che il regno ha in armi")
         XCTAssertEqual(fabbrica.avversari.riservaIniziale.count, 1)
         XCTAssertEqual(fabbrica.avversari.riservaIniziale.first?.composizione.reduce(0) { $0 + $1.atomi }, 36)
-        XCTAssertEqual(fabbrica.avversari.ufficiali.map(\.fronte), ["guado", "istmo", "pianura_lunga"])
+        XCTAssertEqual(fabbrica.avversari.ufficiali.map(\.fronte), ["guado", "istmo", "pianura_lunga", "selva", "capitale"],
+                       "un ufficiale per territorio: i tre confini, l'interno, la capitale (incarico 38)")
         XCTAssertEqual(fabbrica.avversari.ufficiale(del: "guado"), "ardan")
         XCTAssertNil(fabbrica.avversari.ufficiale(del: "altrove"))
         XCTAssertEqual(fabbrica.giornateDiViaggio, 5)
@@ -461,7 +462,117 @@ final class CaricamentoRegnoTest: XCTestCase {
         }
         XCTAssertNoThrow(try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
                                                     miglioramentiNoti: miglioramenti, assetti: assetti,
-                                                    ufficialiNoti: ["ardan", "velko", "tisa"]))
+                                                    ufficialiNoti: ["ardan", "velko", "tisa", "odran", "sevra", "karsa"]))
+        // Anche l'ufficiale della riserva è uno di quelli che il gioco conosce (incarico 38).
+        XCTAssertThrowsError(try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
+                                                        miglioramentiNoti: miglioramenti, assetti: assetti,
+                                                        ufficialiNoti: ["ardan", "velko", "tisa", "odran", "sevra"])) {
+            XCTAssertEqual(($0 as? ErroreDati)?.voce, "avversari.ufficiale_della_riserva")
+        }
+    }
+
+    // MARK: - Incarico 38: il mondo
+
+    /// I VALORI DEL MONDO (progetto d'insieme §4, §5.2, §5.5; incarico 38): i territori col loro genere, da dove
+    /// vi si arriva e la rendita; i fronti aperti insieme e lo scarto; la soglia del contrattacco e l'ufficiale
+    /// della riserva; i tre livelli di difficoltà. Di fabbrica si caricano; guasti, ciascuno è respinto con la
+    /// propria voce.
+    func test_incarico_38_i_valori_del_mondo_si_caricano_e_i_guasti_sono_respinti() throws {
+        let fabbrica = try carica { _ in }
+        let mondo = try XCTUnwrap(fabbrica.mondo)
+        XCTAssertEqual(mondo.frontiApertiMassimi, 3)
+        XCTAssertEqual(mondo.scartoMassimoFraIFronti, 14, "due settimane (01 §5.6.9.1)")
+        XCTAssertEqual(fabbrica.fronti.map(\.identificatore), ["guado", "istmo", "pianura_lunga", "selva", "capitale"])
+        XCTAssertEqual(fabbrica.fronti.map(\.genere), [.confine, .confine, .confine, .interno, .capitale])
+        XCTAssertEqual(fabbrica.fronti.map { $0.accesso ?? [] }, [[], [], [], ["guado", "istmo", "pianura_lunga"], ["selva"]])
+        XCTAssertEqual(fabbrica.fronti.map { $0.rendita?["denaro"] ?? 0 }, [45, 45, 45, 55, 90])
+        XCTAssertEqual(fabbrica.premioCampagnaVinta, .zero, "con l'esito territoriale il premio della campagna vinta scompare")
+        XCTAssertEqual(fabbrica.avversari.sogliaDelContrattacco, Scalato(millesimi: 250))
+        XCTAssertEqual(fabbrica.avversari.ufficialeDellaRiserva, "karsa")
+        XCTAssertEqual(fabbrica.difficolta.map(\.identificatore), ["facile", "media", "difficile"])
+        XCTAssertEqual(fabbrica.difficoltaDiRiferimento, "media")
+        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "facile"), Scalato(millesimi: 800))
+        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "media"), .uno, "il livello di riferimento è la parità")
+        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "difficile"), Scalato(millesimi: 1250))
+        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: nil), .uno, "senza livello vale la quota dei valori")
+
+        func nelMondo(_ modifica: @escaping (inout [String: Any]) -> Void) -> (inout [String: Any]) -> Void {
+            { copia in var m = copia["mondo"] as! [String: Any]; modifica(&m); copia["mondo"] = m }
+        }
+        func avversari(_ modifica: @escaping (inout [String: Any]) -> Void) -> (inout [String: Any]) -> Void {
+            { copia in var a = copia["avversari"] as! [String: Any]; modifica(&a); copia["avversari"] = a }
+        }
+        func fronte(_ indice: Int, _ modifica: @escaping (inout [String: Any]) -> Void) -> (inout [String: Any]) -> Void {
+            { copia in
+                var fronti = copia["fronti"] as! [[String: Any]]
+                modifica(&fronti[indice]); copia["fronti"] = fronti
+            }
+        }
+        // I fronti aperti insieme sono almeno uno, e lo scarto almeno una giornata.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "mondo.fronti_aperti_massimi", nelMondo { $0["fronti_aperti_massimi"] = 0 })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "mondo.scarto_massimo_fra_i_fronti", nelMondo { $0["scarto_massimo_fra_i_fronti"] = 0 })
+        // Ogni territorio ha una rendita per tutte e cinque le risorse, mai negativa, e un accesso fatto di
+        // territori che esistono, diversi da lui e non ripetuti.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.rendita", fronte(0) { $0.removeValue(forKey: "rendita") })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.rendita", fronte(1) { $0["rendita"] = ["denaro": 45] })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.rendita", fronte(1) {
+            $0["rendita"] = ["denaro": -1, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3]
+        })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.accesso", fronte(3) { $0["accesso"] = ["altrove"] })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.accesso", fronte(3) { $0["accesso"] = ["selva"] })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.accesso", fronte(3) { $0["accesso"] = ["guado", "guado"] })
+        // Il genere e l'accesso dicono la stessa cosa: un confine non ha accesso, e chi non è un confine ne ha uno.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.genere", fronte(0) { $0["accesso"] = ["istmo"] })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.genere", fronte(3) { $0.removeValue(forKey: "accesso") })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.genere", fronte(3) { $0.removeValue(forKey: "genere") })
+        // A ogni territorio si arriva: due territori che si danno accesso l'un l'altro, e nessun confine verso di loro.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.accesso") { copia in
+            var fronti = copia["fronti"] as! [[String: Any]]
+            fronti[3]["accesso"] = ["capitale"]
+            copia["fronti"] = fronti
+        }
+        // La capitale è una, e c'è.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.capitale", fronte(4) { $0["genere"] = "interno" })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fronti.capitale", fronte(3) { $0["genere"] = "capitale" })
+        // Col mondo la campagna vinta non ha premio: lo dà il territorio.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "premio_campagna_vinta") { $0["premio_campagna_vinta"] = 0.5 }
+        // La soglia del contrattacco è una parte del tutto; chi contrattacca ha una riserva, un ufficiale che la
+        // comanda, il mondo e le giornate di viaggio. Senza la soglia il regno avversario non contrattacca.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.soglia_del_contrattacco", avversari { $0["soglia_del_contrattacco"] = 1.5 })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.soglia_del_contrattacco", avversari { $0["soglia_del_contrattacco"] = -0.1 })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.soglia_del_contrattacco", avversari { $0.removeValue(forKey: "ufficiale_della_riserva") })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.soglia_del_contrattacco", avversari { $0.removeValue(forKey: "quota_riserva") })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "avversari.soglia_del_contrattacco") { $0.removeValue(forKey: "giornate_di_viaggio") }
+        XCTAssertNil(try carica(avversari { $0.removeValue(forKey: "soglia_del_contrattacco") }).avversari.sogliaDelContrattacco)
+        // I livelli di difficoltà: nomi distinti, quote positive, e quello di riferimento è uno di loro e vale uno.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "difficolta") {
+            $0["difficolta"] = [["identificatore": "media", "quota_entrata": 1], ["identificatore": "media", "quota_entrata": 1.2]]
+        }
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "difficolta") {
+            $0["difficolta"] = [["identificatore": "media", "quota_entrata": 1], ["identificatore": "nulla", "quota_entrata": 0]]
+        }
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "difficolta_di_riferimento") { $0["difficolta_di_riferimento"] = "altra" }
+        // Il livello di riferimento c'è se e solo se ci sono i livelli.
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "difficolta_di_riferimento") { $0.removeValue(forKey: "difficolta") }
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "difficolta_di_riferimento") { $0.removeValue(forKey: "difficolta_di_riferimento") }
+        // SENZA IL MONDO nessun fronte porta le voci del territorio: sarebbero valori che nessuna regola legge.
+        func senzaIlMondo(_ copia: inout [String: Any], coiTerritori: Bool) {
+            copia.removeValue(forKey: "mondo")
+            var a = copia["avversari"] as! [String: Any]
+            a.removeValue(forKey: "soglia_del_contrattacco")
+            copia["avversari"] = a
+            guard !coiTerritori else { return }
+            copia["fronti"] = (copia["fronti"] as! [[String: Any]]).map { fronte in
+                var nudo = fronte
+                for chiave in ["genere", "accesso", "rendita"] { nudo.removeValue(forKey: chiave) }
+                return nudo
+            }
+        }
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "mondo") { senzaIlMondo(&$0, coiTerritori: true) }
+        // E allora il regno si carica com'era: una campagna per anno, nessun territorio che cambia padrone.
+        let senza = try carica { senzaIlMondo(&$0, coiTerritori: false) }
+        XCTAssertNil(senza.mondo)
+        XCTAssertTrue(senza.fronti.allSatisfy { $0.genere == nil && $0.rendita == nil })
     }
 
     /// UNA NOTIZIA NON PUÒ ESSERE CERTA (01 §5.9.1.7): un livello col passo minore di due dichiarerebbe

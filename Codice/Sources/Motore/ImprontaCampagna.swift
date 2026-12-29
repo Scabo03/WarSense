@@ -246,6 +246,8 @@ extension StatoCampagna {
             c.testo("calendario")
             c.intero(Int64(calendario.anno))
             c.intero(Int64(calendario.giornatePerStagione))
+            // La giornata con cui il fronte si è aperto (incarico 38), soltanto quando non è la prima.
+            if let prima = calendario.primaGiornata { c.testo("prima_giornata"); c.intero(Int64(prima)) }
         }
         if let conclusione {
             c.testo("conclusione")
@@ -262,6 +264,7 @@ extension StatoCampagna {
             // conservano l'impronta che avevano.
             if let edizione = regole.edizione { c.testo("edizione"); c.intero(Int64(edizione)) }
             if let ufficiale = regole.ufficiale { c.testo("ufficiale"); c.testo(ufficiale) }
+            if let attaccante = regole.attaccante { c.testo("attaccante"); c.testo(attaccante.rawValue) }
         }
         // Le occupazioni in corso, i quartieri generali presi e le fortezze, quando ce ne sono.
         if let occupazioni, !occupazioni.isEmpty {
@@ -295,6 +298,7 @@ extension StatoCampagna {
             for arrivo in arriviInAttesa {
                 c.intero(Int64(arrivo.giorno)); c.testo(arrivo.nome)
                 if let parte = arrivo.parte { c.testo(parte.rawValue) }
+                if arrivo.chiamato == true { c.testo("chiamato") }
                 c.intero(Int64(arrivo.composizione.count))
                 for reparto in arrivo.composizione { reparto.codifica(in: &c) }
                 switch arrivo.categoria {
@@ -332,6 +336,9 @@ extension StatoCampagna {
             c.intero(Int64(riservaAvversaria.count))
             for nome in riservaAvversaria { c.testo(nome) }
         }
+        // Il limite del calendario (incarico 38): un fronte bloccato e uno che non lo è non sono lo stesso
+        // stato. Omesso quando nullo, come sopra.
+        if let limiteDelGiorno { c.testo("limite_del_giorno"); c.intero(Int64(limiteDelGiorno)) }
         return SHA256.improntaEsadecimale(c.byte)
     }
 }

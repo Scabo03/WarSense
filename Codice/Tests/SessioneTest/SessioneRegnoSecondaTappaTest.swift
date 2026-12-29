@@ -378,7 +378,7 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
 
         // La campagna in corso, ripresa dal proprio giornale — anche senza istantanee —, è la stessa:
         // l'arrivo è avvenuto, e quello che deve ancora venire è ancora atteso.
-        let cartellaCampagna = cartella.appendingPathComponent(SessioneRegno.cartellaCampagna)
+        let cartellaCampagna = cartella.appendingPathComponent(SessioneRegno.cartella(delFronte: "pianura_lunga"))
         let improntaDelFronte = await campagna.impronta()
         for url in try FileManager.default.contentsOfDirectory(at: cartellaCampagna, includingPropertiesForKeys: nil)
         where url.lastPathComponent.hasPrefix("istantanea-") {
@@ -492,9 +492,9 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
         XCTAssertEqual(scenario.nomiRiservati, ["lupo"])
         XCTAssertFalse(nomi(fronte, di: .avversario).contains("lupo"))
         // Lo slot perduto si ricrea identico: la scelta sta nello stato del regno, non nello slot.
-        try FileManager.default.removeItem(at: cartella.appendingPathComponent(SessioneRegno.cartellaCampagna))
-        let ricreata = try await regno.ricreaCampagnaAperta(
-            scenarioDelFronte: Self.fronteAssediato, valori: valori, valoriCampagna: valoriCampagna,
+        try FileManager.default.removeItem(at: cartella.appendingPathComponent(SessioneRegno.cartella(delFronte: "pianura_lunga")))
+        let ricreata = try await regno.nasceIlFronte(
+            "pianura_lunga", scenarioDelFronte: Self.fronteAssediato, valori: valori, valoriCampagna: valoriCampagna,
             versioneTesti: "0.1.1", cartellaDelRegno: cartella, seme: 5, identificatore: "ricreata")
         let scenarioRicreato = await ricreata?.fondazione.scenario
         XCTAssertEqual(scenarioRicreato, scenario)
@@ -510,7 +510,7 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
         XCTAssertNil(respinta.campagna)
         XCTAssertEqual(respinta.esito.motivo, .nessunaForza)
         XCTAssertFalse(FileManager.default.fileExists(
-            atPath: altra.appendingPathComponent(SessioneRegno.cartellaCampagna).path))
+            atPath: altra.appendingPathComponent(SessioneRegno.cartella(delFronte: "pianura_lunga")).path))
         stato = await fermo.stato
         XCTAssertEqual(stato.campagna, .nonAperta)
     }

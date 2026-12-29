@@ -847,16 +847,42 @@ public struct ArrivoInAttesa: Hashable, Codable, Sendable {
     /// Di chi è l'arrivo (incarico 37): nullo per quelli del giocatore, che erano i soli fino alla build 36, e
     /// allora omesso dalla codifica; l'avversario per la riserva e le reclute che il suo regno manda.
     public let parte: Parte?
+    /// Vero se chi arriva è stato CHIAMATO dalla patria a campagna aperta (incarico 38), e non è una recluta
+    /// che matura nell'anno: se la campagna si conclude prima che arrivi, torna in patria com'era, e non come
+    /// una recluta ancora in arrivo. Nullo per ogni altro arrivo, e allora omesso dalla codifica.
+    public let chiamato: Bool?
 
     public init(giorno: Int, nome: IdentificatoreDati, composizione: [Reparto],
-                categoria: CategoriaFormazione, parte: Parte? = nil) {
+                categoria: CategoriaFormazione, parte: Parte? = nil, chiamato: Bool? = nil) {
         self.giorno = giorno; self.nome = nome
         self.composizione = composizione; self.categoria = categoria
-        self.parte = parte
+        self.parte = parte; self.chiamato = chiamato
     }
 
     /// La parte a cui l'arrivo appartiene.
     public var diChi: Parte { parte ?? .giocatore }
+}
+
+/// UNA CHIAMATA DALLA PATRIA (progetto d'insieme §5.2, §8.1; incarico 38): una formazione che il regno della
+/// sua parte manda su un fronte già aperto, e che vi arriva alla giornata dichiarata. È un dato autosufficiente,
+/// iscritto nel giornale del fronte come l'esito di una battaglia: rigiocarlo riproduce l'arrivo senza
+/// rileggere il regno. Per il giocatore porta il nome della formazione, che essa conserva; per l'avversario il
+/// nome lo dà il fronte, dal fondo della lista chiusa, e non lo si dice a nessuno (02 §6.4.1).
+public struct ChiamataDallaPatria: Hashable, Codable, Sendable {
+    public let parte: Parte
+    /// La giornata in cui la formazione arriva al quartier generale.
+    public let giorno: Int
+    public let nome: IdentificatoreDati?
+    public let composizione: [Reparto]
+    public let categoria: CategoriaFormazione
+    /// Vero se chi arriva è la RISERVA che il governo avversario ha chiamato: a fronte concluso torna riserva.
+    public let riserva: Bool?
+
+    public init(parte: Parte, giorno: Int, nome: IdentificatoreDati?, composizione: [Reparto],
+                categoria: CategoriaFormazione, riserva: Bool? = nil) {
+        self.parte = parte; self.giorno = giorno; self.nome = nome
+        self.composizione = composizione; self.categoria = categoria; self.riserva = riserva
+    }
 }
 
 /// IL RICORDO di una formazione del giocatore che l'avversario ha osservato e non osserva più (progetto
@@ -882,15 +908,25 @@ public struct RicordoDiFormazione: Hashable, Codable, Sendable {
 public struct CalendarioDiCampagna: Hashable, Codable, Sendable {
     public let anno: Int
     public let giornatePerStagione: Int
+    /// LA GIORNATA DELL'ANNO CON CUI IL FRONTE SI APRE (progetto d'insieme §4.3.1; incarico 38): un fronte
+    /// aperto a campagna inoltrata comincia dalla giornata più avanzata che il regno ha raggiunto, e le sue
+    /// giornate restano quelle dell'anno — la stagione, l'inverno, gli arrivi. Nulla per il fronte che si
+    /// apre con l'anno, com'erano tutti fino alla build 37, e allora omessa dalla codifica.
+    public let primaGiornata: Int?
 
-    public init(anno: Int, giornatePerStagione: Int) {
+    public init(anno: Int, giornatePerStagione: Int, primaGiornata: Int? = nil) {
         self.anno = anno; self.giornatePerStagione = giornatePerStagione
+        self.primaGiornata = primaGiornata == 1 ? nil : primaGiornata
     }
 
     enum CodingKeys: String, CodingKey {
         case anno
         case giornatePerStagione = "giornate_per_stagione"
+        case primaGiornata = "prima_giornata"
     }
+
+    /// La giornata con cui il fronte comincia.
+    public var giornoIniziale: Int { primaGiornata ?? 1 }
 
     /// L'ultima giornata operativa dell'anno: chiusa quella, arriva l'inverno.
     public var ultimaGiornata: Int { giornatePerStagione * Stagione.operative.count }
@@ -1073,6 +1109,12 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     /// I NOMI dei gruppi avversari che vengono dalla RISERVA chiamata dal loro governo (incarico 37): a
     /// campagna conclusa tornano alla riserva e non al presidio del fronte. Nulli se non ce ne sono.
     public var riservaAvversaria: [IdentificatoreDati]?
+    /// IL LIMITE DEL CALENDARIO (01 §5.6.9.1; progetto d'insieme §4.3.1; incarico 38): la giornata alla quale
+    /// questo fronte è BLOCCATO, perché è avanti dello scarto massimo sul più arretrato dei fronti aperti.
+    /// Raggiunta quella giornata non vi si danno ordini, l'avversario non vi muove e nessuna giornata vi si
+    /// chiude, finché il regno non alza il limite. Nullo quando nessun altro fronte lo trattiene; facoltativo,
+    /// come il calendario, per le istantanee scritte prima.
+    public var limiteDelGiorno: Int?
 
     public init(mappa: MappaCampagna, giorno: Int, gruppi: [IdGruppo: Gruppo],
                 prossimoIdGruppo: Int, prossimoIndiceNome: Int,
@@ -1122,6 +1164,14 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
 
     /// La data della giornata in corso, se la campagna dichiara un calendario (01 §5.6.10.2).
     public var data: DataDiCampagna? { calendario?.data(del: giorno) }
+
+    /// Vero se il fronte è BLOCCATO dallo scarto fra i calendari (01 §5.6.9.1): ha raggiunto la giornata del
+    /// suo limite. Un fronte concluso non è bloccato: non avanza più comunque.
+    public var eBloccato: Bool { conclusione == nil && limiteDelGiorno.map { giorno >= $0 } ?? false }
+
+    /// Chi ha aperto il fronte, cioè chi attacca (progetto d'insieme §4.4.2; incarico 38): il giocatore, salvo
+    /// che le regole dicano l'avversario.
+    public var attaccante: Parte { regole?.attaccante ?? .giocatore }
 
     /// Gli arrivi dalla patria di una giornata, come fatti da dire (01 §5.2.1, §5.17.1). Quelli della
     /// giornata d'apertura li consegna la fabbrica nello stato iniziale, dove non c'è ancora chi li

@@ -472,7 +472,8 @@ final class RegnoSecondaTappaTest: XCTestCase {
         esegui(.destina(unita: "orso", alFronte: false), &stato)
         let inPatria = try [formazione("lupo", stato), formazione("orso", stato)]
         esegui(.apriCampagna(fronte: "guado"), &stato)
-        XCTAssertEqual(stato.forze.formazioni.filter(\.parteConLaCampagna).map(\.nome), ["corvo", "falco"])
+        XCTAssertEqual(stato.forze.nomi(sulFronte: "guado"), ["corvo", "falco"], "chi è partito è su quel fronte (incarico 38)")
+        XCTAssertTrue(stato.forze.formazioni.allSatisfy { !$0.parteConLaCampagna }, "e nessuno partirebbe con un altro fronte")
         // Dal fronte torna il solo Corvo, dimezzato: Falco è perduto. Lupo e Orso non erano partiti.
         _ = motore.applicaEsito(esito(stato, rientrano: [tornata(try formazione("corvo", stato),
                                                                   composizione: [leggera(3)])]), in: &stato)
@@ -488,7 +489,7 @@ final class RegnoSecondaTappaTest: XCTestCase {
         XCTAssertEqual(try formazione("lupo", stato), inPatria[0])
         // E la campagna dell'anno dopo parte ancora senza di loro.
         esegui(.apriCampagna(fronte: "guado"), &stato)
-        XCTAssertEqual(stato.forze.formazioni.filter(\.parteConLaCampagna).map(\.nome), ["corvo"])
+        XCTAssertEqual(stato.forze.nomi(sulFronte: "guado"), ["corvo"])
     }
 
     // MARK: - D. Il mantenimento
@@ -1073,7 +1074,7 @@ final class RegnoSecondaTappaTest: XCTestCase {
 
     func test_incarico_31_ogni_motivo_del_regno_ha_la_propria_chiave_distinta() {
         let chiavi = MotivoNonValidoRegno.casiDiRiferimento.map(\.chiaveTesto)
-        XCTAssertEqual(chiavi.count, 13, "gli otto motivi della prima tappa, i quattro della seconda e il fronte senza avversario (incarico 33)")
+        XCTAssertEqual(chiavi.count, 23, "gli otto motivi della prima tappa, i quattro della seconda, il fronte senza avversario (incarico 33) e i dieci del mondo (incarico 38)")
         XCTAssertEqual(Set(chiavi).count, chiavi.count)
         for nuova in ["regno.non_valido.unita_ignota", "regno.non_valido.bersaglio_mancante",
                       "regno.non_valido.bersaglio_non_ammesso", "regno.non_valido.gia_ordinato"] {

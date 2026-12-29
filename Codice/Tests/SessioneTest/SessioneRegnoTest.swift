@@ -134,7 +134,7 @@ final class SessioneRegnoTest: XCTestCase {
         XCTAssertEqual(stato.gruppiOrdinati.filter { $0.parte == .giocatore }.map(\.nome), ["corvo", "lupo", "falco"])
         XCTAssertEqual(stato.gruppiOrdinati.filter { $0.parte == .avversario }.map(\.nome), ["muflone"])
         XCTAssertTrue(FileManager.default.fileExists(
-            atPath: cartella.appendingPathComponent(SessioneRegno.cartellaCampagna)
+            atPath: cartella.appendingPathComponent(SessioneRegno.cartella(delFronte: "pianura_lunga"))
                 .appendingPathComponent("giornale.jsonl").path))
         let statoRegno = await regno.stato
         XCTAssertEqual(statoRegno.campagna, .aperta(fronte: "pianura_lunga"))
@@ -146,7 +146,7 @@ final class SessioneRegnoTest: XCTestCase {
             seme: 1, identificatore: "seconda")
         XCTAssertNil(seconda.campagna)
         XCTAssertEqual(seconda.esito.motivo, .campagnaAperta)
-        let ripresa = try SessioneCampagna(riprendi: cartella.appendingPathComponent(SessioneRegno.cartellaCampagna),
+        let ripresa = try SessioneCampagna(riprendi: cartella.appendingPathComponent(SessioneRegno.cartella(delFronte: "pianura_lunga")),
                                            valori: valori, valoriCampagna: valoriCampagna)
         let identificatore = await ripresa.fondazione.identificatore
         XCTAssertEqual(identificatore, "campagna-di-prova")
@@ -273,9 +273,9 @@ final class SessioneRegnoTest: XCTestCase {
         let regno = try nuovo(cartella)
         let prima = try await apri(regno, in: cartella)
         let scenarioPrima = await prima.fondazione.scenario
-        try FileManager.default.removeItem(at: cartella.appendingPathComponent(SessioneRegno.cartellaCampagna))
-        let ricreata = try await regno.ricreaCampagnaAperta(
-            scenarioDelFronte: Self.fronteLontano, valori: valori, valoriCampagna: valoriCampagna,
+        try FileManager.default.removeItem(at: cartella.appendingPathComponent(SessioneRegno.cartella(delFronte: "pianura_lunga")))
+        let ricreata = try await regno.nasceIlFronte(
+            "pianura_lunga", scenarioDelFronte: Self.fronteLontano, valori: valori, valoriCampagna: valoriCampagna,
             versioneTesti: "0.1.1", cartellaDelRegno: cartella, seme: 5, identificatore: "ricreata")
         let scenarioDopo = await ricreata?.fondazione.scenario
         XCTAssertEqual(scenarioDopo, scenarioPrima, "le forze del regno non sono cambiate dall'apertura")
@@ -375,9 +375,12 @@ final class SessioneRegnoTest: XCTestCase {
         var superstiti = forze.formazioni
         superstiti.remove(at: 2)
         superstiti[0].composizione = [Reparto(archetipo: "fanteria_leggera", atomi: 3)]
+        // Cinque battaglie vinte: coi loro premi e con la rendita del territorio preso l'inverno ha di che
+        // pagare ciò che il copione ordina. Fino alla build 37 bastavano due, col premio della campagna vinta,
+        // che col mondo non c'è più (progetto d'insieme §4.4; incarico 38).
         try await regno.concludiCampagna(EsitoCampagna(
             fronte: "istmo", anno: 1, modo: .annientamento, vincitore: .giocatore, giornate: 47,
-            battaglieVinte: 2, battagliePerse: 1, superstiti: .sciami(formazioni: superstiti, prossimoNome: 0)))
+            battaglieVinte: 5, battagliePerse: 1, superstiti: .sciami(formazioni: superstiti, prossimoNome: 0)))
         try await esegui(.attendiInverno)
         try await esegui(.ordina(voce: "leva_fanteria_pesante", bersaglio: nil))
         try await esegui(.ordina(voce: "leva_fanteria_leggera", bersaglio: nil))
@@ -393,7 +396,7 @@ final class SessioneRegnoTest: XCTestCase {
         forze = await regno.stato.forze
         // Rientra chi era partito, com'era; la formazione che doveva arrivare in estate non ha fatto
         // in tempo, e torna ancora in arrivo; quella tenuta in patria non è nell'esito.
-        let rientrati = forze.formazioni.filter(\.parteConLaCampagna).map { formazione in
+        let rientrati = forze.formazioni.filter { $0.fronte == "guado" }.map { formazione in
             FormazioneDelRegno(nome: formazione.nome, categoria: formazione.categoria,
                                composizione: formazione.composizione,
                                arrivo: formazione.arrivo == .primavera ? nil : formazione.arrivo)
@@ -466,10 +469,15 @@ final class SessioneRegnoTest: XCTestCase {
         // per il peso della voce —, letto dal lavoro stesso.
         XCTAssertEqual(stato.lavori[0].costo[.denaro], 64)
         XCTAssertEqual(stato.lavori[2].costo[.denaro], 8)
+        // COL MONDO (progetto d'insieme §4.4; incarico 38) la rendita è quella della patria e dei territori
+        // presi: i due fronti che il giocatore ha deciso gli hanno dato l'istmo e il guado. Il riporto è un
+        // decimo dell'entrata del secondo anno: 200 di patria, 45 e 45 dei territori, 20 della battaglia vinta.
+        XCTAssertEqual(stato.territoriPresi, ["istmo", "guado"])
+        XCTAssertEqual(stato.entrataDellAnno, Riserve(["denaro": 290, "uomini": 34, "metalli": 44, "materiale": 44, "animali": 18]))
         XCTAssertEqual(stato.riserve[.denaro],
-                       32 + 200 - 62 - 64 - stato.lavori[1].costo[.denaro] - 8)
-        XCTAssertEqual(stato.riserve[.uomini], 3 + 24 - 8)
-        XCTAssertEqual(stato.riserve[.metalli], 4 + 30 - 16)
+                       31 + 290 - 62 - 64 - stato.lavori[1].costo[.denaro] - 8)
+        XCTAssertEqual(stato.riserve[.uomini], 3 + 34 - 8)
+        XCTAssertEqual(stato.riserve[.metalli], 4 + 44 - 16)
         // Il copione giocato adesso dà lo stesso stato del giornale committato.
         let dalVivo = try await Self.giocaCopione(in: try slot(), valori: valori)
         let improntaDalVivo = await dalVivo.impronta()

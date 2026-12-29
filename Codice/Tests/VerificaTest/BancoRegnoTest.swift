@@ -166,6 +166,9 @@ final class BancoRegnoTest: XCTestCase {
         let prima: StatoRegno
         let dopo: StatoRegno
         let passo: SondaInvariantiRegno.Passo
+        /// Falso per la transizione di un regno i cui valori non dichiarano il mondo: la sonda la controlla
+        /// allora con le regole di prima, una campagna per anno e nessun territorio (incarico 38).
+        var conIlMondo = true
     }
 
     /// Le stesse forze con le formazioni trasformate: la posizione nella lista dei nomi resta.
@@ -257,7 +260,7 @@ final class BancoRegnoTest: XCTestCase {
 
         // Rientra chi era partito, col proprio nome, tranne l'ultima formazione, caduta.
         prima = stato
-        var superstiti = stato.forze.formazioni.filter(\.parteConLaCampagna).map {
+        var superstiti = stato.forze.formazioni.filter { $0.fronte == "guado" }.map {
             FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione)
         }
         superstiti.removeLast()
@@ -325,13 +328,15 @@ final class BancoRegnoTest: XCTestCase {
         for evento in eventi { if case .invernoCominciato(_, let e, _, _) = evento { entrataPovera = e } }
         esito["inverno_povero"] = Transizione(
             prima: primaDelPovero, dopo: dopoIlPovero,
-            passo: .arrivoDellInverno(entrata: entrataPovera, mantenimento: valoriRegno.mantenimento))
+            passo: .arrivoDellInverno(entrata: entrataPovera, mantenimento: valoriRegno.mantenimento),
+            conIlMondo: false)
         return esito
     }
 
     private func codici(_ t: Transizione, dopo: StatoRegno? = nil, passo: SondaInvariantiRegno.Passo? = nil) -> Set<String> {
         Set(sonda.controlla(prima: t.prima, dopo: dopo ?? t.dopo, passo: passo ?? t.passo,
-                            giornateOperative: valoriRegno.giornateOperative)
+                            giornateOperative: valoriRegno.giornateOperative,
+                            valori: t.conIlMondo ? valoriRegno : nil)
             .map(SondaInvariantiRegno.codice(di:)))
     }
 
@@ -473,8 +478,9 @@ final class BancoRegnoTest: XCTestCase {
 
         // La primavera: avanza più della quota; il riporto aggiunge; l'anno non avanza; le reclute
         // non arrivano; un lavoro sopravvive.
+        // Più di qualunque quota dell'entrata: il denaro che resta non dipende da quanto il copione ha speso.
         m = t["primavera"]!.dopo
-        m.riserve[.denaro] = t["primavera"]!.prima.riserve[.denaro]
+        m.riserve[.denaro] = 10_000
         attendi("riporto_oltre_la_quota", codici(t["primavera"]!, dopo: m))
         m = t["primavera"]!.dopo
         m.riserve[.animali] = t["primavera"]!.prima.riserve[.animali] + 1
@@ -690,6 +696,8 @@ final class BancoRegnoTest: XCTestCase {
         case avversarioInDebito, forzeAvversarieNonPortate, ritornoAvversarioNonConservato, notiziaFalsa, notiziaCerta
         case rientratiNonAccolti
         case aperturaSenzaLaFormazionePiuNumerosa
+        // Il mondo (incarico 38): i mutanti stanno in `MondoDelRegnoTest`.
+        case territoriFuoriRegola, entrataFuoriRegola, chiamataFuoriRegola, fronteFuoriRegola, formazioneSuUnFronteChiuso
     }
 
     private func specie(di violazione: SondaInvariantiRegno.Violazione) -> SpecieDiViolazione {
@@ -724,6 +732,11 @@ final class BancoRegnoTest: XCTestCase {
         case .notiziaCerta: return .notiziaCerta
         case .rientratiNonAccolti: return .rientratiNonAccolti
         case .aperturaSenzaLaFormazionePiuNumerosa: return .aperturaSenzaLaFormazionePiuNumerosa
+        case .territoriFuoriRegola: return .territoriFuoriRegola
+        case .entrataFuoriRegola: return .entrataFuoriRegola
+        case .chiamataFuoriRegola: return .chiamataFuoriRegola
+        case .fronteFuoriRegola: return .fronteFuoriRegola
+        case .formazioneSuUnFronteChiuso: return .formazioneSuUnFronteChiuso
         }
     }
 
@@ -759,8 +772,20 @@ final class BancoRegnoTest: XCTestCase {
         case .notiziaCerta: return .notiziaCerta("guado")
         case .rientratiNonAccolti: return .rientratiNonAccolti
         case .aperturaSenzaLaFormazionePiuNumerosa: return .aperturaSenzaLaFormazionePiuNumerosa
+        case .territoriFuoriRegola: return .territoriFuoriRegola
+        case .entrataFuoriRegola: return .entrataFuoriRegola
+        case .chiamataFuoriRegola: return .chiamataFuoriRegola
+        case .fronteFuoriRegola: return .fronteFuoriRegola
+        case .formazioneSuUnFronteChiuso: return .formazioneSuUnFronteChiuso
         }
     }
+
+    /// Gli invarianti del mondo (progetto d'insieme §4; incarico 38): i loro mutanti sono in
+    /// `MondoDelRegnoTest.test_incarico_38_ogni_invariante_del_mondo_violato_di_proposito_e_riferito`.
+    static let invariantiDelMondo: Set<String> = [
+        "territori_fuori_regola", "entrata_fuori_regola", "chiamata_fuori_regola", "fronte_fuori_regola",
+        "formazione_su_un_fronte_chiuso",
+    ]
 
     /// L'invariante dell'apertura (incarico 36; S32a): il suo mutante è lo scenario con l'apertura com'era fino
     /// alla build 35, in `BilanciamentoTest.test_la_sonda_dell_apertura_rifiuta_il_quartier_generale_senza_la_formazione_piu_numerosa`.
@@ -904,10 +929,14 @@ final class BancoRegnoTest: XCTestCase {
                 XCTAssertGreaterThan(avversari.ordiniDelGoverno, 0, "\(anno.condotta.rawValue)/\(anno.seme)/\(anno.anno): il governo ordina")
                 XCTAssertGreaterThanOrEqual(avversari.formazioniSulFronte, 2, "il presidio e la riserva con cui il regno comincia")
             }
-            XCTAssertEqual(Set(avversari.atomiInPrimavera.keys), ["guado", "istmo", "pianura_lunga"])
+            let territori: Set<String> = ["guado", "istmo", "pianura_lunga", "selva", "capitale"]
+            XCTAssertEqual(Set(avversari.atomiInPrimavera.keys), territori)
             let notizie = try XCTUnwrap(anno.notizie)
-            // Tre fronti, cinque arrivi, la notizia giocata e le quattro configurazioni.
-            XCTAssertEqual(notizie.count, 3 * 5 * (1 + BancoRegno.configurazioniDelleNotizie.count))
+            // I territori che il regno avversario tiene quell'inverno — cinque, meno quelli che ha perduto
+            // (incarico 38) —, cinque arrivi, la notizia giocata e le quattro configurazioni.
+            let tenuti = Set(notizie.map(\.fronte))
+            XCTAssertTrue(tenuti.isSubset(of: territori) && !tenuti.isEmpty, "\(tenuti)")
+            XCTAssertEqual(notizie.count, tenuti.count * 5 * (1 + BancoRegno.configurazioniDelleNotizie.count))
             XCTAssertTrue(notizie.allSatisfy { $0.vero >= 0 && $0.massimo - $0.minimo >= ValoriNotizie.passoMinimo })
             // Le notizie di primavera dicono il vero: nulla può più cambiare fra la notizia e il fatto.
             for notizia in notizie where notizia.arrivo == Notizia.arrivoDiPrimavera {
@@ -999,12 +1028,12 @@ final class BancoRegnoTest: XCTestCase {
         }
         let codici = SpecieDiViolazione.allCases.map { SondaInvariantiRegno.codice(di: esemplare(di: $0)) }
         XCTAssertEqual(Set(codici).count, codici.count, "due violazioni hanno lo stesso codice")
-        XCTAssertEqual(codici.count, 30, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati e quella dell'apertura")
+        XCTAssertEqual(codici.count, 35, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura e le cinque del mondo")
         XCTAssertTrue(Self.invariantiDellaPrimaTappa.isDisjoint(with: Self.invariantiDellaSecondaTappa))
         XCTAssertTrue(Self.invariantiDellaTerzaTappa.isDisjoint(with: Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)))
         XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)
                         .union(Self.invariantiDellaTerzaTappa).union(Self.invariantiDeiSuperstitiRientrati)
-                        .union(Self.invariantiDellApertura),
+                        .union(Self.invariantiDellApertura).union(Self.invariantiDelMondo),
                        "una violazione della sonda è priva di mutante, oppure un mutante attende un codice che non esiste")
     }
 }

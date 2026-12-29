@@ -18,11 +18,32 @@ protocol ModalitaDelleCorse: Sendable {
     func misura(sciolti: [ElementoDelleForze]) -> Int
     /// Chi resta in patria e chi parte, secondo il profilo: le sole unità la cui destinazione va cambiata.
     func destinazioni(profilo: Profilo, forze: ForzeDelRegno) -> [(unita: IdentificatoreDati, alFronte: Bool)]
-    /// La campagna dell'anno sul fronte, giocata dal profilo fino alla conclusione.
-    func campagna(fronte: FronteDelRegno, stato: StatoRegno, profilo: Profilo, sorte: Sorte,
-                  varianti: [Variante], conTraccia: Bool) throws -> CampagnaGiocata
+    /// Le unità in armi che sono in patria e si possono mandare su un fronte, dalla più numerosa.
+    func armateInPatria(_ forze: ForzeDelRegno) -> [IdentificatoreDati]
+    /// APRE UN FRONTE (incarico 38): la campagna su quel territorio, pronta a essere giocata un passo alla
+    /// volta. `stato` è il regno PRIMA che il comando d'apertura vi entri, com'è per chi apre il fronte nel
+    /// gioco — o DOPO, per il fronte che l'avversario ha aperto con la primavera.
+    func apri(fronte: FronteDelRegno, stato: StatoRegno, profilo: Profilo, sorte: Sorte, varianti: [Variante],
+              conTraccia: Bool, giorno: Int) throws -> (fronte: any FronteDelleCorse, violazioni: Set<String>)
+    /// Manda su un fronte aperto un'unità che è in patria. `stato` è il regno prima della chiamata.
+    func chiama(_ unita: IdentificatoreDati, stato: StatoRegno, sul fronte: any FronteDelleCorse) -> Bool
+    /// Fa accorrere su un fronte aperto la riserva che il governo avversario vi ha appena mandato.
+    func chiamaLaRiserva(sul territorio: IdentificatoreDati, stato: StatoRegno, fronte: any FronteDelleCorse) -> Bool
     /// I controlli che si possono fare soltanto dopo che l'esito è tornato in patria.
     func controlliDopoIlRientro(_ giocata: CampagnaGiocata, esito: EsitoCampagna, dopo: StatoRegno) -> [String]
+}
+
+/// UN FRONTE IN CORSO nel motore delle corse (incarico 38): la campagna su un territorio, che si gioca un
+/// passo alla volta perché più fronti aperti si portino avanti a turno.
+protocol FronteDelleCorse: AnyObject {
+    /// La giornata in corso.
+    var giorno: Int { get }
+    /// Le battaglie che il giocatore vi ha perduto finora.
+    var battagliePerse: Int { get }
+    func passo() -> CampagnaASciami.Partita.Passo
+    func imponi(limite: Int?)
+    /// La campagna com'è andata: si chiede quando è finita.
+    func giocata(fronte: IdentificatoreDati) -> CampagnaGiocata
 }
 
 /// La campagna dell'anno com'è uscita dalla modalità.
@@ -35,6 +56,35 @@ struct CampagnaGiocata: Sendable {
     var riservato: (any Sendable)?
     /// La traccia della campagna, quando è stata chiesta.
     var traccia: [String] = []
+}
+
+/// Un fronte della modalità a sciami: la partita di campagna, e ciò che serve a darne l'esito al regno.
+final class FronteASciami: FronteDelleCorse {
+    var partita: CampagnaASciami.Partita
+    let assetti: Assetti?
+    var violazioni: Set<String>
+
+    init(partita: CampagnaASciami.Partita, assetti: Assetti?, violazioni: Set<String>) {
+        self.partita = partita; self.assetti = assetti; self.violazioni = violazioni
+    }
+
+    var giorno: Int { partita.giorno }
+    var battagliePerse: Int {
+        partita.stato.registro.reduce(0) { conto, voce in
+            if case .battagliaConclusa(_, let giocatoreSconfitto) = voce.fatto, giocatoreSconfitto { return conto + 1 }
+            return conto
+        }
+    }
+    func passo() -> CampagnaASciami.Partita.Passo { partita.passo() }
+    func imponi(limite: Int?) { partita.imponi(limite: limite) }
+
+    func giocata(fronte: IdentificatoreDati) -> CampagnaGiocata {
+        let giocata = partita.giocata()
+        let esito = giocata.campagna.motivoFerma == nil
+            ? PonteRegnoCampagna.esito(da: giocata.stato, fronte: fronte, assetti: assetti) : nil
+        return CampagnaGiocata(esito: esito, campagna: giocata.campagna, violazioni: violazioni.union(giocata.violazioni),
+                               riservato: giocata.stato, traccia: giocata.traccia)
+    }
 }
 
 /// LA MODALITÀ A SCIAMI nel motore delle corse.
@@ -68,7 +118,8 @@ struct ModalitaASciami: ModalitaDelleCorse {
     }
 
     func destinazioni(profilo: Profilo, forze: ForzeDelRegno) -> [(unita: IdentificatoreDati, alFronte: Bool)] {
-        let presenti = forze.formazioni.filter { $0.arrivo == nil }
+        // Chi è su un fronte non si destina: è già partito (incarico 38).
+        let presenti = forze.formazioni.filter { $0.arrivo == nil && $0.fronte == nil }
         var inPatria = Set<IdentificatoreDati>()
         // Chi non forma più uno sciame resta a casa, qualunque sia il profilo: sul fronte non combatterebbe.
         for formazione in presenti where formazione.categoria.eArmata && !formaUnoSciame(formazione) {
@@ -90,22 +141,32 @@ struct ModalitaASciami: ModalitaDelleCorse {
         }
     }
 
-    func campagna(fronte: FronteDelRegno, stato: StatoRegno, profilo: Profilo, sorte: Sorte,
-                  varianti: [Variante], conTraccia: Bool) throws -> CampagnaGiocata {
+    func armateInPatria(_ forze: ForzeDelRegno) -> [IdentificatoreDati] {
+        forze.formazioni.enumerated()
+            .filter { $0.element.categoria.eArmata && $0.element.arrivo == nil && $0.element.fronte == nil
+                      && formaUnoSciame($0.element) }
+            .sorted { ($0.element.atomiTotali, $1.offset) > ($1.element.atomiTotali, $0.offset) }
+            .map(\.element.nome)
+    }
+
+    func apri(fronte: FronteDelRegno, stato: StatoRegno, profilo: Profilo, sorte: Sorte, varianti: [Variante],
+              conTraccia: Bool, giorno: Int) throws -> (fronte: any FronteDelleCorse, violazioni: Set<String>) {
         let avversarie = stato.regnoAvversario?.forze(sul: fronte.identificatore)
+        let contrattacco = stato.fronteAperto(su: fronte.identificatore)?.attaccante == .avversario
         var scenario: ScenarioCampagna
-        if varianti.contains(.regoleDiPrima) {
+        if varianti.contains(.regoleDiPrima), !contrattacco {
             scenario = try PonteRegnoCampagna.scenario(
                 delFronte: MotoreRegno.base(del: fronte), forze: stato.forze, avversarie: avversarie,
-                calendario: CalendarioDiCampagna(anno: stato.anno, giornatePerStagione: valoriRegno.giornatePerStagione),
-                valori: valoriCampagna)
+                calendario: CalendarioDiCampagna(anno: stato.anno, giornatePerStagione: valoriRegno.giornatePerStagione,
+                                                 primaGiornata: giorno),
+                valori: valoriCampagna, territorio: fronte.identificatore)
         } else {
             scenario = try PonteRegnoCampagna.scenario(delFronte: MotoreRegno.base(del: fronte),
                                                        fronte: fronte.identificatore, regno: stato,
-                                                       valoriRegno: valoriRegno, valori: valoriCampagna)
+                                                       valoriRegno: valoriRegno, valori: valoriCampagna, giorno: giorno)
         }
         var violazioni = Set<String>()
-        if let avversarie {
+        if let avversarie, !contrattacco {
             violazioni.formUnion(sonda.controllaLeForzeAvversarie(scenario: scenario, avversarie: avversarie)
                 .map(SondaInvariantiRegno.codice(di:)))
         }
@@ -117,13 +178,27 @@ struct ModalitaASciami: ModalitaDelleCorse {
             case .regoleDiPrima: break
             }
         }
-        let giocata = try campagnaASciami.gioca(scenario: scenario, profilo: profilo, sorte: sorte, anno: stato.anno,
-                                                limiteGiornate: valoriRegno.giornateOperative + 1, conTraccia: conTraccia)
-        violazioni.formUnion(giocata.violazioni)
-        let esito = giocata.campagna.motivoFerma == nil
-            ? PonteRegnoCampagna.esito(da: giocata.stato, fronte: fronte.identificatore, assetti: valoriRegno.assetti) : nil
-        return CampagnaGiocata(esito: esito, campagna: giocata.campagna, violazioni: violazioni, riservato: giocata.stato,
-                               traccia: giocata.traccia)
+        // Le giornate che restano all'anno, più una: il tetto oltre il quale la campagna si dichiara ferma.
+        let partita = try CampagnaASciami.Partita(campagnaASciami, scenario: scenario, profilo: profilo, sorte: sorte,
+                                                  anno: stato.anno,
+                                                  limiteGiornate: valoriRegno.giornateOperative + 2 - giorno,
+                                                  conTraccia: conTraccia)
+        return (FronteASciami(partita: partita, assetti: valoriRegno.assetti, violazioni: violazioni), violazioni)
+    }
+
+    func chiama(_ unita: IdentificatoreDati, stato: StatoRegno, sul fronte: any FronteDelleCorse) -> Bool {
+        guard let sciami = fronte as? FronteASciami,
+              let chiamata = PonteRegnoCampagna.chiamata(di: unita, forze: stato.forze, giornoDelFronte: sciami.giorno,
+                                                         valoriRegno: valoriRegno) else { return false }
+        return sciami.partita.accogli(chiamata)
+    }
+
+    func chiamaLaRiserva(sul territorio: IdentificatoreDati, stato: StatoRegno, fronte: any FronteDelleCorse) -> Bool {
+        guard let sciami = fronte as? FronteASciami,
+              let chiamata = PonteRegnoCampagna.chiamataDellaRiserva(sul: territorio, regno: stato,
+                                                                     giornoDelFronte: sciami.giorno,
+                                                                     valoriRegno: valoriRegno) else { return false }
+        return sciami.partita.accogli(chiamata)
     }
 
     func controlliDopoIlRientro(_ giocata: CampagnaGiocata, esito: EsitoCampagna, dopo: StatoRegno) -> [String] {
@@ -159,10 +234,15 @@ struct MotoreDelleCorse: Sendable {
 
     /// La scelta del fronte in primavera. Fra i fronti su cui la campagna si può aprire; se quello che il
     /// criterio indica non si può aprire, il primo che lo segue nell'ordine dei fronti.
-    func scegliIlFronte(stato: StatoRegno, profilo: Profilo, sorte: Sorte, forzato: String?) -> SceltaDelFronte {
+    ///
+    /// `esclusi` (incarico 38) sono i territori che il profilo non vuole adesso: quello su cui ha già deciso di
+    /// aprire il primo fronte, quando ne sceglie un secondo.
+    func scegliIlFronte(stato: StatoRegno, profilo: Profilo, sorte: Sorte, forzato: String?,
+                        esclusi: Set<IdentificatoreDati> = []) -> SceltaDelFronte {
         let fronti = valori.fronti
         func apribile(_ fronte: FronteDelRegno) -> Bool {
-            motoreRegno.valida(.apriCampagna(fronte: fronte.identificatore), stato: stato).eValido
+            !esclusi.contains(fronte.identificatore)
+                && motoreRegno.valida(.apriCampagna(fronte: fronte.identificatore), stato: stato).eValido
         }
         /// Il primo fronte apribile a partire da quella posizione, in giro.
         func da(_ posizione: Int) -> FronteDelRegno? {
@@ -234,9 +314,14 @@ struct MotoreDelleCorse: Sendable {
                          conTraccia: Bool) throws -> (anni: [AnnoDellaCorsa], traccia: [String]) {
         var traccia: [String] = []
         let sorte = Sorte(seme: seme)
-        var stato = try motoreRegno.statoIniziale()
+        // Il livello di difficoltà è del regno dalla nascita: lo dà il profilo, o una forzatura che vale per
+        // tutta la corsa (progetto d'insieme §5.5; incarico 38).
+        var allaNascita = base
+        for forzatura in forzature where forzatura.punto == .difficolta && forzatura.anno == nil {
+            _ = allaNascita.forza(forzatura.punto, forzatura.valore)
+        }
+        var stato = try motoreRegno.statoIniziale(difficolta: allaNascita.regno.difficolta)
         let giornateOperative = valori.giornateOperative
-        let fronti = valori.fronti.map(\.identificatore)
         var giocati: [AnnoDellaCorsa] = []
 
         for _ in 0..<anni {
@@ -257,7 +342,7 @@ struct MotoreDelleCorse: Sendable {
 
             func sorveglia(_ prima: StatoRegno, _ passo: SondaInvariantiRegno.Passo) {
                 violazioni.formUnion(sonda.controlla(prima: prima, dopo: stato, passo: passo,
-                                                     giornateOperative: giornateOperative)
+                                                     giornateOperative: giornateOperative, valori: valori)
                     .map(SondaInvariantiRegno.codice(di:)))
             }
             /// Applica un comando del giocatore; se apre una schermata dell'inverno, dopo ordina il governo
@@ -273,9 +358,12 @@ struct MotoreDelleCorse: Sendable {
                                                          minimo: notizia.misura.minimo, massimo: notizia.misura.massimo,
                                                          vero: -1))
                     }
+                    // Le notizie di primavera dicono il regno avversario com'era alla fine dell'inverno, coi
+                    // territori che teneva allora; le altre, com'è adesso.
                     let quando = arrivo == Notizia.arrivoDiPrimavera ? primaDelComando : stato
                     if let avversario = quando.regnoAvversario {
-                        violazioni.formUnion(sonda.controllaLeNotizie(arrivate, avversario: avversario, fronti: fronti,
+                        violazioni.formUnion(sonda.controllaLeNotizie(arrivate, avversario: avversario,
+                                                                      fronti: motoreRegno.territoriAvversari(quando).map(\.identificatore),
                                                                       quotaRiserva: valori.avversari.quotaRiserva)
                             .map(SondaInvariantiRegno.codice(di:)))
                     }
@@ -290,68 +378,326 @@ struct MotoreDelleCorse: Sendable {
             }
 
             // 1. LA PRIMAVERA: chi parte e chi resta.
-            for destinazione in modalita.destinazioni(profilo: profilo, forze: stato.forze) {
-                let comando = ComandoRegno.destina(unita: destinazione.unita, alFronte: destinazione.alFronte)
-                guard motoreRegno.valida(comando, stato: stato).eValido else { continue }
-                let prima = stato
-                _ = applica(comando)
-                sorveglia(prima, .destinazione(unita: destinazione.unita, alFronte: destinazione.alFronte))
+            func destina() {
+                for destinazione in modalita.destinazioni(profilo: profilo, forze: stato.forze) {
+                    let comando = ComandoRegno.destina(unita: destinazione.unita, alFronte: destinazione.alFronte)
+                    guard motoreRegno.valida(comando, stato: stato).eValido else { continue }
+                    let prima = stato
+                    _ = applica(comando)
+                    sorveglia(prima, .destinazione(unita: destinazione.unita, alFronte: destinazione.alFronte))
+                }
             }
+            destina()
             let forzeProprie = modalita.misura(stato.forze)
             let forzeAvversarie = stato.regnoAvversario.map { modalita.misura($0.regno.forze) } ?? .nulla
-            let forzePartite = modalita.misuraDiChiParte(stato.forze)
-            let tenuteInPatria = stato.forze.formazioni.filter(\.inPatria).count
-
-            // 2. IL FRONTE, e la campagna dell'anno.
-            let scelta = scegliIlFronte(stato: stato, profilo: profilo, sorte: sorte, forzato: fronteForzato)
-            var campagna: CampagnaDellaCorsa?
-            var forzeSulFronte = MisuraDelleForze.nulla
+            let territoriInPrimavera = stato.territoriPresi?.count
             var riservaAvversaria: MisuraDelleForze?
             if let avversario = stato.regnoAvversario, valori.avversari.quotaRiserva != nil {
                 let chiamabile = avversario.riserva.scelte(Set(avversario.riserva.nomiDiChiSiPuoChiamare)).consistenzaInArmi
                 riservaAvversaria = MisuraDelleForze(misura: chiamabile.misura, unita: chiamabile.unita)
             }
-            var davveroPiuDebole: Bool?
+
+            // 2. I FRONTI DELL'ANNO (progetto d'insieme §4.3.1; incarico 38). Ogni fronte aperto è una campagna in
+            // corso; si portano avanti a turno, il più arretrato per primo, ciascuno entro il limite che gli
+            // altri gli danno. Chi tiene i fronti è questo ciclo, come nel gioco è la patria.
+            var aperti: [IdentificatoreDati: any FronteDelleCorse] = [:]
+            var righeDeiFronti: [IdentificatoreDati: FronteDellaCorsa] = [:]
+            var ordineDeiFronti: [IdentificatoreDati] = []
+            var sconfitteViste: [IdentificatoreDati: Int] = [:]
+            var primoFronte: (fronte: FronteDelRegno, come: String, davveroPiuDebole: Bool?, partite: MisuraDelleForze,
+                              sulFronte: MisuraDelleForze)?
+            var sceltaDelFronte = profilo.regno.fronte.rawValue
             var ferma = false
-            if let fronte = scelta.fronte {
-                if let avversario = stato.regnoAvversario {
-                    let vere = valori.fronti.map { avversario.forze(sul: $0.identificatore).consistenzaInPrimavera }
-                    let sua = avversario.forze(sul: fronte.identificatore).consistenzaInPrimavera
-                    forzeSulFronte = MisuraDelleForze(misura: sua.misura, unita: sua.unita)
-                    davveroPiuDebole = sua.misura == vere.filter { $0.unita > 0 }.map(\.misura).min()
-                }
-                var prima = stato
-                _ = applica(.apriCampagna(fronte: fronte.identificatore))
-                sorveglia(prima, .aperturaDellaCampagna)
-                let giocata = try modalita.campagna(fronte: fronte, stato: stato, profilo: profilo, sorte: sorte,
-                                                    varianti: varianti, conTraccia: conTraccia)
-                if conTraccia {
-                    traccia.append([Self.tipoAnno, String(anno), fronte.identificatore, scelta.come].joined(separator: "|"))
-                    traccia += giocata.traccia
-                }
-                violazioni.formUnion(giocata.violazioni)
-                campagna = giocata.campagna
-                if let esito = giocata.esito {
-                    prima = stato
-                    _ = motoreRegno.applicaEsito(esito, in: &stato)
-                    sorveglia(prima, .rientroDallaCampagna(esito))
-                    violazioni.formUnion(modalita.controlliDopoIlRientro(giocata, esito: esito, dopo: stato))
-                    violazioni.formUnion(sonda.controllaIlRitornoAvversario(prima: prima, dopo: stato, esito: esito)
-                        .map(SondaInvariantiRegno.codice(di:)))
-                } else {
-                    ferma = true
+            var intervalli: [(da: Int, a: Int)] = []
+
+            func misuraArmata(_ nomi: [IdentificatoreDati], _ forze: ForzeDelRegno) -> MisuraDelleForze {
+                modalita.misura(forze.scelte(Set(nomi)))
+            }
+
+            /// Annota la riga di un fronte che si apre.
+            func annotaIlFronte(_ territorio: IdentificatoreDati, attaccante: Parte, giorno: Int, proprie: MisuraDelleForze,
+                                avversarie: MisuraDelleForze, riserva: MisuraDelleForze?) {
+                ordineDeiFronti.append(territorio)
+                righeDeiFronti[territorio] = FronteDellaCorsa(
+                    territorio: territorio, attaccante: attaccante.rawValue, apertura: giorno, chiusura: giorno,
+                    forzeProprie: proprie, forzeAvversarie: avversarie, riservaAccorsa: riserva, chiamate: 0,
+                    senzaDifesa: false, territorioEsito: Self.nonPreso,
+                    campagna: CampagnaDellaCorsa(conclusione: CampagnaASciami.ferma, vincitore: nil, giornate: 0,
+                                                 battaglie: [], misure: [:], motivoFerma: nil))
+            }
+
+            /// La sorte del territorio di un fronte concluso, in parole per i dati grezzi.
+            func sorteDelTerritorio(_ territorio: IdentificatoreDati) -> String {
+                guard let fronte = stato.frontiDellAnno.last(where: { $0.territorio == territorio }), let esito = fronte.esito
+                else { return Self.nonPreso }
+                switch (fronte.attaccante, esito.decide(per: fronte.attaccante)) {
+                case (.giocatore, true): return Self.preso
+                case (.giocatore, false): return Self.nonPreso
+                case (.avversario, true): return Self.perduto
+                case (.avversario, false): return Self.tenuto
                 }
             }
+
+            /// Chiama dalla patria un'unità su un fronte aperto: il fronte la riceve, poi il regno la dichiara partita.
+            func chiama(_ unita: IdentificatoreDati, su territorio: IdentificatoreDati) {
+                let comando = ComandoRegno.chiama(unita: unita, fronte: territorio)
+                guard let fronte = aperti[territorio], motoreRegno.valida(comando, stato: stato).eValido,
+                      modalita.chiama(unita, stato: stato, sul: fronte) else { return }
+                let chiamata = misuraArmata([unita], stato.forze)
+                let prima = stato
+                _ = applica(comando)
+                sorveglia(prima, .chiamata(unita: unita, fronte: territorio))
+                righeDeiFronti[territorio]?.chiamate += 1
+                righeDeiFronti[territorio]?.forzeProprie.misura += chiamata.misura
+                righeDeiFronti[territorio]?.forzeProprie.unita += chiamata.unita
+                if conTraccia { traccia.append([Self.tipoChiamata, String(anno), territorio, unita].joined(separator: "|")) }
+            }
+
+            /// Apre un fronte del giocatore su quel territorio, alla giornata più avanzata che il regno ha raggiunto.
+            func apriIlFronte(_ fronte: FronteDelRegno, come: String) throws -> Bool {
+                let territorio = fronte.identificatore
+                let giorno = motoreRegno.giornoDiApertura(stato, giornate: aperti.mapValues(\.giorno))
+                let comando = ComandoRegno.apriFronte(territorio: territorio, giorno: giorno)
+                guard motoreRegno.valida(comando, stato: stato).eValido else { return false }
+                let partite = modalita.misuraDiChiParte(stato.forze)
+                var sulFronte = MisuraDelleForze.nulla
+                var accorre: MisuraDelleForze?
+                if let avversario = stato.regnoAvversario {
+                    let sua = avversario.forze(sul: territorio).consistenzaInPrimavera
+                    sulFronte = MisuraDelleForze(misura: sua.misura, unita: sua.unita)
+                    if motoreRegno.haIlMondo {
+                        let riserva = avversario.riservaChePuoAccorrere.consistenzaInArmi
+                        if riserva.unita > 0 { accorre = MisuraDelleForze(misura: riserva.misura, unita: riserva.unita) }
+                    }
+                }
+                annotaIlFronte(territorio, attaccante: .giocatore, giorno: giorno, proprie: partite, avversarie: sulFronte,
+                               riserva: accorre)
+                if motoreRegno.senzaDifesa(territorio, stato: stato) {
+                    // Nessuno lo difende: il territorio è preso, e nessuna campagna nasce (progetto d'insieme §4.4.1).
+                    let prima = stato
+                    _ = applica(comando)
+                    sorveglia(prima, .aperturaDelFronte(territorio: territorio, giorno: giorno))
+                    righeDeiFronti[territorio]?.senzaDifesa = true
+                    righeDeiFronti[territorio]?.territorioEsito = sorteDelTerritorio(territorio)
+                    righeDeiFronti[territorio]?.campagna = CampagnaDellaCorsa(
+                        conclusione: ConclusioneCampagna.Modo.presa.rawValue, vincitore: Parte.giocatore.rawValue,
+                        giornate: giorno, battaglie: [], misure: [:], motivoFerma: nil)
+                    intervalli.append((giorno, giorno))
+                    if conTraccia { traccia.append([Self.tipoSenzaDifesa, String(anno), territorio].joined(separator: "|")) }
+                    return true
+                }
+                let nato = try modalita.apri(fronte: fronte, stato: stato, profilo: profilo, sorte: sorte, varianti: varianti,
+                                             conTraccia: conTraccia, giorno: giorno)
+                violazioni.formUnion(nato.violazioni)
+                let prima = stato
+                _ = applica(comando)
+                sorveglia(prima, .aperturaDelFronte(territorio: territorio, giorno: giorno))
+                aperti[territorio] = nato.fronte
+                if conTraccia {
+                    traccia.append([Self.tipoAnno, String(anno), territorio, come, String(giorno)].joined(separator: "|"))
+                }
+                // Chi chiama subito le formazioni che ha tenuto in patria (progetto d'insieme §5.2).
+                if profilo.regno.quandoChiama == .subito {
+                    for unita in modalita.armateInPatria(stato.forze) { chiama(unita, su: territorio) }
+                }
+                return true
+            }
+
+            /// Chiude nel regno un fronte che la modalità ha finito di giocare. Falso se la campagna si è fermata.
+            func concludi(_ territorio: IdentificatoreDati) -> Bool {
+                guard let fronte = aperti.removeValue(forKey: territorio) else { return true }
+                let giocata = modalita.giocataDelFronte(fronte, territorio)
+                violazioni.formUnion(giocata.violazioni)
+                if conTraccia { traccia += giocata.traccia }
+                righeDeiFronti[territorio]?.campagna = giocata.campagna
+                guard let esito = giocata.esito else { return false }
+                righeDeiFronti[territorio]?.chiusura = esito.giornate
+                intervalli.append((righeDeiFronti[territorio]?.apertura ?? esito.giornate, esito.giornate))
+                let prima = stato
+                let eventi = motoreRegno.applicaEsito(esito, in: &stato)
+                sorveglia(prima, .rientroDallaCampagna(esito))
+                violazioni.formUnion(modalita.controlliDopoIlRientro(giocata, esito: esito, dopo: stato))
+                violazioni.formUnion(sonda.controllaIlRitornoAvversario(prima: prima, dopo: stato, esito: esito, valori: valori)
+                    .map(SondaInvariantiRegno.codice(di:)))
+                righeDeiFronti[territorio]?.territorioEsito = sorteDelTerritorio(territorio)
+                // La riserva avversaria, tornata in patria, accorre a un altro fronte aperto (progetto d'insieme §5.2).
+                for evento in eventi {
+                    guard case .riservaAvversariaChiamata(let altro) = evento, let aperto = aperti[altro] else { continue }
+                    if modalita.chiamaLaRiserva(sul: altro, stato: stato, fronte: aperto),
+                       let riserva = stato.regnoAvversario?.riservaPartita(per: altro).consistenzaInArmi {
+                        righeDeiFronti[altro]?.riservaAccorsa = MisuraDelleForze(misura: riserva.misura, unita: riserva.unita)
+                    }
+                }
+                return true
+            }
+
+            // (a) IL CONTRATTACCO che l'avversario ha aperto con la primavera (progetto d'insieme §5.2): il fronte
+            // nasce subito, senza gruppi del giocatore, e il profilo decide chi vi manda.
+            for contrattacco in stato.frontiAperti where contrattacco.attaccante == .avversario {
+                guard let fronte = valori.fronte(contrattacco.territorio) else { continue }
+                let nato = try modalita.apri(fronte: fronte, stato: stato, profilo: profilo, sorte: sorte, varianti: varianti,
+                                             conTraccia: conTraccia, giorno: contrattacco.giornoDiApertura)
+                violazioni.formUnion(nato.violazioni)
+                aperti[contrattacco.territorio] = nato.fronte
+                let attacca = stato.regnoAvversario?.riservaPartita(per: contrattacco.territorio).consistenzaInArmi
+                annotaIlFronte(contrattacco.territorio, attaccante: .avversario, giorno: contrattacco.giornoDiApertura,
+                               proprie: .nulla,
+                               avversarie: MisuraDelleForze(misura: attacca?.misura ?? 0, unita: attacca?.unita ?? 0),
+                               riserva: nil)
+                if conTraccia {
+                    traccia.append([Self.tipoContrattacco, String(anno), contrattacco.territorio].joined(separator: "|"))
+                }
+                let armate = modalita.armateInPatria(stato.forze)
+                switch profilo.regno.comeDifende {
+                case .mai: break
+                case .tutto:
+                    for unita in armate { chiama(unita, su: contrattacco.territorio) }
+                case .riserva:
+                    for unita in armate where stato.forze.formazione(unita)?.inPatria == true {
+                        chiama(unita, su: contrattacco.territorio)
+                    }
+                }
+            }
+
+            // (b) IL FRONTE CHE IL PROFILO APRE, e il secondo se lo apre insieme al primo.
+            let scelta = scegliIlFronte(stato: stato, profilo: profilo, sorte: sorte, forzato: fronteForzato)
+            sceltaDelFronte = scelta.come
+            if let fronte = scelta.fronte {
+                var davveroPiuDebole: Bool?
+                var sulFronte = MisuraDelleForze.nulla
+                if let avversario = stato.regnoAvversario {
+                    let tenuti = motoreRegno.haIlMondo ? motoreRegno.territoriAttaccabili(stato) : valori.fronti
+                    let vere = tenuti.map { avversario.forze(sul: $0.identificatore).consistenzaInPrimavera }
+                    let sua = avversario.forze(sul: fronte.identificatore).consistenzaInPrimavera
+                    sulFronte = MisuraDelleForze(misura: sua.misura, unita: sua.unita)
+                    davveroPiuDebole = sua.misura == vere.filter { $0.unita > 0 }.map(\.misura).min()
+                }
+                // Chi apre due fronti insieme tiene in patria, il tempo di aprire il primo, ciò che manda al secondo:
+                // la seconda formazione armata per numero.
+                var perIlSecondo: IdentificatoreDati?
+                var secondo: FronteDelRegno?
+                if profilo.regno.comeApreIlSecondoFronte == .insieme, motoreRegno.haIlMondo {
+                    let pronte = modalita.armateInPatria(stato.forze).filter { stato.forze.formazione($0)?.inPatria == false }
+                    secondo = scegliIlFronte(stato: stato, profilo: profilo, sorte: sorte, forzato: nil,
+                                             esclusi: [fronte.identificatore]).fronte
+                    if pronte.count >= 2, secondo != nil { perIlSecondo = pronte[1] }
+                }
+                if let perIlSecondo { _ = applica(.destina(unita: perIlSecondo, alFronte: false)) }
+                let partite = modalita.misuraDiChiParte(stato.forze)
+                if try apriIlFronte(fronte, come: scelta.come) {
+                    primoFronte = (fronte, scelta.come, davveroPiuDebole, partite, sulFronte)
+                }
+                if let perIlSecondo, let secondo {
+                    _ = applica(.destina(unita: perIlSecondo, alFronte: true))
+                    _ = try apriIlFronte(secondo, come: Profilo.SecondoFronte.insieme.rawValue)
+                }
+            }
+
+            // (c) I FRONTI SI GIOCANO, a turno.
+            var passiSenzaAvanzare = 0
+            while !aperti.isEmpty, !ferma {
+                let giornate = aperti.mapValues(\.giorno)
+                let limiti = motoreRegno.limitiDeiFronti(giornate: giornate)
+                for (territorio, fronte) in aperti { fronte.imponi(limite: limiti[territorio]) }
+                // Lo scarto fra i calendari non si supera mai (01 §5.6.9.1): lo sorveglia chi tiene i fronti.
+                if let scarto = valori.mondo?.scartoMassimoFraIFronti, let minima = giornate.values.min(),
+                   let massima = giornate.values.max(), massima - minima > scarto {
+                    violazioni.insert(Self.scartoSuperato)
+                }
+                // Il più arretrato per primo; a parità, quello che si è aperto prima.
+                let ordine = ordineDeiFronti.filter { aperti[$0] != nil }
+                    .sorted { (aperti[$0]!.giorno, ordineDeiFronti.firstIndex(of: $0)!) < (aperti[$1]!.giorno, ordineDeiFronti.firstIndex(of: $1)!) }
+                var avanzato = false
+                for territorio in ordine {
+                    guard let fronte = aperti[territorio] else { continue }
+                    switch fronte.passo() {
+                    case .bloccata: continue
+                    case .avanti:
+                        avanzato = true
+                        // Chi chiama le formazioni tenute in patria quando perde una battaglia.
+                        let perse = fronte.battagliePerse
+                        if perse > (sconfitteViste[territorio] ?? 0) {
+                            sconfitteViste[territorio] = perse
+                            if profilo.regno.quandoChiama == .dopoUnaSconfitta,
+                               righeDeiFronti[territorio]?.attaccante == Parte.giocatore.rawValue {
+                                for unita in modalita.armateInPatria(stato.forze) { chiama(unita, su: territorio) }
+                            }
+                        }
+                    case .finita:
+                        avanzato = true
+                        if !concludi(territorio) { ferma = true; break }
+                        // Chiuso un fronte: chi quest'anno non ha ancora aperto il suo fronte d'attacco — perché
+                        // prima ha difeso — lo apre adesso con ciò che è rientrato; e chi ne apre un altro «dopo» lo
+                        // apre. Sempre che restino le giornate che il profilo vuole.
+                        let attacchi = ordineDeiFronti.filter { righeDeiFronti[$0]?.attaccante == Parte.giocatore.rawValue }.count
+                        if motoreRegno.haIlMondo, attacchi == 0 || profilo.regno.comeApreIlSecondoFronte == .dopo {
+                            let giorno = motoreRegno.giornoDiApertura(stato, giornate: aperti.mapValues(\.giorno))
+                            if giornateOperative - giorno >= profilo.regno.giornateCheDevonoRestare {
+                                destina()
+                                let altra = scegliIlFronte(stato: stato, profilo: profilo, sorte: sorte,
+                                                           forzato: attacchi == 0 ? fronteForzato : nil)
+                                // Chi gioca bene apre un ALTRO fronte soltanto se parte in forze rispetto a ciò che
+                                // le notizie dicono del presidio (il centro dell'intervallo).
+                                var inForze = true
+                                if attacchi > 0, let soglia = profilo.regno.forzaPerUnAltroFronte, let fronte = altra.fronte,
+                                   let notizia = stato.notizia(di: fronte.identificatore) {
+                                    inForze = modalita.misuraDiChiParte(stato.forze).misura * 2000
+                                        >= soglia * (notizia.misura.minimo + notizia.misura.massimo)
+                                }
+                                if inForze, let fronte = altra.fronte {
+                                    let partite = modalita.misuraDiChiParte(stato.forze)
+                                    var sulFronte = MisuraDelleForze.nulla
+                                    if let sua = stato.regnoAvversario?.forze(sul: fronte.identificatore).consistenzaInPrimavera {
+                                        sulFronte = MisuraDelleForze(misura: sua.misura, unita: sua.unita)
+                                    }
+                                    let come = attacchi == 0 ? altra.come : Profilo.SecondoFronte.dopo.rawValue
+                                    if try apriIlFronte(fronte, come: come), primoFronte == nil {
+                                        primoFronte = (fronte, altra.come, nil, partite, sulFronte)
+                                        sceltaDelFronte = altra.come
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if avanzato { break }
+                }
+                if !avanzato {
+                    // Tutti i fronti aperti sono bloccati: non può accadere, perché il più arretrato non lo è mai.
+                    passiSenzaAvanzare += 1
+                    if passiSenzaAvanzare > 2 { violazioni.insert(Self.frontiTuttiBloccati); ferma = true }
+                } else {
+                    passiSenzaAvanzare = 0
+                }
+            }
+
+            // Le giornate dell'anno in cui almeno un fronte era aperto: l'unione degli intervalli.
+            var giornateDiGuerra = 0
+            var fin = 0
+            for intervallo in intervalli.sorted(by: { $0.da < $1.da }) {
+                let da = max(intervallo.da, fin + 1)
+                if intervallo.a >= da { giornateDiGuerra += intervallo.a - da + 1; fin = intervallo.a }
+            }
+
+            let primaCampagna = primoFronte.flatMap { righeDeiFronti[$0.fronte.identificatore]?.campagna }
             var riga = AnnoDellaCorsa(
                 tipo: Self.tipoAnno, modalita: modalita.identificatore, profilo: base.identificatore, seme: seme,
-                bivio: bivio, ramo: ramo, anno: anno, fronte: scelta.fronte?.identificatore,
-                sceltaDelFronte: scelta.come, fronteDavveroPiuDebole: davveroPiuDebole, forzeProprie: forzeProprie,
-                forzeAvversarie: forzeAvversarie, forzeAvversarieSulFronte: forzeSulFronte,
-                riservaAvversaria: riservaAvversaria, forzePartite: forzePartite,
-                unitaTenuteInPatria: tenuteInPatria, campagna: campagna, entrata: 0, mantenimento: 0, sciolti: 0,
+                bivio: bivio, ramo: ramo, anno: anno, fronte: primoFronte?.fronte.identificatore,
+                sceltaDelFronte: sceltaDelFronte, fronteDavveroPiuDebole: primoFronte?.davveroPiuDebole, forzeProprie: forzeProprie,
+                forzeAvversarie: forzeAvversarie, forzeAvversarieSulFronte: primoFronte?.sulFronte ?? .nulla,
+                riservaAvversaria: riservaAvversaria, forzePartite: primoFronte?.partite ?? .nulla,
+                unitaTenuteInPatria: stato.forze.formazioni.filter(\.inPatria).count,
+                // Col mondo ogni campagna dell'anno sta nel suo fronte (`fronti`): qui non la si ripete.
+                campagna: motoreRegno.haIlMondo ? nil : primaCampagna,
+                entrata: 0, mantenimento: 0, sciolti: 0,
                 misuraSciolta: 0, scioltiAvversari: 0, misuraScioltaAvversaria: 0, leveOrdinate: 0, misuraReclutata: 0,
                 miglioramentiOrdinati: 0, mantenimentiOrdinati: 0, ordiniDelGoverno: 0, notizie: [],
                 forzeProprieDopo: .nulla, forzeAvversarieDopo: .nulla, violazioni: [])
+            if motoreRegno.haIlMondo {
+                riga.fronti = ordineDeiFronti.compactMap { righeDeiFronti[$0] }
+                riga.territori = territoriInPrimavera
+                riga.giornateDiGuerra = giornateDiGuerra
+                riga.difficolta = stato.difficolta
+            }
             if ferma {
                 // Una campagna che non si conclude ferma la corsa: l'anno si registra com'è, e si dichiara.
                 riga.violazioni = violazioni.sorted()
@@ -359,7 +705,7 @@ struct MotoreDelleCorse: Sendable {
                 return (giocati, traccia)
             }
 
-            // 3. L'INVERNO: l'entrata e il mantenimento; poi, schermata per schermata, le voci.
+            // 3. L'INVERNO: i territori, l'entrata e il mantenimento; poi, schermata per schermata, le voci.
             var prima = stato
             var entrata = Riserve()
             for evento in applica(.attendiInverno) {
@@ -370,8 +716,14 @@ struct MotoreDelleCorse: Sendable {
                     riga.sciolti = sciolti.count
                     riga.misuraSciolta = modalita.misura(sciolti: sciolti)
                 }
+                if case .territoriCambiati(_, _, let vinto) = evento, vinto { riga.regnoVinto = true }
             }
             sorveglia(prima, .arrivoDellInverno(entrata: entrata, mantenimento: valori.mantenimento))
+            if motoreRegno.haIlMondo {
+                riga.territoriDopo = stato.territoriPresi?.count
+                riga.rendita = motoreRegno.rendita(di: stato)[.denaro]
+                riga.renditaAvversaria = motoreRegno.renditaAvversaria(stato)[.denaro]
+            }
             if let avversario = stato.regnoAvversario {
                 riga.scioltiAvversari = avversario.regno.sciolti.count
                 riga.misuraScioltaAvversaria = modalita.misura(sciolti: avversario.regno.sciolti)
@@ -445,6 +797,8 @@ struct MotoreDelleCorse: Sendable {
             if let avversario = stato.regnoAvversario {
                 riga.forzeAvversarieDopo = modalita.misura(avversario.regno.forze)
                 for indice in notizie.indices {
+                    // Il vero: ciò che il presidio di quel territorio ha in primavera; la riserva, com'era prima
+                    // che il governo la mandasse a contrattaccare.
                     notizie[indice].vero = notizie[indice].fronte == Notizia.riserva
                         ? avversario.riserva.consistenzaInArmi.misura
                         : avversario.forze(sul: notizie[indice].fronte).consistenzaInPrimavera.misura
@@ -453,7 +807,27 @@ struct MotoreDelleCorse: Sendable {
             riga.notizie = notizie
             riga.violazioni = violazioni.sorted()
             giocati.append(riga)
+            // VINTO IL REGNO AVVERSARIO la corsa è finita: finché il mondo ha un regno solo non resta nessuno
+            // contro cui aprire un fronte (progetto d'insieme §4.2).
+            if riga.regnoVinto == true { break }
         }
         return (giocati, traccia)
+    }
+
+    static let preso = "preso"
+    static let nonPreso = "non_preso"
+    static let tenuto = "tenuto"
+    static let perduto = "perduto"
+    static let tipoChiamata = "chiamata"
+    static let tipoSenzaDifesa = "senza_difesa"
+    static let tipoContrattacco = "contrattacco"
+    static let scartoSuperato = "scarto_fra_i_fronti_superato"
+    static let frontiTuttiBloccati = "fronti_tutti_bloccati"
+}
+
+extension ModalitaDelleCorse {
+    /// La campagna di un fronte che la modalità ha finito di giocare.
+    func giocataDelFronte(_ fronte: any FronteDelleCorse, _ territorio: IdentificatoreDati) -> CampagnaGiocata {
+        fronte.giocata(fronte: territorio)
     }
 }

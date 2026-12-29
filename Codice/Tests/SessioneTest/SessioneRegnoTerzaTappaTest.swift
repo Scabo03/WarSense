@@ -89,7 +89,7 @@ final class SessioneRegnoTerzaTappaTest: XCTestCase {
         let improntaViva = await sessione.impronta()
         stato = await sessione.stato
         XCTAssertEqual(stato.anno, 2)
-        XCTAssertEqual(stato.notizie.map(\.arrivo), [2, 2, 2, 2], "una per fronte, e la riserva")
+        XCTAssertEqual(stato.notizie.map(\.arrivo), [2, 2, 2, 2, 2, 2], "una per territorio — sono cinque —, e la riserva")
         // Ripresa dal giornale: lo stesso stato, impronta per impronta.
         let ripresa = try await ripresa(cartella)
         let improntaRipresa = await ripresa.impronta()

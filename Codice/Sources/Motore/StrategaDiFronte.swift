@@ -200,6 +200,40 @@ public struct StrategaDiFronte: Sendable {
                 return Scelta(compito: .tiene, comando: tieni(gruppo))
             }
 
+            // 2 bis. IL FRONTE IN CUI È L'AVVERSARIO AD ATTACCARE (progetto d'insieme §5.3; incarico 38): nessuno
+            // presidia, tutti marciano sul quartier generale del giocatore e vi entrano. Se lo sanno tenuto lo
+            // assaltano quando non si vedono in inferiorità, o quando l'ufficiale è di quelli che assaltano
+            // comunque; altrimenti gli stanno accanto, e chi vi è dentro resta tagliato dai rifornimenti.
+            if s.offensiva {
+                // LA GUARDIA DEL CAMPO: con più di un gruppo armato il minore tiene il proprio quartier generale,
+                // e vi torna se ne è fuori; con uno solo attacca, e il campo resta a chi lo aggira.
+                if armati.count >= 2,
+                   let guardia = armati.min(by: { (vista.volumi[$0.id] ?? 0, $0.id) < (vista.volumi[$1.id] ?? 0, $1.id) }),
+                   guardia.id == gruppo.id {
+                    if gruppo.posizione == qg { return Scelta(compito: .presidio, comando: tieni(gruppo)) }
+                    if let comando = passo(gruppo, verso: qg, evitando: minacce) ?? passo(gruppo, verso: qg) {
+                        return Scelta(compito: .rientro, comando: comando)
+                    }
+                    return Scelta(compito: .tiene, comando: tieni(gruppo))
+                }
+                let tenuto = minacce.contains(qgNemico)
+                if griglia.distanza(gruppo.posizione, qgNemico) == 1 {
+                    if !tenuto, let comando = vista.comandoDiMarcia(di: gruppo, a: qgNemico) {
+                        return Scelta(compito: .offensiva, comando: comando)
+                    }
+                    if tenuto, grado.assalta || nonInInferiorita,
+                       let comando = vista.comandoDiMarcia(di: gruppo, a: qgNemico) {
+                        return Scelta(compito: .assalto, comando: comando)
+                    }
+                    return Scelta(compito: .tiene, comando: tieni(gruppo))
+                }
+                if let comando = passo(gruppo, verso: qgNemico, evitando: minacce.subtracting([qgNemico]))
+                    ?? passo(gruppo, verso: qgNemico) {
+                    return Scelta(compito: .offensiva, comando: comando)
+                }
+                return Scelta(compito: .tiene, comando: tieni(gruppo))
+            }
+
             // 3. IL PRESIDIO. Chi sta sul quartier generale lo tiene; esce soltanto contro chi gli sta
             // accanto, se l'ufficiale lo consente, se nessun'altra formazione armata nota è abbastanza
             // vicina da prendergli il posto, e se può essere di ritorno prima della presa.

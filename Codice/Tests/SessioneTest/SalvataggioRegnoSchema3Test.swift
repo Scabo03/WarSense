@@ -41,7 +41,7 @@ final class SalvataggioRegnoSchema3Test: XCTestCase {
         XCTAssertTrue(testo.contains("\"versione_valori\":\"0.17.0\""))
         XCTAssertTrue(valori.versioniCompatibili.contains("0.17.0"),
                       "la versione dei valori è fra le compatibili: a rifiutarlo è lo schema, non i valori")
-        XCTAssertEqual(FondazioneRegno.schemaCorrente, 4)
+        XCTAssertGreaterThan(FondazioneRegno.schemaCorrente, 3)
         do {
             _ = try SessioneRegno(riprendi: cartella, valori: valoriRegno, versioneValori: valori.versioneEffettiva,
                                   versioniCompatibili: valori.versioniCompatibili)

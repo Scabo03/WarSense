@@ -56,6 +56,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case battagliaConclusa, giornataChiusaDalGiocatore
         case fondazioneRegno, comandoRegno, campagnaConclusaNelRegno, richiamoDellEsercito
         case ordineDelGoverno
+        /// Incarico 38: il limite del calendario di un fronte e la chiamata dalla patria. Casi AGGIUNTI.
+        case limiteDelCalendario, chiamataDallaPatria
     }
 
     /// Specchio di `ComandoRegno` (incarico 30): il giornale del regno è anch'esso formato di
@@ -63,6 +65,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
     /// comando che ordina porta un bersaglio facoltativo, ed esiste la scelta di chi parte.
     enum SpecieDiComandoRegno: String, CaseIterable {
         case apriCampagna, attendiInverno, ordina, destina, prosegui
+        /// Incarico 38: il fronte aperto a una giornata data, la chiamata dalla patria, la difficoltà. Casi AGGIUNTI.
+        case apriFronte, chiama, scegliDifficolta
     }
 
     /// Specchio di `ComandoBattaglia`.
@@ -100,6 +104,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .campagnaConclusaNelRegno: return .campagnaConclusaNelRegno
         case .richiamoDellEsercito: return .richiamoDellEsercito
         case .ordineDelGoverno: return .ordineDelGoverno
+        case .limiteDelCalendario: return .limiteDelCalendario
+        case .chiamataDallaPatria: return .chiamataDallaPatria
         }
     }
 
@@ -124,8 +130,15 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .richiamoDellEsercito: return .richiamoDellEsercito(giorno: 1)
         case .ordineDelGoverno:
             return .ordineDelGoverno(ordine: OrdineDelGoverno(voce: "leva_fanteria_leggera"))
+        case .limiteDelCalendario: return .limiteDelCalendario(giorno: 15)
+        case .chiamataDallaPatria: return .chiamataDallaPatria(chiamata: Self.chiamataDiProva)
         }
     }
+
+    /// La chiamata dalla patria del campione (incarico 38): una formazione del giocatore, col suo nome.
+    static let chiamataDiProva = ChiamataDallaPatria(
+        parte: .giocatore, giorno: 6, nome: "corvo",
+        composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 6)], categoria: .armato)
 
     /// Totale ed esaustiva: aggiungere un caso a `ComandoRegno` NON COMPILA.
     private func specie(di comando: ComandoRegno) -> SpecieDiComandoRegno {
@@ -135,6 +148,9 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .ordina: return .ordina
         case .destina: return .destina
         case .prosegui: return .prosegui
+        case .apriFronte: return .apriFronte
+        case .chiama: return .chiama
+        case .scegliDifficolta: return .scegliDifficolta
         }
     }
 
@@ -145,6 +161,9 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .ordina: return .ordina(voce: "leva_fanteria_leggera", bersaglio: nil)
         case .destina: return .destina(unita: "lupo", alFronte: false)
         case .prosegui: return .prosegui
+        case .apriFronte: return .apriFronte(territorio: "istmo", giorno: 24)
+        case .chiama: return .chiama(unita: "lupo", fronte: "guado")
+        case .scegliDifficolta: return .scegliDifficolta(livello: "media")
         }
     }
 
@@ -300,7 +319,13 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         versioneSchema: FondazioneRegno.schemaCorrente, versioneValori: "0.0.0",
         versioneTesti: "0.0.0", seme: 1, identificatore: "specie",
         modalita: FondazioneRegno.modalitaASciami,
-        statoIniziale: StatoRegno(
+        statoIniziale: statoDelRegnoDiProva)
+
+    /// Lo stato del campione: col mondo (incarico 38) porta i territori presi, il livello di difficoltà e i
+    /// fronti dell'anno nella forma nuova — due, uno concluso e uno che l'avversario ha aperto —, che la forma
+    /// di prima, con la sola campagna dell'anno, non sa dire.
+    static let statoDelRegnoDiProva: StatoRegno = {
+        var stato = StatoRegno(
             anno: 1, momento: .inverno(stazione: 2), fase: .arcaica,
             riserve: Riserve(["denaro": 20, "uomini": 2, "metalli": 3, "materiale": 3, "animali": 1]),
             entrataDellAnno: Riserve(["denaro": 200, "uomini": 24, "metalli": 30, "materiale": 30, "animali": 12]),
@@ -323,7 +348,11 @@ final class CompatibilitaGiornaleTest: XCTestCase {
                 VoceRegistroPatria(numero: indice, anno: 1, stagione: .inverno, fatto: fatto)
             },
             prossimoNumeroVoce: fattiDelCampione.count,
-            mantenimento: mantenimentoDiProva, sciolti: [Esemplari.sciolto]))
+            mantenimento: mantenimentoDiProva, sciolti: [Esemplari.sciolto],
+            territoriPresi: ["guado"], difficolta: "media")
+        stato.frontiDellAnno.append(FronteDellAnno(territorio: "istmo", attaccante: .avversario, giornoDiApertura: 24))
+        return stato
+    }()
 
     // MARK: - La prova
 
@@ -348,6 +377,38 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         }
         XCTAssertEqual(riscritte, 1, "il campione della fondazione del regno è uno")
         try (righe.joined(separator: "\n") + "\n").write(to: Self.campioni, atomically: true, encoding: .utf8)
+    }
+
+    /// AGGIUNTA ESPLICITA dei campioni che mancano (incarico 38): per ogni caso di `VoceGiornale` e per ogni
+    /// comando del regno che il file non ha ancora, una riga con l'esemplare di questa prova, in coda. Non gira
+    /// mai da sé: soltanto con `AGGIUNGI_CAMPIONI=1`. I campioni che ci sono non si toccano: sono formato di
+    /// salvataggio di build già uscite.
+    func test_aggiunta_esplicita_dei_campioni_che_mancano() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["AGGIUNGI_CAMPIONI"] == "1",
+                          "si aggiunge soltanto su richiesta esplicita")
+        let codificatore = JSONEncoder()
+        codificatore.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        let testo = try String(contentsOf: Self.campioni, encoding: .utf8)
+        var righe = testo.split(separator: "\n").map(String.init)
+        var voci = Set<String>(), comandi = Set<String>()
+        var ultimo = 0
+        for riga in righe {
+            let voce = try JSONDecoder().decode(RigaGiornale.self, from: Data(riga.utf8))
+            ultimo = max(ultimo, voce.numero)
+            voci.insert(specie(di: voce.voce).rawValue)
+            if case .comandoRegno(let comando) = voce.voce { comandi.insert(specie(di: comando).rawValue) }
+        }
+        var aggiunte: [VoceGiornale] = []
+        for mancante in SpecieDiVoce.allCases where !voci.contains(mancante.rawValue) { aggiunte.append(esemplare(di: mancante)) }
+        for mancante in SpecieDiComandoRegno.allCases where !comandi.contains(mancante.rawValue) {
+            aggiunte.append(.comandoRegno(comando: esemplare(di: mancante)))
+        }
+        for voce in aggiunte {
+            ultimo += 1
+            righe.append(String(decoding: try codificatore.encode(RigaGiornale(numero: ultimo, voce: voce)), as: UTF8.self))
+        }
+        try (righe.joined(separator: "\n") + "\n").write(to: Self.campioni, atomically: true, encoding: .utf8)
+        print("CAMPIONI aggiunti=\(aggiunte.count)")
     }
 
     /// La riga letta senza interpretarne la voce: il numero, e le chiavi di primo livello della voce.
@@ -399,7 +460,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
                 case .ordina(_, let bersaglio):
                     if bersaglio == nil { ordiniSenzaBersaglio += 1 } else { ordiniConBersaglio += 1 }
                 case .destina(_, let alFronte): destinazioni.insert(alFronte)
-                case .apriCampagna, .attendiInverno, .prosegui: break
+                case .apriCampagna, .attendiInverno, .prosegui, .apriFronte, .chiama, .scegliDifficolta: break
                 }
             }
             if case .fondazioneRegno(let fondazione) = voce.voce { fondazioniDelRegno.append(fondazione) }
@@ -446,7 +507,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         })
         XCTAssertEqual(fattiNelCampione, Set(try FattoDiPatria.casiDiRiferimento.map { try chiaveDelCaso($0) }),
                        "un fatto della patria è privo di campione")
-        XCTAssertEqual(fattiNelCampione.count, 10, "gli otto fatti della patria della seconda tappa, la notizia d'inverno (incarico 33) e gli uomini rientrati (incarico 34)")
+        XCTAssertEqual(fattiNelCampione.count, 15, "gli otto fatti della patria della seconda tappa, la notizia d'inverno (incarico 33), gli uomini rientrati (incarico 34) e i cinque del mondo (incarico 38)")
         XCTAssertEqual(Set((fondazioniDelRegno.first?.statoIniziale.lavori ?? []).map(\.effetto.gancio)),
                        ["recluta_reparto", "migliora_reparto", "mantieni_miglioramento"],
                        "un gancio d'effetto è privo di campione")

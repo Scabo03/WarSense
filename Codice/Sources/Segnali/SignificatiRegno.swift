@@ -23,7 +23,8 @@ public struct TraduttoreEventiRegno: Sendable {
     public static func cambiaSchermata(_ evento: EventoRegno) -> Bool {
         switch evento {
         case .campagnaAperta, .campagnaConclusa, .invernoCominciato, .primaveraCominciata: return true
-        case .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate: return false
+        case .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata: return false
         }
     }
 
@@ -37,7 +38,8 @@ public struct TraduttoreEventiRegno: Sendable {
     public static func supera(_ evento: EventoRegno) -> Bool {
         switch evento {
         case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
-        case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate: return false
+        case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata: return false
         }
     }
 
@@ -79,6 +81,22 @@ public struct TraduttoreEventiRegno: Sendable {
     /// Il nome di un fronte (01 §5.6.9): per punti di riferimento, e comincia sempre con «fronte».
     public func fronte(_ identificatore: IdentificatoreDati) -> String {
         testi.frase("fronte." + identificatore).testo
+    }
+
+    /// Il nome di un territorio (progetto d'insieme §4.1; incarico 38): lo stesso punto di riferimento del suo
+    /// fronte, e comincia sempre con «territorio». Il fronte è la guerra dell'anno; il territorio è ciò che si
+    /// prende, si possiede e rende.
+    public func territorio(_ identificatore: IdentificatoreDati) -> String {
+        testi.frase("territorio." + identificatore).testo
+    }
+
+    /// Il termine chiuso di un livello di difficoltà (progetto d'insieme §5.5).
+    public func difficolta(_ identificatore: IdentificatoreDati) -> String {
+        testi.termine(Self.chiave(dellaDifficolta: identificatore)).testo
+    }
+
+    public static func chiave(dellaDifficolta identificatore: IdentificatoreDati) -> String {
+        "difficolta." + identificatore
     }
 
     /// Una voce del regno come soggetto di frase, con il suo genere (02 §4.6).
@@ -448,10 +466,11 @@ public struct TraduttoreEventiRegno: Sendable {
     /// calendario si annunciano a parole e non ne aggiungono.
     public func significato(per evento: EventoRegno) -> SignificatoSegnale? {
         switch evento {
-        case .campagnaAperta, .lavoroOrdinato, .unitaDestinata: return .conferma
+        case .campagnaAperta, .lavoroOrdinato, .unitaDestinata, .unitaChiamata, .difficoltaScelta: return .conferma
         // Le notizie sugli avversari si annunciano a parole: il tetto dei significati è chiuso (02 §11.5).
+        // Così il fronte che l'avversario apre e i territori che cambiano padrone: fatti del calendario.
         case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata,
-             .notizieArrivate: return nil
+             .notizieArrivate, .fronteApertoDallAvversario, .territoriCambiati, .riservaAvversariaChiamata: return nil
         }
     }
 
@@ -511,6 +530,27 @@ public struct TraduttoreEventiRegno: Sendable {
             var testo = testi.frase("notizie.arrivate").testo
             for notizia in notizie { testo += testi.frase("regno.frase_in_fila", self.notiziaInFila(notizia)).testo }
             return TestoLocalizzato(testo: testo, lingua: testi.lingua)
+        case .unitaChiamata(let unita, let fronte, let giornate):
+            return testi.frase("regno.unita_chiamata", soggetto: testi.soggetto(.gruppo, unita), self.fronte(fronte), giornate)
+        case .fronteApertoDallAvversario(let territorio):
+            return testi.frase("regno.fronte_aperto_dall_avversario", self.territorio(territorio), self.fronte(territorio))
+        case .territoriCambiati(let presi, let perduti, let regnoVinto):
+            // Una frase per fatto, in fila: il regno vinto per primo, se lo è; poi ogni territorio preso e
+            // ogni territorio perduto. Con il regno vinto i territori presi sono tutti i suoi, e li dice quella frase.
+            var frasi: [String] = []
+            if regnoVinto {
+                frasi.append(testi.frase("regno.regno_vinto").testo)
+            } else {
+                frasi += presi.map { testi.frase("regno.territorio_preso", self.territorio($0)).testo }
+            }
+            frasi += perduti.map { testi.frase("regno.territorio_perduto", self.territorio($0)).testo }
+            guard !frasi.isEmpty else { return nil }
+            return TestoLocalizzato(testo: frasi.joined(separator: separatoreDiFrasi), lingua: testi.lingua)
+        case .difficoltaScelta(let livello):
+            return testi.frase("regno.difficolta_scelta", difficolta(livello))
+        case .riservaAvversariaChiamata:
+            // Ciò che il governo avversario fa della sua riserva il giocatore non lo sa (01 §5.6.11).
+            return nil
         }
     }
 
@@ -620,6 +660,17 @@ public struct TraduttoreEventiRegno: Sendable {
             return datato(self.notizia(notizia).testo)
         case .superstitiRientrati(let rientro):
             return datato(self.rientro(rientro))
+        case .territorioPreso(let territorio):
+            return testi.frase("registro_patria.territorio_preso", voce.anno, stagione, self.territorio(territorio))
+        case .territorioPerduto(let territorio):
+            return testi.frase("registro_patria.territorio_perduto", voce.anno, stagione, self.territorio(territorio))
+        case .fronteApertoDallAvversario(let territorio):
+            return testi.frase("registro_patria.fronte_aperto_dall_avversario", voce.anno, stagione,
+                               self.territorio(territorio))
+        case .regnoAvversarioVinto:
+            return testi.frase("registro_patria.regno_vinto", voce.anno, stagione)
+        case .territorioSenzaDifesa(let territorio):
+            return testi.frase("registro_patria.territorio_senza_difesa", voce.anno, stagione, self.territorio(territorio))
         }
     }
 
@@ -636,10 +687,20 @@ public struct TraduttoreEventiRegno: Sendable {
     /// prima voce lo dice, perché «Vittoria» sopra «Battaglie vinte: 0. Battaglie perse: 1» non resti
     /// senza un perché. Lo legge chi mostra la dichiarazione, sullo stato della campagna conclusa
     /// (`TraduttoreEventiCampagna.nesso(dellaConclusioneDi:)`).
+    ///
+    /// `territorio` (progetto d'insieme §4.4; incarico 38) è ciò che l'esito fa del territorio, quando il mondo
+    /// c'è: la voce che lo dice segue quella dell'esito. Nullo senza il mondo, e allora non si dice nulla.
     public func dichiarazioneDiConclusione(_ esito: EsitoCampagna, premi: Riserve, fase: Fase,
-                                           nesso: TraduttoreEventiCampagna.NessoDellaConclusione? = nil) -> [String] {
+                                           nesso: TraduttoreEventiCampagna.NessoDellaConclusione? = nil,
+                                           territorio: SorteDelTerritorio? = nil) -> [String] {
         let nome = fronte(esito.fronte)
         var voci: [String] = []
+        if esito.senzaDifesa == true {
+            // Il fronte che non è diventato una campagna: nessuna giornata, nessuna battaglia, nessuno è partito.
+            voci.append(testi.frase("conclusione.senza_difesa", self.territorio(esito.fronte)).testo)
+            if let territorio { voci.append(sorte(territorio, di: esito.fronte)) }
+            return voci
+        }
         switch esito.modo {
         case .inverno:
             voci.append(testi.frase("conclusione.inverno", nome).testo)
@@ -664,6 +725,7 @@ public struct TraduttoreEventiRegno: Sendable {
         case .richiamo:
             voci.append(testi.frase("conclusione.richiamo", nome).testo)
         }
+        if let territorio { voci.append(sorte(territorio, di: esito.fronte)) }
         voci.append(testi.frase("conclusione.giornate", esito.giornate).testo)
         voci.append(testi.frase("conclusione.battaglie", esito.battaglieVinte, esito.battagliePerse).testo)
         let rientrano = esito.superstiti.numeroDiUnita
@@ -673,5 +735,39 @@ public struct TraduttoreEventiRegno: Sendable {
         voci.append(premi.sonoVuote ? testi.frase("conclusione.nessun_premio").testo
                                     : testi.frase("conclusione.premio", elenco(premi, fase: fase)).testo)
         return voci
+    }
+
+    /// Che cosa un fronte concluso fa del suo territorio (progetto d'insieme §4.4).
+    public enum SorteDelTerritorio: Hashable, Sendable, CaseIterable {
+        /// Il giocatore attaccava e ha deciso il fronte: il territorio è suo dall'inverno.
+        case preso
+        /// Il giocatore attaccava e non lo ha deciso: il territorio resta all'avversario.
+        case nonPreso
+        /// Il giocatore difendeva, e l'avversario non ha deciso il fronte: il territorio resta suo.
+        case tenuto
+        /// Il giocatore difendeva, e l'avversario ha deciso il fronte: il territorio torna a lui con l'inverno.
+        case perduto
+
+        /// La sorte del territorio di un fronte concluso.
+        public init?(_ fronte: FronteDellAnno) {
+            guard let esito = fronte.esito else { return nil }
+            switch (fronte.attaccante, esito.decide(per: fronte.attaccante)) {
+            case (.giocatore, true): self = .preso
+            case (.giocatore, false): self = .nonPreso
+            case (.avversario, true): self = .perduto
+            case (.avversario, false): self = .tenuto
+            }
+        }
+    }
+
+    /// La frase che dice la sorte di un territorio.
+    public func sorte(_ sorte: SorteDelTerritorio, di identificatore: IdentificatoreDati) -> String {
+        let nome = territorio(identificatore)
+        switch sorte {
+        case .preso: return testi.frase("conclusione.territorio_preso", nome).testo
+        case .nonPreso: return testi.frase("conclusione.territorio_non_preso", nome).testo
+        case .tenuto: return testi.frase("conclusione.territorio_tenuto", nome).testo
+        case .perduto: return testi.frase("conclusione.territorio_perduto", nome).testo
+        }
     }
 }

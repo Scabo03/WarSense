@@ -425,8 +425,10 @@ final class PresaDelQuartierGeneraleTest: XCTestCase {
         let esitoRichiamata = try XCTUnwrap(PonteRegnoCampagna.esito(da: richiamata, fronte: "guado"))
         XCTAssertFalse(esitoRichiamata.vinta)
         XCTAssertEqual(esitoRichiamata.superstiti.formazioni.count, 2)
-        // I premi: soltanto chi ha vinto.
-        XCTAssertFalse(motoreRegno.premi(per: esitoVinta).sonoVuote)
+        // I premi: con l'esito territoriale la campagna vinta non ne ha uno suo — lo dà il territorio (progetto
+        // d'insieme §4.4; incarico 38) —, e restano quelli delle battaglie vinte: qui nessuna, per nessuno.
+        XCTAssertEqual(esitoVinta.battaglieVinte, 0)
+        XCTAssertTrue(motoreRegno.premi(per: esitoVinta).sonoVuote)
         XCTAssertTrue(motoreRegno.premi(per: esitoPerduta).sonoVuote)
         XCTAssertTrue(motoreRegno.premi(per: esitoRichiamata).sonoVuote)
     }

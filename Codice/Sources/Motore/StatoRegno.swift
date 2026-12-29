@@ -116,11 +116,17 @@ public struct EsitoCampagna: Hashable, Codable, Sendable {
     /// nulla — anche se vuota — nell'esito di una campagna della seconda edizione, in cui la riserva e le
     /// reclute d'estate e d'autunno dell'avversario sono partite per il fronte.
     public let riservaAvversaria: ForzeDelRegno?
+    /// Vero se il territorio NON AVEVA NULLA IN ARMI a difenderlo e il fronte non è diventato una campagna
+    /// (progetto d'insieme §4.4.1; incarico 38): il territorio è preso senza che una giornata sia stata
+    /// giocata. Nullo in ogni altro esito, e nelle righe scritte prima, che si rileggono identiche.
+    public let senzaDifesa: Bool?
 
     public init(fronte: IdentificatoreDati, anno: Int, modo: ConclusioneCampagna.Modo, vincitore: Parte?,
                 giornate: Int, battaglieVinte: Int, battagliePerse: Int, superstiti: ForzeDelRegno,
                 superstitiAvversari: ForzeDelRegno? = nil, conoscenza: ConoscenzaDelFronte? = nil,
-                rientratiInPatria: [RientroNelleForze]? = nil, riservaAvversaria: ForzeDelRegno? = nil) {
+                rientratiInPatria: [RientroNelleForze]? = nil, riservaAvversaria: ForzeDelRegno? = nil,
+                senzaDifesa: Bool? = nil) {
+        self.senzaDifesa = senzaDifesa
         self.riservaAvversaria = riservaAvversaria
         self.superstitiAvversari = superstitiAvversari; self.conoscenza = conoscenza
         self.rientratiInPatria = rientratiInPatria
@@ -139,6 +145,44 @@ public struct EsitoCampagna: Hashable, Codable, Sendable {
         EsitoCampagna(fronte: fronte, anno: anno, modo: modo, vincitore: vincitore?.avversaria,
                       giornate: giornate, battaglieVinte: battagliePerse, battagliePerse: battaglieVinte,
                       superstiti: superstitiAvversari ?? .vuote)
+    }
+
+    /// Vero se l'esito è una vittoria di quella parte che DECIDE IL FRONTE: per presa, per annientamento, o
+    /// perché l'altra parte ha richiamato l'esercito, che conta come perdere (01 §5.18.2). È quella che dà il
+    /// territorio a chi attaccava (progetto d'insieme §4.4). L'inverno non ha vincitore.
+    public func decide(per parte: Parte) -> Bool {
+        vincitore == parte && (modo == .presa || modo == .annientamento || modo == .richiamo)
+    }
+}
+
+/// UN FRONTE DELL'ANNO (progetto d'insieme §4.3, §4.3.1; incarico 38): la guerra di quest'anno su un
+/// territorio. Lo apre il giocatore contro un territorio avversario, oppure l'avversario contro un
+/// territorio che il giocatore ha preso; è aperto finché il suo esito non arriva in patria.
+public struct FronteDellAnno: Hashable, Codable, Sendable {
+    public let territorio: IdentificatoreDati
+    /// Chi lo ha aperto, cioè chi attacca.
+    public let attaccante: Parte
+    /// La giornata dell'anno con cui si è aperto: la prima del suo calendario.
+    public let giornoDiApertura: Int
+    /// L'esito, quando il fronte si è concluso.
+    public var esito: EsitoCampagna?
+
+    public init(territorio: IdentificatoreDati, attaccante: Parte, giornoDiApertura: Int, esito: EsitoCampagna? = nil) {
+        self.territorio = territorio; self.attaccante = attaccante
+        self.giornoDiApertura = giornoDiApertura; self.esito = esito
+    }
+
+    public var eAperto: Bool { esito == nil }
+
+    /// L'ultima giornata che il regno sa raggiunta su questo fronte: quella dell'esito, o quella d'apertura
+    /// finché è aperto — del resto il regno non sa nulla finché il fronte non si conclude (RDA-162).
+    public var giornoNoto: Int { esito?.giornate ?? giornoDiApertura }
+
+    /// Chi ha avuto il territorio da questo fronte, se il fronte lo ha deciso: chi attaccava, se ha vinto.
+    /// Un fronte perduto da chi attaccava non cambia nulla, e nemmeno l'inverno (progetto d'insieme §4.4).
+    public var territorioPassaA: Parte? {
+        guard let esito, esito.decide(per: attaccante) else { return nil }
+        return attaccante
     }
 }
 
@@ -200,6 +244,18 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     /// Gli uomini di un gruppo che aveva lasciato il fronte perché non formava più uno sciame sono rientrati
     /// coi superstiti, e dove (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico 34).
     case superstitiRientrati(RientroNelleForze)
+    /// Un territorio è passato al regno con l'inverno, per il fronte vinto nell'anno (progetto d'insieme
+    /// §4.4; incarico 38).
+    case territorioPreso(territorio: IdentificatoreDati)
+    /// Un territorio preso è tornato all'avversario con l'inverno, per il fronte perduto nell'anno.
+    case territorioPerduto(territorio: IdentificatoreDati)
+    /// L'avversario ha aperto un fronte contro un territorio del regno (progetto d'insieme §5.2).
+    case fronteApertoDallAvversario(territorio: IdentificatoreDati)
+    /// La capitale del regno avversario è caduta: il regno è vinto, e i suoi territori passano al giocatore.
+    case regnoAvversarioVinto
+    /// Un fronte dell'anno si è concluso, e come: è `campagnaConclusa`, che resta la voce del registro per
+    /// ogni fronte. Qui, a parte, il fronte che non è diventato una campagna perché nessuno lo difendeva.
+    case territorioSenzaDifesa(territorio: IdentificatoreDati)
 
     /// Un esemplare per ciascun caso, perché il collaudo pretenda una frase per ogni fatto.
     public static let casiDiRiferimento: [FattoDiPatria] = [
@@ -227,6 +283,11 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
                                  unita: IntervalloDiNotizia(minimo: 1, massimo: 2))),
         .superstitiRientrati(Esemplari.rientroAccolto),
         .superstitiRientrati(Esemplari.rientroDaSolo),
+        .territorioPreso(territorio: "guado"),
+        .territorioPerduto(territorio: "guado"),
+        .fronteApertoDallAvversario(territorio: "guado"),
+        .regnoAvversarioVinto,
+        .territorioSenzaDifesa(territorio: "guado"),
     ]
 }
 
@@ -330,11 +391,27 @@ public struct RegnoAvversario: Hashable, Codable, Sendable {
     public var presidi: [IdentificatoreDati: IdentificatoreDati]
     /// Ciò che la campagna dell'anno ha fatto sapere di lui, fronte per fronte (01 §5.9.1.7).
     public var conoscenza: [IdentificatoreDati: ConoscenzaDelFronte]
+    /// IL FRONTE SU CUI LA RISERVA È ADESSO (progetto d'insieme §5.2; incarico 38): il territorio a cui il
+    /// governo l'ha chiamata, o che con essa contrattacca, finché quel fronte è aperto. Nullo quando la
+    /// riserva è in patria e può accorrere. Facoltativo: uno stato scritto prima si rilegge identico.
+    public var riservaSulFronte: IdentificatoreDati?
+    /// I nomi delle unità della riserva che sono partite per quel fronte: a fronte concluso sono quelle che
+    /// tornano, o che restano a presidiare il territorio ripreso. Nulli quando la riserva è in patria.
+    public var riservaPartita: [IdentificatoreDati]?
+    /// Vero da quando la capitale è caduta (progetto d'insieme §4.2): il regno non ha più governo, forze né
+    /// territori. Nullo finché esiste.
+    public var vinto: Bool?
 
     public init(regno: StatoRegno, presidi: [IdentificatoreDati: IdentificatoreDati],
-                conoscenza: [IdentificatoreDati: ConoscenzaDelFronte] = [:]) {
+                conoscenza: [IdentificatoreDati: ConoscenzaDelFronte] = [:],
+                riservaSulFronte: IdentificatoreDati? = nil, riservaPartita: [IdentificatoreDati]? = nil,
+                vinto: Bool? = nil) {
         self.regno = regno; self.presidi = presidi; self.conoscenza = conoscenza
+        self.riservaSulFronte = riservaSulFronte; self.riservaPartita = riservaPartita; self.vinto = vinto
     }
+
+    /// Vero se il regno è stato vinto.
+    public var eVinto: Bool { vinto == true }
 
     /// I nomi delle unità che presidiano quel fronte.
     public func unita(sul fronte: IdentificatoreDati) -> Set<IdentificatoreDati> {
@@ -350,6 +427,19 @@ public struct RegnoAvversario: Hashable, Codable, Sendable {
     /// regno tiene in patria, finché il governo non le chiama dove una campagna si apre.
     public var riserva: ForzeDelRegno {
         regno.forze.scelte(Set(regno.forze.nomiDelleUnitaInPatria.filter { presidi[$0] == nil }))
+    }
+
+    /// LA RISERVA CHE PUÒ ACCORRERE ADESSO (progetto d'insieme §5.2; incarico 38): le unità in armi della
+    /// riserva che sono in patria — nessuna, finché la riserva è su un fronte.
+    public var riservaChePuoAccorrere: ForzeDelRegno {
+        guard riservaSulFronte == nil else { return .vuote }
+        return riserva.scelte(Set(riserva.nomiDiChiSiPuoChiamare))
+    }
+
+    /// Le unità della riserva che sono su quel fronte, com'erano quando sono partite.
+    public func riservaPartita(per territorio: IdentificatoreDati) -> ForzeDelRegno {
+        guard riservaSulFronte == territorio, let partite = riservaPartita else { return .vuote }
+        return regno.forze.scelte(Set(partite))
     }
 
     /// Ciò che la campagna dell'anno ha fatto sapere su quel fronte.
@@ -385,7 +475,16 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// fuori dall'inverno.
     public var entrataDellAnno: Riserve
     public var forze: ForzeDelRegno
-    public var campagna: CampagnaDellAnno
+    /// I FRONTI DELL'ANNO, nell'ordine in cui si sono aperti (progetto d'insieme §4.3.1; incarico 38): quelli
+    /// che il giocatore ha aperto e quelli che l'avversario ha aperto contro un territorio preso. Si vuotano
+    /// con la primavera. Fino allo schema 4 il regno teneva una sola `campagna`.
+    public var frontiDellAnno: [FronteDellAnno]
+    /// I TERRITORI CHE IL REGNO POSSIEDE oltre la patria, nell'ordine in cui li ha avuti (progetto d'insieme
+    /// §4.4). Nulli in un regno senza il mondo, e nel regno avversario, che ha ciò che il giocatore non ha.
+    public var territoriPresi: [IdentificatoreDati]?
+    /// IL LIVELLO DI DIFFICOLTÀ (progetto d'insieme §5.5): l'identificatore fra quelli dei valori. Nullo in un
+    /// regno i cui valori non dichiarano livelli.
+    public var difficolta: IdentificatoreDati?
     /// I lavori ordinati in questo inverno, nell'ordine in cui sono stati ordinati.
     public var lavori: [LavoroOrdinato]
     /// Il registro della patria, in ordine di accadimento (01 §5.17).
@@ -422,13 +521,157 @@ public struct StatoRegno: Hashable, Codable, Sendable {
                 campagna: CampagnaDellAnno = .nonAperta, lavori: [LavoroOrdinato] = [],
                 registro: [VoceRegistroPatria] = [], prossimoNumeroVoce: Int = 0,
                 mantenimento: Riserve = .vuote, sciolti: [ElementoDelleForze] = [],
-                regnoAvversario: RegnoAvversario? = nil, notizie: [Notizia] = []) {
+                regnoAvversario: RegnoAvversario? = nil, notizie: [Notizia] = [],
+                territoriPresi: [IdentificatoreDati]? = nil, difficolta: IdentificatoreDati? = nil) {
         self.regniAvversari = regnoAvversario.map { [$0] }
         self.ultimeNotizie = notizie.isEmpty ? nil : notizie
         self.anno = anno; self.momento = momento; self.fase = fase; self.riserve = riserve
-        self.entrataDellAnno = entrataDellAnno; self.forze = forze; self.campagna = campagna
+        self.entrataDellAnno = entrataDellAnno; self.forze = forze
+        self.frontiDellAnno = []
+        self.territoriPresi = territoriPresi; self.difficolta = difficolta
         self.lavori = lavori; self.registro = registro; self.prossimoNumeroVoce = prossimoNumeroVoce
         self.mantenimento = mantenimento; self.sciolti = sciolti
+        self.campagna = campagna
+    }
+
+    // MARK: - La codifica (00 §15: i giornali di prima si decodificano ancora)
+
+    /// Le chiavi della codifica: quelle di sempre, più `frontiDellAnno`, `territoriPresi` e `difficolta`
+    /// (incarico 38). Fino allo schema 4 lo stato portava la sola `campagna` dell'anno.
+    private enum Chiavi: String, CodingKey {
+        case anno, momento, fase, riserve, entrataDellAnno, forze, campagna, frontiDellAnno, territoriPresi
+        case difficolta, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
+    }
+
+    /// La campagna dell'anno nella forma di prima, se i fronti dell'anno si possono dire così senza perdere
+    /// nulla: nessun fronte, oppure uno solo, aperto dal giocatore alla prima giornata.
+    private var campagnaDiPrima: CampagnaDellAnno? {
+        guard let solo = frontiDellAnno.first else { return .nonAperta }
+        guard frontiDellAnno.count == 1, solo.attaccante == .giocatore, solo.giornoDiApertura == 1 else { return nil }
+        return solo.esito.map(CampagnaDellAnno.conclusa) ?? .aperta(fronte: solo.territorio)
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Chiavi.self)
+        anno = try c.decode(Int.self, forKey: .anno)
+        momento = try c.decode(MomentoDellAnno.self, forKey: .momento)
+        fase = try c.decode(Fase.self, forKey: .fase)
+        riserve = try c.decode(Riserve.self, forKey: .riserve)
+        entrataDellAnno = try c.decode(Riserve.self, forKey: .entrataDellAnno)
+        forze = try c.decode(ForzeDelRegno.self, forKey: .forze)
+        territoriPresi = try c.decodeIfPresent([IdentificatoreDati].self, forKey: .territoriPresi)
+        difficolta = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .difficolta)
+        lavori = try c.decode([LavoroOrdinato].self, forKey: .lavori)
+        registro = try c.decode([VoceRegistroPatria].self, forKey: .registro)
+        prossimoNumeroVoce = try c.decode(Int.self, forKey: .prossimoNumeroVoce)
+        mantenimento = try c.decode(Riserve.self, forKey: .mantenimento)
+        sciolti = try c.decode([ElementoDelleForze].self, forKey: .sciolti)
+        regniAvversari = try c.decodeIfPresent([RegnoAvversario].self, forKey: .regniAvversari)
+        ultimeNotizie = try c.decodeIfPresent([Notizia].self, forKey: .ultimeNotizie)
+        if let fronti = try c.decodeIfPresent([FronteDellAnno].self, forKey: .frontiDellAnno) {
+            frontiDellAnno = fronti
+        } else {
+            // La forma di prima: la sola campagna dell'anno, aperta dal giocatore alla prima giornata.
+            frontiDellAnno = []
+            switch try c.decode(CampagnaDellAnno.self, forKey: .campagna) {
+            case .nonAperta: break
+            case .aperta(let fronte):
+                frontiDellAnno = [FronteDellAnno(territorio: fronte, attaccante: .giocatore, giornoDiApertura: 1)]
+            case .conclusa(let esito):
+                frontiDellAnno = [FronteDellAnno(territorio: esito.fronte, attaccante: .giocatore, giornoDiApertura: 1,
+                                                 esito: esito)]
+            }
+        }
+    }
+
+    /// Uno stato che si può dire nella forma di prima si scrive com'era, byte per byte: i giornali e i
+    /// campioni delle build precedenti si ricodificano identici (00 §15). Gli altri portano i fronti.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Chiavi.self)
+        try c.encode(anno, forKey: .anno)
+        try c.encode(momento, forKey: .momento)
+        try c.encode(fase, forKey: .fase)
+        try c.encode(riserve, forKey: .riserve)
+        try c.encode(entrataDellAnno, forKey: .entrataDellAnno)
+        try c.encode(forze, forKey: .forze)
+        if let diPrima = campagnaDiPrima {
+            try c.encode(diPrima, forKey: .campagna)
+        } else {
+            try c.encode(frontiDellAnno, forKey: .frontiDellAnno)
+        }
+        try c.encodeIfPresent(territoriPresi, forKey: .territoriPresi)
+        try c.encodeIfPresent(difficolta, forKey: .difficolta)
+        try c.encode(lavori, forKey: .lavori)
+        try c.encode(registro, forKey: .registro)
+        try c.encode(prossimoNumeroVoce, forKey: .prossimoNumeroVoce)
+        try c.encode(mantenimento, forKey: .mantenimento)
+        try c.encode(sciolti, forKey: .sciolti)
+        try c.encodeIfPresent(regniAvversari, forKey: .regniAvversari)
+        try c.encodeIfPresent(ultimeNotizie, forKey: .ultimeNotizie)
+    }
+
+    // MARK: - I fronti dell'anno (progetto d'insieme §4.3.1; incarico 38)
+
+    /// LA CAMPAGNA DELL'ANNO, com'era quando l'anno ne aveva una sola: il fronte aperto per ultimo, se ce
+    /// n'è uno aperto; altrimenti l'esito del fronte che si è concluso per ultimo; altrimenti nulla. Chi
+    /// scrive codice nuovo legge `frontiDellAnno`; questa resta per i regni senza il mondo, che hanno un
+    /// fronte per anno, e per le letture che vogliono «il fronte di adesso».
+    public var campagna: CampagnaDellAnno {
+        get {
+            if let aperto = frontiDellAnno.last(where: \.eAperto) { return .aperta(fronte: aperto.territorio) }
+            if let esito = ultimoEsito { return .conclusa(esito) }
+            return .nonAperta
+        }
+        set {
+            switch newValue {
+            case .nonAperta:
+                frontiDellAnno = []
+            case .aperta(let fronte):
+                if !frontiDellAnno.contains(where: { $0.territorio == fronte && $0.eAperto }) {
+                    frontiDellAnno.append(FronteDellAnno(territorio: fronte, attaccante: .giocatore,
+                                                         giornoDiApertura: giornoDellaProssimaApertura))
+                }
+            case .conclusa(let esito):
+                if let indice = frontiDellAnno.lastIndex(where: { $0.territorio == esito.fronte && $0.eAperto }) {
+                    frontiDellAnno[indice].esito = esito
+                } else {
+                    frontiDellAnno.append(FronteDellAnno(territorio: esito.fronte, attaccante: .giocatore,
+                                                         giornoDiApertura: giornoDellaProssimaApertura, esito: esito))
+                }
+            }
+        }
+    }
+
+    /// I fronti aperti adesso, nell'ordine in cui si sono aperti.
+    public var frontiAperti: [FronteDellAnno] { frontiDellAnno.filter(\.eAperto) }
+
+    /// Il fronte aperto su quel territorio, se c'è.
+    public func fronteAperto(su territorio: IdentificatoreDati) -> FronteDellAnno? {
+        frontiDellAnno.first { $0.territorio == territorio && $0.eAperto }
+    }
+
+    /// L'esito del fronte che si è concluso per ultimo nell'anno: quello arrivato in patria per ultimo.
+    public var ultimoEsito: EsitoCampagna? {
+        var ultimo: EsitoCampagna?
+        for esito in esitiDellAnno where ultimo.map({ esito.giornate >= $0.giornate }) ?? true { ultimo = esito }
+        return ultimo
+    }
+
+    /// Gli esiti dei fronti conclusi nell'anno, nell'ordine in cui i fronti si sono aperti.
+    public var esitiDellAnno: [EsitoCampagna] { frontiDellAnno.compactMap(\.esito) }
+
+    /// LA GIORNATA CON CUI SI APRE IL PROSSIMO FRONTE, per ciò che il regno sa (progetto d'insieme §4.3.1): la
+    /// più avanzata che ha raggiunto nell'anno — il giorno dopo l'ultimo di un fronte concluso, o quello
+    /// d'apertura di un fronte ancora aperto —, e la prima se non ne ha aperti. Chi conosce le giornate dei
+    /// fronti aperti può chiederne una più avanzata (`ComandoRegno.apriFronte`); mai una più arretrata:
+    /// nessuna formazione torna indietro nel tempo passando da un fronte all'altro.
+    public var giornoDellaProssimaApertura: Int {
+        frontiDellAnno.reduce(1) { max($0, $1.esito.map { $0.giornate + 1 } ?? $1.giornoDiApertura) }
+    }
+
+    /// Vero se il regno possiede quel territorio.
+    public func possiede(_ territorio: IdentificatoreDati) -> Bool {
+        territoriPresi?.contains(territorio) ?? false
     }
 
     /// La stagione in cui il regno si trova quando non ha una campagna aperta che lo dica: l'inverno
@@ -437,9 +680,9 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// fronte (01 §5.6.10.2: la patria mostra la data più arretrata fra i fronti aperti).
     public func stagione(giornatePerStagione: Int) -> Stagione {
         if momento.eInverno { return .inverno }
-        guard let esito = campagna.esito else { return .primavera }
+        guard let ultima = esitiDellAnno.map(\.giornate).max() else { return .primavera }
         return CalendarioDiCampagna(anno: anno, giornatePerStagione: giornatePerStagione)
-            .stagione(del: esito.giornate)
+            .stagione(del: ultima)
     }
 
     /// Il registro dal fatto più recente al meno recente, com'è presentato (02 §6.6).
@@ -466,6 +709,16 @@ public enum ComandoRegno: Hashable, Codable, Sendable {
     /// Prosegue alla stazione invernale successiva; dalla quarta, alla primavera (05 §3.5: le
     /// quattro schermate avanzano soltanto per questo comando esplicito).
     case prosegui
+    /// Apre un fronte su un territorio a una giornata data (progetto d'insieme §4.3.1; incarico 38): è
+    /// `apriCampagna` quando chi lo dà conosce le giornate dei fronti aperti, e apre il fronte nuovo alla
+    /// più avanzata. Il regno non la accetta più arretrata di quella che già sa.
+    case apriFronte(territorio: IdentificatoreDati, giorno: Int)
+    /// CHIAMA DALLA PATRIA un'unità su un fronte aperto (progetto d'insieme §5.2; chiude S35a): vi arriverà
+    /// dopo le giornate di viaggio. Da quel momento è su quel fronte, e torna coi suoi superstiti.
+    case chiama(unita: IdentificatoreDati, fronte: IdentificatoreDati)
+    /// Sceglie il livello di difficoltà (progetto d'insieme §5.5): d'inverno, con effetto dall'entrata
+    /// dell'inverno seguente.
+    case scegliDifficolta(livello: IdentificatoreDati)
 }
 
 /// I motivi chiusi di non ammissibilità di un comando del regno (05 §3.2): ciascuno corrisponde a
@@ -498,6 +751,26 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     case bersaglioNonAmmesso
     /// La stessa voce è già stata ordinata in questo inverno sullo stesso elemento.
     case giaOrdinato
+    /// I fronti aperti sono già quanti il regno ne può tenere insieme (01 §5.6.9; incarico 38).
+    case troppiFrontiAperti
+    /// Su quel territorio si è già combattuto quest'anno: un fronte per territorio per anno.
+    case fronteGiaCombattuto
+    /// Il territorio è già del regno: non lo si attacca.
+    case territorioProprio
+    /// A quel territorio non si arriva: nessuno dei territori da cui vi si entra è del regno.
+    case territorioNonRaggiungibile
+    /// L'anno operativo è finito: non restano giornate per aprire un fronte.
+    case nonRestanoGiornate
+    /// La giornata chiesta per l'apertura è più arretrata di quella che il regno ha già raggiunto.
+    case giornoArretrato
+    /// Su quel territorio non c'è un fronte aperto: non vi si può chiamare nessuno.
+    case fronteNonAperto
+    /// L'unità non è in patria: è su un fronte, o è una recluta che deve ancora arrivare.
+    case unitaNonInPatria
+    /// Nessuno può essere chiamato: i valori non dichiarano le giornate di viaggio.
+    case chiamataNonPrevista
+    /// Il livello di difficoltà non è fra quelli dei valori.
+    case livelloIgnoto
 
     /// La chiave del termine chiuso che dichiara il motivo. Per le risorse insufficienti la frase
     /// nomina ciascuna risorsa che manca, e la compone chi annuncia.
@@ -516,6 +789,16 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         case .bersaglioMancante: return "regno.non_valido.bersaglio_mancante"
         case .bersaglioNonAmmesso: return "regno.non_valido.bersaglio_non_ammesso"
         case .giaOrdinato: return "regno.non_valido.gia_ordinato"
+        case .troppiFrontiAperti: return "regno.non_valido.troppi_fronti_aperti"
+        case .fronteGiaCombattuto: return "regno.non_valido.fronte_gia_combattuto"
+        case .territorioProprio: return "regno.non_valido.territorio_proprio"
+        case .territorioNonRaggiungibile: return "regno.non_valido.territorio_non_raggiungibile"
+        case .nonRestanoGiornate: return "regno.non_valido.non_restano_giornate"
+        case .giornoArretrato: return "regno.non_valido.giorno_arretrato"
+        case .fronteNonAperto: return "regno.non_valido.fronte_non_aperto"
+        case .unitaNonInPatria: return "regno.non_valido.unita_non_in_patria"
+        case .chiamataNonPrevista: return "regno.non_valido.chiamata_non_prevista"
+        case .livelloIgnoto: return "regno.non_valido.livello_ignoto"
         }
     }
 
@@ -524,6 +807,9 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         .fronteIgnoto, .fronteSenzaAvversario, .voceIgnota, .eInverno, .nonEInverno, .campagnaAperta,
         .campagnaGiaCondotta, .nessunaForza, .risorseInsufficienti([.uomini]),
         .unitaIgnota, .bersaglioMancante, .bersaglioNonAmmesso, .giaOrdinato,
+        .troppiFrontiAperti, .fronteGiaCombattuto, .territorioProprio, .territorioNonRaggiungibile,
+        .nonRestanoGiornate, .giornoArretrato, .fronteNonAperto, .unitaNonInPatria, .chiamataNonPrevista,
+        .livelloIgnoto,
     ]
 }
 
@@ -561,4 +847,18 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     /// Sono arrivate NOTIZIE sui regni avversari (01 §5.9.1.1, §5.9.1.7; incarico 33): una per fronte,
     /// all'apertura di una schermata dell'inverno (`arrivo` da uno a quattro) o della primavera (cinque).
     case notizieArrivate(arrivo: Int, notizie: [Notizia])
+    /// Un'unità è stata chiamata dalla patria su un fronte aperto, e vi arriverà dopo le giornate di viaggio
+    /// (progetto d'insieme §5.2; incarico 38).
+    case unitaChiamata(unita: IdentificatoreDati, fronte: IdentificatoreDati, giornateDiViaggio: Int)
+    /// L'avversario ha aperto un fronte contro un territorio del regno: il contrattacco (progetto d'insieme §5.2).
+    case fronteApertoDallAvversario(territorio: IdentificatoreDati)
+    /// Con l'inverno i territori hanno cambiato padrone per i fronti dell'anno (progetto d'insieme §4.4): quelli
+    /// presi, quelli perduti, e se con essi il regno avversario è vinto.
+    case territoriCambiati(presi: [IdentificatoreDati], perduti: [IdentificatoreDati], regnoVinto: Bool)
+    /// Il livello di difficoltà è stato scelto.
+    case difficoltaScelta(livello: IdentificatoreDati)
+    /// Il governo avversario ha chiamato la riserva su un fronte già aperto (progetto d'insieme §5.2): è
+    /// tornata da un fronte che si è concluso, e accorre a quello. Il giocatore non lo sa: è un fatto per
+    /// chi tiene i fronti, che fa arrivare la riserva su quello dopo le giornate di viaggio.
+    case riservaAvversariaChiamata(territorio: IdentificatoreDati)
 }

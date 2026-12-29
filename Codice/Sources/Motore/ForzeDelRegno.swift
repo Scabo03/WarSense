@@ -30,18 +30,23 @@ public struct FormazioneDelRegno: Hashable, Codable, Sendable {
     /// La stagione in cui la formazione, reclutata nell'ultimo inverno, raggiunge le altre
     /// (01 §5.9.1.4): nulla per le formazioni che ci sono già.
     public var arrivo: Stagione?
+    /// IL FRONTE SU CUI LA FORMAZIONE È ADESSO (progetto d'insieme §4.3.1; incarico 38): il territorio, da
+    /// quando è partita con un fronte che si apriva o vi è stata chiamata, finché quel fronte non si conclude.
+    /// Nullo per chi è in patria. Con più fronti nello stesso anno è ciò che dice chi è dove: chi è su un
+    /// fronte non parte con un altro e non si può chiamare altrove.
+    public var fronte: IdentificatoreDati?
 
     public init(nome: IdentificatoreDati, categoria: CategoriaFormazione, composizione: [Reparto],
-                inPatria: Bool = false, arrivo: Stagione? = nil) {
+                inPatria: Bool = false, arrivo: Stagione? = nil, fronte: IdentificatoreDati? = nil) {
         self.nome = nome; self.categoria = categoria; self.composizione = composizione
-        self.inPatria = inPatria; self.arrivo = arrivo
+        self.inPatria = inPatria; self.arrivo = arrivo; self.fronte = fronte
     }
 
     public var atomiTotali: Int { composizione.reduce(0) { $0 + $1.atomi } }
 
-    /// Vero se la formazione parte con la campagna dell'anno, dalla prima giornata o a campagna
-    /// aperta: non è tenuta in patria e non arriva soltanto con l'inverno successivo.
-    public var parteConLaCampagna: Bool { !inPatria && arrivo != .inverno }
+    /// Vero se la formazione parte col prossimo fronte che si apre, dalla prima giornata o a campagna
+    /// aperta: è in patria, non vi è tenuta, e non arriva soltanto con l'inverno successivo.
+    public var parteConLaCampagna: Bool { !inPatria && arrivo != .inverno && fronte == nil }
 }
 
 /// Un elemento delle forze su cui una voce può agire (01 §4.13): nella modalità a sciami un reparto
@@ -133,7 +138,48 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
     /// all'istante (RDA-164). Le formazioni tenute in patria e quelle che arrivano più tardi non
     /// contano.
     public var possonoCondurreCampagna: Bool {
-        formazioni.contains { $0.categoria.eArmata && !$0.inPatria && $0.arrivo == nil }
+        formazioni.contains { $0.categoria.eArmata && !$0.inPatria && $0.arrivo == nil && $0.fronte == nil }
+    }
+
+    // MARK: - Chi è su quale fronte (progetto d'insieme §4.3.1; incarico 38)
+
+    /// Le forze dopo che un fronte si è aperto su quel territorio: chi partiva è ora su quel fronte.
+    public func partendo(per territorio: IdentificatoreDati) -> ForzeDelRegno {
+        con(formazioni.map { formazione in
+            var nuova = formazione
+            if formazione.parteConLaCampagna { nuova.fronte = territorio }
+            return nuova
+        })
+    }
+
+    /// Le forze dopo che un'unità che era in patria è stata CHIAMATA su un fronte aperto.
+    public func chiamando(_ unita: IdentificatoreDati, sul territorio: IdentificatoreDati) -> ForzeDelRegno {
+        con(formazioni.map { formazione in
+            var nuova = formazione
+            if formazione.nome == unita { nuova.fronte = territorio }
+            return nuova
+        })
+    }
+
+    /// I nomi delle unità che sono su quel fronte, nell'ordine in cui stanno.
+    public func nomi(sulFronte territorio: IdentificatoreDati) -> [IdentificatoreDati] {
+        formazioni.filter { $0.fronte == territorio }.map(\.nome)
+    }
+
+    /// Vero se l'unità è in patria e si può chiamare su un fronte aperto: esiste, c'è già — non è una
+    /// recluta ancora in arrivo — e non è su un altro fronte.
+    public func siPuoChiamare(_ unita: IdentificatoreDati) -> Bool {
+        formazioni.contains { $0.nome == unita && $0.arrivo == nil && $0.fronte == nil }
+    }
+
+    /// Il fronte su cui è l'unità con quel nome; nullo se è in patria, o se non esiste.
+    public func fronte(di unita: IdentificatoreDati) -> IdentificatoreDati? {
+        formazioni.first { $0.nome == unita }?.fronte
+    }
+
+    /// La formazione con quel nome, se esiste.
+    public func formazione(_ nome: IdentificatoreDati) -> FormazioneDelRegno? {
+        formazioni.first { $0.nome == nome }
     }
 
     // MARK: - La scelta di chi parte (incarico 31)
@@ -533,13 +579,27 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
     /// rientrate, col loro nome, e gli arrivi che la campagna non ha fatto in tempo a ricevere. Le
     /// formazioni che c'erano conservano il posto che avevano; quelle nate sul fronte, per
     /// divisione, seguono. I caduti non tornano.
-    public func dopoLaCampagna(rientrano: ForzeDelRegno) -> ForzeDelRegno {
+    ///
+    /// Col territorio (incarico 38) era partito chi è su QUEL fronte: chi è in patria o su un altro fronte
+    /// resta com'era. Chi rientra è di nuovo in patria — non è più su alcun fronte — e conserva la
+    /// destinazione che aveva: chi partiva riparte col prossimo fronte, chi era tenuto in patria e vi era
+    /// stato chiamato torna tenuto in patria. Senza territorio (le forze di un regno che non tiene i propri
+    /// uomini per fronte: quelle scritte prima) era partito chi parte con la campagna.
+    public func dopoLaCampagna(rientrano: ForzeDelRegno, dal territorio: IdentificatoreDati? = nil) -> ForzeDelRegno {
         let rientrate = rientrano.formazioni
+        // Col territorio non c'è ripiego: se nessuno è su quel fronte — il contrattacco a cui il giocatore non
+        // ha mandato nessuno — nessuno era partito, e nessuno si perde.
+        let perFronte = territorio != nil
         var esito: [FormazioneDelRegno] = []
         for formazione in formazioni {
-            if !formazione.parteConLaCampagna {
+            let eraPartita = perFronte ? formazione.fronte == territorio : formazione.parteConLaCampagna
+            if !eraPartita {
                 esito.append(formazione)
-            } else if let tornata = rientrate.first(where: { $0.nome == formazione.nome }) {
+            } else if var tornata = rientrate.first(where: { $0.nome == formazione.nome }) {
+                // Gli uomini di un gruppo che non formava più uno sciame rientrano tenuti in patria (01
+                // §4.10.2.1): lo dice chi rientra. Per gli altri vale la destinazione che la formazione aveva.
+                tornata.inPatria = tornata.inPatria || formazione.inPatria
+                tornata.fronte = nil
                 esito.append(tornata)
             }
         }

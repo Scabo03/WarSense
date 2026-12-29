@@ -214,7 +214,7 @@ final class GeneraFixtureBuild32Test: XCTestCase {
         let regno = base.appendingPathComponent("SalvataggioRegnoBuild32")
         let r = try await CopioniBuild32.regno(in: regno, valori: valori, valoriCampagna: valoriCampagna)
         try scrivi(await r.regno.impronta(), in: regno)
-        try scrivi(await r.campagna.impronta(), in: regno.appendingPathComponent(SessioneRegno.cartellaCampagna))
+        try scrivi(await r.campagna.impronta(), in: regno.appendingPathComponent(SessioneRegno.cartellaCampagnaFinoAllaBuild37))
         for (nome, gioca) in [("InRitirata", CopioniBuild32.battagliaInRitirata),
                               ("ChiusaAlPrimoComando", CopioniBuild32.battagliaChiusaAlPrimoComando),
                               ("InCorso", CopioniBuild32.battagliaInCorso)] {

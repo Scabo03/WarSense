@@ -48,13 +48,19 @@ public struct VistaAvversario: Sendable {
         /// Vero se il quartier generale del giocatore rifornisce chi gli sta attorno (progetto d'insieme
         /// §7.2): lo fa finché l'avversario non lo occupa, e l'avversario sa se lo occupa.
         public let zonaDelQuartierGeneraleNemicoAttiva: Bool
+        /// Vero se su questo fronte è l'avversario ad ATTACCARE (progetto d'insieme §5.3; incarico 38): il
+        /// contrattacco contro un territorio che il giocatore ha preso. Lo stratega vi ha il compito
+        /// dell'offensiva, qualunque sia la fama dell'ufficiale.
+        public let offensiva: Bool
 
         public init(valori: ValoriStratega, ufficiale: DefinizioneUfficiale, giorno: Int, giornatePerLaPresa: Int,
-                    ricordate: [Cella: Int], giornateAlProssimoArrivo: Int?, zonaDelQuartierGeneraleNemicoAttiva: Bool) {
+                    ricordate: [Cella: Int], giornateAlProssimoArrivo: Int?, zonaDelQuartierGeneraleNemicoAttiva: Bool,
+                    offensiva: Bool = false) {
             self.valori = valori; self.ufficiale = ufficiale; self.giorno = giorno
             self.giornatePerLaPresa = giornatePerLaPresa; self.ricordate = ricordate
             self.giornateAlProssimoArrivo = giornateAlProssimoArrivo
             self.zonaDelQuartierGeneraleNemicoAttiva = zonaDelQuartierGeneraleNemicoAttiva
+            self.offensiva = offensiva
         }
     }
 

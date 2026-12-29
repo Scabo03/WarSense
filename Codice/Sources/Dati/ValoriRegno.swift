@@ -178,11 +178,71 @@ public struct ValoriMantenimento: Codable, Hashable, Sendable {
 /// Fino alla build 35 il fronte rimandava a uno scenario di prova, che gli dava insieme la mappa e uno
 /// schieramento fisso dell'avversario: le forze avversarie le dichiara ora il regno avversario
 /// (`ValoriAvversari.forzeIniziali`; RDA-163), e il fronte è soltanto un luogo.
+///
+/// IL TERRITORIO (progetto d'insieme §4; incarico 38). Col mondo un fronte è la guerra dell'anno su un
+/// TERRITORIO, e la voce porta ciò che il territorio è: il `genere` — di confine, interno, o la capitale del
+/// regno a cui appartiene —, i territori da cui vi si arriva (`accesso`: vuoto vuol dire dalla patria, cioè
+/// un confine) e la `rendita` che dà ogni anno a chi lo possiede (01 §5.5.1.6.1). Nei valori che non
+/// dichiarano il mondo queste voci mancano, e il fronte è soltanto un luogo, com'era.
 public struct FronteDelRegno: Codable, Hashable, Sendable {
     public let identificatore: IdentificatoreDati
     public let mappa: IdentificatoreDati
-    public init(identificatore: IdentificatoreDati, mappa: IdentificatoreDati) {
+    /// Il genere del territorio; nullo vuol dire di confine.
+    public let genere: GenereDelTerritorio?
+    /// I territori da cui vi si arriva: lo si attacca avendone preso almeno uno. Vuoto o nullo: dalla patria.
+    public let accesso: [IdentificatoreDati]?
+    /// La rendita annua che il territorio dà a chi lo possiede, per risorsa. Nulla senza il mondo.
+    public let rendita: [String: Int]?
+
+    public init(identificatore: IdentificatoreDati, mappa: IdentificatoreDati, genere: GenereDelTerritorio? = nil,
+                accesso: [IdentificatoreDati]? = nil, rendita: [String: Int]? = nil) {
         self.identificatore = identificatore; self.mappa = mappa
+        self.genere = genere; self.accesso = accesso; self.rendita = rendita
+    }
+
+    /// Vero se il territorio è la capitale del regno a cui appartiene: presa quella, il regno è vinto.
+    public var eLaCapitale: Bool { genere == .capitale }
+    /// I territori da cui vi si arriva; vuoto per un confine.
+    public var daDove: [IdentificatoreDati] { accesso ?? [] }
+}
+
+/// Il genere di un territorio (progetto d'insieme §4.2): di confine, interno, o capitale.
+public enum GenereDelTerritorio: String, Codable, Hashable, Sendable, CaseIterable {
+    case confine, interno, capitale
+}
+
+/// LE REGOLE DEL MONDO (progetto d'insieme §4.3.1; incarico 38): quanti fronti possono stare aperti insieme,
+/// e di quante giornate un fronte può essere avanti sul più arretrato dei fronti aperti prima di bloccarsi
+/// (01 §5.6.9, §5.6.9.1). Nulle nei valori che non dichiarano il mondo: allora l'anno ha una campagna sola,
+/// nessun territorio cambia padrone e la campagna vinta dà il suo premio una tantum, com'era.
+public struct ValoriDelMondo: Codable, Hashable, Sendable {
+    public let frontiApertiMassimi: Int
+    public let scartoMassimoFraIFronti: Int
+
+    public init(frontiApertiMassimi: Int, scartoMassimoFraIFronti: Int) {
+        self.frontiApertiMassimi = frontiApertiMassimi; self.scartoMassimoFraIFronti = scartoMassimoFraIFronti
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case frontiApertiMassimi = "fronti_aperti_massimi"
+        case scartoMassimoFraIFronti = "scarto_massimo_fra_i_fronti"
+    }
+}
+
+/// UN LIVELLO DI DIFFICOLTÀ (01 §14.1, §14.1.1; progetto d'insieme §5.5; incarico 38): la quota dell'entrata
+/// annua che il regno avversario riceve rispetto a quella che riceverebbe il giocatore nelle stesse
+/// condizioni, e nient'altro. L'identificatore è anche la chiave del suo nome.
+public struct LivelloDiDifficolta: Codable, Hashable, Sendable {
+    public let identificatore: IdentificatoreDati
+    public let quotaEntrata: Scalato
+
+    public init(identificatore: IdentificatoreDati, quotaEntrata: Scalato) {
+        self.identificatore = identificatore; self.quotaEntrata = quotaEntrata
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case identificatore
+        case quotaEntrata = "quota_entrata"
     }
 }
 
@@ -242,6 +302,12 @@ public struct ValoriAvversari: Codable, Hashable, Sendable {
     public let riservaIniziale: [FormazioneIniziale]
     /// L'UFFICIALE di ciascun fronte (progetto d'insieme §5.4): l'identificatore fra quelli di `ufficiali.json`.
     public let ufficiali: [UfficialeDiFronte]
+    /// LA DOTTRINA DEL CONTRATTACCO (progetto d'insieme §5.2; incarico 38): la quota di tutto ciò che il regno
+    /// ha in armi sotto la quale la sua riserva non esce a riprendere un territorio perduto. Nulla: il regno
+    /// non contrattacca mai.
+    public let sogliaDelContrattacco: Scalato?
+    /// L'ufficiale che comanda la riserva, e con essa il contrattacco (progetto d'insieme §5.4).
+    public let ufficialeDellaRiserva: IdentificatoreDati?
 
     /// L'ufficiale che comanda un fronte.
     public struct UfficialeDiFronte: Codable, Hashable, Sendable {
@@ -254,9 +320,11 @@ public struct ValoriAvversari: Codable, Hashable, Sendable {
 
     public init(quotaEntrata: Scalato = .uno, forzeIniziali: [PresidioIniziale] = [],
                 quotaRiserva: Scalato? = nil, riservaIniziale: [FormazioneIniziale] = [],
-                ufficiali: [UfficialeDiFronte] = []) {
+                ufficiali: [UfficialeDiFronte] = [], sogliaDelContrattacco: Scalato? = nil,
+                ufficialeDellaRiserva: IdentificatoreDati? = nil) {
         self.quotaEntrata = quotaEntrata; self.forzeIniziali = forzeIniziali
         self.quotaRiserva = quotaRiserva; self.riservaIniziale = riservaIniziale; self.ufficiali = ufficiali
+        self.sogliaDelContrattacco = sogliaDelContrattacco; self.ufficialeDellaRiserva = ufficialeDellaRiserva
     }
 
     enum CodingKeys: String, CodingKey {
@@ -265,6 +333,8 @@ public struct ValoriAvversari: Codable, Hashable, Sendable {
         case quotaRiserva = "quota_riserva"
         case riservaIniziale = "riserva_iniziale"
         case ufficiali
+        case sogliaDelContrattacco = "soglia_del_contrattacco"
+        case ufficialeDellaRiserva = "ufficiale_della_riserva"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -274,6 +344,8 @@ public struct ValoriAvversari: Codable, Hashable, Sendable {
         quotaRiserva = try c.decodeIfPresent(Scalato.self, forKey: .quotaRiserva)
         riservaIniziale = try c.decodeIfPresent([FormazioneIniziale].self, forKey: .riservaIniziale) ?? []
         ufficiali = try c.decodeIfPresent([UfficialeDiFronte].self, forKey: .ufficiali) ?? []
+        sogliaDelContrattacco = try c.decodeIfPresent(Scalato.self, forKey: .sogliaDelContrattacco)
+        ufficialeDellaRiserva = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .ufficialeDellaRiserva)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -284,6 +356,8 @@ public struct ValoriAvversari: Codable, Hashable, Sendable {
         try c.encodeIfPresent(quotaRiserva, forKey: .quotaRiserva)
         if !riservaIniziale.isEmpty { try c.encode(riservaIniziale, forKey: .riservaIniziale) }
         if !ufficiali.isEmpty { try c.encode(ufficiali, forKey: .ufficiali) }
+        try c.encodeIfPresent(sogliaDelContrattacco, forKey: .sogliaDelContrattacco)
+        try c.encodeIfPresent(ufficialeDellaRiserva, forKey: .ufficialeDellaRiserva)
     }
 
     /// L'ufficiale del fronte, se i valori lo dichiarano.
@@ -442,6 +516,14 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// lista meno questi: raggiunto il tetto, le reclute confluiscono nell'ultima formazione armata, e sul
     /// fronte un gruppo non si divide. Nulli nei valori che non li dichiarano: allora il tetto è la lista.
     public let nomiPerLAvversario: Int?
+    /// LE REGOLE DEL MONDO (progetto d'insieme §4.3.1; incarico 38). Nulle nei valori che non lo dichiarano.
+    public let mondo: ValoriDelMondo?
+    /// I LIVELLI DI DIFFICOLTÀ (progetto d'insieme §5.5; incarico 38), nell'ordine in cui si offrono. Vuoti nei
+    /// valori che non li dichiarano: allora la quota è quella di `avversari.quota_entrata`.
+    public let difficolta: [LivelloDiDifficolta]
+    /// Il livello con cui un regno nasce quando chi lo fa nascere non ne indica uno: quello di riferimento,
+    /// a cui si tarano i traguardi (progetto d'insieme §5.5). Nullo senza livelli.
+    public let difficoltaDiRiferimento: IdentificatoreDati?
     /// Quante unità il regno del giocatore può tenere, se i valori lo dichiarano.
     public var tettoDelleUnita: Int? { nomiPerLAvversario.map { max(0, nomiDelleUnita.count - $0) } }
     /// I NOMI propri che le unità delle forze ricevono (01 §5.6.0.4): la lista chiusa e ordinata
@@ -462,7 +544,12 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
                 mantenimento: ValoriMantenimento = ValoriMantenimento(quotaPerMisura: .zero, quotaMinima: 1),
                 nomiDelleUnita: [IdentificatoreDati] = [],
                 avversari: ValoriAvversari = ValoriAvversari(), notizie: ValoriNotizie = ValoriNotizie(),
-                giornateDiViaggio: Int? = nil, nomiPerLAvversario: Int? = nil) {
+                giornateDiViaggio: Int? = nil, nomiPerLAvversario: Int? = nil,
+                mondo: ValoriDelMondo? = nil, difficolta: [LivelloDiDifficolta] = [],
+                difficoltaDiRiferimento: IdentificatoreDati? = nil) {
+        self.mondo = mondo
+        self.difficolta = difficolta
+        self.difficoltaDiRiferimento = difficoltaDiRiferimento
         self.giornateDiViaggio = giornateDiViaggio
         self.nomiPerLAvversario = nomiPerLAvversario
         self.avversari = avversari
@@ -501,6 +588,72 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case linguette, mantenimento, avversari, notizie
         case giornateDiViaggio = "giornate_di_viaggio"
         case nomiPerLAvversario = "nomi_per_l_avversario"
+        case mondo, difficolta
+        case difficoltaDiRiferimento = "difficolta_di_riferimento"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        giornatePerStagione = try c.decode(Int.self, forKey: .giornatePerStagione)
+        quotaRiporto = try c.decode(Scalato.self, forKey: .quotaRiporto)
+        dotazioneIniziale = try c.decode([String: Int].self, forKey: .dotazioneIniziale)
+        renditaAnnua = try c.decode([String: Int].self, forKey: .renditaAnnua)
+        premioBattagliaVinta = try c.decode(Scalato.self, forKey: .premioBattagliaVinta)
+        premioCampagnaVinta = try c.decode(Scalato.self, forKey: .premioCampagnaVinta)
+        baseLeva = try c.decode([String: Int].self, forKey: .baseLeva)
+        costoMinimo = try c.decode(Int.self, forKey: .costoMinimo)
+        voci = try c.decode([VoceDelRegno].self, forKey: .voci)
+        fronti = try c.decode([FronteDelRegno].self, forKey: .fronti)
+        faseIniziale = try c.decode(Fase.self, forKey: .faseIniziale)
+        forzeIniziali = try c.decode([FormazioneIniziale].self, forKey: .forzeIniziali)
+        stazioniPerStagione = try c.decode(Int.self, forKey: .stazioniPerStagione)
+        linguette = try c.decode([LinguettaDelRegno].self, forKey: .linguette)
+        mantenimento = try c.decode(ValoriMantenimento.self, forKey: .mantenimento)
+        avversari = try c.decode(ValoriAvversari.self, forKey: .avversari)
+        notizie = try c.decode(ValoriNotizie.self, forKey: .notizie)
+        giornateDiViaggio = try c.decodeIfPresent(Int.self, forKey: .giornateDiViaggio)
+        nomiPerLAvversario = try c.decodeIfPresent(Int.self, forKey: .nomiPerLAvversario)
+        mondo = try c.decodeIfPresent(ValoriDelMondo.self, forKey: .mondo)
+        difficolta = try c.decodeIfPresent([LivelloDiDifficolta].self, forKey: .difficolta) ?? []
+        difficoltaDiRiferimento = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .difficoltaDiRiferimento)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(giornatePerStagione, forKey: .giornatePerStagione)
+        try c.encode(quotaRiporto, forKey: .quotaRiporto)
+        try c.encode(dotazioneIniziale, forKey: .dotazioneIniziale)
+        try c.encode(renditaAnnua, forKey: .renditaAnnua)
+        try c.encode(premioBattagliaVinta, forKey: .premioBattagliaVinta)
+        try c.encode(premioCampagnaVinta, forKey: .premioCampagnaVinta)
+        try c.encode(baseLeva, forKey: .baseLeva)
+        try c.encode(costoMinimo, forKey: .costoMinimo)
+        try c.encode(voci, forKey: .voci)
+        try c.encode(fronti, forKey: .fronti)
+        try c.encode(faseIniziale, forKey: .faseIniziale)
+        try c.encode(forzeIniziali, forKey: .forzeIniziali)
+        try c.encode(stazioniPerStagione, forKey: .stazioniPerStagione)
+        try c.encode(linguette, forKey: .linguette)
+        try c.encode(mantenimento, forKey: .mantenimento)
+        try c.encode(avversari, forKey: .avversari)
+        try c.encode(notizie, forKey: .notizie)
+        try c.encodeIfPresent(giornateDiViaggio, forKey: .giornateDiViaggio)
+        try c.encodeIfPresent(nomiPerLAvversario, forKey: .nomiPerLAvversario)
+        try c.encodeIfPresent(mondo, forKey: .mondo)
+        // Omessi quando vuoti: i valori che non li dichiarano si ricodificano com'erano.
+        if !difficolta.isEmpty { try c.encode(difficolta, forKey: .difficolta) }
+        try c.encodeIfPresent(difficoltaDiRiferimento, forKey: .difficoltaDiRiferimento)
+    }
+
+    /// IL LIVELLO DI DIFFICOLTÀ con quell'identificatore, se i valori lo dichiarano.
+    public func livello(_ identificatore: IdentificatoreDati?) -> LivelloDiDifficolta? {
+        identificatore.flatMap { cercato in difficolta.first { $0.identificatore == cercato } }
+    }
+
+    /// LA QUOTA DELL'ENTRATA del regno avversario a quel livello di difficoltà (01 §14.1.1): quella del
+    /// livello, se esiste; altrimenti quella che i valori dichiarano per gli avversari.
+    public func quotaEntrata(alLivello identificatore: IdentificatoreDati?) -> Scalato {
+        livello(identificatore)?.quotaEntrata ?? avversari.quotaEntrata
     }
 
     /// La voce con l'identificatore dato, se esiste.
@@ -764,6 +917,70 @@ public enum CaricatoreRegno {
         }
         if let viaggio = valori.giornateDiViaggio {
             guard viaggio >= 1 else { throw rifiuto("giornate_di_viaggio") }
+        }
+        // IL MONDO (progetto d'insieme §4; incarico 38). Se i valori lo dichiarano: almeno un fronte aperto
+        // per volta e uno scarto di almeno una giornata; ogni territorio dichiara la propria rendita per
+        // tutte e cinque le risorse, mai negativa; c'è una sola capitale; i territori da cui si arriva a un
+        // altro esistono e non sono quello stesso; almeno un territorio è di confine, e da un confine si
+        // arriva a ogni altro — o un territorio non si potrebbe mai attaccare. Se non lo dichiarano, nessun
+        // fronte porta le voci del territorio: sarebbero valori che nessuna regola legge (00 §13.1).
+        let territoriali = valori.fronti.filter { $0.genere != nil || $0.accesso != nil || $0.rendita != nil }
+        if let mondo = valori.mondo {
+            guard mondo.frontiApertiMassimi >= 1 else { throw rifiuto("mondo.fronti_aperti_massimi") }
+            guard mondo.scartoMassimoFraIFronti >= 1 else { throw rifiuto("mondo.scarto_massimo_fra_i_fronti") }
+            // Con l'esito territoriale la campagna vinta non dà più un premio una tantum: alza la rendita
+            // (01 §5.5.1.6.1). Un premio dichiarato accanto al mondo si sommerebbe al territorio.
+            guard valori.premioCampagnaVinta == .zero else { throw rifiuto("premio_campagna_vinta") }
+            let noti = Set(valori.fronti.map(\.identificatore))
+            for fronte in valori.fronti {
+                guard let rendita = fronte.rendita, Set(rendita.keys) == risorse,
+                      rendita.values.allSatisfy({ $0 >= 0 }) else { throw rifiuto("fronti.rendita") }
+                guard fronte.daDove.allSatisfy({ noti.contains($0) && $0 != fronte.identificatore }),
+                      Set(fronte.daDove).count == fronte.daDove.count else { throw rifiuto("fronti.accesso") }
+                // Il genere e l'accesso dicono la stessa cosa: di confine è il territorio a cui si arriva
+                // dalla patria, e soltanto quello.
+                guard ((fronte.genere ?? .confine) == .confine) == fronte.daDove.isEmpty else {
+                    throw rifiuto("fronti.genere")
+                }
+            }
+            guard valori.fronti.filter(\.eLaCapitale).count == 1 else { throw rifiuto("fronti.capitale") }
+            var raggiunti = Set(valori.fronti.filter { $0.daDove.isEmpty }.map(\.identificatore))
+            guard !raggiunti.isEmpty else { throw rifiuto("fronti.accesso") }
+            var cresciuto = true
+            while cresciuto {
+                cresciuto = false
+                for fronte in valori.fronti where !raggiunti.contains(fronte.identificatore)
+                    && fronte.daDove.contains(where: raggiunti.contains) {
+                    raggiunti.insert(fronte.identificatore)
+                    cresciuto = true
+                }
+            }
+            guard raggiunti == noti else { throw rifiuto("fronti.accesso") }
+        } else {
+            guard territoriali.isEmpty else { throw rifiuto("mondo") }
+        }
+        // LA DIFFICOLTÀ (progetto d'insieme §5.5; incarico 38): i livelli hanno identificatori unici e una
+        // quota positiva, come quella degli avversari; il livello di riferimento è uno di essi, e c'è se e
+        // solo se ci sono i livelli.
+        guard Set(valori.difficolta.map(\.identificatore)).count == valori.difficolta.count,
+              valori.difficolta.allSatisfy({ $0.quotaEntrata > .zero }) else { throw rifiuto("difficolta") }
+        guard valori.difficolta.isEmpty == (valori.difficoltaDiRiferimento == nil),
+              valori.difficoltaDiRiferimento.map({ riferimento in
+                  valori.difficolta.contains { $0.identificatore == riferimento } }) ?? true else {
+            throw rifiuto("difficolta_di_riferimento")
+        }
+        // IL CONTRATTACCO (progetto d'insieme §5.2; incarico 38): la soglia è una quota di ciò che il regno ha
+        // in armi, fra zero e uno; chi contrattacca ha una riserva con cui farlo, un mondo in cui i territori
+        // cambiano padrone, le giornate di viaggio con cui chi difende accorre, e un ufficiale che comanda la
+        // riserva, noto come gli altri.
+        if let soglia = valori.avversari.sogliaDelContrattacco {
+            guard soglia >= .zero, soglia <= .uno, valori.avversari.quotaRiserva != nil, valori.mondo != nil,
+                  valori.giornateDiViaggio != nil, valori.avversari.ufficialeDellaRiserva != nil else {
+                throw rifiuto("avversari.soglia_del_contrattacco")
+            }
+        }
+        if let comandante = valori.avversari.ufficialeDellaRiserva, let ufficialiNoti {
+            guard ufficialiNoti.contains(comandante) else { throw rifiuto("avversari.ufficiale_della_riserva") }
         }
         // I nomi che restano all'avversario: almeno quanti ne servono al fronte che ne chiede di più — le
         // sue formazioni non armate, un'armata in cui le altre possono confluire, la riserva che arriva riunita

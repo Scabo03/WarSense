@@ -1,8 +1,10 @@
 {
  "impronte": {
+  "Mappe/fronte-capitale.json": "159a3cafffc09d9f20090a9914566182250d248ef14aba05769afa5215fbda83",
   "Mappe/fronte-guado.json": "50e4c596149c3895bd8e780c75ab2231bf108b301acc4510cb09e19e8aa6fa9c",
   "Mappe/fronte-istmo.json": "318bc417d33da124766d3e803df3ced711f2b4fb913def0636fbf2bad9e28c78",
   "Mappe/fronte-pianura-lunga.json": "c6c8fb573de9928ca39be11e05a86c2fdd110fb81f7ecaa469867833810ff66e",
+  "Mappe/fronte-selva.json": "910134886f770af57fb2f9c06a4f1b4914251dd361a14372c9a5c6a5a4806a91",
   "Mappe/guado.json": "49b659ebe940fa2fdd59cb8951547614a5e51ad5599992e94de316dd359ad212",
   "Mappe/istmo.json": "fdc04def29fef543031d964dc8450f7d182cc7c368295117965d62d03251dc0e",
   "Mappe/pianura-lunga.json": "6f2270bc2744a78cb6eb684c74b81ac5b7b1f981ef954ce80d8f7a12ff275424",
@@ -21,16 +23,16 @@
   "nomi-gruppi.json": "8047ad69f0dd50db80821e9140e5f95e49745ef7aada4fa91b002ffd6b481ae3",
   "offese-e-protezioni.json": "bb48b76b1c6f93837850dda262114c4cc4ce9ead5a3c4b463dee75ef65bcc35f",
   "presa-campagna.json": "3a7ccb953c97cf3d159a9bb5598ceca251d6d169ff093a40b76a2919030d862e",
-  "regno.json": "8809af71bf5977941dca52277862cfcbd0c7b2ab6d6cdb87b9dd02f64e71513c",
+  "regno.json": "517493c027f834a563f2f5ae1b6978ff9cf44b45433e0f5e0d9ac642d7008ad9",
   "ricognizione-campagna.json": "0cc8fc6636a594893c6454542a5d912f4072f2350bfd1f6b66a23f8eac1b657e",
   "scenari-campagna.json": "bc174993598a67b899803d2a956328946bd46590ac096478a41523c4830d563b",
   "scenari.json": "c7617df35ae7dd7b5f27a45c0cd970451e22ee311f614badc0a2d69267341d2a",
   "stratega-campagna.json": "3657f38d229b024648c566d08f56bb0a7b15dbf426a94644451947f3d6099707",
   "suoni.json": "ccdadb8399bdf155ac910dc099877395f95061ec76825304279a2277e8eb665f",
-  "ufficiali.json": "f5db177d7a6b805aab6324c63e3920424f053a985507cabfdd1e8b3db480c87e",
+  "ufficiali.json": "4ea567eea439398e540adb1d67dc499ac0017a3e086fd3feeafb69983c8f1544",
   "vantaggi-nascosti.json": "65c7d952ce06cd5c9a8b594be77b0cfb3171045d77b6007673299c6b36d253f8"
  },
- "versione": "0.20.0",
+ "versione": "0.21.0",
  "versioni_compatibili": [
   "0.8.0",
   "0.9.0",
@@ -43,6 +45,7 @@
   "0.16.0",
   "0.17.0",
   "0.18.0",
-  "0.19.0"
+  "0.19.0",
+  "0.20.0"
  ]
 }

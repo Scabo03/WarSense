@@ -546,6 +546,199 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "secondo_fronte",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "mai",
+     "forzature": [
+      {
+       "punto": "secondo_fronte",
+       "valore": "mai"
+      }
+     ]
+    },
+    {
+     "identificatore": "insieme",
+     "forzature": [
+      {
+       "punto": "secondo_fronte",
+       "valore": "insieme"
+      }
+     ]
+    },
+    {
+     "identificatore": "dopo_comunque",
+     "forzature": [
+      {
+       "punto": "secondo_fronte",
+       "valore": "dopo"
+      },
+      {
+       "punto": "forza_per_un_altro_fronte",
+       "valore": "0"
+      }
+     ]
+    },
+    {
+     "identificatore": "dopo_se_alla_pari",
+     "forzature": [
+      {
+       "punto": "secondo_fronte",
+       "valore": "dopo"
+      },
+      {
+       "punto": "forza_per_un_altro_fronte",
+       "valore": "1000"
+      }
+     ]
+    },
+    {
+     "identificatore": "dopo_se_in_forze",
+     "forzature": [
+      {
+       "punto": "secondo_fronte",
+       "valore": "dopo"
+      },
+      {
+       "punto": "forza_per_un_altro_fronte",
+       "valore": "1500"
+      }
+     ]
+    },
+    {
+     "identificatore": "dopo_se_al_doppio",
+     "forzature": [
+      {
+       "punto": "secondo_fronte",
+       "valore": "dopo"
+      },
+      {
+       "punto": "forza_per_un_altro_fronte",
+       "valore": "2000"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "difesa_di_un_territorio",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "con_tutto",
+     "forzature": [
+      {
+       "punto": "difesa",
+       "valore": "tutto"
+      }
+     ]
+    },
+    {
+     "identificatore": "con_la_riserva",
+     "forzature": [
+      {
+       "punto": "difesa",
+       "valore": "riserva"
+      }
+     ]
+    },
+    {
+     "identificatore": "non_difende",
+     "forzature": [
+      {
+       "punto": "difesa",
+       "valore": "mai"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "chiamata_dalla_patria",
+   "profili": [
+    "prudente"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "mai",
+     "forzature": [
+      {
+       "punto": "chiamata",
+       "valore": "mai"
+      }
+     ]
+    },
+    {
+     "identificatore": "subito",
+     "forzature": [
+      {
+       "punto": "chiamata",
+       "valore": "subito"
+      }
+     ]
+    },
+    {
+     "identificatore": "dopo_una_sconfitta",
+     "forzature": [
+      {
+       "punto": "chiamata",
+       "valore": "dopo_una_sconfitta"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "difficolta",
+   "profili": [
+    "metodico",
+    "manovriero",
+    "principiante",
+    "distratto",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "facile",
+     "forzature": [
+      {
+       "punto": "difficolta",
+       "valore": "facile"
+      }
+     ]
+    },
+    {
+     "identificatore": "media",
+     "forzature": [
+      {
+       "punto": "difficolta",
+       "valore": "media"
+      }
+     ]
+    },
+    {
+     "identificatore": "difficile",
+     "forzature": [
+      {
+       "punto": "difficolta",
+       "valore": "difficile"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

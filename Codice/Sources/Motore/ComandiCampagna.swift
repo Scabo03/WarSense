@@ -187,6 +187,10 @@ public enum MotivoNonValidoCampagna: String, Codable, Hashable, Sendable, CaseIt
     /// per ogni comando, come per la battaglia in sospeso (02 §6.5). Accade soltanto nella campagna
     /// che dichiara un calendario, cioè quella aperta dal regno.
     case campagnaConclusa = "campagna.conclusa"
+    /// Nuovo della campagna (incarico 38): il fronte è BLOCCATO dallo scarto fra i calendari (01 §5.6.9.1) —
+    /// è avanti dello scarto massimo sul più arretrato dei fronti aperti —, e finché gli altri non lo
+    /// raggiungono non vi si danno ordini. È il MEDESIMO motivo per ogni comando (02 §6.5).
+    case fronteBloccato = "campagna.fronte_bloccato"
 }
 
 /// L'esito DETERMINISTICO di un'esplorazione (01 §5.4): la riuscita discende dalla

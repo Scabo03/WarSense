@@ -129,28 +129,46 @@ public actor SessioneRegno {
         return motore.applicaEsito(esito, in: &stato)
     }
 
-    // MARK: - La campagna dell'anno (RDA-162, RDA-166)
+    // MARK: - I fronti dell'anno (RDA-162, RDA-166; progetto d'insieme §4.3.1, §8.1; incarico 38)
 
-    /// Il nome dello slot annidato della campagna dell'anno, dentro lo slot del regno.
-    public static let cartellaCampagna = "campagna"
+    /// Il nome dello slot annidato di un fronte, dentro lo slot del regno: uno per territorio. Fino alla
+    /// build 37 il regno aveva una campagna per anno, in uno slot solo.
+    public static func cartella(delFronte territorio: IdentificatoreDati) -> String {
+        cartellaDeiFronti + "/" + territorio
+    }
 
-    /// Apre la campagna dell'anno su un fronte: fa nascere la Sessione del fronte nello slot
-    /// annidato, con le forze del regno e il calendario dell'anno, e poi registra il comando nel
-    /// giornale del regno. In quest'ordine, perché un'interruzione fra i due passi lasci un regno
-    /// che non ha ancora aperto nulla e uno slot orfano, che la prossima apertura sostituisce —
-    /// mai un regno che dichiara aperta una campagna che non esiste.
+    /// La cartella che contiene gli slot dei fronti, dentro lo slot del regno.
+    public static let cartellaDeiFronti = "fronti"
+
+    /// Lo slot in cui, fino alla build 37, stava la sola campagna dell'anno: serve a chi legge o toglie
+    /// ciò che resta di un regno di allora.
+    public static let cartellaCampagnaFinoAllaBuild37 = "campagna"
+
+    /// Apre un fronte su un territorio: fa nascere la Sessione del fronte nello slot annidato, con le
+    /// forze che partono e il calendario dell'anno, e poi registra il comando nel giornale del regno.
+    /// In quest'ordine, perché un'interruzione fra i due passi lasci un regno che non ha ancora aperto
+    /// nulla e uno slot orfano, che la prossima apertura sostituisce — mai un regno che dichiara aperto
+    /// un fronte che non esiste.
+    ///
+    /// `giorno` è la giornata con cui il fronte si apre, per chi conosce quelle dei fronti aperti (progetto
+    /// d'insieme §4.3.1); nulla: quella che il regno già sa. Se il territorio non ha nulla in armi a
+    /// difenderlo il fronte non diventa una campagna (§4.4.1): nessuno slot nasce, e gli eventi portano la
+    /// conclusione.
     public func apriCampagna(fronte: IdentificatoreDati, scenarioDelFronte: ScenarioCampagna,
                              valori: ValoriDiGioco, valoriCampagna: ValoriCampagna,
                              versioneTesti: String, cartellaDelRegno: URL, seme: UInt64,
-                             identificatore: String)
+                             identificatore: String, giorno: Int? = nil)
         throws -> (campagna: SessioneCampagna?, esito: EsitoValidazioneRegno, eventi: [EventoRegno]) {
-        let comando = ComandoRegno.apriCampagna(fronte: fronte)
+        let comando: ComandoRegno = giorno.map { .apriFronte(territorio: fronte, giorno: $0) } ?? .apriCampagna(fronte: fronte)
         let esito = motore.valida(comando, stato: stato)
         guard esito.eValido else { return (nil, esito, []) }
-        let campagna = try nasceLaCampagna(fronte: fronte, scenarioDelFronte: scenarioDelFronte, valori: valori,
+        var campagna: SessioneCampagna?
+        if !motore.senzaDifesa(fronte, stato: stato) {
+            campagna = try nasceLaCampagna(fronte: fronte, scenarioDelFronte: scenarioDelFronte, valori: valori,
                                            valoriCampagna: valoriCampagna, versioneTesti: versioneTesti,
                                            cartellaDelRegno: cartellaDelRegno, seme: seme,
-                                           identificatore: identificatore)
+                                           identificatore: identificatore, giorno: giorno)
+        }
         do { try giornale.appendi(.comandoRegno(comando: comando)) }
         catch { throw ErroreSessione.scritturaFallita }
         let (nuovo, eventi) = motore.applica(comando, stato: stato)
@@ -158,44 +176,102 @@ public actor SessioneRegno {
         return (campagna, esito, eventi)
     }
 
-    /// Fa nascere la Sessione del fronte per la campagna che il regno dichiara aperta ma il cui slot
-    /// non esiste più (uno slot perduto): le forze del regno non sono cambiate dall'apertura, e lo
-    /// scenario si ricompone identico. Nulla se il regno non ha una campagna aperta.
-    public func ricreaCampagnaAperta(scenarioDelFronte: ScenarioCampagna, valori: ValoriDiGioco,
-                                     valoriCampagna: ValoriCampagna, versioneTesti: String,
-                                     cartellaDelRegno: URL, seme: UInt64,
-                                     identificatore: String) throws -> SessioneCampagna? {
-        guard let fronte = stato.campagna.fronteAperto else { return nil }
+    /// Fa nascere la Sessione del fronte che il regno dichiara aperto e il cui slot non esiste: quello che
+    /// l'AVVERSARIO ha appena aperto contro un territorio del giocatore (progetto d'insieme §5.2), che nasce
+    /// con la primavera; oppure uno slot perduto, che si ricompone da ciò che il regno sa. Nulla se il regno
+    /// non ha un fronte aperto su quel territorio.
+    public func nasceIlFronte(_ fronte: IdentificatoreDati, scenarioDelFronte: ScenarioCampagna, valori: ValoriDiGioco,
+                              valoriCampagna: ValoriCampagna, versioneTesti: String,
+                              cartellaDelRegno: URL, seme: UInt64,
+                              identificatore: String) throws -> SessioneCampagna? {
+        guard stato.fronteAperto(su: fronte) != nil else { return nil }
         return try nasceLaCampagna(fronte: fronte, scenarioDelFronte: scenarioDelFronte, valori: valori,
                                    valoriCampagna: valoriCampagna, versioneTesti: versioneTesti,
                                    cartellaDelRegno: cartellaDelRegno, seme: seme,
-                                   identificatore: identificatore)
+                                   identificatore: identificatore, giorno: nil)
     }
 
     private func nasceLaCampagna(fronte: IdentificatoreDati, scenarioDelFronte: ScenarioCampagna, valori: ValoriDiGioco,
                                  valoriCampagna: ValoriCampagna, versioneTesti: String,
                                  cartellaDelRegno: URL, seme: UInt64,
-                                 identificatore: String) throws -> SessioneCampagna {
+                                 identificatore: String, giorno: Int?) throws -> SessioneCampagna {
         // Le forze avversarie sono quelle del regno avversario di quel fronte, se c'è (RDA-163); con esse,
         // dalla seconda edizione delle regole, l'ufficiale del fronte e la riserva che il suo governo chiama
         // (progetto d'insieme §5.2, §5.4; incarico 37).
         let scenario = try PonteRegnoCampagna.scenario(delFronte: scenarioDelFronte, fronte: fronte, regno: stato,
-                                                       valoriRegno: motore.valori, valori: valoriCampagna)
-        let cartella = cartellaDelRegno.appendingPathComponent(Self.cartellaCampagna)
+                                                       valoriRegno: motore.valori, valori: valoriCampagna,
+                                                       giorno: giorno)
+        let cartella = cartellaDelRegno.appendingPathComponent(Self.cartella(delFronte: fronte))
         try? FileManager.default.removeItem(at: cartella)
         return try SessioneCampagna(nuova: scenario, valori: valori, valoriCampagna: valoriCampagna,
                                     versioneTesti: versioneTesti, cartella: cartella, seme: seme,
                                     identificatore: identificatore)
     }
 
-    /// Se la campagna aperta si è conclusa, ne riporta l'esito in patria e restituisce gli eventi;
-    /// nulla se non è conclusa o se il regno non ha una campagna aperta. Lo stato della campagna è
-    /// quello che la sua Sessione dà: l'esito ne è funzione pura (`PonteRegnoCampagna.esito`).
-    public func riceviEsito(dalla campagna: StatoCampagna) throws -> [EventoRegno]? {
-        guard let fronte = stato.campagna.fronteAperto,
+    /// CHIAMA DALLA PATRIA un'unità sul fronte aperto di quel territorio (progetto d'insieme §5.2; chiude
+    /// S35a): il fronte la riceve fra i propri arrivi, alla giornata che segue il viaggio, e poi il regno la
+    /// dichiara partita. In quest'ordine, come l'apertura: se un'interruzione cadesse fra i due passi, il
+    /// fronte attenderebbe una formazione che il regno crede ancora in patria, e chi riprende lo vede e
+    /// completa la chiamata (`chiamateDaCompletare`) — mai una formazione partita che nessun fronte attende,
+    /// che a fronte concluso andrebbe perduta.
+    public func chiama(_ unita: IdentificatoreDati, sul fronte: IdentificatoreDati, campagna: SessioneCampagna)
+        async throws -> (esito: EsitoValidazioneRegno, eventi: [EventoRegno]) {
+        let comando = ComandoRegno.chiama(unita: unita, fronte: fronte)
+        let esito = motore.valida(comando, stato: stato)
+        guard esito.eValido else { return (esito, []) }
+        let giorno = await campagna.stato.giorno
+        guard let chiamata = PonteRegnoCampagna.chiamata(di: unita, forze: stato.forze, giornoDelFronte: giorno,
+                                                         valoriRegno: motore.valori),
+              try await campagna.accogli(chiamata) else {
+            return (.nonValido(.fronteNonAperto), [])
+        }
+        return try registraLaChiamata(comando)
+    }
+
+    /// Registra nel giornale del regno una chiamata che il fronte ha già accolto.
+    private func registraLaChiamata(_ comando: ComandoRegno) throws -> (esito: EsitoValidazioneRegno, eventi: [EventoRegno]) {
+        let esito = motore.valida(comando, stato: stato)
+        guard esito.eValido else { return (esito, []) }
+        do { try giornale.appendi(.comandoRegno(comando: comando)) }
+        catch { throw ErroreSessione.scritturaFallita }
+        let (nuovo, eventi) = motore.applica(comando, stato: stato)
+        stato = nuovo
+        return (esito, eventi)
+    }
+
+    /// COMPLETA LE CHIAMATE rimaste a metà per un'interruzione: le formazioni del regno che quel fronte ha —
+    /// sul campo o fra gli arrivi — e che il regno crede ancora in patria. Restituisce quante ne ha completate.
+    @discardableResult
+    public func completaLeChiamate(sul fronte: IdentificatoreDati, campagna: StatoCampagna) throws -> Int {
+        guard stato.fronteAperto(su: fronte) != nil else { return 0 }
+        let sulFronte = Set(campagna.gruppi.values.filter { $0.parte == .giocatore }.map(\.nome))
+            .union((campagna.arriviInAttesa ?? []).filter { $0.diChi == .giocatore }.map(\.nome))
+        var completate = 0
+        for formazione in stato.forze.formazioni where formazione.fronte == nil && sulFronte.contains(formazione.nome) {
+            if try registraLaChiamata(.chiama(unita: formazione.nome, fronte: fronte)).esito.eValido { completate += 1 }
+        }
+        return completate
+    }
+
+    /// Se il fronte si è concluso, ne riporta l'esito in patria e restituisce gli eventi; nulla se non è
+    /// concluso o se il regno non ha quel fronte aperto. Lo stato della campagna è quello che la sua Sessione
+    /// dà: l'esito ne è funzione pura (`PonteRegnoCampagna.esito`). Senza indicare il fronte, quello aperto
+    /// per ultimo: è il solo, in un regno con un fronte per anno.
+    public func riceviEsito(dalla campagna: StatoCampagna, fronte indicato: IdentificatoreDati? = nil) throws -> [EventoRegno]? {
+        guard let fronte = indicato ?? stato.campagna.fronteAperto, stato.fronteAperto(su: fronte) != nil,
               let esito = PonteRegnoCampagna.esito(da: campagna, fronte: fronte, assetti: motore.valori.assetti)
         else { return nil }
         return try concludiCampagna(esito)
+    }
+
+    /// I limiti del calendario dei fronti aperti, per le loro giornate in corso (`MotoreRegno.limitiDeiFronti`).
+    public func limitiDeiFronti(giornate: [IdentificatoreDati: Int]) -> [IdentificatoreDati: Int] {
+        motore.limitiDeiFronti(giornate: giornate)
+    }
+
+    /// La giornata con cui si aprirebbe adesso un fronte nuovo, per le giornate in corso dei fronti aperti.
+    public func giornoDiApertura(giornate: [IdentificatoreDati: Int]) -> Int {
+        motore.giornoDiApertura(stato, giornate: giornate)
     }
 
     // MARK: - Annullamento e azzeramento delle spese (05 §6.4, 00 §13.8)

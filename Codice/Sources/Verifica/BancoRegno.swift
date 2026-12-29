@@ -84,6 +84,23 @@ public struct SondaInvariantiRegno: Sendable {
         /// All'apertura di una campagna del regno il quartier generale di una parte non ha sopra la sua
         /// formazione armata più numerosa (01 §5.2.1.1; S32a; incarico 36).
         case aperturaSenzaLaFormazionePiuNumerosa
+        // Il mondo (progetto d'insieme §4; incarico 38).
+        /// Con l'inverno i territori del regno non sono quelli di prima più quelli dei fronti che ha deciso
+        /// attaccando, meno quelli dei fronti che l'avversario ha deciso contro di lui; o la capitale è sua
+        /// e il regno avversario non è vinto.
+        case territoriFuoriRegola
+        /// L'entrata dichiarata non è la rendita di ciò che il regno possiede più i premi delle battaglie
+        /// vinte sui fronti dell'anno (01 §5.5.1.6, §5.5.1.6.1).
+        case entrataFuoriRegola
+        /// Una chiamata dalla patria ha cambiato altro che il fronte dell'unità chiamata, o ha chiamato chi
+        /// non era in patria, o su un fronte che non è aperto.
+        case chiamataFuoriRegola
+        /// Un fronte si è aperto contro la regola: su un territorio già del regno o a cui non si arriva,
+        /// due volte nello stesso anno, oltre i fronti che si possono tenere aperti, o a una giornata
+        /// più arretrata di quella già raggiunta (progetto d'insieme §4.3.1).
+        case fronteFuoriRegola
+        /// Una formazione è su un fronte che non è aperto, o d'inverno è ancora su un fronte.
+        case formazioneSuUnFronteChiuso
     }
 
     public init() {}
@@ -121,6 +138,11 @@ public struct SondaInvariantiRegno: Sendable {
         case .notiziaCerta: return "notizia_certa"
         case .rientratiNonAccolti: return "rientrati_non_accolti"
         case .aperturaSenzaLaFormazionePiuNumerosa: return "apertura_senza_la_formazione_piu_numerosa"
+        case .territoriFuoriRegola: return "territori_fuori_regola"
+        case .entrataFuoriRegola: return "entrata_fuori_regola"
+        case .chiamataFuoriRegola: return "chiamata_fuori_regola"
+        case .fronteFuoriRegola: return "fronte_fuori_regola"
+        case .formazioneSuUnFronteChiuso: return "formazione_su_un_fronte_chiuso"
         }
     }
 
@@ -201,10 +223,54 @@ public struct SondaInvariantiRegno: Sendable {
     /// IL RITORNO DELL'AVVERSARIO: dopo la campagna il regno avversario ha, al posto degli atomi del
     /// presidio che era partito per quel fronte, quelli che il fronte gli ha restituito — di ogni
     /// categoria —; i presidi degli altri fronti sono quelli di prima; e ogni sua unità presidia un fronte.
+    ///
+    /// COL MONDO (progetto d'insieme §5.2; incarico 38), che si riconosce dai `valori`: la riserva partita è
+    /// quella che il governo aveva mandato su quel fronte, e non altra; se il giocatore ha deciso il fronte,
+    /// ciò che resta del presidio non presidia più nulla e torna riserva; e nel contrattacco è partita la
+    /// sola riserva, che se ha deciso il fronte resta a presidiare il territorio ripreso.
     public func controllaIlRitornoAvversario(prima: StatoRegno, dopo: StatoRegno,
-                                             esito: EsitoCampagna) -> [Violazione] {
+                                             esito: EsitoCampagna, valori: ValoriRegno? = nil) -> [Violazione] {
         guard let era = prima.regnoAvversario, let ora = dopo.regnoAvversario,
               let tornati = esito.superstitiAvversari else { return [] }
+        let mondo = valori?.mondo != nil
+        let attaccante = prima.fronteAperto(su: esito.fronte)?.attaccante ?? .giocatore
+        func dellaRiserva(_ regno: RegnoAvversario) -> [FormazioneDelRegno] {
+            regno.regno.forze.formazioni.filter { regno.presidi[$0.nome] == nil && $0.inPatria }
+        }
+        func atomi(_ formazioni: [FormazioneDelRegno]) -> Int { formazioni.reduce(0) { $0 + $1.atomiTotali } }
+        // Ogni unità presidia un fronte, oppure è della riserva: tenuta in patria, senza un fronte.
+        let presidiati = Set(ora.regno.forze.formazioni.map(\.nome))
+            == Set(ora.presidi.keys).union(dellaRiserva(ora).map(\.nome))
+        let altriFronti = Set(era.presidi.values).subtracting([esito.fronte])
+        let altriIntatti = altriFronti.allSatisfy { era.forze(sul: $0) == ora.forze(sul: $0) }
+
+        if mondo {
+            // La riserva che era su questo fronte, contata sui nomi che il regno aveva annotato alla partenza.
+            let suQuesto = era.riservaSulFronte == esito.fronte
+            let riservaPartita = suQuesto ? atomi(era.regno.forze.formazioni.filter { (era.riservaPartita ?? []).contains($0.nome) }) : 0
+            let riservaTornata = Self.atomi(esito.riservaAvversaria ?? .vuote)
+            let presidioPartito = attaccante == .avversario ? 0 : atomi(era.forze(sul: esito.fronte).formazioni
+                .filter { !$0.inPatria && $0.arrivo != .inverno })
+            let conservati = Self.atomi(ora.regno.forze) == Self.atomi(era.regno.forze) - presidioPartito - riservaPartita
+                + Self.atomi(tornati) + riservaTornata
+            // Dove sta ciò che è tornato. Chi ha deciso il fronte attaccando tiene il territorio: se è
+            // l'avversario, la sua riserva lo presidia; se è il giocatore, il presidio che vi era torna riserva.
+            let presidioOra = atomi(ora.forze(sul: esito.fronte).formazioni)
+            let nonPartiti = atomi(era.forze(sul: esito.fronte).formazioni) - presidioPartito
+            var alPostoGiusto = true
+            switch (attaccante, esito.decide(per: attaccante)) {
+            case (.avversario, true): alPostoGiusto = presidioOra == nonPartiti + riservaTornata + Self.atomi(tornati)
+            case (.avversario, false): alPostoGiusto = presidioOra == nonPartiti
+            case (.giocatore, true): alPostoGiusto = presidioOra == 0 && ora.unita(sul: esito.fronte).isEmpty
+            case (.giocatore, false): alPostoGiusto = presidioOra == nonPartiti + Self.atomi(tornati)
+            }
+            // La riserva non è più su questo fronte: è in patria, o è accorsa a un altro fronte APERTO.
+            let riservaLibera = ora.riservaSulFronte != esito.fronte
+                && (ora.riservaSulFronte.map { dopo.fronteAperto(su: $0) != nil } ?? true)
+            return conservati && altriIntatti && presidiati && alPostoGiusto && riservaLibera
+                ? [] : [.ritornoAvversarioNonConservato]
+        }
+
         // Chi era partito per quel fronte. Fino alla build 36: il presidio di primavera. Dalla seconda
         // edizione delle regole (incarico 37), che l'esito dichiara portando la riserva: anche le reclute
         // d'estate e d'autunno del presidio, e la riserva in armi che il governo ha chiamato.
@@ -212,9 +278,6 @@ public struct SondaInvariantiRegno: Sendable {
         var partiti = era.forze(sul: esito.fronte).formazioni
             .filter { !$0.inPatria && (seconda ? $0.arrivo != .inverno : ($0.arrivo == nil || $0.arrivo == .primavera)) }
             .reduce(0) { $0 + $1.atomiTotali }
-        func dellaRiserva(_ regno: RegnoAvversario) -> [FormazioneDelRegno] {
-            regno.regno.forze.formazioni.filter { regno.presidi[$0.nome] == nil && $0.inPatria }
-        }
         var tornatiInTutto = Self.atomi(tornati)
         if let riserva = esito.riservaAvversaria {
             partiti += dellaRiserva(era).filter { $0.categoria.eArmata && ($0.arrivo == nil || $0.arrivo == .primavera) }
@@ -222,11 +285,6 @@ public struct SondaInvariantiRegno: Sendable {
             tornatiInTutto += Self.atomi(riserva)
         }
         let conservati = Self.atomi(ora.regno.forze) == Self.atomi(era.regno.forze) - partiti + tornatiInTutto
-        let altriFronti = Set(era.presidi.values).subtracting([esito.fronte])
-        let altriIntatti = altriFronti.allSatisfy { era.forze(sul: $0) == ora.forze(sul: $0) }
-        // Ogni unità presidia un fronte, oppure è della riserva: tenuta in patria, senza un fronte.
-        let presidiati = Set(ora.regno.forze.formazioni.map(\.nome))
-            == Set(ora.presidi.keys).union(dellaRiserva(ora).map(\.nome))
         // La riserva che torna resta riserva: nessuna sua formazione presidia un fronte dopo il rientro.
         let riservaIntatta = !seconda
             || dellaRiserva(ora).reduce(0) { $0 + $1.atomiTotali }
@@ -336,6 +394,29 @@ public struct SondaInvariantiRegno: Sendable {
         case primavera(quotaRiporto: Scalato, entrata: Riserve)
         /// La scelta di chi parte: l'unità e dove va.
         case destinazione(unita: IdentificatoreDati, alFronte: Bool)
+        /// L'apertura di un fronte su un territorio, alla giornata data (progetto d'insieme §4.3.1; incarico 38).
+        case aperturaDelFronte(territorio: IdentificatoreDati, giorno: Int)
+        /// La chiamata dalla patria di un'unità su un fronte aperto (progetto d'insieme §5.2).
+        case chiamata(unita: IdentificatoreDati, fronte: IdentificatoreDati)
+    }
+
+    /// Le formazioni senza il fronte su cui sono: ciò che di esse non cambia quando partono o sono chiamate.
+    static func senzaFronte(_ forze: ForzeDelRegno) -> [FormazioneDelRegno] {
+        forze.formazioni.map { formazione in
+            var nuda = formazione
+            nuda.fronte = nil
+            return nuda
+        }
+    }
+
+    /// Vero se l'esito è una vittoria di quella parte che decide il fronte, ricontato qui: per presa, per
+    /// annientamento, o — per chi difende — perché l'altra parte ha richiamato l'esercito (01 §5.18.2).
+    static func decide(_ esito: EsitoCampagna, per parte: Parte) -> Bool {
+        guard esito.vincitore == parte else { return false }
+        switch esito.modo {
+        case .presa, .annientamento, .richiamo: return true
+        case .inverno: return false
+        }
     }
 
     /// Quanti atomi contano le forze: la misura con cui si confronta partenza e rientro. Qui, e non
@@ -365,43 +446,110 @@ public struct SondaInvariantiRegno: Sendable {
         return conto
     }
 
+    /// `valori` sono quelli del regno, per le regole del mondo (incarico 38): quando dichiarano il mondo la
+    /// sonda controlla anche i fronti dell'anno, i territori e l'entrata che ne discende. Senza, controlla il
+    /// regno con una campagna per anno, com'era.
     public func controlla(prima: StatoRegno, dopo: StatoRegno, passo: Passo,
-                          giornateOperative: Int) -> [Violazione] {
+                          giornateOperative: Int, valori: ValoriRegno? = nil) -> [Violazione] {
         var v: [Violazione] = []
+        let mondo = valori?.mondo
         for risorsa in Risorsa.allCases where dopo.riserve[risorsa] < 0 { v.append(.saldoNegativo(risorsa)) }
         if let stazione = dopo.momento.stazione,
            !(1...MomentoDellAnno.stazioniInvernali).contains(stazione) { v.append(.stazioneFuoriPasso) }
         // I nomi sono unici, in ogni momento (01 §5.6.0.4).
         let nomiDopo = dopo.forze.formazioni.map(\.nome)
         if Set(nomiDopo).count != nomiDopo.count { v.append(.nomeDuplicato) }
+        // Chi è su un fronte è su un fronte APERTO, in ogni momento; e d'inverno nessuno è su un fronte.
+        let apertiDopo = Set(dopo.frontiAperti.map(\.territorio))
+        if dopo.forze.formazioni.contains(where: { $0.fronte.map { !apertiDopo.contains($0) } ?? false }) {
+            v.append(.formazioneSuUnFronteChiuso)
+        }
 
         switch passo {
-        case .aperturaDellaCampagna:
+        case .aperturaDellaCampagna, .aperturaDelFronte:
             if dopo.anno != prima.anno { v.append(.annoFuoriPasso) }
-            if prima.campagna != .nonAperta || dopo.campagna.fronteAperto == nil || dopo.momento.eInverno {
+            // Un fronte in più, e non d'inverno. Senza il mondo l'anno ha una campagna sola.
+            if dopo.frontiDellAnno.count != prima.frontiDellAnno.count + 1 || dopo.momento.eInverno
+                || Array(dopo.frontiDellAnno.prefix(prima.frontiDellAnno.count)) != prima.frontiDellAnno {
                 v.append(.campagnaFuoriPasso)
             }
-            if dopo.forze != prima.forze { v.append(.forzeCambiateFuoriTempo) }
+            if mondo == nil, prima.campagna != .nonAperta || dopo.campagna.fronteAperto == nil { v.append(.campagnaFuoriPasso) }
+            let nuovo = dopo.frontiDellAnno.last
+            if let mondo, let nuovo, let valori {
+                // Le regole dell'apertura, ricontate qui (progetto d'insieme §4.3.1).
+                let giaRaggiunta = prima.frontiDellAnno.reduce(1) { max($0, $1.esito.map { $0.giornate + 1 } ?? $1.giornoDiApertura) }
+                let territorio = valori.fronti.first { $0.identificatore == nuovo.territorio }
+                let siArriva = territorio.map { ($0.accesso ?? []).isEmpty || ($0.accesso ?? []).contains { (prima.territoriPresi ?? []).contains($0) } } ?? false
+                if nuovo.attaccante != .giocatore || (prima.territoriPresi ?? []).contains(nuovo.territorio)
+                    || prima.frontiDellAnno.contains(where: { $0.territorio == nuovo.territorio }) || !siArriva
+                    || dopo.frontiAperti.count > mondo.frontiApertiMassimi
+                    || nuovo.giornoDiApertura < giaRaggiunta || nuovo.giornoDiApertura > giornateOperative {
+                    v.append(.fronteFuoriRegola)
+                }
+                if case .aperturaDelFronte(let voluto, let giorno) = passo,
+                   voluto != nuovo.territorio || giorno != nuovo.giornoDiApertura { v.append(.fronteFuoriRegola) }
+            }
+            // Le forze sono quelle di prima: chi partiva è ora su quel fronte, e nient'altro è cambiato. Se il
+            // territorio non aveva difesa nessuno è partito.
+            if Self.senzaFronte(dopo.forze) != Self.senzaFronte(prima.forze) { v.append(.forzeCambiateFuoriTempo) }
+            if let nuovo {
+                let partiti = Set(dopo.forze.formazioni.filter { $0.fronte == nuovo.territorio }.map(\.nome))
+                let attesi = nuovo.esito?.senzaDifesa == true ? [] : Set(prima.forze.formazioni
+                    .filter { !$0.inPatria && $0.arrivo != .inverno && $0.fronte == nil }.map(\.nome))
+                let altrove = dopo.forze.formazioni.filter { $0.fronte != nuovo.territorio }.map { [$0.nome, $0.fronte ?? ""] }
+                    != prima.forze.formazioni.filter { !attesi.contains($0.nome) }.map { [$0.nome, $0.fronte ?? ""] }
+                if partiti != attesi || altrove { v.append(.forzeCambiateFuoriTempo) }
+            }
             if dopo.riserve != prima.riserve { v.append(contentsOf: Risorsa.allCases
                 .filter { dopo.riserve[$0] != prima.riserve[$0] }.map { .spesaNonConservata($0) }) }
 
+        case .chiamata(let unita, let fronte):
+            if dopo.anno != prima.anno || dopo.momento != prima.momento { v.append(.annoFuoriPasso) }
+            let chiamata = prima.forze.formazioni.first { $0.nome == unita }
+            let attese = prima.forze.formazioni.map { formazione -> FormazioneDelRegno in
+                var nuova = formazione
+                if formazione.nome == unita { nuova.fronte = fronte }
+                return nuova
+            }
+            if dopo.riserve != prima.riserve || dopo.lavori != prima.lavori || dopo.frontiDellAnno != prima.frontiDellAnno
+                || dopo.forze.formazioni != attese || chiamata?.fronte != nil || chiamata?.arrivo != nil
+                || !apertiDopo.contains(fronte) {
+                v.append(.chiamataFuoriRegola)
+            }
+
         case .rientroDallaCampagna(let esito):
             if dopo.anno != prima.anno { v.append(.annoFuoriPasso) }
-            if prima.campagna.fronteAperto != esito.fronte || dopo.campagna.esito != esito {
+            let aperto = prima.frontiDellAnno.first { $0.territorio == esito.fronte && $0.esito == nil }
+            if aperto == nil || !dopo.frontiDellAnno.contains(where: { $0.territorio == esito.fronte && $0.esito == esito })
+                || dopo.frontiDellAnno.count != prima.frontiDellAnno.count {
                 v.append(.campagnaFuoriPasso)
             }
             if Self.atomi(dopo.forze) > Self.atomi(prima.forze) { v.append(.rientroMaggioreDellaPartenza) }
-            // Chi non era partito resta identico; di chi era partito resta ciò che il fronte
-            // restituisce, e nient'altro.
-            let rimaste = prima.forze.formazioni.filter { !$0.parteConLaCampagna }
+            // Chi non era su quel fronte resta identico; di chi vi era resta ciò che il fronte restituisce,
+            // e nient'altro. Chi rientra è di nuovo in patria; e vi è tenuto, se lo era quando è stato chiamato.
+            let rimaste = prima.forze.formazioni.filter { $0.fronte != esito.fronte }
             for formazione in rimaste where !dopo.forze.formazioni.contains(formazione) {
                 v.append(.formazioneInPatriaCambiata)
             }
-            let ammesse = Set(rimaste).union(esito.superstiti.formazioni)
-            if dopo.forze.formazioni.contains(where: { !ammesse.contains($0) })
+            func spoglia(_ formazione: FormazioneDelRegno) -> FormazioneDelRegno {
+                FormazioneDelRegno(nome: formazione.nome, categoria: formazione.categoria,
+                                   composizione: formazione.composizione, arrivo: formazione.arrivo)
+            }
+            let tornate = dopo.forze.formazioni.filter { !rimaste.contains($0) }
+            if Set(tornate.map(spoglia)) != Set(esito.superstiti.formazioni.map(spoglia))
+                || tornate.contains(where: { $0.fronte != nil })
                 || dopo.forze.formazioni.count != rimaste.count + esito.superstiti.formazioni.count {
                 v.append(.forzeCambiateFuoriTempo)
             }
+            for tornata in tornate {
+                let era = prima.forze.formazioni.first { $0.nome == tornata.nome }
+                let superstite = esito.superstiti.formazioni.first { $0.nome == tornata.nome }
+                if tornata.inPatria != ((era?.inPatria ?? false) || (superstite?.inPatria ?? false)) {
+                    v.append(.formazioneInPatriaCambiata)
+                }
+            }
+            // Le giornate dell'esito stanno fra quella con cui il fronte si è aperto e l'ultima dell'anno.
+            if let aperto, esito.giornate < aperto.giornoDiApertura { v.append(.esitoIncoerente) }
             // Le formazioni che c'erano e che ci sono ancora conservano l'ordine in cui il regno le
             // teneva: è l'ordine in cui il giocatore le legge e in cui partono.
             let noti = Set(prima.forze.formazioni.map(\.nome))
@@ -427,7 +575,40 @@ public struct SondaInvariantiRegno: Sendable {
         case .arrivoDellInverno(let entrata, let mantenimento):
             if dopo.anno != prima.anno { v.append(.annoFuoriPasso) }
             if prima.momento.eInverno || dopo.momento.stazione != 1 { v.append(.stazioneFuoriPasso) }
-            if prima.campagna.fronteAperto != nil || dopo.campagna != prima.campagna { v.append(.campagnaFuoriPasso) }
+            if !prima.frontiAperti.isEmpty || dopo.frontiDellAnno != prima.frontiDellAnno { v.append(.campagnaFuoriPasso) }
+            if mondo != nil, let valori {
+                // I TERRITORI (progetto d'insieme §4.4), ricontati qui sui fronti dell'anno: chi attaccava e ha
+                // deciso il fronte ha il territorio; presa la capitale, tutti.
+                var attesi = prima.territoriPresi ?? []
+                for fronte in prima.frontiDellAnno {
+                    guard let esito = fronte.esito, Self.decide(esito, per: fronte.attaccante) else { continue }
+                    if fronte.attaccante == .giocatore {
+                        if !attesi.contains(fronte.territorio) { attesi.append(fronte.territorio) }
+                    } else {
+                        attesi.removeAll { $0 == fronte.territorio }
+                    }
+                }
+                let capitale = valori.fronti.first { $0.genere == .capitale }?.identificatore
+                let caduta = capitale.map(attesi.contains) ?? false
+                if caduta { attesi = valori.fronti.map(\.identificatore) }
+                if Set(attesi) != Set(dopo.territoriPresi ?? []) || (dopo.territoriPresi ?? []).count != Set(dopo.territoriPresi ?? []).count
+                    || (caduta && dopo.regnoAvversario != nil && dopo.regnoAvversario?.vinto != true) {
+                    v.append(.territoriFuoriRegola)
+                }
+                // L'ENTRATA (01 §5.5.1.6.1): la rendita della patria e dei territori di ADESSO, più un premio per
+                // ogni battaglia vinta sui fronti dell'anno; troncamento per difetto (00 §13.5).
+                for risorsa in Risorsa.allCases {
+                    let base = Int64(valori.renditaAnnua[risorsa.rawValue] ?? 0)
+                    var attesa = base
+                    for territorio in dopo.territoriPresi ?? [] {
+                        attesa += Int64(valori.fronti.first { $0.identificatore == territorio }?.rendita?[risorsa.rawValue] ?? 0)
+                    }
+                    for fronte in prima.frontiDellAnno {
+                        attesa += (valori.premioBattagliaVinta.grezzo * base * Int64(fronte.esito?.battaglieVinte ?? 0)) / Scalato.fattore
+                    }
+                    if Int64(entrata[risorsa]) != attesa { v.append(.entrataFuoriRegola); break }
+                }
+            }
             // Il bilancio dell'inizio dell'inverno, risorsa per risorsa. Per ciò che il mantenimento
             // non tocca — tutto fuorché il denaro (01 §4.14.1.1) — il saldo è quello di prima più
             // l'entrata, e un prelievo dichiarato su una di quelle risorse è già una violazione. Per
@@ -496,7 +677,15 @@ public struct SondaInvariantiRegno: Sendable {
             if prima.momento.stazione != MomentoDellAnno.stazioniInvernali || dopo.momento.eInverno {
                 v.append(.stazioneFuoriPasso)
             }
-            if dopo.campagna != .nonAperta { v.append(.campagnaFuoriPasso) }
+            // Con la primavera l'anno non ha fronti; col mondo ne può avere uno, che l'avversario ha appena
+            // aperto contro un territorio del regno (progetto d'insieme §5.2): alla prima giornata, ancora aperto.
+            if mondo == nil {
+                if dopo.campagna != .nonAperta { v.append(.campagnaFuoriPasso) }
+            } else if dopo.frontiDellAnno.count > 1 || dopo.frontiDellAnno.contains(where: {
+                $0.attaccante != .avversario || $0.giornoDiApertura != 1 || $0.esito != nil
+                    || !(dopo.territoriPresi ?? []).contains($0.territorio) }) {
+                v.append(.fronteFuoriRegola)
+            }
             if !dopo.lavori.isEmpty { v.append(.lavoriFuoriTempo) }
             for risorsa in Risorsa.allCases {
                 // La quota dell'entrata, ricalcolata qui con la sola aritmetica dei documenti:
@@ -788,6 +977,9 @@ public struct BancoRegno: Sendable {
     /// Gioca `anni` anni dallo stato iniziale. Il fronte dell'anno ruota con il seme, sicché ogni
     /// partita li percorre tutti. Si ferma prima se una campagna non si conclude al banco, oppure se
     /// il regno resta senza forze e senza di che reclutarne.
+    /// Il motivo con cui si registra fermo l'anno in cui il fronte aperto dall'avversario non si è concluso.
+    static let contrattaccoFermo = "contrattacco_non_concluso"
+
     public func gioca(anni: Int, condotta: MisuraFrequenzaBattaglie.Condotta, seme: UInt64) throws -> [Anno] {
         var stato = try motoreRegno.statoIniziale()
         let giornateOperative = motoreRegno.valori.giornateOperative
@@ -801,7 +993,7 @@ public struct BancoRegno: Sendable {
             /// Misura le notizie di un arrivo: quella giocata, e le quattro configurazioni. La
             /// ricognizione è «di quella campagna» e vale soltanto per il fronte dell'anno; le torri
             /// stanno su un fronte e valgono per ogni fronte (01 §5.14.6).
-            func misuraLeNotizie(arrivo: Int, avversario: RegnoAvversario) -> [NotiziaMisurata] {
+            func misuraLeNotizie(arrivo: Int, avversario: RegnoAvversario, tenuti: [IdentificatoreDati]) -> [NotiziaMisurata] {
                 var misurate: [NotiziaMisurata] = []
                 func misurata(_ notizia: Notizia, _ configurazione: String) -> NotiziaMisurata {
                     NotiziaMisurata(fronte: notizia.fronte, combattuto: notizia.fronte == fronteDellAnno,
@@ -809,13 +1001,14 @@ public struct BancoRegno: Sendable {
                                     livello: notizia.livello, minimo: notizia.misura.minimo,
                                     massimo: notizia.misura.massimo, unitaMinimo: notizia.unita?.minimo,
                                     unitaMassimo: notizia.unita?.massimo,
-                                    allora: motoreRegno.consistenzaNota(di: avversario, sul: notizia.fronte).misura,
+                                    allora: motoreRegno.consistenzaNota(di: avversario, sul: notizia.fronte, territori: tenuti).misura,
                                     vero: -1, unitaVere: -1)
                 }
-                let fronti = motoreRegno.valori.fronti.map(\.identificatore)
+                // Le notizie dicono i territori che il regno avversario tiene (progetto d'insieme §5.2; incarico 38).
+                let fronti = tenuti
                 var giocate: [Notizia] = []
                 for fronte in fronti {
-                    let giocata = motoreRegno.notizia(su: avversario, fronte: fronte, arrivo: arrivo)
+                    let giocata = motoreRegno.notizia(su: avversario, fronte: fronte, arrivo: arrivo, territori: tenuti)
                     giocate.append(giocata)
                     misurate.append(misurata(giocata, "giocata"))
                     for configurazione in Self.configurazioniDelleNotizie {
@@ -824,7 +1017,7 @@ public struct BancoRegno: Sendable {
                         conoscenza.ricognizione = fronte == fronteDellAnno ? configurazione.ricognizione : 0
                         conoscenza.torri = configurazione.torri
                         ipotetico.conoscenza[fronte] = conoscenza
-                        misurate.append(misurata(motoreRegno.notizia(su: ipotetico, fronte: fronte, arrivo: arrivo),
+                        misurate.append(misurata(motoreRegno.notizia(su: ipotetico, fronte: fronte, arrivo: arrivo, territori: tenuti),
                                                  configurazione.nome))
                     }
                 }
@@ -836,7 +1029,7 @@ public struct BancoRegno: Sendable {
             }
             func sorveglia(_ prima: StatoRegno, _ passo: SondaInvariantiRegno.Passo) {
                 violazioni.formUnion(sonda.controlla(prima: prima, dopo: stato, passo: passo,
-                                                     giornateOperative: giornateOperative)
+                                                     giornateOperative: giornateOperative, valori: motoreRegno.valori)
                     .map(SondaInvariantiRegno.codice(di:)))
             }
             /// Applica il comando del giocatore e poi, se ha aperto una schermata dell'inverno, gli ordini
@@ -852,7 +1045,9 @@ public struct BancoRegno: Sendable {
                     // muovesse; le altre, com'è adesso.
                     let quando = arrivo == Notizia.arrivoDiPrimavera ? primaDelComando : stato
                     if let avversario = quando.regnoAvversario {
-                        notizieDellInverno.append(contentsOf: misuraLeNotizie(arrivo: arrivo, avversario: avversario))
+                        notizieDellInverno.append(contentsOf: misuraLeNotizie(
+                            arrivo: arrivo, avversario: avversario,
+                            tenuti: motoreRegno.territoriAvversari(quando).map(\.identificatore)))
                     }
                 }
                 if motoreRegno.apreUnaSchermata(comando, dopo: stato) {
@@ -879,7 +1074,11 @@ public struct BancoRegno: Sendable {
                 .filter { $0.parteConLaCampagna && ($0.arrivo == .estate || $0.arrivo == .autunno) }.count
 
             // 1. La campagna dell'anno, se il regno ha di che condurla.
-            let fronti = motoreRegno.valori.fronti
+            // Col mondo (incarico 38) il giro è sui territori che si possono attaccare adesso: i confini, e poi
+            // ciò a cui si arriva da quelli presi. Se nessuno si può attaccare, il giro è su tutti, e l'anno
+            // resta senza campagna.
+            let attaccabili = motoreRegno.territoriAttaccabili(stato)
+            let fronti = attaccabili.isEmpty ? motoreRegno.valori.fronti : attaccabili
             let fronte = fronti[(stato.anno - 1 + Int(seme % UInt64(fronti.count))) % fronti.count]
             fronteDellAnno = fronte.identificatore
             let atomiPartiti = SondaInvariantiRegno.atomi(stato.forze)
@@ -985,12 +1184,57 @@ public struct BancoRegno: Sendable {
                 gruppiAvversariRientrati = rientratiDalFronte.filter { $0.parte == .avversario }.count
                 atomiAvversariRientratiInPatria = rientratiDalFronte.filter { $0.parte == .avversario }
                     .reduce(0) { $0 + $1.atomi }
-                violazioni.formUnion(sonda.controllaIlRitornoAvversario(prima: prima, dopo: stato, esito: esito)
+                violazioni.formUnion(sonda.controllaIlRitornoAvversario(prima: prima, dopo: stato, esito: esito,
+                                                                        valori: motoreRegno.valori)
                     .map(SondaInvariantiRegno.codice(di:)))
                 atomiAvversariRientrati = esito.superstitiAvversari.map(SondaInvariantiRegno.atomi) ?? 0
                 esitoCampagna = esito
                 conclusione = esito.modo.rawValue
                 giornate = esito.giornate
+            }
+            // 1 bis. I FRONTI CHE L'AVVERSARIO HA APERTO contro un territorio preso (progetto d'insieme §5.2;
+            // incarico 38). Questo banco gioca il regno con una campagna per anno e NON DIFENDE — le difese le
+            // gioca il motore delle corse —: il fronte scorre senza gruppi del giocatore fino alla sua
+            // conclusione, e l'esito torna in patria. Senza, l'inverno non arriverebbe: un fronte è aperto.
+            for contrattacco in stato.frontiAperti where contrattacco.attaccante == .avversario {
+                guard let voce = motoreRegno.valori.fronte(contrattacco.territorio) else { continue }
+                let scenario = try PonteRegnoCampagna.scenario(delFronte: MotoreRegno.base(del: voce),
+                                                               fronte: contrattacco.territorio, regno: stato,
+                                                               valoriRegno: motoreRegno.valori, valori: valoriCampagna)
+                let (partita, statoCampagna) = try misura.giocaConStato(
+                    scenario: scenario, formato: contrattacco.territorio, condotta: condotta,
+                    seme: seme &+ UInt64(stato.anno) &* 2_000_003, limiteGiornate: giornateOperative + 1)
+                violazioni.formUnion(partita.violazioni)
+                guard let esito = PonteRegnoCampagna.esito(da: statoCampagna, fronte: contrattacco.territorio,
+                                                           assetti: motoreRegno.valori.assetti) else {
+                    violazioni.insert(Self.contrattaccoFermo)
+                    continue
+                }
+                let prima = stato
+                _ = motoreRegno.applicaEsito(esito, in: &stato)
+                sorveglia(prima, .rientroDallaCampagna(esito))
+                violazioni.formUnion(sonda.controllaIlRitornoAvversario(prima: prima, dopo: stato, esito: esito,
+                                                                        valori: motoreRegno.valori)
+                    .map(SondaInvariantiRegno.codice(di:)))
+            }
+            // Se un fronte non si è concluso l'anno non può proseguire: lo si registra fermo.
+            guard stato.frontiAperti.isEmpty else {
+                var fermo = Anno(
+                    seme: seme, condotta: condotta, anno: stato.anno, fronte: fronte.identificatore,
+                    conclusione: "ferma", vincitore: nil, giornate: giornate, battaglie: battaglie,
+                    vinte: vinte, perse: perse, vinteSenzaPerdite: vinteSenzaPerdite,
+                    perseSenzaPerdite: perseSenzaPerdite, uscitePerStallo: uscitePerStallo,
+                    senzaColpi: senzaColpi, atomiPartiti: atomiPartiti, atomiRientrati: 0,
+                    formazioniPartite: formazioniPartite, formazioniRientrate: 0, entrata: [:],
+                    leveOrdinate: 0, atomiReclutati: 0, mantenimento: 0, repartiSciolti: 0,
+                    miglioramentiOrdinati: 0, mantenimentiOrdinati: 0, formazioniDiReclute: 0,
+                    arriviACampagnaAperta: arriviACampagnaAperta, tenuteInPatria: tenuteInPatria,
+                    riportato: [:], violazioni: violazioni.sorted(), motivoFerma: Self.contrattaccoFermo,
+                    proposteAvversarieRespinte: respinte, primaPropostaRespinta: primaRespinta, diagnosi: nil)
+                fermo.cercateDalGiocatore = cercate.giocatore; fermo.cercateDallAvversario = cercate.avversario
+                fermo.cercateDaEntrambi = cercate.entrambi
+                giocati.append(fermo)
+                return giocati
             }
             let atomiRientrati = SondaInvariantiRegno.atomi(stato.forze)
             let formazioniRientrate = stato.forze.numeroDiUnita
