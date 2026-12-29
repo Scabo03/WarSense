@@ -67,9 +67,10 @@ final class RegniAvversariTest: XCTestCase {
         XCTAssertTrue(avversario.regno.registro.isEmpty)
         // Le sue forze sono quelle che i valori del regno dichiarano: quindici formazioni, tre per territorio —
         // i tre confini, la selva, la capitale (incarico 38) —, ciascuna a presidio del proprio; e la RISERVA,
-        // che non presidia alcun fronte ed è tenuta in patria (progetto d'insieme §5.2; incarico 37).
-        XCTAssertEqual(avversario.regno.forze.formazioni.count, 16)
-        XCTAssertEqual(avversario.riserva.formazioni.count, 1)
+        // che non presidia alcun fronte ed è tenuta in patria (progetto d'insieme §5.2; incarico 37). La riserva
+        // è in due formazioni, il corpo e la guardia del campo (incarico 38): gli stessi trentasei atomi.
+        XCTAssertEqual(avversario.regno.forze.formazioni.count, 17)
+        XCTAssertEqual(avversario.riserva.formazioni.count, 2)
         XCTAssertEqual(avversario.riserva.consistenzaInArmi.misura, 36)
         XCTAssertTrue(avversario.riserva.formazioni.allSatisfy(\.inPatria))
         XCTAssertEqual(Set(avversario.presidi.keys),
@@ -406,11 +407,11 @@ final class RegniAvversariTest: XCTestCase {
         XCTAssertEqual(avversario.regno.campagna, .nonAperta)
         XCTAssertTrue(avversario.regno.lavori.isEmpty)
         XCTAssertTrue(avversario.conoscenza.isEmpty)
-        XCTAssertEqual(avversario.regno.forze.formazioni.count, 17, "le sedici con cui comincia e una formazione di reclute, quella di primavera")
+        XCTAssertEqual(avversario.regno.forze.formazioni.count, 18, "le diciassette con cui comincia e una formazione di reclute, quella di primavera")
         XCTAssertEqual(Set(avversario.presidi.keys),
                        Set(avversario.regno.forze.nomiDelleUnita).subtracting(avversario.riserva.nomiDelleUnita),
                        "ogni unità presidia un fronte, oppure è della riserva")
-        XCTAssertEqual(avversario.riserva.formazioni.count, 2, "le reclute vanno alla riserva, che è sotto la sua quota")
+        XCTAssertEqual(avversario.riserva.formazioni.count, 3, "le reclute vanno alla riserva, che è sotto la sua quota")
         // Il riporto vale anche per lui (01 §5.5.1.4).
         let tetto = motore.tettoDelRiporto(entrata: motore.renditaAvversaria(stato))
         XCTAssertTrue(Risorsa.allCases.allSatisfy { avversario.regno.riserve[$0] <= tetto[$0] })
