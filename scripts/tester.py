@@ -43,7 +43,7 @@ Uso:
   python3 scripts/tester.py <cartella del pilota> [anni=2] [primo_fronte=guado|istmo|pianura_lunga]
                             [giornate=90] [turni=40] [rapido=si|no] [modo=assalto|senza_guardia|attesa|difesa]
                             [ordini_fino_a=N] [difficolta=facile|media|difficile] [secondo_fronte=mai|dopo|insieme]
-                            [difendi=si|no] [cambia_difficolta=facile|media|difficile]
+                            [difendi=si|no] [cambia_difficolta=facile|media|difficile] [fino_al_blocco=si|no]
 `cambia_difficolta=L`: nel primo inverno cambia la difficoltà del regno al livello L, dal comando della patria.
 `ordini_fino_a=N`: dalla giornata N+1 il tester non dà più ordini e chiude ogni giornata col comando «Chiudi la
 giornata», come chi aspetta o difende e non ha altro da ordinare (il passo sempre possibile, 01 §5.6.0.6); una
@@ -79,6 +79,9 @@ DIFFICOLTA = OPZIONI.get("difficolta", "media")
 CAMBIA_DIFFICOLTA = OPZIONI.get("cambia_difficolta")
 SECONDO_FRONTE = OPZIONI.get("secondo_fronte", "mai")
 DIFENDI = OPZIONI.get("difendi", "si") != "no"
+# Con `fino_al_blocco=si` la partita finisce al primo blocco del calendario: serve a riascoltare, in pochi minuti,
+# l'avviso e il blocco di due fronti aperti insieme.
+FINO_AL_BLOCCO = OPZIONI.get("fino_al_blocco", "no") == "si"
 if DIFFICOLTA not in LIVELLI or CAMBIA_DIFFICOLTA not in LIVELLI + (None,):
     sys.exit(f"tester: livello di difficoltà sconosciuto; i livelli sono: {', '.join(LIVELLI)}")
 if SECONDO_FRONTE not in ("mai", "dopo", "insieme"):
@@ -519,6 +522,11 @@ def giornata(anno, giorno):
         gruppo = gruppi[casella]
         ultimo = indice == len(in_attesa) - 1
         _, voci = apri_pannello(casella)
+        if any(v.startswith(BLOCCATO) for v in voci):
+            # Il pannello dice che il fronte è bloccato dal calendario: nessun ordine, e si porta avanti l'altro.
+            fermo = next(v for v in voci if v.startswith(BLOCCATO))
+            chiudi_pannello(voci)
+            return dict(esito="bloccato", sentito=fermo)
         bloccato = next((v for v in voci if v.startswith("Nessun ordine possibile")), None)
         if P_APRI in voci or bloccato:
             m = re.search(r"in riga (\d+), casella (\d+)", bloccato or "")
@@ -1066,6 +1074,8 @@ def gioca(anno, fronte, giorno):
         esito = g["esito"]
         if esito == "conclusa":
             return "concluso", giorno
+        if esito == "bloccato":
+            return bloccato(g.get("sentito") or "")
         if esito == "senza_mappa":
             # Davanti alla mappa c'è qualcosa che il tester non si aspettava: lo dice, e prova a toglierlo.
             ferme += 1
@@ -1219,6 +1229,9 @@ def anno_di_guerra(anno):
                 if apri(PRIMO_FRONTE if anno == 1 and not propri else None) and propri:
                     CONTI["secondi_fronti_aperti"] += 1
         elif esito == "bloccato":
+            if FINO_AL_BLOCCO:
+                diario("partita_ferma", anno=anno, dove="al primo blocco del calendario, come chiesto")
+                return False
             if not esci_dal_fronte(anno, fronte):
                 return False
             aperti[fronte] = giorno

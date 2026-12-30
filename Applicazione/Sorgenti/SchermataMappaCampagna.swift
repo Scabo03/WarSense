@@ -545,6 +545,13 @@ final class SchermataMappaCampagna: UIViewController {
     private func motivoDelBlocco(per gruppo: Gruppo, costruttore: CostruttoreAnnunciCampagna) -> String? {
         let motivo = partita.motore.valida(.presidio(gruppo: gruppo.id), parte: .giocatore,
                                            stato: costruttore.stato).motivo
+        // SUL FRONTE BLOCCATO DAL CALENDARIO (01 §5.6.9.1; incarico 38) nessun ordine è possibile, e il pannello
+        // lo dice con la frase del blocco — la ragione, e quale fronte portare avanti —: senza, si apriva con la
+        // sola voce di chiusura, e chi ascolta non distingueva il blocco da un guasto (02 §6.5.4.2).
+        if motivo == .fronteBloccato {
+            return scarto.map { testi.frase("campagna.bloccato_all_ingresso", $0.giornate, $0.indietro).testo }
+                ?? testi.termine(MotivoNonValidoCampagna.fronteBloccato.rawValue).testo
+        }
         guard motivo == .battagliaInSospeso,
               costruttore.stato.battagliaInSospeso(su: gruppo.posizione) == nil,
               let prima = costruttore.vista.informazioneDiStato.battaglieInSospeso.first else { return nil }
@@ -711,11 +718,13 @@ final class SchermataMappaCampagna: UIViewController {
     /// l'ultima battaglia alla conclusione quando i due esiti sono opposti (S33k; incarico 37).
     private func riporta(_ esito: EsitoInCampagna, di battaglia: BattagliaInSospeso) async {
         var eventi: [EventoCampagna] = []
+        let giornoPrima = statoCorrente?.giorno
         do { eventi = try await partita.concludiBattaglia(battaglia, esito: esito) }
         catch { }
         await ricaricaStato()
         Fuoco.sposta(a: elementi[esito.posizione(di: .giocatore) ?? battaglia.casella], perche: .schermataAperta)
         partita.segnala(eventi)
+        await dichiaraLoScartoSeLaGiornataEAvanzata(da: giornoPrima)
     }
 
     /// Offre le CASELLE DI RIPIEGAMENTO, ciascuna come voce a sé in una frase compatta, e attende la
@@ -748,6 +757,7 @@ final class SchermataMappaCampagna: UIViewController {
     // MARK: - Comandi
 
     private func eseguiComando(_ comando: ComandoCampagna) async {
+        let giornoPrima = statoCorrente?.giorno
         do {
             let esito = try await partita.esegui(comando)
             if case .nonValido(let motivo) = esito {
@@ -761,6 +771,17 @@ final class SchermataMappaCampagna: UIViewController {
             }
         } catch { }
         await ricaricaStato()
+        await dichiaraLoScartoSeLaGiornataEAvanzata(da: giornoPrima)
+    }
+
+    /// L'ORDINE CHE CONCLUDE LA GIORNATA LA CHIUDE DA SÉ (01 §5.6.0.6), e una battaglia conclusa può chiuderla:
+    /// il fronte va avanti come col comando di chiusura, e se si avvicina al limite, o lo tocca, lo dice in
+    /// coda ai fatti della giornata. Fino all'incarico 38 l'avviso e il blocco li dichiarava soltanto il
+    /// comando «Chiudi la giornata»: chi chiudeva le giornate dando gli ordini — è il modo ordinario — non
+    /// sentiva né l'uno né l'altro, e trovava il fronte fermo (partita con VoiceOver dell'incarico 38).
+    private func dichiaraLoScartoSeLaGiornataEAvanzata(da giornoPrima: Int?) async {
+        guard let giornoPrima, let ora = statoCorrente?.giorno, ora > giornoPrima else { return }
+        await dichiaraLoScarto(sempre: false)
     }
 
     @objc private func annulla() {

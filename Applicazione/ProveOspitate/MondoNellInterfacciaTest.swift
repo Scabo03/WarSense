@@ -183,19 +183,38 @@ final class MondoNellInterfacciaTest: XCTestCase {
         try await Task.sleep(nanoseconds: 300_000_000)
         XCTAssertFalse(ambiente.segnali.annunciPronunciati.contains { $0.testo.contains("si blocca") || $0.testo.hasPrefix("Fronte bloccato") },
                        "lontano dal limite la mappa non parla dello scarto: \(ambiente.segnali.annunciPronunciati.map(\.testo))")
+        // Da qui le giornate si chiudono con l'ORDINE dato all'ultimo gruppo, che le chiude da sé (01 §5.6.0.6): è
+        // il modo ordinario, e l'avviso e il blocco si sentono lo stesso, in coda ai fatti della giornata. Fino
+        // all'incarico 38 li dichiarava soltanto il comando di chiusura (partita con VoiceOver: non si sentivano).
+        let falco = try XCTUnwrap(istmo.statoPerProva?.gruppi(di: .giocatore).first)
         for avanti in (scarto - avviso)..<scarto {
             ambiente.segnali.azzeraAnnunciPronunciati()
-            try await chiudi(istmo, finoA: avanti + 1)
+            await istmo.eseguiPerProva(.presidio(gruppo: falco.id))
+            XCTAssertEqual(istmo.statoPerProva?.giorno, avanti + 1, "l'ordine dell'unico gruppo chiude la giornata")
             let atteso = "Questo fronte è avanti di \(avanti) giornate sul fronte del guado: a \(scarto) si blocca"
             try await attendi("l'avviso a \(avanti) giornate") { ambiente.segnali.annunciPronunciati.contains { $0.testo == atteso } }
+            let detti = ambiente.segnali.annunciPronunciati.map(\.testo)
+            XCTAssertLessThan(try XCTUnwrap(detti.firstIndex { $0.contains("comincia il giorno \(avanti + 1)") }, "\(detti)"),
+                              try XCTUnwrap(detti.firstIndex(of: atteso)), "l'avviso segue la chiusura della giornata: \(detti)")
         }
         ambiente.segnali.azzeraAnnunciPronunciati()
-        try await chiudi(istmo, finoA: scarto + 1)
+        await istmo.eseguiPerProva(.presidio(gruppo: falco.id))
+        XCTAssertEqual(istmo.statoPerProva?.giorno, scarto + 1)
         let blocco = "Fronte bloccato: è avanti di \(scarto) giornate sul fronte del guado, che è rimasto indietro. "
             + "Porta avanti quello, e questo si sblocca"
         try await attendi("il blocco si dichiara") { ambiente.segnali.annunciPronunciati.contains { $0.testo == blocco } }
         XCTAssertEqual(istmo.statoPerProva?.eBloccato, true)
         XCTAssertEqual(istmo.scartoPerProva?.bloccato, true)
+        // Sul fronte bloccato il pannello di un gruppo non offre ordini, e DICE PERCHÉ: la frase del blocco. Si
+        // apriva con la sola voce di chiusura (partita con VoiceOver dell'incarico 38).
+        let casella = try XCTUnwrap(istmo.elementiPerProva[falco.posizione])
+        XCTAssertTrue(casella.accessibilityActivate())
+        try await attendi("si apre il pannello del gruppo") { istmo.presentedViewController is PannelloAzioni }
+        let pannello = try XCTUnwrap(istmo.presentedViewController as? PannelloAzioni)
+        XCTAssertEqual(pannello.messaggio, blocco)
+        XCTAssertEqual(pannello.voci.map(\.titolo), ["Chiudi il pannello"], "nessun ordine, e la sola uscita")
+        pannello.dismiss(animated: false)
+        try await attendi("il pannello si chiude") { istmo.presentedViewController == nil }
         // Bloccato: la giornata non si chiude, e il rifiuto dice la ragione — non è un malfunzionamento (02 §6.5.4.2).
         ambiente.segnali.azzeraAnnunciPronunciati()
         istmo.chiudiGiornataPerProva()
