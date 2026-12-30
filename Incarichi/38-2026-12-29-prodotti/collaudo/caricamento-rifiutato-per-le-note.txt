@@ -1,0 +1,14 @@
+== Controllo preventivo: il ramo principale è spinto sul remoto ==
+  principale locale e origin/principale coincidono: si procede
+== Controllo preventivo: la versione non torna mai indietro ==
+versione da caricare: 1.1.0; più alta già presente: 1.1.0 — si procede
+== Numero di build: massimo su tutto l'account più uno ==
+massimo: 37 -> nuovo: 38
+== Controllo preventivo: i documenti consegnati ==
+note-di-rilascio.txt → i tester, allegata alla build su TestFlight (whatsNew)
+  lunghezza: note-di-rilascio.txt, 3334 caratteri su 4000
+RIFIUTATO: «note-di-rilascio.txt» è più vecchio dell'ultimo commit che ha toccato il codice.
+  documento: 0d3a225
+  codice:    853badd
+Rileggilo contro il comportamento attuale e committalo nella stessa modifica. È il controllo che avrebbe impedito tutti e tre gli episodi noti: nessuno era un errore di misura, tutti erano affermazioni divenute false sotto un documento che nessuno rileggeva.
+uscita: 1
