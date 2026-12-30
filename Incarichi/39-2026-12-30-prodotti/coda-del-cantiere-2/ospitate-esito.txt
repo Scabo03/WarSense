@@ -1,0 +1,20 @@
+Prove ospitate, l'intero bersaglio WarSenseTest meno le 144 sessioni complete (come il collaudo): xcodebuild test … -only-testing:WarSenseTest -skip-testing:WarSenseTest/SessioniPerInterfacciaTest/test_00_3_9_ogni_configurazione_completa_giocata_al_dito -jobs 4, su «WarSense iPhone Air · 3» (iOS 27.2) — commit 8f383c3, 30 dicembre 2026.
+Conti da xcrun xcresulttool get test-results summary:
+{'result': 'Passed', 'totalTestCount': 181, 'passedTests': 181, 'failedTests': 0, 'skippedTests': 0}
+uscita=0 secondi=239
+
+Le classi nuove o toccate (righe dell'uscita di xcodebuild):
+Test Case '-[WarSenseTest.MosseDellUfficialeInterfacciaTest test_00_15_un_fronte_nato_prima_non_dice_le_mosse]' passed (0.373 seconds).
+Test Case '-[WarSenseTest.MosseDellUfficialeInterfacciaTest test_01_14_5_la_mossa_dell_ufficiale_si_sente_col_suo_senso_e_sta_nel_registro]' passed (0.330 seconds).
+Test Case '-[WarSenseTest.MosseDellUfficialeInterfacciaTest test_01_14_5_la_presentazione_vale_per_ogni_fronte_con_un_ufficiale_e_tace_senza]' passed (2.239 seconds).
+Test Case '-[WarSenseTest.MosseDellUfficialeInterfacciaTest test_01_14_5_prima_della_battaglia_l_ufficiale_e_presentato_dopo_l_annuncio_d_apertura]' passed (1.078 seconds).
+Test Case '-[WarSenseTest.PatriaTest test_incarico_39_le_voci_d_avvio_dei_fronti_di_prova_dicono_fronte]' passed (0.069 seconds).
+Test Case '-[WarSenseTest.RotoreDeiFrontiAttiviTest test_02_7_3_col_fronte_unico_il_rotore_lo_dice_e_le_campagne_di_prova_non_lo_hanno]' passed (1.033 seconds).
+Test Case '-[WarSenseTest.RotoreDeiFrontiAttiviTest test_02_7_3_il_rotore_dei_fronti_attivi_porta_al_fronte_successivo_non_bloccato]' passed (3.730 seconds).
+
+Ciò che le prove hanno stampato di sentito (gli annunci consegnati al punto dei segnali, non la voce di VoiceOver):
+MOSSE-DELL-UFFICIALE sentita: «Ardan fa marciare una formazione sul tuo quartier generale: è in riga 3, casella 5»
+MOSSE-DELL-UFFICIALE nel registro: «Giorno 1: Ardan fa marciare una formazione sul tuo quartier generale, ed è in riga 3, casella 5»
+MOSSE-DELL-UFFICIALE presentazione: «Battaglia su WarSense, 10 righe per 10 celle. Il campo è campo aperto» poi «Comanda l'avversario Ardan, ufficiale intraprendente. È la prima battaglia su questo fronte»
+ROTORE-DEI-FRONTI dall'istmo al guado: ["Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 5", "Anno 1, primavera, mancano 89 giornate all\'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l\'avversario Ardan, ufficiale intraprendente"]
+ROTORE-DEI-FRONTI dal guado, con l'istmo bloccato: ["Nessun fronte in cui passare: ogni altro fronte aperto è bloccato"]

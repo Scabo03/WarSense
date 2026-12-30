@@ -1,0 +1,20 @@
+La coda d'interfaccia del cantiere 2 (incarico 39), costruita sul ramo incarico-39-interfaccia da un sotto-agente
+in un albero di lavoro proprio: S36b (le mosse dell'ufficiale dette col loro senso e la sua presentazione prima
+della battaglia), S36g (il rotore dei fronti attivi), S36a (le voci d'avvio).
+
+pacchetto-esito.txt     le prove del pacchetto per intero, una corsa (swift test -j 4)
+ospitate-esito.txt      l'intero bersaglio delle prove ospitate meno le 144 sessioni complete, una corsa, e ciò che
+                        le prove nuove hanno stampato di sentito
+interfaccia-esito.txt   le quattro classi di prove d'interfaccia che attivano le voci d'avvio per etichetta
+
+I cancelli visti fallire di proposito stanno in ../cancelli-visti-fallire/ (sette file).
+
+Ciò che NON è stato fatto qui, perché lo fa la sessione principale a lavoro fuso: il collaudo completo, la corsa
+delle sessioni complete, il bilanciamento, le partite del tester con VoiceOver. Nessuna delle frasi nuove è stata
+ascoltata dalla voce di VoiceOver: le prove leggono gli annunci consegnati al punto dei segnali
+(PuntoSegnali.annunciPronunciati). Il gesto del rotore non è stato guidato dal vivo: la prova chiama la ricerca del
+rotore, un livello sotto il gesto.
+
+Una corsa avviata per errore e fermata: la prima corsa dell'intero bersaglio ospitato non escludeva
+test_00_3_9 (le 144 sessioni complete, che il collaudo esclude); è stata fermata con scripts/corse.py dopo undici
+minuti, a 158 prove passate e nessuna fallita, e rifatta con l'esclusione.
