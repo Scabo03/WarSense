@@ -1,0 +1,155 @@
+== Controllo preventivo: il ramo principale è spinto sul remoto ==
+  principale locale e origin/principale coincidono: si procede
+== Controllo preventivo: la versione non torna mai indietro ==
+versione da caricare: 1.1.0; più alta già presente: 1.1.0 — si procede
+== Numero di build: massimo su tutto l'account più uno ==
+massimo: 37 -> nuovo: 38
+== Controllo preventivo: i documenti consegnati ==
+note-di-rilascio.txt → i tester, allegata alla build su TestFlight (whatsNew)
+  lunghezza: note-di-rilascio.txt, 3542 caratteri su 4000
+  freschezza: documento 6614350, codice 853badd
+nota-per-il-titolare-*.md → il titolare, letta prima di provare la build
+  vocabolario: 77 nomi citati, tutti esposti dal codice
+  misure: nessuna dichiarata
+  cifre: nessun numero non dichiarato nel corpo
+  prove a mano: nessuna prova chiesta al titolare
+  freschezza: documento 1ea22fd, codice 853badd
+i documenti consegnati reggono a tutti i controlli: si procede
+== Controllo preventivo: registro delle build e App Store Connect ==
+registro e App Store Connect concordano: 37 build, la più alta è la 37
+== Controllo preventivo: freschezza della corsa separata delle sessioni complete ==
+corsa separata delle sessioni complete: esito «successo», girata su b56b674, codice a 853badd (data 2026-12-30T01:22:43Z)
+== Collaudo COMPLETO prima del caricamento (pacchetto, ospitate, interfaccia) ==
+== 0/3 Cancello dei simboli d'archetipo (biiezione archetipi <-> simboli, RDA-97) ==
+Simboli d'archetipo: biiezione verificata su 9 archetipi (cavalleria_manovrata, cavalleria_ricognizione, fanteria_leggera, fanteria_pesante, guardia_elite, macchina_assedio, macchina_tiro, piattaforma_trainata, tiratori)
+== 0b/3 Cancello delle impronte dei Contenuti (RDA-105) ==
+Impronte dei Contenuti coerenti col manifest.
+== 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfaccia (incarico 30) ==
+simulatore dedicato: WarSense iPhone Air (iOS 27.2) 0E969D9F-FAD2-48E1-8955-1D712AAB3BBC
+  VoiceOver spento sul simulatore 0E969D9F-FAD2-48E1-8955-1D712AAB3BBC
+== 0d/3 Cancello delle deleghe: nessun documento che prescrive lascia una scelta al titolare (incarico 36) ==
+deleghe: nessuna scelta lasciata al titolare in 21 documenti
+== 0e/3 Cancello dei traguardi: la linea di base del bilanciamento sta nelle fasce dichiarate (incarico 37) ==
+traguardi: 31 letti su linea-di-base, 19 raggiunti, 12 da raggiungere, 0 rifiuti
+scritto /Users/lucascabini/Developer/WarSense/Bilanciamento/linea-di-base/traguardi.md
+[… il collaudo completo rieseguito dallo script: 824 prove del pacchetto passate e 6 saltate, 191 ospitate e d'interfaccia passate; uscita integrale omessa, uguale per forma a collaudo-completo-finale.txt …]
+== Conteggio delle prove ospitate e d'interfaccia, dall'esecutore ==
+  esecutore (xcresulttool summary): 191 prove eseguite fra ospitate e interfaccia — 191 passate, 0 fallite, 0 saltate; esito Passed
+    per bersaglio: WarSenseTest = 174
+    per bersaglio: WarSenseUITest = 17
+== Collaudo completo: tutto verde ==
+== Generazione del progetto e archivio ==
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/lucascabini/Developer/WarSense/Applicazione/WarSense.xcodeproj
+2026-12-30 03:10:36.069 xcodebuild[89933:6879746] [MT] IDESchemeActionsInvocationRecord: Device <DVTiPhonePlaceholder: 0x7843ca6800 (Any iOS Device | undefined_arch)> is missing operatingSystemVersion, operatingSystemVersionWithBuildNumber.
+error: the following command failed with exit code 0 but produced no further output
+SwiftCompile normal arm64 (in target 'Motore' from project 'WarSense' at path '/Users/lucascabini/Developer/WarSense/Codice/Package.swift')
+/Users/lucascabini/Developer/WarSense/Codice/Sources/Motore/PonteRegnoCampagna.swift:141:13: warning: initialization of immutable value 'griglia' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+139 |         }
+140 |         let mappa = MappaCampagna(definizione: definizione, formato: formato)
+141 |         let griglia = mappa.griglia
+    |             `- warning: initialization of immutable value 'griglia' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+142 | 
+143 |         func dichiarata(_ categoria: CategoriaFormazione) -> (String, Int?, Int?, Int?) {
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+error: the following command failed with exit code 0 but produced no further output
+SwiftCompile normal arm64 (in target 'WarSense' from project 'WarSense' at path '/Users/lucascabini/Developer/WarSense/Applicazione/WarSense.xcodeproj')
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/Impaginazione.swift:52:15: warning: 'traitCollectionDidChange' was deprecated in iOS 17.0: Use the trait change registration APIs declared in the UITraitChangeObservable protocol [#DeprecatedDeclaration]
+ 50 | 
+ 51 |     override func traitCollectionDidChange(_ precedente: UITraitCollection?) {
+ 52 |         super.traitCollectionDidChange(precedente)
+    |               `- warning: 'traitCollectionDidChange' was deprecated in iOS 17.0: Use the trait change registration APIs declared in the UITraitChangeObservable protocol [#DeprecatedDeclaration]
+ 53 |         if precedente?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+ 54 |             invalidateIntrinsicContentSize()
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCampagna.swift:94:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 92 |         try? FileManager.default.removeItem(at: Self.cartellaCampagna)
+ 93 |         var generatore = SystemRandomNumberGenerator()
+ 94 |         self.sessione = try await SessioneCampagna(
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 95 |             nuova: scenario, valori: ambiente.valori,
+ 96 |             valoriCampagna: ambiente.valoriCampagna,
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCampagna.swift:114:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+112 |         self.cartella = Self.cartellaCampagna
+113 |         self.ritorno = .inizio
+114 |         self.sessione = try await SessioneCampagna(riprendi: Self.cartellaCampagna,
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+115 |                                                    valori: ambiente.valori,
+116 |                                                    valoriCampagna: ambiente.valoriCampagna)
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCorrente.swift:52:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 50 |         let scenario = try Self.scenarioDiProva()
+ 51 |         var generatore = SystemRandomNumberGenerator()
+ 52 |         self.sessione = try await SessioneBattaglia(
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 53 |             nuova: scenario, valori: ambiente.valori, versioneTesti: ambiente.testi.versione,
+ 54 |             cartella: Self.cartellaScontroDiProva,
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCorrente.swift:65:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 63 |         self.chiaveCongedo = "resoconto.torna"
+ 64 |         self.motore = MotoreBattaglia(valori: ambiente.valori)
+ 65 |         self.sessione = try await SessioneBattaglia(riprendi: Self.cartellaScontroDiProva,
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 66 |                                                     valori: ambiente.valori)
+ 67 |         let scenario = await sessione.fondazione.scenario
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCorrente.swift:83:33: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 81 |         let giornale = cartella.appendingPathComponent("giornale.jsonl")
+ 82 |         if FileManager.default.fileExists(atPath: giornale.path) {
+ 83 |             self.sessione = try await SessioneBattaglia(riprendi: cartella, valori: ambiente.valori)
+    |                                 `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 84 |             let ripreso = await sessione.fondazione.scenario
+ 85 |             self.tattico = Self.tattico(per: ripreso, motore: motore, valori: ambiente.valori)
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCorrente.swift:88:33: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 86 |         } else {
+ 87 |             var generatore = SystemRandomNumberGenerator()
+ 88 |             self.sessione = try await SessioneBattaglia(
+    |                                 `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 89 |                 nuova: scenario, valori: ambiente.valori, versioneTesti: ambiente.testi.versione,
+ 90 |                 cartella: cartella, seme: generatore.next(), identificatore: identificatore)
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaRegno.swift:51:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 49 |         try? FileManager.default.removeItem(at: Self.cartellaRegno)
+ 50 |         var generatore = SystemRandomNumberGenerator()
+ 51 |         self.sessione = try await SessioneRegno(
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 52 |             nuovo: ambiente.valoriRegno, fronti: fronti, versioneValori: ambiente.valori.versioneEffettiva,
+ 53 |             versioneTesti: ambiente.testi.versione, cartella: Self.cartellaRegno,
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaRegno.swift:62:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 60 |         let fronti = Self.scenariDeiFronti(ambiente)
+ 61 |         self.motore = MotoreRegno(valori: ambiente.valoriRegno, fronti: fronti)
+ 62 |         self.sessione = try await SessioneRegno(
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 63 |             riprendi: Self.cartellaRegno, valori: ambiente.valoriRegno, fronti: fronti,
+ 64 |             versioneValori: ambiente.valori.versioneEffettiva,
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaRegno.swift:162:44: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+160 |                 var nata = false
+161 |                 if FileManager.default.fileExists(atPath: cartella.appendingPathComponent("giornale.jsonl").path) {
+162 |                     sessioneCampagna = try await SessioneCampagna(riprendi: cartella, valori: ambiente.valori,
+    |                                            `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+163 |                                                                   valoriCampagna: ambiente.valoriCampagna)
+164 |                 } else {
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/TesseraDeck.swift:130:15: warning: 'traitCollectionDidChange' was deprecated in iOS 17.0: Use the trait change registration APIs declared in the UITraitChangeObservable protocol [#DeprecatedDeclaration]
+128 | 
+129 |     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+130 |         super.traitCollectionDidChange(previousTraitCollection)
+    |               `- warning: 'traitCollectionDidChange' was deprecated in iOS 17.0: Use the trait change registration APIs declared in the UITraitChangeObservable protocol [#DeprecatedDeclaration]
+131 |         aggiornaAspetto()
+132 |     }
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[#UnnecessaryEffectMarker]: <https://docs.swift.org/compiler/documentation/diagnostics/unnecessary-effect-marker>
+== Esportazione firmata ==
+Exported WarSense to: /Users/lucascabini/Developer/WarSense/Applicazione/build/esportazione
+== Caricamento su TestFlight ==
+Running altool at path '/Applications/Xcode.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+2026-12-30 03:18:29.713 ERROR: [ContentDelivery.Uploader.7BBAC792C0] Failed to create URL for 'CDUploaderStateInfoResumeFilePath'. The file doesn’t exist. (4) The file doesn’t exist.
+2026-12-30 03:18:29.715  INFO: [ContentDelivery.Uploader.7BBAC792C0] 
+==========================================
+UPLOAD SUCCEEDED with no errors
+Delivery UUID: cea63f09-0a13-4106-870d-ba83375922c0
+Transferred 3075295 bytes in 5.632 seconds (546.01KB/s, 4.368Mbps)
+==========================================
+No errors uploading archive at '/Users/lucascabini/Developer/WarSense/Applicazione/build/esportazione/WarSense.ipa'.
+== Nota di rilascio (attende l'elaborazione della build) ==
+nota allegata alla build 38
+== Registrazione della build nel registro ==
+build 38 registrata in build-caricate.md
+== Fatto: build 38 caricata ==
+uscita: 0
