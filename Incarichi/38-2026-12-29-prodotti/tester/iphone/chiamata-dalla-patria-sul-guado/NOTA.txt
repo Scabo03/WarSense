@@ -1,0 +1,6 @@
+Partita breve sulla build del commit d70f26d: una formazione tenuta in patria, il fronte del guado aperto con le
+altre, la formazione CHIAMATA dalla schermata delle campagne, le giornate del viaggio giocate fino all'arrivo, e la
+partita finisce lì (`chiama_e_ferma=si`). Con VoiceOver: «Corvo è chiamato sul fronte del guado: arriva al quartier
+generale fra 5 giornate.»; la riga del fronte nelle campagne e l'informazione di stato della mappa dicono «In viaggio
+dalla patria: Corvo, che vi arriva al giorno 6»; alla sesta giornata, in coda a «Giornata conclusa: comincia il
+giorno 6», «Corvo è arrivato dalla patria in riga 8, casella 6».

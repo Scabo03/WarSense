@@ -1,0 +1,21 @@
+QUESTA PARTITA VALE FINO ALLA SECONDA SCHERMATA DEL PRIMO INVERNO (00:48:36 del diario).
+
+Che cosa è successo. Alla seconda schermata dell'inverno il tester ha ordinato una leva; la riga del lavoro ordinato ha
+spinto «Prosegui alla schermata 3 di 4» appena sotto la finestra dell'iPad. Il pilota, che non tocca ciò che è fuori
+dalla finestra, ha provato a portarvi il fuoco di VoiceOver scorrendo gli elementi: 46 passi, senza sentirlo, e ha
+dichiarato «coperto da "fuori dalla finestra" anche dopo avervi portato il fuoco: non toccato» (esito 898 del pilota).
+In quel minuto la sessione aveva lanciato il collaudo completo, che compilava il pacchetto con tutti i processori
+(carico medio 39 su 15 processori): il cammino del fuoco si dichiarava fermo alla prima pronuncia ripetuta, e a
+simulatore affaticato VoiceOver ripete. Il tester di allora non controllava che l'inverno fosse avanzato: ha creduto
+di essere in primavera, ha scritto tre BLOCCHI «notizie non annunciate» che NON sono un difetto del gioco (le notizie
+non c'erano perché la schermata non era cambiata), e ha chiuso la partita non potendo aprire un fronte d'inverno.
+
+Che cosa si è corretto: il pilota dichiara il fuoco fermo alla terza pronuncia uguale e conserva il cammino
+nell'esito; il tester riprova per la via ordinaria un comando non toccato, e si ferma con un BLOCCO «l'inverno non
+avanza» se la data non cambia; il collaudo non si lancia più mentre una partita gira. La partita è stata rigiocata:
+ipad/senza-guardia-sulla-pianura-lunga-facile.
+
+Ciò che di questa partita resta buono: la scelta della difficoltà, la patria e la schermata delle campagne lette per
+intero, il fronte sulla pianura lunga vinto al ventesimo giorno, la dichiarazione col territorio, l'annuncio
+dell'inverno con l'entrata (265 monete: 200 della patria, 45 del territorio, 20 del premio di una battaglia vinta),
+il cambio di difficoltà.

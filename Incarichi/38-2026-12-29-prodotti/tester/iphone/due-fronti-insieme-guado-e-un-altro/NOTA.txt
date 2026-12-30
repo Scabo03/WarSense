@@ -1,0 +1,14 @@
+QUESTA PARTITA È STATA FERMATA DA CHI LA CONDUCEVA alle 01:49, alla giornata 15 del fronte dell'istmo, dopo la
+conclusione del fronte del guado (con `ferma-tester.py`, che ferma il solo tester: il lanciatore ha spento VoiceOver
+e il simulatore). Aveva mostrato ciò per cui era stata lanciata: una formazione tenuta in patria, il primo fronte
+aperto con le altre, il secondo aperto con lei, il secondo giocato fino al BLOCCO del calendario (giornata 15,
+quattordici avanti sul guado), il primo portato avanti e vinto alla giornata 22, il rientro nel secondo. Le restavano
+settantacinque giornate di un solo gruppo fermo sul proprio quartier generale davanti a un ufficiale prudente: nessuna
+informazione in più, e l'iPhone serviva alla partita di conferma sulla build corretta.
+
+Che cosa questa partita ha fatto scoprire, e che è stato corretto DOPO di lei (commit d70f26d):
+- l'avviso dello scarto (giornate 12, 13, 14) e la dichiarazione del blocco (giornata 15) NON si sono sentiti: li
+  dichiarava soltanto il comando «Chiudi la giornata», e qui le giornate le chiudeva l'ordine dato all'unico gruppo;
+- alla giornata 15 il pannello di Corvo si è aperto con la sola voce «Chiudi il pannello», senza dire perché (è il
+  BLOCCO «pannello senza ordini» del diario); il blocco si è sentito soltanto tentando di chiudere la giornata.
+La partita di conferma è iphone/due-fronti-insieme-fino-al-blocco.

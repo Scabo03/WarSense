@@ -1,0 +1,1 @@
+2026-12-30 01:50:20 tester «due-fronti-insieme-guado-e-un-altro» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=1 primo_fronte=guado modo=assalto secondo_fronte=insieme difficolta=media»: avvio 27 s, partita 2488 s, chiusura 39 s (date +%s); VoiceOver spento: sì

@@ -1,0 +1,1 @@
+2026-12-30 01:59:12 tester «due-fronti-insieme-fino-al-blocco» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=1 primo_fronte=pianura_lunga modo=assalto secondo_fronte=insieme difficolta=difficile fino_al_blocco=si»: avvio 34 s, partita 436 s, chiusura 26 s (date +%s); VoiceOver spento: sì

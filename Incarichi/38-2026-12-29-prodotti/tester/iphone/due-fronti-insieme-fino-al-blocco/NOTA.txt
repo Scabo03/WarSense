@@ -1,0 +1,7 @@
+Partita breve di CONFERMA, sulla build del commit d70f26d (con la correzione dell'avviso e del blocco): due fronti
+aperti insieme, il secondo giocato con un solo gruppo finché il calendario lo blocca, e la partita finisce lì
+(`fino_al_blocco=si`). Con VoiceOver si sentono, in coda a «Giornata conclusa: comincia il giorno N», i tre avvisi
+(«Questo fronte è avanti di 11, 12, 13 giornate sul fronte della pianura lunga: a 14 si blocca») e poi «Fronte
+bloccato: è avanti di 14 giornate sul fronte della pianura lunga, che è rimasto indietro. Porta avanti quello, e
+questo si sblocca». Nella partita di prima (due-fronti-insieme-guado-e-un-altro) nessuno dei quattro si era sentito.
+Il pannello del gruppo sul fronte bloccato non è stato aperto qui: lo prova `MondoNellInterfacciaTest`.

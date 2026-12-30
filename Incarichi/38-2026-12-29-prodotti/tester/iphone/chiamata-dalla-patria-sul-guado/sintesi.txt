@@ -1,0 +1,44 @@
+== iphone/chiamata-dalla-patria-sul-guado ==
+lancio: 2026-12-30 02:10:55 tester «chiamata-dalla-patria-sul-guado» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=1 primo_fronte=guado modo=assalto secondo_fronte=insieme chiama_e_ferma=si difficolta=media»: avvio 25 s, partita 510 s, chiusura 22 s (date +%s); VoiceOver spento: sì
+diario: 42 righe, dalle 02:02:08 alle 02:10:33; partita finita dal tester: sì
+[02:02:08] «Nuovo regno» chiede la difficoltà; sentito: WarSense | Con quale difficoltà? | Con quale difficoltà?
+      voce: Difficoltà facile: il regno avversario riceve 80 centesimi della rendita dei suoi territori
+      voce: Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori
+      voce: Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori
+      scelta: media
+[02:02:53] anno 1: la patria, letta per intero: Patria / Anno 1, primavera / Nessun fronte aperto quest'anno / Riserve / monete di bronzo: 20 / uomini: 2 / metalli: 3 / materiale da costruzione: 3 / animali: 1 / Forze / Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte / Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col … / Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Part… / Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte …
+[02:02:58] anno 1: destinazione di Corvo: «Corvo resta in patria. | Torna all'inizio»; riga: Corvo, gruppo armato: 6 atomi di fanteria leggera. Resta in patria
+[02:03:02] anno 1: destinazione di Cervo: «Cervo resta in patria.»; riga: Cervo, formazione non armata: 4 atomi di fanteria leggera. Resta in patria
+[02:03:41] anno 1: la schermata delle campagne; stato col tocco magico: «Campagna contro il regno avversario. Nessun fronte aperto»; letta per intero:
+      Campagne
+      Campagna contro il regno avversario. Nessun fronte aperto
+      Fronti dell'anno
+      Nessun fronte aperto
+      Apri un fronte
+      Territori
+      Il territorio del guado è dell'avversario, e lo comanda Ardan, intraprendente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio dell'istmo è dell'avversario, e lo comanda Velko, prudente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio della pianura lunga è dell'avversario, e lo comanda Tisa, irruente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio della selva è dell'avversario, e lo comanda Odran, intraprendente. Rendita: monete di bronzo 55, uomini 7, metalli 8, materiale da costruzione 8, animali 3. Non lo puoi ancora attaccare: prima va preso il territorio del guado, il territorio dell'istmo o il territorio della pianura lunga
+      Il territorio della capitale è dell'avversario, e lo comanda Sevra, prudente. Rendita: monete di bronzo 90, uomini 11, metalli 14, materiale da costruzione 14, animali 5. Non lo puoi ancora attaccare: prima va preso il territorio della selva
+      Torna in patria
+[02:03:45] anno 1: scelta del territorio (chiesto): guado
+      voce: Il territorio del guado, mappa 8 per 8. Lo comanda Ardan, intraprendente
+      voce: Il territorio dell'istmo, mappa 6 per 6. Lo comanda Velko, prudente
+      voce: Il territorio della pianura lunga, mappa 10 per 10. Lo comanda Tisa, irruente
+[02:03:56] anno 1: fronte aperto, guado: «riga 7, casella 5, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera, strada battuta»
+[02:04:07] anno 1: stato all'apertura: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 3. Comanda l'avversario Ardan, ufficiale intraprendente»
+[02:04:45] anno 1: esce dal fronte guado: «Torna alle campagne | Entra nel fronte del guado | Torna alle campagne Button | Entra nel fronte del guado»; fronti: Aperto il fronte del guado: primavera, giorno 1 di 90. 2 gruppi da muovere
+[02:04:58] anno 1: chiamata sul fronte guado: Corvo, gruppo armato: 6 atomi di fanteria leggera. Resta in patria; sentito: «Corvo è chiamato sul fronte del guado: arriva al quartier generale fra 5 giornate. | Chiama una formazione sul fronte del guado | Chiama una formazione sul fronte del guado»; riga del fronte: Aperto il fronte del guado: primavera, giorno 1 di 90. 2 gruppi da muovere. In viaggio dalla patria: Corvo, che vi arriva al giorno 6
+[02:05:16] anno 1: entra nel fronte guado: «Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 5 | riga 7, casella 5, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera, strada battuta | Chiama una formazione sul fronte del guado»; stato: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Ha agito 1 gruppo su 3. In viaggio dalla patria: Corvo, che vi arriva al giorno 6. Comanda l'avversario Ardan, ufficiale intraprendente»
+[02:08:35] anno 1: giorno 5: «Corvo è arrivato dalla patria in riga 8, casella 6»
+[02:10:23] anno 1: esce dal fronte guado: «Torna alle campagne | Campagne | Entra nel fronte del guado | Torna alle campagne Button | Campagne Heading | Entra nel fronte del guado»; fronti: Aperto il fronte del guado: primavera, giorno 8 di 90. 4 gruppi da muovere
+[02:10:33] anno 1: in patria: «Torna in patria | Campagne | Torna in patria Button | Campagne»; data: Anno 1, primavera, giorno 8 di 90; fronti: Un fronte aperto / Aperto il fronte del guado: primavera, giorno 8 di 90. 4 gruppi da muovere
+
+battaglie combattute: nessuna
+ciò che le chiusure di giornata hanno fatto sentire, per specie:
+     9 × un proprio gruppo è arrivato
+     7 × giornata conclusa, comincia il giorno seguente
+     1 × una formazione chiamata è arrivata dalla patria
+     1 × formazione avversaria avvistata
+i conti del tester: {"anni_cominciati": 1, "arrivi_dalla_patria_sentiti": 1, "arrivi_sentiti": 7, "attese_senza_una_via": 3, "attivazioni": 76, "attivazioni_rapide": 76, "avvistamenti_sentiti": 1, "chiamate": 1, "comandi_al_pilota": 159, "destinazioni": 2, "esplorazioni": 6, "fronti_aperti": 1, "giornate": 7, "giornate_con_ordini": 7, "ingressi_in_un_fronte": 1, "marce": 9, "marce_confermate_a_voce": 2, "ordini": 20, "passi_di_lato": 1, "riordini": 1, "secondi": 509, "visite_alle_campagne": 1}

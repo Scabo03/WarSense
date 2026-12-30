@@ -1,0 +1,67 @@
+== iphone/due-fronti-insieme-guado-e-un-altro ==
+lancio: 2026-12-30 01:50:20 tester «due-fronti-insieme-guado-e-un-altro» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=1 primo_fronte=guado modo=assalto secondo_fronte=insieme difficolta=media»: avvio 27 s, partita 2488 s, chiusura 39 s (date +%s); VoiceOver spento: sì
+diario: 155 righe, dalle 01:08:17 alle 01:49:38; partita finita dal tester: NO (diario interrotto, o partita in corso)
+[01:08:17] «Nuovo regno» chiede la difficoltà; sentito: WarSense | Con quale difficoltà? | Con quale difficoltà?
+      voce: Difficoltà facile: il regno avversario riceve 80 centesimi della rendita dei suoi territori
+      voce: Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori
+      voce: Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori
+      scelta: media
+[01:09:03] anno 1: la patria, letta per intero: Patria / Anno 1, primavera / Nessun fronte aperto quest'anno / Riserve / monete di bronzo: 20 / uomini: 2 / metalli: 3 / materiale da costruzione: 3 / animali: 1 / Forze / Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte / Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col … / Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Part… / Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte …
+[01:09:07] anno 1: destinazione di Corvo: «Corvo resta in patria. | Torna all'inizio»; riga: Corvo, gruppo armato: 6 atomi di fanteria leggera. Resta in patria
+[01:09:11] anno 1: destinazione di Cervo: «Cervo resta in patria.»; riga: Cervo, formazione non armata: 4 atomi di fanteria leggera. Resta in patria
+[01:09:51] anno 1: la schermata delle campagne; stato col tocco magico: «Campagna contro il regno avversario. Nessun fronte aperto»; letta per intero:
+      Campagne
+      Campagna contro il regno avversario. Nessun fronte aperto
+      Fronti dell'anno
+      Nessun fronte aperto
+      Apri un fronte
+      Territori
+      Il territorio del guado è dell'avversario, e lo comanda Ardan, intraprendente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio dell'istmo è dell'avversario, e lo comanda Velko, prudente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio della pianura lunga è dell'avversario, e lo comanda Tisa, irruente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio della selva è dell'avversario, e lo comanda Odran, intraprendente. Rendita: monete di bronzo 55, uomini 7, metalli 8, materiale da costruzione 8, animali 3. Non lo puoi ancora attaccare: prima va preso il territorio del guado, il territorio dell'istmo o il territorio della pianura lunga
+      Il territorio della capitale è dell'avversario, e lo comanda Sevra, prudente. Rendita: monete di bronzo 90, uomini 11, metalli 14, materiale da costruzione 14, animali 5. Non lo puoi ancora attaccare: prima va preso il territorio della selva
+      Torna in patria
+[01:09:55] anno 1: scelta del territorio (chiesto): guado
+      voce: Il territorio del guado, mappa 8 per 8. Lo comanda Ardan, intraprendente
+      voce: Il territorio dell'istmo, mappa 6 per 6. Lo comanda Velko, prudente
+      voce: Il territorio della pianura lunga, mappa 10 per 10. Lo comanda Tisa, irruente
+[01:10:06] anno 1: fronte aperto, guado: «riga 7, casella 5, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera, strada battuta»
+[01:10:17] anno 1: stato all'apertura: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 3. Comanda l'avversario Ardan, ufficiale intraprendente»
+[01:10:55] anno 1: esce dal fronte guado: «Torna alle campagne | Campagne | Entra nel fronte del guado | Torna alle campagne Button | Campagne Heading | Entra nel fronte del guado»; fronti: Aperto il fronte del guado: primavera, giorno 1 di 90. 2 gruppi da muovere
+[01:11:06] anno 1: in patria: «Torna in patria | Campagne | Torna in patria Button | Campagne»; data: Anno 1, primavera, giorno 1 di 90; fronti: Un fronte aperto / Aperto il fronte del guado: primavera, giorno 1 di 90. 2 gruppi da muovere
+[01:11:09] anno 1: destinazione di Corvo: «Corvo parte col prossimo fronte.»; riga: Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte
+[01:11:19] anno 1: scelta del territorio (il primo che la scelta offre: nessuna notizia): istmo
+      voce: Il territorio dell'istmo, mappa 6 per 6. Lo comanda Velko, prudente
+      voce: Il territorio della pianura lunga, mappa 10 per 10. Lo comanda Tisa, irruente
+[01:11:30] anno 1: fronte aperto, istmo: «riga 6, casella 3, tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera, tuo quartier generale, strada lastricata»
+[01:11:41] anno 1: stato all'apertura: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Il solo gruppo non ha ancora agito. Comanda l'avversario Velko, ufficiale prudente»
+[01:15:37] anno 1: BLOCCO del tester — {"dove": "pannello senza ordini", "giorno": 15, "casella": [6, 3], "gruppo": "Corvo", "voci": ["WarSense", "Azioni per Corvo in riga 6, casella 3", "Chiudi il pannello", "Chiudi il pannello", "Vertical scroll bar, 1 page", "Horizontal scroll bar, 1 page", "Vertical scroll bar, 1 page", "Horizontal scroll bar, 1 page"]}
+[01:15:49] anno 1: FRONTE BLOCCATO, istmo, giorno 15: « | Fronte bloccato: è avanti di 14 giornate sul fronte del guado, che è rimasto indietro. Porta avanti quello, e questo si sblocca»
+[01:15:49] anno 1: il tester lascia la mappa di istmo: bloccato, al giorno 15; fronti aperti {'guado': 1, 'istmo': 2}
+[01:15:58] anno 1: esce dal fronte istmo: «Torna alle campagne | Entra nel fronte dell'istmo | Torna alle campagne Button | Entra nel fronte dell'istmo»; fronti: Aperto il fronte del guado: primavera, giorno 1 di 90. 2 gruppi da muovere. È il fronte più indietro / Aperto il fronte dell'istmo: primavera, giorno 15 di 90. 1 gruppo da muovere. Bloccato: è avanti di 14 giornate sul fronte del guado, che è rimasto indietro
+[01:16:16] anno 1: entra nel fronte guado: «Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 5 | riga 7, casella 5, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera, strada battuta | Entra nel fronte dell'istmo»; stato: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Ha agito 1 gruppo su 3. Comanda l'avversario Ardan, ufficiale intraprendente»
+[01:48:06] anno 1: il tester lascia la mappa di guado: concluso, al giorno 22; fronti aperti {'guado': 1, 'istmo': 15}
+[01:48:28] anno 1: dichiarazione di conclusione, guado:
+      Fronte concluso
+      Vittoria: l'avversario non ha più gruppi armati sul fronte del guado
+      Il territorio del guado è tuo dall'inverno, con la sua rendita
+      Durata: 22 giornate
+      Battaglie vinte: 2. Battaglie perse: 0
+      Rientrano in patria: 3 formazioni
+      Lupo è rientrato in patria con 3 atomi di fanteria pesante, e Falco ne accoglie gli uomini
+      Lupo è rientrato in patria con 1 atomo di fanteria leggera, e resta una formazione a sé, tenuta in patria: nessuna formazione rientrata ha uomini della stessa specie
+      Premi che si aggiungono alla rendita dell'anno: monete di bronzo 40, uomini 4, metalli 6, materiale da costruzione 6, animali 2
+      Torna alle campagne
+[01:48:33] anno 1: di nuovo alle campagne: Campagna contro il regno avversario. Un fronte aperto / Aperto il fronte dell'istmo: primavera, giorno 15 di 90. 1 gruppo da muovere / Vinto il fronte del guado. Il territorio del guado è tuo dall'inverno, con la sua rendita
+[01:48:51] anno 1: entra nel fronte istmo: «Mappa Istmo, 6 righe per 6 caselle. Il tuo quartier generale è in riga 6, casella 3 | riga 6, casella 3, tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera, tuo quartier generale, strada lastricata | Anno 1, primavera, mancano 75 giornate all'inverno. Giorno 15. Il solo gruppo non ha ancora agito. Comanda l'avversario…»; stato: «Anno 1, primavera, mancano 75 giornate all'inverno. Giorno 15. Il solo gruppo non ha ancora agito. Comanda l'avversario Velko, ufficiale prudente»
+
+battaglie combattute: 2 vinte
+ciò che le chiusure di giornata hanno fatto sentire, per specie:
+    37 × giornata conclusa, comincia il giorno seguente
+    20 × un proprio gruppo è arrivato
+     3 × formazione avversaria avvistata
+     2 × rifornimento interrotto
+     2 × battaglia in sospeso
+     1 × rifornimento ripreso
+i conti del tester: {}

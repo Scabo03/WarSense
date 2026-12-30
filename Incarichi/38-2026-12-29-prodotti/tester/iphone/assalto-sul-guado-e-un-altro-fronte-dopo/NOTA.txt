@@ -1,0 +1,10 @@
+Partita di due anni chiesta, uno giocato: nel secondo il gioco ha rifiutato di aprire un fronte — «nessun gruppo
+armato da mandare» —, perché il secondo fronte del primo anno era finito con l'annientamento e in primavera il regno
+aveva soltanto reclute (scostamento S36i). Il tester di allora chiudeva la partita a quel rifiuto, e lo scriveva
+come BLOCCO «la scelta del territorio non si apre»: non è un difetto del tester né un guasto, è la regola del gioco
+com'è oggi. Il tester corretto (commit 1e89c85) lo annota come «apertura_rifiutata», lascia passare l'anno e arriva
+all'inverno.
+
+Questa partita è stata giocata sulla build del commit 5bca714: non ha la correzione del contrattacco (1fd5b57), né
+quella dell'annuncio dell'inverno (61f86a5) — qui «Il territorio del guado è tuo.» è un annuncio a sé, sentito PRIMA
+dell'annuncio dell'inverno; sull'iPad, nella partita ferma al primo inverno, si era sentito DOPO le notizie.

@@ -1,0 +1,1 @@
+2026-12-30 00:51:43 tester «senza-guardia-sulla-pianura-lunga-facile» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=pianura_lunga modo=senza_guardia difficolta=facile cambia_difficolta=difficile»: avvio 53 s, partita 2334 s, chiusura 21 s (date +%s); VoiceOver spento: sì

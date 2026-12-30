@@ -1,0 +1,1 @@
+2026-12-30 02:10:55 tester «chiamata-dalla-patria-sul-guado» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=1 primo_fronte=guado modo=assalto secondo_fronte=insieme chiama_e_ferma=si difficolta=media»: avvio 25 s, partita 510 s, chiusura 22 s (date +%s); VoiceOver spento: sì

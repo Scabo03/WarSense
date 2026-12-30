@@ -1,0 +1,65 @@
+== ipad/senza-guardia-sulla-pianura-lunga-ferma-al-primo-inverno ==
+lancio: 2026-12-30 00:51:43 tester «senza-guardia-sulla-pianura-lunga-facile» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=pianura_lunga modo=senza_guardia difficolta=facile cambia_difficolta=difficile»: avvio 53 s, partita 2334 s, chiusura 21 s (date +%s); VoiceOver spento: sì
+diario: 136 righe, dalle 00:12:33 alle 00:51:22; partita finita dal tester: sì
+[00:12:33] «Nuovo regno» chiede la difficoltà; sentito: WarSense | Con quale difficoltà?
+      voce: Difficoltà facile: il regno avversario riceve 80 centesimi della rendita dei suoi territori
+      voce: Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori
+      voce: Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori
+      scelta: facile
+[00:13:41] anno 1: la patria, letta per intero: Patria / Anno 1, primavera / Nessun fronte aperto quest'anno / Riserve / monete di bronzo: 20 / uomini: 2 / metalli: 3 / materiale da costruzione: 3 / animali: 1 / Forze / Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte / Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col … / Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Part… / Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte …
+[00:13:50] anno 1: destinazione di Cervo: «Cervo resta in patria. | Ridimensiona WarSense In basso a destra Tocca due volte e tieni »; riga: Cervo, formazione non armata: 4 atomi di fanteria leggera. Resta in patria
+[00:14:55] anno 1: la schermata delle campagne; stato col tocco magico: «Campagna contro il regno avversario. Nessun fronte aperto»; letta per intero:
+      Campagne
+      Campagna contro il regno avversario. Nessun fronte aperto
+      Fronti dell'anno
+      Nessun fronte aperto
+      Apri un fronte
+      Territori
+      Il territorio del guado è dell'avversario, e lo comanda Ardan, intraprendente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio dell'istmo è dell'avversario, e lo comanda Velko, prudente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio della pianura lunga è dell'avversario, e lo comanda Tisa, irruente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio della selva è dell'avversario, e lo comanda Odran, intraprendente. Rendita: monete di bronzo 55, uomini 7, metalli 8, materiale da costruzione 8, animali 3. Non lo puoi ancora attaccare: prima va preso il territorio del guado, il territorio dell'istmo o il territorio della pianura lunga
+      Il territorio della capitale è dell'avversario, e lo comanda Sevra, prudente. Rendita: monete di bronzo 90, uomini 11, metalli 14, materiale da costruzione 14, animali 5. Non lo puoi ancora attaccare: prima va preso il territorio della selva
+      Torna in patria
+      Ridimensiona WarSense In basso a destra
+[00:15:03] anno 1: scelta del territorio (chiesto): pianura_lunga
+      voce: Il territorio del guado, mappa 8 per 8. Lo comanda Ardan, intraprendente
+      voce: Il territorio dell'istmo, mappa 6 per 6. Lo comanda Velko, prudente
+      voce: Il territorio della pianura lunga, mappa 10 per 10. Lo comanda Tisa, irruente
+[00:15:18] anno 1: fronte aperto, pianura_lunga: «Mappa Pianura lunga, 10 righe per 10 caselle. Il tuo quartier generale è in riga 10, casella 5»
+[00:15:32] anno 1: stato all'apertura: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l'avversario Tisa, ufficiale irruente»
+[00:45:50] anno 1: il tester lascia la mappa di pianura_lunga: concluso, al giorno 21; fronti aperti {'pianura_lunga': 1}
+[00:46:24] anno 1: dichiarazione di conclusione, pianura_lunga:
+      Fronte concluso
+      Vittoria: il quartier generale avversario sul fronte della pianura lunga è caduto
+      Il territorio della pianura lunga è tuo dall'inverno, con la sua rendita
+      Durata: 20 giornate
+      Battaglie vinte: 1. Battaglie perse: 2
+      Rientrano in patria: 2 formazioni
+      Premi che si aggiungono alla rendita dell'anno: monete di bronzo 20, uomini 2, metalli 3, materiale da costruzione 3, animali 1
+      Torna alle campagne
+      Ridimensiona WarSense In basso a destra
+[00:46:31] anno 1: di nuovo alle campagne: Campagna contro il regno avversario. Nessun fronte aperto / Vinto il fronte della pianura lunga. Il territorio della pianura lunga è tuo dall'inverno, con la sua rendita
+[00:46:37] anno 1: in patria: «Campagne Heading | Campagne»; data: Anno 1, primavera; fronti: Nessun fronte aperto: uno concluso quest'anno
+[00:47:26] anno 1: l'inverno: «Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 265, uomini 31, metalli 40, materiale da costruzione 40, animali 16. Mantenimento dell'esercito: monete di bronzo 34. | Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 16 e 32. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della selva, per voci corse: fra 16 e 32. Sul fronte della capitale, per voci corse: fra 32 e 48. In riserva, per voci corse: fra 16 e 32. | Il territorio della pianura lunga è tuo. | Anno 1, inverno, schermata 1 di 4»
+      territori in patria: ['Territori presi: territorio della pianura lunga']; riserve: ['monete di bronzo: 251', 'uomini: 33', 'metalli: 43', 'materiale da costruzione: 43', 'animali: 17']
+[00:47:57] anno 1: difficoltà cambiata: «Con quale difficoltà? Heading | Difficoltà difficile, dall'entrata del prossimo inverno. | Cambia la difficoltà»; riga in patria: Difficoltà difficile
+[00:49:09] anno 1: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "schermata 3", "sentito": "Patria Heading"}
+[00:49:17] anno 1: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "schermata 4", "sentito": "Patria Heading"}
+[00:50:34] anno 2: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "primavera", "sentito": "Patria Heading"}
+[00:50:35] anno 2: la primavera: «Patria»
+[00:51:22] anno 2: BLOCCO del tester — {"dove": "le campagne non si aprono", "sentito": "Patria Heading", "voci": ["WarSense", "Patria", "Anno 1, inverno, schermata 2 di 4", "Nessun fronte aperto: uno concluso quest'anno", "Riserve", "monete di bronzo: 18", "uomini: 7", "metalli: 15", "materiale da costruzione: 43", "animali: 11", "Forze", "Falco, gruppo armato: 9 atomi di cavalleria manovrata, 18 atomi di fanteria pesante. Parte col prossimo fronte"]}
+
+battaglie combattute: 2 perse, 1 vinte
+ciò che le chiusure di giornata hanno fatto sentire, per specie:
+    19 × giornata conclusa, comincia il giorno seguente
+    11 × un proprio gruppo è arrivato
+     9 × formazione avversaria avvistata
+     5 × rifornimento interrotto
+     3 × battaglia in sospeso
+     3 × arrivi di notizie NON annunciati
+     2 × rifornimento ripreso
+     2 × tieni il quartier generale avversario
+     2 × fronte concluso
+     2 × arrivi di notizie annunciati
+i conti del tester: {"addestramenti_ordinati": 1, "agguati": 1, "anni_cominciati": 2, "anni_finiti": 1, "arrivi_di_notizie": 5, "arrivi_sentiti": 9, "attacchi": 9, "attese_senza_una_via": 3, "attivazioni": 409, "attivazioni_non_riuscite": 4, "attivazioni_rapide": 407, "avvistamenti_sentiti": 9, "battaglie": 3, "battaglie_vinte": 1, "blocchi": 4, "cambi_di_difficolta": 1, "campagne_vinte": 1, "comandi_al_pilota": 911, "destinazioni": 1, "esplorazioni": 20, "fronti_aperti": 1, "giornate": 20, "giornate_con_ordini": 20, "leve_ordinate": 4, "marce": 28, "marce_sul_quartier_generale_avversario": 2, "notizie_annunciate": 2, "ordini": 55, "riordini": 1, "schieramenti": 7, "secondi": 2333, "soste": 4, "tagli_sentiti": 1, "territori_annunciati_propri": 1, "territori_presi": 1, "turni_di_battaglia": 32, "visite_alle_campagne": 1}

@@ -1,0 +1,2 @@
+comandi dati al pilota: 165
+byte degli esiti del pilota: 303502

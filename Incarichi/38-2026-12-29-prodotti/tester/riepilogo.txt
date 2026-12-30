@@ -1,0 +1,40 @@
+IL RIEPILOGO DELLE PARTITE DEL TESTER CON VOICEOVER (incarico 38), da sintesi.py sui diari.
+
+== ipad/senza-guardia-sulla-pianura-lunga-facile ==
+lancio: 2026-12-30 02:08:00 tester «senza-guardia-sulla-pianura-lunga-facile» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=pianura_lunga modo=senza_guardia difficolta=facile cambia_difficolta=difficile»: avvio 37 s, partita 4280 s, chiusura 23 s (date +%s); VoiceOver spento: sì
+diario: 244 righe, dalle 00:56:22 alle 02:07:37; partita finita dal tester: sì
+  anni_finiti 2, fronti_aperti 2, campagne_vinte 2, territori_presi 2, giornate 42, secondi 4279
+
+== ipad/senza-guardia-sulla-pianura-lunga-ferma-al-primo-inverno ==
+lancio: 2026-12-30 00:51:43 tester «senza-guardia-sulla-pianura-lunga-facile» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=pianura_lunga modo=senza_guardia difficolta=facile cambia_difficolta=difficile»: avvio 53 s, partita 2334 s, chiusura 21 s (date +%s); VoiceOver spento: sì
+diario: 136 righe, dalle 00:12:33 alle 00:51:22; partita finita dal tester: sì
+  anni_finiti 1, fronti_aperti 1, campagne_vinte 1, territori_presi 1, giornate 20, blocchi 4, secondi 2333
+  [00:49:09] anno 1: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "schermata 3", "sentito": "Patria Heading"}
+  [00:49:17] anno 1: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "schermata 4", "sentito": "Patria Heading"}
+  [00:50:34] anno 2: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "primavera", "sentito": "Patria Heading"}
+  [00:51:22] anno 2: BLOCCO del tester — {"dove": "le campagne non si aprono", "sentito": "Patria Heading", "voci": ["WarSense", "Patria", "Anno 1, inverno, schermata 2 di 4", "Nessun fronte aperto: uno concluso quest'anno", "Riserve", "monete di bronzo: 18", "uomini: 7", "metalli: 15", "materiale da costruzione: 43", "animali: 11", "Forze", "Falco, gruppo armato: 9 atomi di cavalleria manovrata, 18 atomi di fanteria pesante. Parte col prossimo fronte"]}
+
+== iphone/assalto-sul-guado-e-un-altro-fronte-dopo ==
+lancio: 2026-12-30 01:02:05 tester «assalto-sul-guado-e-un-altro-fronte-dopo» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=2 primo_fronte=guado modo=assalto secondo_fronte=dopo difficolta=media»: avvio 58 s, partita 2953 s, chiusura 24 s (date +%s); VoiceOver spento: sì
+diario: 173 righe, dalle 00:12:32 alle 01:01:41; partita finita dal tester: sì
+  anni_finiti 1, fronti_aperti 2, secondi_fronti_aperti 1, campagne_vinte 1, campagne_perdute 1, territori_presi 1, giornate 28, blocchi 1, secondi 2953
+  [01:01:30] anno 2: BLOCCO del tester — {"dove": "la scelta del territorio non si apre", "sentito": "nessun gruppo armato da mandare", "voci": ["WarSense", "Campagne", "Campagna contro il regno avversario. Nessun fronte aperto", "Fronti dell'anno", "Nessun fronte aperto", "Apri un fronte", "Territori", "Il territorio del guado è tuo. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3", "Il territorio dell'istmo è dell'avversario, e lo comanda Velko, prudente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria", "Il territorio della pianura lunga è dell'avversario, e lo comanda Tisa, irruente. Rendita: monete di bronz…
+
+== iphone/chiamata-dalla-patria-sul-guado ==
+lancio: 2026-12-30 02:10:55 tester «chiamata-dalla-patria-sul-guado» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=1 primo_fronte=guado modo=assalto secondo_fronte=insieme chiama_e_ferma=si difficolta=media»: avvio 25 s, partita 510 s, chiusura 22 s (date +%s); VoiceOver spento: sì
+diario: 42 righe, dalle 02:02:08 alle 02:10:33; partita finita dal tester: sì
+  fronti_aperti 1, chiamate 1, giornate 7, secondi 509
+
+== iphone/due-fronti-insieme-fino-al-blocco ==
+lancio: 2026-12-30 01:59:12 tester «due-fronti-insieme-fino-al-blocco» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=1 primo_fronte=pianura_lunga modo=assalto secondo_fronte=insieme difficolta=difficile fino_al_blocco=si»: avvio 34 s, partita 436 s, chiusura 26 s (date +%s); VoiceOver spento: sì
+diario: 51 righe, dalle 01:51:35 alle 01:58:46; partita finita dal tester: sì
+  fronti_aperti 2, secondi_fronti_aperti 1, blocchi_del_calendario_sentiti 1, avvisi_dello_scarto_sentiti 3, giornate 13, secondi 435
+  [01:58:46] anno 1: FRONTE BLOCCATO, guado, giorno 15: «Corvo presidia in riga 8, casella 5 | riga 8, casella 5, tuo Corvo, in attesa, composta da 6 atomi di fanteria leggera, tuo quartier generale, strada battuta | Giornata conclusa: comincia il giorno 15 | Fronte bloccato: è avanti di 14 giornate sul fronte della pianura lunga, che è rimasto indietro. Porta avanti quello, e questo si sblocca»
+
+== iphone/due-fronti-insieme-guado-e-un-altro ==
+lancio: 2026-12-30 01:50:20 tester «due-fronti-insieme-guado-e-un-altro» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=1 primo_fronte=guado modo=assalto secondo_fronte=insieme difficolta=media»: avvio 27 s, partita 2488 s, chiusura 39 s (date +%s); VoiceOver spento: sì
+diario: 155 righe, dalle 01:08:17 alle 01:49:38; partita finita dal tester: NO (diario interrotto, o partita in corso)
+  
+  [01:15:37] anno 1: BLOCCO del tester — {"dove": "pannello senza ordini", "giorno": 15, "casella": [6, 3], "gruppo": "Corvo", "voci": ["WarSense", "Azioni per Corvo in riga 6, casella 3", "Chiudi il pannello", "Chiudi il pannello", "Vertical scroll bar, 1 page", "Horizontal scroll bar, 1 page", "Vertical scroll bar, 1 page", "Horizontal scroll bar, 1 page"]}
+  [01:15:49] anno 1: FRONTE BLOCCATO, istmo, giorno 15: « | Fronte bloccato: è avanti di 14 giornate sul fronte del guado, che è rimasto indietro. Porta avanti quello, e questo si sblocca»
+
