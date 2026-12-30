@@ -656,7 +656,19 @@ def ascolta_la_chiusura(anno, giorno, s, ordini=0):
                           ("autunno", "stagioni_sentite"), ("rifornimento", "tagli_sentiti"), ("avvistat", "avvistamenti_sentiti"),
                           ("osservat", "avvistamenti_sentiti"), ("mboscata", "imboscate_sentite"),
                           ("si blocca", "avvisi_dello_scarto_sentiti"), ("arrivato dalla patria", "arrivi_dalla_patria_sentiti"),
-                          ("arrivata dalla patria", "arrivi_dalla_patria_sentiti"), ("non è più bloccato", "sblocchi_sentiti")):
+                          ("arrivata dalla patria", "arrivi_dalla_patria_sentiti"), ("non è più bloccato", "sblocchi_sentiti"),
+                          # Le mosse dell'ufficiale dette col loro senso (incarico 39): con chi comanda per
+                          # soggetto, e senza.
+                          ("fa uscire una formazione", "mosse_dell_ufficiale_sentite"),
+                          ("riporta una formazione", "mosse_dell_ufficiale_sentite"),
+                          ("fa marciare una formazione", "mosse_dell_ufficiale_sentite"),
+                          ("allontana una formazione", "mosse_dell_ufficiale_sentite"),
+                          ("muove una formazione", "mosse_dell_ufficiale_sentite"),
+                          ("formazione avversaria esce", "mosse_dell_ufficiale_sentite"),
+                          ("formazione avversaria torna", "mosse_dell_ufficiale_sentite"),
+                          ("formazione avversaria marcia", "mosse_dell_ufficiale_sentite"),
+                          ("formazione avversaria si allontana", "mosse_dell_ufficiale_sentite"),
+                          ("formazione avversaria lascia", "mosse_dell_ufficiale_sentite")):
         if parola in s:
             CONTI[conto] += 1
 
