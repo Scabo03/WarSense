@@ -1,0 +1,998 @@
+== 1/2 Sessioni complete di CAMPAGNA per l'interfaccia (144) ==
+simulatore dedicato: WarSense iPhone Air (iOS 27.2) 0E969D9F-FAD2-48E1-8955-1D712AAB3BBC
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/lucascabini/Developer/WarSense/Applicazione/WarSense.xcodeproj
+Writing result bundle at path:
+	/Users/lucascabini/Developer/WarSense/Applicazione/build/sessioni-complete-risultati.xcresult
+
+/Users/lucascabini/Developer/WarSense/Codice/Sources/Motore/PonteRegnoCampagna.swift:141:13: warning: initialization of immutable value 'griglia' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+139 |         }
+140 |         let mappa = MappaCampagna(definizione: definizione, formato: formato)
+141 |         let griglia = mappa.griglia
+    |             `- warning: initialization of immutable value 'griglia' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+142 | 
+143 |         func dichiarata(_ categoria: CategoriaFormazione) -> (String, Int?, Int?, Int?) {
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+/Users/lucascabini/Developer/WarSense/Codice/Package.swift: Dati: clang: warning: using sysroot for 'macOS 27.3' but targeting 'arm64-apple-ios17.0.0-simulator' [-Wincompatible-sysroot]
+/Users/lucascabini/Developer/WarSense/Codice/Package.swift: Contenuti: clang: warning: using sysroot for 'macOS 27.3' but targeting 'arm64-apple-ios17.0.0-simulator' [-Wincompatible-sysroot]
+/Users/lucascabini/Developer/WarSense/Codice/Sources/Verifica/InvariantiCampagna.swift:684:37: warning: immutable value 'repartiStaccati' was never used; consider replacing with '_' or removing it [#NoUsage]
+ 682 |                 if !conforme { violazioni.append(.revocaNonConforme(gruppo: id.numero)) }
+ 683 |             }
+ 684 |         case .divisione(let id, let repartiStaccati, _):
+     |                                     `- warning: immutable value 'repartiStaccati' was never used; consider replacing with '_' or removing it [#NoUsage]
+ 685 |             idAgente = id
+ 686 |             // Il distaccamento nasce ora ed è esente dalla regola «nessuno agisce da sé».
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+/Users/lucascabini/Developer/WarSense/Codice/Package.swift: Motore: clang: warning: using sysroot for 'macOS 27.3' but targeting 'arm64-apple-ios17.0.0-simulator' [-Wincompatible-sysroot]
+/Users/lucascabini/Developer/WarSense/Codice/Package.swift: Sessione: clang: warning: using sysroot for 'macOS 27.3' but targeting 'arm64-apple-ios17.0.0-simulator' [-Wincompatible-sysroot]
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCampagna.swift:94:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 92 |         try? FileManager.default.removeItem(at: Self.cartellaCampagna)
+ 93 |         var generatore = SystemRandomNumberGenerator()
+ 94 |         self.sessione = try await SessioneCampagna(
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 95 |             nuova: scenario, valori: ambiente.valori,
+ 96 |             valoriCampagna: ambiente.valoriCampagna,
+
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCampagna.swift:114:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+112 |         self.cartella = Self.cartellaCampagna
+113 |         self.ritorno = .inizio
+114 |         self.sessione = try await SessioneCampagna(riprendi: Self.cartellaCampagna,
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+115 |                                                    valori: ambiente.valori,
+116 |                                                    valoriCampagna: ambiente.valoriCampagna)
+
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCorrente.swift:52:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 50 |         let scenario = try Self.scenarioDiProva()
+ 51 |         var generatore = SystemRandomNumberGenerator()
+ 52 |         self.sessione = try await SessioneBattaglia(
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 53 |             nuova: scenario, valori: ambiente.valori, versioneTesti: ambiente.testi.versione,
+ 54 |             cartella: Self.cartellaScontroDiProva,
+
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCorrente.swift:65:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 63 |         self.chiaveCongedo = "resoconto.torna"
+ 64 |         self.motore = MotoreBattaglia(valori: ambiente.valori)
+ 65 |         self.sessione = try await SessioneBattaglia(riprendi: Self.cartellaScontroDiProva,
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 66 |                                                     valori: ambiente.valori)
+ 67 |         let scenario = await sessione.fondazione.scenario
+
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCorrente.swift:83:33: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 81 |         let giornale = cartella.appendingPathComponent("giornale.jsonl")
+ 82 |         if FileManager.default.fileExists(atPath: giornale.path) {
+ 83 |             self.sessione = try await SessioneBattaglia(riprendi: cartella, valori: ambiente.valori)
+    |                                 `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 84 |             let ripreso = await sessione.fondazione.scenario
+ 85 |             self.tattico = Self.tattico(per: ripreso, motore: motore, valori: ambiente.valori)
+
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaCorrente.swift:88:33: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 86 |         } else {
+ 87 |             var generatore = SystemRandomNumberGenerator()
+ 88 |             self.sessione = try await SessioneBattaglia(
+    |                                 `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 89 |                 nuova: scenario, valori: ambiente.valori, versioneTesti: ambiente.testi.versione,
+ 90 |                 cartella: cartella, seme: generatore.next(), identificatore: identificatore)
+
+[#UnnecessaryEffectMarker]: <https://docs.swift.org/compiler/documentation/diagnostics/unnecessary-effect-marker>
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/Impaginazione.swift:52:15: warning: 'traitCollectionDidChange' was deprecated in iOS 17.0: Use the trait change registration APIs declared in the UITraitChangeObservable protocol [#DeprecatedDeclaration]
+ 50 | 
+ 51 |     override func traitCollectionDidChange(_ precedente: UITraitCollection?) {
+ 52 |         super.traitCollectionDidChange(precedente)
+    |               `- warning: 'traitCollectionDidChange' was deprecated in iOS 17.0: Use the trait change registration APIs declared in the UITraitChangeObservable protocol [#DeprecatedDeclaration]
+ 53 |         if precedente?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+ 54 |             invalidateIntrinsicContentSize()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/TesseraDeck.swift:130:15: warning: 'traitCollectionDidChange' was deprecated in iOS 17.0: Use the trait change registration APIs declared in the UITraitChangeObservable protocol [#DeprecatedDeclaration]
+128 | 
+129 |     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+130 |         super.traitCollectionDidChange(previousTraitCollection)
+    |               `- warning: 'traitCollectionDidChange' was deprecated in iOS 17.0: Use the trait change registration APIs declared in the UITraitChangeObservable protocol [#DeprecatedDeclaration]
+131 |         aggiornaAspetto()
+132 |     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaRegno.swift:51:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 49 |         try? FileManager.default.removeItem(at: Self.cartellaRegno)
+ 50 |         var generatore = SystemRandomNumberGenerator()
+ 51 |         self.sessione = try await SessioneRegno(
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 52 |             nuovo: ambiente.valoriRegno, fronti: fronti, versioneValori: ambiente.valori.versioneEffettiva,
+ 53 |             versioneTesti: ambiente.testi.versione, cartella: Self.cartellaRegno,
+
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaRegno.swift:62:29: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 60 |         let fronti = Self.scenariDeiFronti(ambiente)
+ 61 |         self.motore = MotoreRegno(valori: ambiente.valoriRegno, fronti: fronti)
+ 62 |         self.sessione = try await SessioneRegno(
+    |                             `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+ 63 |             riprendi: Self.cartellaRegno, valori: ambiente.valoriRegno, fronti: fronti,
+ 64 |             versioneValori: ambiente.valori.versioneEffettiva,
+
+/Users/lucascabini/Developer/WarSense/Applicazione/Sorgenti/PartitaRegno.swift:162:44: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+160 |                 var nata = false
+161 |                 if FileManager.default.fileExists(atPath: cartella.appendingPathComponent("giornale.jsonl").path) {
+162 |                     sessioneCampagna = try await SessioneCampagna(riprendi: cartella, valori: ambiente.valori,
+    |                                            `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+163 |                                                                   valoriCampagna: ambiente.valoriCampagna)
+164 |                 } else {
+
+[#UnnecessaryEffectMarker]: <https://docs.swift.org/compiler/documentation/diagnostics/unnecessary-effect-marker>
+error: the following command failed with exit code 0 but produced no further output
+SwiftCompile normal arm64 /Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/EsploratoriAvversarioTest.swift (in target 'WarSenseUITest' from project 'WarSense' at path '/Users/lucascabini/Developer/WarSense/Applicazione/WarSense.xcodeproj')
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/EsploratoriAvversarioTest.swift:75:43: warning: call to main actor-isolated instance method 'tap()' in a synchronous nonisolated context [#ActorIsolatedCall]
+49 | 
+50 |     /// (2) Il pannello di un esploratore offre l'esplorazione; quello di un gruppo armato no.
+51 |     func test_incarico_23_il_pannello_dell_esploratore_offre_l_esplorazione_quello_armato_no() {
+   |          `- note: add '@MainActor' to make instance method 'test_incarico_23_il_pannello_dell_esploratore_offre_l_esplorazione_quello_armato_no()' part of global actor 'MainActor'
+52 |         apriLaMappaPiccola()
+53 | 
+   :
+73 |         XCTAssertFalse(app.buttons["Esplora la zona"].exists,
+74 |                        "un gruppo armato NON offre l'esplorazione (01 §5.6.8.1)")
+75 |         app.buttons["Chiudi il pannello"].tap()
+   |                                           `- warning: call to main actor-isolated instance method 'tap()' in a synchronous nonisolated context [#ActorIsolatedCall]
+76 |     }
+77 | }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElement.h:139:1: note: calls to instance method 'tap()' from outside of its actor context are implicitly asynchronous
+137 |  * Sends a tap event to a hittable point computed for the element.
+138 |  */
+139 | - (void)tap API_UNAVAILABLE(tvos);
+    | `- note: calls to instance method 'tap()' from outside of its actor context are implicitly asynchronous
+140 | 
+141 | /*!
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/EsploratoriAvversarioTest.swift:75:20: warning: main actor-isolated subscript 'subscript(_:)' can not be referenced from a nonisolated context
+49 | 
+50 |     /// (2) Il pannello di un esploratore offre l'esplorazione; quello di un gruppo armato no.
+51 |     func test_incarico_23_il_pannello_dell_esploratore_offre_l_esplorazione_quello_armato_no() {
+   |          `- note: add '@MainActor' to make instance method 'test_incarico_23_il_pannello_dell_esploratore_offre_l_esplorazione_quello_armato_no()' part of global actor 'MainActor'
+52 |         apriLaMappaPiccola()
+53 | 
+   :
+73 |         XCTAssertFalse(app.buttons["Esplora la zona"].exists,
+74 |                        "un gruppo armato NON offre l'esplorazione (01 §5.6.8.1)")
+75 |         app.buttons["Chiudi il pannello"].tap()
+   |                    `- warning: main actor-isolated subscript 'subscript(_:)' can not be referenced from a nonisolated context
+76 |     }
+77 | }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElementQuery.h:46:1: note: subscript declared here
+44 | 
+45 | /*! Keyed subscripting is implemented as a shortcut for matching an identifier only. For example, app.descendants["Foo"] -> XCUIElement. */
+46 | - (XCUIElement *)objectForKeyedSubscript:(NSString *)key;
+   | `- note: subscript declared here
+47 | 
+48 | /*! Immediately evaluates the query and returns an array of elements bound to the resulting accessibility elements. */
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/EsploratoriAvversarioTest.swift:75:13: warning: main actor-isolated property 'buttons' can not be referenced from a nonisolated context
+49 | 
+50 |     /// (2) Il pannello di un esploratore offre l'esplorazione; quello di un gruppo armato no.
+51 |     func test_incarico_23_il_pannello_dell_esploratore_offre_l_esplorazione_quello_armato_no() {
+   |          `- note: add '@MainActor' to make instance method 'test_incarico_23_il_pannello_dell_esploratore_offre_l_esplorazione_quello_armato_no()' part of global actor 'MainActor'
+52 |         apriLaMappaPiccola()
+53 | 
+   :
+73 |         XCTAssertFalse(app.buttons["Esplora la zona"].exists,
+74 |                        "un gruppo armato NON offre l'esplorazione (01 §5.6.8.1)")
+75 |         app.buttons["Chiudi il pannello"].tap()
+   |             `- warning: main actor-isolated property 'buttons' can not be referenced from a nonisolated context
+76 |     }
+77 | }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElementTypeQueryProvider.h:22:46: note: property declared here
+ 20 | @property (readonly, copy) XCUIElementQuery *alerts;
+ 21 | @property (readonly, copy) XCUIElementQuery *dialogs;
+ 22 | @property (readonly, copy) XCUIElementQuery *buttons;
+    |                                              `- note: property declared here
+ 23 | @property (readonly, copy) XCUIElementQuery *radioButtons;
+ 24 | @property (readonly, copy) XCUIElementQuery *radioGroups;
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+error: the following command failed with exit code 0 but produced no further output
+SwiftCompile normal arm64 /Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/ImpiantoInterfacciaTest.swift (in target 'WarSenseUITest' from project 'WarSense' at path '/Users/lucascabini/Developer/WarSense/Applicazione/WarSense.xcodeproj')
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/ImpiantoInterfacciaTest.swift:253:18: warning: call to main actor-isolated instance method 'tap()' in a synchronous nonisolated context [#ActorIsolatedCall]
+244 |     /// (`ToccoDirettoTest.test_00_11_1_…`): questa prova è la condizione
+245 |     /// necessaria, non quella sufficiente, e non va letta come di più.
+246 |     func test_00_11_1_dopo_un_ordine_la_schermata_resta_e_gli_elementi_no_spariscono() throws {
+    |          `- note: add '@MainActor' to make instance method 'test_00_11_1_dopo_un_ordine_la_schermata_resta_e_gli_elementi_no_spariscono()' part of global actor 'MainActor'
+247 |         apriLaMappaPiccola()
+248 |         let etichettePrima = Set(percorsoDiLettura().map { $0.label })
+    :
+251 |         let presidio = app.buttons["Presidia: resta fermo in guardia"]
+252 |         XCTAssertTrue(presidio.waitForExistence(timeout: 10))
+253 |         presidio.tap()
+    |                  `- warning: call to main actor-isolated instance method 'tap()' in a synchronous nonisolated context [#ActorIsolatedCall]
+254 |         XCTAssertTrue(casella(riga: 1, colonna: 1).waitForExistence(timeout: 10),
+255 |                       "la schermata dello scontro è stata sostituita dopo un ordine: "
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElement.h:139:1: note: calls to instance method 'tap()' from outside of its actor context are implicitly asynchronous
+137 |  * Sends a tap event to a hittable point computed for the element.
+138 |  */
+139 | - (void)tap API_UNAVAILABLE(tvos);
+    | `- note: calls to instance method 'tap()' from outside of its actor context are implicitly asynchronous
+140 | 
+141 | /*!
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/ImpiantoInterfacciaTest.swift:254:52: warning: call to main actor-isolated instance method 'waitForExistence(timeout:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+252 |         XCTAssertTrue(presidio.waitForExistence(timeout: 10))
+253 |         presidio.tap()
+254 |         XCTAssertTrue(casella(riga: 1, colonna: 1).waitForExistence(timeout: 10),
+    |                                                    `- warning: call to main actor-isolated instance method 'waitForExistence(timeout:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+255 |                       "la schermata dello scontro è stata sostituita dopo un ordine: "
+256 |                       + "per chi ascolta è indistinguibile da un riavvio (P5)")
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElement.h:57:1: note: calls to instance method 'waitForExistence(timeout:)' from outside of its actor context are implicitly asynchronous
+ 55 | 
+ 56 | /*! Waits the specified amount of time for the element's exist property to be true and returns false if the timeout expires without the element coming into existence. */
+ 57 | - (BOOL)waitForExistenceWithTimeout:(NSTimeInterval)timeout XCUI_WARN_UNUSED;
+    | `- note: calls to instance method 'waitForExistence(timeout:)' from outside of its actor context are implicitly asynchronous
+ 58 | 
+ 59 | /*! Waits the specified amount of time for the element's exist property to be false and returns false if the timeout expires without the element disappearing. */
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/ImpiantoInterfacciaTest.swift:258:62: warning: main actor-isolated property 'label' can not be referenced from a nonisolated context
+256 |                       + "per chi ascolta è indistinguibile da un riavvio (P5)")
+257 | 
+258 |         let etichetteDopo = Set(percorsoDiLettura().map { $0.label })
+    |                                                              `- warning: main actor-isolated property 'label' can not be referenced from a nonisolated context
+259 |         let sparite = etichettePrima.subtracting(etichetteDopo)
+260 |         // Cambia la sola casella del gruppo, che ora dichiara un altro stato.
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElementAttributes.h:47:38: note: property declared here
+ 45 | 
+ 46 | /*! The label attribute of the element. */
+ 47 | @property (readonly, copy) NSString *label;
+    |                                      `- note: property declared here
+ 48 | 
+ 49 | /*! The type of the element. /seealso XCUIElementType. */
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:12:27: warning: main actor-isolated property 'orientation' can not be mutated from a nonisolated context
+ 10 | 
+ 11 |     override func tearDownWithError() throws {
+ 12 |         XCUIDevice.shared.orientation = .portrait
+    |                           `- warning: main actor-isolated property 'orientation' can not be mutated from a nonisolated context
+ 13 |     }
+ 14 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIDevice.h:56:43: note: mutation of this property is only permitted within the actor
+ 54 | #if TARGET_OS_IOS
+ 55 | /*! The orientation of the device. */
+ 56 | @property (nonatomic) UIDeviceOrientation orientation;
+    |                                           `- note: mutation of this property is only permitted within the actor
+ 57 | /*!
+ 58 |  * Provides access to an object representing the Siri interface on the device.
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:12:20: warning: main actor-isolated class property 'shared' can not be mutated from a nonisolated context
+ 10 | 
+ 11 |     override func tearDownWithError() throws {
+ 12 |         XCUIDevice.shared.orientation = .portrait
+    |                    `- warning: main actor-isolated class property 'shared' can not be mutated from a nonisolated context
+ 13 |     }
+ 14 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIDevice.h:43:41: note: mutation of this class property is only permitted within the actor
+ 41 | 
+ 42 | /*! The current device. */
+ 43 | @property (class, readonly) XCUIDevice *sharedDevice;
+    |                                         `- note: mutation of this class property is only permitted within the actor
+ 44 | 
+ 45 | + (instancetype)new XCUI_UNAVAILABLE("Access XCUIDevice through +sharedDevice");
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:16:104: warning: main actor-isolated property 'firstMatch' can not be referenced from a nonisolated context
+ 13 |     }
+ 14 | 
+ 15 |     private func elemento(_ app: XCUIApplication, cheComincia prefisso: String) -> XCUIElement {
+    |                  `- note: add '@MainActor' to make instance method 'elemento(_:cheComincia:)' part of global actor 'MainActor'
+ 16 |         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefisso)).firstMatch
+    |                                                                                                        `- warning: main actor-isolated property 'firstMatch' can not be referenced from a nonisolated context
+ 17 |     }
+ 18 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElementTypeQueryProvider.h:105:35: note: property declared here
+103 |  * matches will not be detected.
+104 |  */
+105 | @property (readonly) XCUIElement *firstMatch;
+    |                                   `- note: property declared here
+106 | 
+107 | @end
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:16:41: warning: call to main actor-isolated instance method 'matching' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 13 |     }
+ 14 | 
+ 15 |     private func elemento(_ app: XCUIApplication, cheComincia prefisso: String) -> XCUIElement {
+    |                  `- note: add '@MainActor' to make instance method 'elemento(_:cheComincia:)' part of global actor 'MainActor'
+ 16 |         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefisso)).firstMatch
+    |                                         `- warning: call to main actor-isolated instance method 'matching' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 17 |     }
+ 18 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElementQuery.h:61:1: note: calls to instance method 'matching' from outside of its actor context are implicitly asynchronous
+59 | 
+60 | /*! Returns a new query that applies the specified attributes or predicate to the receiver. The predicate will be evaluated against objects of type id<XCUIElementAttributes>. */
+61 | - (XCUIElementQuery *)matchingPredicate:(NSPredicate *)predicate;
+   | |- note: calls to instance method 'matching' from outside of its actor context are implicitly asynchronous
+   | `- note: main actor isolation inferred from conformance to protocol 'XCUIElementTypeQueryProvider'
+62 | - (XCUIElementQuery *)matchingType:(XCUIElementType)elementType identifier:(nullable NSString *)identifier;
+63 | - (XCUIElementQuery *)matchingIdentifier:(NSString *)identifier;
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:16:13: warning: call to main actor-isolated instance method 'descendants(matching:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 13 |     }
+ 14 | 
+ 15 |     private func elemento(_ app: XCUIApplication, cheComincia prefisso: String) -> XCUIElement {
+    |                  `- note: add '@MainActor' to make instance method 'elemento(_:cheComincia:)' part of global actor 'MainActor'
+ 16 |         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefisso)).firstMatch
+    |             `- warning: call to main actor-isolated instance method 'descendants(matching:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 17 |     }
+ 18 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElement.h:66:1: note: calls to instance method 'descendants(matching:)' from outside of its actor context are implicitly asynchronous
+ 64 | 
+ 65 | /*! Returns a query for all descendants of the element matching the specified type. */
+ 66 | - (XCUIElementQuery *)descendantsMatchingType:(XCUIElementType)type;
+    | `- note: calls to instance method 'descendants(matching:)' from outside of its actor context are implicitly asynchronous
+ 67 | 
+ 68 | /*! Returns a query for direct children of the element matching the specified type. */
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:22:32: warning: main actor-isolated subscript 'subscript(_:)' can not be referenced from a nonisolated context
+ 19 |     /// Il regno nuovo nasce scegliendo la difficoltà (progetto d'insieme §5.5; incarico 38): tre livelli, e
+ 20 |     /// ciascuno dice ciò che fa.
+ 21 |     private func nasceIlRegno(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    |                  `- note: add '@MainActor' to make instance method 'nasceIlRegno(_:file:line:)' part of global actor 'MainActor'
+ 22 |         let nuovo = app.buttons["Nuovo regno"]
+    |                                `- warning: main actor-isolated subscript 'subscript(_:)' can not be referenced from a nonisolated context
+ 23 |         XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno", file: file, line: line)
+ 24 |         nuovo.tap()
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElementQuery.h:46:1: note: subscript declared here
+44 | 
+45 | /*! Keyed subscripting is implemented as a shortcut for matching an identifier only. For example, app.descendants["Foo"] -> XCUIElement. */
+46 | - (XCUIElement *)objectForKeyedSubscript:(NSString *)key;
+   | `- note: subscript declared here
+47 | 
+48 | /*! Immediately evaluates the query and returns an array of elements bound to the resulting accessibility elements. */
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:22:25: warning: main actor-isolated property 'buttons' can not be referenced from a nonisolated context
+ 19 |     /// Il regno nuovo nasce scegliendo la difficoltà (progetto d'insieme §5.5; incarico 38): tre livelli, e
+ 20 |     /// ciascuno dice ciò che fa.
+ 21 |     private func nasceIlRegno(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    |                  `- note: add '@MainActor' to make instance method 'nasceIlRegno(_:file:line:)' part of global actor 'MainActor'
+ 22 |         let nuovo = app.buttons["Nuovo regno"]
+    |                         `- warning: main actor-isolated property 'buttons' can not be referenced from a nonisolated context
+ 23 |         XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno", file: file, line: line)
+ 24 |         nuovo.tap()
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElementTypeQueryProvider.h:22:46: note: property declared here
+ 20 | @property (readonly, copy) XCUIElementQuery *alerts;
+ 21 | @property (readonly, copy) XCUIElementQuery *dialogs;
+ 22 | @property (readonly, copy) XCUIElementQuery *buttons;
+    |                                              `- note: property declared here
+ 23 | @property (readonly, copy) XCUIElementQuery *radioButtons;
+ 24 | @property (readonly, copy) XCUIElementQuery *radioGroups;
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:23:29: warning: call to main actor-isolated instance method 'waitForExistence(timeout:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 21 |     private func nasceIlRegno(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+ 22 |         let nuovo = app.buttons["Nuovo regno"]
+ 23 |         XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno", file: file, line: line)
+    |                             `- warning: call to main actor-isolated instance method 'waitForExistence(timeout:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 24 |         nuovo.tap()
+ 25 |         XCTAssertTrue(app.staticTexts["Con quale difficoltà?"].waitForExistence(timeout: 10),
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElement.h:57:1: note: calls to instance method 'waitForExistence(timeout:)' from outside of its actor context are implicitly asynchronous
+ 55 | 
+ 56 | /*! Waits the specified amount of time for the element's exist property to be true and returns false if the timeout expires without the element coming into existence. */
+ 57 | - (BOOL)waitForExistenceWithTimeout:(NSTimeInterval)timeout XCUI_WARN_UNUSED;
+    | `- note: calls to instance method 'waitForExistence(timeout:)' from outside of its actor context are implicitly asynchronous
+ 58 | 
+ 59 | /*! Waits the specified amount of time for the element's exist property to be false and returns false if the timeout expires without the element disappearing. */
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:24:15: warning: call to main actor-isolated instance method 'tap()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 19 |     /// Il regno nuovo nasce scegliendo la difficoltà (progetto d'insieme §5.5; incarico 38): tre livelli, e
+ 20 |     /// ciascuno dice ciò che fa.
+ 21 |     private func nasceIlRegno(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    |                  `- note: add '@MainActor' to make instance method 'nasceIlRegno(_:file:line:)' part of global actor 'MainActor'
+ 22 |         let nuovo = app.buttons["Nuovo regno"]
+ 23 |         XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno", file: file, line: line)
+ 24 |         nuovo.tap()
+    |               `- warning: call to main actor-isolated instance method 'tap()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 25 |         XCTAssertTrue(app.staticTexts["Con quale difficoltà?"].waitForExistence(timeout: 10),
+ 26 |                       "il regno nuovo chiede la difficoltà", file: file, line: line)
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElement.h:139:1: note: calls to instance method 'tap()' from outside of its actor context are implicitly asynchronous
+137 |  * Sends a tap event to a hittable point computed for the element.
+138 |  */
+139 | - (void)tap API_UNAVAILABLE(tvos);
+    | `- note: calls to instance method 'tap()' from outside of its actor context are implicitly asynchronous
+140 | 
+141 | /*!
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:25:65: warning: call to main actor-isolated instance method 'waitForExistence(timeout:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 23 |         XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno", file: file, line: line)
+ 24 |         nuovo.tap()
+ 25 |         XCTAssertTrue(app.staticTexts["Con quale difficoltà?"].waitForExistence(timeout: 10),
+    |                                                                `- warning: call to main actor-isolated instance method 'waitForExistence(timeout:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 26 |                       "il regno nuovo chiede la difficoltà", file: file, line: line)
+ 27 |         for livello in ["facile", "media", "difficile"] {
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElement.h:57:1: note: calls to instance method 'waitForExistence(timeout:)' from outside of its actor context are implicitly asynchronous
+ 55 | 
+ 56 | /*! Waits the specified amount of time for the element's exist property to be true and returns false if the timeout expires without the element coming into existence. */
+ 57 | - (BOOL)waitForExistenceWithTimeout:(NSTimeInterval)timeout XCUI_WARN_UNUSED;
+    | `- note: calls to instance method 'waitForExistence(timeout:)' from outside of its actor context are implicitly asynchronous
+ 58 | 
+ 59 | /*! Waits the specified amount of time for the element's exist property to be false and returns false if the timeout expires without the element disappearing. */
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:25:38: warning: main actor-isolated subscript 'subscript(_:)' can not be referenced from a nonisolated autoclosure
+ 23 |         XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno", file: file, line: line)
+ 24 |         nuovo.tap()
+ 25 |         XCTAssertTrue(app.staticTexts["Con quale difficoltà?"].waitForExistence(timeout: 10),
+    |                                      `- warning: main actor-isolated subscript 'subscript(_:)' can not be referenced from a nonisolated autoclosure
+ 26 |                       "il regno nuovo chiede la difficoltà", file: file, line: line)
+ 27 |         for livello in ["facile", "media", "difficile"] {
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElementQuery.h:46:1: note: subscript declared here
+44 | 
+45 | /*! Keyed subscripting is implemented as a shortcut for matching an identifier only. For example, app.descendants["Foo"] -> XCUIElement. */
+46 | - (XCUIElement *)objectForKeyedSubscript:(NSString *)key;
+   | `- note: subscript declared here
+47 | 
+48 | /*! Immediately evaluates the query and returns an array of elements bound to the resulting accessibility elements. */
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:25:27: warning: main actor-isolated property 'staticTexts' can not be referenced from a nonisolated autoclosure
+ 23 |         XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno", file: file, line: line)
+ 24 |         nuovo.tap()
+ 25 |         XCTAssertTrue(app.staticTexts["Con quale difficoltà?"].waitForExistence(timeout: 10),
+    |                           `- warning: main actor-isolated property 'staticTexts' can not be referenced from a nonisolated autoclosure
+ 26 |                       "il regno nuovo chiede la difficoltà", file: file, line: line)
+ 27 |         for livello in ["facile", "media", "difficile"] {
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElementTypeQueryProvider.h:62:46: note: property declared here
+ 60 | @property (readonly, copy) XCUIElementQuery *scrollViews;
+ 61 | @property (readonly, copy) XCUIElementQuery *scrollBars;
+ 62 | @property (readonly, copy) XCUIElementQuery *staticTexts;
+    |                                              `- note: property declared here
+ 63 | @property (readonly, copy) XCUIElementQuery *textFields;
+ 64 | @property (readonly, copy) XCUIElementQuery *secureTextFields;
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:28:109: warning: main actor-isolated property 'exists' can not be referenced from a nonisolated autoclosure
+ 26 |                       "il regno nuovo chiede la difficoltà", file: file, line: line)
+ 27 |         for livello in ["facile", "media", "difficile"] {
+ 28 |             XCTAssertTrue(elemento(app, cheComincia: "Difficoltà \(livello): il regno avversario riceve ").exists,
+    |                                                                                                            `- warning: main actor-isolated property 'exists' can not be referenced from a nonisolated autoclosure
+ 29 |                           livello, file: file, line: line)
+ 30 |         }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElement.h:54:27: note: property declared here
+ 52 | 
+ 53 | /*! Test to determine if the element exists. */
+ 54 | @property (readonly) BOOL exists;
+    |                           `- note: property declared here
+ 55 | 
+ 56 | /*! Waits the specified amount of time for the element's exist property to be true and returns false if the timeout expires without the element coming into existence. */
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/FumoRegnoTest.swift:31:59: warning: call to main actor-isolated instance method 'tap()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 19 |     /// Il regno nuovo nasce scegliendo la difficoltà (progetto d'insieme §5.5; incarico 38): tre livelli, e
+ 20 |     /// ciascuno dice ciò che fa.
+ 21 |     private func nasceIlRegno(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    |                  `- note: add '@MainActor' to make instance method 'nasceIlRegno(_:file:line:)' part of global actor 'MainActor'
+ 22 |         let nuovo = app.buttons["Nuovo regno"]
+ 23 |         XCTAssertTrue(nuovo.waitForExistence(timeout: 15), "l'avvio espone l'ingresso al regno", file: file, line: line)
+    :
+ 29 |                           livello, file: file, line: line)
+ 30 |         }
+ 31 |         elemento(app, cheComincia: "Difficoltà media: ").tap()
+    |                                                          `- warning: call to main actor-isolated instance method 'tap()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 32 |     }
+ 33 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIElement.h:139:1: note: calls to instance method 'tap()' from outside of its actor context are implicitly asynchronous
+137 |  * Sends a tap event to a hittable point computed for the element.
+138 |  */
+139 | - (void)tap API_UNAVAILABLE(tvos);
+    | `- note: calls to instance method 'tap()' from outside of its actor context are implicitly asynchronous
+140 | 
+141 | /*!
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/TaglieEOrientamentiInterfacciaTest.swift:18:27: warning: main actor-isolated property 'orientation' can not be mutated from a nonisolated context
+16 | 
+17 |     override func tearDownWithError() throws {
+18 |         XCUIDevice.shared.orientation = .portrait
+   |                           `- warning: main actor-isolated property 'orientation' can not be mutated from a nonisolated context
+19 |     }
+20 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIDevice.h:56:43: note: mutation of this property is only permitted within the actor
+ 54 | #if TARGET_OS_IOS
+ 55 | /*! The orientation of the device. */
+ 56 | @property (nonatomic) UIDeviceOrientation orientation;
+    |                                           `- note: mutation of this property is only permitted within the actor
+ 57 | /*!
+ 58 |  * Provides access to an object representing the Siri interface on the device.
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveInterfaccia/TaglieEOrientamentiInterfacciaTest.swift:18:20: warning: main actor-isolated class property 'shared' can not be mutated from a nonisolated context
+16 | 
+17 |     override func tearDownWithError() throws {
+18 |         XCUIDevice.shared.orientation = .portrait
+   |                    `- warning: main actor-isolated class property 'shared' can not be mutated from a nonisolated context
+19 |     }
+20 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/Headers/XCUIDevice.h:43:41: note: mutation of this class property is only permitted within the actor
+ 41 | 
+ 42 | /*! The current device. */
+ 43 | @property (class, readonly) XCUIDevice *sharedDevice;
+    |                                         `- note: mutation of this class property is only permitted within the actor
+ 44 | 
+ 45 | + (instancetype)new XCUI_UNAVAILABLE("Access XCUIDevice through +sharedDevice");
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/AnnoDelRegnoTest.swift:264:28: warning: result of call to 'concludiBattaglia(_:esito:)' is unused [#NoUsage]
+262 |         let finale = try await guida.combattiAConclusione(ripresa, ambiente: ambiente)
+263 |         let esito = await campagna.esitoDiRitorno(inSospeso, statoBattaglia: finale)
+264 |         try await campagna.concludiBattaglia(inSospeso, esito: esito)
+    |                            `- warning: result of call to 'concludiBattaglia(_:esito:)' is unused [#NoUsage]
+265 |         let dopoLaBattaglia = await campagna.stato
+266 |         XCTAssertFalse(FileManager.default.fileExists(atPath: slotBattaglia.path),
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/AnnunciEFuocoTest.swift:15:9: warning: main actor-isolated property 'ambiente' can not be mutated from a nonisolated context
+ 10 | final class AnnunciEFuocoTest: XCTestCase {
+ 11 | 
+ 12 |     var ambiente: Ambiente!
+    |         `- note: mutation of this property is only permitted within the actor
+ 13 | 
+ 14 |     override func setUpWithError() throws {
+ 15 |         ambiente = try Ambiente()
+    |         `- warning: main actor-isolated property 'ambiente' can not be mutated from a nonisolated context
+ 16 |     }
+ 17 | 
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/AnnunciEFuocoTest.swift:15:24: warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 13 | 
+ 14 |     override func setUpWithError() throws {
+ 15 |         ambiente = try Ambiente()
+    |                        `- warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 16 |     }
+ 17 | 
+
+WarSense.Ambiente.init:2:21: note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+1 | class Ambiente {
+2 | @MainActor internal init() throws}
+  |                     `- note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/AnnuncioDiCasellaTest.swift:26:9: warning: main actor-isolated property 'ambiente' can not be mutated from a nonisolated context
+ 21 | final class AnnuncioDiCasellaTest: XCTestCase {
+ 22 | 
+ 23 |     var ambiente: Ambiente!
+    |         `- note: mutation of this property is only permitted within the actor
+ 24 | 
+ 25 |     override func setUpWithError() throws {
+ 26 |         ambiente = try Ambiente()
+    |         `- warning: main actor-isolated property 'ambiente' can not be mutated from a nonisolated context
+ 27 |     }
+ 28 | 
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/AnnuncioDiCasellaTest.swift:26:24: warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 24 | 
+ 25 |     override func setUpWithError() throws {
+ 26 |         ambiente = try Ambiente()
+    |                        `- warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 27 |     }
+ 28 | 
+
+WarSense.Ambiente.init:2:21: note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+1 | class Ambiente {
+2 | @MainActor internal init() throws}
+  |                     `- note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+3 | 
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/DesignazioneBersaglioTest.swift:17:9: warning: main actor-isolated property 'ambiente' can not be mutated from a nonisolated context
+ 11 | final class DesignazioneBersaglioTest: XCTestCase {
+ 12 | 
+ 13 |     var ambiente: Ambiente!
+    |         `- note: mutation of this property is only permitted within the actor
+ 14 |     var motore: MotoreBattaglia!
+ 15 | 
+ 16 |     override func setUpWithError() throws {
+ 17 |         ambiente = try Ambiente()
+    |         `- warning: main actor-isolated property 'ambiente' can not be mutated from a nonisolated context
+ 18 |         motore = MotoreBattaglia(valori: ambiente.valori)
+ 19 |     }
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/DesignazioneBersaglioTest.swift:17:24: warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 15 | 
+ 16 |     override func setUpWithError() throws {
+ 17 |         ambiente = try Ambiente()
+    |                        `- warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 18 |         motore = MotoreBattaglia(valori: ambiente.valori)
+ 19 |     }
+
+WarSense.Ambiente.init:2:21: note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+1 | class Ambiente {
+2 | @MainActor internal init() throws}
+  |                     `- note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/DesignazioneBersaglioTest.swift:18:9: warning: main actor-isolated property 'motore' can not be mutated from a nonisolated context
+ 12 | 
+ 13 |     var ambiente: Ambiente!
+ 14 |     var motore: MotoreBattaglia!
+    |         `- note: mutation of this property is only permitted within the actor
+ 15 | 
+ 16 |     override func setUpWithError() throws {
+ 17 |         ambiente = try Ambiente()
+ 18 |         motore = MotoreBattaglia(valori: ambiente.valori)
+    |         `- warning: main actor-isolated property 'motore' can not be mutated from a nonisolated context
+ 19 |     }
+ 20 | 
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/DesignazioneBersaglioTest.swift:18:51: warning: main actor-isolated property 'valori' can not be referenced from a nonisolated context
+ 16 |     override func setUpWithError() throws {
+ 17 |         ambiente = try Ambiente()
+ 18 |         motore = MotoreBattaglia(valori: ambiente.valori)
+    |                                                   `- warning: main actor-isolated property 'valori' can not be referenced from a nonisolated context
+ 19 |     }
+ 20 | 
+
+WarSense.Ambiente.valori:2:25: note: property declared here
+1 | class Ambiente {
+2 | @MainActor internal let valori: Dati.ValoriDiGioco}
+  |                         `- note: property declared here
+3 | 
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/DesignazioneBersaglioTest.swift:18:42: warning: main actor-isolated property 'ambiente' can not be referenced from a nonisolated context
+ 11 | final class DesignazioneBersaglioTest: XCTestCase {
+ 12 | 
+ 13 |     var ambiente: Ambiente!
+    |         `- note: property declared here
+ 14 |     var motore: MotoreBattaglia!
+ 15 | 
+ 16 |     override func setUpWithError() throws {
+ 17 |         ambiente = try Ambiente()
+ 18 |         motore = MotoreBattaglia(valori: ambiente.valori)
+    |                                          `- warning: main actor-isolated property 'ambiente' can not be referenced from a nonisolated context
+ 19 |     }
+ 20 | 
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/OsservazioniEsplorazioneTest.swift:235:61: warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+233 |         let r = try XCTUnwrap(resoconto, "il resoconto di fine battaglia è stato presentato")
+234 |         r.view.layoutIfNeeded()
+235 |         return LettoreAccessibilita.ordineDiLettura(radice: r.view).map { LettoreAccessibilita.etichetta(di: $0) }
+    |                                                             | |- note: provide a default value to avoid this warning
+    |                                                             | |- note: force-unwrap the value to avoid this warning
+    |                                                             | `- note: explicitly cast to 'Any' with 'as Any' to silence this warning
+    |                                                             `- warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+236 |     }
+237 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIViewController.h:118:54: note: implicitly unwrapped property 'view' declared here
+116 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+117 | 
+118 | @property(null_resettable, nonatomic,strong) UIView *view; // The getter first invokes [self loadView] if the view hasn't been set yet. Subclasses must call super if they override the setter or getter.
+    |                                                      `- note: implicitly unwrapped property 'view' declared here
+119 | - (void)loadView; // This is where subclasses should create their custom view hierarchy if they aren't using a nib. Should never be called directly.
+120 | - (void)loadViewIfNeeded API_AVAILABLE(ios(9.0)); // Loads the view controller's view if it has not already been set.
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/OsservazioniEsplorazioneTest.swift:298:58: warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+296 |         let resa = ambiente.testi.frase("pulsante.resa").testo
+297 |         let pulsante = try XCTUnwrap(
+298 |             LettoreAccessibilita.ordineDiLettura(radice: schermata.view)
+    |                                                          |         |- note: provide a default value to avoid this warning
+    |                                                          |         |- note: force-unwrap the value to avoid this warning
+    |                                                          |         `- note: explicitly cast to 'Any' with 'as Any' to silence this warning
+    |                                                          `- warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+299 |                 .first { LettoreAccessibilita.etichetta(di: $0) == resa } as? UIButton,
+300 |             "il pulsante «\(resa)» è nell'ordine di lettura")
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIViewController.h:118:54: note: implicitly unwrapped property 'view' declared here
+116 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+117 | 
+118 | @property(null_resettable, nonatomic,strong) UIView *view; // The getter first invokes [self loadView] if the view hasn't been set yet. Subclasses must call super if they override the setter or getter.
+    |                                                      `- note: implicitly unwrapped property 'view' declared here
+119 | - (void)loadView; // This is where subclasses should create their custom view hierarchy if they aren't using a nib. Should never be called directly.
+120 | - (void)loadViewIfNeeded API_AVAILABLE(ios(9.0)); // Loads the view controller's view if it has not already been set.
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/OsservazioniEsplorazioneTest.swift:358:58: warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+356 |         let impostazioni = ambiente.testi.frase("avvio.impostazioni").testo
+357 |         let pulsante = try XCTUnwrap(
+358 |             LettoreAccessibilita.ordineDiLettura(radice: avvio.view)
+    |                                                          |     |- note: provide a default value to avoid this warning
+    |                                                          |     |- note: force-unwrap the value to avoid this warning
+    |                                                          |     `- note: explicitly cast to 'Any' with 'as Any' to silence this warning
+    |                                                          `- warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+359 |                 .first { LettoreAccessibilita.etichetta(di: $0) == impostazioni } as? UIButton)
+360 |         pulsante.sendActions(for: .touchUpInside)
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIViewController.h:118:54: note: implicitly unwrapped property 'view' declared here
+116 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+117 | 
+118 | @property(null_resettable, nonatomic,strong) UIView *view; // The getter first invokes [self loadView] if the view hasn't been set yet. Subclasses must call super if they override the setter or getter.
+    |                                                      `- note: implicitly unwrapped property 'view' declared here
+119 | - (void)loadView; // This is where subclasses should create their custom view hierarchy if they aren't using a nib. Should never be called directly.
+120 | - (void)loadViewIfNeeded API_AVAILABLE(ios(9.0)); // Loads the view controller's view if it has not already been set.
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/OsservazioniEsplorazioneTest.swift:366:58: warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+364 |         let chiudi = ambiente.testi.frase("pannello.chiudi").testo
+365 |         let pulsanteChiudi = try XCTUnwrap(
+366 |             LettoreAccessibilita.ordineDiLettura(radice: aperta.view)
+    |                                                          |      |- note: provide a default value to avoid this warning
+    |                                                          |      |- note: force-unwrap the value to avoid this warning
+    |                                                          |      `- note: explicitly cast to 'Any' with 'as Any' to silence this warning
+    |                                                          `- warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+367 |                 .first { LettoreAccessibilita.etichetta(di: $0) == chiudi } as? UIButton)
+368 |         pulsanteChiudi.sendActions(for: .touchUpInside)
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIViewController.h:118:54: note: implicitly unwrapped property 'view' declared here
+116 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+117 | 
+118 | @property(null_resettable, nonatomic,strong) UIView *view; // The getter first invokes [self loadView] if the view hasn't been set yet. Subclasses must call super if they override the setter or getter.
+    |                                                      `- note: implicitly unwrapped property 'view' declared here
+119 | - (void)loadView; // This is where subclasses should create their custom view hierarchy if they aren't using a nib. Should never be called directly.
+120 | - (void)loadViewIfNeeded API_AVAILABLE(ios(9.0)); // Loads the view controller's view if it has not already been set.
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/OsservazioniEsplorazioneTest.swift:388:58: warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+386 |         let nuovo = ambiente.testi.frase("avvio.nuovo_scontro").testo
+387 |         func pulsanteNuovo() -> UIButton? {
+388 |             LettoreAccessibilita.ordineDiLettura(radice: avvio.view)
+    |                                                          |     |- note: provide a default value to avoid this warning
+    |                                                          |     |- note: force-unwrap the value to avoid this warning
+    |                                                          |     `- note: explicitly cast to 'Any' with 'as Any' to silence this warning
+    |                                                          `- warning: coercion of implicitly unwrappable value of type 'UIView?' to 'Any' does not unwrap optional
+389 |                 .first { LettoreAccessibilita.etichetta(di: $0) == nuovo } as? UIButton
+390 |         }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIViewController.h:118:54: note: implicitly unwrapped property 'view' declared here
+116 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+117 | 
+118 | @property(null_resettable, nonatomic,strong) UIView *view; // The getter first invokes [self loadView] if the view hasn't been set yet. Subclasses must call super if they override the setter or getter.
+    |                                                      `- note: implicitly unwrapped property 'view' declared here
+119 | - (void)loadView; // This is where subclasses should create their custom view hierarchy if they aren't using a nib. Should never be called directly.
+120 | - (void)loadViewIfNeeded API_AVAILABLE(ios(9.0)); // Loads the view controller's view if it has not already been set.
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/MondoNellInterfacciaTest.swift:107:90: warning: left side of nil coalescing operator '??' has non-optional type 'IdentificatoreDati' (aka 'String'), so the right side is never used
+105 |             print("MONDO-NELL-INTERFACCIA giornata non raggiunta: giorno=\(stato.giorno) conclusione=\(String(describing: stato.conclusione)) "
+106 |                   + "in_sospeso=\(stato.battaglieInSospeso.count) bloccato=\(stato.eBloccato) limite=\(String(describing: stato.limiteDelGiorno)) "
+107 |                   + "gruppi=\(stato.gruppiOrdinati.map { "\($0.parte.rawValue):\($0.nome ?? "-")@\($0.posizione.riga),\($0.posizione.colonna)" })")
+    |                                                                                          `- warning: left side of nil coalescing operator '??' has non-optional type 'IdentificatoreDati' (aka 'String'), so the right side is never used
+108 |         }
+109 |     }
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/PassoSemprePossibileInterfacciaTest.swift:16:9: warning: main actor-isolated property 'ambiente' can not be mutated from a nonisolated context
+ 11 | final class PassoSemprePossibileInterfacciaTest: XCTestCase {
+ 12 | 
+ 13 |     var ambiente: Ambiente!
+    |         `- note: mutation of this property is only permitted within the actor
+ 14 | 
+ 15 |     override func setUpWithError() throws {
+ 16 |         ambiente = try Ambiente()
+    |         `- warning: main actor-isolated property 'ambiente' can not be mutated from a nonisolated context
+ 17 |     }
+ 18 | 
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/PassoSemprePossibileInterfacciaTest.swift:16:24: warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 14 | 
+ 15 |     override func setUpWithError() throws {
+ 16 |         ambiente = try Ambiente()
+    |                        `- warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 17 |     }
+ 18 | 
+
+WarSense.Ambiente.init:2:21: note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+1 | class Ambiente {
+2 | @MainActor internal init() throws}
+  |                     `- note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+3 | 
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+error: the following command failed with exit code 0 but produced no further output
+SwiftCompile normal arm64 /Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/CatenaInterfacciaMotoreTest.swift (in target 'WarSenseTest' from project 'WarSense' at path '/Users/lucascabini/Developer/WarSense/Applicazione/WarSense.xcodeproj')
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/CatenaInterfacciaMotoreTest.swift:291:27: warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+289 |             .appendingPathComponent("catena-\(UUID().uuidString)")
+290 |         addTeardownBlock { try? FileManager.default.removeItem(at: slot) }
+291 |         let diretta = try await SessioneCampagna(
+    |                           `- warning: no 'async' operations occur within 'await' expression [#UnnecessaryEffectMarker]
+292 |             nuova: PartitaCampagna.scenario(taglia), valori: ambiente.valori,
+293 |             valoriCampagna: ambiente.valoriCampagna, versioneTesti: ambiente.testi.versione,
+
+[#UnnecessaryEffectMarker]: <https://docs.swift.org/compiler/documentation/diagnostics/unnecessary-effect-marker>
+error: the following command failed with exit code 0 but produced no further output
+SwiftCompile normal arm64 /Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/PannelloAzioniTest.swift (in target 'WarSenseTest' from project 'WarSense' at path '/Users/lucascabini/Developer/WarSense/Applicazione/WarSense.xcodeproj')
+error: the following command failed with exit code 0 but produced no further output
+SwiftCompile normal arm64 /Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/PassaggioBattagliaInterfacciaTest.swift (in target 'WarSenseTest' from project 'WarSense' at path '/Users/lucascabini/Developer/WarSense/Applicazione/WarSense.xcodeproj')
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/PannelloAzioniTest.swift:28:18: warning: call to main actor-isolated instance method 'makeKeyAndVisible()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 26 |         finestra = UIWindow(frame: UIScreen.main.bounds)
+ 27 |         finestra.rootViewController = radice
+ 28 |         finestra.makeKeyAndVisible()
+    |                  `- warning: call to main actor-isolated instance method 'makeKeyAndVisible()' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 29 |     }
+ 30 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIWindow.h:67:1: note: calls to instance method 'makeKeyAndVisible()' from outside of its actor context are implicitly asynchronous
+ 65 | // Convenience. Most apps call this to show a window and also make it key.
+ 66 | // To make the window visible without becoming key, just use UIView's hidden property.
+ 67 | - (void)makeKeyAndVisible;
+    | `- note: calls to instance method 'makeKeyAndVisible()' from outside of its actor context are implicitly asynchronous
+ 68 | 
+ 69 | @property(nullable, nonatomic,strong) UIViewController *rootViewController API_AVAILABLE(ios(4.0));  // default is nil
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/PannelloAzioniTest.swift:28:9: warning: main actor-isolated property 'finestra' can not be referenced from a nonisolated context
+ 18 | final class PannelloAzioniTest: XCTestCase {
+ 19 | 
+ 20 |     private var finestra: UIWindow!
+    |                 `- note: property declared here
+ 21 |     private var radice: UIViewController!
+ 22 | 
+    :
+ 26 |         finestra = UIWindow(frame: UIScreen.main.bounds)
+ 27 |         finestra.rootViewController = radice
+ 28 |         finestra.makeKeyAndVisible()
+    |         `- warning: main actor-isolated property 'finestra' can not be referenced from a nonisolated context
+ 29 |     }
+ 30 | 
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/PannelloAzioniTest.swift:255:33: warning: cast from 'PannelloAzioni' to unrelated type 'UIAlertController' always fails
+253 |         XCTAssertTrue(pannello.view.accessibilityViewIsModal,
+254 |                       "\(dove): ciò che sta sotto il pannello non si raggiunge finché è aperto", file: file, line: line)
+255 |         XCTAssertFalse(pannello is UIAlertController, file: file, line: line)
+    |                                 `- warning: cast from 'PannelloAzioni' to unrelated type 'UIAlertController' always fails
+256 |     }
+257 | 
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/PassaggioBattagliaInterfacciaTest.swift:89:45: warning: result of call to 'concludiBattaglia(_:esito:)' is unused [#NoUsage]
+ 87 |         // (5) Il RITORNO: l'esito torna in campagna, sulla schermata vera.
+ 88 |         let esitoRitorno = await schermata.partitaPerProva.esitoDiRitorno(battaglia, statoBattaglia: statoFinale)
+ 89 |         try await schermata.partitaPerProva.concludiBattaglia(battaglia, esito: esitoRitorno)
+    |                                             `- warning: result of call to 'concludiBattaglia(_:esito:)' is unused [#NoUsage]
+ 90 |         await schermata.ricaricaStatoPerProva()
+ 91 |         let statoRitorno = try XCTUnwrap(schermata.statoPerProva)
+
+/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/PassaggioBattagliaInterfacciaTest.swift:146:45: warning: result of call to 'concludiBattaglia(_:esito:)' is unused [#NoUsage]
+144 |         let esito = try XCTUnwrap(statoFinale.esito)
+145 |         let esitoRitorno = await schermata.partitaPerProva.esitoDiRitorno(battaglia, statoBattaglia: statoFinale)
+146 |         try await schermata.partitaPerProva.concludiBattaglia(battaglia, esito: esitoRitorno)
+    |                                             `- warning: result of call to 'concludiBattaglia(_:esito:)' is unused [#NoUsage]
+147 | 
+148 |         // «Riapri» la campagna dallo slot su disco: l'esito è tornato, e resta dopo il riavvio —
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+2026-12-30 02:47:01.118 xcodebuild[86809:6828549] [MT] IDETestOperationsObserverDebug: 1445.544 elapsed -- Testing started completed.
+2026-12-30 02:47:01.118 xcodebuild[86809:6828549] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 02:47:01.118 xcodebuild[86809:6828549] [MT] IDETestOperationsObserverDebug: 1445.544 sec, +1445.544 sec -- end
+Testing started
+  campagna per l'interfaccia (144): VERDE (durata prova 1457.0s)
+== 2/2 Sessioni complete HEADLESS: campagna e 32 di BATTAGLIA (Motore) ==
+warning: 'codice': found 52 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/CampioniGiornale/campioni.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/RiproduzioneOro/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/RiproduzioneOro/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/RiproduzioneOroRegno/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/RiproduzioneOroRegno/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/RiproduzioneOroRiserve/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/RiproduzioneOroRiserve/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild31/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild31/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild32ChiusaAlPrimoComando/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild32ChiusaAlPrimoComando/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild32ChiusaAlPrimoComando/istantanea-2.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild32InCorso/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild32InCorso/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild32InCorso/istantanea-53.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild32InRitirata/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild32InRitirata/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild32InRitirata/istantanea-37.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild33ChiusaAlPrimoComando/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild33ChiusaAlPrimoComando/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild33ChiusaAlPrimoComando/istantanea-2.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild33InCorso/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild33InCorso/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild33InCorso/istantanea-53.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild33InRitirata/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild33InRitirata/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBattagliaBuild33InRitirata/istantanea-37.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBuildDistribuita/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioBuildDistribuita/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioCampagnaBuild31/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioCampagnaBuild31/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioCampagnaBuild32/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioCampagnaBuild32/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioCampagnaBuild32/istantanea-54.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioCampagnaBuild33/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioCampagnaBuild33/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioCampagnaBuild33/istantanea-54.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild31/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild32/campagna/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild32/campagna/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild32/campagna/istantanea-194.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild32/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild32/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild33/campagna/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild33/campagna/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild33/campagna/istantanea-194.json
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild33/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoBuild33/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoSchema3/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoSchema3/impronta.txt
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoSchema4/giornale.jsonl
+    /Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggioRegnoSchema4/impronta.txt
+Building for debugging...
+[Computing dependencies]
+[1 / 1]
+Build complete! (0,38 s)
+Test Suite 'Selected tests' started at 2026-12-30 02:47:03.049.
+Test Suite 'VerificaTest.xctest' started at 2026-12-30 02:47:03.049.
+Test Suite 'SessioniCompleteTest' started at 2026-12-30 02:47:03.049.
+Test Case '-[VerificaTest.SessioniCompleteTest test_01_5_17_1_il_registro_senza_arrivi_e_sano]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_01_5_17_1_il_registro_senza_arrivi_e_sano]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_01_5_6_11_un_calendario_che_salta_in_avanti_e_legittimo]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_01_5_6_11_un_calendario_che_salta_in_avanti_e_legittimo]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_01_9_4_3_mutante_una_lettera_riusata_viene_vista]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_01_9_4_3_mutante_una_lettera_riusata_viene_vista]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_3_l_estensione_dei_parametri_e_quella_dichiarata]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_3_l_estensione_dei_parametri_e_quella_dichiarata]' passed (15.080 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_4_la_storia_di_battaglia_sana_non_produce_violazioni]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_4_la_storia_di_battaglia_sana_non_produce_violazioni]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_4_la_storia_sana_non_produce_alcuna_violazione]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_4_la_storia_sana_non_produce_alcuna_violazione]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_4_nessuna_sessione_generata_viola_alcun_invariante]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_4_nessuna_sessione_generata_viola_alcun_invariante]' passed (2.896 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_4_ogni_invariante_di_sessione_ha_almeno_un_mutante]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_4_ogni_invariante_di_sessione_ha_almeno_un_mutante]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_6_il_riepilogo_delle_sessioni_pareggia_con_il_dettaglio]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_05_12_6_il_riepilogo_delle_sessioni_pareggia_con_il_dettaglio]' passed (2.871 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_un_calendario_che_torna_indietro_viene_visto]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_un_calendario_che_torna_indietro_viene_visto]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_un_giro_che_torna_indietro_viene_visto]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_un_giro_che_torna_indietro_viene_visto]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_un_gruppo_che_sparisce_viene_visto]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_un_gruppo_che_sparisce_viene_visto]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_un_registro_con_una_voce_di_troppo_viene_visto]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_un_registro_con_una_voce_di_troppo_viene_visto]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_una_rigiocatura_di_battaglia_divergente_viene_vista]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_una_rigiocatura_di_battaglia_divergente_viene_vista]' passed (0.000 seconds).
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_una_rigiocatura_divergente_viene_vista]' started.
+Test Case '-[VerificaTest.SessioniCompleteTest test_mutante_una_rigiocatura_divergente_viene_vista]' passed (0.000 seconds).
+Test Suite 'SessioniCompleteTest' passed at 2026-12-30 02:47:23.898.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 20.848 (20.849) seconds
+Test Suite 'VerificaTest.xctest' passed at 2026-12-30 02:47:23.898.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 20.848 (20.849) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 02:47:23.898.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 20.848 (20.850) seconds
+Test Suite 'Selected tests' started at 2026-12-30 02:47:23.966.
+Test Suite 'SessioneTest.xctest' started at 2026-12-30 02:47:23.967.
+Test Suite 'SessioneTest.xctest' passed at 2026-12-30 02:47:23.967.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 02:47:23.967.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' started at 2026-12-30 02:47:24.030.
+Test Suite 'SegnaliTest.xctest' started at 2026-12-30 02:47:24.031.
+Test Suite 'SegnaliTest.xctest' passed at 2026-12-30 02:47:24.031.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 02:47:24.031.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' started at 2026-12-30 02:47:24.094.
+Test Suite 'MotoreTest.xctest' started at 2026-12-30 02:47:24.094.
+Test Suite 'MotoreTest.xctest' passed at 2026-12-30 02:47:24.094.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 02:47:24.095.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' started at 2026-12-30 02:47:24.158.
+Test Suite 'DatiTest.xctest' started at 2026-12-30 02:47:24.158.
+Test Suite 'DatiTest.xctest' passed at 2026-12-30 02:47:24.158.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 02:47:24.158.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' started at 2026-12-30 02:47:24.220.
+Test Suite 'ConfiniTest.xctest' started at 2026-12-30 02:47:24.221.
+Test Suite 'ConfiniTest.xctest' passed at 2026-12-30 02:47:24.221.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 02:47:24.221.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+  headless (campagna + 32 battaglia): VERDE
+  esito scritto in esiti-sessioni-complete/esito.json: successo
+== Corsa separata: SUCCESSO ==
+uscita: 0
