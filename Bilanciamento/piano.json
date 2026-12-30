@@ -776,6 +776,43 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "con_le_reclute",
+   "profili": [
+    "metodico",
+    "diretto"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "apre",
+     "forzature": [
+      {
+       "punto": "con_le_reclute",
+       "valore": "apre"
+      }
+     ]
+    },
+    {
+     "identificatore": "in_forze",
+     "forzature": [
+      {
+       "punto": "con_le_reclute",
+       "valore": "in_forze"
+      }
+     ]
+    },
+    {
+     "identificatore": "attende",
+     "forzature": [
+      {
+       "punto": "con_le_reclute",
+       "valore": "attende"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

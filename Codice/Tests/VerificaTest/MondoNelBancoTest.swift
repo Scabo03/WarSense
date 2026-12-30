@@ -109,6 +109,23 @@ final class MondoNelBancoTest: XCTestCase {
         attendi("chiamata_fuori_regola", codici(prima: chiamata.prima, dopo: chiamata.dopo, .chiamata(unita: "falco", fronte: "istmo")))
         // Chi è già su un fronte non si chiama.
         attendi("chiamata_fuori_regola", codici(prima: chiamata.dopo, dopo: chiamata.dopo, .chiamata(unita: "falco", fronte: "guado")))
+        // LE RECLUTE (incarico 39; RDA-224): quella pronta in primavera si chiama, e la sonda tace; quella che
+        // matura in estate non c'è ancora, e chiamarla è fuori regola.
+        func conLaRecluta(_ arrivo: Stagione) -> (prima: StatoRegno, dopo: StatoRegno) {
+            var prima = chiamata.prima
+            prima.forze = .sciami(formazioni: prima.forze.formazioni.map { formazione in
+                var nuova = formazione
+                if formazione.nome == "falco" { nuova.arrivo = arrivo }
+                return nuova
+            }, prossimoNome: 0)
+            var dopo = prima
+            dopo.forze = prima.forze.chiamando("falco", sul: "guado")
+            return (prima, dopo)
+        }
+        let diPrimavera = conLaRecluta(.primavera)
+        XCTAssertEqual(codici(prima: diPrimavera.prima, dopo: diPrimavera.dopo, .chiamata(unita: "falco", fronte: "guado")), [])
+        let destate = conLaRecluta(.estate)
+        attendi("chiamata_fuori_regola", codici(prima: destate.prima, dopo: destate.dopo, .chiamata(unita: "falco", fronte: "guado")))
 
         // 3. LA FORMAZIONE SU UN FRONTE CHE NON È APERTO: in qualunque passo.
         storto = chiamata.dopo

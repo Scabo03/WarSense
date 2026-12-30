@@ -82,6 +82,18 @@ public struct Profilo: Codable, Sendable, Hashable {
         case dopoUnaSconfitta = "dopo_una_sconfitta"
     }
 
+    /// Che cosa fa nell'anno in cui ha in armi le SOLE RECLUTE dell'ultimo inverno: l'anno dopo un esercito
+    /// perduto (incarico 39; RDA-224). Dalla build 39 il gioco lascia aprire il fronte con le reclute pronte.
+    public enum ConLeReclute: String, Codable, Sendable, CaseIterable {
+        /// Apre il fronte comunque, con ciò che ha.
+        case apre
+        /// Lo apre soltanto se ciò che parte regge il confronto con ciò che le notizie dicono del presidio
+        /// (`forzaConLeReclute`); altrimenti passa l'anno a ricostruire.
+        case inForze = "in_forze"
+        /// Non apre: passa l'anno a ricostruire, com'era obbligato a fare fino alla build 38.
+        case attende
+    }
+
     public struct Regno: Codable, Sendable, Hashable {
         public var fronte: SceltaDelFronte
         public var inPatria: SceltaDiPatria
@@ -103,11 +115,18 @@ public struct Profilo: Codable, Sendable, Hashable {
         public var forzaPerUnAltroFronte: Int?
         /// Il livello di difficoltà con cui gioca; nullo: quello di riferimento dei valori.
         public var difficolta: String?
+        /// Che cosa fa l'anno in cui ha le sole reclute (incarico 39). Nullo: apre.
+        public var conLeReclute: ConLeReclute?
+        /// Per chi apre «in forze» con le sole reclute: ciò che parte, in millesimi del centro dell'intervallo
+        /// che le notizie danno del presidio. Nullo: mille, cioè almeno quanto il presidio.
+        public var forzaConLeReclute: Int?
 
         public var comeApreIlSecondoFronte: SecondoFronte { secondoFronte ?? .mai }
         public var comeDifende: Difesa { difesa ?? .tutto }
         public var quandoChiama: Chiamata { chiamata ?? .mai }
         public var giornateCheDevonoRestare: Int { giornatePerUnAltroFronte ?? 30 }
+        public var cheFaConLeReclute: ConLeReclute { conLeReclute ?? .apre }
+        public var forzaCheServeConLeReclute: Int { forzaConLeReclute ?? 1000 }
     }
 
     // MARK: La campagna
@@ -239,6 +258,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .difficolta:
             // L'identificatore di un livello dei valori: lo verifica chi fa nascere il regno.
             regno.difficolta = valore
+        case .conLeReclute:
+            guard let scelta = ConLeReclute(rawValue: valore) else { return false }
+            regno.conLeReclute = scelta
         case .condotta:
             guard let scelta = Condotta(rawValue: valore) else { return false }
             campagna.condotta = scelta
@@ -291,6 +313,7 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case difesa, chiamata, difficolta
         case forzaPerUnAltroFronte = "forza_per_un_altro_fronte"
         case guardieInDifesa = "guardie_in_difesa"
+        case conLeReclute = "con_le_reclute"
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"

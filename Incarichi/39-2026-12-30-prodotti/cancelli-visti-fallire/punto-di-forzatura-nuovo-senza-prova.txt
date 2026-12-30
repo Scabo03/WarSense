@@ -1,0 +1,6 @@
+# Il cancello dei punti di forzatura visto rifiutare (non di proposito: ha colto la modifica vera).
+# Aggiunto a `Forzatura.Punto` il caso `con_le_reclute` senza il suo caso nella prova.
+# Comando: swift test -j 6 --filter BilanciamentoTest — 2026-12-30 19:25
+Codice/Tests/VerificaTest/BilanciamentoTest.swift:164: error: -[VerificaTest.BilanciamentoTest test_ogni_punto_di_forzatura_cambia_la_voce_che_dichiara] : XCTAssertEqual failed: ("23") is not equal to ("22") - un punto nuovo va aggiunto a questa prova
+Test Suite 'BilanciamentoTest' failed at 2026-12-30 19:25:21.952.
+	 Executed 14 tests, with 1 failure (0 unexpected) in 81.241 (81.242) seconds

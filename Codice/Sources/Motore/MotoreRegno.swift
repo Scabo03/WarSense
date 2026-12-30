@@ -348,7 +348,9 @@ public struct MotoreRegno: Sendable {
             }
             guard valori.fronte(fronte) != nil else { return .nonValido(.fronteIgnoto) }
             guard giorno.map({ $0 == stato.giornoDellaProssimaApertura }) ?? true else { return .nonValido(.giornoArretrato) }
-            guard stato.forze.possonoCondurreCampagna else { return .nonValido(.nessunaForza) }
+            guard stato.forze.possonoCondurreCampagna(alGiorno: stato.giornoDellaProssimaApertura,
+                                                      giornatePerStagione: valori.giornatePerStagione)
+            else { return .nonValido(.nessunaForza) }
             // Il regno avversario deve avere in armi qualcosa su quel fronte (incarico 33): una
             // campagna contro nessuno si vincerebbe senza combattere, col suo premio.
             if let avversario = stato.regnoAvversario {
@@ -370,7 +372,10 @@ public struct MotoreRegno: Sendable {
         let minimo = stato.giornoDellaProssimaApertura
         guard (giorno ?? minimo) >= minimo else { return .nonValido(.giornoArretrato) }
         guard (giorno ?? minimo) <= valori.giornateOperative else { return .nonValido(.nonRestanoGiornate) }
-        guard stato.forze.possonoCondurreCampagna else { return .nonValido(.nessunaForza) }
+        // Chi c'è alla giornata con cui il fronte si apre: le reclute pronte comprese (incarico 39, RDA-224).
+        guard stato.forze.possonoCondurreCampagna(alGiorno: giorno ?? minimo,
+                                                  giornatePerStagione: valori.giornatePerStagione)
+        else { return .nonValido(.nessunaForza) }
         return .valido(costo: .vuote)
     }
 

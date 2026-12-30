@@ -457,13 +457,20 @@ final class RegnoSecondaTappaTest: XCTestCase {
         XCTAssertTrue(motore.valida(.apriCampagna(fronte: "guado"), stato: stato).eValido)
 
         // Le reclute che arrivano a campagna aperta non bastano ad aprirla: l'armata deve esserci
-        // dalla prima giornata. Né bastano quelle che entrano in primavera come arrivo.
+        // dalla prima giornata. Bastano invece, dall'incarico 39 (RDA-224), quelle pronte in primavera:
+        // fino alla build 38 entravano come arrivo e non aprivano nulla (S36i).
         var (conReclute, _) = try dopoUnInvernoDiLeve()
         esegui(.destina(unita: "corvo", alFronte: false), &conReclute)
         esegui(.destina(unita: "lupo", alFronte: false), &conReclute)
         XCTAssertEqual(conReclute.forze.formazioni.filter { $0.categoria.eArmata && !$0.inPatria }.map(\.nome),
                        ["cervo", "lince", "aquila", "volpe"], "armate destinate al fronte ce ne sono, ma tutte in arrivo")
-        XCTAssertEqual(motore.valida(.apriCampagna(fronte: "guado"), stato: conReclute).motivo, .nessunaForza)
+        XCTAssertTrue(motore.valida(.apriCampagna(fronte: "guado"), stato: conReclute).eValido,
+                      "Cervo è pronto in primavera, e apre il fronte")
+        XCTAssertEqual(conReclute.forze.chiApre(alGiorno: 1, giornatePerStagione: motore.valori.giornatePerStagione).map(\.nome),
+                       ["cervo"])
+        esegui(.destina(unita: "cervo", alFronte: false), &conReclute)
+        XCTAssertEqual(motore.valida(.apriCampagna(fronte: "guado"), stato: conReclute).motivo, .nessunaForza,
+                       "quelle d'estate, d'autunno e dell'inverno non aprono un fronte in primavera")
     }
 
     func test_incarico_31_C_la_formazione_tenuta_in_patria_resta_identica_dopo_la_campagna_e_la_scelta_resta_l_anno_dopo() throws {

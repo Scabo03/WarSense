@@ -123,8 +123,20 @@ public enum PonteRegnoCampagna {
             return formazione.parteConLaCampagna
         }
         var formazioni = tutte.filter { parte($0) && $0.arrivo == nil }
-        let inArrivo = tutte.filter { parte($0) && $0.arrivo != nil }
+        var inArrivo = tutte.filter { parte($0) && $0.arrivo != nil }
         let restano = tutte.filter { !parte($0) }
+        // LE RECLUTE PRONTE APRONO IL FRONTE (incarico 39; RDA-224; chiude S36i): se fra chi parte non c'è
+        // un'armata che c'era già, sulla mappa dalla prima giornata stanno le reclute armate la cui stagione è
+        // cominciata — nelle caselle d'apertura, come ogni formazione che parte —, e non entrano come arrivi.
+        // Fino alla build 38 il regno rimasto con le sole reclute non apriva alcun fronte.
+        if !formazioni.contains(where: { $0.categoria.eArmata }) {
+            let pronte = inArrivo.filter {
+                $0.categoria.eArmata && $0.ePronta(alGiorno: calendario.giornoIniziale,
+                                                   giornatePerStagione: calendario.giornatePerStagione)
+            }
+            formazioni += pronte
+            inArrivo.removeAll { pronte.contains($0) }
+        }
         guard formazioni.contains(where: { $0.categoria.eArmata }) else {
             throw Errore.nessunaFormazioneArmata
         }
@@ -391,7 +403,8 @@ public enum PonteRegnoCampagna {
                                      composizione: corpo.flatMap(\.composizione).map(ScenarioCampagna.RepartoIniziale.init),
                                      riserva: true), at: 0)
         // Chi del giocatore è già su questo fronte: nelle caselle della propria metà, come a ogni apertura.
-        let presenti = tutte.filter { $0.fronte == fronte && $0.arrivo == nil }
+        // Con loro le reclute pronte in primavera che vi sono state chiamate (incarico 39).
+        let presenti = tutte.filter { $0.fronte == fronte && ($0.arrivo == nil || $0.arrivo == .primavera) }
         let caselle = mappa.caselleDallaPatria(di: .giocatore).filter { mappa.nellaMeta(di: .giocatore, $0) }
         let posti = caselleDApertura(presenti, caselle: caselle)
         var gruppi: [ScenarioCampagna.GruppoIniziale] = []

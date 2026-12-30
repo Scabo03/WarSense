@@ -203,6 +203,9 @@ public struct AnnoDellaCorsa: Codable, Sendable {
     public var renditaAvversaria: Int?
     /// Il livello di difficoltà dell'anno.
     public var difficolta: String?
+    /// L'ANNO DELLE SOLE RECLUTE (incarico 39): «apre» se il profilo ha aperto il fronte avendo in armi le sole
+    /// reclute dell'ultimo inverno, «attende» se ha scelto di non aprirlo. Nullo negli altri anni.
+    public var soleReclute: String?
 }
 
 /// I nomi delle misure della campagna nella modalità a sciami. Sono chiavi di `CampagnaDellaCorsa.misure`.

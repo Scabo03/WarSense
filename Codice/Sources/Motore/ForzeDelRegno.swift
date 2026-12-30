@@ -47,6 +47,16 @@ public struct FormazioneDelRegno: Hashable, Codable, Sendable {
     /// Vero se la formazione parte col prossimo fronte che si apre, dalla prima giornata o a campagna
     /// aperta: è in patria, non vi è tenuta, e non arriva soltanto con l'inverno successivo.
     public var parteConLaCampagna: Bool { !inPatria && arrivo != .inverno && fronte == nil }
+
+    /// Vero se la formazione C'È a quella giornata dell'anno: c'era già, oppure è una recluta dell'ultimo
+    /// inverno la cui stagione è cominciata (01 §5.9.1.4; incarico 39). La recluta pronta in primavera c'è
+    /// dalla prima giornata; quella pronta in estate o in autunno dalla prima giornata di quella stagione;
+    /// quella che matura con l'inverno non c'è nell'anno.
+    public func ePronta(alGiorno giorno: Int, giornatePerStagione: Int) -> Bool {
+        guard let arrivo else { return true }
+        guard let posizione = Stagione.operative.firstIndex(of: arrivo) else { return false }
+        return giorno > posizione * giornatePerStagione
+    }
 }
 
 /// Un elemento delle forze su cui una voce può agire (01 §4.13): nella modalità a sciami un reparto
@@ -133,12 +143,37 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
     /// conclusione dice di ciò che rientra.
     public var numeroDiUnita: Int { formazioni.filter { $0.arrivo == nil }.count }
 
-    /// Vero se il regno ha di che condurre una campagna: nella modalità a sciami, almeno una
-    /// formazione armata che parta dalla prima giornata, perché senza la campagna si concluderebbe
-    /// all'istante (RDA-164). Le formazioni tenute in patria e quelle che arrivano più tardi non
-    /// contano.
+    /// Vero se il regno ha di che condurre una campagna dalla prima giornata dell'anno: vedi
+    /// `possonoCondurreCampagna(alGiorno:giornatePerStagione:)`. Alla prima giornata la lunghezza della
+    /// stagione non conta: c'è chi c'era e chi è pronto in primavera.
     public var possonoCondurreCampagna: Bool {
-        formazioni.contains { $0.categoria.eArmata && !$0.inPatria && $0.arrivo == nil && $0.fronte == nil }
+        possonoCondurreCampagna(alGiorno: 1, giornatePerStagione: 1)
+    }
+
+    /// Vero se il regno ha di che APRIRE UN FRONTE a quella giornata: nella modalità a sciami, almeno una
+    /// formazione armata che parta e che a quella giornata ci sia, perché senza il fronte si concluderebbe
+    /// all'istante (RDA-164). Le formazioni tenute in patria, quelle già su un altro fronte e quelle la cui
+    /// stagione non è ancora cominciata non contano.
+    ///
+    /// LE RECLUTE PRONTE APRONO IL FRONTE (incarico 39; RDA-224; chiude S36i). Fino alla build 38 contava
+    /// soltanto chi c'era già: le reclute entravano sul fronte come arrivi, ma non lo aprivano, e il regno che
+    /// aveva perduto l'esercito passava l'anno seguente senza poter aprire alcun fronte, con le reclute in
+    /// armi in patria. Col mondo accadeva in un anno su otto a chi gioca bene (`scripts/bilanciamento.py
+    /// base`, linea di base dell'incarico 38: 12,0 % degli anni del metodico).
+    public func possonoCondurreCampagna(alGiorno giorno: Int, giornatePerStagione: Int) -> Bool {
+        !chiApre(alGiorno: giorno, giornatePerStagione: giornatePerStagione).isEmpty
+    }
+
+    /// LE FORMAZIONI ARMATE CHE APRONO UN FRONTE a quella giornata, cioè quelle che vi stanno dalla sua prima
+    /// giornata (incarico 39): fra chi parte, le armate che c'erano già; e soltanto se non ce n'è nessuna, le
+    /// reclute armate la cui stagione è cominciata. Finché un'armata che c'era già parte, le reclute pronte
+    /// entrano come arrivi dalla patria, com'era (01 §5.2.1): la regola nuova vale per il solo regno che
+    /// altrimenti non aprirebbe nulla.
+    public func chiApre(alGiorno giorno: Int, giornatePerStagione: Int) -> [FormazioneDelRegno] {
+        let partono = formazioni.filter { $0.categoria.eArmata && $0.parteConLaCampagna }
+        let presenti = partono.filter { $0.arrivo == nil }
+        if !presenti.isEmpty { return presenti }
+        return partono.filter { $0.ePronta(alGiorno: giorno, giornatePerStagione: giornatePerStagione) }
     }
 
     // MARK: - Chi è su quale fronte (progetto d'insieme §4.3.1; incarico 38)
@@ -166,10 +201,13 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         formazioni.filter { $0.fronte == territorio }.map(\.nome)
     }
 
-    /// Vero se l'unità è in patria e si può chiamare su un fronte aperto: esiste, c'è già — non è una
-    /// recluta ancora in arrivo — e non è su un altro fronte.
+    /// Vero se l'unità è in patria e si può chiamare su un fronte aperto: esiste, c'è — c'era già, o è una
+    /// recluta pronta in primavera, che c'è per tutto l'anno — e non è su un altro fronte. Dall'incarico 39
+    /// anche le reclute di primavera, con la regola che l'avversario ha per la sua riserva
+    /// (`nomiDiChiSiPuoChiamare`): chi ha perduto l'esercito deve poter difendere un territorio con ciò che
+    /// ha reclutato. Le reclute d'estate e d'autunno no: il regno non sa a che giornata è il fronte (RDA-162).
     public func siPuoChiamare(_ unita: IdentificatoreDati) -> Bool {
-        formazioni.contains { $0.nome == unita && $0.arrivo == nil && $0.fronte == nil }
+        formazioni.contains { $0.nome == unita && ($0.arrivo == nil || $0.arrivo == .primavera) && $0.fronte == nil }
     }
 
     /// Il fronte su cui è l'unità con quel nome; nullo se è in patria, o se non esiste.

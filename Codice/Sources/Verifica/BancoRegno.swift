@@ -512,7 +512,9 @@ public struct SondaInvariantiRegno: Sendable {
                 return nuova
             }
             if dopo.riserve != prima.riserve || dopo.lavori != prima.lavori || dopo.frontiDellAnno != prima.frontiDellAnno
-                || dopo.forze.formazioni != attese || chiamata?.fronte != nil || chiamata?.arrivo != nil
+                || dopo.forze.formazioni != attese || chiamata?.fronte != nil
+                // Si chiama chi c'è: chi c'era già e, dall'incarico 39, la recluta pronta in primavera (RDA-224).
+                || !(chiamata?.arrivo == nil || chiamata?.arrivo == .primavera)
                 || !apertiDopo.contains(fronte) {
                 v.append(.chiamataFuoriRegola)
             }

@@ -20,6 +20,8 @@ protocol ModalitaDelleCorse: Sendable {
     func destinazioni(profilo: Profilo, forze: ForzeDelRegno) -> [(unita: IdentificatoreDati, alFronte: Bool)]
     /// Le unità in armi che sono in patria e si possono mandare su un fronte, dalla più numerosa.
     func armateInPatria(_ forze: ForzeDelRegno) -> [IdentificatoreDati]
+    /// Vero se ad aprire un fronte adesso sarebbero le sole reclute dell'ultimo inverno (incarico 39).
+    func partonoLeSoleReclute(_ forze: ForzeDelRegno) -> Bool
     /// APRE UN FRONTE (incarico 38): la campagna su quel territorio, pronta a essere giocata un passo alla
     /// volta. `stato` è il regno PRIMA che il comando d'apertura vi entri, com'è per chi apre il fronte nel
     /// gioco — o DOPO, per il fronte che l'avversario ha aperto con la primavera.
@@ -102,9 +104,16 @@ struct ModalitaASciami: ModalitaDelleCorse {
         return MisuraDelleForze(misura: armate.reduce(0) { $0 + $1.atomiTotali }, unita: armate.count)
     }
 
+    /// Le forze in armi che stanno sul fronte dalla sua prima giornata: chi c'era già, o — se non c'è nessuno —
+    /// le reclute pronte in primavera, che dall'incarico 39 lo aprono (`ForzeDelRegno.chiApre`).
     func misuraDiChiParte(_ forze: ForzeDelRegno) -> MisuraDelleForze {
-        let armate = forze.formazioni.filter { $0.categoria.eArmata && $0.parteConLaCampagna && $0.arrivo == nil }
+        let armate = forze.chiApre(alGiorno: 1, giornatePerStagione: valoriRegno.giornatePerStagione)
         return MisuraDelleForze(misura: armate.reduce(0) { $0 + $1.atomiTotali }, unita: armate.count)
+    }
+
+    func partonoLeSoleReclute(_ forze: ForzeDelRegno) -> Bool {
+        let aprono = forze.chiApre(alGiorno: 1, giornatePerStagione: valoriRegno.giornatePerStagione)
+        return !aprono.isEmpty && aprono.allSatisfy { $0.arrivo != nil }
     }
 
     func misura(sciolti: [ElementoDelleForze]) -> Int { sciolti.reduce(0) { $0 + $1.reparto.atomi } }
@@ -142,8 +151,9 @@ struct ModalitaASciami: ModalitaDelleCorse {
     }
 
     func armateInPatria(_ forze: ForzeDelRegno) -> [IdentificatoreDati] {
+        // Chi si può chiamare: chi c'era già e, dall'incarico 39, le reclute pronte in primavera.
         forze.formazioni.enumerated()
-            .filter { $0.element.categoria.eArmata && $0.element.arrivo == nil && $0.element.fronte == nil
+            .filter { $0.element.categoria.eArmata && forze.siPuoChiamare($0.element.nome)
                       && formaUnoSciame($0.element) }
             .sorted { ($0.element.atomiTotali, $1.offset) > ($1.element.atomiTotali, $0.offset) }
             .map(\.element.nome)
@@ -413,6 +423,8 @@ struct MotoreDelleCorse: Sendable {
             var sceltaDelFronte = profilo.regno.fronte.rawValue
             var ferma = false
             var intervalli: [(da: Int, a: Int)] = []
+            /// Che cosa ha fatto il profilo nell'anno delle sole reclute, se è stato uno di quelli.
+            var soleReclute: String?
 
             func misuraArmata(_ nomi: [IdentificatoreDati], _ forze: ForzeDelRegno) -> MisuraDelleForze {
                 modalita.misura(forze.scelte(Set(nomi)))
@@ -563,9 +575,29 @@ struct MotoreDelleCorse: Sendable {
                 }
             }
 
+            /// L'ANNO DELLE SOLE RECLUTE (incarico 39; RDA-224): chi ha in armi soltanto le reclute dell'ultimo
+            /// inverno può aprire il fronte, e il profilo dice se lo fa. Vero se quel fronte lo apre.
+            func apreConCioCheHa(_ fronte: FronteDelRegno) -> Bool {
+                guard modalita.partonoLeSoleReclute(stato.forze) else { return true }
+                switch profilo.regno.cheFaConLeReclute {
+                case .apre: return true
+                case .attende: return false
+                case .inForze:
+                    guard let notizia = stato.notizia(di: fronte.identificatore) else { return true }
+                    return modalita.misuraDiChiParte(stato.forze).misura * 2000
+                        >= profilo.regno.forzaCheServeConLeReclute * (notizia.misura.minimo + notizia.misura.massimo)
+                }
+            }
+
             // (b) IL FRONTE CHE IL PROFILO APRE, e il secondo se lo apre insieme al primo.
-            let scelta = scegliIlFronte(stato: stato, profilo: profilo, sorte: sorte, forzato: fronteForzato)
+            var scelta = scegliIlFronte(stato: stato, profilo: profilo, sorte: sorte, forzato: fronteForzato)
             sceltaDelFronte = scelta.come
+            if let fronte = scelta.fronte, !apreConCioCheHa(fronte) {
+                scelta.fronte = nil
+                soleReclute = Self.attende
+            } else if scelta.fronte != nil, modalita.partonoLeSoleReclute(stato.forze) {
+                soleReclute = Self.apre
+            }
             if let fronte = scelta.fronte {
                 var davveroPiuDebole: Bool?
                 var sulFronte = MisuraDelleForze.nulla
@@ -648,6 +680,10 @@ struct MotoreDelleCorse: Sendable {
                                     inForze = modalita.misuraDiChiParte(stato.forze).misura * 2000
                                         >= soglia * (notizia.misura.minimo + notizia.misura.massimo)
                                 }
+                                if attacchi == 0, let fronte = altra.fronte, modalita.partonoLeSoleReclute(stato.forze) {
+                                    inForze = apreConCioCheHa(fronte)
+                                    soleReclute = inForze ? Self.apre : Self.attende
+                                }
                                 if inForze, let fronte = altra.fronte {
                                     let partite = modalita.misuraDiChiParte(stato.forze)
                                     var sulFronte = MisuraDelleForze.nulla
@@ -701,6 +737,7 @@ struct MotoreDelleCorse: Sendable {
                 riga.territori = territoriInPrimavera
                 riga.giornateDiGuerra = giornateDiGuerra
                 riga.difficolta = stato.difficolta
+                riga.soleReclute = soleReclute
             }
             if ferma {
                 // Una campagna che non si conclude ferma la corsa: l'anno si registra com'è, e si dichiara.
@@ -818,6 +855,8 @@ struct MotoreDelleCorse: Sendable {
         return (giocati, traccia)
     }
 
+    static let apre = "apre"
+    static let attende = "attende"
     static let preso = "preso"
     static let nonPreso = "non_preso"
     static let tenuto = "tenuto"

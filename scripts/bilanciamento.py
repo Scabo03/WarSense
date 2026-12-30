@@ -335,6 +335,20 @@ def misure(anni, territorio=None):
     m["rendita_dopo_l_ultimo_anno_mediana"] = mediana([a["rendita"] for a in ultimi if a.get("rendita") is not None])
     m["rendita_avversaria_dopo_l_ultimo_anno_mediana"] = mediana(
         [a["rendita_avversaria"] for a in ultimi if a.get("rendita_avversaria") is not None])
+    # L'ANNO DELLE SOLE RECLUTE (incarico 39; RDA-224): chi ha perduto l'esercito ha in armi soltanto ciò che ha
+    # reclutato d'inverno. Dalla build 39 può aprire il fronte; il profilo dice se lo fa (`sole_reclute`).
+    m["anni_senza_fronti_pct"] = quota(sum(1 for a in anni if not fronti_dell_anno(a)), len(anni))
+    reclute = [a for a in anni if a.get("sole_reclute")]
+    aperti = [a for a in reclute if a["sole_reclute"] == "apre"]
+    m["anni_delle_sole_reclute_pct"] = quota(len(reclute), len(anni))
+    m["anni_delle_sole_reclute_con_un_fronte_pct"] = quota(len(aperti), len(reclute))
+    delle_reclute = [f for a in aperti for f in fronti_dell_anno(a)[:]
+                     if f["attaccante"] == GIOCATORE and not f.get("senza_difesa")]
+    m["fronti_delle_sole_reclute"] = len(delle_reclute)
+    m["fronti_delle_sole_reclute_vinti_pct"] = quota(
+        sum(1 for f in delle_reclute if f["campagna"].get("vincitore") == GIOCATORE), len(delle_reclute))
+    m["fronti_delle_sole_reclute_perduti_pct"] = quota(
+        sum(1 for f in delle_reclute if f["campagna"].get("vincitore") == AVVERSARIO), len(delle_reclute))
     # Le notizie.
     scelte = [a for a in anni if a.get("fronte_davvero_piu_debole") is not None]
     m["fronte_davvero_piu_debole_pct"] = quota(sum(1 for a in scelte if a["fronte_davvero_piu_debole"]), len(scelte))

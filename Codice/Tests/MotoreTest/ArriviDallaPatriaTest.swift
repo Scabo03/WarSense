@@ -781,11 +781,18 @@ final class ArriviDallaPatriaTest: XCTestCase {
         XCTAssertThrowsError(try self.scenario(base, tutteACasa, dueGiornate)) {
             XCTAssertEqual($0 as? PonteRegnoCampagna.Errore, .nessunaFormazioneArmata)
         }
-        let soloInArrivo = ForzeDelRegno.sciami(formazioni: [armata("corvo", [leggera(6, leva: 1)], arrivo: .primavera)],
+        // Le sole reclute: quella che matura a campagna aperta non la apre; quella pronta in primavera sì, e
+        // sta sulla mappa dalla prima giornata invece di entrarvi come arrivo (incarico 39, RDA-224; S36i).
+        let soloInArrivo = ForzeDelRegno.sciami(formazioni: [armata("corvo", [leggera(6, leva: 1)], arrivo: .estate)],
                                                 prossimoNome: 1)
         XCTAssertThrowsError(try self.scenario(base, soloInArrivo, dueGiornate)) {
             XCTAssertEqual($0 as? PonteRegnoCampagna.Errore, .nessunaFormazioneArmata)
         }
+        let diPrimavera = ForzeDelRegno.sciami(formazioni: [armata("corvo", [leggera(6, leva: 1)], arrivo: .primavera)],
+                                               prossimoNome: 1)
+        let aperta = try self.scenario(base, diPrimavera, dueGiornate)
+        XCTAssertEqual(aperta.gruppiGiocatore.map(\.nome), ["corvo"])
+        XCTAssertTrue(aperta.arrivi.isEmpty)
     }
 
     func test_incarico_31_B_se_la_campagna_si_conclude_prima_gli_arrivi_mai_giunti_tornano_al_regno_ancora_in_arrivo() throws {
