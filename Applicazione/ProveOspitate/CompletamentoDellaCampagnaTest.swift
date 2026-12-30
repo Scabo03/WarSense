@@ -61,7 +61,7 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
     /// scrivono su disco con le Sessioni, dando al fronte una base che dichiara le caselle delle due parti
     /// sulla mappa di prova del guado, e l'app li riprende come riprende ogni partita salvata.
     private func campagna(avversario: [[String: Any]], giocatore: [[Int]] = [[1, 2], [4, 2], [4, 3], [4, 4], [4, 1]])
-        async throws -> (SchermataPatria, SchermataMappaCampagna, Ambiente) {
+        async throws -> (SchermataCampagne, SchermataMappaCampagna, Ambiente) {
         _ = try Ambiente()
         let url = Ambiente.cartellaValori.appendingPathComponent("regno.json")
         var regno = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
@@ -97,11 +97,12 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         let patria = SchermataPatria(partita: try await PartitaRegno(riprendi: ambiente))
         monta(patria)
         try await attendi("la patria si carica") { self.lettura(patria).contains("Riserve") }
-        try premi("Entra nel fronte del guado", in: patria)
-        try await attendi("si entra nel fronte") { patria.presentedViewController is SchermataMappaCampagna }
-        let mappa = try XCTUnwrap(patria.presentedViewController as? SchermataMappaCampagna)
+        // Dalla patria alle campagne, e di lì nel fronte (01 §5.6.10; incarico 38): la dichiarazione di
+        // conclusione compare sopra la schermata delle campagne, da cui si era entrati.
+        let campagne = try await FlussoDelMondo.campagne(da: patria)
+        let mappa = try await FlussoDelMondo.entra(dalle: campagne, nel: "guado")
         try await attendi("la mappa si carica") { !mappa.elementiPerProva.isEmpty && mappa.statoPerProva != nil }
-        return (patria, mappa, ambiente)
+        return (campagne, mappa, ambiente)
     }
 
     private func armato(_ riga: Int, _ colonna: Int) -> [String: Any] {
@@ -123,7 +124,7 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
     func test_01_5_18_3_il_giocatore_prende_il_quartier_generale_e_ogni_passo_si_sente() async throws {
         // L'avversario sa che il proprio è occupato e vi torna, ma è all'altro capo della mappa e non arriva
         // in tempo.
-        let (patria, mappa, ambiente) = try await campagna(
+        let (campagne, mappa, ambiente) = try await campagna(
             avversario: [armato(4, 4)], giocatore: [[1, 2], [4, 1], [3, 1], [2, 1], [1, 1]])
         let suo = Cella(riga: 1, colonna: 2)
         let attesi = [
@@ -155,8 +156,8 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         try await attendi("la campagna si conclude") { mappa.statoPerProva?.conclusione != nil }
         XCTAssertTrue(ambiente.segnali.annunciPronunciati.map(\.testo)
             .contains("Fronte concluso: il quartier generale avversario è caduto. Hai vinto"))
-        try await attendi("compare la dichiarazione di conclusione") { patria.presentedViewController is SchermataResoconto }
-        let dichiarazione = try XCTUnwrap(patria.presentedViewController as? SchermataResoconto)
+        try await attendi("compare la dichiarazione di conclusione") { campagne.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(campagne.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
         XCTAssertTrue(lettura(dichiarazione).contains("Vittoria: il quartier generale avversario sul fronte del guado è caduto"))
     }
@@ -164,7 +165,7 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
     /// L'avversario prende il quartier generale del giocatore, che è lontano e non lo osserva: lo sente dal
     /// primo giorno, lo vede sulla casella e nel registro, e alla terza giornata la campagna è perduta.
     func test_01_5_18_3_3_il_difensore_sa_sempre_che_il_proprio_quartier_generale_e_occupato() async throws {
-        let (patria, mappa, ambiente) = try await campagna(
+        let (campagne, mappa, ambiente) = try await campagna(
             avversario: [armato(4, 2)], giocatore: [[1, 4], [2, 4], [1, 3], [2, 3], [1, 1]])
         let mio = Cella(riga: 4, colonna: 2)
         ambiente.segnali.azzeraAnnunciPronunciati()
@@ -196,16 +197,16 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         try await attendi("la campagna si conclude") { mappa.statoPerProva?.conclusione != nil }
         XCTAssertTrue(ambiente.segnali.annunciPronunciati.map(\.testo)
             .contains("Fronte concluso: il tuo quartier generale è caduto. Hai perso"))
-        try await attendi("compare la dichiarazione di conclusione") { patria.presentedViewController is SchermataResoconto }
-        let dichiarazione = try XCTUnwrap(patria.presentedViewController as? SchermataResoconto)
+        try await attendi("compare la dichiarazione di conclusione") { campagne.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(campagne.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
         let letta = lettura(dichiarazione)
         XCTAssertTrue(letta.contains("Sconfitta: il tuo quartier generale sul fronte del guado è caduto"), "\(letta)")
         XCTAssertTrue(letta.contains("Rientrano in patria: 5 formazioni"), "i superstiti tornano tutti: \(letta)")
         XCTAssertTrue(letta.contains("Nessun premio: quest'inverno arriva la sola rendita"), "\(letta)")
         dichiarazione.chiudiTuttoPerProva()
-        try await attendi("si torna in patria") { patria.presentedViewController == nil }
-        XCTAssertTrue(lettura(patria).contains("Campagna sul fronte del guado perduta"))
+        try await attendi("si torna alle campagne") { campagne.presentedViewController == nil }
+        XCTAssertTrue(lettura(campagne).contains { $0.hasPrefix("Perduto il fronte del guado") }, "\(lettura(campagne))")
     }
 
     // MARK: - Il nesso fra l'ultima battaglia e la conclusione (S33k; incarico 37)
@@ -233,7 +234,7 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
     /// non ha più gruppi armati sul fronte del guado» e «Battaglie vinte: 0. Battaglie perse: 1». Ora la
     /// frase della conclusione, sulla mappa e in patria, dice le due cose e ciò che le lega.
     func test_S33k_la_battaglia_persa_che_vince_la_campagna_dice_il_nesso_sulla_mappa_e_in_patria() async throws {
-        let (patria, mappa, ambiente) = try await campagna(avversario: [armato(2, 2)], giocatore: [[4, 2], [4, 3], [4, 4], [4, 1], [3, 1]])
+        let (campagne, mappa, ambiente) = try await campagna(avversario: [armato(2, 2)], giocatore: [[4, 2], [4, 3], [4, 4], [4, 1], [3, 1]])
         let battaglia = try await PassaggioBattagliaInterfacciaTest().portaAContatto(mappa)
         let prima = try XCTUnwrap(mappa.statoPerProva)
         XCTAssertEqual(prima.gruppiArmati(di: .avversario), 1, "quello della battaglia è l'ultimo gruppo armato avversario")
@@ -252,11 +253,11 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         XCTAssertEqual(detti.last, Self.nessoSullaMappa, "\(detti)")
         XCTAssertFalse(detti.contains(Self.conclusioneSenzaNesso),
                        "la frase che dichiara la sola vittoria non si sente più dopo una battaglia perduta: \(detti)")
-        XCTAssertEqual(detti.filter { $0.hasPrefix("Campagna conclusa") }.count, 1, "la conclusione si dice una volta: \(detti)")
+        XCTAssertEqual(detti.filter { $0.hasPrefix("Fronte concluso") }.count, 1, "la conclusione si dice una volta: \(detti)")
 
         // In patria: la prima voce della dichiarazione dice lo stesso nesso, e i conti non lo contraddicono più.
-        try await attendi("compare la dichiarazione di conclusione") { patria.presentedViewController is SchermataResoconto }
-        let dichiarazione = try XCTUnwrap(patria.presentedViewController as? SchermataResoconto)
+        try await attendi("compare la dichiarazione di conclusione") { campagne.presentedViewController is SchermataResoconto }
+        let dichiarazione = try XCTUnwrap(campagne.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
         let letta = lettura(dichiarazione)
         XCTAssertTrue(letta.contains("Vittoria: hai perso l'ultima battaglia, ma la formazione avversaria ne è uscita con 2 atomi, "
@@ -265,7 +266,7 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         XCTAssertFalse(letta.contains("Vittoria: l'avversario non ha più gruppi armati sul fronte del guado"), "\(letta)")
         XCTAssertTrue(letta.contains { $0.contains("Battaglie perse: 1") }, "la battaglia perduta resta nei conti: \(letta)")
         dichiarazione.chiudiTuttoPerProva()
-        try await attendi("si torna in patria") { patria.presentedViewController == nil }
+        try await attendi("si torna alle campagne") { campagne.presentedViewController == nil }
     }
 
     /// La stessa campagna RIPRESA dopo la conclusione, quando l'esito non era ancora arrivato in patria: i
@@ -273,11 +274,11 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
     /// avversaria ha lasciato il fronte ma non in quale battaglia: la dichiarazione dice il nesso senza il
     /// perché, che potrebbe essere falso.
     func test_S33k_alla_ripresa_la_dichiarazione_dice_il_nesso_letto_sullo_stato() async throws {
-        let (patria, mappa, ambiente) = try await campagna(avversario: [armato(2, 2)], giocatore: [[4, 2], [4, 3], [4, 4], [4, 1], [3, 1]])
+        let (campagne, mappa, ambiente) = try await campagna(avversario: [armato(2, 2)], giocatore: [[4, 2], [4, 3], [4, 4], [4, 1], [3, 1]])
         let battaglia = try await PassaggioBattagliaInterfacciaTest().portaAContatto(mappa)
         // L'esito arriva alla Sessione e al disco, e l'app si chiude prima che la mappa e la patria lo vedano.
         _ = try await mappa.partitaPerProva.concludiBattaglia(battaglia, esito: battagliaPersaControChiNonFormaPiuUnoSciame(battaglia))
-        patria.dismiss(animated: false)
+        campagne.presentingViewController?.dismiss(animated: false)
         finestra?.isHidden = true
         try await Task.sleep(nanoseconds: 200_000_000)
 
@@ -299,7 +300,7 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
     /// Il comando sta fra i comandi della mappa, chiede conferma, e conclude la campagna: conta come perduta
     /// e le formazioni rientrano tutte.
     func test_01_5_18_2_il_richiamo_chiede_conferma_e_riporta_l_esercito_in_patria() async throws {
-        let (patria, mappa, ambiente) = try await campagna(avversario: [armato(1, 2)], giocatore: [[4, 2], [4, 3], [4, 4], [4, 1], [3, 1]])
+        let (campagne, mappa, ambiente) = try await campagna(avversario: [armato(1, 2)], giocatore: [[4, 2], [4, 3], [4, 4], [4, 1], [3, 1]])
         XCTAssertTrue(lettura(mappa).contains("Richiama l'esercito in patria"))
         // Si rinuncia: nulla cambia.
         try premi("Richiama l'esercito in patria", in: mappa)
@@ -318,17 +319,18 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         ambiente.segnali.azzeraAnnunciPronunciati()
         mappa.vociPannelloPerProva[0].esegui()
         mappa.presentedViewController?.dismiss(animated: false)
-        try await attendi("compare la dichiarazione di conclusione") { patria.presentedViewController is SchermataResoconto }
+        try await attendi("compare la dichiarazione di conclusione") { campagne.presentedViewController is SchermataResoconto }
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.map(\.testo).first,
                        "Fronte concluso: hai richiamato l'esercito in patria. Conta come perduto")
-        let dichiarazione = try XCTUnwrap(patria.presentedViewController as? SchermataResoconto)
+        let dichiarazione = try XCTUnwrap(campagne.presentedViewController as? SchermataResoconto)
         dichiarazione.loadViewIfNeeded()
         let letta = lettura(dichiarazione)
         XCTAssertTrue(letta.contains("Hai richiamato l'esercito dal fronte del guado: il fronte conta come perduto"), "\(letta)")
         XCTAssertTrue(letta.contains("Rientrano in patria: 5 formazioni"), "\(letta)")
         dichiarazione.chiudiTuttoPerProva()
-        try await attendi("si torna in patria") { patria.presentedViewController == nil }
-        XCTAssertTrue(lettura(patria).contains("Campagna sul fronte del guado perduta: esercito richiamato in patria"))
+        try await attendi("si torna alle campagne") { campagne.presentedViewController == nil }
+        XCTAssertTrue(lettura(campagne).contains { $0.hasPrefix("Perduto il fronte del guado: esercito richiamato in patria") },
+                      "\(lettura(campagne))")
     }
 
     /// Quando non si può, il comando lo dice nella propria etichetta e quando lo si attiva, con il gruppo e il

@@ -940,6 +940,11 @@ def apri_un_fronte(anno, chiesto=None, esclusi=(), come=None):
         if voci:
             diario("nessun_territorio_nuovo", anno=anno, voci=voci, esclusi=list(esclusi))
             chiudi_pannello()
+        elif "nessun gruppo armato" in sentito(e):
+            # Il gioco rifiuta col suo motivo, e la scelta non si apre (02 §6.5.4.6): non è un blocco del tester.
+            diario("apertura_rifiutata", anno=anno, motivo=sentito(e),
+                   forze=[n for n in voci_nuove() if RIGA_FORZE.match(n)])
+            CONTI["aperture_rifiutate"] += 1
         else:
             blocco("la scelta del territorio non si apre", anno=anno, sentito=sentito(e), voci=voci_nuove()[:12])
         return None, None
@@ -1173,8 +1178,10 @@ def anno_di_guerra(anno):
             chiama(anno, fronte)
     if not (attaccati and DIFENDI):
         if apri(PRIMO_FRONTE if anno == 1 else None) is None and not aperti:
-            torna_in_patria(anno)
-            return False
+            # Nessun fronte si è potuto aprire: l'anno passa senza guerra, e resta l'inverno per ricostruire.
+            CONTI["anni_senza_fronti"] += 1
+            diario("anno_senza_fronti", anno=anno)
+            return torna_in_patria(anno)
         if tenuta and sulla_mappa:
             # Il secondo fronte nello stesso momento: si esce dal primo, in patria si destina chi era rimasto, e
             # con lui si apre l'altro.
