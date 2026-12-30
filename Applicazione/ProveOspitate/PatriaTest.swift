@@ -593,7 +593,7 @@ final class PatriaTest: XCTestCase {
         let senza = lettura(avvio)
         XCTAssertEqual(Array(senza.prefix(2)), ["WarSense", "Nuovo regno"])
         XCTAssertFalse(senza.contains("Riprendi il regno"))
-        XCTAssertTrue(senza.contains("Nuova campagna, mappa piccola"), "le campagne di prova restano")
+        XCTAssertTrue(senza.contains("Nuovo fronte di prova, mappa piccola"), "le campagne di prova restano")
 
         _ = try await PartitaRegno(nuovo: ambiente)
         avvio.viewWillAppear(false)

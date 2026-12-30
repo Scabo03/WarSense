@@ -25,7 +25,7 @@ final class EsploratoriAvversarioTest: XCTestCase {
     }
 
     private func apriLaMappaPiccola() {
-        let nuova = app.buttons["Nuova campagna, mappa piccola"]
+        let nuova = app.buttons["Nuovo fronte di prova, mappa piccola"]
         XCTAssertTrue(nuova.waitForExistence(timeout: 15),
                       "la schermata di avvio espone l'ingresso alla mappa")
         nuova.tap()

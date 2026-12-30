@@ -448,7 +448,7 @@ final class EsplorazioneInterfacciaTest: XCTestCase {
     private func campagna(_ formato: String) {
         app.launch()
         XCTAssertTrue(app.buttons.firstMatch.waitForExistence(timeout: 20))
-        attivaConVoiceOver(pulsante("Nuova campagna, mappa \(formato)"), "apri la campagna, mappa \(formato)", schermata: "avvio")
+        attivaConVoiceOver(pulsante("Nuovo fronte di prova, mappa \(formato)"), "apri la campagna, mappa \(formato)", schermata: "avvio")
         _ = qualunque("label BEGINSWITH %@", "riga 1, casella 1").waitForExistence(timeout: 15)
         let m = "mappa-\(formato)"
         esplora(m, massimo: 320)

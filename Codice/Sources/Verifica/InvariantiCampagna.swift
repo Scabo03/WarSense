@@ -157,6 +157,13 @@ public struct SondaInvariantiCampagna: Sendable {
         /// più grave. L'avvistamento nasce solo dove il giocatore OSSERVA e una formazione avversaria
         /// è arrivata (01 §5.6.11); se il fatto compare senza la formazione, l'annuncio mentirebbe.
         case avvistamentoSenzaFormazione(riga: Int, colonna: Int)
+        /// Una MOSSA AVVERSARIA detta col suo senso che NON È VERA (01 §14.5; progetto d'insieme §5.4; incarico
+        /// 39): nella casella in cui il registro la dà non c'è una formazione armata avversaria; oppure la dà
+        /// per uscita di vista e nella casella lasciata un avversario c'è ancora; oppure il senso non è quello
+        /// che la geografia dà, l'ufficiale non è quello del fronte, o la campagna è nata prima della terza
+        /// edizione delle regole, che è la sola a dirle. Il `motivo` dice quale. Che la mossa non riveli ciò che
+        /// il giocatore non osserva lo dice già `registroRivelaIgnoto`.
+        case mossaNonVera(voce: Int, motivo: String)
         // Invariante dello scenario iniziale (01 §5.2, incarico 23).
         /// Uno scenario di campagna GIOCABILE non schiera una delle tre categorie per una delle due
         /// parti (incarico 23): è il difetto che ha reso inutili due build — lo scenario che arriva
@@ -268,6 +275,7 @@ public struct SondaInvariantiCampagna: Sendable {
             case .partitaNonTerminata(let g): return "partita_non_terminata:giornate=\(g)"
             case .nessunAvvistamentoInPartita: return "nessun_avvistamento_in_partita"
             case .avvistamentoSenzaFormazione(let r, let c): return "avvistamento_senza_formazione:riga=\(r):casella=\(c)"
+            case .mossaNonVera(let v, let m): return "mossa_non_vera:voce=\(v):motivo=\(m)"
             case .categoriaMancanteNelloScenario(let s, let p, let c): return "categoria_mancante_nello_scenario:scenario=\(s):parte=\(p):categoria=\(c)"
             case .forzaNonConservataNelPassaggio(let p, let s, let r): return "forza_non_conservata_nel_passaggio:parte=\(p):superstiti=\(s):riportata=\(r)"
             case .ritornoInCampagnaScorretto(let g, let m): return "ritorno_in_campagna_scorretto:gruppo=\(g):motivo=\(m)"
@@ -336,6 +344,7 @@ public struct SondaInvariantiCampagna: Sendable {
         "partita_non_terminata",
         "nessun_avvistamento_in_partita",
         "avvistamento_senza_formazione",
+        "mossa_non_vera",
         "categoria_mancante_nello_scenario",
         "forza_non_conservata_nel_passaggio",
         "ritorno_in_campagna_scorretto",
@@ -983,6 +992,37 @@ public struct SondaInvariantiCampagna: Sendable {
                     $0.parte == .avversario && $0.posizione == casella }) {
                     violazioni.append(.avvistamentoSenzaFormazione(riga: casella.riga, colonna: casella.colonna))
                 }
+            case .mossaAvversariaOsservata(let mossa):
+                // LA MOSSA COL SUO SENSO (01 §14.5; incarico 39) prende il posto dell'avvistamento e ne ha i due
+                // obblighi, più i suoi. Ciò che il giocatore NON dovrebbe sapere: una formazione in una casella
+                // che non osserva, o partita da una casella che non osserva più. Ciò che NON è vero: nessuna
+                // formazione armata avversaria dove il registro la dà; un avversario ancora nella casella che
+                // il registro dà per lasciata; un senso che non è quello della geografia; un ufficiale che non
+                // è quello del fronte; una campagna che non è della terza edizione. La geografia la sonda la
+                // rilegge da sé (`sensoAtteso`). Le posizioni si leggono soltanto per la voce dell'ultima
+                // giornata chiusa: se un solo gesto ne ha chiuse altre, chi era stato visto può essersi mosso.
+                let fresca = voce.giorno + 1 >= dopo.giorno
+                if let arrivo = mossa.a {
+                    if fresca, !osservataDalGiocatore(arrivo) {
+                        violazioni.append(.registroRivelaIgnoto(voce: voce.numero))
+                    } else if fresca, !dopo.gruppi.values.contains(where: {
+                        $0.parte == .avversario && $0.posizione == arrivo && $0.categoria.eArmata }) {
+                        violazioni.append(.mossaNonVera(voce: voce.numero, motivo: "arrivo_senza_formazione"))
+                    }
+                } else if fresca, !osservataDalGiocatore(mossa.da) {
+                    violazioni.append(.registroRivelaIgnoto(voce: voce.numero))
+                } else if fresca, dopo.gruppi.values.contains(where: { $0.parte == .avversario && $0.posizione == mossa.da }) {
+                    violazioni.append(.mossaNonVera(voce: voce.numero, motivo: "partenza_ancora_occupata"))
+                }
+                if mossa.senso != sensoAtteso(da: mossa.da, a: mossa.a, in: dopo) {
+                    violazioni.append(.mossaNonVera(voce: voce.numero, motivo: "senso"))
+                }
+                if mossa.ufficiale != nil, mossa.ufficiale != dopo.regole?.ufficiale {
+                    violazioni.append(.mossaNonVera(voce: voce.numero, motivo: "ufficiale"))
+                }
+                if (dopo.regole?.edizione ?? 1) < 3 {
+                    violazioni.append(.mossaNonVera(voce: voce.numero, motivo: "edizione"))
+                }
             case .formazioneStudiata(let casella), .direzioneDedotta(let casella):
                 // Studio e deduzione dell'itinerario sono del solo giocatore e senza nome:
                 // legittimi solo dove il giocatore OSSERVA — dove il suo esploratore è sulla
@@ -1034,6 +1074,20 @@ public struct SondaInvariantiCampagna: Sendable {
             }
         }
         return violazioni
+    }
+
+    /// Il senso che la geografia dà a una mossa avversaria (incarico 39), riletto QUI e non chiesto al Motore:
+    /// entrare nel proprio quartier generale è tornarvi; lasciarlo è uscirne; altrimenti conta la distanza dal
+    /// quartier generale del giocatore, che cala o cresce. Di chi non è più in vista si sa soltanto se è uscito
+    /// dal proprio quartier generale.
+    private func sensoAtteso(da partenza: Cella, a arrivo: Cella?, in stato: StatoCampagna) -> SensoDellaMossa? {
+        let suo = stato.mappa.quartierGenerale(di: .avversario), mio = stato.mappa.quartierGenerale(di: .giocatore)
+        guard let arrivo else { return partenza == suo ? .esceDalQuartierGenerale : .lasciaLaVista }
+        if arrivo == suo { return .tornaAlQuartierGenerale }
+        if partenza == suo { return .esceDalQuartierGenerale }
+        let scarto = stato.griglia.distanza(arrivo, mio) - stato.griglia.distanza(partenza, mio)
+        // A distanza pari la mossa non ha un senso, e il registro non può darne uno.
+        return scarto < 0 ? .marciaSulQuartierGenerale : (scarto > 0 ? .siAllontana : nil)
     }
 
     /// Che la vista dell'avversario non riveli una posizione del giocatore che

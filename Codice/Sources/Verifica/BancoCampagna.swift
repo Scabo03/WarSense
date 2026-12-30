@@ -497,6 +497,10 @@ public struct BancoCampagna: Sendable {
                     // L'avvistamento è sempre del giocatore (prodotto solo dove il giocatore osserva,
                     // 01 §5.6.11): il giorno è quello che si sta chiudendo (`prima.giorno`).
                     avvistamentiGiocatore += 1; giorniAvvistamento.append(prima.giorno)
+                case .mossaAvversariaOsservata(let mossa):
+                    // La mossa detta col suo senso (incarico 39) prende il posto dell'avvistamento nelle
+                    // campagne della terza edizione: l'avversario si è manifestato, se è in vista dov'è ora.
+                    if mossa.a != nil { avvistamentiGiocatore += 1; giorniAvvistamento.append(prima.giorno) }
                 default: break
                 }
             }
