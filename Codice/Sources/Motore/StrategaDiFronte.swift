@@ -356,7 +356,7 @@ public struct StrategaDiFronte: Sendable {
                 let andata = vista.costoInGiorni(di: gruppo, a: bersaglio)
                 let ritorno = MotoreCampagna.costoInGiorni(da: bersaglio, a: qg, volumeColonna: vista.volumi[gruppo.id] ?? 0,
                                                            mappa: vista.mappa, marcia: vista.marcia)
-                if andata == 1, ritorno <= s.giornatePerLaPresa { return bersaglio }
+                if andata <= s.giornatePerLaPresa, ritorno <= s.giornatePerLaPresa { return bersaglio }
             }
             return nil
         }

@@ -377,6 +377,10 @@ public enum Variante: String, Codable, Sendable, CaseIterable {
     /// condotta a pesi, il presidio lascia il quartier generale, e chi aspetta non combatte. È ciò che il
     /// gioco stesso fa di una campagna nata prima; qui serve a ritrovare i difetti che lo stratega ha tolto.
     case regoleDiPrima = "regole_di_prima"
+    /// LE RECLUTE CHE NON APRONO (incarico 39): l'anno in cui il regno ha in armi, da mandare, le sole reclute
+    /// dell'ultimo inverno nessun fronte si apre, qualunque cosa il profilo vorrebbe: è ciò che il gioco imponeva
+    /// fino alla build 38 (S36i). Serve a ritrovare il difetto che RDA-224 ha tolto.
+    case recluteCheNonAprono = "reclute_che_non_aprono"
 }
 
 /// IL PIANO DELLE CORSE (incarico 36): quali profili, quanti semi, quanti anni, quali bivi, quali varianti.

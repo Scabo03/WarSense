@@ -21,6 +21,8 @@
 #   TESTER_LAVORO     la cartella di lavoro (predefinita Applicazione/build-interattivo/pilota)
 #   TESTER_PROCESSI   quanti processi dare alla compilazione (incarico 38): una compilazione a pieno carico,
 #                     mentre un'altra partita gira, le toglie il simulatore — e il tester non sente più
+#   TESTER_PREPARA    uno script Python che riceve la cartella dei valori dell'app (Documenti/Valori) e li cambia
+#                     prima che la partita cominci (incarico 39): per far nascere una situazione rara
 #
 # Convivenza: soltanto i simulatori di WarSense, e MAI il primo iPhone né il primo iPad, che sono del collaudo:
 # l'istanza 1 è rifiutata. Nessun comando agisce su tutti i simulatori; si spegne soltanto ciò che questo script ha
@@ -211,6 +213,20 @@ case "${1:-}" in
     mkdir -p "$prodotti"
     rm -f "$prodotti/diario.jsonl"
     python3 "$RADICE/scripts/interattivo.py" "$cartella" '{"azione": "avvia", "ascolto": 2}' 120 >/dev/null
+    if [ -n "${TESTER_PREPARA:-}" ]; then
+      # LA PARTITA PREPARATA (incarico 39): il primo avvio ha copiato i valori del gioco nella cartella Documenti
+      # dell'app; la si chiude, lo script indicato li cambia lì — la via che il gioco dà a chi li mette a punto
+      # (00 §15.4) —, e la si riavvia coi valori cambiati. Serve a far nascere una situazione rara, per esempio
+      # un contrattacco al secondo anno; il diario e la nota della partita dichiarano che è preparata.
+      python3 "$RADICE/scripts/interattivo.py" "$cartella" '{"azione": "termina", "ascolto": 1}' 60 >/dev/null
+      dati="$(xcrun simctl get_app_container "$udid" "$APP" data 2>/dev/null)"
+      if [ -z "$dati" ] || ! python3 "$TESTER_PREPARA" "$dati/Documents/Valori" > "$prodotti/preparazione.txt" 2>&1; then
+        echo "RIFIUTATO: la preparazione «$TESTER_PREPARA» non è riuscita"; cat "$prodotti/preparazione.txt" 2>/dev/null
+        chiudi_pilota "$udid" "$cartella"; spegni "$udid"; exit 1
+      fi
+      echo "== partita preparata con $TESTER_PREPARA: $(cat "$prodotti/preparazione.txt")"
+      python3 "$RADICE/scripts/interattivo.py" "$cartella" '{"azione": "avvia", "ascolto": 2}' 120 >/dev/null
+    fi
     python3 "$RADICE/scripts/interattivo.py" "$cartella" '{"azione": "vo_accendi", "ascolto": 1}' 120 >/dev/null
     cp "$LAVORO/compilazione.txt" "$prodotti/compilazione.txt"
     t1=$(ora)

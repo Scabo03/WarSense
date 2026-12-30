@@ -50,5 +50,19 @@
   "semi": 100,
   "grandezza": "anni_senza_battaglie_pct",
   "soglia": 25
+ },
+ {
+  "identificatore": "anno_senza_fronti_dopo_l_esercito_perduto",
+  "stato": "corretto",
+  "descrizione": "L'anno dopo un esercito annientato il regno non poteva aprire nessun fronte: in armi aveva soltanto le reclute dell'ultimo inverno, che entravano sul fronte come arrivi ma non lo aprivano (S36i). Col mondo accadeva in un anno su otto a chi gioca bene e in uno su cinque a chi attacca senza guardarsi (12,0 e 20,6 % degli anni senza alcun fronte per il metodico e per il diretto, sulla linea di base dell'incarico 38). Corretto nell'incarico 39 (RDA-224): le reclute pronte aprono il fronte. La variante di laboratorio fa ciò che il gioco imponeva: l'anno delle sole reclute nessun fronte si apre. Si misura sui profili che con le reclute aprono comunque: chi sceglie di aspettare un anno lo fa per scelta, e non è il difetto.",
+  "profili": [
+   "diretto",
+   "principiante"
+  ],
+  "anni": 10,
+  "semi": 100,
+  "variante": "reclute_che_non_aprono",
+  "grandezza": "anni_senza_fronti_pct",
+  "soglia": 5
  }
 ]

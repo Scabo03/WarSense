@@ -11,7 +11,8 @@
    "secondo_fronte": "dopo",
    "difesa": "tutto",
    "forza_per_un_altro_fronte": 1500,
-   "con_le_reclute": "in_forze"
+   "con_le_reclute": "in_forze",
+   "forza_con_le_reclute": 750
   },
   "campagna": {
    "condotta": "aggira",
@@ -164,7 +165,8 @@
    "mantiene": true,
    "secondo_fronte": "insieme",
    "difesa": "tutto",
-   "con_le_reclute": "in_forze"
+   "con_le_reclute": "in_forze",
+   "forza_con_le_reclute": 750
   },
   "campagna": {
    "condotta": "aggira",
@@ -245,7 +247,8 @@
    "secondo_fronte": "dopo",
    "difesa": "tutto",
    "forza_per_un_altro_fronte": 1500,
-   "con_le_reclute": "in_forze"
+   "con_le_reclute": "in_forze",
+   "forza_con_le_reclute": 750
   },
   "campagna": {
    "condotta": "aggira",
@@ -324,7 +327,8 @@
    "secondo_fronte": "dopo",
    "difesa": "tutto",
    "forza_per_un_altro_fronte": 1500,
-   "con_le_reclute": "in_forze"
+   "con_le_reclute": "in_forze",
+   "forza_con_le_reclute": 750
   },
   "campagna": {
    "condotta": "aggira",

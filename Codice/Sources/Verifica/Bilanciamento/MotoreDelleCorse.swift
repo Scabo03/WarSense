@@ -185,7 +185,7 @@ struct ModalitaASciami: ModalitaDelleCorse {
         for variante in varianti {
             switch variante {
             case .aperturaInOrdineDElenco: scenario = CampagnaASciami.aperturaInOrdineDElenco(scenario)
-            case .regoleDiPrima: break
+            case .regoleDiPrima, .recluteCheNonAprono: break
             }
         }
         // CHI DIFENDE un territorio che l'avversario attacca tiene sul quartier generale le guardie che il
@@ -579,6 +579,8 @@ struct MotoreDelleCorse: Sendable {
             /// inverno può aprire il fronte, e il profilo dice se lo fa. Vero se quel fronte lo apre.
             func apreConCioCheHa(_ fronte: FronteDelRegno) -> Bool {
                 guard modalita.partonoLeSoleReclute(stato.forze) else { return true }
+                // La variante di laboratorio che rimette il difetto: con le sole reclute non si apre nulla.
+                if varianti.contains(.recluteCheNonAprono) { return false }
                 switch profilo.regno.cheFaConLeReclute {
                 case .apre: return true
                 case .attende: return false
