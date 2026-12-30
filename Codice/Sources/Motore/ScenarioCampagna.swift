@@ -44,6 +44,11 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
 
     /// Vero se la campagna è nata con le regole della seconda edizione, o successive.
     public var secondaEdizione: Bool { (edizione ?? 1) >= 2 }
+
+    /// Vero se la campagna è nata con le regole della TERZA edizione, o successive (incarico 39): ciò che
+    /// logora — i giorni di viveri, l'effetto delle provviste in battaglia (progetto d'insieme §6.3, §7.6) — e
+    /// le mosse dell'ufficiale dette col loro senso (§5.4). Una campagna nata prima prosegue con le sue (00 §15).
+    public var terzaEdizione: Bool { (edizione ?? 1) >= 3 }
 }
 
 /// La definizione dichiarativa di una campagna: da qui nasce lo stato iniziale.
