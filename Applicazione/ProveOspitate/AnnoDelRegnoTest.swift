@@ -132,6 +132,13 @@ final class AnnoDelRegnoTest: XCTestCase {
         try await attendi("si torna alle campagne") { campagne.presentedViewController == nil }
         try await FlussoDelMondo.tornaInPatria(dalle: campagne, patria: patria)
         var stato = await patria.partitaPerProva.stato
+        // LA PATRIA ELENCA LE FORMAZIONI CHE IL REGNO HA, E NESSUN'ALTRA (incarico 38): chi è caduto sul fronte non
+        // vi resta scritto. Col mondo le righe non si rifacevano più a fronte concluso, e la riga di una formazione
+        // annientata restava sullo schermo.
+        let formazioniLette = patria.corpoPerProva.arrangedSubviews.compactMap(\.accessibilityIdentifier)
+            .filter { $0.hasPrefix("formazione.") }.map { String($0.dropFirst("formazione.".count)) }
+        XCTAssertEqual(formazioniLette, stato.forze.formazioni.map(\.nome), "le righe delle forze dopo il fronte")
+        print("ANNO-DEL-REGNO-38 formazioni_prima=\(formazioniIniziali) formazioni_dopo_il_fronte=\(stato.forze.formazioni.count)")
         let esito = try XCTUnwrap(stato.frontiDellAnno.first { $0.territorio == "guado" }?.esito)
         XCTAssertTrue(stato.frontiAperti.isEmpty)
         XCTAssertEqual(esito.modo, conclusione.modo)

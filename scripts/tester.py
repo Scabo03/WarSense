@@ -44,6 +44,7 @@ Uso:
                             [giornate=90] [turni=40] [rapido=si|no] [modo=assalto|senza_guardia|attesa|difesa]
                             [ordini_fino_a=N] [difficolta=facile|media|difficile] [secondo_fronte=mai|dopo|insieme]
                             [difendi=si|no] [cambia_difficolta=facile|media|difficile] [fino_al_blocco=si|no]
+                            [chiama_e_ferma=si|no]
 `cambia_difficolta=L`: nel primo inverno cambia la difficoltà del regno al livello L, dal comando della patria.
 `ordini_fino_a=N`: dalla giornata N+1 il tester non dà più ordini e chiude ogni giornata col comando «Chiudi la
 giornata», come chi aspetta o difende e non ha altro da ordinare (il passo sempre possibile, 01 §5.6.0.6); una
@@ -82,6 +83,12 @@ DIFENDI = OPZIONI.get("difendi", "si") != "no"
 # Con `fino_al_blocco=si` la partita finisce al primo blocco del calendario: serve a riascoltare, in pochi minuti,
 # l'avviso e il blocco di due fronti aperti insieme.
 FINO_AL_BLOCCO = OPZIONI.get("fino_al_blocco", "no") == "si"
+# Con `chiama_e_ferma=si` (insieme a `secondo_fronte=insieme`) la formazione tenuta in patria non apre un secondo
+# fronte: la si CHIAMA sul primo dalla schermata delle campagne, si giocano le giornate del viaggio fino al suo
+# arrivo, e la partita finisce. Serve ad ascoltare in pochi minuti la chiamata dalla patria.
+CHIAMA_E_FERMA = OPZIONI.get("chiama_e_ferma", "no") == "si"
+# Il giorno a cui `gioca` si ferma, quando chi la chiama vuole giocare soltanto alcune giornate.
+GIORNO_DI_FERMATA = None
 if DIFFICOLTA not in LIVELLI or CAMBIA_DIFFICOLTA not in LIVELLI + (None,):
     sys.exit(f"tester: livello di difficoltà sconosciuto; i livelli sono: {', '.join(LIVELLI)}")
 if SECONDO_FRONTE not in ("mai", "dopo", "insieme"):
@@ -1009,11 +1016,11 @@ def esci_dal_fronte(anno, fronte):
     return True
 
 
-def chiama(anno, fronte):
+def chiama(anno, fronte, al_massimo=8):
     """Chiama sul fronte, dalla schermata delle campagne, i gruppi armati che sono in patria: uno alla volta, il
     più numeroso per primo (progetto d'insieme §5.2). Restituisce quanti ne ha chiamati."""
     chiamati = 0
-    for _ in range(8):
+    for _ in range(al_massimo):
         e = attiva(etichetta=f"Chiama una formazione sul {FRONTI[fronte]}", tipo="pulsante", ascolto=3.0, intere=True)
         voci = [n for n in voci_nuove() if RIGA_FORZE.match(n)]
         armate = [v for v in voci if ", gruppo armato" in v]
@@ -1056,6 +1063,8 @@ def gioca(anno, fronte, giorno):
 
     ferme = 0
     for _ in range(GIORNATE_MASSIME * 3):
+        if GIORNO_DI_FERMATA and giorno >= GIORNO_DI_FERMATA:
+            return "sospeso", giorno
         if ORDINI_FINO_A and giorno > ORDINI_FINO_A and not conclusa():
             # Chi aspetta non ha più nulla da ordinare: chiude la giornata col comando, e ascolta. Se la chiusura
             # dice una battaglia in sospeso, o non avviene perché ce n'è una, la giornata si gioca come le altre.
@@ -1192,6 +1201,24 @@ def anno_di_guerra(anno):
             CONTI["anni_senza_fronti"] += 1
             diario("anno_senza_fronti", anno=anno)
             return torna_in_patria(anno)
+        if tenuta and sulla_mappa and CHIAMA_E_FERMA:
+            # La chiamata dalla patria, ascoltata: la formazione rimasta si chiama sul fronte aperto, e si giocano
+            # le giornate del viaggio fino al suo arrivo.
+            global GIORNO_DI_FERMATA
+            primo = sulla_mappa
+            if not esci_dal_fronte(anno, primo):
+                return False
+            chiama(anno, primo, al_massimo=1)
+            giorno = entra_nel_fronte(anno, primo)
+            if giorno is None:
+                return False
+            GIORNO_DI_FERMATA = giorno + 7
+            esito, giorno = gioca_il_fronte(anno, primo, giorno)
+            diario("stato", anno=anno, fronte=primo, giorno_creduto=giorno, sentito=tocco_magico())
+            esci_dal_fronte(anno, primo)
+            torna_in_patria(anno)
+            diario("partita_ferma", anno=anno, dove=f"dopo la chiamata dalla patria, al giorno {giorno}, come chiesto ({esito})")
+            return False
         if tenuta and sulla_mappa:
             # Il secondo fronte nello stesso momento: si esce dal primo, in patria si destina chi era rimasto, e
             # con lui si apre l'altro.

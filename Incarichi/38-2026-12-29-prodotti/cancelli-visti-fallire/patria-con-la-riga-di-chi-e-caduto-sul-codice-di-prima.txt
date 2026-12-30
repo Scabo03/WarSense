@@ -1,0 +1,5 @@
+La prova test_S33k_la_battaglia_persa_che_vince_la_campagna…, con in coda il controllo delle righe delle forze in patria, sul codice di prima (SchermataPatria.swift del commit d70f26d):
+	 Executed 1 test, with 1 failure (0 unexpected) in 1.425 (1.426) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 1.425 (1.427) seconds
+Applicazione/ProveOspitate/CompletamentoDellaCampagnaTest.swift:278: error: -[WarSenseTest.CompletamentoDellaCampagnaTest test_S33k_la_battaglia_persa_che_vince_la_campagna_dice_il_nesso_sulla_mappa_e_in_patria] : XCTAssertEqual failed: ("["corvo", "lupo", "falco", "orso", "cervo"]") is not equal to ("["corvo", "lupo", "orso", "cervo"]") - le righe delle forze dopo il fronte
+uscita: 65

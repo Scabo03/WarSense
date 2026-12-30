@@ -131,7 +131,13 @@ final class SchermataPatria: UIViewController {
         etichettaCampagna.text = testoDeiFronti(stato)
         let nuovo = corpo(per: stato)
         let cambiato = nuovo != corpoMostrato
-        if cambiato {
+        // LE RIGHE DELLE FORZE SONO UNA PER FORMAZIONE, e si rifanno quando le formazioni non sono più quelle:
+        // chi cade su un fronte non c'è più, chi nasce per divisione c'è. Fino alla build 37 il corpo si rifaceva
+        // a ogni fronte aperto e concluso; col mondo il corpo è uno per tutta la stagione operativa, e la riga
+        // di una formazione annientata restava sullo schermo col testo di prima (partita con VoiceOver
+        // dell'incarico 38: Lince, caduta sulla selva, si leggeva ancora in patria, intera).
+        let formazioni = traduttore.forze(stato.forze).map(\.unita)
+        if cambiato || formazioni != righeForze.map(\.unita) {
             corpoMostrato = nuovo
             ricostruisciIlCorpo(nuovo, stato: stato)
         }
