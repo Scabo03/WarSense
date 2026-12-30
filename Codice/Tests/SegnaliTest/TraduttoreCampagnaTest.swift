@@ -384,6 +384,29 @@ final class TraduttoreCampagnaTest: XCTestCase {
                        "Giorno 3: una formazione avversaria torna al suo quartier generale, in riga 1, casella 4")
     }
 
+    /// La presentazione dell'ufficiale prima della battaglia (01 §14.5; incarico 39): nome, fama, e le
+    /// battaglie già combattute su quel fronte; alla prima lo dice. Ogni ufficiale del regno ha la sua.
+    func test_01_14_5_la_presentazione_dell_ufficiale_dice_nome_fama_e_le_battaglie_combattute() throws {
+        func detto(_ ufficiale: IdentificatoreDati, _ fama: FamaDellUfficiale, _ vinte: Int, _ perse: Int) -> String {
+            traduttore.presentazione(.init(ufficiale: UfficialeDelFronte(identificatore: ufficiale, fama: fama),
+                                           battaglieVinte: vinte, battagliePerse: perse)).testo
+        }
+        XCTAssertEqual(detto("ardan", .intraprendente, 0, 0),
+                       "Comanda l'avversario Ardan, ufficiale intraprendente. È la prima battaglia su questo fronte")
+        XCTAssertEqual(detto("tisa", .irruente, 2, 1),
+                       "Comanda l'avversario Tisa, ufficiale irruente. Su questo fronte, battaglie vinte: 2; perse: 1")
+        XCTAssertEqual(detto("velko", .prudente, 0, 3),
+                       "Comanda l'avversario Velko, ufficiale prudente. Su questo fronte, battaglie vinte: 0; perse: 3")
+        for ufficiale in ["ardan", "velko", "tisa", "odran", "sevra", "karsa"] as [IdentificatoreDati] {
+            for fama in FamaDellUfficiale.allCases {
+                for (vinte, perse) in [(0, 0), (1, 0), (0, 1)] {
+                    let frase = detto(ufficiale, fama, vinte, perse)
+                    XCTAssertFalse(frase.contains(Testi.segnaposto) || frase.contains("%"), "«\(frase)»")
+                }
+            }
+        }
+    }
+
     func test_02_6_6_ogni_fatto_del_registro_ha_la_propria_frase_compiuta() throws {
         for fatto in FattoRegistrato.casiDiRiferimento {
             let voce = VoceRegistro(numero: 0, giorno: 7, fatto: fatto)

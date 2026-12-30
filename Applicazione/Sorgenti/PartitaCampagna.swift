@@ -218,9 +218,15 @@ final class PartitaCampagna {
         let scenario = PonteCampagnaBattaglia.scenario(da: battaglia, stato: await stato,
                                                        modello: try modelloScontro(),
                                                        assetti: ambiente.valori.assetti)
-        return try await PartitaCorrente(daCampagna: ambiente, scenario: scenario,
-                                         cartella: cartellaDellaBattaglia(battaglia.identificatore),
-                                         identificatore: battaglia.identificatore)
+        let partita = try await PartitaCorrente(daCampagna: ambiente, scenario: scenario,
+                                                cartella: cartellaDellaBattaglia(battaglia.identificatore),
+                                                identificatore: battaglia.identificatore)
+        // L'ufficiale del fronte è il tattico di questa battaglia (progetto d'insieme §5.4): prima che cominci
+        // lo si presenta, col nome, la fama e ciò che di lui si è visto su questo fronte (01 §14.5).
+        partita.presentazioneDellUfficiale = await vista.presentazioneDellUfficiale.map {
+            TraduttoreEventiCampagna(testi: ambiente.testi, parte: .giocatore).presentazione($0)
+        }
+        return partita
     }
 
     /// L'esito da riportare in campagna, derivato dallo stato finale della battaglia (01 §15). Il

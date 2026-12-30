@@ -228,6 +228,13 @@
 "campagna.battaglia_persa" = "Battaglia persa in riga %1$d, casella %2$d";
 "campagna.battaglia_persa.sintetico" = "Persa in riga %1$d, casella %2$d";
 "campagna.battaglia_non_apribile" = "Non è stato possibile aprire la battaglia";
+/* La presentazione dell'ufficiale avversario prima di ogni battaglia nata su un fronte che ne ha uno (01 §14.5;
+   progetto d'insieme §5.4; incarico 39, chiude S36b): il nome, la fama, e quanto è noto sul suo conto, cioè come
+   sono andate le battaglie già combattute su questo fronte. Segue l'annuncio d'apertura della battaglia. Gli
+   stessi termini dell'informazione di stato del fronte (campagna.stato_ufficiale); nessun pronome, perché la
+   fama non cambia col genere di chi la porta. */
+"battaglia.ufficiale_prima_battaglia" = "Comanda l'avversario %1$@, ufficiale %2$@. È la prima battaglia su questo fronte";
+"battaglia.ufficiale" = "Comanda l'avversario %1$@, ufficiale %2$@. Su questo fronte, battaglie vinte: %3$d; perse: %4$d";
 
 /* Registro degli eventi (01 §5.17, 02 §6.6): ogni voce è una frase compiuta che
    dichiara il giorno cui si riferisce. Il giorno è una PROPRIETÀ della voce e non

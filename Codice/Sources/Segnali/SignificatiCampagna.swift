@@ -439,6 +439,20 @@ public struct TraduttoreEventiCampagna: Sendable {
         }
     }
 
+    /// LA PRESENTAZIONE DELL'UFFICIALE PRIMA DELLA BATTAGLIA (01 §14.5; progetto d'insieme §5.4; incarico 39):
+    /// il nome, la fama, e quanto è noto sul suo conto — le battaglie già combattute contro di lui su questo
+    /// fronte, vinte e perse; alla prima lo dice. Una frase intera per ciascuno dei due casi (00 §14.2), con
+    /// gli stessi termini con cui l'informazione di stato del fronte dice chi lo comanda. La fama è un termine
+    /// che non cambia col genere di chi la porta, e la frase non ha pronomi che lo chiedano.
+    public func presentazione(_ presentazione: VistaCampagna.PresentazioneDellUfficiale) -> TestoLocalizzato {
+        let nome = testi.termine(presentazione.ufficiale.chiaveDelNome).testo
+        let fama = testi.termine(presentazione.ufficiale.fama.chiaveTesto).testo
+        guard presentazione.battaglieVinte + presentazione.battagliePerse > 0 else {
+            return testi.frase("battaglia.ufficiale_prima_battaglia", nome, fama)
+        }
+        return testi.frase("battaglia.ufficiale", nome, fama, presentazione.battaglieVinte, presentazione.battagliePerse)
+    }
+
     /// Perché l'esercito non si può richiamare in patria (01 §5.18.2, 02 §6.5; incarico 32): il motivo,
     /// col gruppo che lo impedisce e dov'è, perché non si debba ricostruirlo per tentativi.
     public func impedimento(_ impedimento: ImpedimentoDelRichiamo) -> TestoLocalizzato {

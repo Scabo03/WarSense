@@ -249,6 +249,30 @@ final class MosseOsservateTest: XCTestCase {
                                                       a: Cella(riga: 2, colonna: 4), ufficiale: nil)])
     }
 
+    // MARK: - La presentazione prima della battaglia (01 §14.5)
+
+    /// Ciò che si sa dell'ufficiale prima di una battaglia: chi è, la sua fama, e le battaglie già combattute
+    /// su questo fronte, contate sul registro. Senza un ufficiale noto non c'è nulla da presentare.
+    func test_01_14_5_prima_della_battaglia_si_sa_chi_comanda_e_come_sono_andate_le_altre() throws {
+        var stato = try crea([armato(8, 5)], [armato(1, 4)], edizione: 2, ufficiale: "tisa")
+        func presentazione(_ stato: StatoCampagna) -> VistaCampagna.PresentazioneDellUfficiale? {
+            VistaCampagna(motore: motore, stato: stato, parte: .giocatore).presentazioneDellUfficiale
+        }
+        let tisa = UfficialeDelFronte(identificatore: "tisa", fama: .irruente)
+        XCTAssertEqual(presentazione(stato), .init(ufficiale: tisa, battaglieVinte: 0, battagliePerse: 0))
+        for (numero, sconfitto) in [false, true, true].enumerated() {
+            stato.registro.append(VoceRegistro(numero: numero, giorno: numero + 2,
+                                               fatto: .battagliaConclusa(casella: Cella(riga: 4, colonna: 5), giocatoreSconfitto: sconfitto)))
+        }
+        XCTAssertEqual(presentazione(stato), .init(ufficiale: tisa, battaglieVinte: 1, battagliePerse: 2))
+        // Vale per ogni campagna che dichiara un ufficiale, anche nata prima della terza edizione: è soltanto
+        // ciò che si dice, e non cambia lo stato.
+        XCTAssertNotNil(presentazione(try crea([armato(8, 5)], [armato(1, 4)], edizione: 3, ufficiale: "ardan")))
+        // Senza ufficiale, o con uno che i valori non conoscono, non si presenta nessuno.
+        XCTAssertNil(presentazione(try crea([armato(8, 5)], [armato(1, 4)], ufficiale: nil)))
+        XCTAssertNil(presentazione(try crea([armato(8, 5)], [armato(1, 4)], ufficiale: "nessuno")))
+    }
+
     // MARK: - La codifica
 
     /// La voce del registro si scrive e si rilegge com'è, e la casella d'arrivo che non c'è non si scrive.

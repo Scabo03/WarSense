@@ -399,6 +399,31 @@ public struct VistaCampagna: Sendable {
                                    ufficialeAvversario: motore.ufficialeDelFronte(stato))
     }
 
+    /// CIÒ CHE SI SA DELL'UFFICIALE AVVERSARIO PRIMA DI UNA BATTAGLIA (01 §14.5; progetto d'insieme §5.4;
+    /// incarico 39, chiude S36b): chi è, la fama che ha, e come sono andate le battaglie già combattute contro
+    /// di lui su questo fronte — è lui il tattico di ognuna (§5.4) —, contate sul registro, che le annota
+    /// tutte (01 §5.17.1). È quanto chi gioca ha visto di lui: nessun parametro dell'ufficiale vi entra.
+    public struct PresentazioneDellUfficiale: Hashable, Sendable {
+        public let ufficiale: UfficialeDelFronte
+        public let battaglieVinte: Int
+        public let battagliePerse: Int
+        public init(ufficiale: UfficialeDelFronte, battaglieVinte: Int, battagliePerse: Int) {
+            self.ufficiale = ufficiale; self.battaglieVinte = battaglieVinte; self.battagliePerse = battagliePerse
+        }
+    }
+
+    /// La presentazione dell'ufficiale che comanda il fronte, dal punto di vista di chi guarda; nulla se il
+    /// fronte non ha un ufficiale noto, e allora prima della battaglia non si dice nulla.
+    public var presentazioneDellUfficiale: PresentazioneDellUfficiale? {
+        guard let ufficiale = motore.ufficialeDelFronte(stato) else { return nil }
+        var vinte = 0, perse = 0
+        for voce in stato.registro {
+            guard case .battagliaConclusa(_, let giocatoreSconfitto) = voce.fatto else { continue }
+            if (parte == .giocatore) == giocatoreSconfitto { perse += 1 } else { vinte += 1 }
+        }
+        return PresentazioneDellUfficiale(ufficiale: ufficiale, battaglieVinte: vinte, battagliePerse: perse)
+    }
+
     /// Le giornate che mancano alla più vicina presa di una parte, se ne ha una in corso.
     private func giornateAllaPresa(da occupante: Parte) -> Int? {
         (stato.occupazioni ?? []).filter { $0.occupante == occupante }.compactMap { stato.giornateMancanti($0) }.min()
