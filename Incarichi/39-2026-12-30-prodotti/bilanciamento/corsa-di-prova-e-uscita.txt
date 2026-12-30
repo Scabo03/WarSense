@@ -1,0 +1,12 @@
+compilato in 33.2 s
+corse.corse=15100,righe=128970,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=312.8
+# Confronto con la linea di base
+
+Linea di base: commit `1fd5b57`, valori 0.21.0, del 2026-12-30 00:36:56. Adesso: commit `2f0d2de`, valori 0.21.0.
+
+**Il piano o i profili non sono quelli della linea di base**: le differenze qui sotto misurano anche quel cambiamento, non soltanto quello del gioco.
+
+Grandezze confrontate: 21283. Cambiate: 10121. Nuove: 3831. Sparite: 0.
+
+scritto /Users/lucascabini/Developer/WarSense/Bilanciamento/ultima-corsa/confronto.md

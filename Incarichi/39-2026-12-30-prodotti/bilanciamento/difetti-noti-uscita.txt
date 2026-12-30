@@ -1,0 +1,22 @@
+corse.corse=200,righe=1760,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=3.1
+corse.corse=200,righe=1730,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=3.7
+quartier_generale_avversario_scoperto: RITROVATO sulla variante che lo rimette, e assente dal gioco (aperture_col_quartier_generale_avversario_scoperto: gioco 0, variante 189)
+corse.corse=200,righe=1659,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=3.3
+corse.corse=200,righe=1029,anni_con_violazioni=847,corse_ferme=0,errori=0
+corse.secondi=2.1
+quartier_generale_preso_senza_battaglia: RITROVATO sulla variante che lo rimette, e assente dal gioco (prese_senza_battaglia: gioco 3, variante 639)
+corse.corse=100,righe=1000,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=3.3
+chi_aspetta_non_combatte_mai: RITROVATO sul gioco com'è (attese_senza_battaglia_pct: gioco 56.4)
+corse.corse=100,righe=1000,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=4.5
+ordini_per_dodici_giornate: RITROVATO sul gioco com'è (anni_senza_battaglie_pct: gioco 74.0)
+corse.corse=200,righe=1834,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=3.2
+corse.corse=200,righe=1799,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=3.4
+anno_senza_fronti_dopo_l_esercito_perduto: RITROVATO sulla variante che lo rimette, e assente dal gioco (anni_senza_fronti_pct: gioco 0, variante 17.1)
+scritto /Users/lucascabini/Developer/WarSense/Bilanciamento/ultima-corsa/difetti-noti/difetti-noti.md

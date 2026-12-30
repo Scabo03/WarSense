@@ -1,6 +1,8 @@
 # Documento dei dati
 
-Documento 03 di 05 — versione 2.14
+Documento 03 di 05 — versione 2.15
+
+Novità della versione 2.15 (2026-12-31, incarico 39). I viveri e la privazione in battaglia (documento 01, versione 3.17): un file nuovo, `viveri-campagna.json`, coi giorni dell'autonomia, della raccolta e dell'avviso (nuovo punto 4.3.4); in `combattimento.json` la voce `privazione`, coi due gradini (4.9.1 precisato); in `stratega-campagna.json`, per ciascun grado della fama, `sortita_contro_chi_e_senza_provviste` (4.16). Versione dei valori 0.22.0, con la 0.21.0 fra le compatibili (nuovo punto 9.2.1.9). TUTTI PROVVISORI (`valori-provvisori.md`).
 
 Novità della versione 2.14 (2026-12-30, incarico 38). Il mondo, prima parte: in `regno.json` ogni fronte è un territorio con `genere`, `accesso` e `rendita`; entrano `mondo`, `difficolta` con `difficolta_di_riferimento`, `avversari.soglia_del_contrattacco` e `avversari.ufficiale_della_riserva`; `premio_campagna_vinta` vale zero; la riserva iniziale dell'avversario è in due formazioni; due mappe nuove, `fronte-selva.json` e `fronte-capitale.json` (4.14.1, 4.14.2, 4.15). Versione dei valori 0.21.0.
 
@@ -104,6 +106,8 @@ Le voci sono divise per provenienza del valore: quelle che derivano dalla docume
 
 4.3.3 Giorni di viveri in più portati dai gruppi che partono dal quartier generale per effetto di scorte e derrate, e costo della voce che li dà (aggiunto nella versione 2.8; decisione del titolare del 2026-11-23). Vincolo: l'effetto è sulla sola autonomia e non tocca i malus del punto 4.3.1. Da determinare, insieme a quanto valga un acquisto; non ancora costruito. Fonte: documento 01, punti 5.6.5.2 e 5.5.1.4.1.
 
+4.3.4 I viveri, come sono nei dati (aggiunto nella versione 2.15; documento 01, punti 5.2.2.8 e 5.6.5.3; RDA-225). In `viveri-campagna.json`, PROVVISORI: `autonomia`, i giorni di viveri che un gruppo porta quando lascia la portata dei propri rifornimenti (10); `giorni_dalla_raccolta`, quelli che la sosta con raccolta dà a chi li aveva finiti, oltre la portata (3); `avviso_a_giorni`, a quanti giorni dalla fine il gioco avvisa (2). Il caricatore rifiuta un'autonomia minore di uno, una raccolta minore di uno o maggiore dell'autonomia, un avviso negativo o non minore dell'autonomia. Il file può mancare nelle cartelle di valori che le prove compongono a mano: allora nessun gruppo consuma viveri. L'autonomia è una per tutti: le differenze per volume del punto 4.3.2 restano da determinare.
+
 ### 4.4 Risorse e bilancio
 
 4.4.1 Quota di riporto delle risorse, fissata al dieci per cento di ciascuna. Decisione di progetto. Fonte: documento 01, punto 5.5.1.4.
@@ -160,7 +164,7 @@ Le voci sono divise per provenienza del valore: quelle che derivano dalla docume
 
 ### 4.9 Stanchezza e manutenzione
 
-4.9.1 Moltiplicatori di punti vita e capacità offensiva applicati all'apertura della battaglia in funzione dei malus di marcia forzata e di mancanza di provviste, e coefficiente di sensibilità alla stanchezza per archetipo. Vincolo: i malus da mancanza di provviste sono più marcati di quelli della marcia forzata, come già registrato al punto 4.3.1. Fonte: documento 01, punti 5.7 e 3.4.
+4.9.1 Moltiplicatori di punti vita e capacità offensiva applicati all'apertura della battaglia in funzione dei malus di marcia forzata e di mancanza di provviste, e coefficiente di sensibilità alla stanchezza per archetipo. Vincolo: i malus da mancanza di provviste sono più marcati di quelli della marcia forzata, come già registrato al punto 4.3.1. Fonte: documento 01, punti 5.7 e 3.4. Dalla versione 2.15 la mancanza di provviste è costruita (documento 01, punto 5.8.1; RDA-226): in `combattimento.json`, sotto `privazione`, due gradini — `primo_giorno` e `secondo_giorno` —, ciascuno con `capacita_offensiva`, la frazione che resta (0,8 e 0,6), e `danni_subiti`, il moltiplicatore dei danni che chi è senza provviste riceve (1,2 e 1,4): è l'effetto sui punti vita, applicato dalla parte di chi colpisce perché il conto degli atomi non cambi. Lo scarto dall'unità si moltiplica per la `sensibilita_stanchezza` dell'archetipo. Il caricatore rifiuta una capacità offensiva fuori da zero escluso e uno, danni subiti sotto uno, e un secondo giorno più lieve del primo. PROVVISORI. I coefficienti della marcia forzata restano da determinare: non è costruita.
 
 4.9.2 Passi di degrado dello stato di manutenzione per giorni di movimento e per impiego in battaglia, e probabilità di guasto per ciascuno dei due stati operativi. Fonte: documento 01, punti 5.7.1 e 12.2.
 
@@ -205,6 +209,8 @@ Le voci sono divise per provenienza del valore: quelle che derivano dalla docume
 4.15.3 `difficolta`: i livelli, ciascuno con `identificatore` e `quota_entrata`, la parte della rendita dei propri territori che il regno avversario incassa (facile 0,8; media 1; difficile 1,25); `difficolta_di_riferimento` nomina il livello a quota uno, su cui si tara il bilanciamento. Il caricatore rifiuta nomi ripetuti, quote non positive, un livello di riferimento che non è fra i livelli o non vale uno.
 
 4.15.4 Il contrattacco: `avversari.soglia_del_contrattacco` (0,25: la parte di ciò che il regno ha in armi che la riserva deve valere perché il governo contrattacchi) e `avversari.ufficiale_della_riserva` (`karsa`), che chiedono la quota della riserva, le giornate di viaggio e il mondo. `avversari.riserva_iniziale` ha due formazioni, 30 e 6 atomi: il corpo e la guardia del campo. Col mondo `avversari.forze_iniziali` può lasciare un territorio senza formazioni armate: lo si prende senza campagna (01 §5.9.1.9.3); senza il mondo il caricatore lo rifiuta come prima.
+
+4.16 Lo stratega e chi è senza provviste (aggiunto nella versione 2.15; documento 01, punto 5.8.2; progetto d'insieme §5.3; RDA-227). In `stratega-campagna.json`, per ciascun grado della fama, `sortita_contro_chi_e_senza_provviste`: se chi presidia esce contro la formazione armata che osserva accanto senza provviste, quando ogni minaccia vicina è nello stesso stato. Vero per i tre gradi. La voce può mancare nei valori scritti prima: allora non esce. `sortita_del_presidio`, l'uscita contro chiunque gli stia accanto, resta falsa per tutti (progetto d'insieme §3.12). PROVVISORIO.
 
 4.14.3 Il formato «otto»: otto righe per otto caselle, in `formati-mappa.json` accanto ai tre di prima (documento 01, punto 5.1).
 
@@ -355,6 +361,8 @@ Sezione aggiunta nella versione 2.0. La struttura è definita dal documento di a
 9.2.1.7 La regola applicata ai superstiti che tornano in patria (versione 2.11). Una campagna o un regno in corso proseguirebbero diversamente: dalla prossima battaglia chi ne esce troppo pochi per uno sciame non perde più i suoi uomini, che tornano in patria con la conclusione. La versione dei valori sale a 0.18.0; la 0.17.0 e la 0.16.0 restano fra le compatibili, perché uno scontro, una campagna e un regno salvati con le build 33 e 34 si riaprono e proseguono con la regola nuova. Gli schemi dei giornali restano 2, 9 e 3: l'esito di una battaglia porta in più, quando c'è un ritorno, i reparti di chi rientra; l'esito di una campagna porta in più, quando ce ne sono, le formazioni che li hanno accolti; sono campi facoltativi che le righe di prima non portano, sicché un giornale della build 34 si decodifica e si rigioca identico — e la dispersione che vi è scritta resta quella che fu.
 
 9.2.1.8 La regola applicata ai fronti e all'apertura (versione 2.13). Un regno in corso proseguirebbe diversamente: la campagna seguente si apre su un'altra mappa — il fronte del guado è otto per otto — e con un'altra apertura. I valori salgono a 0.19.0. La 0.18.0 resta compatibile con la 0.17.0 e la 0.16.0: il regno salvato non porta mappe né posizioni, e una campagna salvata a metà porta la propria mappa e le proprie regole e continua su quelle (RDA-206).
+
+9.2.1.9 La regola applicata ai viveri e alla terza edizione delle regole di campagna (versione 2.15; RDA-228). Un regno in corso proseguirebbe diversamente: i fronti che apre da qui in poi nascono con la terza edizione — i viveri, la privazione in battaglia, le mosse dell'ufficiale dette col loro senso —, e l'anno delle sole reclute può aprire un fronte. I valori salgono a 0.22.0. La 0.21.0 resta fra le compatibili: un regno, un fronte e una battaglia salvati con la build 38 si riaprono com'erano — l'edizione sta nello stato del fronte, e i campi nuovi sono facoltativi —, e il fronte prosegue con le regole con cui è nato. Gli schemi dei tre giornali restano 2, 9 e 5. La prova è `SalvataggiBuild38Test`, sulla fixture scritta dal codice della build 38.
 
 9.3 Forma delle voci. Ogni grandezza è una base di fase, un coefficiente riferito alla base, oppure un intervallo con regola di variazione, cioè l'elenco delle cause dichiarate che spostano il valore e del passo di ciascuna. Le tabelle a doppia entrata sono vietate e la validazione le respinge. Fonte: carta, principio 13.
 

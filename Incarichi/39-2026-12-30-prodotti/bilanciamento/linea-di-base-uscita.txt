@@ -1,0 +1,4 @@
+compilato in 19.8 s
+corse.corse=15100,righe=129092,anni_con_violazioni=0,corse_ferme=0,errori=0
+corse.secondi=307.3
+linea di base nuova in /Users/lucascabini/Developer/WarSense/Bilanciamento/linea-di-base: commit 61861bf

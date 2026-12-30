@@ -1,0 +1,108 @@
+# I traguardi dei cantieri
+
+Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `61861bf`, del 2026-12-31 00:30:44).
+
+| cantiere | traguardo | fascia | vale | esito |
+|---|---|---|---|---|
+| 1 | nessun_invariante_violato | al più 0 | 0 | raggiunto |
+| 1 | prese_senza_battaglia | al più 49 | 11 | raggiunto |
+| 1 | sciame_di_gruppi_piccoli_metodico | al più 20 | 3 | raggiunto |
+| 1 | sciame_di_gruppi_piccoli_diretto | al più 20 | 0 | raggiunto |
+| 1 | specchio_dai_due_capi | al più 33.3 | 32 | raggiunto |
+| 1 | freno_alla_crescita_del_metodico | al più 1.99 | 1,54 | raggiunto |
+| 6 | le_notizie_contano | almeno 10 | 10,5 | raggiunto |
+| 3 | chi_gioca_male_perde | da 20 a 50 | 54,4 | da raggiungere |
+| 2 | rapporto_di_forze_sul_fronte | al più 1.99 | 0,73 | raggiunto |
+| 2 | freno_alla_crescita_di_chi_combatte | al più 135 | 124,5 | raggiunto |
+| 6 | chi_difende_viene_attaccato | al più 50 | 80 | da raggiungere |
+| 3 | la_guardia_paga | almeno 0 | -8,1 | da raggiungere |
+| 3 | l_anno_non_finisce_presto | almeno 30 | 22 | da raggiungere |
+| 2 | chi_gioca_bene_vince_il_giusto | da 50 a 75 | 62,7 | raggiunto |
+| 2 | chi_gioca_bene_perde_qualcosa | da 10 a 25 | 24,3 | raggiunto |
+| 2 | chi_gioca_male_vince_poco | da 20 a 50 | 44 | raggiunto |
+| 3 | chi_aspetta_combatte | al più 49.9 | 57 | da raggiungere |
+| 3 | l_attendista_non_arriva_all_inverno | al più 19.9 | 61,5 | da raggiungere |
+| 3 | il_quartier_generale_si_riprende | almeno 20 | 0 | da raggiungere |
+| 3 | a_condotta_pari_qualcosa_si_decide | al più 80 | 90,3 | da raggiungere |
+| 3 | due_fronti_nello_stesso_anno | almeno 30 | 29 | da raggiungere |
+| 3 | giornate_di_guerra | almeno 45 | 41 | da raggiungere |
+| 2 | la_difficolta_ordina_chi_gioca_bene | almeno 5 | 5,4 | raggiunto |
+| 2 | la_difficolta_ordina_chi_gioca_bene_in_alto | almeno 5 | 7,7 | raggiunto |
+| 2 | la_difficolta_ordina_chi_gioca_male | almeno 10 | 22,6 | raggiunto |
+| 2 | le_fasce_al_livello_facile | da 60 a 85 | 67,9 | raggiunto |
+| 2 | le_fasce_al_livello_difficile | da 40 a 65 | 54,8 | raggiunto |
+| 2 | chi_gioca_bene_vince_il_regno | almeno 60 | 90,5 | raggiunto |
+| 2 | chi_gioca_male_non_vince_il_regno | al più 50 | 29,5 | raggiunto |
+| 3 | difendere_un_territorio_paga | almeno 0 | -1 | da raggiungere |
+| 2 | chi_cerca_la_battaglia_combatte_ogni_anno | al più 10 | 8,3 | raggiunto |
+| 3 | senza_provviste_si_perde_di_piu | almeno 10 | 10,6 | raggiunto |
+| 3 | chi_manovra_perde_qualcosa | da 10 a 25 | 31,1 | da raggiungere |
+| 2 | l_anno_dopo_l_esercito_perduto_si_combatte | al più 1 | 0 | raggiunto |
+
+**nessun_invariante_violato** — In nessun anno di nessun profilo la sonda degli invarianti trova una violazione.
+
+**prese_senza_battaglia** — Il quartier generale avversario non si prende senza combattere: per ogni profilo che cerca la battaglia, meno di 50 prese senza una battaglia su 2 000 campagne (erano da 303 a 553). Lo ottiene il presidio che non lascia il quartier generale. Col mondo (incarico 38) la stessa grandezza conta anche il campo dell'esercito che contrattacca: lasciato vuoto si prendeva da 30 a 88 volte per profilo, finché il governo ha contrattaccato con una sola unità e la guardia è uscita dopo la distruzione del corpo; oggi fra 0 e 2. Con l'incarico 39 fra 0 e 11: il presidio esce contro chi gli sta accanto senza provviste, e in qualche caso un altro gruppo entra nel quartier generale lasciato; la sortita di chi presidia contro chiunque, misurata nell'incarico 37, ne regalava 178 su un fronte solo.
+
+**sciame_di_gruppi_piccoli_metodico** — Bivio «quanti gruppi», metodico: fra chi non riunisce l'esercito e chi lo tiene in tre gruppi, non più di venti punti di campagne vinte (erano 90,0 e 77,0, e 26,8 riunito in uno). Lo ottiene il passo delle colonne.
+
+**sciame_di_gruppi_piccoli_diretto** — Lo stesso bivio per il diretto (erano 96,8 e 68,5).
+
+**specchio_dai_due_capi** — Nessun fronte è vinto o perso in partenza per la sua mappa: a forze pari, fra i due capi della mappa la quota di campagne vinte da chi attacca non differisce di più di un terzo. Dal cantiere 2 sulle cinque mappe del mondo: guado 23,0; istmo 1,0; pianura lunga 2,3; selva 29,7; capitale 0,0. Con l'incarico 39: guado 20,7; istmo 1,0; pianura lunga 0,4; selva 32,0; capitale 0,7.
+
+**freno_alla_crescita_del_metodico** — A territorio fermo le forze del decimo anno stanno sotto il doppio di quelle del primo, per chi gioca bene (erano 155 da 68).
+
+**le_notizie_contano** — Bivio «notizie», metodico: aprire il fronte che le notizie dicono più debole vale almeno dieci punti di campagne vinte più del non ascoltarle. Col cantiere 1 valeva 26,8 punti; col mondo 5,7. Con le reclute che aprono il fronte e coi viveri (incarico 39) ne vale 10,5 (62,5 contro 52,0; contro chi sceglie il più forte, 15,8): chi apre senza guardare perde di più, perché il fronte forte lo trattiene oltre i propri rifornimenti. È raggiunto di mezzo punto: resta in carico al cantiere 6, che con il secondo regno ridà la scelta della via, e che lo deve tenere.
+
+**chi_gioca_male_perde** — Fascia di riferimento, chi gioca male: il principiante perde fra il 20 e il 50 % delle campagne (ne perdeva il 2,6 prima del cantiere 1, il 26,7 dopo, il 51,1 col mondo). Con l'incarico 39 ne perde il 54,4: respinge più di un contrattacco su due (54,2 %, era il 23,9), ma apre comunque un fronte l'anno in cui ha le sole reclute (il 28,8 % dei suoi anni) e prosegue anche senza viveri. Nelle quattro corse di prova dei viveri è rimasto fra il 54,4 e il 56,5. Prossima sessione del cantiere 3.
+
+**rapporto_di_forze_sul_fronte** — Mediana del rapporto fra le forze che il metodico porta sul fronte e quelle che vi incontra (presidio e riserva accorsa): sotto 2 a 1. Valeva 2,0 dopo il cantiere 1; col mondo 0,64: i presidi dell'interno e della capitale sono più forti, e chi apre due fronti divide le forze.
+
+**freno_alla_crescita_di_chi_combatte** — Lo stesso freno per ogni profilo che cerca la battaglia: forze dopo l'ultimo anno sotto il doppio delle 68 del primo. L'aggiratore arrivava a 150; con la rendita che viene dai territori e i premi di campagna tolti (01 §5.5.1.6.1) il più alto è il prudente, a 132.
+
+**chi_difende_viene_attaccato** — Il difensore combatte almeno in un anno su due (anni senza battaglie al più il 50 %). Col mondo vale l'80 %: il contrattacco cade soltanto sui territori presi, e chi non ne prende non è mai attaccato. Lo dà un governo che attacca la patria: le dottrine dei governi del cantiere 6.
+
+**la_guardia_paga** — Bivio «guardia», metodico: tenere una guardia sul proprio quartier generale non fa vincere meno campagne che non tenerla (erano 77,0 e 88,7; dopo il cantiere 1, 83,7 e 87,9; col mondo 63,8 e 70,8; con l'incarico 39, 62,5 e 70,6). Sul fronte che si apre per attaccare l'incursione resta rara, e la guardia toglie un gruppo all'attacco; in difesa, misurata a parte (bivio «guardia_in_difesa»), non aiuta. I viveri non l'hanno cambiata: la presa dura tre giornate, e i viveri di chi marcia sul quartier generale del giocatore dieci. Prossima sessione del cantiere 3.
+
+**l_anno_non_finisce_presto** — La mediana delle giornate delle campagne decise sta sopra 30 per il metodico (era 25; dopo il cantiere 1, 15; col mondo 22; con l'incarico 39 ancora 22). I fronti dell'anno sono più d'uno, ma ciascuno si decide ancora al primo scontro sul quartier generale, prima che i viveri di chi attacca finiscano (dieci giorni oltre la propria metà). Prossima sessione del cantiere 3.
+
+**chi_gioca_bene_vince_il_giusto** — Fascia di riferimento, chi gioca bene: il metodico vince fra il 50 e il 75 % delle campagne. Ne vinceva l'83,5; col mondo, alla difficoltà media, il 63,4; con l'incarico 39 il 62,7.
+
+**chi_gioca_bene_perde_qualcosa** — Fascia di riferimento, chi gioca bene: il metodico perde fra il 10 e il 25 % delle campagne. Ne perdeva l'1,1; col mondo, alla difficoltà media, il 23,1; con l'incarico 39 il 24,3.
+
+**chi_gioca_male_vince_poco** — Fascia di riferimento, chi gioca male: il principiante vince fra il 20 e il 50 % delle campagne. Ne vinceva il 64,6; col mondo, alla difficoltà media, il 44,7; con l'incarico 39 il 44,0.
+
+**chi_aspetta_combatte** — Delle attese accanto al quartier generale avversario, meno della metà finisce senza più una battaglia (erano il 92,3 %; col mondo l'80,2). Con l'incarico 39 sono il 57,0: chi aspetta oltre i propri rifornimenti finisce i viveri, e il presidio esce contro chi gli sta accanto senza provviste, quando nessuna formazione sazia gli è vicina. Non basta ancora. Chi raccoglie e chi prosegue senza viveri hanno la stessa quota (56,4 e 56,5 nel bivio «senza_viveri»): perché la sortita non scatti nelle altre attese non è misurato, e va misurato per primo dalla prossima sessione del cantiere 3.
+
+**l_attendista_non_arriva_all_inverno** — Le campagne dell'attendista finite con l'inverno stanno sotto il 20 % (erano il 40,8; dopo il cantiere 1 il 77,5; col mondo il 65,3; con l'incarico 39 il 61,5). Le attese costano, ma la campagna di chi aspetta finisce ancora con l'inverno in sei casi su dieci. Prossima sessione del cantiere 3.
+
+**il_quartier_generale_si_riprende** — Delle occupazioni del proprio quartier generale almeno una su cinque è respinta, per il diretto che non lascia guardia (con l'incarico 39 ancora nessuna). Chi lo occupa è la riserva avversaria riunita, e per riprenderlo bisogna vincerla entrando: la presa dura tre giornate, e i viveri di chi occupa dieci. Lo cambia un logoramento più rapido di chi occupa lontano da casa: prossima sessione del cantiere 3.
+
+**a_condotta_pari_qualcosa_si_decide** — Allo specchio a forze e condotta pari almeno una campagna su cinque si decide su ogni fronte (erano dal 5 al 14 %: a parità chi entra è svantaggiato e aspettare non costava). Con l'incarico 39 finiscono con l'inverno il 90,3 % sul guado e sull'istmo e il 75,3 sulla pianura lunga (87,7 sulla selva e 84,3 sulla capitale, che il traguardo non misura). Prossima sessione del cantiere 3.
+
+**due_fronti_nello_stesso_anno** — Gli anni con due fronti sono più di tre su dieci per i profili che ne aprono un secondo. Col cantiere 2 lo erano per tutti (dal 31,8 del manovriero al 74,1 dell'aggiratore). Con l'incarico 39: metodico 34,6; distratto 36,5; diretto 44,3; aggiratore 87,4; manovriero 29,0, un punto sotto la fascia. Che cosa lo abbassa non è misurato con un bivio a parte: con le sole reclute che aprono, senza i viveri e senza la soglia, il manovriero ne aveva il 36,8; coi viveri e con la soglia sta fra il 28,8 e il 29,7 in quattro corse. Lo riprende la prossima sessione del cantiere 3.
+
+**giornate_di_guerra** — Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3.
+
+**la_difficolta_ordina_chi_gioca_bene** — Bivio «difficolta», metodico: fra un livello e il successivo ci sono almeno cinque punti di campagne vinte (facile 73,6; media 63,8; difficile 49,7). La scelta della difficoltà si sente.
+
+**la_difficolta_ordina_chi_gioca_bene_in_alto** — Bivio «difficolta», metodico: dalla media alla difficile almeno cinque punti di campagne vinte (63,8 e 49,7).
+
+**la_difficolta_ordina_chi_gioca_male** — Bivio «difficolta», principiante: dal livello facile al difficile almeno dieci punti di campagne vinte (59,5; 45,8; 36,3).
+
+**le_fasce_al_livello_facile** — Le fasce di riferimento al livello facile: chi gioca bene vince fra il 60 e l'85 % delle campagne (il metodico il 73,6, e ne perde il 16,8). Al livello facile nessun regno del metodico resta da vincere al decimo anno.
+
+**le_fasce_al_livello_difficile** — Le fasce di riferimento al livello difficile: chi gioca bene vince fra il 40 e il 65 % delle campagne (il metodico il 49,7, e ne perde il 39,1); il regno si vince in una corsa su due entro il decimo anno.
+
+**chi_gioca_bene_vince_il_regno** — Alla difficoltà media il metodico vince il regno avversario entro il decimo anno in almeno sei corse su dieci (89 %, all'ottavo anno di mediana), e il principiante in non più di una su due (22 %): la capitale è raggiungibile, e non è di tutti.
+
+**chi_gioca_male_non_vince_il_regno** — Alla difficoltà media il principiante vince il regno entro il decimo anno in non più di una corsa su due (22 %).
+
+**difendere_un_territorio_paga** — Bivio «difesa_di_un_territorio», metodico: chi difende con tutto un territorio contrattaccato vince il regno almeno nella stessa quota di corse di chi non lo difende. Col mondo no: 87 % contro 93, e un anno dopo. Con l'incarico 39 a un punto: 91 % contro 92, nello stesso anno (il settimo); chi contrattacca arriva oltre i propri rifornimenti, e chi difende respinge due contrattacchi su tre (67,8 %, erano il 54,3). Lo decide ciò che un territorio perduto toglie — la rendita, e le scorte della prossima sessione del cantiere 3.
+
+**chi_cerca_la_battaglia_combatte_ogni_anno** — Fascia di riferimento (P §9): nessun profilo che cerca la battaglia passa più di un anno su dieci senza combattere. Col mondo il diretto ne passava il 27,7 %, il metodico il 17,0: quasi tutti anni senza alcun fronte, l'anno dopo un esercito annientato (S36i). Con le reclute pronte che aprono il fronte (incarico 39; RDA-224): metodico 7,3; manovriero 6,6; diretto 0,0; aggiratore 0,9; distratto 8,3. Chi gioca bene apre con le sole reclute soltanto se chi parte vale almeno tre quarti del centro di ciò che le notizie dicono del presidio (`forza_con_le_reclute` 750; a 1000 il metodico ne passava l'11,2 e il distratto il 12,4); chi non guarda apre comunque, e perde nove di quei fronti su dieci (diretto, 90,9 %).
+
+**senza_provviste_si_perde_di_piu** — Le battaglie in cui il giocatore scende senza provviste contro un avversario rifornito sono perse almeno dieci punti più di quelle in cui le due parti sono rifornite, su tutti i profili insieme (P §9, cantiere 3). Con l'incarico 39: 81,9 % contro 71,3, su 2 433 battaglie senza provviste; coi coefficienti 0,85 e 1,15 al primo giorno, provati prima, lo scarto era 8,2.
+
+**chi_manovra_perde_qualcosa** — Fascia di riferimento, chi gioca bene (P §9: metodico e manovriero): il manovriero perde fra il 10 e il 25 % delle campagne. Col mondo ne perdeva il 24,7, e il cancello sorvegliava il solo metodico. Con l'incarico 39 ne perde il 31,1. Viene dalle reclute che aprono il fronte più che dai viveri: con le sole reclute che aprono, senza i viveri, ne perdeva il 31,7 (annientato nel 22,1 % delle campagne, era il 15,4); con la soglia a 1000 e coi viveri il 28,5; con la soglia a 750, che riporta sotto uno su dieci gli anni senza battaglie, il 31,1, e perde più di metà dei fronti aperti con le sole reclute (55,9 %). Il traguardo nasce qui perché la fascia sia sorvegliata anche su di lui. Prossima sessione del cantiere 3.
+
+**l_anno_dopo_l_esercito_perduto_si_combatte** — L'anno in cui il regno ha in armi, da mandare, le sole reclute dell'ultimo inverno non passa senza un fronte per chi non sceglie di aspettare (S36i): per il diretto e per il principiante, che con le reclute aprono comunque, gli anni senza alcun fronte sono meno di uno su cento (erano il 20,6 % per il diretto). Con l'incarico 39: 0,0 e 0,0.
