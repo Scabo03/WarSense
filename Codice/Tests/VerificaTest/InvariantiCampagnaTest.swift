@@ -999,6 +999,16 @@ final class InvariantiCampagnaTest: XCTestCase {
                 return sonda.controllaRegistro(prima: base, dopo: dopo,
                                                osservataDalGiocatore: { _ in true })
             }),
+            // Incarico 39 — la mossa avversaria detta col suo senso deve essere vera.
+            ("mossa_non_vera", {
+                // Una mossa annotata su una casella che il giocatore osserva ma dove non c'è alcuna formazione
+                // avversaria, in una campagna che non è della terza edizione: base non ha avversari né regole.
+                var dopo = base
+                dopo.registro.append(VoceRegistro(numero: 0, giorno: 1, fatto: .mossaAvversariaOsservata(
+                    MossaOsservata(senso: .marciaSulQuartierGenerale, da: Cella(riga: 1, colonna: 1),
+                                   a: Cella(riga: 2, colonna: 1)))))
+                return sonda.controllaRegistro(prima: base, dopo: dopo, osservataDalGiocatore: { _ in true })
+            }),
             // Incarico 23 — lo scenario iniziale deve schierare le tre categorie per entrambe le parti.
             ("categoria_mancante_nello_scenario", {
                 // Uno scenario di soli armati per il giocatore, senza avversario: come quello che
@@ -1286,6 +1296,77 @@ final class InvariantiCampagnaTest: XCTestCase {
                        "con un avvistamento il cancello tace")
         XCTAssertEqual(sonda.controllaAvvistamentoAvvenuto(avvistamenti: 0, conAvversario: false), [],
                        "senza avversario non c'è nulla da avvistare")
+    }
+
+    /// IL CANCELLO DELLA MOSSA VERA (01 §14.5; progetto d'insieme §5.4; incarico 39). La mossa avversaria detta
+    /// col suo senso passa la sonda quando è quella che il Motore produce, e la fa scattare in ciascuno dei modi
+    /// in cui sarebbe falsa o direbbe ciò che il giocatore non osserva: la casella d'arrivo non osservata; nessuna
+    /// formazione armata dove il registro la dà; un avversario ancora nella casella data per lasciata; un senso
+    /// che non è quello della geografia; un ufficiale che non è quello del fronte; una campagna nata prima della
+    /// terza edizione delle regole.
+    func test_incarico_39_il_cancello_della_mossa_vera_scatta_e_tace() throws {
+        // Sul guado: il gruppo del giocatore in riga 2, casella 5 osserva il quartier generale avversario (riga 1,
+        // casella 4) e la casella davanti, dove la formazione avversaria esce.
+        func campagna(edizione: Int) throws -> StatoCampagna {
+            try FabbricaCampagna.crea(
+                scenario: ScenarioCampagna(
+                    mappa: "fronte_guado",
+                    gruppiGiocatore: [.init(riga: 2, colonna: 5, composizione: Self.composizioneLeggera)],
+                    gruppiAvversario: [.init(riga: 1, colonna: 4, composizione: Self.composizioneLeggera)],
+                    calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: 30),
+                    regole: RegoleDiCampagna(giornatePerLaPresa: 3, edizione: edizione, ufficiale: "ardan")),
+                valori: valoriCampagna, archetipiNoti: Set(valori.archetipi.keys))
+        }
+        let prima = try campagna(edizione: 3)
+        let suo = Cella(riga: 1, colonna: 4), davanti = Cella(riga: 2, colonna: 4)
+        let avversario = try XCTUnwrap(prima.gruppi(di: .avversario).first)
+        let mio = try XCTUnwrap(prima.gruppi(di: .giocatore).first)
+        // La mossa VERA, dal Motore: l'avversario marcia, il giocatore resta, la giornata si chiude.
+        var dopo = motore.applica(.marcia(gruppo: avversario.id, a: davanti,
+                                          giorni: motore.costoInGiorni(da: suo, a: davanti, parte: .avversario, stato: prima)),
+                                  parte: .avversario, stato: prima).0
+        dopo = motore.applica(.presidio(gruppo: mio.id), parte: .giocatore, stato: dopo).0
+        XCTAssertEqual(dopo.giorno, prima.giorno + 1)
+        let vera = MossaOsservata(senso: .esceDalQuartierGenerale, da: suo, a: davanti, ufficiale: "ardan")
+        XCTAssertTrue(dopo.registro.contains { $0.fatto == .mossaAvversariaOsservata(vera) }, "\(dopo.registro.map(\.fatto))")
+        func viste(_ stato: StatoCampagna) -> (Cella) -> Bool { { self.motore.osservata($0, da: .giocatore, stato: stato) } }
+        func codici(_ stato: StatoCampagna, osservata: ((Cella) -> Bool)? = nil) -> [String] {
+            sonda.controllaRegistro(prima: prima, dopo: stato, osservataDalGiocatore: osservata ?? viste(stato))
+                .map(\.description).filter { $0.hasPrefix("mossa_non_vera") || $0.hasPrefix("registro_rivela_ignoto") }
+        }
+        XCTAssertEqual(codici(dopo), [], "la mossa del Motore è vera")
+        let voce = try XCTUnwrap(dopo.registro.first { $0.fatto == .mossaAvversariaOsservata(vera) }).numero
+        /// Lo stato dopo, con la voce della mossa sostituita da un'altra.
+        func con(_ mossa: MossaOsservata, _ modifica: (inout StatoCampagna) -> Void = { _ in }) -> StatoCampagna {
+            var guasto = dopo
+            let posto = guasto.registro.firstIndex { $0.numero == voce }!
+            guasto.registro[posto] = VoceRegistro(numero: voce, giorno: guasto.registro[posto].giorno, fatto: .mossaAvversariaOsservata(mossa))
+            modifica(&guasto)
+            return guasto
+        }
+        // Ciò che il giocatore non osserva.
+        XCTAssertEqual(codici(dopo, osservata: { _ in false }), ["registro_rivela_ignoto:voce=\(voce)"])
+        // Nessuna formazione armata dove il registro la dà.
+        XCTAssertEqual(codici(con(vera) { $0.gruppi[avversario.id]!.posizione = Cella(riga: 1, colonna: 5) }),
+                       ["mossa_non_vera:voce=\(voce):motivo=arrivo_senza_formazione"])
+        // Data per uscita di vista, e nella casella lasciata un avversario c'è ancora.
+        XCTAssertEqual(codici(con(MossaOsservata(senso: .esceDalQuartierGenerale, da: suo, a: nil, ufficiale: "ardan")) {
+            $0.gruppi[avversario.id]!.posizione = suo }),
+                       ["mossa_non_vera:voce=\(voce):motivo=partenza_ancora_occupata"])
+        // Un senso che non è quello della geografia.
+        XCTAssertEqual(codici(con(MossaOsservata(senso: .siAllontana, da: suo, a: davanti, ufficiale: "ardan"))),
+                       ["mossa_non_vera:voce=\(voce):motivo=senso"])
+        // Un ufficiale che non è quello del fronte.
+        XCTAssertEqual(codici(con(MossaOsservata(senso: .esceDalQuartierGenerale, da: suo, a: davanti, ufficiale: "tisa"))),
+                       ["mossa_non_vera:voce=\(voce):motivo=ufficiale"])
+        // Una campagna della seconda edizione, che le mosse non le dice.
+        var diPrima = try campagna(edizione: 2)
+        diPrima.gruppi[diPrima.gruppi(di: .avversario)[0].id]!.posizione = davanti
+        diPrima.giorno = dopo.giorno
+        diPrima.registro = [VoceRegistro(numero: voce, giorno: prima.giorno, fatto: .mossaAvversariaOsservata(vera))]
+        XCTAssertEqual(sonda.controllaRegistro(prima: try campagna(edizione: 2), dopo: diPrima,
+                                               osservataDalGiocatore: viste(diPrima)).map(\.description),
+                       ["mossa_non_vera:voce=\(voce):motivo=edizione"])
     }
 
     /// Il cancello «avvistamento senza formazione» (incarico 22) distingue le tre condizioni: una
