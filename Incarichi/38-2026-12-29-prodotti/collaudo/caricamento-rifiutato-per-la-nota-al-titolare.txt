@@ -1,0 +1,15 @@
+== Controllo preventivo: il ramo principale è spinto sul remoto ==
+  principale locale e origin/principale coincidono: si procede
+== Controllo preventivo: la versione non torna mai indietro ==
+versione da caricare: 1.1.0; più alta già presente: 1.1.0 — si procede
+== Numero di build: massimo su tutto l'account più uno ==
+massimo: 37 -> nuovo: 38
+== Controllo preventivo: i documenti consegnati ==
+note-di-rilascio.txt → i tester, allegata alla build su TestFlight (whatsNew)
+  lunghezza: note-di-rilascio.txt, 3542 caratteri su 4000
+  freschezza: documento 6614350, codice 853badd
+nota-per-il-titolare-*.md → il titolare, letta prima di provare la build
+  vocabolario: 77 nomi citati, tutti esposti dal codice
+  misure: nessuna dichiarata
+RIFIUTATO: nota-per-il-titolare-il-mondo-prima-parte.md contiene il numero 23, che non proviene da alcuna misura dichiarata né da una grandezza di struttura. Un numero che nessuno riverifica è il modo in cui questa nota è già invecchiata una volta: dichiaralo con un commento <!-- misura: sezione | riga | colonna=valore --> oppure toglilo.
+uscita: 1
