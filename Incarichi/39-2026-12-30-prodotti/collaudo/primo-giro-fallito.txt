@@ -1,0 +1,28 @@
+# Primo giro del collaudo completo dell'incarico 39 (./scripts/collaudo-completo.sh al commit 70b4c90): FALLITO, uscita 65.
+# Pacchetto verde; sul simulatore 202 prove eseguite, 201 passate, 1 fallita (scripts/conta-prove.sh, da xcresulttool):
+# CompletamentoDellaCampagnaTest.test_02_6_5_5_il_richiamo_impedito_dichiara_il_perche — coi viveri, oltre la portata della
+# catena il richiamo non era più impedito a chi ha l'avversario alle spalle. Corretto nel commit seguente.
+1988:	 Executed 16 tests, with 0 failures (0 unexpected) in 0.206 (0.207) seconds
+1990:	 Executed 457 tests, with 0 failures (0 unexpected) in 5.687 (5.710) seconds
+1992:	 Executed 457 tests, with 0 failures (0 unexpected) in 5.687 (5.711) seconds
+2020:	 Executed 2 tests, with 0 failures (0 unexpected) in 0.086 (0.087) seconds
+2031:	 Executed 4 tests, with 0 failures (0 unexpected) in 0.117 (0.118) seconds
+2050:	 Executed 8 tests, with 0 failures (0 unexpected) in 0.258 (0.258) seconds
+2079:	 Executed 13 tests, with 0 failures (0 unexpected) in 0.092 (0.093) seconds
+2136:	 Executed 27 tests, with 0 failures (0 unexpected) in 0.651 (0.652) seconds
+2163:	 Executed 12 tests, with 0 failures (0 unexpected) in 0.382 (0.383) seconds
+2174:	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+2188:	 Executed 3 tests, with 0 failures (0 unexpected) in 0.027 (0.027) seconds
+2190:	 Executed 74 tests, with 0 failures (0 unexpected) in 1.624 (1.628) seconds
+2192:	 Executed 74 tests, with 0 failures (0 unexpected) in 1.624 (1.629) seconds
+2217:	 Executed 8 tests, with 0 failures (0 unexpected) in 0.286 (0.287) seconds
+2219:	 Executed 8 tests, with 0 failures (0 unexpected) in 0.286 (0.287) seconds
+2221:	 Executed 8 tests, with 0 failures (0 unexpected) in 0.286 (0.288) seconds
+2246:== 2/3 Generazione del progetto applicativo dalla sua sorgente di verità ==
+2251:== 3/3 Prove ospitate e d'interfaccia sul simulatore ==
+2293:Failing tests:
+2294:	CompletamentoDellaCampagnaTest.test_02_6_5_5_il_richiamo_impedito_dichiara_il_perche()
+2295:	CompletamentoDellaCampagnaTest.test_02_6_5_5_il_richiamo_impedito_dichiara_il_perche()
+2296:	CompletamentoDellaCampagnaTest.test_02_6_5_5_il_richiamo_impedito_dichiara_il_perche()
+2298:** TEST FAILED **
+2301:USCITA 65

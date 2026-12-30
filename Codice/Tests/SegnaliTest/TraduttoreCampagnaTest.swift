@@ -121,12 +121,15 @@ final class TraduttoreCampagnaTest: XCTestCase {
         XCTAssertEqual(detto(.battagliaInSospeso(casella: casella)), "c'è una battaglia in sospeso in riga 2, casella 3")
         XCTAssertEqual(detto(.rifornimentoTagliato(gruppo: "lupo", casella: casella)),
                        "Lupo ha il rifornimento tagliato in riga 2, casella 3")
+        XCTAssertEqual(detto(.nemicoAlleSpalle(gruppo: "lupo", casella: casella)),
+                       "Lupo ha l'avversario alle spalle in riga 2, casella 3")
         XCTAssertEqual(detto(.aContatto(gruppo: "aquila", casella: casella)),
                        "Aquila è a contatto con l'avversario in riga 2, casella 3")
         XCTAssertEqual(detto(.campagnaConclusa), "il fronte è concluso")
         let valori = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
         for nome in valori.nomiGruppi {
             XCTAssertFalse(detto(.rifornimentoTagliato(gruppo: nome, casella: casella)).contains(Testi.segnaposto), nome)
+            XCTAssertFalse(detto(.nemicoAlleSpalle(gruppo: nome, casella: casella)).contains(Testi.segnaposto), nome)
             XCTAssertFalse(detto(.aContatto(gruppo: nome, casella: casella)).contains(Testi.segnaposto), nome)
         }
     }

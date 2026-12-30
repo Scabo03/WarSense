@@ -185,6 +185,29 @@ final class ViveriTest: XCTestCase {
         XCTAssertTrue(motore.rifornimentoTagliato(di: try mio(diPrima), stato: diPrima))
     }
 
+    /// La regola del richiamo l'ha stabilita il titolare (01 §5.18.2): ci si ritira finché si può, e non
+    /// quando si è già presi. I viveri non la toccano: chi ha il nemico alle spalle impedisce il richiamo anche
+    /// oltre la portata della catena, dove non è più «tagliato» — e il motivo dice ciò che è.
+    func test_oltre_la_catena_il_nemico_alle_spalle_impedisce_ancora_il_richiamo() throws {
+        let oltre = try campagna(giocatore: [(4, 5)], avversario: [(5, 5)])
+        let gruppo = try mio(oltre)
+        XCTAssertFalse(motore.rifornimentoTagliato(di: gruppo, stato: oltre))
+        XCTAssertTrue(motore.nemicoAlleSpalle(di: gruppo, stato: oltre))
+        XCTAssertEqual(motore.impedimentoDelRichiamo(oltre),
+                       .nemicoAlleSpalle(gruppo: gruppo.nome, casella: Cella(riga: 4, colonna: 5)))
+        // Dentro la portata è il taglio dei rifornimenti, com'era.
+        let dentro = try campagna(giocatore: [(7, 5)], avversario: [(8, 5)])
+        XCTAssertEqual(motore.impedimentoDelRichiamo(dentro),
+                       .rifornimentoTagliato(gruppo: try mio(dentro).nome, casella: Cella(riga: 7, colonna: 5)))
+        // Nelle campagne nate prima la catena arriva dovunque, e il motivo è quello di allora.
+        let diPrima = try campagna(edizione: 2, giocatore: [(4, 5)], avversario: [(5, 5)])
+        XCTAssertEqual(motore.impedimentoDelRichiamo(diPrima),
+                       .rifornimentoTagliato(gruppo: try mio(diPrima).nome, casella: Cella(riga: 4, colonna: 5)))
+        // Senza nessuno alle spalle l'esercito si richiama, anche da oltre la portata.
+        let libero = try campagna(giocatore: [(4, 5)], avversario: [(2, 5)])
+        XCTAssertNil(motore.impedimentoDelRichiamo(libero))
+    }
+
     func test_gli_esploratori_non_contano_viveri() throws {
         var stato = try campagna(giocatore: [(3, 5)], categoria: "ricognizione", competenza: 5)
         XCTAssertFalse(motore.oltreLaCatena(try mio(stato), stato: stato), "vivono di raccolta (01 §5.15)")

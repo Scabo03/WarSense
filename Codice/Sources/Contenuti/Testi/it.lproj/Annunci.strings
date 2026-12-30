@@ -843,6 +843,12 @@
 "richiamo.rifornimento_tagliato.femminile" = "%1$@ ha il rifornimento tagliato in riga %2$d, casella %3$d";
 "richiamo.rifornimento_tagliato.maschile_plurale" = "%1$@ hanno il rifornimento tagliato in riga %2$d, casella %3$d";
 "richiamo.rifornimento_tagliato.femminile_plurale" = "%1$@ hanno il rifornimento tagliato in riga %2$d, casella %3$d";
+/* Il gruppo che impedisce il richiamo perché ha forze nemiche alle spalle OLTRE la portata dei propri
+   rifornimenti (01 §5.18.2, §5.2.2.8; incarico 39): là non c'è una catena da tagliare, e la frase dice ciò che è. */
+"richiamo.nemico_alle_spalle.maschile" = "%1$@ ha l'avversario alle spalle in riga %2$d, casella %3$d";
+"richiamo.nemico_alle_spalle.femminile" = "%1$@ ha l'avversario alle spalle in riga %2$d, casella %3$d";
+"richiamo.nemico_alle_spalle.maschile_plurale" = "%1$@ hanno l'avversario alle spalle in riga %2$d, casella %3$d";
+"richiamo.nemico_alle_spalle.femminile_plurale" = "%1$@ hanno l'avversario alle spalle in riga %2$d, casella %3$d";
 "richiamo.a_contatto.maschile" = "%1$@ è a contatto con l'avversario in riga %2$d, casella %3$d";
 "richiamo.a_contatto.femminile" = "%1$@ è a contatto con l'avversario in riga %2$d, casella %3$d";
 "richiamo.a_contatto.maschile_plurale" = "%1$@ sono a contatto con l'avversario in riga %2$d, casella %3$d";

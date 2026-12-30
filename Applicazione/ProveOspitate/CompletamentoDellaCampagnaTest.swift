@@ -348,7 +348,10 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
     func test_02_6_5_5_il_richiamo_impedito_dichiara_il_perche() async throws {
         let (_, mappa, ambiente) = try await campagna(avversario: [armato(3, 2)], giocatore: [[2, 2], [4, 4], [4, 1], [3, 4], [1, 4]])
         let nome = try XCTUnwrap(mappa.statoPerProva?.occupante(di: Cella(riga: 2, colonna: 2))?.nome).capitalized
-        let motivo = "\(nome) ha il rifornimento tagliato in riga 2, casella 2"
+        // Il gruppo avanzato ha l'avversario alle spalle OLTRE la portata dei propri rifornimenti (la metà
+        // avversaria del guado): nei fronti della terza edizione là non c'è una catena da tagliare, il richiamo
+        // resta impedito come il titolare ha stabilito (01 §5.18.2), e il motivo dice ciò che è (incarico 39).
+        let motivo = "\(nome) ha l'avversario alle spalle in riga 2, casella 2"
         XCTAssertTrue(lettura(mappa).contains("Richiama l'esercito in patria, adesso non si può: \(motivo)"), "\(lettura(mappa))")
         ambiente.segnali.azzeraAnnunciPronunciati()
         try premi("Richiama l'esercito in patria", in: mappa)

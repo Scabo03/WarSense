@@ -40,6 +40,10 @@ public enum ImpedimentoDelRichiamo: Hashable, Sendable {
     /// Una battaglia è in sospeso: il medesimo motivo di ogni comando bloccato (01 §6.4, 02 §6.5).
     case battagliaInSospeso(casella: Cella)
     case rifornimentoTagliato(gruppo: IdentificatoreDati, casella: Cella)
+    /// Il gruppo ha forze nemiche alle spalle OLTRE la portata dei propri rifornimenti (incarico 39): la
+    /// stessa geometria del taglio, là dove non c'è più una catena da tagliare. Il richiamo resta impedito,
+    /// come il titolare ha stabilito (01 §5.18.2), e il motivo dice ciò che è: il nemico alle spalle.
+    case nemicoAlleSpalle(gruppo: IdentificatoreDati, casella: Cella)
     case aContatto(gruppo: IdentificatoreDati, casella: Cella)
 }
 
@@ -204,8 +208,12 @@ extension MotoreCampagna {
         if let battaglia = stato.battaglieInSospeso.first { return .battagliaInSospeso(casella: battaglia.casella) }
         let miei = stato.gruppi(di: .giocatore)
             .sorted { $0.posizione == $1.posizione ? $0.id < $1.id : $0.posizione < $1.posizione }
-        for gruppo in miei where !gruppo.esenteDalTaglio && rifornimentoTagliato(di: gruppo, stato: stato) {
-            return .rifornimentoTagliato(gruppo: gruppo.nome, casella: gruppo.posizione)
+        // La geometria è una, a qualunque profondità (`nemicoAlleSpalle`): dentro la portata della catena è il
+        // taglio dei rifornimenti; oltre, dove un gruppo vive dei suoi viveri, è il nemico alle spalle.
+        for gruppo in miei where !gruppo.esenteDalTaglio && nemicoAlleSpalle(di: gruppo, stato: stato) {
+            return oltreLaCatena(gruppo, stato: stato)
+                ? .nemicoAlleSpalle(gruppo: gruppo.nome, casella: gruppo.posizione)
+                : .rifornimentoTagliato(gruppo: gruppo.nome, casella: gruppo.posizione)
         }
         for gruppo in miei where stato.occupante(di: gruppo.posizione, parte: .avversario) != nil {
             return .aContatto(gruppo: gruppo.nome, casella: gruppo.posizione)

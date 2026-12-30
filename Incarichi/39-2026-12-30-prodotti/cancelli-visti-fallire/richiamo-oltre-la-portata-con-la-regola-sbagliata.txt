@@ -1,0 +1,33 @@
+# Il cancello del richiamo oltre la portata della catena, visto fallire di proposito (incarico 39).
+# Mutante: MotoreCampagna.impedimentoDelRichiamo guarda di nuovo rifornimentoTagliato, che oltre la portata è falso:
+# è lo stato del codice al commit 70b4c90, che il collaudo completo ha rifiutato sulla prova ospitata
+# CompletamentoDellaCampagnaTest.test_02_6_5_5_il_richiamo_impedito_dichiara_il_perche (201 passate, 1 fallita).
+# Comando: swift test -j 6 --filter ViveriTest/test_oltre_la_catena_il_nemico_alle_spalle_impedisce_ancora_il_richiamo
+Test Suite 'VerificaTest.xctest' passed at 2026-12-31 00:56:01.702.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 00:56:01.702.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'SessioneTest.xctest' passed at 2026-12-31 00:56:01.768.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 00:56:01.768.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'SegnaliTest.xctest' passed at 2026-12-31 00:56:01.837.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 00:56:01.837.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Codice/Tests/MotoreTest/ViveriTest.swift:196: error: -[MotoreTest.ViveriTest test_oltre_la_catena_il_nemico_alle_spalle_impedisce_ancora_il_richiamo] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.ImpedimentoDelRichiamo.nemicoAlleSpalle(gruppo: "corvo", casella: Motore.Cella(riga: 4, colonna: 5)))")
+Test Case '-[MotoreTest.ViveriTest test_oltre_la_catena_il_nemico_alle_spalle_impedisce_ancora_il_richiamo]' failed (0.155 seconds).
+Test Suite 'ViveriTest' failed at 2026-12-31 00:56:02.043.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.155 (0.155) seconds
+Test Suite 'MotoreTest.xctest' failed at 2026-12-31 00:56:02.043.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.155 (0.155) seconds
+Test Suite 'Selected tests' failed at 2026-12-31 00:56:02.043.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.155 (0.156) seconds
+Test Suite 'DatiTest.xctest' passed at 2026-12-31 00:56:02.110.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 00:56:02.110.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'ConfiniTest.xctest' passed at 2026-12-31 00:56:02.175.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 00:56:02.175.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds

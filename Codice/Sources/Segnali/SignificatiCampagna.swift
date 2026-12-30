@@ -478,6 +478,9 @@ public struct TraduttoreEventiCampagna: Sendable {
         case .rifornimentoTagliato(let gruppo, let casella):
             return testi.frase("richiamo.rifornimento_tagliato", soggetto: soggetto(gruppo),
                                casella.riga, casella.colonna)
+        case .nemicoAlleSpalle(let gruppo, let casella):
+            return testi.frase("richiamo.nemico_alle_spalle", soggetto: soggetto(gruppo),
+                               casella.riga, casella.colonna)
         case .aContatto(let gruppo, let casella):
             return testi.frase("richiamo.a_contatto", soggetto: soggetto(gruppo), casella.riga, casella.colonna)
         }

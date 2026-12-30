@@ -413,7 +413,16 @@ public struct MotoreCampagna: Sendable {
     /// non risulta mai tagliato (invariante). Dalla terza edizione (incarico 39) non è tagliato nemmeno chi
     /// sta oltre la portata della catena: là non c'è una catena da tagliare, e il gruppo vive dei suoi viveri.
     public func rifornimentoTagliato(di gruppo: Gruppo, stato: StatoCampagna) -> Bool {
-        guard !rifornitoDaUnaZona(gruppo, stato: stato), !oltreLaCatena(gruppo, stato: stato) else { return false }
+        !oltreLaCatena(gruppo, stato: stato) && nemicoAlleSpalle(di: gruppo, stato: stato)
+    }
+
+    /// IL NEMICO ALLE SPALLE: forze ostili alla sua parte in una delle caselle alle spalle del gruppo, e
+    /// nessuna zona di rifornimento a coprirlo. È la geometria del taglio (01 §5.2.2.2) a QUALUNQUE
+    /// profondità, anche oltre la portata della catena, dove il taglio non toglie più viveri (incarico 39).
+    /// Su di essa sta la regola del richiamo, che il titolare ha stabilito (01 §5.18.2): ci si ritira
+    /// finché si può, e non quando si è già presi — dovunque si sia.
+    public func nemicoAlleSpalle(di gruppo: Gruppo, stato: StatoCampagna) -> Bool {
+        guard !rifornitoDaUnaZona(gruppo, stato: stato) else { return false }
         let ostili = caselleOstili(a: gruppo.parte, stato: stato)
         return caselleAlleSpalle(di: gruppo, mappa: stato.mappa).contains(where: ostili.contains)
     }
