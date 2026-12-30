@@ -159,7 +159,7 @@
   {
    "identificatore": "l_anno_non_finisce_presto",
    "cantiere": 3,
-   "descrizione": "La mediana delle giornate delle campagne decise sta sopra 30 per il metodico (era 25; dopo il cantiere 1, 15; col mondo 22; con l'incarico 39 ancora 22). I fronti dell'anno sono più d'uno, ma ciascuno si decide ancora al primo scontro sul quartier generale, prima che i viveri di chi attacca finiscano (dieci giorni oltre la propria metà). Prossima sessione del cantiere 3.",
+   "descrizione": "La mediana delle giornate delle campagne decise sta sopra 30 per il metodico (era 25; dopo il cantiere 1, 15; col mondo 22; con l'incarico 39 ancora 22). I fronti dell'anno sono più d'uno, ma ciascuno si decide ancora al primo scontro sul quartier generale: i viveri non hanno allungato il fronte di chi attacca e vince. Prossima sessione del cantiere 3.",
    "grandezza": "profili/metodico/giornate_mediana_delle_decise",
    "minimo": 30,
    "stato": "da_raggiungere"
@@ -218,7 +218,7 @@
   {
    "identificatore": "a_condotta_pari_qualcosa_si_decide",
    "cantiere": 3,
-   "descrizione": "Allo specchio a forze e condotta pari almeno una campagna su cinque si decide su ogni fronte (erano dal 5 al 14 %: a parità chi entra è svantaggiato e aspettare non costava). Con l'incarico 39 finiscono con l'inverno il 90,3 % sul guado e sull'istmo e il 75,3 sulla pianura lunga (87,7 sulla selva e 84,3 sulla capitale, che il traguardo non misura). Prossima sessione del cantiere 3.",
+   "descrizione": "Allo specchio a forze e condotta pari almeno una campagna su cinque si decide su ogni fronte: a parità chi entra è svantaggiato e aspettare non costava. Col mondo finivano con l'inverno il 94,7 % delle campagne sul guado, l'89,3 sull'istmo e l'86,3 sulla pianura lunga. Con l'incarico 39 il 90,3, il 90,3 e il 75,3 (87,7 sulla selva e 84,3 sulla capitale, che il traguardo non misura). Prossima sessione del cantiere 3.",
    "grandezza": [
     "specchio/fronte_guado/condotta_pari/inverno_pct",
     "specchio/fronte_istmo/condotta_pari/inverno_pct",

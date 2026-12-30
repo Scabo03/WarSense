@@ -340,3 +340,11 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 - **`avversari.soglia_del_contrattacco`** 0,25. Provate 0,33 e combinazioni con la capitale a 54 atomi e la riserva a 30 (`Incarichi/38-2026-12-29-prodotti/bilanciamento/prova-di-una-variante.py`): nessuna portava con margine tutte le fasce, e il valore è rimasto.
 - **`avversari.riserva_iniziale`** in due formazioni, 18 atomi di fanteria leggera con 12 di pesante e 6 di cavalleria manovrata: gli stessi 36 atomi di prima, divisi perché il governo contrattacca soltanto se può lasciare una guardia al campo.
 
+## I viveri e la privazione (incarico 39; RDA-225–227)
+
+Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.py base`, commit `61861bf`); le fasce contro cui sono tarati stanno in `Bilanciamento/traguardi.json`.
+
+- **`viveri-campagna.json`**: `autonomia` 10 giorni, `giorni_dalla_raccolta` 3, `avviso_a_giorni` 2. Un solo valore provato per ciascuno: l'autonomia è stata scelta più lunga della marcia fino al quartier generale avversario e più corta di una stagione, e le corse non ne hanno provato un'altra. La prossima sessione del cantiere 3 la mette in un bivio.
+- **`combattimento.json`, `privazione`**: 0,8 di capacità offensiva e 1,2 di danni subiti al primo giorno, 0,6 e 1,4 al secondo. Provati 0,85 e 1,15, 0,7 e 1,3: lo scarto fra le battaglie perse senza provviste e le rifornite era 8,2 punti, sotto i dieci del traguardo; con questi è 10,6.
+- **`stratega-campagna.json`, `sortita_contro_chi_e_senza_provviste`**: vero per i tre gradi della fama. Spento, le attese senza battaglia restano all'81,5 %; acceso, 57,0.
+
