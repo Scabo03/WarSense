@@ -292,7 +292,10 @@ final class TraduttoreCampagnaTest: XCTestCase {
         // Gli stati di rifornimento (01 §5.2.2, 02 §4.4.5): ciascuno ha il proprio
         // termine chiuso, che questa unità realizza usando le chiavi già riservate.
         for stato in StatoRifornimento.casiDiRiferimento {
-            XCTAssertTrue(testi.esiste(stato.chiaveTesto, tavola: "Vocabolario"),
+            // «viveri per N giorni» (incarico 39) porta i giorni e declina al plurale, come «in marcia»: vive
+            // nel .stringsdict della tavola Annunci.
+            let tavola = stato.giorniDichiarati == nil ? "Vocabolario" : "Annunci"
+            XCTAssertTrue(testi.esiste(stato.chiaveTesto, tavola: tavola),
                           "manca il termine dello stato di rifornimento \(stato.chiaveTesto)")
         }
         // Gli stati di conoscenza (01 §5.3, 02 §4.2): «avvistato» porta i turni e vive

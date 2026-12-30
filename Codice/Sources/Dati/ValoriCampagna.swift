@@ -336,6 +336,31 @@ public struct ValoriPresa: Codable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey { case giornateDiOccupazione = "giornate_di_occupazione" }
 }
 
+/// I VIVERI (01 §5.6.5; progetto d'insieme §6.3, §7.8; incarico 39; RDA-225): ciò che logora chi sta lontano
+/// dai propri rifornimenti. Un gruppo porta con sé i giorni di viveri della sua AUTONOMIA; finché sta nella
+/// propria metà della mappa, o in una zona di rifornimento, la catena glieli rinnova ogni giornata; oltre, li
+/// consuma, uno per giornata. Finiti i viveri è senza provviste, col corso di sempre (01 §5.2.2.4): due
+/// giornate, poi la sosta; e la sosta con raccolta, compiuta oltre la portata della catena, dà i giorni della
+/// RACCOLTA (01 §5.6.5: oltre il raggio non si muore, ci si ferma). PROVVISORI, nei dati e mai nel codice.
+public struct ValoriViveri: Codable, Hashable, Sendable {
+    /// I giorni di viveri che un gruppo porta quando lascia la portata dei propri rifornimenti.
+    public let autonomia: Int
+    /// I giorni di viveri che la sosta con raccolta dà a chi li aveva finiti, oltre la portata della catena.
+    public let giorniDallaRaccolta: Int
+    /// A quanti giorni dalla fine dei viveri il gioco avvisa.
+    public let avvisoAGiorni: Int
+
+    public init(autonomia: Int, giorniDallaRaccolta: Int, avvisoAGiorni: Int) {
+        self.autonomia = autonomia; self.giorniDallaRaccolta = giorniDallaRaccolta; self.avvisoAGiorni = avvisoAGiorni
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case autonomia
+        case giorniDallaRaccolta = "giorni_dalla_raccolta"
+        case avvisoAGiorni = "avviso_a_giorni"
+    }
+}
+
 /// LA FAMA di un ufficiale avversario (01 §14.5; progetto d'insieme §5.4; incarico 37): il gradino della sua
 /// propensione all'attacco, detto con un termine chiuso. Tre gradini, coi termini invariabili per genere.
 public enum FamaDellUfficiale: String, Codable, Hashable, Sendable, CaseIterable {
@@ -365,12 +390,19 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
         /// Riunisce al presidio i gruppi armati che lo raggiungono: un solo gruppo, più forte, sul quartier
         /// generale, e nessuno fuori.
         public let riunisceAlPresidio: Bool
+        /// Chi presidia esce contro la formazione armata che gli sta accanto e che osserva SENZA PROVVISTE,
+        /// quando è la sola minaccia vicina e può essere di ritorno in tempo (incarico 39): è ciò che fa
+        /// costare l'attesa a chi assedia lontano dai propri rifornimenti. Assente nei valori scritti prima:
+        /// allora non esce.
+        public let sortitaControChiESenzaProvviste: Bool?
 
         public init(raggioSortita: Int, margineDiInferiorita: Int, prendeLOffensiva: Bool, assalta: Bool,
-                    sortitaDelPresidio: Bool, riunisceAlPresidio: Bool) {
+                    sortitaDelPresidio: Bool, riunisceAlPresidio: Bool,
+                    sortitaControChiESenzaProvviste: Bool? = nil) {
             self.raggioSortita = raggioSortita; self.margineDiInferiorita = margineDiInferiorita
             self.prendeLOffensiva = prendeLOffensiva; self.assalta = assalta
             self.sortitaDelPresidio = sortitaDelPresidio; self.riunisceAlPresidio = riunisceAlPresidio
+            self.sortitaControChiESenzaProvviste = sortitaControChiESenzaProvviste
         }
 
         enum CodingKeys: String, CodingKey {
@@ -380,6 +412,7 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
             case assalta
             case sortitaDelPresidio = "sortita_del_presidio"
             case riunisceAlPresidio = "riunisce_al_presidio"
+            case sortitaControChiESenzaProvviste = "sortita_contro_chi_e_senza_provviste"
         }
     }
 
@@ -443,13 +476,19 @@ public struct ValoriCampagna: Sendable {
     /// Lo stratega di fronte (incarico 37). Nullo nei valori che le prove costruiscono a mano senza
     /// dichiararlo: allora l'avversario muove con la condotta a pesi, qualunque regola la campagna dichiari.
     public let stratega: ValoriStratega?
+    /// I viveri (incarico 39). Nulli nei valori che non li dichiarano: allora nessun gruppo li consuma,
+    /// qualunque regola la campagna dichiari. Chi costruisce i valori li deve dire, anche nulli: senza un
+    /// valore predefinito, chi ne fa una copia con una mappa o una marcia cambiata non li perde per dimenticanza.
+    public let viveri: ValoriViveri?
 
     public init(formatiMappa: [IdentificatoreDati: FormatoMappa],
                 mappe: [IdentificatoreDati: DefinizioneMappa],
                 nomiGruppi: [IdentificatoreDati], marcia: ValoriMarcia,
                 conoscenza: ValoriConoscenza, condotta: ValoriCondotta,
-                ricognizione: ValoriRicognizione, presa: ValoriPresa, stratega: ValoriStratega? = nil) {
+                ricognizione: ValoriRicognizione, presa: ValoriPresa, stratega: ValoriStratega? = nil,
+                viveri: ValoriViveri?) {
         self.stratega = stratega
+        self.viveri = viveri
         self.formatiMappa = formatiMappa
         self.mappe = mappe
         self.nomiGruppi = nomiGruppi

@@ -22,7 +22,7 @@ struct CampagnaASciami: Sendable {
         self.motore = motore
         self.valoriCampagna = valoriCampagna
         self.modello = modello
-        sonda = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie)
+        sonda = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie, viveri: motore.valoriCampagna.viveri)
     }
 
     /// I tetti con cui si combatte una battaglia: gli stessi del banco di campagna.
@@ -593,6 +593,14 @@ struct CampagnaASciami: Sendable {
             return Scelta(comando: scelta.comando)
         }
 
+        // CHI HA FINITO I VIVERI (01 §5.6.5; incarico 39): oltre la portata dei propri rifornimenti, al primo
+        // giorno senza provviste, chi sa ciò che fa si ferma a raccoglierne — una giornata, e ha di che
+        // vivere per i giorni della raccolta —; chi non ci bada prosegue, e al secondo giorno la sosta gli è
+        // imposta per due turni.
+        if gruppo.privazione > 0, gruppo.viveri != nil, c.cheFaSenzaViveri == .raccoglie {
+            return primo([.sostaConRaccolta(gruppo: gruppo.id)])
+        }
+
         // IL RIORDINO, il primo giorno: il gruppo armato più numerosa si organizza in sciami più grandi.
         let piuNumerosa = armate.max { (Self.atomi($0.composizione), -$0.id.numero) < (Self.atomi($1.composizione), -$1.id.numero) }
         if c.riordina, primaGiornata, gruppo.id == piuNumerosa?.id, vista.puoRiordinare(per: gruppo.id) {
@@ -778,10 +786,19 @@ struct CampagnaASciami: Sendable {
                 ricordate[ricordo.casella] = min(ricordate[ricordo.casella] ?? eta, eta)
             }
             let suo = stato.mappa.quartierGenerale(di: .avversario)
+            // Chi è senza provviste si vede (incarico 39): la stessa conoscenza, dalla parte del giocatore.
+            var affamate = Set<Cella>()
+            if motore.viveri(per: stato) != nil {
+                for g in stato.gruppi.values
+                where g.parte == .avversario && g.categoria.eArmata && notiPerId.contains(g.id) && g.privazione > 0 {
+                    affamate.insert(g.posizione)
+                }
+            }
             stratega = VistaAvversario.Stratega(
                 valori: valoriStratega, ufficiale: ufficiale, giorno: stato.giorno,
                 giornatePerLaPresa: regole.giornatePerLaPresa, ricordate: ricordate, giornateAlProssimoArrivo: nil,
-                zonaDelQuartierGeneraleNemicoAttiva: !stato.quartierGeneraleOccupato(su: suo, da: .giocatore))
+                zonaDelQuartierGeneraleNemicoAttiva: !stato.quartierGeneraleOccupato(su: suo, da: .giocatore),
+                senzaProvviste: affamate)
         }
         var presa: VistaAvversario.Presa?
         if let regole = stato.regole {
@@ -831,6 +848,8 @@ struct CampagnaASciami: Sendable {
                                        forzeGiocatore: forzeGiocatore, forzeAvversario: forzeAvversario,
                                        perditeGiocatore: 0, perditeAvversario: 0, sconfitto: nil,
                                        senzaColpi: false, perStallo: false, conclusa: false, giri: 0)
+        riga.privazioneGiocatore = battaglia.privazioneGiocatore
+        riga.privazioneAvversario = battaglia.privazioneAvversario
         let motoreB = MotoreBattaglia(valori: motore.valori)
         // L'ufficiale avversario è quello del fronte, quando la campagna lo dichiara (incarico 37).
         guard let uffId = PonteCampagnaBattaglia.ufficiale(per: stato, modello: modello),

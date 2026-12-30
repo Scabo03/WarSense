@@ -156,12 +156,13 @@ final class BilanciamentoTest: XCTestCase {
                                 (.ritirata, "500"), (.riordina, "false"), (.stile, "manovriero"), (.resa, "0"),
                                 (.fronte, "rotazione"), (.secondoFronte, "insieme"), (.difesa, "mai"),
                                 (.chiamata, "subito"), (.difficolta, "difficile"), (.forzaPerUnAltroFronte, "2000"),
-                                (.guardieInDifesa, "2"), (.conLeReclute, "attende")] {
+                                (.guardieInDifesa, "2"), (.conLeReclute, "attende"), (.senzaViveri, "prosegue")] {
             let prima = p
             XCTAssertTrue(p.forza(punto, valore), "\(punto.rawValue)=\(valore) non è riconosciuto")
             XCTAssertNotEqual(p, prima, "\(punto.rawValue)=\(valore) non cambia il profilo")
         }
-        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 23, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 24, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertFalse(p.forza(.senzaViveri, "digiuna"), "chi ha finito i viveri: raccoglie o prosegue (incarico 39)")
         XCTAssertFalse(p.forza(.conLeReclute, "forse"), "l'anno delle sole reclute: apre, in_forze, attende (incarico 39)")
         // Le scelte del mondo (incarico 38): un valore che il punto non conosce è rifiutato, e la forza per un
         // altro fronte a zero vuol dire «comunque».
@@ -377,7 +378,7 @@ final class BilanciamentoTest: XCTestCase {
         return BancoDelleCorse(banco, valoriCampagna: ValoriCampagna(
             formatiMappa: v.formatiMappa, mappe: mappe, nomiGruppi: v.nomiGruppi, marcia: v.marcia,
             conoscenza: v.conoscenza, condotta: v.condotta, ricognizione: v.ricognizione, presa: v.presa,
-            stratega: v.stratega))
+            stratega: v.stratega, viveri: v.viveri))
     }
 
     /// IL CANCELLO VISTO RIFIUTARE: la pianura lunga con l'acqua, entro due caselle, attorno al solo quartier

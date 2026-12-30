@@ -113,6 +113,11 @@ extension StatoBattaglia {
             c.intero(coppia.minore.numero); c.intero(coppia.maggiore.numero); c.intero(giroLimite)
         }
         c.opzionale(resaDichiarataDa) { cc, v in cc.testo(v.rawValue) }
+        // La privazione (incarico 39): due battaglie uguali in tutto, ma combattute una rifornita e una senza
+        // provviste, non sono lo stesso stato. OMESSA per chi combatte rifornito, sicché le battaglie di prima
+        // diano l'impronta di prima.
+        if let giorni = privazioneGiocatore { c.testo("privazione_giocatore"); c.intero(giorni) }
+        if let giorni = privazioneAvversario { c.testo("privazione_avversario"); c.intero(giorni) }
         c.opzionale(esito) { cc, v in
             cc.testo(v.sconfitto.rawValue); cc.testo(v.modo.rawValue); cc.intero(v.turni)
         }

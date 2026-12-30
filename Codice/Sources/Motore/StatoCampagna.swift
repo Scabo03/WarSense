@@ -243,13 +243,20 @@ public struct Gruppo: Hashable, Codable, Sendable {
     /// confermata per l'avversario (l'occultamento, §5.11.1): la conoscenza dell'altra parte vi
     /// retrocede da confermato. Solo un gruppo armato lo porta (invariante).
     public var ordineImboscata: Bool
+    /// I GIORNI DI VIVERI che restano al gruppo (01 §5.6.5; progetto d'insieme §7.8; incarico 39; RDA-225).
+    /// Nullo finché il gruppo è rifornito — nella propria metà della mappa o in una zona di rifornimento —,
+    /// e allora omesso dalla codifica e dall'impronta: ha i giorni della sua autonomia, per intero. Oltre la
+    /// portata della catena è il conto di ciò che gli resta, e scende di uno a ogni giornata chiusa là;
+    /// a zero il gruppo è senza provviste (`turniSenzaProvviste`). Sempre nullo nelle campagne nate prima
+    /// della terza edizione delle regole, che proseguono senza viveri (00 §15).
+    public var viveri: Int?
 
     public init(id: IdGruppo, parte: Parte, nome: IdentificatoreDati,
                 posizione: Cella, composizione: [Reparto],
                 categoria: CategoriaFormazione = .armato,
                 azioneSpesa: Bool, marcia: MarciaInCorso? = nil,
                 turniSenzaProvviste: Int = 0, sostaDovuta: Int = 0, turniMarciaForzata: Int = 0,
-                ordineImboscata: Bool = false) {
+                ordineImboscata: Bool = false, viveri: Int? = nil) {
         self.id = id; self.parte = parte; self.nome = nome
         self.posizione = posizione; self.composizione = composizione
         self.categoria = categoria
@@ -257,6 +264,7 @@ public struct Gruppo: Hashable, Codable, Sendable {
         self.turniSenzaProvviste = turniSenzaProvviste; self.sostaDovuta = sostaDovuta
         self.turniMarciaForzata = turniMarciaForzata
         self.ordineImboscata = ordineImboscata
+        self.viveri = viveri
     }
 
     /// Il numero totale di atomi del gruppo: la somma sui reparti. Serve alla
@@ -296,6 +304,24 @@ public struct Gruppo: Hashable, Codable, Sendable {
     /// Vero se il gruppo DEVE fermarsi a rifornirsi e non può marciare (01 §5.2.2.4):
     /// ha una sosta ancora dovuta. La validazione della marcia lo respinge.
     public var deveRifornirsi: Bool { sostaDovuta > 0 }
+
+    /// LA PRIVAZIONE con cui il gruppo scenderebbe in battaglia adesso (01 §5.7, §5.8; incarico 39): i giorni
+    /// senza provviste, uno o due; zero per chi è rifornito. Chi è in sosta di rifornimento conserva i giorni
+    /// di digiuno finché la sosta non è compiuta.
+    public var privazione: Int { turniSenzaProvviste }
+}
+
+/// CIÒ CHE ACCADE AI VIVERI di un gruppo oltre la portata dei propri rifornimenti (01 §5.6.5; incarico 39): i
+/// fatti che il giocatore non decide e che il gioco gli dice, col numero dei giorni.
+public enum FattoDeiViveri: String, Codable, Hashable, Sendable, CaseIterable {
+    /// Il gruppo ha chiuso la prima giornata oltre la portata della catena: da ora consuma ciò che porta.
+    case oltreLaCatena = "oltre_la_catena"
+    /// Restano i giorni dell'avviso.
+    case scarsi
+    /// Non ne restano: da domani il gruppo è senza provviste.
+    case finiti
+    /// La sosta con raccolta, oltre la portata della catena, ha dato i giorni della raccolta.
+    case raccolti
 }
 
 /// Gli stati di rifornimento del vocabolario chiuso (02 §4.4.5): esistono già come
@@ -310,6 +336,9 @@ public enum StatoRifornimento: Hashable, Sendable {
     case inSosta(giorniDovuti: Int)
     /// «in zona di rifornimento».
     case inZona
+    /// «viveri per N giorni» (incarico 39): il gruppo è oltre la portata dei propri rifornimenti, e consuma
+    /// ciò che porta. Non è una privazione, ma è lo stato che chi comanda il gruppo deve sapere.
+    case viveri(giorni: Int)
 
     /// La chiave del termine chiuso (00 §14.1): il testo lo risolve il pacchetto. Le
     /// chiavi ESISTONO GIÀ nel vocabolario (`rifornimento.*`, 02 §4.4.5): questa unità
@@ -322,7 +351,14 @@ public enum StatoRifornimento: Hashable, Sendable {
             return giorno >= 2 ? "rifornimento.senza_provviste_secondo" : "rifornimento.senza_provviste_primo"
         case .inSosta: return "rifornimento.in_sosta"
         case .inZona: return "rifornimento.in_zona"
+        case .viveri(let giorni): return giorni > 0 ? "rifornimento.viveri" : "rifornimento.viveri_finiti"
         }
+    }
+
+    /// I giorni che il termine dichiara, quando ne dichiara: quelli dei viveri che restano, se ne restano.
+    public var giorniDichiarati: Int? {
+        if case .viveri(let giorni) = self, giorni > 0 { return giorni }
+        return nil
     }
 
     /// La privazione è ciò che si annuncia SULL'OCCUPANTE come sua prima anomalia
@@ -332,6 +368,15 @@ public enum StatoRifornimento: Hashable, Sendable {
     public var eDiPrivazione: Bool {
         switch self {
         case .senzaProvviste, .inSosta: return true
+        case .inZona, .viveri: return false
+        }
+    }
+
+    /// Vero se lo stato si dichiara SULL'OCCUPANTE, come sua anomalia (02 §3.8.1): la privazione, e i viveri
+    /// che restano a chi è oltre la portata dei rifornimenti. La zona è del luogo, e va in coda.
+    public var siDichiaraSullOccupante: Bool {
+        switch self {
+        case .senzaProvviste, .inSosta, .viveri: return true
         case .inZona: return false
         }
     }
@@ -340,7 +385,7 @@ public enum StatoRifornimento: Hashable, Sendable {
     /// che ogni stato abbia il proprio termine (come `StatoGruppo.casiDiRiferimento`).
     public static let casiDiRiferimento: [StatoRifornimento] = [
         .senzaProvviste(giorno: 1), .senzaProvviste(giorno: 2),
-        .inSosta(giorniDovuti: 1), .inZona,
+        .inSosta(giorniDovuti: 1), .inZona, .viveri(giorni: 3), .viveri(giorni: 0),
     ]
 }
 
@@ -485,6 +530,9 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
     /// Il rifornimento di un gruppo è ripreso (01 §5.2.2): non ha più nemici alle
     /// spalle, o è entrato in una zona di rifornimento. Fatto non deciso dal giocatore.
     case rifornimentoRipreso(gruppo: IdentificatoreDati, casella: Cella)
+    /// I VIVERI di un gruppo oltre la portata dei rifornimenti (01 §5.6.5; incarico 39): è uscito dalla
+    /// portata della catena, gli restano pochi giorni, li ha finiti, ne ha raccolti. Fatti non decisi.
+    case viveri(gruppo: IdentificatoreDati, casella: Cella, fatto: FattoDeiViveri, giorni: Int)
     /// Una formazione avversaria è stata avvistata dal giocatore in una casella che
     /// osserva (01 §5.6.11, §5.17.1, 02 §8.2.1): la mossa avversaria di cui il giocatore
     /// «abbia notizia» entra nel registro, ed è attivabile per portare il fuoco sul
@@ -576,6 +624,10 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         .rifornimentoInterrotto(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
         .sostaDiRifornimento(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
         .rifornimentoRipreso(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
+        .viveri(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), fatto: .oltreLaCatena, giorni: 9),
+        .viveri(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), fatto: .scarsi, giorni: 2),
+        .viveri(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), fatto: .finiti, giorni: 0),
+        .viveri(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), fatto: .raccolti, giorni: 3),
         .formazioneAvversariaAvvistata(casella: Cella(riga: 1, colonna: 1)),
         .esploratoriPerduti(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
         .esploratoriNotati(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
@@ -607,6 +659,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .rifornimentoInterrotto: return "registro.rifornimento_interrotto"
         case .sostaDiRifornimento: return "registro.sosta_di_rifornimento"
         case .rifornimentoRipreso: return "registro.rifornimento_ripreso"
+        case .viveri(_, _, let fatto, _): return "registro.viveri." + fatto.rawValue
         case .formazioneAvversariaAvvistata: return "registro.formazione_avvistata"
         case .esploratoriPerduti: return "registro.esploratori_perduti"
         case .esploratoriNotati: return "registro.esploratori_notati"
@@ -638,6 +691,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .rifornimentoInterrotto(_, let casella): return casella
         case .sostaDiRifornimento(_, let casella): return casella
         case .rifornimentoRipreso(_, let casella): return casella
+        case .viveri(_, let casella, _, _): return casella
         case .formazioneAvversariaAvvistata(let casella): return casella
         case .esploratoriPerduti(_, let casella): return casella
         case .esploratoriNotati(_, let casella): return casella
@@ -708,13 +762,27 @@ public struct BattagliaInSospeso: Hashable, Codable, Sendable {
     public let imboscante: Parte?
     /// Il giorno in cui la battaglia si è innescata.
     public let giorno: Int
+    /// LA PRIVAZIONE con cui ciascuna parte vi scende (01 §5.7, §5.8; incarico 39): i giorni senza provviste
+    /// che il suo gruppo aveva quando la battaglia si è innescata, uno o due. Nulli per chi era rifornito, e
+    /// in ogni campagna nata prima della terza edizione delle regole: allora omessi dalla codifica e
+    /// dall'impronta. Si fissa all'innesco, perché la battaglia si combatte con le forze di quel momento: la
+    /// valutazione dei rifornimenti della stessa chiusura viene dopo (01 §5.6.11).
+    public let privazioneGiocatore: Int?
+    public let privazioneAvversario: Int?
 
     public init(identificatore: String, casella: Cella, gruppoGiocatore: IdGruppo,
                 gruppoAvversario: IdGruppo, primoOccupante: Parte,
-                imboscante: Parte?, giorno: Int) {
+                imboscante: Parte?, giorno: Int,
+                privazioneGiocatore: Int? = nil, privazioneAvversario: Int? = nil) {
         self.identificatore = identificatore; self.casella = casella
         self.gruppoGiocatore = gruppoGiocatore; self.gruppoAvversario = gruppoAvversario
         self.primoOccupante = primoOccupante; self.imboscante = imboscante; self.giorno = giorno
+        self.privazioneGiocatore = privazioneGiocatore; self.privazioneAvversario = privazioneAvversario
+    }
+
+    /// La privazione della parte indicata; nulla se scende rifornita.
+    public func privazione(di parte: Parte) -> Int? {
+        parte == .giocatore ? privazioneGiocatore : privazioneAvversario
     }
 
     /// Vero se la battaglia nasce da un'imboscata, e quindi porta il vantaggio (01 §9.3.2).

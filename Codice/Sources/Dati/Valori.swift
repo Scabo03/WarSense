@@ -209,7 +209,11 @@ public struct ParametriCombattimento: Codable, Hashable, Sendable {
     /// uno fresco regge la soglia piena. Zero = coefficiente inattivo (soglia sempre piena).
     /// Formula unica nel Motore (`sogliaDisingaggioEffettiva`), coefficiente qui. PROVVISORIO.
     public let coefficienteLogoramentoSoglia: Scalato
+    /// L'EFFETTO DELLA MANCANZA DI PROVVISTE IN BATTAGLIA (01 §5.7, §5.8; 03 §4.9.1; incarico 39): nullo nei
+    /// valori che non lo dichiarano, e allora chi scende in battaglia senza provviste combatte come gli altri.
+    public let privazione: ValoriPrivazione?
     enum CodingKeys: String, CodingKey {
+        case privazione
         case efficaciaMinima = "efficacia_minima"
         case sogliaPocoEfficace = "soglia_poco_efficace"
         case fasciaPerditeLieviFino = "fascia_perdite_lievi_fino"
@@ -222,6 +226,53 @@ public struct ParametriCombattimento: Codable, Hashable, Sendable {
         case concorrentiMassimi = "concorrenti_massimi"
         case resaControSecondoBersaglio = "resa_contro_secondo_bersaglio"
         case coefficienteLogoramentoSoglia = "coefficiente_logoramento_soglia"
+    }
+}
+
+/// CIÒ CHE LA MANCANZA DI PROVVISTE TOGLIE IN BATTAGLIA (01 §5.7, §5.8; 03 §4.9.1; incarico 39; RDA-226). Due
+/// gradini, quelli del vocabolario (02 §4.4.5): il primo giorno senza provviste, e il secondo — che vale
+/// anche per chi è in sosta di rifornimento dopo due giorni di digiuno. Ciascuno dichiara due coefficienti:
+/// la CAPACITÀ OFFENSIVA che resta, e i DANNI SUBITI, che crescono. Quest'ultimo è l'effetto sui punti vita di
+/// 01 §5.7 applicato dalla parte di chi colpisce: uno sciame affamato non ha meno uomini — il conto degli
+/// atomi resta quello —, regge meno. La SENSIBILITÀ ALLA STANCHEZZA dell'archetipo (01 §3.4) modula quanto
+/// dello scarto dall'unità tocca a quel reparto. PROVVISORI.
+public struct ValoriPrivazione: Codable, Hashable, Sendable {
+    public struct Gradino: Codable, Hashable, Sendable {
+        /// La frazione di capacità offensiva che resta: fra zero escluso e uno.
+        public let capacitaOffensiva: Scalato
+        /// Il moltiplicatore dei danni subiti: da uno in su.
+        public let danniSubiti: Scalato
+        public init(capacitaOffensiva: Scalato, danniSubiti: Scalato) {
+            self.capacitaOffensiva = capacitaOffensiva; self.danniSubiti = danniSubiti
+        }
+        enum CodingKeys: String, CodingKey {
+            case capacitaOffensiva = "capacita_offensiva"
+            case danniSubiti = "danni_subiti"
+        }
+        /// La capacità offensiva che resta a un archetipo con quella sensibilità: uno meno lo scarto per la
+        /// sensibilità, mai sotto zero.
+        public func offesa(sensibilita: Scalato) -> Scalato {
+            let scarto = (Scalato.uno - capacitaOffensiva) * sensibilita
+            return scarto >= .uno ? .zero : Scalato.uno - scarto
+        }
+        /// Il moltiplicatore dei danni che subisce un archetipo con quella sensibilità: uno più lo scarto
+        /// per la sensibilità.
+        public func subiti(sensibilita: Scalato) -> Scalato {
+            Scalato.uno + (danniSubiti - Scalato.uno) * sensibilita
+        }
+    }
+    public let primoGiorno: Gradino
+    public let secondoGiorno: Gradino
+    public init(primoGiorno: Gradino, secondoGiorno: Gradino) {
+        self.primoGiorno = primoGiorno; self.secondoGiorno = secondoGiorno
+    }
+    enum CodingKeys: String, CodingKey {
+        case primoGiorno = "primo_giorno"
+        case secondoGiorno = "secondo_giorno"
+    }
+    /// Il gradino di chi è senza provviste da quei giorni: nulla a zero, il secondo da due in su.
+    public func gradino(giorni: Int) -> Gradino? {
+        giorni <= 0 ? nil : (giorni == 1 ? primoGiorno : secondoGiorno)
     }
 }
 

@@ -145,6 +145,15 @@ public struct Profilo: Codable, Sendable, Hashable {
         case specchio
     }
 
+    /// Che cosa fa un gruppo che ha finito i viveri oltre la portata dei propri rifornimenti (01 §5.6.5;
+    /// incarico 39).
+    public enum SenzaViveri: String, Codable, Sendable, CaseIterable {
+        /// Al primo giorno senza provviste si ferma a raccogliere: una giornata di sosta.
+        case raccoglie
+        /// Prosegue come se nulla fosse, finché la sosta non gli è imposta.
+        case prosegue
+    }
+
     public struct Campagna: Codable, Sendable, Hashable {
         public var condotta: Condotta
         /// Arrivato accanto al quartier generale avversario vi entra. Falso: si ferma accanto e aspetta.
@@ -178,6 +187,10 @@ public struct Profilo: Codable, Sendable, Hashable {
         /// attacca (`guardie`). Sul fronte che l'avversario ha aperto il gioco dice che il nemico marcia sul
         /// quartier generale: chi attaccando non lascia guardie può volerne una qui, ed è una scelta del profilo.
         public var guardieInDifesa: Int? = nil
+        /// Che cosa fa chi ha finito i viveri (incarico 39). Nullo: raccoglie.
+        public var senzaViveri: SenzaViveri? = nil
+
+        public var cheFaSenzaViveri: SenzaViveri { senzaViveri ?? .raccoglie }
     }
 
     // MARK: La battaglia
@@ -261,6 +274,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .conLeReclute:
             guard let scelta = ConLeReclute(rawValue: valore) else { return false }
             regno.conLeReclute = scelta
+        case .senzaViveri:
+            guard let scelta = SenzaViveri(rawValue: valore) else { return false }
+            campagna.senzaViveri = scelta
         case .condotta:
             guard let scelta = Condotta(rawValue: valore) else { return false }
             campagna.condotta = scelta
@@ -314,6 +330,7 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case forzaPerUnAltroFronte = "forza_per_un_altro_fronte"
         case guardieInDifesa = "guardie_in_difesa"
         case conLeReclute = "con_le_reclute"
+        case senzaViveri = "senza_viveri"
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"

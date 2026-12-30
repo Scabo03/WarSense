@@ -184,7 +184,7 @@ public struct MisuraFrequenzaBattaglie: Sendable {
         banco = BancoCampagna(motore: motore, valoriCampagna: valoriCampagna,
                               scenari: ScenariCampagna.vuoti)
         self.tatticoPari = tatticoPari
-        sonda = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie)
+        sonda = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie, viveri: motore.valoriCampagna.viveri)
     }
 
     /// L'ufficiale del tattico che gioca per il giocatore.

@@ -208,6 +208,14 @@ public struct TraduttoreEventiCampagna: Sendable {
         // tattile proprio — non esiste nel tetto chiuso e non se ne aggiunge — ma
         // l'annuncio parlato la dice (02 §8.7), come per la chiusura della giornata.
         case .rifornimentoRipreso: return nil
+        // I viveri (incarico 39): pochi o finiti chiedono attenzione col segnale del rifornimento, lo stesso
+        // del taglio — nessun significato nuovo (02 §11.5) —; l'uscita dalla portata della catena e la
+        // raccolta si dicono a parole soltanto.
+        case .viveri(_, _, _, let fatto, _):
+            switch fatto {
+            case .scarsi, .finiti: return .rifornimentoInterrotto
+            case .oltreLaCatena, .raccolti: return nil
+            }
         case .giornataChiusa, .giornataAperta: return nil
         // L'avvistamento di una formazione avversaria si annuncia a parole (02 §8.2.1),
         // ma NON ha un significato tattile proprio: il tetto dei quindici è chiuso
@@ -313,6 +321,10 @@ public struct TraduttoreEventiCampagna: Sendable {
         case .rifornimentoRipreso(_, let chiave, let casella):
             return testi.frase("campagna.rifornimento_ripreso", soggetto: soggetto(chiave),
                                verbosita: verbosita, casella.riga, casella.colonna)
+        case .viveri(_, let chiave, let casella, let fatto, let giorni):
+            // I giorni prima del luogo: la forma sintetica li dice e tace la casella.
+            return testi.frase("campagna.viveri." + fatto.rawValue, soggetto: soggetto(chiave),
+                               verbosita: verbosita, giorni, casella.riga, casella.colonna)
         case .formazioneAvversariaAvvistata(let casella):
             // Il fatto e il luogo, senza nome né volume (02 §6.4.1): «una formazione
             // avversaria, e dove». È la mossa avversaria che il giocatore apprende.
@@ -463,6 +475,8 @@ public struct TraduttoreEventiCampagna: Sendable {
              .sostaDiRifornimento(let gruppo, let casella),
              .rifornimentoRipreso(let gruppo, let casella):
             return testi.frase(chiave, soggetto: soggetto(gruppo), voce.giorno, casella.riga, casella.colonna)
+        case .viveri(let gruppo, let casella, _, let giorni):
+            return testi.frase(chiave, soggetto: soggetto(gruppo), voce.giorno, casella.riga, casella.colonna, giorni)
         case .esploratoriPerduti(let gruppo, let casella),
              .esploratoriNotati(let gruppo, let casella):
             // Gli esploratori del giocatore, col loro nome e il luogo dove esploravano

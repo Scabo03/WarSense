@@ -72,6 +72,9 @@ extension Gruppo: CodificabileCanonico {
             c.testo("non_armata"); c.intero(Int64(carico)); c.intero(Int64(sogliaProtezione))
         }
         if ordineImboscata { c.testo("in_agguato") }
+        // I viveri (incarico 39): omessi quando il gruppo è rifornito — sempre, nelle campagne nate prima della
+        // terza edizione —, così che gli stati scritti prima diano la stessa impronta al byte.
+        if let viveri { c.testo("viveri"); c.intero(Int64(viveri)) }
     }
 }
 
@@ -100,6 +103,8 @@ extension FattoRegistrato: CodificabileCanonico {
             casella.codifica(in: &c)
         case .battagliaConclusa(let casella, let giocatoreSconfitto):
             casella.codifica(in: &c); c.intero(giocatoreSconfitto ? 1 : 0)
+        case .viveri(let gruppo, let casella, _, let giorni): // la chiave del testo dice già quale fatto
+            c.testo(gruppo); casella.codifica(in: &c); c.intero(Int64(giorni))
         case .ordineAnnullato, .giornataAzzerata:
             break
         case .stagioneCambiata(let stagione):
@@ -237,6 +242,9 @@ extension StatoCampagna {
                 c.testo(b.primoOccupante.rawValue)
                 c.testo(b.imboscante?.rawValue ?? "")
                 c.intero(Int64(b.giorno))
+                // La privazione (incarico 39): omessa per chi scende rifornito.
+                if let giorni = b.privazioneGiocatore { c.testo("privazione_giocatore"); c.intero(Int64(giorni)) }
+                if let giorni = b.privazioneAvversario { c.testo("privazione_avversario"); c.intero(Int64(giorni)) }
             }
         }
         // Il calendario e la conclusione (incarico 30): due campagne con calendari diversi, o una

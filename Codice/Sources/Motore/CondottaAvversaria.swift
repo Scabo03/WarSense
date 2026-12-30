@@ -52,15 +52,21 @@ public struct VistaAvversario: Sendable {
         /// contrattacco contro un territorio che il giocatore ha preso. Lo stratega vi ha il compito
         /// dell'offensiva, qualunque sia la fama dell'ufficiale.
         public let offensiva: Bool
+        /// Le caselle in cui l'avversario OSSERVA ORA una formazione armata del giocatore SENZA PROVVISTE o in
+        /// sosta di rifornimento (incarico 39; RDA-227): un esercito che ha finito i viveri e si disperde a
+        /// raccoglierne si vede, da chi lo guarda. È la stessa cosa che il giocatore sente di una formazione
+        /// avversaria che osserva. Vuoto nelle campagne nate prima della terza edizione.
+        public let senzaProvviste: Set<Cella>
 
         public init(valori: ValoriStratega, ufficiale: DefinizioneUfficiale, giorno: Int, giornatePerLaPresa: Int,
                     ricordate: [Cella: Int], giornateAlProssimoArrivo: Int?, zonaDelQuartierGeneraleNemicoAttiva: Bool,
-                    offensiva: Bool = false) {
+                    offensiva: Bool = false, senzaProvviste: Set<Cella> = []) {
             self.valori = valori; self.ufficiale = ufficiale; self.giorno = giorno
             self.giornatePerLaPresa = giornatePerLaPresa; self.ricordate = ricordate
             self.giornateAlProssimoArrivo = giornateAlProssimoArrivo
             self.zonaDelQuartierGeneraleNemicoAttiva = zonaDelQuartierGeneraleNemicoAttiva
             self.offensiva = offensiva
+            self.senzaProvviste = senzaProvviste
         }
     }
 

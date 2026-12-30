@@ -296,7 +296,8 @@
    "esplora": false,
    "imbosca": false,
    "esitazione": 300,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "senza_viveri": "prosegue"
   },
   "battaglia": {
    "stile": "tattico",

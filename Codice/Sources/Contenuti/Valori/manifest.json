@@ -12,7 +12,7 @@
   "archetipi.json": "7e5accc502b50e25b24a4d0f4810129fddd57a68ebaf5c154a0c07e6a79b22e7",
   "assetti.json": "9e231d02bb6928955f47900c30e67b8ab4e5813f8ef40c1022f417ed182461b3",
   "caratteristiche-campo.json": "cda6b75ef6bd34f3445ce5ce803ca32d7bbea2b21169e0fef243bf1ab467793f",
-  "combattimento.json": "b2b1b8a8085864bb61c310986865bcf9bd2520c05bc8399509ddc4e9b94dbd94",
+  "combattimento.json": "b8318df08b98d202e1d9ddf68f59d901b325134372a5ca614d0aa0efe7648934",
   "condotta-campagna.json": "1155ae47bb59851756ee710948b0d5f52c1e3425ee5ad0ca92dfde866be515fa",
   "conoscenza-campagna.json": "8cdb33f2de8b70fc3138c7bcd131012498e4de757986eb701f7327bd625b424b",
   "formati-mappa.json": "7497df10856e8803504e54a022a7c776d6c464e3442bd9d29fd7cab4244966a9",
@@ -27,10 +27,11 @@
   "ricognizione-campagna.json": "0cc8fc6636a594893c6454542a5d912f4072f2350bfd1f6b66a23f8eac1b657e",
   "scenari-campagna.json": "bc174993598a67b899803d2a956328946bd46590ac096478a41523c4830d563b",
   "scenari.json": "c7617df35ae7dd7b5f27a45c0cd970451e22ee311f614badc0a2d69267341d2a",
-  "stratega-campagna.json": "3657f38d229b024648c566d08f56bb0a7b15dbf426a94644451947f3d6099707",
+  "stratega-campagna.json": "773f69499468b183189e741f055d155f51f58077f0d6000eded51c81f9a71c19",
   "suoni.json": "ccdadb8399bdf155ac910dc099877395f95061ec76825304279a2277e8eb665f",
   "ufficiali.json": "4ea567eea439398e540adb1d67dc499ac0017a3e086fd3feeafb69983c8f1544",
-  "vantaggi-nascosti.json": "65c7d952ce06cd5c9a8b594be77b0cfb3171045d77b6007673299c6b36d253f8"
+  "vantaggi-nascosti.json": "65c7d952ce06cd5c9a8b594be77b0cfb3171045d77b6007673299c6b36d253f8",
+  "viveri-campagna.json": "75fd4a87e0e83ffab360636fa1f1e97fb86ec955eb403b5bf51b2766d1b86635"
  },
  "versione": "0.21.0",
  "versioni_compatibili": [

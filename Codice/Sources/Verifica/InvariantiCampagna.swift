@@ -91,6 +91,13 @@ public struct SondaInvariantiCampagna: Sendable {
         /// in una delle sue caselle alle spalle: il taglio dipende SOLO da quelle
         /// (01 §5.2.2.2). La sonda ricava le caselle per conto proprio.
         case taglioDaCasellaNonPrescritta(gruppo: Int)
+        /// I VIVERI di un gruppo non sono quelli che la regola vuole (01 §5.6.5; incarico 39; RDA-225): contati
+        /// in una campagna che non li ha, fuori dall'intervallo, contati dentro la portata della catena, non
+        /// consumati oltre, cresciuti senza una raccolta, o finiti senza che il gruppo resti senza provviste.
+        case viveriFuoriRegola(gruppo: Int, motivo: String)
+        /// LA PRIVAZIONE con cui una battaglia in sospeso nasce non è quella dei due gruppi nel momento
+        /// dell'innesco (01 §5.7, §5.8; incarico 39; RDA-226).
+        case privazioneFuoriRegola(battaglia: String)
         // Invarianti della conoscenza incompleta (01 §5.3, §12).
         /// La memoria di conoscenza è cambiata senza che una giornata si chiudesse: un
         /// ricordo non retrocede mai da confermato se non col passare del tempo, e il
@@ -253,6 +260,8 @@ public struct SondaInvariantiCampagna: Sendable {
             case .sostaElusaMarciando(let g): return "sosta_elusa_marciando:gruppo=\(g)"
             case .zonaTagliata(let g): return "zona_tagliata:gruppo=\(g)"
             case .taglioDaCasellaNonPrescritta(let g): return "taglio_da_casella_non_prescritta:gruppo=\(g)"
+            case .viveriFuoriRegola(let g, let m): return "viveri_fuori_regola:gruppo=\(g):motivo=\(m)"
+            case .privazioneFuoriRegola(let b): return "privazione_fuori_regola:battaglia=\(b)"
             case .conoscenzaRegreditaSenzaTempo(let p): return "conoscenza_regredita_senza_tempo:parte=\(p)"
             case .conoscenzaFalsa(let p, let r, let c): return "conoscenza_falsa:parte=\(p):riga=\(r):casella=\(c)"
             case .registroRivelaIgnoto(let v): return "registro_rivela_ignoto:voce=\(v)"
@@ -321,6 +330,8 @@ public struct SondaInvariantiCampagna: Sendable {
         "sosta_elusa_marciando",
         "zona_tagliata",
         "taglio_da_casella_non_prescritta",
+        "viveri_fuori_regola",
+        "privazione_fuori_regola",
         "conoscenza_regredita_senza_tempo",
         "conoscenza_falsa",
         "registro_rivela_ignoto",
@@ -359,7 +370,37 @@ public struct SondaInvariantiCampagna: Sendable {
     /// il Motore, che ogni ripartizione dichiarata sia ammessa. Nulle, quel controllo tace.
     public let taglie: [IdentificatoreDati: [Int]]?
 
-    public init(taglie: [IdentificatoreDati: [Int]]? = nil) { self.taglie = taglie }
+    /// I valori dei viveri (01 §5.6.5; incarico 39), dati dall'esterno come le taglie: con essi la sonda
+    /// rifà, con la propria geometria e la propria aritmetica, il conto dei viveri di ogni gruppo a ogni
+    /// chiusura di giornata. Nulli: nelle campagne della terza edizione nessun gruppo deve contarne.
+    public let viveri: ValoriViveri?
+
+    public init(taglie: [IdentificatoreDati: [Int]]? = nil, viveri: ValoriViveri? = nil) {
+        self.taglie = taglie; self.viveri = viveri
+    }
+
+    /// I viveri che valgono in quella campagna: quelli dati, se la campagna è nata con la terza edizione
+    /// delle regole. La sonda legge l'edizione dallo stato, non la chiede al Motore.
+    private func viveri(in stato: StatoCampagna) -> ValoriViveri? {
+        (stato.regole?.edizione ?? 1) >= 3 ? viveri : nil
+    }
+
+    /// OLTRE LA PORTATA DELLA CATENA, per la sonda (incarico 39): il gruppo non è un esploratore, la sua
+    /// casella non sta nella metà della mappa più vicina al suo quartier generale — contando le sole righe —,
+    /// non è accanto a una struttura di rifornimento, e non è sul proprio quartier generale o in una delle
+    /// otto caselle attorno finché nessun gruppo armato dell'altra parte lo occupa.
+    private func oltreLaCatena(_ gruppo: Gruppo, in stato: StatoCampagna) -> Bool {
+        guard viveri(in: stato) != nil, !gruppo.categoria.eRicognizione else { return false }
+        let mio = stato.mappa.quartierGenerale(di: gruppo.parte)
+        let suo = stato.mappa.quartierGenerale(di: gruppo.parte.avversaria)
+        if abs(gruppo.posizione.riga - mio.riga) < abs(gruppo.posizione.riga - suo.riga) { return false }
+        if inZonaDiRifornimento(gruppo.posizione, stato) { return false }
+        let accantoAlProprio = max(abs(gruppo.posizione.riga - mio.riga), abs(gruppo.posizione.colonna - mio.colonna)) <= 1
+        let occupato = stato.gruppi.values.contains {
+            $0.parte != gruppo.parte && $0.categoria.eArmata && $0.posizione == mio
+        }
+        return !(accantoAlProprio && !occupato)
+    }
 
     /// Vero se la ripartizione dichiarata da un reparto è ammessa, con la sola aritmetica dei documenti
     /// (01 §4.8, §4.10): taglie che sono assetti dell'archetipo, non più atomi di quanti il reparto ne
@@ -436,6 +477,20 @@ public struct SondaInvariantiCampagna: Sendable {
             if gruppo.turniMarciaForzata != 0 {
                 violazioni.append(.marciaForzataInattesa(gruppo: gruppo.id.numero,
                                                          turni: gruppo.turniMarciaForzata))
+            }
+            // I viveri (01 §5.6.5; incarico 39): nessun gruppo ne conta in una campagna che non li ha, e
+            // dove li ha stanno fra zero e i giorni dell'autonomia; gli esploratori non ne contano mai.
+            if let contati = gruppo.viveri {
+                if let regola = viveri(in: stato) {
+                    if contati < 0 || contati > regola.autonomia {
+                        violazioni.append(.viveriFuoriRegola(gruppo: gruppo.id.numero, motivo: "fuori_intervallo"))
+                    }
+                    if gruppo.categoria.eRicognizione {
+                        violazioni.append(.viveriFuoriRegola(gruppo: gruppo.id.numero, motivo: "contati_a_un_esploratore"))
+                    }
+                } else {
+                    violazioni.append(.viveriFuoriRegola(gruppo: gruppo.id.numero, motivo: "campagna_senza_viveri"))
+                }
             }
         }
         for casella in occupanti.keys.sorted()
@@ -800,6 +855,7 @@ public struct SondaInvariantiCampagna: Sendable {
                 // provviste sono peggiorate, una forza nemica deve stare alle spalle e il
                 // gruppo non deve essere in zona.
                 let prima2 = prima.gruppi[gruppo.id]?.turniSenzaProvviste ?? 0
+                let oltre = oltreLaCatena(gruppo, in: dopo)
                 if gruppo.turniSenzaProvviste > prima2 {
                     let alleSpalle = caselleAlleSpalle(di: gruppo, in: dopo)
                     // Forze OSTILI alla parte DEL GRUPPO (incarico 18): per il giocatore i
@@ -807,10 +863,63 @@ public struct SondaInvariantiCampagna: Sendable {
                     // giocatore. La sonda le ricava per conto proprio, senza chiamare il
                     // Motore, così che un errore di simmetria del Motore non le sfugga.
                     let ostili = caselleOstili(a: gruppo.parte, in: dopo)
-                    let taglioLegittimo = !inZonaDiRifornimento(gruppo.posizione, dopo)
+                    // Oltre la portata della catena non c'è una catena da tagliare (incarico 39): là si
+                    // resta senza provviste soltanto per aver finito i viveri.
+                    let taglioLegittimo = !oltre && !inZonaDiRifornimento(gruppo.posizione, dopo)
                         && alleSpalle.contains(where: ostili.contains)
-                    if !taglioLegittimo {
+                    let viveriFiniti = oltre && prima.gruppi[gruppo.id]?.viveri == 0
+                    if !taglioLegittimo && !viveriFiniti {
                         violazioni.append(.taglioDaCasellaNonPrescritta(gruppo: gruppo.id.numero))
+                    }
+                }
+                // I VIVERI A FINE GIORNATA (01 §5.6.5; incarico 39; RDA-225), rifatti qui con la geometria e
+                // l'aritmetica della sonda. Dentro la portata della catena nessun gruppo ne conta. Oltre, ne
+                // conta sempre: uno di meno di ieri — dell'autonomia, se ieri era rifornito —; chi li ha
+                // finiti resta a zero e un giorno di più senza provviste; chi compie la sosta ha i giorni
+                // della raccolta, e finché la sosta dura il conto non si muove. L'aritmetica esatta vale per
+                // la chiusura di una giornata sola: quando più giornate scorrono da sé restano i limiti.
+                if let regola = viveri(in: dopo), !gruppo.categoria.eRicognizione {
+                    let ieri = prima.gruppi[gruppo.id]
+                    func fuori(_ motivo: String) {
+                        violazioni.append(.viveriFuoriRegola(gruppo: gruppo.id.numero, motivo: motivo))
+                    }
+                    if !oltre {
+                        if gruppo.viveri != nil { fuori("contati_dentro_la_catena") }
+                    } else if let contati = gruppo.viveri {
+                        if chiusure == 1, let ieri {
+                            if ieri.sostaDovuta > 0 {
+                                let attesi = ieri.sostaDovuta == 1 ? regola.giorniDallaRaccolta : ieri.viveri
+                                if attesi != nil, contati != attesi { fuori("sosta_senza_la_raccolta") }
+                            } else {
+                                let aveva = ieri.viveri ?? regola.autonomia
+                                if aveva > 0 {
+                                    if contati != aveva - 1 { fuori("non_consumati") }
+                                } else {
+                                    if contati != 0 { fuori("cresciuti_senza_raccolta") }
+                                    if gruppo.turniSenzaProvviste != min(2, ieri.turniSenzaProvviste + 1) {
+                                        fuori("finiti_senza_privazione")
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        fuori("non_contati_oltre_la_catena")
+                    }
+                }
+            }
+            // LA PRIVAZIONE DELLE BATTAGLIE NATE IN QUESTA CHIUSURA (01 §5.7, §5.8; incarico 39; RDA-226): è
+            // quella che i due gruppi avevano all'innesco — i giorni senza provviste di prima della
+            // valutazione dei rifornimenti —, e nulla in una campagna nata prima della terza edizione.
+            if chiusure == 1 {
+                let note = Set(prima.battaglieInSospeso.map(\.identificatore))
+                let terza = (dopo.regole?.edizione ?? 1) >= 3
+                for battaglia in dopo.battaglieInSospeso where !note.contains(battaglia.identificatore) {
+                    for parte in Parte.allCases {
+                        let giorni = prima.gruppi[battaglia.gruppo(di: parte)]?.turniSenzaProvviste ?? 0
+                        let attesa: Int? = terza && giorni > 0 ? giorni : nil
+                        if battaglia.privazione(di: parte) != attesa {
+                            violazioni.append(.privazioneFuoriRegola(battaglia: battaglia.identificatore))
+                        }
                     }
                 }
             }
@@ -992,7 +1101,7 @@ public struct SondaInvariantiCampagna: Sendable {
                 }
             case .marciaRevocata(let g, _),
                  .rifornimentoInterrotto(let g, _), .sostaDiRifornimento(let g, _),
-                 .rifornimentoRipreso(let g, _),
+                 .rifornimentoRipreso(let g, _), .viveri(let g, _, _, _),
                  .esploratoriPerduti(let g, _), .esploratoriNotati(let g, _),
                  .arrivoDallaPatria(let g, _), .superstitiDispersi(let g, _), .superstitiRientrati(let g, _, _):
                 // Fatti che portano il nome di una formazione: devono riguardare un gruppo del

@@ -76,6 +76,10 @@ public struct BattagliaDellaCorsa: Codable, Sendable {
     /// Falso se la battaglia non è arrivata a un esito entro i tetti: la campagna si è fermata lì.
     public var conclusa: Bool
     public var giri: Int
+    /// LA PRIVAZIONE con cui ciascuna parte è scesa in battaglia (01 §5.7, §5.8; incarico 39): i giorni senza
+    /// provviste, uno o due. Nulli per chi era rifornito, e nelle righe scritte prima.
+    public var privazioneGiocatore: Int? = nil
+    public var privazioneAvversario: Int? = nil
 }
 
 /// La campagna dell'anno, com'è andata.

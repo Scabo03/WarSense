@@ -382,24 +382,62 @@ public struct MotoreCampagna: Sendable {
         inZonaDiRifornimento(gruppo.posizione, stato: stato) || nellaZonaDelProprioQuartierGenerale(gruppo, stato: stato)
     }
 
+    /// I VIVERI CHE VALGONO IN QUESTA CAMPAGNA (01 §5.6.5; progetto d'insieme §7.8; incarico 39; RDA-225): quelli
+    /// dei valori, nelle campagne nate con la terza edizione delle regole. Nulli nelle altre, che proseguono
+    /// con le regole con cui sono nate (00 §15): nessun gruppo vi consuma viveri.
+    public func viveri(per stato: StatoCampagna) -> ValoriViveri? {
+        stato.terzaEdizione ? valoriCampagna.viveri : nil
+    }
+
+    /// LA PORTATA DELLA CATENA (incarico 39; RDA-225). La catena dei rifornimenti (01 §5.2.2) arriva alla
+    /// propria metà della mappa — le righe più vicine al proprio quartier generale che a quello dell'altra
+    /// parte (01 §5.2.1.1.1) — e alle zone di rifornimento, dovunque siano (01 §5.2.2.6). Vero se la casella è
+    /// OLTRE: né nella propria metà né in una zona. Là un gruppo vive di ciò che porta. Falso sempre nelle
+    /// campagne senza viveri, dove la catena arriva dovunque, com'era.
+    public func oltreLaCatena(_ gruppo: Gruppo, stato: StatoCampagna) -> Bool {
+        guard viveri(per: stato) != nil, !gruppo.esenteDalTaglio else { return false }
+        return !stato.mappa.nellaMeta(di: gruppo.parte, gruppo.posizione) && !rifornitoDaUnaZona(gruppo, stato: stato)
+    }
+
+    /// La geometria della portata della catena per una casella qualunque: serve a chi dichiara una
+    /// destinazione prima di marciarvi (02 §9.2.2) e a chi ragiona sulle posizioni dell'altra parte.
+    public func oltreLaCatena(_ casella: Cella, di parte: Parte, stato: StatoCampagna) -> Bool {
+        guard viveri(per: stato) != nil else { return false }
+        if stato.mappa.nellaMeta(di: parte, casella) || inZonaDiRifornimento(casella, stato: stato) { return false }
+        return !(stato.secondaEdizione && Self.nellaZonaDelQuartierGenerale(casella, di: parte, stato: stato))
+    }
+
     /// Vero se il rifornimento del gruppo è tagliato (01 §5.2.2.2): forze OSTILI alla
     /// sua parte in una delle caselle alle spalle. In una zona di rifornimento il taglio
     /// non produce effetto (01 §5.2.2.6): la zona vince sul taglio, e un gruppo in zona
-    /// non risulta mai tagliato (invariante).
+    /// non risulta mai tagliato (invariante). Dalla terza edizione (incarico 39) non è tagliato nemmeno chi
+    /// sta oltre la portata della catena: là non c'è una catena da tagliare, e il gruppo vive dei suoi viveri.
     public func rifornimentoTagliato(di gruppo: Gruppo, stato: StatoCampagna) -> Bool {
-        guard !rifornitoDaUnaZona(gruppo, stato: stato) else { return false }
+        guard !rifornitoDaUnaZona(gruppo, stato: stato), !oltreLaCatena(gruppo, stato: stato) else { return false }
         let ostili = caselleOstili(a: gruppo.parte, stato: stato)
         return caselleAlleSpalle(di: gruppo, mappa: stato.mappa).contains(where: ostili.contains)
     }
 
     /// Lo stato di rifornimento del gruppo per il vocabolario chiuso (02 §4.4.5), con
-    /// la precedenza fissa: sosta, poi zona, poi senza provviste. Il gruppo RIFORNITO
-    /// è la condizione ordinaria e restituisce nil, perché non si annuncia (02 §8.7).
+    /// la precedenza fissa: sosta, poi zona, poi senza provviste, poi i viveri che restano a chi è oltre la
+    /// portata della catena (incarico 39). Il gruppo RIFORNITO è la condizione ordinaria e restituisce nil,
+    /// perché non si annuncia (02 §8.7).
     public func statoDiRifornimento(di gruppo: Gruppo, stato: StatoCampagna) -> StatoRifornimento? {
         if gruppo.sostaDovuta > 0 { return .inSosta(giorniDovuti: gruppo.sostaDovuta) }
         if rifornitoDaUnaZona(gruppo, stato: stato) { return .inZona }
         if gruppo.turniSenzaProvviste > 0 { return .senzaProvviste(giorno: gruppo.turniSenzaProvviste) }
+        if let giorni = gruppo.viveri { return .viveri(giorni: giorni) }
         return nil
+    }
+
+    /// I GIORNI DI VIVERI che il gruppo avrebbe arrivando in quella casella e chiudendovi la giornata, se la
+    /// casella è oltre la portata della sua catena; nullo se vi sarebbe rifornito, o se la campagna non ha
+    /// viveri. È ciò che la destinazione di una marcia dichiara prima della conferma (01 §5.6.3.5: il gioco
+    /// dichiara la conseguenza prima, e non la lascia scoprire dopo).
+    public func viveriArrivando(_ gruppo: Gruppo, in casella: Cella, stato: StatoCampagna) -> Int? {
+        guard let viveri = viveri(per: stato), !gruppo.esenteDalTaglio,
+              oltreLaCatena(casella, di: gruppo.parte, stato: stato) else { return nil }
+        return max(0, (gruppo.viveri ?? viveri.autonomia) - 1)
     }
 
     // MARK: - Conoscenza incompleta (01 §5.3)
@@ -599,11 +637,22 @@ public struct MotoreCampagna: Sendable {
         // geografia e regola pubblica, più ciò che l'avversario sa del proprio occupare quel quartier generale.
         let qgGiocatore = stato.mappa.quartierGenerale(di: .giocatore)
         let zonaAttiva = !stato.quartierGeneraleOccupato(su: qgGiocatore, da: .avversario)
+        // CHI È SENZA PROVVISTE SI VEDE (incarico 39; RDA-227): delle formazioni armate del giocatore che
+        // l'avversario sa ora dove sono, quelle in privazione. Soltanto dove valgono i viveri.
+        var affamate = Set<Cella>()
+        if viveri(per: stato) != nil {
+            for gruppo in stato.gruppi.values
+            where gruppo.parte == .giocatore && gruppo.categoria.eArmata && notiPerId.contains(gruppo.id)
+                && gruppo.privazione > 0 {
+                affamate.insert(gruppo.posizione)
+            }
+        }
         return VistaAvversario.Stratega(valori: valoriStratega, ufficiale: ufficiale, giorno: stato.giorno,
                                         giornatePerLaPresa: regole.giornatePerLaPresa, ricordate: ricordate,
                                         giornateAlProssimoArrivo: prossimoArrivo,
                                         zonaDelQuartierGeneraleNemicoAttiva: zonaAttiva,
-                                        offensiva: regole.attaccante == .avversario)
+                                        offensiva: regole.attaccante == .avversario,
+                                        senzaProvviste: affamate)
     }
 
     /// Ciò che l'avversario sa della presa dei quartieri generali (01 §5.18.3): il proprio occupato, e il
@@ -651,7 +700,7 @@ public struct MotoreCampagna: Sendable {
                  .marciaRevocata(let g, _, _, _), .marciaCompiuta(let g, _, _, _),
                  .gruppoDiviso(let g, _, _, _, _), .gruppiRiuniti(let g, _, _, _),
                  .rifornimentoInterrotto(let g, _, _), .sostaDiRifornimento(let g, _, _),
-                 .rifornimentoRipreso(let g, _, _),
+                 .rifornimentoRipreso(let g, _, _), .viveri(let g, _, _, _, _),
                  .imboscataOrdinata(let g, _, _), .sabotaggioCompiuto(let g, _, _, _),
                  .studioCompiuto(let g, _, _), .assettiRiordinati(let g, _, _, _, _):
                 return diGiocatore(g)
@@ -822,6 +871,14 @@ public struct MotoreCampagna: Sendable {
             nuovo.gruppi[idNuovo] = Gruppo(id: idNuovo, parte: parte, nome: nomeNuovo,
                                            posizione: destinazione, composizione: distacco,
                                            azioneSpesa: true, marcia: nil)
+            // Dalla terza edizione (incarico 39) il distaccamento porta con sé la fame e i viveri del gruppo
+            // da cui si stacca: dividersi non rifornisce nessuno, e da quando la privazione pesa in battaglia
+            // staccare un reparto alla vigilia dello scontro lo avrebbe mandato a combattere sazio.
+            if nuovo.terzaEdizione {
+                nuovo.gruppi[idNuovo]!.turniSenzaProvviste = origine.turniSenzaProvviste
+                nuovo.gruppi[idNuovo]!.sostaDovuta = origine.sostaDovuta
+                nuovo.gruppi[idNuovo]!.viveri = origine.viveri
+            }
             nuovo.prossimoIdGruppo += 1
             nuovo.prossimoIndiceNome = libero.indice + 1
             // Fatto DECISO dal giocatore: l'evento annuncia, il registro non annota.
@@ -847,6 +904,14 @@ public struct MotoreCampagna: Sendable {
             nuovo.gruppi.removeValue(forKey: assorbito.id)
             nuovo.gruppi[maggiore.id]!.composizione = maggiore.composizione + assorbito.composizione
             nuovo.gruppi[maggiore.id]!.azioneSpesa = a.azioneSpesa || b.azioneSpesa
+            // Dalla terza edizione (incarico 39) chi si riunisce mette in comune la fame: il gruppo che ne
+            // risulta ha la privazione, la sosta dovuta e i viveri del peggio messo dei due. Riunirsi non
+            // rifornisce nessuno.
+            if nuovo.terzaEdizione {
+                nuovo.gruppi[maggiore.id]!.turniSenzaProvviste = max(a.turniSenzaProvviste, b.turniSenzaProvviste)
+                nuovo.gruppi[maggiore.id]!.sostaDovuta = max(a.sostaDovuta, b.sostaDovuta)
+                nuovo.gruppi[maggiore.id]!.viveri = [a.viveri, b.viveri].compactMap { $0 }.min()
+            }
             eventi.append(.gruppiRiuniti(risultante: maggiore.id, nome: maggiore.nome,
                                          assorbito: assorbito.id, casella: maggiore.posizione))
             // Se il gruppo confluito altrove occupava un quartier generale, l'ha lasciato (01 §5.18.3.2).
@@ -1472,10 +1537,17 @@ public struct MotoreCampagna: Sendable {
         guard stato.battagliaInSospeso(su: casella) == nil,
               let g = stato.occupante(di: casella, parte: .giocatore),
               let a = stato.occupante(di: casella, parte: .avversario) else { return }
+        // LA PRIVAZIONE (01 §5.7, §5.8; incarico 39): chi è senza provviste scende in battaglia con meno offesa
+        // e regge meno. Si fissa adesso, coi giorni di digiuno che ciascun gruppo ha in questo momento; nelle
+        // campagne nate prima della terza edizione nessuno la porta.
+        func privazione(_ gruppo: Gruppo) -> Int? {
+            stato.terzaEdizione && gruppo.privazione > 0 ? gruppo.privazione : nil
+        }
         stato.battaglieInSospeso.append(BattagliaInSospeso(
             identificatore: BattagliaInSospeso.identificatore(casella: casella, giorno: stato.giorno),
             casella: casella, gruppoGiocatore: g.id, gruppoAvversario: a.id,
-            primoOccupante: primoOccupante, imboscante: imboscante, giorno: stato.giorno))
+            primoOccupante: primoOccupante, imboscante: imboscante, giorno: stato.giorno,
+            privazioneGiocatore: privazione(g), privazioneAvversario: privazione(a)))
     }
 
     /// IL RITORNO IN CAMPAGNA (01 §15, incarico 24): piega sulla mappa l'esito di una battaglia
@@ -1746,14 +1818,33 @@ public struct MotoreCampagna: Sendable {
                 annota(fatto, in: &stato)
             }
 
+            // I VIVERI (01 §5.6.5; incarico 39; RDA-225): valgono nelle campagne della terza edizione. `oltre`
+            // dice se il gruppo chiude la giornata oltre la portata della propria catena.
+            let viveri = viveri(per: stato)
+            let oltre = oltreLaCatena(gruppo, stato: stato)
+
             // In sosta: si scala un giorno dovuto. All'ultimo, il gruppo è di nuovo
             // rifornito e i turni senza provviste si azzerano; la ripresa si annota.
             if gruppo.sostaDovuta > 0 {
                 stato.gruppi[id]!.sostaDovuta -= 1
+                // Chi sosta dentro la portata della catena non conta viveri: una battaglia perduta può
+                // averlo riportato nella propria metà a sosta cominciata.
+                if !oltre { stato.gruppi[id]!.viveri = nil }
                 if stato.gruppi[id]!.sostaDovuta == 0 {
                     stato.gruppi[id]!.turniSenzaProvviste = 0
-                    riporta(.rifornimentoRipreso(gruppo: id, nome: gruppo.nome, casella: casella),
-                            .rifornimentoRipreso(gruppo: gruppo.nome, casella: casella))
+                    if let viveri, oltre {
+                        // LA RACCOLTA (01 §5.6.5: «oltre il raggio non si muore, ci si ferma»): chi compie la
+                        // sosta oltre la portata della catena ha raccolto di che vivere per i giorni dei valori.
+                        stato.gruppi[id]!.viveri = viveri.giorniDallaRaccolta
+                        riporta(.viveri(gruppo: id, nome: gruppo.nome, casella: casella, fatto: .raccolti,
+                                        giorni: viveri.giorniDallaRaccolta),
+                                .viveri(gruppo: gruppo.nome, casella: casella, fatto: .raccolti,
+                                        giorni: viveri.giorniDallaRaccolta))
+                    } else {
+                        stato.gruppi[id]!.viveri = nil
+                        riporta(.rifornimentoRipreso(gruppo: id, nome: gruppo.nome, casella: casella),
+                                .rifornimentoRipreso(gruppo: gruppo.nome, casella: casella))
+                    }
                 }
                 continue
             }
@@ -1761,6 +1852,7 @@ public struct MotoreCampagna: Sendable {
             // In zona: rifornito comunque. Se veniva da un digiuno, la zona lo chiude e
             // il rifornimento riprende.
             if rifornitoDaUnaZona(gruppo, stato: stato) {
+                stato.gruppi[id]!.viveri = nil
                 if gruppo.turniSenzaProvviste > 0 {
                     stato.gruppi[id]!.turniSenzaProvviste = 0
                     riporta(.rifornimentoRipreso(gruppo: id, nome: gruppo.nome, casella: casella),
@@ -1768,6 +1860,48 @@ public struct MotoreCampagna: Sendable {
                 }
                 continue
             }
+
+            // OLTRE LA PORTATA DELLA CATENA il gruppo consuma ciò che porta: un giorno di viveri per giornata
+            // chiusa là. Il gioco lo dice quando esce dalla portata, e quando gli restano i giorni
+            // dell'avviso. Finiti i viveri è senza provviste, col corso di sempre (01 §5.2.2.4): il primo
+            // giorno, poi il secondo con la sosta imposta di due turni.
+            if let viveri, oltre {
+                let aveva = gruppo.viveri ?? viveri.autonomia
+                if aveva > 0 {
+                    let restano = aveva - 1
+                    stato.gruppi[id]!.viveri = restano
+                    // Chi era stato tagliato nella propria metà e ne è uscito mangia ciò che porta.
+                    if gruppo.turniSenzaProvviste > 0 {
+                        stato.gruppi[id]!.turniSenzaProvviste = 0
+                        riporta(.rifornimentoRipreso(gruppo: id, nome: gruppo.nome, casella: casella),
+                                .rifornimentoRipreso(gruppo: gruppo.nome, casella: casella))
+                    }
+                    var fatto: FattoDeiViveri?
+                    if gruppo.viveri == nil { fatto = .oltreLaCatena }
+                    else if restano == viveri.avvisoAGiorni, restano > 0 { fatto = .scarsi }
+                    if let fatto {
+                        riporta(.viveri(gruppo: id, nome: gruppo.nome, casella: casella, fatto: fatto, giorni: restano),
+                                .viveri(gruppo: gruppo.nome, casella: casella, fatto: fatto, giorni: restano))
+                    }
+                } else {
+                    switch gruppo.turniSenzaProvviste {
+                    case 0:
+                        stato.gruppi[id]!.turniSenzaProvviste = 1
+                        riporta(.viveri(gruppo: id, nome: gruppo.nome, casella: casella, fatto: .finiti, giorni: 0),
+                                .viveri(gruppo: gruppo.nome, casella: casella, fatto: .finiti, giorni: 0))
+                    case 1:
+                        stato.gruppi[id]!.turniSenzaProvviste = 2
+                        stato.gruppi[id]!.sostaDovuta = 2
+                        riporta(.sostaDiRifornimento(gruppo: id, nome: gruppo.nome, casella: casella),
+                                .sostaDiRifornimento(gruppo: gruppo.nome, casella: casella))
+                    default:
+                        break
+                    }
+                }
+                continue
+            }
+            // Dentro la portata della catena i viveri sono quelli dell'autonomia, per intero.
+            if viveri != nil { stato.gruppi[id]!.viveri = nil }
 
             // Tagliato: si accumula un turno senza provviste, mai oltre due. Al primo il
             // rifornimento si interrompe; al secondo scatta la sosta imposta di due turni.

@@ -11,6 +11,9 @@ public enum CaricatoreCampagna {
     /// Il file dei valori dello stratega di fronte (incarico 37).
     public static let fileDelloStratega = "stratega-campagna.json"
 
+    /// Il file dei valori dei viveri (incarico 39).
+    public static let fileDeiViveri = "viveri-campagna.json"
+
     public static func carica(da cartella: URL) throws -> ValoriCampagna {
         let decoder = JSONDecoder()
 
@@ -169,9 +172,23 @@ public enum CaricatoreCampagna {
             stratega = letto
         }
 
+        // I viveri (01 §5.6.5; incarico 39). Il file può mancare nelle cartelle di valori che le prove
+        // compongono a mano: allora nessun gruppo li consuma. Se c'è dev'essere coerente: almeno un giorno di
+        // autonomia, una raccolta che dà almeno un giorno e non più dell'autonomia, un avviso che cade prima.
+        var viveri: ValoriViveri?
+        if FileManager.default.fileExists(atPath: cartella.appendingPathComponent(fileDeiViveri).path) {
+            let letti = try leggi(ValoriViveri.self, fileDeiViveri)
+            guard letti.autonomia >= 1, letti.giorniDallaRaccolta >= 1, letti.giorniDallaRaccolta <= letti.autonomia,
+                  letti.avvisoAGiorni >= 0, letti.avvisoAGiorni < letti.autonomia else {
+                throw ErroreDati(chiave: "errore.dati.viveri_incoerenti", file: fileDeiViveri)
+            }
+            viveri = letti
+        }
+
         return ValoriCampagna(formatiMappa: formati, mappe: mappe,
                               nomiGruppi: nomi.chiavi, marcia: marcia, conoscenza: conoscenza,
-                              condotta: condotta, ricognizione: ricognizione, presa: presa, stratega: stratega)
+                              condotta: condotta, ricognizione: ricognizione, presa: presa, stratega: stratega,
+                              viveri: viveri)
     }
 
     /// Coerenza di una mappa (05 §7.8): formato noto, caselle dentro i confini e

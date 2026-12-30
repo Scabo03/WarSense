@@ -37,17 +37,25 @@ public struct ScenarioBattaglia: Hashable, Codable, Sendable {
     /// determina quale archetipo sia l'élite senza soglia. Facoltativa per compatibilità
     /// con i salvataggi anteriori: assente, la fabbrica assume la fase antica.
     public let fase: Fase?
+    /// LA PRIVAZIONE con cui ciascuna parte scende in battaglia (01 §5.7, §5.8; incarico 39; RDA-226): i giorni
+    /// senza provviste del suo gruppo di campagna, uno o due. Nulli per chi scende rifornito e negli scontri
+    /// di prova, e allora omessi dalla codifica: uno scenario scritto prima si legge com'era.
+    public let privazioneGiocatore: Int?
+    public let privazioneAvversario: Int?
 
     public init(formato: IdentificatoreDati, caratteristica: IdentificatoreDati,
                 ostacoli: [Cella] = [], primoOccupante: Parte, imboscata: Bool,
                 deckGiocatore: [ElementoScenario], deckAvversario: [ElementoScenario],
-                ufficialeAvversario: IdentificatoreDati? = nil, fase: Fase? = nil) {
+                ufficialeAvversario: IdentificatoreDati? = nil, fase: Fase? = nil,
+                privazioneGiocatore: Int? = nil, privazioneAvversario: Int? = nil) {
         self.formato = formato; self.caratteristica = caratteristica
         self.ostacoli = ostacoli; self.primoOccupante = primoOccupante
         self.imboscata = imboscata
         self.deckGiocatore = deckGiocatore; self.deckAvversario = deckAvversario
         self.ufficialeAvversario = ufficialeAvversario
         self.fase = fase
+        self.privazioneGiocatore = privazioneGiocatore.flatMap { $0 > 0 ? $0 : nil }
+        self.privazioneAvversario = privazioneAvversario.flatMap { $0 > 0 ? $0 : nil }
     }
 }
 
@@ -121,6 +129,8 @@ public enum FabbricaBattaglia {
             forzeImpegnate: [:], // cresce a ogni discesa in campo (01 §10.2)
             esito: nil
         )
+        stato.privazioneGiocatore = scenario.privazioneGiocatore
+        stato.privazioneAvversario = scenario.privazioneAvversario
         let motore = MotoreBattaglia(valori: valori)
         let eventi = motore.apriPrimoTurno(&stato)
         return (stato, eventi)

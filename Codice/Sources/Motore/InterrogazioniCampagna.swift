@@ -110,8 +110,9 @@ public struct VistaCampagna: Sendable {
             // zona, che è una proprietà del LUOGO e non del gruppo, va invece in coda
             // (con la strettoia): un gruppo che vi sosta è solo rifornito, e il
             // rifornito non si annuncia (02 §8.7).
+            // Dall'incarico 39 anche i viveri che restano a chi è oltre la portata dei propri rifornimenti.
             if let rifornimento = motore.statoDiRifornimento(di: gruppo, stato: stato),
-               rifornimento.eDiPrivazione {
+               rifornimento.siDichiaraSullOccupante {
                 voci.append(.rifornimento(rifornimento))
             }
         }
@@ -124,6 +125,14 @@ public struct VistaCampagna: Sendable {
         if statoConoscenza == .confermato,
            let avversario = stato.occupante(di: casella, parte: parteAvversa) {
             voci.append(.occupanteAvversario(categoriaOsservata(di: avversario)))
+            // CHI È SENZA PROVVISTE SI VEDE (incarico 39; RDA-227): di una formazione armata avversaria che si
+            // osserva si sente anche la privazione — senza provviste, o in sosta di rifornimento —, come
+            // anomalia dell'occupante (02 §3.8.1). Non i viveri che le restano: un esercito sazio non mostra
+            // le sue scorte. È la stessa cosa che l'avversario sa delle formazioni del giocatore che osserva.
+            if motore.viveri(per: stato) != nil, avversario.categoria.eArmata,
+               let rifornimento = motore.statoDiRifornimento(di: avversario, stato: stato), rifornimento.eDiPrivazione {
+                voci.append(.rifornimento(rifornimento))
+            }
         }
         // La COMPOSIZIONE della propria formazione va DOPO tutte le voci di testa —
         // la categoria propria e quella avversaria comprese (02 §3.8.1): è un dettaglio

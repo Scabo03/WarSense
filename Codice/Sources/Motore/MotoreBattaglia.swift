@@ -76,8 +76,27 @@ public struct MotoreBattaglia: Sendable {
             base = miglioramento.capacitaOffensiva.applicato(a: base)
         }
         let eff = efficacia(offesa: offesa, protezione: valori.protezioni[bersaglio.protezione]!)
-        let modificato = (eff * coefficiente * modificatore(.coefficienteDanno, stato)).applicato(a: base)
+        var modificato = (eff * coefficiente * modificatore(.coefficienteDanno, stato)).applicato(a: base)
+        // LA PRIVAZIONE (01 §5.7, §5.8; incarico 39; RDA-226): chi combatte senza provviste colpisce meno e
+        // regge meno, quanto i valori dichiarano per i suoi giorni di digiuno e quanto il suo archetipo è
+        // sensibile alla stanchezza (01 §3.4). Chi combatte rifornito ha la formula di sempre.
+        if let privazione = valori.combattimento.privazione {
+            if let gradino = privazione.gradino(giorni: stato.privazione(di: attaccante.parte)) {
+                modificato = gradino.offesa(sensibilita: a.sensibilitaStanchezza).applicato(a: modificato)
+            }
+            if let gradino = privazione.gradino(giorni: stato.privazione(di: bersaglio.parte)) {
+                let b = archetipo(bersaglio.archetipo)
+                modificato = gradino.subiti(sensibilita: b.sensibilitaStanchezza).applicato(a: modificato)
+            }
+        }
         return max(valori.minimi.dannoMinimo, modificato)
+    }
+
+    /// CIÒ CHE LA PRIVAZIONE TOGLIE A UNA PARTE in questa battaglia, per chi lo deve dire (01 §14.4: il
+    /// giocatore deve poter capire perché una battaglia è dura): il gradino dei valori per i suoi giorni senza
+    /// provviste; nullo se combatte rifornita o se i valori non dichiarano la privazione.
+    public func privazione(di parte: Parte, stato: StatoBattaglia) -> ValoriPrivazione.Gradino? {
+        valori.combattimento.privazione?.gradino(giorni: stato.privazione(di: parte))
     }
 
     /// Gittata effettiva con l'eventuale gancio della caratteristica (05 §7.7).

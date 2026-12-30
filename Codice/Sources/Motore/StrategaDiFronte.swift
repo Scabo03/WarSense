@@ -39,6 +39,11 @@ public struct StrategaDiFronte: Sendable {
         // formazioni non armate stanno dove sono (01 §5.2).
         if gruppo.deveRifornirsi { return .sostaConRaccolta(gruppo: gruppo.id) }
         if gruppo.categoria.eRicognizione { return .esplorazione(gruppo: gruppo.id) }
+        // CHI HA FINITO I VIVERI SI FERMA A RACCOGLIERNE (01 §5.6.5; incarico 39): oltre la portata della
+        // propria catena, al primo giorno senza provviste, la sosta con raccolta dura una giornata e ridà i
+        // giorni della raccolta. Non va all'assalto affamato, e non aspetta la sosta imposta di due turni.
+        // Chi è stato tagliato nella propria metà non raccoglie: si toglie da lì, come sempre.
+        if gruppo.privazione > 0, gruppo.viveri != nil { return .sostaConRaccolta(gruppo: gruppo.id) }
         if gruppo.categoria.eNonArmata { return .presidio(gruppo: gruppo.id) }
         return Piano(vista: vista, s: stratega).ordine(per: gruppo)
     }
@@ -50,7 +55,8 @@ public struct StrategaDiFronte: Sendable {
 
     /// Il compito del gruppo e l'ordine che ne discende.
     public func compito(per gruppo: Gruppo, vista: VistaAvversario, stratega: VistaAvversario.Stratega) -> Compito? {
-        guard gruppo.categoria.eArmata, !gruppo.deveRifornirsi else { return nil }
+        guard gruppo.categoria.eArmata, !gruppo.deveRifornirsi, !(gruppo.privazione > 0 && gruppo.viveri != nil)
+        else { return nil }
         return Piano(vista: vista, s: stratega).scelta(per: gruppo).compito
     }
 
@@ -243,6 +249,12 @@ public struct StrategaDiFronte: Sendable {
                    let comando = vista.comandoDiMarcia(di: gruppo, a: bersaglio) {
                     return Scelta(compito: .sortita, comando: comando)
                 }
+                // LA SORTITA CONTRO CHI È SENZA PROVVISTE (incarico 39): chi assedia lontano dai propri
+                // rifornimenti e ha finito i viveri combatte peggio (01 §5.7, §5.8), e chi presidia lo vede.
+                if grado.sortitaControChiESenzaProvviste == true, let bersaglio = bersaglioAffamato(gruppo),
+                   let comando = vista.comandoDiMarcia(di: gruppo, a: bersaglio) {
+                    return Scelta(compito: .sortita, comando: comando)
+                }
                 return Scelta(compito: .presidio, comando: tieni(gruppo))
             }
             // Nessuno sta sul quartier generale: chi arriva prima vi rientra.
@@ -321,6 +333,24 @@ public struct StrategaDiFronte: Sendable {
             guard vicine.count == 1, let bersaglio = vicine.first, viste.contains(bersaglio),
                   griglia.distanza(bersaglio, qg) == 1 else { return nil }
             guard nonInInferiorita || tagliata(bersaglio) else { return nil }
+            let andata = vista.costoInGiorni(di: gruppo, a: bersaglio)
+            let ritorno = MotoreCampagna.costoInGiorni(da: bersaglio, a: qg, volumeColonna: vista.volumi[gruppo.id] ?? 0,
+                                                       mappa: vista.mappa, marcia: vista.marcia)
+            guard andata <= s.giornatePerLaPresa, ritorno <= s.giornatePerLaPresa else { return nil }
+            return bersaglio
+        }
+
+        /// Il bersaglio della sortita di chi presidia CONTRO CHI È SENZA PROVVISTE (incarico 39): la formazione
+        /// armata che osserva nella casella accanto, senza provviste o in sosta di rifornimento, quando è la
+        /// sola minaccia entro la soglia di difesa — nessun'altra può entrare nel quartier generale mentre è
+        /// fuori —, quando chi esce è rifornito e può rientrare entro le giornate della presa. Non guarda
+        /// l'inferiorità: è la fame dell'altro a pareggiare il conto.
+        func bersaglioAffamato(_ gruppo: Gruppo) -> Cella? {
+            guard gruppo.privazione == 0 else { return nil }
+            let soglia = vista.condotta.sogliaDifesaQuartierGenerale
+            let vicine = minacce.filter { griglia.distanza($0, qg) <= soglia }
+            guard vicine.count == 1, let bersaglio = vicine.first, viste.contains(bersaglio),
+                  s.senzaProvviste.contains(bersaglio), griglia.distanza(bersaglio, qg) == 1 else { return nil }
             let andata = vista.costoInGiorni(di: gruppo, a: bersaglio)
             let ritorno = MotoreCampagna.costoInGiorni(da: bersaglio, a: qg, volumeColonna: vista.volumi[gruppo.id] ?? 0,
                                                        mappa: vista.mappa, marcia: vista.marcia)

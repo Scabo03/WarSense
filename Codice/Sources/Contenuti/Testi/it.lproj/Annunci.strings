@@ -356,6 +356,7 @@
 "errore.dati.conoscenza_incoerente" = "I valori della conoscenza sono incoerenti: raggio di osservazione negativo o soglia di decadimento sotto uno";
 "errore.dati.condotta_incoerente" = "I valori della condotta dell'avversario sono incoerenti: soglia di difesa del quartier generale sotto uno";
 "errore.dati.presa_incoerente" = "I valori della presa del quartier generale sono incoerenti: meno di una giornata di occupazione";
+"errore.dati.viveri_incoerenti" = "I valori dei viveri sono incoerenti: l'autonomia, la raccolta o l'avviso sono fuori misura";
 "errore.dati.ricognizione_incoerente" = "I valori della ricognizione sono incoerenti: raggio di esplorazione non maggiore dell'osservazione, o soglie del rischio disordinate";
 "errore.dati.formato_ignoto" = "Formato di mappa ignoto in %@: %@";
 "errore.dati.casella_fuori_mappa" = "Casella fuori dai confini in %@ alla voce %@";
@@ -493,6 +494,41 @@
 "campagna.rifornimento_ripreso.femminile.sintetico" = "%@ di nuovo rifornita";
 "campagna.rifornimento_ripreso.maschile_plurale.sintetico" = "%@ di nuovo riforniti";
 "campagna.rifornimento_ripreso.femminile_plurale.sintetico" = "%@ di nuovo rifornite";
+
+/* I viveri (01 §5.6.5; incarico 39): oltre la portata dei propri rifornimenti un gruppo vive di ciò che porta.
+   Gli argomenti: il gruppo, i giorni di viveri, la riga, la casella. La forma sintetica tace il luogo. */
+"campagna.viveri.oltre_la_catena.maschile" = "%1$@ è oltre la portata dei rifornimenti in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.oltre_la_catena.femminile" = "%1$@ è oltre la portata dei rifornimenti in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.oltre_la_catena.maschile_plurale" = "%1$@ sono oltre la portata dei rifornimenti in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.oltre_la_catena.femminile_plurale" = "%1$@ sono oltre la portata dei rifornimenti in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.oltre_la_catena.maschile.sintetico" = "%1$@ oltre i rifornimenti. Giorni di viveri: %2$d";
+"campagna.viveri.oltre_la_catena.femminile.sintetico" = "%1$@ oltre i rifornimenti. Giorni di viveri: %2$d";
+"campagna.viveri.oltre_la_catena.maschile_plurale.sintetico" = "%1$@ oltre i rifornimenti. Giorni di viveri: %2$d";
+"campagna.viveri.oltre_la_catena.femminile_plurale.sintetico" = "%1$@ oltre i rifornimenti. Giorni di viveri: %2$d";
+"campagna.viveri.scarsi.maschile" = "%1$@ ha pochi viveri in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.scarsi.femminile" = "%1$@ ha pochi viveri in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.scarsi.maschile_plurale" = "%1$@ hanno pochi viveri in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.scarsi.femminile_plurale" = "%1$@ hanno pochi viveri in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.scarsi.maschile.sintetico" = "%1$@, pochi viveri. Giorni: %2$d";
+"campagna.viveri.scarsi.femminile.sintetico" = "%1$@, pochi viveri. Giorni: %2$d";
+"campagna.viveri.scarsi.maschile_plurale.sintetico" = "%1$@, pochi viveri. Giorni: %2$d";
+"campagna.viveri.scarsi.femminile_plurale.sintetico" = "%1$@, pochi viveri. Giorni: %2$d";
+"campagna.viveri.finiti.maschile" = "%1$@ ha finito i viveri in riga %3$d, casella %4$d: è senza provviste";
+"campagna.viveri.finiti.femminile" = "%1$@ ha finito i viveri in riga %3$d, casella %4$d: è senza provviste";
+"campagna.viveri.finiti.maschile_plurale" = "%1$@ hanno finito i viveri in riga %3$d, casella %4$d: sono senza provviste";
+"campagna.viveri.finiti.femminile_plurale" = "%1$@ hanno finito i viveri in riga %3$d, casella %4$d: sono senza provviste";
+"campagna.viveri.finiti.maschile.sintetico" = "%1$@ senza viveri";
+"campagna.viveri.finiti.femminile.sintetico" = "%1$@ senza viveri";
+"campagna.viveri.finiti.maschile_plurale.sintetico" = "%1$@ senza viveri";
+"campagna.viveri.finiti.femminile_plurale.sintetico" = "%1$@ senza viveri";
+"campagna.viveri.raccolti.maschile" = "%1$@ ha raccolto viveri in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.raccolti.femminile" = "%1$@ ha raccolto viveri in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.raccolti.maschile_plurale" = "%1$@ hanno raccolto viveri in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.raccolti.femminile_plurale" = "%1$@ hanno raccolto viveri in riga %3$d, casella %4$d. Giorni di viveri: %2$d";
+"campagna.viveri.raccolti.maschile.sintetico" = "%1$@, viveri raccolti. Giorni: %2$d";
+"campagna.viveri.raccolti.femminile.sintetico" = "%1$@, viveri raccolti. Giorni: %2$d";
+"campagna.viveri.raccolti.maschile_plurale.sintetico" = "%1$@, viveri raccolti. Giorni: %2$d";
+"campagna.viveri.raccolti.femminile_plurale.sintetico" = "%1$@, viveri raccolti. Giorni: %2$d";
 "campagna.esplorazione_riuscita.maschile" = "%1$@ ha esplorato la zona attorno a riga %2$d, casella %3$d";
 "campagna.esplorazione_riuscita.femminile" = "%1$@ ha esplorato la zona attorno a riga %2$d, casella %3$d";
 "campagna.esplorazione_riuscita.maschile_plurale" = "%1$@ hanno esplorato la zona attorno a riga %2$d, casella %3$d";
@@ -577,6 +613,23 @@
 "registro.rifornimento_ripreso.femminile" = "Giorno %2$d: rifornimento di %1$@ ripreso in riga %3$d, casella %4$d";
 "registro.rifornimento_ripreso.maschile_plurale" = "Giorno %2$d: rifornimento di %1$@ ripreso in riga %3$d, casella %4$d";
 "registro.rifornimento_ripreso.femminile_plurale" = "Giorno %2$d: rifornimento di %1$@ ripreso in riga %3$d, casella %4$d";
+/* I viveri nel registro (incarico 39). Gli argomenti: il gruppo, il giorno, la riga, la casella, i giorni di viveri. */
+"registro.viveri.oltre_la_catena.maschile" = "Giorno %2$d: %1$@ oltre la portata dei rifornimenti in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.oltre_la_catena.femminile" = "Giorno %2$d: %1$@ oltre la portata dei rifornimenti in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.oltre_la_catena.maschile_plurale" = "Giorno %2$d: %1$@ oltre la portata dei rifornimenti in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.oltre_la_catena.femminile_plurale" = "Giorno %2$d: %1$@ oltre la portata dei rifornimenti in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.scarsi.maschile" = "Giorno %2$d: %1$@ ha pochi viveri in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.scarsi.femminile" = "Giorno %2$d: %1$@ ha pochi viveri in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.scarsi.maschile_plurale" = "Giorno %2$d: %1$@ hanno pochi viveri in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.scarsi.femminile_plurale" = "Giorno %2$d: %1$@ hanno pochi viveri in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.finiti.maschile" = "Giorno %2$d: %1$@ ha finito i viveri in riga %3$d, casella %4$d";
+"registro.viveri.finiti.femminile" = "Giorno %2$d: %1$@ ha finito i viveri in riga %3$d, casella %4$d";
+"registro.viveri.finiti.maschile_plurale" = "Giorno %2$d: %1$@ hanno finito i viveri in riga %3$d, casella %4$d";
+"registro.viveri.finiti.femminile_plurale" = "Giorno %2$d: %1$@ hanno finito i viveri in riga %3$d, casella %4$d";
+"registro.viveri.raccolti.maschile" = "Giorno %2$d: %1$@ ha raccolto viveri in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.raccolti.femminile" = "Giorno %2$d: %1$@ ha raccolto viveri in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.raccolti.maschile_plurale" = "Giorno %2$d: %1$@ hanno raccolto viveri in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
+"registro.viveri.raccolti.femminile_plurale" = "Giorno %2$d: %1$@ hanno raccolto viveri in riga %3$d, casella %4$d. Giorni di viveri: %5$d";
 "registro.esploratori_perduti.maschile" = "Giorno %2$d: gli esploratori %1$@ si sono perduti in riga %3$d, casella %4$d";
 "registro.esploratori_perduti.femminile" = "Giorno %2$d: gli esploratori %1$@ si sono perduti in riga %3$d, casella %4$d";
 "registro.esploratori_perduti.maschile_plurale" = "Giorno %2$d: gli esploratori %1$@ si sono perduti in riga %3$d, casella %4$d";

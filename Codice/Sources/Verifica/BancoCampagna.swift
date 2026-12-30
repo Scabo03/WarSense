@@ -81,7 +81,7 @@ public struct BancoCampagna: Sendable {
         self.valoriCampagna = valoriCampagna
         self.scenari = scenari
         // La sonda riceve le taglie degli assetti dai dati, come riceve ogni altra cosa che giudica.
-        self.sonda = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie)
+        self.sonda = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie, viveri: motore.valoriCampagna.viveri)
     }
 
     /// Le chiavi degli archetipi noti, per la fabbrica (rifiuto dell'archetipo ignoto).

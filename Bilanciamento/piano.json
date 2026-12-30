@@ -813,6 +813,34 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "senza_viveri",
+   "profili": [
+    "metodico",
+    "attendista"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "raccoglie",
+     "forzature": [
+      {
+       "punto": "senza_viveri",
+       "valore": "raccoglie"
+      }
+     ]
+    },
+    {
+     "identificatore": "prosegue",
+     "forzature": [
+      {
+       "punto": "senza_viveri",
+       "valore": "prosegue"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

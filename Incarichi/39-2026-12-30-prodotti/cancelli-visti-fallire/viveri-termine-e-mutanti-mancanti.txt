@@ -1,0 +1,18 @@
+# Due cancelli esistenti visti rifiutare la regola nuova dei viveri prima che fosse completa (non di proposito).
+# Comando: cd Codice && swift test -j 6 — 2026-12-30, sul lavoro in corso dopo il commit 1a49859
+# 1. il termine nuovo «rifornimento.viveri» non era risolvibile come termine del vocabolario;
+# 2. i due invarianti nuovi della sonda (viveri_fuori_regola, privazione_fuori_regola) non avevano un mutante.
+/Users/lucascabini/Developer/WarSense/Codice/Tests/VerificaTest/InvariantiCampagnaTest.swift:558: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare] : XCTAssertEqual failed: ("["viveri_fuori_regola", "privazione_fuori_regola"]") is not equal to ("[]") - invarianti sorvegliati senza alcun mutante che li faccia scattare
+Test Case '-[VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare]' failed (0.157 seconds).
+	 Executed 40 tests, with 1 failure (0 unexpected) in 5.233 (5.235) seconds
+	 Executed 124 tests, with 1 failure (0 unexpected) in 247.055 (247.063) seconds
+	 Executed 124 tests, with 1 failure (0 unexpected) in 247.055 (247.064) seconds
+	 Executed 4 tests, with 2 tests skipped and 0 failures (0 unexpected) in 0.007 (0.007) seconds
+	 Executed 2 tests, with 2 tests skipped and 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 103 tests, with 6 tests skipped and 0 failures (0 unexpected) in 1.556 (1.561) seconds
+	 Executed 103 tests, with 6 tests skipped and 0 failures (0 unexpected) in 1.556 (1.562) seconds
+/Users/lucascabini/Developer/WarSense/Codice/Tests/SegnaliTest/TraduttoreCampagnaTest.swift:295: error: -[SegnaliTest.TraduttoreCampagnaTest test_02_4_ogni_termine_del_vocabolario_di_campagna_esiste_nei_testi] : XCTAssertTrue failed - manca il termine dello stato di rifornimento rifornimento.viveri
+Test Case '-[SegnaliTest.TraduttoreCampagnaTest test_02_4_ogni_termine_del_vocabolario_di_campagna_esiste_nei_testi]' failed (0.163 seconds).
+	 Executed 18 tests, with 1 failure (0 unexpected) in 0.822 (0.823) seconds
+	 Executed 98 tests, with 1 failure (0 unexpected) in 3.846 (3.852) seconds
+	 Executed 98 tests, with 1 failure (0 unexpected) in 3.846 (3.852) seconds

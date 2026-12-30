@@ -146,7 +146,12 @@ struct CostruttoreAnnunciCampagna {
             }
         case .rifornimento(let rifornimento):
             // Lo stato di rifornimento dell'occupante è un termine chiuso: la chiave
-            // porta già il giorno (primo/secondo) o la sosta, e non prende numeri.
+            // porta già il giorno (primo/secondo) o la sosta, e non prende numeri. Fanno eccezione i viveri
+            // che restano a chi è oltre la portata dei rifornimenti (incarico 39), che dichiarano i giorni e
+            // declinano al plurale.
+            if let giorni = rifornimento.giorniDichiarati {
+                return testi.frase(rifornimento.chiaveTesto, giorni).testo
+            }
             return testi.termine(rifornimento.chiaveTesto).testo
         case .composizionePropria(let reparti):
             // I reparti e gli atomi della propria formazione (incarico 22), con la STESSA
@@ -218,6 +223,8 @@ struct CostruttoreAnnunciCampagna {
             case .senzaProvviste: return "!"
             case .inSosta: return "S"
             case .inZona: return nil
+            // I giorni di viveri che restano (incarico 39): chi guarda legge il numero che chi ascolta sente.
+            case .viveri(let giorni): return "v" + String(giorni)
             }
         case .composizionePropria:
             // La composizione è un DETTAGLIO parlato dell'occupante proprio, non una categoria:

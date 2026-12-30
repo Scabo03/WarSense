@@ -39,6 +39,9 @@
 "gruppo.scatto_disponibile" = "scatto disponibile";
 "rifornimento.senza_provviste_primo" = "senza provviste, primo giorno";
 "rifornimento.senza_provviste_secondo" = "senza provviste, secondo giorno";
+/* Oltre la portata dei rifornimenti (incarico 39): i viveri che restano hanno il plurale sui giorni, e stanno
+   nella tavola dei plurali; qui il termine di chi non ne ha più da consumare. */
+"rifornimento.viveri_finiti" = "viveri finiti";
 "rifornimento.in_sosta" = "in sosta di rifornimento";
 "rifornimento.in_zona" = "in zona di rifornimento";
 "manutenzione.efficiente" = "efficiente";

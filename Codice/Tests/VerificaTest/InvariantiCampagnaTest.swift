@@ -620,6 +620,19 @@ final class InvariantiCampagnaTest: XCTestCase {
         func occupato(_ modifica: (inout StatoCampagna) -> Void) -> StatoCampagna {
             var s = conOccupazione; modifica(&s); return s
         }
+        // Una campagna della TERZA edizione con un gruppo del giocatore oltre la propria metà della mappa — in
+        // riga 5, sulla pianura lunga — e uno avversario lontano; e la sonda che conosce i valori dei viveri
+        // (incarico 39).
+        let conViveri = try FabbricaCampagna.crea(
+            scenario: ScenarioCampagna(mappa: "pianura_lunga",
+                                       gruppiGiocatore: [.init(riga: 5, colonna: 6, composizione: Self.composizioneLeggera)],
+                                       gruppiAvversario: [.init(riga: 1, colonna: 5, composizione: Self.composizioneLeggera)],
+                                       calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: 30),
+                                       regole: RegoleDiCampagna(giornatePerLaPresa: 3, edizione: 3)),
+            valori: valoriCampagna, archetipiNoti: Set(valori.archetipi.keys))
+        let idOltre = conViveri.gruppi(di: .giocatore)[0].id
+        let idNemicoOltre = conViveri.gruppi(di: .avversario)[0].id
+        let conLaRegola = SondaInvariantiCampagna(viveri: valoriCampagna.viveri)
 
         return [
             ("gruppo_in_piu_caselle", {
@@ -845,6 +858,34 @@ final class InvariantiCampagnaTest: XCTestCase {
                                        dopo: dopo, eventi: [.giornataChiusa(giorno: base.giorno),
                                                             .giornataAperta(giorno: base.giorno + 1)],
                                        adiacenti: griglia.adiacenti)
+            }),
+            ("viveri_fuori_regola", {
+                // Una campagna della terza edizione, un gruppo oltre la propria metà della mappa: chiude la
+                // giornata e i suoi viveri restano quelli di ieri (01 §5.6.5; incarico 39).
+                var prima = conViveri
+                prima.gruppi[idOltre]!.viveri = 5
+                var dopo = prima; dopo.giorno += 1
+                return conLaRegola.controlla(prima: prima, comando: .presidio(gruppo: idOltre),
+                                             dopo: dopo, eventi: [.giornataChiusa(giorno: prima.giorno),
+                                                                  .giornataAperta(giorno: prima.giorno + 1)],
+                                             adiacenti: griglia.adiacenti)
+            }),
+            ("privazione_fuori_regola", {
+                // Un gruppo senza provviste da un giorno entra in battaglia, e la battaglia in sospeso nasce
+                // come se fosse rifornito (01 §5.7, §5.8; incarico 39).
+                var prima = conViveri
+                prima.gruppi[idOltre]!.viveri = 0
+                prima.gruppi[idOltre]!.turniSenzaProvviste = 1
+                var dopo = prima; dopo.giorno += 1
+                dopo.gruppi[idOltre]!.turniSenzaProvviste = 2
+                dopo.gruppi[idOltre]!.sostaDovuta = 2
+                dopo.battaglieInSospeso = [BattagliaInSospeso(
+                    identificatore: "battaglia-1-5-6", casella: Cella(riga: 5, colonna: 6),
+                    gruppoGiocatore: idOltre, gruppoAvversario: idNemicoOltre,
+                    primoOccupante: .avversario, imboscante: nil, giorno: prima.giorno)]
+                return conLaRegola.controlla(prima: prima, comando: .presidio(gruppo: idOltre),
+                                             dopo: dopo, eventi: [.giornataChiusa(giorno: prima.giorno)],
+                                             adiacenti: griglia.adiacenti)
             }),
             ("taglio_da_casella_non_prescritta", {
                 // Le provviste peggiorano SENZA una forza nemica alle spalle: il taglio

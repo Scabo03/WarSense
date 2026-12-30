@@ -262,6 +262,10 @@ public enum EventoCampagna: Hashable, Codable, Sendable {
     /// Il rifornimento di un gruppo è ripreso — nemici tolti dalle spalle o zona di
     /// rifornimento raggiunta (01 §5.2.2, §5.2.2.6).
     case rifornimentoRipreso(gruppo: IdGruppo, nome: IdentificatoreDati, casella: Cella)
+    /// I VIVERI di un gruppo oltre la portata dei rifornimenti (01 §5.6.5; incarico 39): è uscito dalla
+    /// portata della catena, gli restano pochi giorni, li ha finiti, ne ha raccolti. Fatto non deciso dal
+    /// giocatore, alla risoluzione di fine giornata; `giorni` sono i giorni di viveri che gli restano.
+    case viveri(gruppo: IdGruppo, nome: IdentificatoreDati, casella: Cella, fatto: FattoDeiViveri, giorni: Int)
     /// Una formazione avversaria è stata AVVISTATA dal giocatore in una casella che
     /// osserva (01 §5.6.11, 02 §8.2.1): la sola mossa avversaria che il giocatore
     /// apprende passa dagli stati di conoscenza, e questo evento la annuncia dove la

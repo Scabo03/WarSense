@@ -28,8 +28,10 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// vi ha il compito dell'offensiva, qualunque sia la fama dell'ufficiale.
     public let attaccante: Parte?
 
-    /// L'edizione con cui nascono le campagne di oggi.
-    public static let edizioneCorrente = 2
+    /// L'edizione con cui nascono le campagne di oggi. La terza (incarico 39): i viveri oltre la portata della
+    /// catena, la privazione che pesa in battaglia, chi si divide o si riunisce porta con sé la fame, e le
+    /// mosse dell'ufficiale dette col loro senso.
+    public static let edizioneCorrente = 3
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
                 attaccante: Parte? = nil) {

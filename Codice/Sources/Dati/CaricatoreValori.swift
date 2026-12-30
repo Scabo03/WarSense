@@ -276,5 +276,19 @@ public enum CaricatoreValori {
               combattimento.coefficienteLogoramentoSoglia <= .uno else {
             throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
         }
+        // La privazione (01 §5.7; incarico 39): ciascun gradino toglie offesa e non la dà, aggiunge danni e
+        // non ne toglie; e il secondo giorno non è più lieve del primo.
+        if let privazione = combattimento.privazione {
+            for gradino in [privazione.primoGiorno, privazione.secondoGiorno] {
+                guard gradino.capacitaOffensiva > .zero, gradino.capacitaOffensiva <= .uno,
+                      gradino.danniSubiti >= .uno else {
+                    throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
+                }
+            }
+            guard privazione.secondoGiorno.capacitaOffensiva <= privazione.primoGiorno.capacitaOffensiva,
+                  privazione.secondoGiorno.danniSubiti >= privazione.primoGiorno.danniSubiti else {
+                throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
+            }
+        }
     }
 }

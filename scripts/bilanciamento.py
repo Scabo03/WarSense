@@ -237,6 +237,22 @@ def misure(anni, territorio=None):
     m["giri_per_battaglia_mediana"] = mediana([b["giri"] for b in concluse])
     m["perdite_proprie_per_battaglia"] = media([b["perdite_giocatore"] for b in concluse])
     m["perdite_avversarie_per_battaglia"] = media([b["perdite_avversario"] for b in concluse])
+    # LA PRIVAZIONE IN BATTAGLIA (01 §5.7, §5.8; incarico 39; RDA-226): le battaglie in cui una sola delle due parti
+    # è scesa senza provviste, contro quelle in cui tutte e due erano rifornite. Perse e vinte dal giocatore.
+    def affamato(b, chi):
+        return (b.get("privazione_" + chi) or 0) > 0
+    senza = [b for b in concluse if affamato(b, GIOCATORE) and not affamato(b, AVVERSARIO)]
+    rifornite = [b for b in concluse if not affamato(b, GIOCATORE) and not affamato(b, AVVERSARIO)]
+    contro = [b for b in concluse if affamato(b, AVVERSARIO) and not affamato(b, GIOCATORE)]
+    m["battaglie_senza_provviste"] = len(senza)
+    m["battaglie_senza_provviste_pct"] = quota(len(senza), len(concluse))
+    m["battaglie_senza_provviste_perse_pct"] = quota(sum(1 for b in senza if b.get("sconfitto") == GIOCATORE), len(senza))
+    m["battaglie_rifornite_perse_pct"] = quota(sum(1 for b in rifornite if b.get("sconfitto") == GIOCATORE), len(rifornite))
+    m["battaglie_contro_chi_e_senza_provviste"] = len(contro)
+    m["battaglie_contro_chi_e_senza_provviste_pct"] = quota(len(contro), len(concluse))
+    m["battaglie_contro_chi_e_senza_provviste_vinte_pct"] = quota(
+        sum(1 for b in contro if b.get("sconfitto") == AVVERSARIO), len(contro))
+    m["battaglie_rifornite_vinte_pct"] = quota(sum(1 for b in rifornite if b.get("sconfitto") == AVVERSARIO), len(rifornite))
     # I quartieri generali.
     m["aperture_col_quartier_generale_avversario_scoperto"] = somma("apertura_scoperta")
     m["aperture_col_proprio_quartier_generale_scoperto"] = somma("apertura_scoperta_propria")
@@ -411,6 +427,9 @@ def metriche(intestazione, anni, origine=None):
         voce["per_anno"] = per_anno(suoi)
         voce["notizie"] = notizie(suoi)
         m["profili"][profilo] = voce
+    # TUTTI I PROFILI DEL TRONCO INSIEME (incarico 39): le grandezze che non sono di un modo di giocare ma del
+    # gioco — quanto pesa in battaglia scendere senza provviste — si leggono su tutte le battaglie del tronco.
+    m["tutti_i_profili"] = misure(tronco)
     m["bivi"] = collections.OrderedDict()
     for bivio in intestazione["bivi"]:
         suoi = [a for a in anni if a.get("bivio") == bivio]
@@ -722,6 +741,7 @@ def appiattisci(m):
             piatto["/".join(prefisso)] = valore
 
     scendi(["profili"], m.get("profili", {}))
+    scendi(["tutti_i_profili"], m.get("tutti_i_profili") or {})
     scendi(["bivi"], m.get("bivi", {}))
     scendi(["specchio"], m.get("specchio") or {})
     return piatto

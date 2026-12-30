@@ -157,7 +157,7 @@ public struct BancoSessioniCampagna: Sendable {
     public init(motore: MotoreCampagna, valoriCampagna: ValoriCampagna) {
         self.motore = motore
         self.valoriCampagna = valoriCampagna
-        sondaDiPasso = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie)
+        sondaDiPasso = SondaInvariantiCampagna(taglie: motore.valori.assetti.taglie, viveri: motore.valoriCampagna.viveri)
     }
 
     /// Come i gruppi stanno sulla mappa all'inizio della sessione.

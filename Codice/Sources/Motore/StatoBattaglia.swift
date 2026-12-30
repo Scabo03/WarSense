@@ -196,6 +196,18 @@ public struct StatoBattaglia: Hashable, Codable, Sendable {
 
     public var esito: EsitoBattaglia?
 
+    /// LA PRIVAZIONE con cui ciascuna parte combatte (01 §5.7, §5.8; incarico 39; RDA-226): i giorni senza
+    /// provviste del suo gruppo di campagna quando la battaglia si è innescata, uno o due. Nulli per chi
+    /// scende rifornito — sempre, negli scontri di prova e nelle battaglie nate prima —, e allora omessi
+    /// dalla codifica e dall'impronta. Non cambiano durante la battaglia.
+    public var privazioneGiocatore: Int? = nil
+    public var privazioneAvversario: Int? = nil
+
+    /// La privazione di una parte; zero se combatte rifornita.
+    public func privazione(di parte: Parte) -> Int {
+        (parte == .giocatore ? privazioneGiocatore : privazioneAvversario) ?? 0
+    }
+
     /// Vero se lo sciame è impegnato a contatto e quindi non controllabile (01 §9.5).
     public func impegnato(_ id: IdSciame) -> Bool {
         contatti.contains { $0.coinvolge(id) }
