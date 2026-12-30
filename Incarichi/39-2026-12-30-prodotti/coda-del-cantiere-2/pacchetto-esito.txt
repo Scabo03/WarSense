@@ -1,0 +1,23 @@
+Prove del pacchetto, per intero: cd Codice && swift test -j 4 — sul commit 8f383c3 del ramo incarico-39-interfaccia, 30 dicembre 2026.
+Conti dalle righe «Test Case … passed|failed|skipped» dell'uscita di swift test.
+
+uscita=0 secondi=253
+passate=838 fallite=0 saltate=6
+
+Le classi nuove o toccate:
+Test Case '-[VerificaTest.InvariantiCampagnaTest test_incarico_39_il_cancello_della_mossa_vera_scatta_e_tace]' passed (0.012 seconds).
+Test Case '-[VerificaTest.InvariantiCampagnaTest test_incarico_6_molte_giornate_generate_senza_alcuna_violazione]' passed (0.912 seconds).
+Test Case '-[VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare]' passed (0.013 seconds).
+Test Case '-[SegnaliTest.TraduttoreCampagnaTest test_01_14_5_la_presentazione_dell_ufficiale_dice_nome_fama_e_le_battaglie_combattute]' passed (0.043 seconds).
+Test Case '-[SegnaliTest.TraduttoreCampagnaTest test_01_14_5_ogni_mossa_osservata_ha_la_sua_frase_col_senso_e_con_chi_comanda]' passed (0.042 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_00_15_una_campagna_della_seconda_edizione_non_dice_le_mosse]' passed (0.012 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_01_14_5_prima_della_battaglia_si_sa_chi_comanda_e_come_sono_andate_le_altre]' passed (0.012 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_di_una_formazione_che_la_mappa_mostra_ancora_non_si_dice_che_non_e_piu_in_vista]' passed (0.012 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_il_senso_di_una_mossa_viene_dalla_geografia_e_tornare_vale_piu_di_uscire]' passed (0.012 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_la_formazione_che_entra_in_vista_da_dove_non_si_osservava_resta_un_avvistamento]' passed (0.013 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_la_formazione_che_esce_dal_proprio_quartier_generale_e_vi_torna_lo_dice]' passed (0.013 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_la_formazione_che_esce_di_vista_lo_dice_senza_dire_dove_va]' passed (0.012 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_la_formazione_che_marcia_sul_quartier_generale_del_giocatore_e_quella_che_se_ne_allontana]' passed (0.012 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_la_mossa_osservata_si_codifica_e_si_rilegge]' passed (0.017 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_la_ricognizione_avversaria_che_si_muove_resta_un_avvistamento]' passed (0.012 seconds).
+Test Case '-[MotoreTest.MosseOsservateTest test_senza_un_ufficiale_la_mossa_non_nomina_nessuno]' passed (0.012 seconds).

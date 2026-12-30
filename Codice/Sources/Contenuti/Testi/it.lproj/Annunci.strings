@@ -185,6 +185,30 @@
    apprende, e passa dalla conoscenza confermato. */
 "campagna.formazione_avvistata" = "Formazione avversaria avvistata in riga %d, casella %d";
 "campagna.formazione_avvistata.sintetico" = "Avversario in riga %d, casella %d";
+/* Le mosse dell'ufficiale dette col loro senso (01 §14.5; progetto d'insieme §5.4; incarico 39, chiude S36b):
+   la formazione armata che il giocatore VEDEVA in una casella e vede in un'altra — esce dal proprio quartier
+   generale, vi torna, marcia sul suo, se ne allontana —, o che non è più in vista. Una frase intera
+   per ciascun senso (00 §14.2); quando il fronte ha un ufficiale il soggetto è lui, col suo nome, perché le
+   mosse sono le sue. Senza nome della formazione né volume (02 §6.4.1). I termini dei quartieri generali sono
+   quelli di sempre: «il suo», «il tuo». A verbosità sintetica il nome dell'ufficiale cade. */
+"campagna.mossa_esce" = "Una formazione avversaria esce dal suo quartier generale: è in riga %1$d, casella %2$d";
+"campagna.mossa_esce.sintetico" = "Avversario fuori dal suo quartier generale, in riga %1$d, casella %2$d";
+"campagna.mossa_torna" = "Una formazione avversaria torna al suo quartier generale, in riga %1$d, casella %2$d";
+"campagna.mossa_torna.sintetico" = "Avversario di nuovo al suo quartier generale, in riga %1$d, casella %2$d";
+"campagna.mossa_marcia_sul_tuo" = "Una formazione avversaria marcia sul tuo quartier generale: è in riga %1$d, casella %2$d";
+"campagna.mossa_marcia_sul_tuo.sintetico" = "Avversario verso il tuo quartier generale, in riga %1$d, casella %2$d";
+"campagna.mossa_si_allontana" = "Una formazione avversaria si allontana dal tuo quartier generale: è in riga %1$d, casella %2$d";
+"campagna.mossa_si_allontana.sintetico" = "Avversario più lontano dal tuo quartier generale, in riga %1$d, casella %2$d";
+"campagna.mossa_esce_di_vista" = "Una formazione avversaria esce dal suo quartier generale in riga %1$d, casella %2$d: non è più in vista";
+"campagna.mossa_esce_di_vista.sintetico" = "Avversario fuori dal suo quartier generale in riga %1$d, casella %2$d, non più in vista";
+"campagna.mossa_lascia_la_vista" = "Una formazione avversaria lascia riga %1$d, casella %2$d: non è più in vista";
+"campagna.mossa_lascia_la_vista.sintetico" = "Avversario non più in vista da riga %1$d, casella %2$d";
+"campagna.mossa_esce_ufficiale" = "%1$@ fa uscire una formazione dal suo quartier generale: è in riga %2$d, casella %3$d";
+"campagna.mossa_torna_ufficiale" = "%1$@ riporta una formazione al suo quartier generale, in riga %2$d, casella %3$d";
+"campagna.mossa_marcia_sul_tuo_ufficiale" = "%1$@ fa marciare una formazione sul tuo quartier generale: è in riga %2$d, casella %3$d";
+"campagna.mossa_si_allontana_ufficiale" = "%1$@ allontana una formazione dal tuo quartier generale: è in riga %2$d, casella %3$d";
+"campagna.mossa_esce_di_vista_ufficiale" = "%1$@ fa uscire una formazione dal suo quartier generale in riga %2$d, casella %3$d: non è più in vista";
+"campagna.mossa_lascia_la_vista_ufficiale" = "%1$@ muove una formazione da riga %2$d, casella %3$d: non è più in vista";
 "campagna.imboscata_scattata" = "Imboscata scattata in riga %1$d, casella %2$d";
 "campagna.imboscata_scattata.sintetico" = "Imboscata in riga %1$d, casella %2$d";
 "campagna.imboscata_scoperta" = "Imboscata avversaria scoperta in riga %1$d, casella %2$d";
@@ -204,6 +228,13 @@
 "campagna.battaglia_persa" = "Battaglia persa in riga %1$d, casella %2$d";
 "campagna.battaglia_persa.sintetico" = "Persa in riga %1$d, casella %2$d";
 "campagna.battaglia_non_apribile" = "Non è stato possibile aprire la battaglia";
+/* La presentazione dell'ufficiale avversario prima di ogni battaglia nata su un fronte che ne ha uno (01 §14.5;
+   progetto d'insieme §5.4; incarico 39, chiude S36b): il nome, la fama, e quanto è noto sul suo conto, cioè come
+   sono andate le battaglie già combattute su questo fronte. Segue l'annuncio d'apertura della battaglia. Gli
+   stessi termini dell'informazione di stato del fronte (campagna.stato_ufficiale); nessun pronome, perché la
+   fama non cambia col genere di chi la porta. */
+"battaglia.ufficiale_prima_battaglia" = "Comanda l'avversario %1$@, ufficiale %2$@. È la prima battaglia su questo fronte";
+"battaglia.ufficiale" = "Comanda l'avversario %1$@, ufficiale %2$@. Su questo fronte, battaglie vinte: %3$d; perse: %4$d";
 
 /* Registro degli eventi (01 §5.17, 02 §6.6): ogni voce è una frase compiuta che
    dichiara il giorno cui si riferisce. Il giorno è una PROPRIETÀ della voce e non
@@ -216,6 +247,19 @@
    ripresa sono fatti che il giocatore NON ha deciso, e perciò si annotano, con il
    giorno e il luogo. La sosta VOLONTARIA, che è un ordine, non entra nel registro. */
 "registro.formazione_avvistata" = "Giorno %1$d: formazione avversaria avvistata in riga %2$d, casella %3$d";
+/* Le mosse avversarie osservate, col loro senso (incarico 39): le stesse frasi dell'annuncio, col giorno in testa. */
+"registro.mossa_esce" = "Giorno %1$d: una formazione avversaria esce dal suo quartier generale, ed è in riga %2$d, casella %3$d";
+"registro.mossa_torna" = "Giorno %1$d: una formazione avversaria torna al suo quartier generale, in riga %2$d, casella %3$d";
+"registro.mossa_marcia_sul_tuo" = "Giorno %1$d: una formazione avversaria marcia sul tuo quartier generale, ed è in riga %2$d, casella %3$d";
+"registro.mossa_si_allontana" = "Giorno %1$d: una formazione avversaria si allontana dal tuo quartier generale, ed è in riga %2$d, casella %3$d";
+"registro.mossa_esce_di_vista" = "Giorno %1$d: una formazione avversaria esce dal suo quartier generale in riga %2$d, casella %3$d, e non è più in vista";
+"registro.mossa_lascia_la_vista" = "Giorno %1$d: una formazione avversaria lascia riga %2$d, casella %3$d, e non è più in vista";
+"registro.mossa_esce_ufficiale" = "Giorno %1$d: %2$@ fa uscire una formazione dal suo quartier generale, ed è in riga %3$d, casella %4$d";
+"registro.mossa_torna_ufficiale" = "Giorno %1$d: %2$@ riporta una formazione al suo quartier generale, in riga %3$d, casella %4$d";
+"registro.mossa_marcia_sul_tuo_ufficiale" = "Giorno %1$d: %2$@ fa marciare una formazione sul tuo quartier generale, ed è in riga %3$d, casella %4$d";
+"registro.mossa_si_allontana_ufficiale" = "Giorno %1$d: %2$@ allontana una formazione dal tuo quartier generale, ed è in riga %3$d, casella %4$d";
+"registro.mossa_esce_di_vista_ufficiale" = "Giorno %1$d: %2$@ fa uscire una formazione dal suo quartier generale in riga %3$d, casella %4$d, e non è più in vista";
+"registro.mossa_lascia_la_vista_ufficiale" = "Giorno %1$d: %2$@ muove una formazione da riga %3$d, casella %4$d, e non è più in vista";
 "registro.formazione_sabotata" = "Giorno %1$d: formazione avversaria sabotata in riga %2$d, casella %3$d";
 "registro.formazione_studiata" = "Giorno %1$d: formazione avversaria studiata in riga %2$d, casella %3$d";
 "registro.imboscata_scattata" = "Giorno %1$d: imboscata scattata in riga %2$d, casella %3$d";
@@ -275,8 +319,8 @@
 "campagna.azzerato_conferma" = "Ordini della giornata azzerati";
 "campagna.niente_da_annullare" = "Niente da annullare in questa giornata";
 "campagna.niente_da_azzerare" = "Niente da azzerare in questa giornata";
-"campagna.slot_incompatibile" = "La campagna salvata appartiene a valori di versione %@ e questa versione usa %@: non può essere aperta";
-"campagna.slot_schema_incompatibile" = "La campagna salvata è stata scritta in un formato precedente e non può essere aperta. Comincia una campagna nuova";
+"campagna.slot_incompatibile" = "Il fronte di prova salvato appartiene a valori di versione %@ e questa versione usa %@: non può essere aperto";
+"campagna.slot_schema_incompatibile" = "Il fronte di prova salvato è stato scritto in un formato precedente e non può essere aperto. Comincia un fronte di prova nuovo";
 
 /* Pannello della casella (00 §7.4, 02 §9). Un'azione impossibile in ogni sua
    forma non compare affatto (02 §9.5). */
@@ -333,6 +377,11 @@
 "rotore.formazioni_avversarie_note" = "Formazioni avversarie note";
 "rotore.caselle_esplorabili" = "Caselle da cui esplorare";
 "rotore.ricognizione_scadute" = "Informazioni di ricognizione scadute";
+/* Il rotore dei fronti attivi (02 §6.7, §7.3; incarico 39, chiude S36g): sulla mappa di un fronte del regno, porta
+   direttamente al fronte aperto successivo che non sia bloccato. Quando non c'è dove andare lo dice, col perché. */
+"rotore.fronti_attivi" = "Fronti attivi";
+"rotore.fronte_unico" = "Questo è il solo fronte aperto";
+"rotore.altri_fronti_bloccati" = "Nessun fronte in cui passare: ogni altro fronte aperto è bloccato";
 
 /* Nomi parlati delle mappe di prova. */
 "mappa.guado" = "Guado";
@@ -345,11 +394,13 @@
 "mappa.fronte_selva" = "Selva";
 "mappa.fronte_capitale" = "Capitale";
 
-/* Avvio della campagna. */
-"avvio.nuova_campagna_piccola" = "Nuova campagna, mappa piccola";
-"avvio.nuova_campagna_media" = "Nuova campagna, mappa media";
-"avvio.nuova_campagna_grande" = "Nuova campagna, mappa grande";
-"avvio.riprendi_campagna" = "Riprendi la campagna in corso";
+/* Avvio dei fronti di prova (incarico 39, chiude S36a): le tre voci aprono UN FRONTE solo, fuori dal regno, e lo
+   dicono — «fronte», come i testi del regno (RDA-220), e «di prova», come lo scontro di prova. Le chiavi restano
+   quelle di prima: sono identificatori interni, e nel codice lo strato si chiama ancora campagna. */
+"avvio.nuova_campagna_piccola" = "Nuovo fronte di prova, mappa piccola";
+"avvio.nuova_campagna_media" = "Nuovo fronte di prova, mappa media";
+"avvio.nuova_campagna_grande" = "Nuovo fronte di prova, mappa grande";
+"avvio.riprendi_campagna" = "Riprendi il fronte di prova in corso";
 
 /* Errori dei dati di campagna (05 §7.8): chiavi risolte sulla copia di fabbrica. */
 "errore.dati.costo_marcia_incoerente" = "I valori della marcia sono incoerenti: costo o posizioni sotto il minimo, o pesi di terreno o strada mancanti";

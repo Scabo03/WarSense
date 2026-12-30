@@ -101,6 +101,11 @@ extension FattoRegistrato: CodificabileCanonico {
              .direzioneDedotta(let casella),
              .battagliaInnescata(let casella):
             casella.codifica(in: &c)
+        case .mossaAvversariaOsservata(let mossa):
+            // La chiave del testo dice già il senso e se c'è un ufficiale; poi le caselle, e chi comanda.
+            mossa.da.codifica(in: &c)
+            if let a = mossa.a { c.testo("a"); a.codifica(in: &c) }
+            if let ufficiale = mossa.ufficiale { c.testo(ufficiale) }
         case .battagliaConclusa(let casella, let giocatoreSconfitto):
             casella.codifica(in: &c); c.intero(giocatoreSconfitto ? 1 : 0)
         case .viveri(let gruppo, let casella, _, let giorni): // la chiave del testo dice già quale fatto

@@ -48,7 +48,7 @@ final class TaglieEOrientamentiInterfacciaTest: XCTestCase {
     @MainActor
     func test_osservazione_5_torna_all_inizio_dalla_mappa_a_testo_massimo() throws {
         let app = avvia(testoMassimo: true)
-        let campagna = app.buttons["Nuova campagna, mappa piccola"]
+        let campagna = app.buttons["Nuovo fronte di prova, mappa piccola"]
         XCTAssertTrue(campagna.waitForExistence(timeout: 15))
         campagna.tap()
         let esci = app.buttons["Torna all'inizio"]

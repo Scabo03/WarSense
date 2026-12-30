@@ -1,0 +1,16 @@
+CANCELLO: il rotore dei fronti attivi salta al fronte successivo NON bloccato, e dichiara quando ogni altro è bloccato (02 §6.7, §7.3.2; S36g).
+GUASTO DI PROPOSITO: in SchermataCampagne.passa tolta la riga che scarta i fronti bloccati.
+COMANDO: xcodebuild test … -only-testing:WarSenseTest/RotoreDeiFrontiAttiviTest/test_02_7_3_il_rotore_dei_fronti_attivi_porta_al_fronte_successivo_non_bloccato -jobs 4
+
+uscita=65
+ROTORE-DEI-FRONTI dall'istmo al guado: ["Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 5", "Anno 1, primavera, mancano 89 giornate all\'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l\'avversario Ardan, ufficiale intraprendente"]
+Applicazione/ProveOspitate/RotoreDeiFrontiAttiviTest.swift:144: error: -[WarSenseTest.RotoreDeiFrontiAttiviTest test_02_7_3_il_rotore_dei_fronti_attivi_porta_al_fronte_successivo_non_bloccato] : XCTAssertTrue failed - attesa scaduta: il rotore dice che l'altro fronte è bloccato
+Applicazione/ProveOspitate/RotoreDeiFrontiAttiviTest.swift:148: error: -[WarSenseTest.RotoreDeiFrontiAttiviTest test_02_7_3_il_rotore_dei_fronti_attivi_porta_al_fronte_successivo_non_bloccato] : XCTAssertTrue failed - si resta sul guado
+ROTORE-DEI-FRONTI dal guado, con l'istmo bloccato: ["Mappa Istmo, 6 righe per 6 caselle. Il tuo quartier generale è in riga 6, casella 3", "Anno 1, primavera, mancano 75 giornate all\'inverno. Giorno 15. Il solo gruppo non ha ancora agito. Comanda l\'avversario Velko, ufficiale prudente", "Fronte bloccato: è avanti di 14 giornate sul fronte del guado, che è rimasto indietro. Porta avanti quello, e questo si sblocca"]
+Test Case '-[WarSenseTest.RotoreDeiFrontiAttiviTest test_02_7_3_il_rotore_dei_fronti_attivi_porta_al_fronte_successivo_non_bloccato]' failed (14.468 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 14.468 (14.469) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 14.468 (14.469) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 14.468 (14.470) seconds
+** TEST FAILED **
+xcresulttool: {'result': 'Failed', 'totalTestCount': 1, 'passedTests': 0, 'failedTests': 1}
+ - RotoreDeiFrontiAttiviTest/test_02_7_3_il_rotore_dei_fronti_attivi_porta_al_fronte_successivo_non_bloccato() :: XCTAssertTrue failed - attesa scaduta: il rotore dice che l'altro fronte è bloccato

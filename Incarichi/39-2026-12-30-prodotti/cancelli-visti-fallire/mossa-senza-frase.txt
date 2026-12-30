@@ -1,0 +1,13 @@
+CANCELLO: ogni mossa osservata ha la sua frase, nell'annuncio e nel registro (00 §14.2; 02 §6.6).
+GUASTO DI PROPOSITO: tolta da Annunci.strings la chiave «registro.mossa_esce_di_vista_ufficiale», e rigenerate le impronte (senza, rifiuta per primo il cancello delle impronte: «errore.testi.impronta_discorde», visto nella corsa precedente a questa).
+COMANDO: cd Codice && swift test -j 4 --filter 'TraduttoreCampagnaTest'
+
+	 Executed 19 tests, with 5 failures (0 unexpected) in 0.824 (0.825) seconds
+	 Executed 19 tests, with 5 failures (0 unexpected) in 0.824 (0.826) seconds
+Test Case '-[SegnaliTest.TraduttoreCampagnaTest test_01_14_5_ogni_mossa_osservata_ha_la_sua_frase_col_senso_e_con_chi_comanda]' failed (0.067 seconds).
+Test Case '-[SegnaliTest.TraduttoreCampagnaTest test_02_6_6_ogni_fatto_del_registro_ha_la_propria_frase_compiuta]' failed (0.044 seconds).
+Tests/SegnaliTest/TraduttoreCampagnaTest.swift:350: error: -[SegnaliTest.TraduttoreCampagnaTest test_01_14_5_ogni_mossa_osservata_ha_la_sua_frase_col_senso_e_con_chi_comanda] : XCTAssertFalse failed - «‼️»
+Tests/SegnaliTest/TraduttoreCampagnaTest.swift:351: error: -[SegnaliTest.TraduttoreCampagnaTest test_01_14_5_ogni_mossa_osservata_ha_la_sua_frase_col_senso_e_con_chi_comanda] : XCTAssertTrue failed - «‼️»
+Tests/SegnaliTest/TraduttoreCampagnaTest.swift:352: error: -[SegnaliTest.TraduttoreCampagnaTest test_01_14_5_ogni_mossa_osservata_ha_la_sua_frase_col_senso_e_con_chi_comanda] : XCTAssertEqual failed: ("false") is not equal to ("true") - «‼️»
+Tests/SegnaliTest/TraduttoreCampagnaTest.swift:391: error: -[SegnaliTest.TraduttoreCampagnaTest test_02_6_6_ogni_fatto_del_registro_ha_la_propria_frase_compiuta] : XCTAssertFalse failed - manca la frase per mossaAvversariaOsservata(Motore.MossaOsservata(senso: Motore.SensoDellaMossa.esceDalQuartierGenerale, da: Motore.Cella(riga: 1, colonna: 1), a: nil, ufficiale: Optional("ardan")))
+Tests/SegnaliTest/TraduttoreCampagnaTest.swift:392: error: -[SegnaliTest.TraduttoreCampagnaTest test_02_6_6_ogni_fatto_del_registro_ha_la_propria_frase_compiuta] : XCTAssertTrue failed - la voce dichiara il giorno cui si riferisce

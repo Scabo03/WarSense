@@ -11,7 +11,7 @@ final class FumoMappaCampagnaTest: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let nuova = app.buttons["Nuova campagna, mappa piccola"]
+        let nuova = app.buttons["Nuovo fronte di prova, mappa piccola"]
         XCTAssertTrue(nuova.waitForExistence(timeout: 10),
                       "la schermata di avvio espone l'ingresso alla mappa")
         nuova.tap()

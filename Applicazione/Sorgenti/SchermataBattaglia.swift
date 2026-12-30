@@ -101,6 +101,11 @@ final class SchermataBattaglia: UIViewController {
             partita.ambiente.segnali.annuncia(
                 TestoLocalizzato(testo: costruttore.annuncioApertura(), lingua: testi.lingua))
         }
+        // Chi si ha davanti (01 §14.5; incarico 39): l'ufficiale del fronte, presentato prima che la battaglia
+        // cominci, dopo il campo. Soltanto nella battaglia nata su un fronte che ha un ufficiale.
+        if let presentazione = partita.presentazioneDellUfficiale {
+            partita.ambiente.segnali.annuncia(presentazione)
+        }
         Task { await prosegueDallApertura() }
     }
 

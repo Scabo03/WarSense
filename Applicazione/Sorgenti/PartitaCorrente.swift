@@ -19,6 +19,10 @@ final class PartitaCorrente {
     let chiaveCongedo: String
     /// Chi ascolta gli eventi dell'interfaccia (la schermata di battaglia).
     var consegnaEventi: (([EventoBattaglia]) -> Void)?
+    /// LA PRESENTAZIONE DELL'UFFICIALE AVVERSARIO (01 §14.5; incarico 39): la dà chi apre la battaglia da un
+    /// fronte che ha un ufficiale, e la schermata la dice dopo l'annuncio d'apertura, a ogni apertura. Nulla
+    /// per lo scontro di prova e per i fronti senza ufficiale: allora non si dice nulla.
+    var presentazioneDellUfficiale: TestoLocalizzato?
 
     static var cartellaScontroDiProva: URL {
         Ambiente.cartellaPartite.appendingPathComponent("scontro-di-prova")

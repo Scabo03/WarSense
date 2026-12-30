@@ -542,6 +542,12 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
     /// su una casella non osservata non entra mai nel registro, o il registro darebbe al
     /// giocatore informazione che la sua conoscenza non gli ha dato.
     case formazioneAvversariaAvvistata(casella: Cella)
+    /// Una MOSSA AVVERSARIA OSSERVATA, col suo senso (01 §14.5; progetto d'insieme §5.4; incarico 39): la
+    /// formazione armata che il giocatore ha visto uscire dal proprio quartier generale, tornarvi, marciare
+    /// sul suo o allontanarsene, e dov'è ora — o che non è più in vista —, con l'ufficiale che comanda il
+    /// fronte. Entra nel registro al posto dell'avvistamento, nelle sole campagne della terza edizione delle
+    /// regole, e come quello soltanto per ciò che il giocatore osserva: una campagna nata prima non la scrive.
+    case mossaAvversariaOsservata(MossaOsservata)
     /// Gli esploratori si sono PERDUTI durante una ricognizione (01 §5.4): la formazione di
     /// ricognizione è andata perduta — personale formato che non si rimpiazza in un turno
     /// (01 §5.4.2) — nella casella da cui esplorava. Fatto non deciso dal giocatore, del
@@ -647,7 +653,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         .superstitiDispersi(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
         .superstitiRientrati(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), atomi: 1),
         .superstitiRientrati(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), atomi: 3),
-    ]
+    ] + MossaOsservata.casiDiRiferimento.map { .mossaAvversariaOsservata($0) }
 
     /// La chiave del testo che compone la frase della voce (00 §14.1): il fatto
     /// non conosce la frase, la nomina soltanto.
@@ -661,6 +667,9 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .rifornimentoRipreso: return "registro.rifornimento_ripreso"
         case .viveri(_, _, let fatto, _): return "registro.viveri." + fatto.rawValue
         case .formazioneAvversariaAvvistata: return "registro.formazione_avvistata"
+        case .mossaAvversariaOsservata(let mossa):
+            // Una frase intera per ciascun senso, e un'altra quando il fronte ha un ufficiale da nominare.
+            return "registro.mossa_" + mossa.chiave + (mossa.ufficiale == nil ? "" : "_ufficiale")
         case .esploratoriPerduti: return "registro.esploratori_perduti"
         case .esploratoriNotati: return "registro.esploratori_notati"
         case .formazioneSabotata: return "registro.formazione_sabotata"
@@ -693,6 +702,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .rifornimentoRipreso(_, let casella): return casella
         case .viveri(_, let casella, _, _): return casella
         case .formazioneAvversariaAvvistata(let casella): return casella
+        case .mossaAvversariaOsservata(let mossa): return mossa.luogo
         case .esploratoriPerduti(_, let casella): return casella
         case .esploratoriNotati(_, let casella): return casella
         case .formazioneSabotata(let casella): return casella

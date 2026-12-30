@@ -1,0 +1,14 @@
+CANCELLO: nessuna voce dell'avvio dice «campagna» per un fronte di prova (S36a; RDA-223).
+GUASTO DI PROPOSITO: in Annunci.strings la ripresa torna «Riprendi la campagna in corso» (impronte rigenerate).
+COMANDO: xcodebuild test … -only-testing:WarSenseTest/PatriaTest/test_incarico_39_le_voci_d_avvio_dei_fronti_di_prova_dicono_fronte -jobs 4
+
+uscita=65
+Applicazione/ProveOspitate/PatriaTest.swift:606: error: -[WarSenseTest.PatriaTest test_incarico_39_le_voci_d_avvio_dei_fronti_di_prova_dicono_fronte] : XCTAssertTrue failed - ["WarSense", "Riprendi il regno", "Nuovo regno", "Riprendi la campagna in corso", "Nuovo scontro di prova", "Nuovo fronte di prova, mappa piccola", "Nuovo fronte di prova, mappa media", "Nuovo fronte di prova, mappa grande", "Impostazioni", "Suoni e vibrazioni del gioco"]
+Applicazione/ProveOspitate/PatriaTest.swift:607: error: -[WarSenseTest.PatriaTest test_incarico_39_le_voci_d_avvio_dei_fronti_di_prova_dicono_fronte] : XCTAssertEqual failed: ("["Riprendi la campagna in corso"]") is not equal to ("[]") - l'avvio non dice «campagna»
+Test Case '-[WarSenseTest.PatriaTest test_incarico_39_le_voci_d_avvio_dei_fronti_di_prova_dicono_fronte]' failed (0.255 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.255 (0.256) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.255 (0.256) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.255 (0.257) seconds
+** TEST FAILED **
+xcresulttool: {'result': 'Failed', 'totalTestCount': 1, 'passedTests': 0, 'failedTests': 1}
+ - PatriaTest/test_incarico_39_le_voci_d_avvio_dei_fronti_di_prova_dicono_fronte() :: XCTAssertTrue failed - ["WarSense", "Riprendi il regno", "Nuovo regno", "Riprendi la campagna in corso", "Nuovo scontro di prova", "Nuovo fronte di prova, mappa piccola", "Nuovo fronte di prova, mappa media", "Nuovo fronte di prova, mappa grande", "Impostazioni", "Suoni e vibrazioni del gioco"]

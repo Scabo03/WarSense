@@ -335,6 +335,81 @@ final class TraduttoreCampagnaTest: XCTestCase {
         }
     }
 
+    // MARK: - Le mosse dell'ufficiale dette col loro senso (01 §14.5; progetto d'insieme §5.4; incarico 39)
+
+    /// Ogni mossa osservata ha la propria frase nei tre livelli e nel registro, con e senza ufficiale: dice il
+    /// senso, il luogo, e — quando il fronte ha un ufficiale — chi muove. A verbosità sintetica il nome cade.
+    func test_01_14_5_ogni_mossa_osservata_ha_la_sua_frase_col_senso_e_con_chi_comanda() throws {
+        var annunci = Set<String>(), voci = Set<String>()
+        for mossa in MossaOsservata.casiDiRiferimento {
+            for verbosita in Verbosita.allCases {
+                let frase = try XCTUnwrap(traduttore.annuncio(per: .mossaAvversariaOsservata(mossa), verbosita: verbosita)).testo
+                XCTAssertFalse(frase.isEmpty || frase.contains(Testi.segnaposto) || frase.contains("%"), "\(mossa) a \(verbosita): «\(frase)»")
+                XCTAssertTrue(frase.contains("riga \(mossa.luogo.riga), casella \(mossa.luogo.colonna)"), "il luogo: «\(frase)»")
+                XCTAssertEqual(frase.contains("Ardan"), mossa.ufficiale != nil && verbosita != .sintetico, "«\(frase)»")
+                if verbosita != .sintetico { annunci.insert(frase) }
+            }
+            let voce = traduttore.voceDiRegistro(VoceRegistro(numero: 0, giorno: 7, fatto: .mossaAvversariaOsservata(mossa))).testo
+            XCTAssertFalse(voce.contains(Testi.segnaposto) || voce.contains("%"), "«\(voce)»")
+            XCTAssertTrue(voce.hasPrefix("Giorno 7: "), "«\(voce)»")
+            XCTAssertEqual(voce.contains("Ardan"), mossa.ufficiale != nil, "«\(voce)»")
+            voci.insert(voce)
+            XCTAssertNil(traduttore.significato(per: .mossaAvversariaOsservata(mossa)), "nessun significato tattile, come l'avvistamento")
+        }
+        // Una frase per ciascuna mossa: nessuna ne ripete un'altra (ai due livelli pieni, che qui coincidono).
+        XCTAssertEqual(annunci.count, MossaOsservata.casiDiRiferimento.count)
+        XCTAssertEqual(voci.count, MossaOsservata.casiDiRiferimento.count)
+
+        // Ciò che si sente, alla lettera, per le quattro mosse in vista e le due che ne escono.
+        let da = Cella(riga: 1, colonna: 4), a = Cella(riga: 2, colonna: 4)
+        func detto(_ senso: SensoDellaMossa, _ arrivo: Cella?, _ ufficiale: IdentificatoreDati?) -> String {
+            traduttore.annuncio(per: .mossaAvversariaOsservata(MossaOsservata(senso: senso, da: da, a: arrivo, ufficiale: ufficiale)),
+                                verbosita: .normale)?.testo ?? ""
+        }
+        XCTAssertEqual(detto(.esceDalQuartierGenerale, a, "ardan"),
+                       "Ardan fa uscire una formazione dal suo quartier generale: è in riga 2, casella 4")
+        XCTAssertEqual(detto(.tornaAlQuartierGenerale, a, "tisa"),
+                       "Tisa riporta una formazione al suo quartier generale, in riga 2, casella 4")
+        XCTAssertEqual(detto(.marciaSulQuartierGenerale, a, "karsa"),
+                       "Karsa fa marciare una formazione sul tuo quartier generale: è in riga 2, casella 4")
+        XCTAssertEqual(detto(.siAllontana, a, "velko"),
+                       "Velko allontana una formazione dal tuo quartier generale: è in riga 2, casella 4")
+        XCTAssertEqual(detto(.esceDalQuartierGenerale, nil, "odran"),
+                       "Odran fa uscire una formazione dal suo quartier generale in riga 1, casella 4: non è più in vista")
+        XCTAssertEqual(detto(.lasciaLaVista, nil, "sevra"),
+                       "Sevra muove una formazione da riga 1, casella 4: non è più in vista")
+        XCTAssertEqual(detto(.marciaSulQuartierGenerale, a, nil),
+                       "Una formazione avversaria marcia sul tuo quartier generale: è in riga 2, casella 4")
+        // Un ufficiale che il vocabolario non nomina — quelli delle campagne di prova — non si nomina.
+        XCTAssertEqual(detto(.marciaSulQuartierGenerale, a, "ufficiale_prova"), detto(.marciaSulQuartierGenerale, a, nil))
+        XCTAssertEqual(traduttore.voceDiRegistro(VoceRegistro(numero: 0, giorno: 3, fatto: .mossaAvversariaOsservata(
+            MossaOsservata(senso: .tornaAlQuartierGenerale, da: a, a: da, ufficiale: "ufficiale_prova")))).testo,
+                       "Giorno 3: una formazione avversaria torna al suo quartier generale, in riga 1, casella 4")
+    }
+
+    /// La presentazione dell'ufficiale prima della battaglia (01 §14.5; incarico 39): nome, fama, e le
+    /// battaglie già combattute su quel fronte; alla prima lo dice. Ogni ufficiale del regno ha la sua.
+    func test_01_14_5_la_presentazione_dell_ufficiale_dice_nome_fama_e_le_battaglie_combattute() throws {
+        func detto(_ ufficiale: IdentificatoreDati, _ fama: FamaDellUfficiale, _ vinte: Int, _ perse: Int) -> String {
+            traduttore.presentazione(.init(ufficiale: UfficialeDelFronte(identificatore: ufficiale, fama: fama),
+                                           battaglieVinte: vinte, battagliePerse: perse)).testo
+        }
+        XCTAssertEqual(detto("ardan", .intraprendente, 0, 0),
+                       "Comanda l'avversario Ardan, ufficiale intraprendente. È la prima battaglia su questo fronte")
+        XCTAssertEqual(detto("tisa", .irruente, 2, 1),
+                       "Comanda l'avversario Tisa, ufficiale irruente. Su questo fronte, battaglie vinte: 2; perse: 1")
+        XCTAssertEqual(detto("velko", .prudente, 0, 3),
+                       "Comanda l'avversario Velko, ufficiale prudente. Su questo fronte, battaglie vinte: 0; perse: 3")
+        for ufficiale in ["ardan", "velko", "tisa", "odran", "sevra", "karsa"] as [IdentificatoreDati] {
+            for fama in FamaDellUfficiale.allCases {
+                for (vinte, perse) in [(0, 0), (1, 0), (0, 1)] {
+                    let frase = detto(ufficiale, fama, vinte, perse)
+                    XCTAssertFalse(frase.contains(Testi.segnaposto) || frase.contains("%"), "«\(frase)»")
+                }
+            }
+        }
+    }
+
     func test_02_6_6_ogni_fatto_del_registro_ha_la_propria_frase_compiuta() throws {
         for fatto in FattoRegistrato.casiDiRiferimento {
             let voce = VoceRegistro(numero: 0, giorno: 7, fatto: fatto)

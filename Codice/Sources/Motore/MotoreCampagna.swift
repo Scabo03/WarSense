@@ -685,6 +685,7 @@ public struct MotoreCampagna: Sendable {
         return eventi.filter { evento in
             switch evento {
             case .giornataChiusa, .giornataAperta, .formazioneAvversariaAvvistata,
+                 .mossaAvversariaOsservata,
                  .imboscataScattata, .direzioneDedotta,
                  .battagliaInnescata, .battagliaConclusa,
                  .stagioneCambiata, .campagnaConclusa, .arrivoDallaPatria,
@@ -1739,9 +1740,14 @@ public struct MotoreCampagna: Sendable {
     /// che due marce puntino la stessa casella o che una punti una casella occupata.
     func avanzaLeMarce(_ stato: inout StatoCampagna) -> [EventoCampagna] {
         var eventi: [EventoCampagna] = []
-        // Le caselle in cui una formazione AVVERSARIA si è compiuta questa giornata: gli
-        // avvistamenti si valutano DOPO, sulle posizioni settlate (vedi sotto).
-        var arriviAvversari: [Cella] = []
+        // Le marce AVVERSARIE che si compiono questa giornata — da dove, verso dove, e se la formazione è
+        // armata —: gli avvistamenti si valutano DOPO, sulle posizioni settlate (vedi sotto).
+        var arriviAvversari: [(da: Cella, a: Cella, armata: Bool)] = []
+        // Ciò che il giocatore osservava PRIMA che qualcuno si muovesse (incarico 39): serve a dire il senso
+        // di una mossa, che è di chi ha visto la formazione dov'era. Soltanto nelle campagne della terza
+        // edizione delle regole: in quelle nate prima nulla cambia, nemmeno il costo di questo passo.
+        let diceLeMosse = stato.terzaEdizione
+        let vistePrima = diceLeMosse ? caselleOsservate(da: .giocatore, stato: stato) : []
         for id in stato.gruppi.keys.sorted() {
             guard var marcia = stato.gruppi[id]!.marcia else { continue }
             marcia.giorniCompiuti += 1
@@ -1760,7 +1766,7 @@ public struct MotoreCampagna: Sendable {
                     // guardava altrove. La voce di registro se ne va; l'annuncio resta.
                     eventi.append(.marciaCompiuta(gruppo: id, nome: nome, da: partenza, a: arrivo))
                 } else {
-                    arriviAvversari.append(arrivo)
+                    arriviAvversari.append((partenza, arrivo, gruppo.categoria.eArmata))
                 }
             } else {
                 stato.gruppi[id]!.marcia = marcia
@@ -1775,11 +1781,56 @@ public struct MotoreCampagna: Sendable {
         // il fatto e il luogo, senza nome né volume (02 §6.4.1), annunciato e nel registro
         // (02 §8.2.1). Su una casella non osservata non esce nulla, e nessuna informazione
         // raggiunge il giocatore se non dalla sua conoscenza e dal registro.
-        for arrivo in arriviAvversari where osservata(arrivo, da: .giocatore, stato: stato) {
-            eventi.append(.formazioneAvversariaAvvistata(casella: arrivo))
-            annota(.formazioneAvversariaAvvistata(casella: arrivo), in: &stato)
+        //
+        // LE MOSSE DETTE COL LORO SENSO (01 §14.5; progetto d'insieme §5.4; incarico 39, chiude S36b), nelle
+        // campagne della terza edizione delle regole. Se la formazione è ARMATA e il giocatore la vedeva dov'era
+        // — osservava la casella di partenza prima che qualcuno si muovesse —, ciò che apprende non è un
+        // avvistamento ma una MOSSA: esce dal proprio quartier generale, vi torna, marcia sul suo, se ne
+        // allontana (`SensoDellaMossa`), e dov'è ora; con l'ufficiale che comanda il fronte. E se la vedeva
+        // partire da una casella che osserva ancora, ora vuota, e non osserva quella in cui è entrata, apprende
+        // che non è più in vista, e nient'altro: dove sia andata non si dice. Chi guarda la mappa vede le stesse
+        // due cose — il segno che si sposta, il segno che sparisce —, e nessuna delle due dà più di ciò che la
+        // conoscenza già mostra. La formazione che il giocatore NON vedeva partire resta un avvistamento, com'era;
+        // così la ricognizione e le formazioni non armate, il cui muoversi non dice nulla dell'ufficiale.
+        let ufficiale = diceLeMosse ? ufficialeDelFronte(stato)?.identificatore : nil
+        for mossa in arriviAvversari {
+            let inVista = osservata(mossa.a, da: .giocatore, stato: stato)
+            guard diceLeMosse, mossa.armata, vistePrima.contains(mossa.da) else {
+                if inVista {
+                    eventi.append(.formazioneAvversariaAvvistata(casella: mossa.a))
+                    annota(.formazioneAvversariaAvvistata(casella: mossa.a), in: &stato)
+                }
+                continue
+            }
+            // Non è più in vista soltanto se la mappa del giocatore non la mostra più: né dov'è entrata — che
+            // un ricordo ancora fresco mostrerebbe (`conoscenza`) —, né dov'era, che osserva e trova vuota.
+            guard inVista || (osservata(mossa.da, da: .giocatore, stato: stato)
+                              && stato.occupante(di: mossa.da, parte: .avversario) == nil
+                              && !ilGiocatoreVedra(mossa.a, stato: stato)) else { continue }
+            guard let senso = SensoDellaMossa.di(da: mossa.da, a: inVista ? mossa.a : nil,
+                                                 proprio: stato.mappa.quartierGenerale(di: .avversario),
+                                                 altrui: stato.mappa.quartierGenerale(di: .giocatore),
+                                                 griglia: stato.griglia) else {
+                // Una mossa senza un senso da dire resta l'avvistamento di sempre.
+                eventi.append(.formazioneAvversariaAvvistata(casella: mossa.a))
+                annota(.formazioneAvversariaAvvistata(casella: mossa.a), in: &stato)
+                continue
+            }
+            let detta = MossaOsservata(senso: senso, da: mossa.da, a: inVista ? mossa.a : nil, ufficiale: ufficiale)
+            eventi.append(.mossaAvversariaOsservata(detta))
+            annota(.mossaAvversariaOsservata(detta), in: &stato)
         }
         return eventi
+    }
+
+    /// Vero se, chiusa questa risoluzione, la mappa del giocatore mostrerà chi sta in quella casella anche senza
+    /// osservarla: è un suo quartier generale occupato, che sa sempre (01 §5.18.3.3), oppure ne ha un ricordo
+    /// che dopo l'invecchiamento della giornata sarà ancora fresco (`conoscenza`, 01 §5.3). Serve a non dire
+    /// «non è più in vista» di una formazione che la mappa mostra ancora.
+    func ilGiocatoreVedra(_ casella: Cella, stato: StatoCampagna) -> Bool {
+        if stato.quartierGeneraleOccupato(su: casella, da: .avversario) { return true }
+        guard let eta = stato.conoscenza[.giocatore]?[casella] else { return false }
+        return StatoConoscenza.da(eta: eta + 1, sogliaConfermato: valoriCampagna.conoscenza.sogliaConfermatoInAvvistato) == .confermato
     }
 
     /// La valutazione dei tagli di rifornimento (01 §5.6.11, §5.2.2): il passo di fine

@@ -59,7 +59,7 @@ final class ImpiantoInterfacciaTest: XCTestCase {
     }
 
     private func apriLaMappaPiccola() {
-        let nuova = app.buttons["Nuova campagna, mappa piccola"]
+        let nuova = app.buttons["Nuovo fronte di prova, mappa piccola"]
         XCTAssertTrue(nuova.waitForExistence(timeout: 15),
                       "la schermata di avvio espone l'ingresso alla mappa")
         nuova.tap()
@@ -193,7 +193,7 @@ final class ImpiantoInterfacciaTest: XCTestCase {
 
         // Dalla mappa si torna alla schermata iniziale.
         app.buttons["Torna all'inizio"].tap()
-        XCTAssertTrue(app.buttons["Nuova campagna, mappa piccola"].waitForExistence(timeout: 10),
+        XCTAssertTrue(app.buttons["Nuovo fronte di prova, mappa piccola"].waitForExistence(timeout: 10),
                       "dalla mappa si risale alla schermata iniziale")
     }
 

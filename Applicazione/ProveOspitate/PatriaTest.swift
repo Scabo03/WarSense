@@ -584,6 +584,37 @@ final class PatriaTest: XCTestCase {
 
     // MARK: - L'avvio
 
+    /// LE VOCI D'AVVIO DEI FRONTI DI PROVA DICONO «FRONTE» (incarico 39, chiude S36a; RDA-220): aprono un fronte
+    /// solo, fuori dal regno, e nessuna voce dell'avvio dice più «campagna» per ciò che è un fronte — né le tre
+    /// che lo aprono, né la ripresa, né i due rifiuti di un salvataggio che non si può riaprire.
+    func test_incarico_39_le_voci_d_avvio_dei_fronti_di_prova_dicono_fronte() async throws {
+        try? FileManager.default.removeItem(at: PartitaCampagna.cartellaCampagna)
+        let ambiente = try Ambiente()
+        let avvio = SchermataAvvio(ambiente: ambiente)
+        monta(avvio)
+        avvio.viewWillAppear(false)
+        var voci = lettura(avvio)
+        for formato in ["piccola", "media", "grande"] {
+            XCTAssertTrue(voci.contains("Nuovo fronte di prova, mappa \(formato)"), "\(voci)")
+        }
+        XCTAssertFalse(voci.contains("Riprendi il fronte di prova in corso"), "nessun fronte di prova in corso: \(voci)")
+        XCTAssertEqual(voci.filter { $0.lowercased().contains("campagn") }, [], "l'avvio non dice «campagna»")
+
+        _ = try await PartitaCampagna(nuova: ambiente, taglia: .piccola)
+        avvio.viewWillAppear(false)
+        voci = lettura(avvio)
+        XCTAssertTrue(voci.contains("Riprendi il fronte di prova in corso"), "\(voci)")
+        XCTAssertEqual(voci.filter { $0.lowercased().contains("campagn") }, [], "l'avvio non dice «campagna»")
+        // Il salvataggio che non si può riaprire lo dice con le stesse parole.
+        let rifiuti = [ambiente.testi.frase("campagna.slot_incompatibile", "0.20.0", "0.21.0").testo,
+                       ambiente.testi.frase("campagna.slot_schema_incompatibile").testo]
+        for rifiuto in rifiuti {
+            XCTAssertTrue(rifiuto.contains("fronte di prova"), "«\(rifiuto)»")
+            XCTAssertFalse(rifiuto.lowercased().contains("campagn"), "«\(rifiuto)»")
+        }
+        try? FileManager.default.removeItem(at: PartitaCampagna.cartellaCampagna)
+    }
+
     func test_l_avvio_offre_il_regno_in_testa_e_la_ripresa_quando_ce_n_e_uno() async throws {
         try? FileManager.default.removeItem(at: PartitaRegno.cartellaRegno)
         let ambiente = try Ambiente()
@@ -593,7 +624,7 @@ final class PatriaTest: XCTestCase {
         let senza = lettura(avvio)
         XCTAssertEqual(Array(senza.prefix(2)), ["WarSense", "Nuovo regno"])
         XCTAssertFalse(senza.contains("Riprendi il regno"))
-        XCTAssertTrue(senza.contains("Nuova campagna, mappa piccola"), "le campagne di prova restano")
+        XCTAssertTrue(senza.contains("Nuovo fronte di prova, mappa piccola"), "le campagne di prova restano")
 
         _ = try await PartitaRegno(nuovo: ambiente)
         avvio.viewWillAppear(false)

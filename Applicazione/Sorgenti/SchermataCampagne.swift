@@ -295,6 +295,7 @@ final class SchermataCampagne: UIViewController {
         let schermata = SchermataMappaCampagna(partita: campagna)
         schermata.modalPresentationStyle = .fullScreen
         schermata.scartoDelFronte = { [weak self] in await self?.scarto(del: territorio) }
+        schermata.passaAlFronte = { [weak self] avanti in await self?.passa(dal: territorio, avanti: avanti) ?? .fronteUnico }
         schermata.alTermine = { [weak self] in
             self?.dismiss(animated: false) { Task { await self?.tornato(dal: territorio) } }
         }
@@ -303,6 +304,31 @@ final class SchermataCampagne: UIViewController {
         }
         present(schermata, animated: false)
         Fuoco.azzeraRegistro()
+    }
+
+    /// IL PASSAGGIO DIRETTO DA UN FRONTE ALL'ALTRO (02 §6.7, §7.3; incarico 39, chiude S36g): dalla mappa di un
+    /// fronte, col rotore dei fronti attivi, si va al fronte aperto SUCCESSIVO che non sia bloccato — nell'ordine
+    /// in cui si sono aperti, in giro; il precedente per chi scorre all'indietro — senza fermarsi su questa
+    /// schermata, che resta sotto: la mappa che si lascia si congeda e quella dell'altro fronte compare, col suo
+    /// fuoco d'apertura e i suoi annunci, che dicono dove si è arrivati. I limiti dei calendari si rileggono
+    /// prima di scegliere, sicché «bloccato» è vero adesso. Un fronte già concluso non è attivo: il suo esito
+    /// si dichiara tornando qui. Il gesto di fuga resta quello di sempre, e risale di un livello.
+    private func passa(dal territorio: IdentificatoreDati, avanti: Bool) async -> SchermataMappaCampagna.PassaggioDiFronte {
+        guard let aperti = try? await partita.frontiAperti(),
+              let posto = aperti.firstIndex(where: { $0.territorio == territorio }) else { return .fronteUnico }
+        var altri = Array(aperti[(posto + 1)...] + aperti[..<posto])
+        if !avanti { altri.reverse() }
+        var bloccati = 0
+        for altro in altri {
+            let stato = await altro.partita.stato
+            guard stato.conclusione == nil else { continue }
+            guard !stato.eBloccato else { bloccati += 1; continue }
+            // La schermata cambia, e il fuoco andrà sulla mappa dell'altro fronte: i suoi annunci lo accompagnano.
+            Fuoco.staPerSpostarsi()
+            dismiss(animated: false) { [weak self] in self?.presenta(altro.partita, territorio: altro.territorio) }
+            return .passato
+        }
+        return bloccati > 0 ? .altriBloccati : .fronteUnico
     }
 
     /// Lo scarto di un fronte dagli altri aperti, letto adesso: per ciò che la mappa dichiara entrandovi e a

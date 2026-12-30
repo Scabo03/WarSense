@@ -222,6 +222,9 @@ public struct TraduttoreEventiCampagna: Sendable {
         // (02 §11.5) e l'elenco dei suoni dedicati (02 §11.7.1) non lo prevede; non se ne
         // conia uno, come per la ripresa del rifornimento. Il fuoco non è rubato.
         case .formazioneAvversariaAvvistata: return nil
+        // La mossa avversaria osservata (incarico 39) prende il posto dell'avvistamento e ne segue la regola:
+        // si dice a parole, col suo senso, e non ha un significato tattile proprio.
+        case .mossaAvversariaOsservata: return nil
         // Le azioni ORDINATE dal giocatore — esplorare, appostarsi, sabotare, studiare — portano
         // il segnale di conferma del proprio ordine, come la marcia e il presidio: nessun
         // sedicesimo significato (02 §11.5). L'esito parlato dice com'è andata (riuscita, a mani
@@ -270,6 +273,14 @@ public struct TraduttoreEventiCampagna: Sendable {
     /// chiuso, che entra nelle frasi soltanto come soggetto, nella forma scritta per il suo genere.
     private func soggetto(_ chiave: IdentificatoreDati) -> Soggetto {
         testi.soggetto(.gruppo, chiave)
+    }
+
+    /// Il nome parlato dell'ufficiale che comanda il fronte, se la mossa lo porta e il vocabolario lo conosce
+    /// (progetto d'insieme §5.4): gli ufficiali di prova, che non hanno un nome da dire, non si nominano.
+    private func nomeDellUfficiale(_ mossa: MossaOsservata) -> String? {
+        guard let identificatore = mossa.ufficiale else { return nil }
+        let chiave = UfficialeDelFronte.chiaveDelNome(identificatore)
+        return testi.esiste(chiave, tavola: "Vocabolario") ? testi.termine(chiave).testo : nil
     }
 
     /// L'annuncio per l'evento, già risolto nel livello di verbosità e nella lingua.
@@ -330,6 +341,17 @@ public struct TraduttoreEventiCampagna: Sendable {
             // avversaria, e dove». È la mossa avversaria che il giocatore apprende.
             return testi.frase("campagna.formazione_avvistata", verbosita: verbosita,
                                casella.riga, casella.colonna)
+        case .mossaAvversariaOsservata(let mossa):
+            // LA MOSSA COL SUO SENSO (01 §14.5; progetto d'insieme §5.4; incarico 39): una frase intera per
+            // ciascun senso, e un'altra quando il fronte ha un ufficiale, che ne è il soggetto — è lui che
+            // muove. Il luogo è dove la formazione è ora, o la casella che ha lasciato se non è più in vista.
+            // A verbosità sintetica il nome cade: restano il senso e il luogo.
+            let casella = mossa.luogo
+            if verbosita != .sintetico, let nome = nomeDellUfficiale(mossa) {
+                return testi.frase("campagna.mossa_" + mossa.chiave + "_ufficiale", verbosita: verbosita,
+                                   nome, casella.riga, casella.colonna)
+            }
+            return testi.frase("campagna.mossa_" + mossa.chiave, verbosita: verbosita, casella.riga, casella.colonna)
         case .esplorazioneCompiuta(_, _, let chiave, let casella, let esito):
             // L'annuncio varia con l'esito deterministico (01 §5.4): area rivelata, a mani
             // vuote, notati, perduti. Ciascuno la propria frase, col nome dell'esploratore e,
@@ -429,6 +451,20 @@ public struct TraduttoreEventiCampagna: Sendable {
         }
     }
 
+    /// LA PRESENTAZIONE DELL'UFFICIALE PRIMA DELLA BATTAGLIA (01 §14.5; progetto d'insieme §5.4; incarico 39):
+    /// il nome, la fama, e quanto è noto sul suo conto — le battaglie già combattute contro di lui su questo
+    /// fronte, vinte e perse; alla prima lo dice. Una frase intera per ciascuno dei due casi (00 §14.2), con
+    /// gli stessi termini con cui l'informazione di stato del fronte dice chi lo comanda. La fama è un termine
+    /// che non cambia col genere di chi la porta, e la frase non ha pronomi che lo chiedano.
+    public func presentazione(_ presentazione: VistaCampagna.PresentazioneDellUfficiale) -> TestoLocalizzato {
+        let nome = testi.termine(presentazione.ufficiale.chiaveDelNome).testo
+        let fama = testi.termine(presentazione.ufficiale.fama.chiaveTesto).testo
+        guard presentazione.battaglieVinte + presentazione.battagliePerse > 0 else {
+            return testi.frase("battaglia.ufficiale_prima_battaglia", nome, fama)
+        }
+        return testi.frase("battaglia.ufficiale", nome, fama, presentazione.battaglieVinte, presentazione.battagliePerse)
+    }
+
     /// Perché l'esercito non si può richiamare in patria (01 §5.18.2, 02 §6.5; incarico 32): il motivo,
     /// col gruppo che lo impedisce e dov'è, perché non si debba ricostruirlo per tentativi.
     public func impedimento(_ impedimento: ImpedimentoDelRichiamo) -> TestoLocalizzato {
@@ -500,6 +536,15 @@ public struct TraduttoreEventiCampagna: Sendable {
             // il fatto e dove; l'innesco e la conclusione hanno frasi distinte per l'esito, ma il
             // giorno e il luogo bastano ai dati della voce (la chiaveTesto già distingue vinta/persa).
             return testi.frase(chiave, voce.giorno, casella.riga, casella.colonna)
+        case .mossaAvversariaOsservata(let mossa):
+            // La stessa frase dell'annuncio, col giorno in testa (02 §6.6): il senso, chi comanda, e il luogo
+            // su cui la voce porta il fuoco. Senza un nome da dire vale la frase che non nomina nessuno.
+            let casella = mossa.luogo
+            if let nome = nomeDellUfficiale(mossa) {
+                return testi.frase("registro.mossa_" + mossa.chiave + "_ufficiale", voce.giorno, nome,
+                                   casella.riga, casella.colonna)
+            }
+            return testi.frase("registro.mossa_" + mossa.chiave, voce.giorno, casella.riga, casella.colonna)
         case .ordineAnnullato, .giornataAzzerata:
             return testi.frase(chiave, voce.giorno)
         case .stagioneCambiata(let stagione):

@@ -1,0 +1,19 @@
+Prove d'interfaccia (XCUITest), le quattro classi che attivano le voci d'avvio per etichetta: xcodebuild test … -only-testing:WarSenseUITest/{FumoMappaCampagnaTest,ImpiantoInterfacciaTest,TaglieEOrientamentiInterfacciaTest,EsploratoriAvversarioTest} -jobs 4, su «WarSense iPhone Air · 3» (iOS 27.2) — commit 8f383c3, 30 dicembre 2026.
+Conti da xcrun xcresulttool get test-results summary:
+{'result': 'Passed', 'totalTestCount': 14, 'passedTests': 14, 'failedTests': 0, 'skippedTests': 0}
+uscita=0 secondi=191
+
+Test Case '-[WarSenseUITest.EsploratoriAvversarioTest test_incarico_23_esiste_una_formazione_di_ricognizione_del_giocatore]' passed (10.685 seconds).
+Test Case '-[WarSenseUITest.EsploratoriAvversarioTest test_incarico_23_il_pannello_dell_esploratore_offre_l_esplorazione_quello_armato_no]' passed (14.733 seconds).
+Test Case '-[WarSenseUITest.FumoMappaCampagnaTest test_apertura_della_mappa_e_ordine_a_un_gruppo]' passed (15.378 seconds).
+Test Case '-[WarSenseUITest.ImpiantoInterfacciaTest test_00_11_1_dopo_un_ordine_la_schermata_resta_e_gli_elementi_no_spariscono]' passed (11.463 seconds).
+Test Case '-[WarSenseUITest.ImpiantoInterfacciaTest test_00_14_2_nessuna_etichetta_porta_segnaposto_o_chiavi_non_risolte]' passed (8.239 seconds).
+Test Case '-[WarSenseUITest.ImpiantoInterfacciaTest test_00_2_3_ogni_elemento_esposto_ha_nome_ed_e_raggiungibile]' passed (8.248 seconds).
+Test Case '-[WarSenseUITest.ImpiantoInterfacciaTest test_01_5_6_un_ordine_dato_al_dito_arriva_al_gioco]' passed (14.946 seconds).
+Test Case '-[WarSenseUITest.ImpiantoInterfacciaTest test_02_2_8_ogni_elemento_dichiarato_esiste_nell_albero_dell_accessibilita]' passed (7.691 seconds).
+Test Case '-[WarSenseUITest.ImpiantoInterfacciaTest test_02_6_7_da_ogni_schermata_si_torna_indietro]' passed (14.006 seconds).
+Test Case '-[WarSenseUITest.TaglieEOrientamentiInterfacciaTest test_osservazione_1_fine_del_turno_a_testo_massimo]' passed (8.591 seconds).
+Test Case '-[WarSenseUITest.TaglieEOrientamentiInterfacciaTest test_osservazione_3_avvio_in_orizzontale_a_testo_massimo]' passed (7.605 seconds).
+Test Case '-[WarSenseUITest.TaglieEOrientamentiInterfacciaTest test_osservazione_5_torna_all_inizio_dalla_mappa_a_testo_massimo]' passed (8.827 seconds).
+Test Case '-[WarSenseUITest.TaglieEOrientamentiInterfacciaTest test_osservazione_7_impostazioni_in_orizzontale]' passed (7.255 seconds).
+Test Case '-[WarSenseUITest.TaglieEOrientamentiInterfacciaTest test_osservazione_8_nessun_testo_tagliato_sull_avvio_e_sulle_impostazioni]' passed (10.387 seconds).

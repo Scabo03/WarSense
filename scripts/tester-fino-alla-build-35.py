@@ -1221,9 +1221,9 @@ def main():
         print(f"diario: {DIARIO}")
         return
     if len(sys.argv) > 4 and sys.argv[4] == "riprendi":
-        attiva(etichetta="Riprendi la campagna in corso", tipo="pulsante", ascolto=4)
+        attiva(etichetta="Riprendi il fronte di prova in corso", tipo="pulsante", ascolto=4)
     else:
-        attiva(etichetta=f"Nuova campagna, mappa {FORMATO}", tipo="pulsante", ascolto=4)
+        attiva(etichetta=f"Nuovo fronte di prova, mappa {FORMATO}", tipo="pulsante", ascolto=4)
     diario("inizio", formato=FORMATO, pronunce=cmd({"azione": "giro", "ascolto": 0.5}).get("pronunce"))
     for g in range(1, GIORNATE + 1):
         esito = giornata(g)
