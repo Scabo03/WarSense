@@ -106,6 +106,11 @@ final class SchermataBattaglia: UIViewController {
         if let presentazione = partita.presentazioneDellUfficiale {
             partita.ambiente.segnali.annuncia(presentazione)
         }
+        // Chi combatte senza provviste (01 §5.7, §14.4; incarico 39): lo si dice prima che la battaglia
+        // cominci, a ogni apertura, perché sta nello stato della battaglia.
+        for frase in costruttore?.annunciDellaPrivazione() ?? [] {
+            partita.ambiente.segnali.annuncia(TestoLocalizzato(testo: frase, lingua: testi.lingua))
+        }
         Task { await prosegueDallApertura() }
     }
 

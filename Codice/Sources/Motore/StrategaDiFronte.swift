@@ -340,22 +340,25 @@ public struct StrategaDiFronte: Sendable {
             return bersaglio
         }
 
-        /// Il bersaglio della sortita di chi presidia CONTRO CHI È SENZA PROVVISTE (incarico 39): la formazione
-        /// armata che osserva nella casella accanto, senza provviste o in sosta di rifornimento, quando è la
-        /// sola minaccia entro la soglia di difesa — nessun'altra può entrare nel quartier generale mentre è
-        /// fuori —, quando chi esce è rifornito e può rientrare entro le giornate della presa. Non guarda
-        /// l'inferiorità: è la fame dell'altro a pareggiare il conto.
+        /// Il bersaglio della sortita di chi presidia CONTRO CHI È SENZA PROVVISTE (incarico 39): una formazione
+        /// armata che osserva nella casella accanto, senza provviste o in sosta di rifornimento, quando OGNI
+        /// minaccia entro la soglia di difesa è nello stesso stato — nessuna formazione sazia può entrare nel
+        /// quartier generale mentre è fuori —, quando chi esce è rifornito, la raggiunge entro la giornata — se
+        /// la marcia durasse di più la troverebbe che ha già raccolto di che vivere — e può rientrare entro le
+        /// giornate della presa. Non guarda l'inferiorità: è la fame dell'altro a pareggiare il conto. Fra più
+        /// bersagli, il primo in ordine di lettura.
         func bersaglioAffamato(_ gruppo: Gruppo) -> Cella? {
             guard gruppo.privazione == 0 else { return nil }
             let soglia = vista.condotta.sogliaDifesaQuartierGenerale
             let vicine = minacce.filter { griglia.distanza($0, qg) <= soglia }
-            guard vicine.count == 1, let bersaglio = vicine.first, viste.contains(bersaglio),
-                  s.senzaProvviste.contains(bersaglio), griglia.distanza(bersaglio, qg) == 1 else { return nil }
-            let andata = vista.costoInGiorni(di: gruppo, a: bersaglio)
-            let ritorno = MotoreCampagna.costoInGiorni(da: bersaglio, a: qg, volumeColonna: vista.volumi[gruppo.id] ?? 0,
-                                                       mappa: vista.mappa, marcia: vista.marcia)
-            guard andata <= s.giornatePerLaPresa, ritorno <= s.giornatePerLaPresa else { return nil }
-            return bersaglio
+            guard !vicine.isEmpty, vicine.allSatisfy({ viste.contains($0) && s.senzaProvviste.contains($0) }) else { return nil }
+            for bersaglio in vicine.sorted() where griglia.distanza(bersaglio, qg) == 1 {
+                let andata = vista.costoInGiorni(di: gruppo, a: bersaglio)
+                let ritorno = MotoreCampagna.costoInGiorni(da: bersaglio, a: qg, volumeColonna: vista.volumi[gruppo.id] ?? 0,
+                                                           mappa: vista.mappa, marcia: vista.marcia)
+                if andata == 1, ritorno <= s.giornatePerLaPresa { return bersaglio }
+            }
+            return nil
         }
 
         /// Il bersaglio di una sortita di chi NON presidia: fra le formazioni armate note o ricordate entro

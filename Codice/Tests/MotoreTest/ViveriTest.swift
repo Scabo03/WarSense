@@ -94,9 +94,14 @@ final class ViveriTest: XCTestCase {
     func test_oltre_la_propria_meta_un_giorno_di_viveri_per_giornata_e_il_gioco_lo_dice() throws {
         var stato = try campagna(giocatore: [(5, 5)])
         XCTAssertTrue(motore.oltreLaCatena(try mio(stato), stato: stato), "la riga 5 è oltre la linea di mezzo")
-        XCTAssertEqual(motore.viveriArrivando(try mio(stato), in: Cella(riga: 4, colonna: 5), stato: stato),
-                       regola.autonomia - 1, "la destinazione lo dichiara prima della marcia")
-        XCTAssertNil(motore.viveriArrivando(try mio(stato), in: Cella(riga: 6, colonna: 5), stato: stato))
+        // Ciò che una marcia cambia lo dichiara la destinazione, prima: nulla se resta oltre, il rientro se
+        // torna nella propria metà; e chi è dentro e ne esce sente i giorni che porta.
+        XCTAssertNil(motore.passaggioDellaCatena(di: try mio(stato), verso: Cella(riga: 4, colonna: 5), stato: stato))
+        XCTAssertEqual(motore.passaggioDellaCatena(di: try mio(stato), verso: Cella(riga: 6, colonna: 5), stato: stato), .rientra)
+        let dentro = try campagna(giocatore: [(6, 5)])
+        XCTAssertEqual(motore.passaggioDellaCatena(di: try mio(dentro), verso: Cella(riga: 5, colonna: 5), stato: dentro),
+                       .esce(giorniDiViveri: regola.autonomia))
+        XCTAssertNil(motore.passaggioDellaCatena(di: try mio(dentro), verso: Cella(riga: 7, colonna: 5), stato: dentro))
         // La prima giornata chiusa oltre la catena: il gioco lo dice, coi giorni che restano.
         XCTAssertEqual(fattiDeiViveri(chiudi(&stato)), ["oltre_la_catena:\(regola.autonomia - 1)"])
         XCTAssertEqual(try mio(stato).viveri, regola.autonomia - 1)
@@ -405,10 +410,15 @@ final class ViveriTest: XCTestCase {
         let sortita = try ordineDelloStratega(stato, try presidio(stato))
         XCTAssertEqual(sortita.compito, .sortita)
         if case .marcia(_, let meta, _) = sortita.comando { XCTAssertEqual(meta, accanto) } else { XCTFail("non marcia") }
-        // Con un'altra formazione armata vicina non esce: gli prenderebbero il quartier generale alle spalle.
+        // Con un'altra formazione armata vicina e SAZIA non esce: gli prenderebbe il quartier generale alle spalle.
         var inDue = try guado(giocatore: [accanto, Cella(riga: 2, colonna: 5)], avversario: [suoQuartierGenerale])
         try affama(&inDue)
         XCTAssertNotEqual(try ordineDelloStratega(inDue, try presidio(inDue)).compito, .sortita)
+        // Se anche quella è senza provviste, esce: nessuna formazione sazia gli resta vicino.
+        let altra = try XCTUnwrap(inDue.gruppi(di: .giocatore).first { $0.posizione == Cella(riga: 2, colonna: 5) })
+        inDue.gruppi[altra.id]!.viveri = 0
+        inDue.gruppi[altra.id]!.turniSenzaProvviste = 2
+        XCTAssertEqual(try ordineDelloStratega(inDue, try presidio(inDue)).compito, .sortita)
         // Chi presidia ed è lui stesso senza provviste non esce.
         var affamati = stato
         affamati.gruppi[try presidio(stato).id]!.turniSenzaProvviste = 1

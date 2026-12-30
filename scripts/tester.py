@@ -565,8 +565,10 @@ def giornata(anno, giorno):
                     CONTI["esplorazioni"] += 1
             s = s if s is not None else ordina(P_PRESIDIO, voci, ultimo, giorno)
             s = s if s is not None else ordina(P_SOSTA, voci, ultimo, giorno)
-        elif P_MARCIA not in voci:
-            # Chi deve rifornirsi non può marciare: la sosta con raccolta.
+        elif P_MARCIA not in voci or "senza provviste" in gruppo["testo"].split("avversari")[0]:
+            # Chi deve rifornirsi non può marciare: la sosta con raccolta. E chi ha finito i viveri oltre la portata
+            # dei propri rifornimenti — la casella lo dice: «senza provviste, primo giorno» — si ferma a raccogliere
+            # prima che la sosta gli sia imposta (incarico 39).
             s = ordina(P_SOSTA, voci, ultimo, giorno)
             if s:
                 CONTI["soste"] += 1

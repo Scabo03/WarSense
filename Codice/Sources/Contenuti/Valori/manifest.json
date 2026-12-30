@@ -12,7 +12,7 @@
   "archetipi.json": "7e5accc502b50e25b24a4d0f4810129fddd57a68ebaf5c154a0c07e6a79b22e7",
   "assetti.json": "9e231d02bb6928955f47900c30e67b8ab4e5813f8ef40c1022f417ed182461b3",
   "caratteristiche-campo.json": "cda6b75ef6bd34f3445ce5ce803ca32d7bbea2b21169e0fef243bf1ab467793f",
-  "combattimento.json": "b8318df08b98d202e1d9ddf68f59d901b325134372a5ca614d0aa0efe7648934",
+  "combattimento.json": "788e2bd1de8e30356e8a0e0f88d0d33b07c1ba2bf9d72c6a02f04eb628c46f6f",
   "condotta-campagna.json": "1155ae47bb59851756ee710948b0d5f52c1e3425ee5ad0ca92dfde866be515fa",
   "conoscenza-campagna.json": "8cdb33f2de8b70fc3138c7bcd131012498e4de757986eb701f7327bd625b424b",
   "formati-mappa.json": "7497df10856e8803504e54a022a7c776d6c464e3442bd9d29fd7cab4244966a9",
@@ -33,7 +33,7 @@
   "vantaggi-nascosti.json": "65c7d952ce06cd5c9a8b594be77b0cfb3171045d77b6007673299c6b36d253f8",
   "viveri-campagna.json": "75fd4a87e0e83ffab360636fa1f1e97fb86ec955eb403b5bf51b2766d1b86635"
  },
- "versione": "0.21.0",
+ "versione": "0.22.0",
  "versioni_compatibili": [
   "0.8.0",
   "0.9.0",
@@ -47,6 +47,7 @@
   "0.17.0",
   "0.18.0",
   "0.19.0",
-  "0.20.0"
+  "0.20.0",
+  "0.21.0"
  ]
 }

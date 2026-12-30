@@ -270,6 +270,20 @@ struct CostruttoreAnnunci {
         return testo
     }
 
+    /// LA PRIVAZIONE (01 §5.7, §5.8, §14.4; incarico 39): chi scende in battaglia senza provviste colpisce meno
+    /// e regge meno, e chi gioca deve poter capire perché una battaglia è dura — o facile. Una frase per
+    /// ciascuna parte che combatte senza provviste, la propria per prima; nulla se tutte e due sono rifornite.
+    func annunciDellaPrivazione() -> [String] {
+        var frasi: [String] = []
+        for (parte, chiave) in [(Parte.giocatore, "battaglia.privazione.propria"),
+                                (Parte.avversario, "battaglia.privazione.avversaria")] {
+            let giorni = stato.privazione(di: parte)
+            guard giorni > 0 else { continue }
+            frasi.append(testi.frase(chiave + (giorni >= 2 ? ".secondo" : ".primo")).testo)
+        }
+        return frasi
+    }
+
     // MARK: - Resoconto (01 §15.3.1)
 
     func vociResoconto() -> [String] {

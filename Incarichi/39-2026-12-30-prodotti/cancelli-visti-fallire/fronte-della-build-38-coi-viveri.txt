@@ -1,0 +1,16 @@
+# Il cancello della compatibilità visto rifiutare: SalvataggiBuild38Test con un mutante messo di proposito nel Motore
+# (i viveri valgono anche nei fronti nati prima della terza edizione): il fronte della build 38 rigiocato non è più quello lasciato.
+# Comando: swift test -j 6 --filter SalvataggiBuild38Test — 2026-12-31 00:09
+/Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggiBuild38Test.swift:129: error: -[SessioneTest.SalvataggiBuild38Test test_il_fronte_di_allora_prosegue_con_le_regole_con_cui_e_nato_senza_viveri_ne_mosse] : XCTAssertNil failed: "ValoriViveri(autonomia: 10, giorniDallaRaccolta: 3, avvisoAGiorni: 2)"
+/Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggiBuild38Test.swift:134: error: -[SessioneTest.SalvataggiBuild38Test test_il_fronte_di_allora_prosegue_con_le_regole_con_cui_e_nato_senza_viveri_ne_mosse] : XCTAssertTrue failed - nessun gruppo conta viveri
+/Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggiBuild38Test.swift:135: error: -[SessioneTest.SalvataggiBuild38Test test_il_fronte_di_allora_prosegue_con_le_regole_con_cui_e_nato_senza_viveri_ne_mosse] : XCTAssertFalse failed
+/Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggiBuild38Test.swift:148: error: -[SessioneTest.SalvataggiBuild38Test test_il_fronte_di_allora_prosegue_con_le_regole_con_cui_e_nato_senza_viveri_ne_mosse] : XCTAssertFalse failed
+/Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggiBuild38Test.swift:149: error: -[SessioneTest.SalvataggiBuild38Test test_il_fronte_di_allora_prosegue_con_le_regole_con_cui_e_nato_senza_viveri_ne_mosse] : XCTAssertNil failed: "rientra"
+Test Case '-[SessioneTest.SalvataggiBuild38Test test_il_fronte_di_allora_prosegue_con_le_regole_con_cui_e_nato_senza_viveri_ne_mosse]' failed (0.188 seconds).
+Test Case '-[SessioneTest.SalvataggiBuild38Test test_la_fixture_e_scritta_dalla_build_38_coi_valori_0_21_0_e_la_seconda_edizione]' passed (0.016 seconds).
+Test Case '-[SessioneTest.SalvataggiBuild38Test test_senza_la_0_21_0_fra_le_compatibili_le_partite_della_build_38_sarebbero_rifiutate]' passed (0.037 seconds).
+/Users/lucascabini/Developer/WarSense/Codice/Tests/SessioneTest/SalvataggiBuild38Test.swift:90: error: -[SessioneTest.SalvataggiBuild38Test test_un_regno_e_un_fronte_della_build_38_si_riaprono_con_l_impronta_di_allora] : XCTAssertEqual failed: ("4c87d5c52fb58ffc92d97d3428b8abbd5186233895f6bc773981141f4771d22e") is not equal to ("e6c23b4b57d6fbc0cc5b64199381796823c0d818cf7fa5655aca5c0832ec990e") - il fronte rigiocato dal codice di oggi è quello lasciato, is
+Test Case '-[SessioneTest.SalvataggiBuild38Test test_un_regno_e_un_fronte_della_build_38_si_riaprono_con_l_impronta_di_allora]' failed (0.030 seconds).
+	 Executed 4 tests, with 6 failures (0 unexpected) in 0.271 (0.271) seconds
+	 Executed 4 tests, with 6 failures (0 unexpected) in 0.271 (0.271) seconds
+	 Executed 4 tests, with 6 failures (0 unexpected) in 0.271 (0.272) seconds

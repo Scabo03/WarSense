@@ -1,0 +1,12 @@
+# Ciò che le prove ospitate dei viveri e di S36i hanno letto e sentito (ViveriNellInterfacciaTest, 4 prove passate su 4;
+# xcodebuild test -only-testing:WarSenseTest/ViveriNellInterfacciaTest sul simulatore «WarSense iPhone Air», esito da xcresulttool).
+# Le frasi vengono da PuntoSegnali.annunciPronunciati e dalle etichette degli elementi, non dalla voce di VoiceOver.
+VIVERI battaglia dopo 12 giornate: «Battaglia su WarSense, 10 righe per 10 celle. Il campo è campo aperto» … «I tuoi combattono senza provviste, primo giorno: colpiscono meno e reggono meno»
+VIVERI destinazione: «riga 4, casella 5, acqua, strada battuta, raggiungibile in 2 giorni, oltre i rifornimenti, viveri per 10 giorni»
+VIVERI rientro: «riga 5, casella 5, strada battuta, raggiungibile in 1 giorno, di nuovo dentro i rifornimenti»
+VIVERI uscita: «Corvo è oltre la portata dei rifornimenti in riga 4, casella 5. Giorni di viveri: 9»; casella: «riga 4, casella 5, tuo Corvo, in attesa, viveri per 9 giorni, composta da 6 atomi di fanteria leggera, acqua, strada battuta»
+VIVERI avviso: «Corvo ha pochi viveri in riga 4, casella 5. Giorni di viveri: 2»; casella: «riga 4, casella 5, tuo Corvo, in attesa, viveri finiti, composta da 6 atomi di fanteria leggera, acqua, strada battuta»
+VIVERI finiti: «Corvo ha finito i viveri in riga 4, casella 5: è senza provviste»; casella: «riga 4, casella 5, tuo Corvo, in attesa, senza provviste, primo giorno, composta da 6 atomi di fanteria leggera, acqua, strada battuta»
+VIVERI raccolta: «Corvo ha raccolto viveri in riga 4, casella 5. Giorni di viveri: 3»; casella: «riga 4, casella 5, tuo Corvo, in attesa, viveri per 3 giorni, composta da 6 atomi di fanteria leggera, acqua, strada battuta»
+VIVERI registro: ["Giorno 1: Corvo oltre la portata dei rifornimenti in riga 4, casella 5. Giorni di viveri: 9", "Giorno 8: Corvo ha pochi viveri in riga 4, casella 5. Giorni di viveri: 2", "Giorno 11: Corvo ha finito i viveri in riga 4, casella 5", "Giorno 12: Corvo ha raccolto viveri in riga 4, casella 5. Giorni di viveri: 3"]
+S36I fronte aperto con le reclute: «riga 8, casella 5, tua Lince, in attesa, composta da 6 atomi di fanteria leggera, tuo quartier generale, strada battuta»

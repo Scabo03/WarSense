@@ -65,9 +65,16 @@ final class SalvataggiBuild33Test: XCTestCase {
     /// Alla build 38 (incarico 38) i valori sono alla 0.21.0, con la 0.20.0 della build 37 fra le compatibili:
     /// il mondo cambia il regno, e non le battaglie né le campagne in corso. Lo schema del regno sale a 5 (si
     /// veda `SalvataggioRegnoSchema4Test`).
-    func test_incarico_38_alla_build_38_i_valori_sono_0_21_0_e_gli_schemi_2_9_e_5() throws {
-        XCTAssertEqual(valori.versione, "0.21.0")
+    ///
+    /// Alla build 39 (incarico 39; RDA-228) i valori sono alla 0.22.0, con la 0.21.0 della build 38 fra le
+    /// compatibili: i viveri, la privazione in battaglia e le mosse dette col loro senso valgono per i fronti
+    /// che nascono da qui in poi, con la terza edizione delle regole; un regno, un fronte e una battaglia in
+    /// corso proseguono con le regole con cui sono nati. Gli schemi non cambiano: i campi nuovi sono facoltativi.
+    func test_incarico_39_alla_build_39_i_valori_sono_0_22_0_e_gli_schemi_2_9_e_5() throws {
+        XCTAssertEqual(valori.versione, "0.22.0")
         XCTAssertEqual(valori.versioneEffettiva, valori.versione, "la fabbrica coincide con le proprie impronte")
+        XCTAssertTrue(valori.versioniCompatibili.contains("0.21.0"), "la 0.21.0 della build 38 è fra le compatibili")
+        XCTAssertEqual(RegoleDiCampagna.edizioneCorrente, 3, "i fronti nuovi nascono con la terza edizione delle regole")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.20.0"), "la 0.20.0 della build 37 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.19.0"), "la 0.19.0 della build 36 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.18.0"), "la 0.18.0 della build 35 è fra le compatibili")

@@ -48,6 +48,19 @@ struct CostruttoreAnnunciCampagna {
                     if case .marcia(_, _, let g) = $0 { return g } else { return nil }
                 } ?? 1
                 parti.append(testi.frase("casella.disponibile", giorni).testo)
+                // I RIFORNIMENTI (01 §5.6.5; incarico 39): soltanto la destinazione che fa passare al gruppo la
+                // portata della propria catena lo dichiara, in coda al costo — chi ne esce sente i giorni di
+                // viveri che porta, chi vi rientra che è di nuovo rifornito. Le altre non dicono nulla.
+                if let gruppo = stato.gruppi[id] {
+                    switch motore.passaggioDellaCatena(di: gruppo, verso: casella, stato: stato) {
+                    case .esce(let viveri)?:
+                        parti.append(testi.termine("casella.oltre_i_rifornimenti").testo)
+                        parti.append(testi.frase("rifornimento.viveri", viveri).testo)
+                    case .rientra?:
+                        parti.append(testi.termine("casella.dentro_i_rifornimenti").testo)
+                    case nil: break
+                    }
+                }
             case .nonValido(let motivo): parti.append(testi.termine(motivo.rawValue).testo)
             }
         }

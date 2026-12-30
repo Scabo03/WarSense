@@ -546,6 +546,12 @@
 "campagna.rifornimento_ripreso.maschile_plurale.sintetico" = "%@ di nuovo riforniti";
 "campagna.rifornimento_ripreso.femminile_plurale.sintetico" = "%@ di nuovo rifornite";
 
+/* La privazione all'apertura della battaglia (01 §5.7, §5.8, §14.4; incarico 39): chi combatte senza provviste. */
+"battaglia.privazione.propria.primo" = "I tuoi combattono senza provviste, primo giorno: colpiscono meno e reggono meno";
+"battaglia.privazione.propria.secondo" = "I tuoi combattono senza provviste, secondo giorno: colpiscono molto meno e reggono molto meno";
+"battaglia.privazione.avversaria.primo" = "L'avversario combatte senza provviste, primo giorno: colpisce meno e regge meno";
+"battaglia.privazione.avversaria.secondo" = "L'avversario combatte senza provviste, secondo giorno: colpisce molto meno e regge molto meno";
+
 /* I viveri (01 §5.6.5; incarico 39): oltre la portata dei propri rifornimenti un gruppo vive di ciò che porta.
    Gli argomenti: il gruppo, i giorni di viveri, la riga, la casella. La forma sintetica tace il luogo. */
 "campagna.viveri.oltre_la_catena.maschile" = "%1$@ è oltre la portata dei rifornimenti in riga %3$d, casella %4$d. Giorni di viveri: %2$d";

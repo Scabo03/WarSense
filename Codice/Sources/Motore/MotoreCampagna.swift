@@ -430,14 +430,22 @@ public struct MotoreCampagna: Sendable {
         return nil
     }
 
-    /// I GIORNI DI VIVERI che il gruppo avrebbe arrivando in quella casella e chiudendovi la giornata, se la
-    /// casella è oltre la portata della sua catena; nullo se vi sarebbe rifornito, o se la campagna non ha
-    /// viveri. È ciò che la destinazione di una marcia dichiara prima della conferma (01 §5.6.3.5: il gioco
-    /// dichiara la conseguenza prima, e non la lascia scoprire dopo).
-    public func viveriArrivando(_ gruppo: Gruppo, in casella: Cella, stato: StatoCampagna) -> Int? {
-        guard let viveri = viveri(per: stato), !gruppo.esenteDalTaglio,
-              oltreLaCatena(casella, di: gruppo.parte, stato: stato) else { return nil }
-        return max(0, (gruppo.viveri ?? viveri.autonomia) - 1)
+    /// CIÒ CHE UNA MARCIA CAMBIA NEI RIFORNIMENTI DI UN GRUPPO (incarico 39): la casella di destinazione lo
+    /// dichiara prima della conferma, quando il gruppo passerebbe la portata della propria catena (01 §5.6.3.5:
+    /// il gioco dichiara la conseguenza prima, e non la lascia scoprire dopo). Chi ne esce porta i giorni di
+    /// viveri della sua autonomia; chi vi rientra è di nuovo rifornito. Nullo se la marcia non cambia nulla,
+    /// se il gruppo è un esploratore, o se la campagna non ha viveri.
+    public enum PassaggioDellaCatena: Hashable, Sendable {
+        case esce(giorniDiViveri: Int)
+        case rientra
+    }
+
+    public func passaggioDellaCatena(di gruppo: Gruppo, verso casella: Cella, stato: StatoCampagna) -> PassaggioDellaCatena? {
+        guard let viveri = viveri(per: stato), !gruppo.esenteDalTaglio else { return nil }
+        let ora = oltreLaCatena(gruppo, stato: stato)
+        let poi = oltreLaCatena(casella, di: gruppo.parte, stato: stato)
+        guard ora != poi else { return nil }
+        return poi ? .esce(giorniDiViveri: gruppo.viveri ?? viveri.autonomia) : .rientra
     }
 
     // MARK: - Conoscenza incompleta (01 §5.3)
