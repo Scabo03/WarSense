@@ -71,6 +71,42 @@ final class SchermataMappaCampagna: UIViewController {
         }
     }
 
+    /// IL PASSAGGIO DIRETTO A UN ALTRO FRONTE (02 §6.7, §7.3; incarico 39, chiude S36g): che cosa ne è stato.
+    enum PassaggioDiFronte: Equatable {
+        /// Si passa: chi tiene i fronti congeda questa mappa e apre quella dell'altro.
+        case passato
+        /// Questo è il solo fronte aperto.
+        case fronteUnico
+        /// Altri fronti sono aperti, e sono tutti bloccati dal calendario (01 §5.6.9.1).
+        case altriBloccati
+    }
+    /// Chi ha aperto la mappa da un regno lo dà: porta al fronte aperto SUCCESSIVO che non sia bloccato — nell'ordine
+    /// in cui i fronti si sono aperti, in giro; il precedente per chi scorre all'indietro —, senza passare dalla
+    /// schermata delle campagne. Le campagne di prova, che hanno un fronte solo fuori dal regno, non lo danno, e
+    /// la loro mappa non ha il rotore: un insieme che non può esistere non si offre a vuoto (02 §7.3).
+    var passaAlFronte: ((_ avanti: Bool) async -> PassaggioDiFronte)?
+    /// Vero mentre un passaggio è in corso: il rotore girato due volte di fila non ne avvia due.
+    private var passaggioInCorso = false
+
+    /// Avvia il passaggio al fronte successivo, e dichiara perché non avviene quando non avviene: senza, chi gira
+    /// il rotore non distinguerebbe un fronte unico da un guasto. Il rifiuto interrompe, come ogni esito chiesto.
+    private func passaAUnAltroFronte(avanti: Bool) {
+        guard let passaAlFronte, !passaggioInCorso else { return }
+        passaggioInCorso = true
+        Task {
+            let esito = await passaAlFronte(avanti)
+            passaggioInCorso = false
+            let chiave: String
+            switch esito {
+            case .passato: return
+            case .fronteUnico: chiave = "rotore.fronte_unico"
+            case .altriBloccati: chiave = "rotore.altri_fronti_bloccati"
+            }
+            partita.ambiente.segnali.annuncia(TestoLocalizzato(testo: testi.frase(chiave).testo, lingua: testi.lingua),
+                                              interrompente: true)
+        }
+    }
+
     /// Il blocco, detto a chi tenta un comando sul fronte bloccato: la ragione e il fronte rimasto indietro.
     private func annunciaIlBlocco() async {
         scarto = await scartoDelFronte?()
@@ -1062,6 +1098,16 @@ final class SchermataMappaCampagna: UIViewController {
                 return UIAccessibilityCustomRotorItemResult(targetElement: elemento, targetRange: nil)
             }
         }
+        // I FRONTI ATTIVI (02 §6.7, §7.3; incarico 39, chiude S36g): il rotore con cui si passa direttamente da un
+        // fronte all'altro. Non percorre caselle di questa mappa: ogni suo passo porta al fronte aperto successivo
+        // non bloccato, che è un'altra schermata e prende il fuoco alla propria comparsa. Qui non c'è dunque un
+        // elemento da restituire: si restituisce quello su cui il fuoco sta, perché VoiceOver non segnali la fine
+        // di un elenco mentre il passaggio avviene; e nulla quando si sa già che il fronte è il solo aperto.
+        let frontiAttivi = UIAccessibilityCustomRotor(name: testi.frase("rotore.fronti_attivi").testo) { [weak self] richiesta in
+            guard let self else { return nil }
+            self.passaAUnAltroFronte(avanti: richiesta.searchDirection == .next)
+            return self.scarto == nil ? nil : richiesta.currentItem
+        }
         // Gli insiemi di 02 §7.3 che questa unità realizza. Gli altri dipendono da
         // regole che non esistono ancora e non si offrono a vuoto.
         view.accessibilityCustomRotors = [
@@ -1083,7 +1129,7 @@ final class SchermataMappaCampagna: UIViewController {
                 self?.costruttore?.vista.caselleEsplorabili ?? [] },
             rotore("rotore.ricognizione_scadute") { [weak self] in
                 self?.costruttore?.vista.caselleRicognizioneScadute ?? [] },
-        ]
+        ] + (passaAlFronte == nil ? [] : [frontiAttivi])
     }
 
     // Attrezzi per le prove ospitate (05 §14.4).
@@ -1115,6 +1161,8 @@ final class SchermataMappaCampagna: UIViewController {
     func esciPerProva() { esci() }
     /// L'ultimo scarto dagli altri fronti che la mappa ha letto (incarico 38).
     var scartoPerProva: ScartoDelFronte? { scarto }
+    /// Vero mentre il passaggio a un altro fronte è in corso (incarico 39).
+    var passaggioInCorsoPerProva: Bool { passaggioInCorso }
     var motorePerProva: MotoreCampagna { partita.motore }
     /// Il colore di riempimento che la mappa disegna per una casella, letto dallo STESSO
     /// blocco che il disegno usa (`vistaMappa.coloreCasella`): la prova d'interfaccia verifica

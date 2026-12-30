@@ -377,6 +377,11 @@
 "rotore.formazioni_avversarie_note" = "Formazioni avversarie note";
 "rotore.caselle_esplorabili" = "Caselle da cui esplorare";
 "rotore.ricognizione_scadute" = "Informazioni di ricognizione scadute";
+/* Il rotore dei fronti attivi (02 §6.7, §7.3; incarico 39, chiude S36g): sulla mappa di un fronte del regno, porta
+   direttamente al fronte aperto successivo che non sia bloccato. Quando non c'è dove andare lo dice, col perché. */
+"rotore.fronti_attivi" = "Fronti attivi";
+"rotore.fronte_unico" = "Questo è il solo fronte aperto";
+"rotore.altri_fronti_bloccati" = "Nessun fronte in cui passare: ogni altro fronte aperto è bloccato";
 
 /* Nomi parlati delle mappe di prova. */
 "mappa.guado" = "Guado";
