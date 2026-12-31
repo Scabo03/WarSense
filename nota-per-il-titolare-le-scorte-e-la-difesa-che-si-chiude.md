@@ -14,6 +14,8 @@ Che cosa cambia per chi gioca.
 
 **Nella casella con due formazioni** gli uomini di chi gioca si sentono subito dopo il suo gruppo, e non più dopo l'avversario.
 
-**La difficoltà facile** è un poco più facile.
+**Alla fine di un fronte** si sente quante giornate è durato davvero: prima, per un fronte aperto a stagione avanzata, il numero era sbagliato.
+
+**La difficoltà facile** è più facile.
 
 **Le partite salvate si riaprono.**

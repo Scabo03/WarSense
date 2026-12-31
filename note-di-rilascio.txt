@@ -1,12 +1,14 @@
 Questa build corregge ciò che nella precedente si sentiva male, e porta le scorte.
 
-L'AVVERSARIO NON VA PIÙ AVANTI E INDIETRO. Una sua formazione poteva fare un passo avanti e uno indietro a ogni giornata, annunciato ogni volta. Ora chi non può raggiungere il bersaglio resta a tenerlo d'occhio, e chi è già tornato sui suoi passi non li ripete.
+L'AVVERSARIO NON VA PIÙ AVANTI E INDIETRO. Una sua formazione poteva fare un passo avanti e uno indietro a ogni giornata, annunciato ogni volta. Ora chi non può raggiungere il bersaglio resta a tenerlo d'occhio, e chi è tornato una volta sui suoi passi non lo rifà per dodici giornate.
 
 LE MOSSE DICONO IL VERSO QUANDO TI RIGUARDA. «Marcia sul tuo quartier generale» si sente soltanto di una formazione che entra o avanza nella tua metà della mappa; «si allontana», di una che arretra da lì. Le altre si muovono, e la frase dice dove sono.
 
-IL PRESIDIO ESCE. Se aspetti accanto al quartier generale avversario e finisci i viveri, chi lo presidia esce contro di te, anche se accanto hai un altro gruppo che ha di che vivere. Prima non usciva quasi mai. Le formazioni avversarie che non combattono lasciano la casella in cui entri.
+IL PRESIDIO ESCE. Se aspetti accanto al quartier generale avversario e finisci i viveri, chi lo presidia esce contro di te, anche se accanto hai un altro gruppo che ha di che vivere; e se vicino c'è un'altra sua formazione, può colpirti lei. Prima accadeva di rado. Le formazioni avversarie che non combattono lasciano la casella in cui entri.
 
-LA DIFESA VINTA SI CHIUDE. Quando respingi un contrattacco e all'avversario resta sul fronte la sola guardia del suo campo, richiama l'esercito: il fronte è tuo e il territorio resta tuo. Prima il fronte restava aperto, e vuoto, fino all'inverno.
+LA DIFESA VINTA SI CHIUDE. Quando respingi un contrattacco e all'avversario non resta più un esercito, ma la guardia del suo campo o poco di più, lo richiama: il fronte è tuo e il territorio resta tuo. Prima il fronte restava aperto, e vuoto, fino all'inverno.
+
+LA DURATA DI UN FRONTE. Alla sua conclusione si sentono le giornate che è durato davvero. Prima, per un fronte aperto a stagione avanzata, si sentiva il giorno dell'anno in cui finiva.
 
 LA CASELLA CON DUE FORMAZIONI. Gli atomi del tuo gruppo si sentono subito dopo il tuo gruppo, e la formazione avversaria viene dopo.
 
@@ -14,7 +16,7 @@ LE SCORTE. In patria, fuori dall'inverno, c'è un comando nuovo dopo Campagne: C
 
 GLI UFFICIALI SI RITIRANO. Chi comanda l'avversario non combatte più sempre quasi fino all'ultimo: il prudente si ritira prima dell'intraprendente, e questo prima dell'irruente. Chi si ritira torna sulla mappa con ciò che gli resta, e puoi doverlo battere di nuovo.
 
-LA DIFFICOLTÀ FACILE è un poco più facile: il regno avversario riceve settanta centesimi della sua rendita invece di ottanta.
+LA DIFFICOLTÀ FACILE è un poco più facile: il regno avversario riceve settanta centesimi della sua rendita invece di ottanta, e nel primo inverno non riesce a pagare tutta la sua riserva.
 
 LE PARTITE SALVATE si riaprono. Un fronte cominciato con la build precedente prosegue con le regole di allora per i viveri, le mosse e la fine della difesa; i fronti che apri da adesso hanno quelle nuove.
 
