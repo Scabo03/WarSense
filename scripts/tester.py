@@ -421,7 +421,13 @@ def marcia(casella, meta_di, voci, ultimo, giorno):
     s = sentito(e)
     CONTI["ordini"] += 1
     CONTI["marce"] += 1
-    diario("marcia", giorno=giorno, da=casella, verso=scelta, giorni=raggiungibili[scelta], sentito=s[:400])
+    # L'etichetta della casella scelta, com'era durante la designazione: è ciò che VoiceOver legge a chi vi porta
+    # il fuoco prima di confermare, e porta la nota dei rifornimenti quando la marcia ne passa la portata
+    # (02 §6.5.10.1; incarico 39).
+    diario("marcia", giorno=giorno, da=casella, verso=scelta, giorni=raggiungibili[scelta], sentito=s[:400],
+           destinazione_letta=lette[scelta][:300])
+    if "oltre i rifornimenti" in lette[scelta] or "dentro i rifornimenti" in lette[scelta]:
+        CONTI["destinazioni_coi_rifornimenti_lette"] += 1
     if "quartier generale avversario" in lette.get(scelta, ""):
         CONTI["marce_sul_quartier_generale_avversario"] += 1
     # La conferma a voce («… marcia verso …») arriva dopo che VoiceOver ha letto la casella su cui il doppio tocco

@@ -1,5 +1,6 @@
 == iphone/assalto-sul-guado-e-un-altro-fronte-dopo ==
-diario: 240 righe, dalle 01:21:04 alle 02:30:05; partita finita dal tester: NO (diario interrotto, o partita in corso)
+lancio: 2026-12-31 02:32:10 tester «assalto-sul-guado-e-un-altro-fronte-dopo» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=2 primo_fronte=guado modo=assalto secondo_fronte=dopo difficolta=media»: avvio 54 s, partita 4246 s, chiusura 25 s (date +%s); VoiceOver spento: sì
+diario: 245 righe, dalle 01:21:04 alle 02:31:45; partita finita dal tester: sì
 [01:21:04] «Nuovo regno» chiede la difficoltà; sentito: WarSense | Con quale difficoltà? | Con quale difficoltà?
       voce: Difficoltà facile: il regno avversario riceve 80 centesimi della rendita dei suoi territori
       voce: Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori
@@ -79,6 +80,7 @@ diario: 240 righe, dalle 01:21:04 alle 02:30:05; partita finita dal tester: NO (
 [02:27:36] anno 2: in patria: «Torna in patria | Attendi l'inverno | Campagne | Torna in patria Button | Attendi l'inverno Button | Campagne»; data: Anno 2, primavera; fronti: Nessun fronte aperto: uno concluso quest'anno
 [02:28:24] anno 2: l'inverno: «Comincia l'inverno dell'anno 2. Entrate: monete di bronzo 245, uomini 29, metalli 37, materiale da costruzione 37, animali 15. Mantenimento dell'esercito: monete di bronzo 19. | Anno 2, inverno, schermata 1 di 4 | Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte dell'istmo, per voci corse: fra 32 e 48. Sul fronte della pianura lunga, per voci corse: fra 16 e 32. Sul fronte della selva, per notizie incerte: fra 12 e 24. Sul fronte della capitale, per voci corse: fra 32 e 48. In riserva, per voci corse: fra 16 e 32.»
       territori in patria: ['Territori presi: territorio del guado']; riserve: ['monete di bronzo: 249', 'uomini: 32', 'metalli: 41', 'materiale da costruzione: 41', 'animali: 16']
+[02:31:44] anno 3: la primavera: «Comincia la primavera dell'anno 3. Il riporto ha tolto: uomini 4, metalli 7, materiale da costruzione 38, animali 3. Reclute dell'inverno. Volpe, 8 atomi di fanteria pesante, 6 atomi di fanteria leggera: al fronte in primavera. Ariete, 12 atomi di cavalleria manovrata: al fronte in estate. | Anno 3, primavera | Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte dell'istmo, per notizie attendibili: fra 32 e 40; le formazioni armate sono fra 1 e 3. Sul fronte della pianura lunga, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3. Sul fronte della selva, per notizie precise: fra 18 e 24; le formazioni armate sono 1 o 2. Sul fronte della capitale, per notizie attendibili: fra 32 e 40; le formazioni armate sono fra 1 e 3. In riserva, per notizie attendibili: fra 32 e 40; le formazioni armate sono fra 1 e 3.»
 
 ciò che la build 39 fa sentire di nuovo, cercato in ogni testo del diario:
      5 righe — viveri: l'uscita dalla portata dei rifornimenti; la prima [01:26:57] anno 1, riga «giornata_chiusa»: «Lupo è oltre la portata dei rifornimenti in riga 4, casella 5. Giorni di viveri: 9»
@@ -93,20 +95,20 @@ ciò che la build 39 fa sentire di nuovo, cercato in ogni testo del diario:
      0 righe — privazione: una formazione avversaria osservata senza provviste: NON SENTITO in questa partita
      0 righe — privazione in battaglia: i propri: NON SENTITO in questa partita
      0 righe — privazione in battaglia: l'avversario: NON SENTITO in questa partita
-    14 righe — ufficiale: la presentazione prima della battaglia; la prima [01:22:58] anno 1, riga «campagna_aperta»: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l'avversario Ardan, ufficiale intraprendente»
+     5 righe — ufficiale: la presentazione prima della battaglia; la prima [01:30:26] anno 1, riga «battaglia_aperta»: «Comanda l'avversario Ardan, ufficiale intraprendente. È la prima battaglia su questo fronte»
      0 righe — ufficiale: fa uscire una formazione dal suo quartier generale: NON SENTITO in questa partita
      0 righe — ufficiale: riporta una formazione al suo quartier generale: NON SENTITO in questa partita
      2 righe — ufficiale: fa marciare una formazione sul tuo quartier generale; la prima [01:28:41] anno 1, riga «giornata_chiusa»: «Ardan fa marciare una formazione sul tuo quartier generale: è in riga 3, casella 4»
      1 righe — ufficiale: allontana una formazione dal tuo quartier generale; la prima [01:30:15] anno 1, riga «giornata_chiusa»: «Ardan allontana una formazione dal tuo quartier generale: è in riga 3, casella 4»
      1 righe — ufficiale: muove una formazione che non è più in vista; la prima [02:20:42] anno 2, riga «giornata_chiusa»: «Odran muove una formazione da riga 3, casella 4: non è più in vista»
      0 righe — mossa senza ufficiale nominato: NON SENTITO in questa partita
-     1 righe — rotore dei fronti attivi; la prima [01:22:58] anno 1, riga «campagna_aperta»: «riga 7, casella 5, tuo Lupo, in attesa, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, strada battuta»
+     1 righe — VoiceOver offre il rotore «Fronti attivi» sulla mappa; la prima [01:22:58] anno 1, riga «campagna_aperta»: «Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
 
 battaglie combattute: 3 perse, 2 vinte
 ciò che le chiusure di giornata hanno fatto sentire, per specie:
     42 × giornata conclusa, comincia il giorno seguente
     40 × un proprio gruppo è arrivato
-     9 × arrivi di notizie annunciati
+    10 × arrivi di notizie annunciati
      5 × un proprio gruppo esce dalla portata dei rifornimenti
      5 × battaglia in sospeso
      3 × formazione avversaria avvistata
@@ -114,4 +116,4 @@ ciò che le chiusure di giornata hanno fatto sentire, per specie:
      1 × mossa: una formazione avversaria si allontana dal tuo quartier generale
      1 × mossa: una formazione avversaria non è più in vista
      1 × un proprio gruppo ha pochi viveri
-i conti del tester: {"addestramenti_ordinati": 1, "anni_cominciati": 1, "anni_finiti": 1, "arrivi_di_notizie": 5, "arrivi_sentiti": 25, "attacchi": 8, "attese_senza_una_via": 5, "attivazioni": 756, "attivazioni_rapide": 756, "avvistamenti_sentiti": 2, "battaglie": 4, "battaglie_vinte": 2, "campagne_perdute": 1, "campagne_vinte": 1, "comandi_al_pilota": 1652, "destinazioni": 1, "esplorazioni": 25, "fronti_aperti": 2, "giornate": 26, "giornate_con_ordini": 26, "imboscate_sentite": 2, "leve_ordinate": 4, "marce": 30, "marce_confermate_a_voce": 7, "marce_sul_quartier_generale_avversario": 4, "mosse_dell_ufficiale_sentite": 3, "notizie_annunciate": 5, "ordini": 74, "passi_di_lato": 1, "rientri_in_patria_sentiti": 1, "riordini": 2, "schieramenti": 12, "secondi_fronti_aperti": 1, "territori_annunciati_propri": 1, "territori_non_presi": 1, "territori_presi": 1, "turni_di_battaglia": 68, "visite_alle_campagne": 1}
+i conti del tester: {"addestramenti_ordinati": 1, "anni_cominciati": 2, "anni_finiti": 2, "arrivi_di_notizie": 10, "arrivi_sentiti": 35, "attacchi": 12, "attese_senza_una_via": 5, "attivazioni": 917, "attivazioni_rapide": 917, "avvistamenti_sentiti": 3, "battaglie": 5, "battaglie_vinte": 2, "campagne_perdute": 2, "campagne_vinte": 1, "comandi_al_pilota": 2026, "destinazioni": 1, "esplorazioni": 41, "fronti_aperti": 3, "giornate": 42, "giornate_con_ordini": 42, "imboscate_sentite": 3, "leve_confermate_dalle_sole_riserve": 1, "leve_ordinate": 8, "mantenimenti_ordinati": 1, "marce": 40, "marce_confermate_a_voce": 8, "marce_sul_quartier_generale_avversario": 5, "mosse_dell_ufficiale_sentite": 4, "notizie_annunciate": 10, "ordini": 100, "passi_di_lato": 1, "rientri_in_patria_sentiti": 1, "riordini": 3, "schieramenti": 15, "secondi": 4245, "secondi_fronti_aperti": 1, "territori_annunciati_propri": 1, "territori_non_presi": 2, "territori_presi": 1, "turni_di_battaglia": 78, "visite_alle_campagne": 2}

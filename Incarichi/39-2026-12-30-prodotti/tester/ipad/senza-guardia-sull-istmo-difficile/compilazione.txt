@@ -1,0 +1,12 @@
+commit 7fd924c, ramo incarico-39, righe di «git status --short»: 8, compilato in 5 s (date +%s) il 2026-12-31 03:12:23
+«git status --short» al momento della copia:
+ M Incarichi/39-2026-12-30-prodotti/tester/ipad/contrattacco-preparato-e-difesa/diario.jsonl
+ M Incarichi/39-2026-12-30-prodotti/tester/ipad/contrattacco-preparato-e-difesa/tester.log
+ M Incarichi/39-2026-12-30-prodotti/tester/iphone/assalto-sul-guado-e-un-altro-fronte-dopo/sintesi.txt
+ M scripts/tester.py
+?? Incarichi/39-2026-12-30-prodotti/tester/ipad/contrattacco-preparato-e-difesa/pilota.txt
+?? Incarichi/39-2026-12-30-prodotti/tester/ipad/contrattacco-preparato-e-difesa/schermate/
+?? Incarichi/39-2026-12-30-prodotti/tester/ipad/contrattacco-preparato-e-difesa/tempi.txt
+?? Incarichi/39-2026-12-30-prodotti/tester/iphone/attesa-sulla-pianura-lunga/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 47fd42c61ccd184df37f1a95a48b3b548573df0902b178cc46197d7bbfb47230
+Xcode 27.3 Build version 27C47 

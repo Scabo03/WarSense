@@ -1,0 +1,1 @@
+2026-12-31 03:11:59 tester «contrattacco-preparato-e-difesa» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=guado modo=assalto difficolta=media»: avvio 69 s, partita 6504 s, chiusura 25 s (date +%s); VoiceOver spento: sì

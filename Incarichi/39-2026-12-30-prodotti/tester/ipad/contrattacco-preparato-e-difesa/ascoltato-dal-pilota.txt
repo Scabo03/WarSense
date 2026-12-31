@@ -1,0 +1,30 @@
+Ciò che VoiceOver ha pronunciato, dal registro del pilota (2733 comandi): le frasi nuove della build 39.
+Prodotto da ascoltato-dal-pilota.py. I numeri sono le voci del campo «ascoltate» in cui la frase compare: la stessa
+pronuncia compare in più comandi consecutivi, sicché il numero dice SE è stata detta, non quante volte.
+
+    0 × l'uscita dalla portata dei rifornimenti: NON PRONUNCIATO in questa partita
+    0 × i pochi viveri: NON PRONUNCIATO in questa partita
+    0 × i viveri finiti: NON PRONUNCIATO in questa partita
+    0 × la raccolta: NON PRONUNCIATO in questa partita
+    0 × la casella di un proprio gruppo coi giorni di viveri: NON PRONUNCIATO in questa partita
+    0 × la casella di un proprio gruppo coi viveri finiti: NON PRONUNCIATO in questa partita
+    0 × la destinazione oltre i rifornimenti: NON PRONUNCIATO in questa partita
+    0 × la destinazione di nuovo dentro i rifornimenti: NON PRONUNCIATO in questa partita
+    2 × un proprio gruppo senza provviste
+          comando 684: «riga 8, casella 6, tuo Lupo, in attesa, senza provviste, primo giorno, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+          comando 684: «riga 8, casella 6, tuo Lupo, in attesa, senza provviste, primo g»
+    0 × un proprio gruppo in sosta di rifornimento: NON PRONUNCIATO in questa partita
+    0 × una formazione avversaria senza provviste: NON PRONUNCIATO in questa partita
+    0 × la privazione in battaglia, i propri: NON PRONUNCIATO in questa partita
+    0 × la privazione in battaglia, l'avversario: NON PRONUNCIATO in questa partita
+   12 × la presentazione dell'ufficiale prima della battaglia
+          comando 496: «Comanda l'avversario Karsa, ufficiale irruente. È la prima batta»
+          comando 690: «Comanda l'avversario Karsa, ufficiale irruente. Su questo fronte»
+    0 × mossa: esce dal suo quartier generale: NON PRONUNCIATO in questa partita
+    0 × mossa: torna al suo quartier generale: NON PRONUNCIATO in questa partita
+    4 × mossa: marcia sul tuo quartier generale
+          comando 397: «Karsa fa marciare una formazione sul tuo quartier generale: è in»
+    1 × mossa: si allontana dal tuo quartier generale
+          comando 428: «Karsa allontana una formazione dal tuo quartier generale: è in r»
+    0 × mossa: non è più in vista: NON PRONUNCIATO in questa partita
+    0 × il richiamo impedito: NON PRONUNCIATO in questa partita

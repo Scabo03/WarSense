@@ -1,0 +1,36 @@
+Ciò che VoiceOver ha pronunciato, dal registro del pilota (2033 comandi): le frasi nuove della build 39.
+Prodotto da ascoltato-dal-pilota.py. I numeri sono le voci del campo «ascoltate» in cui la frase compare: la stessa
+pronuncia compare in più comandi consecutivi, sicché il numero dice SE è stata detta, non quante volte.
+
+    5 × l'uscita dalla portata dei rifornimenti
+          comando 113: «Lupo è oltre la portata dei rifornimenti in riga 4, casella 5. G»
+          comando 171: «Falco è oltre la portata dei rifornimenti in riga 4, casella 5. »
+          comando 1215: «Falco è oltre la portata dei rifornimenti in riga 3, casella 3. »
+    1 × i pochi viveri
+          comando 1792: «Lince ha pochi viveri in riga 1, casella 6. Giorni di viveri: 2»
+    0 × i viveri finiti: NON PRONUNCIATO in questa partita
+    0 × la raccolta: NON PRONUNCIATO in questa partita
+   76 × la casella di un proprio gruppo coi giorni di viveri
+          comando 118: «riga 4, casella 5, tuo Lupo, in attesa, viveri per 9 giorni, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, acqua, strada battuta, non adiacente Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+          comando 119: «riga 4, casella 5, tuo Lupo, in attesa, viveri per 9 giorni, com»
+          comando 135: «riga 3, casella 5, tuo Lupo, in attesa, viveri per 8 giorni, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, strada battuta, non adiacente Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+    0 × la casella di un proprio gruppo coi viveri finiti: NON PRONUNCIATO in questa partita
+    0 × la destinazione oltre i rifornimenti: NON PRONUNCIATO in questa partita
+    0 × la destinazione di nuovo dentro i rifornimenti: NON PRONUNCIATO in questa partita
+    0 × un proprio gruppo senza provviste: NON PRONUNCIATO in questa partita
+    0 × un proprio gruppo in sosta di rifornimento: NON PRONUNCIATO in questa partita
+    0 × una formazione avversaria senza provviste: NON PRONUNCIATO in questa partita
+    0 × la privazione in battaglia, i propri: NON PRONUNCIATO in questa partita
+    0 × la privazione in battaglia, l'avversario: NON PRONUNCIATO in questa partita
+   37 × la presentazione dell'ufficiale prima della battaglia
+          comando 177: «Comanda l'avversario Ardan, ufficiale intraprendente. È la prima»
+          comando 459: «Comanda l'avversario Ardan, ufficiale intraprendente. Su questo »
+          comando 1259: «Comanda l'avversario Velko, ufficiale prudente. È la prima batta»
+    0 × mossa: esce dal suo quartier generale: NON PRONUNCIATO in questa partita
+    0 × mossa: torna al suo quartier generale: NON PRONUNCIATO in questa partita
+    2 × mossa: marcia sul tuo quartier generale
+          comando 147: «Ardan fa marciare una formazione sul tuo quartier generale: è in»
+    1 × mossa: si allontana dal tuo quartier generale
+          comando 171: «Ardan allontana una formazione dal tuo quartier generale: è in r»
+    0 × mossa: non è più in vista: NON PRONUNCIATO in questa partita
+    0 × il richiamo impedito: NON PRONUNCIATO in questa partita
