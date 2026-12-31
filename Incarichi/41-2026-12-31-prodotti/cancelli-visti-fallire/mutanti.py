@@ -14,6 +14,7 @@ M = [
  ('due-leve-uguali-dette-come-due', G+'SignificatiRegno.swift', 'let chiave = [voce.reparto.archetipo, voce.reparto.miglioramento ?? "", voce.stato]', 'let chiave = [voce.reparto.archetipo, voce.reparto.miglioramento ?? "", voce.stato, String(posto)]', 'CioCheSiSenteDallaBuild41Test/test_S38g'),
  ('nascosto-dal-giorno-stesso', S+'MotoreCampagna.swift', 'g.nascostoDal.map { $0 < stato.giorno } ?? false', 'g.nascostoDal != nil', 'QuintaEdizioneTest'),
  ('l-agguato-non-si-perde', S+'MotoreCampagna.swift', 'if !g.ordineImboscata { stato.gruppi[id]!.nascostoDal = nil }', '', 'QuintaEdizioneTest|InvariantiCampagnaTest'),
+ ('chi-e-in-agguato-si-rialza-appena-perde-di-vista', S+'StrategaDiFronte.swift', '|| (gruppo.nascostoDal != nil && s.ricordate', '|| (false && s.ricordate', 'QuintaEdizioneTest'),
  ('piove-senza-previsione', S+'Meteo.swift', 'case nil: piove = false', 'case nil: piove = tratto < 100', 'MeteoTest'),
  ('la-pioggia-non-rallenta', S+'MotoreCampagna.swift', 'if stato.meteo?.piove == true { return valoriCampagna.marciaSottoLaPioggia }', '', 'MeteoTest'),
  ('i-feriti-sui-fronti-della-build-40', S+'MotoreCampagna.swift', 'guard stato.quintaEdizione, let quota = valoriCampagna.feriti?.quotaDeiPerduti', 'guard let quota = valoriCampagna.feriti?.quotaDeiPerduti', 'FeritiTest|SalvataggiBuild40Test'),

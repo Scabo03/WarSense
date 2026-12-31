@@ -162,7 +162,11 @@ public struct StrategaDiFronte: Sendable {
             // (01 §5.6.4.4; incarico 41).
             if vista.forzaLaMarcia, gruppo.turniMarciaForzata > 0,
                !minacce.contains(where: { griglia.distanza($0, gruppo.posizione) <= 2 }) { return .riposo(gruppo: gruppo.id) }
+            // Chi è già in agguato vi resta anche se perde di vista chi aveva accanto, finché se ne ricorda: rialzarsi
+            // appena l'altro si nasconde dava ogni giorno l'annuncio opposto (incarico 41; RDA-248). `nascostoDal`
+            // esiste soltanto dalla quinta edizione delle regole: prima la scelta è quella di allora.
             let accanto = vista.formazioniGiocatoreNote.contains { griglia.distanza($0, gruppo.posizione) == 1 }
+                || (gruppo.nascostoDal != nil && s.ricordate.keys.contains { griglia.distanza($0, gruppo.posizione) == 1 })
             return accanto && s.ufficiale.propensioneImboscata >= s.valori.sogliaImboscata
                 ? .imboscata(gruppo: gruppo.id) : .presidio(gruppo: gruppo.id)
         }

@@ -2390,3 +2390,11 @@ Le tre voci che aprono un fronte solo fuori dal regno dicono «Nuovo fronte di p
 
 **Le quattro chiusure non sentite erano dette.** Il pilota, quando VoiceOver legge una frase più lunga di 64 caratteri, la copia; su iPad la copia dura di solito un secondo e mezzo, a volte sei, e in quel tempo il pilota non ascolta. In quelle quattro è durata sei secondi, e ha coperto l'istante in cui la partita strumentata, con la stessa sequenza, dice «Giornata conclusa».
 
+### RDA-248 — Chi è in agguato vi resta finché si ricorda di chi aveva accanto (incide sullo stratega; P §5.3, §7.4; RDA-239; incarico 41)
+
+**Accertato.** Nella partita in cui il tester aspetta accanto al quartier generale avversario alternando agguato, riposo e raccolta, il presidio si nascondeva un giorno e il giorno dopo si rialzava: «si è nascosta: non la vedi più», «Formazione avversaria avvistata», tredici annunci in tredici giornate fra la 6 e la 39. Lo stratega si apposta se VEDE una formazione accanto; con RDA-239 chi si apposta non si vede più, e allora presidiava. È una reazione, non un'oscillazione, ma è sciocca: chi ha appena visto qualcuno alla porta e non lo vede più non si alza.
+
+**La scelta.** Chi è già in agguato vi resta finché nella memoria dello stratega c'è una formazione accanto a lui. Chi non lo è continua ad appostarsi soltanto per chi vede. Vale dalla quinta edizione, che è la prima in cui l'agguato dura.
+
+**La misura** (`prova.py`, 200 semi, contro la linea di base): il metodico da 64,6 e 24,8 a 64,8 e 24,6 per cento di campagne vinte e perse, il manovriero da 72,8 e 20,0 a 72,7 e 20,2, il principiante e l'attendista identici. Cambia ciò che si sente, non chi vince.
+

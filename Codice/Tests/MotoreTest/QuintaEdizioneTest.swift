@@ -150,6 +150,32 @@ final class QuintaEdizioneTest: XCTestCase {
 
     // MARK: - Lo scatto
 
+    /// Il caso della partita d'attesa sull'istmo (incarico 41; RDA-248): chi assedia alterna l'agguato e un ordine che lo
+    /// lascia vedere. Il presidio che si è appostato vi resta, perché si ricorda chi aveva accanto: prima si rialzava
+    /// ogni volta che lo perdeva di vista, e ogni giornata si sentiva l'annuncio opposto a quello di ieri.
+    func test_chi_si_e_appostato_vi_resta_finche_si_ricorda_chi_aveva_accanto() throws {
+        let accanto = Cella(riga: 2, colonna: 4)
+        // Velko, prudente, è l'ufficiale di quella partita, ed è incline all'agguato.
+        var stato = try guado([gruppo(accanto, [12, 12])], [gruppo(suo, [12])], ufficiale: "velko")
+        let io = try id(stato, accanto, .giocatore), lui = try id(stato, suo, .avversario)
+        func suoOrdine() throws -> ComandoCampagna {
+            let vista = motore.vistaAvversario(stato: stato)
+            return StrategaDiFronte().comando(per: stato.gruppi[lui]!, vista: vista, stratega: try XCTUnwrap(vista.stratega))
+        }
+        var detti: [EventoCampagna] = []
+        for giro in 0..<6 {
+            let mio: ComandoCampagna = giro.isMultiple(of: 2) ? .imboscata(gruppo: io) : .presidio(gruppo: io)
+            XCTAssertEqual(try suoOrdine(), .imboscata(gruppo: lui), "giornata \(stato.giorno)")
+            detti += motore.proiettaPerIlGiocatore(giornata([(mio, .giocatore), (try suoOrdine(), .avversario)], &stato), stato: stato)
+        }
+        XCTAssertEqual(detti.filter { $0 == .formazioneAvversariaNascosta(casella: suo) }.count, 1, "si è nascosto una volta")
+        XCTAssertFalse(detti.contains(.formazioneAvversariaAvvistata(casella: suo)), "e non è più ricomparso")
+        // Chi non è in agguato non vi si mette per un ricordo: conta chi vede.
+        stato.gruppi[lui]!.nascostoDal = nil
+        stato.gruppi[io]!.posizione = Cella(riga: 6, colonna: 5)
+        XCTAssertEqual(try suoOrdine(), .presidio(gruppo: lui))
+    }
+
     /// L'agguato coglie di sorpresa chi non poteva vederlo: chi entra in una casella dove l'altro si è appostato
     /// OGGI lo vedeva stamattina, e lo scontro è quello ordinario. Vale per le due parti.
     func test_l_agguato_scatta_soltanto_su_chi_non_poteva_vederlo() throws {
