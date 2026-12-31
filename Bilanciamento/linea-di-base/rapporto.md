@@ -1,6 +1,6 @@
 # Rapporto di bilanciamento
 
-Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `4eea564`, valori 0.23.0, modalità a sciami. Piano: 12 profili per 200 semi per 10 anni nel tronco, 24 bivi; 16500 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
+Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `6c3c6b5`, valori 0.23.0, modalità a sciami. Piano: 12 profili per 200 semi per 10 anni nel tronco, 24 bivi; 16900 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
 
 Una «campagna» è un fronte dell'anno che si è combattuto: quelli che il giocatore apre e quelli in cui difende un territorio preso. Le percentuali delle campagne sono sul loro numero; quelle delle battaglie sulle battaglie concluse. «Decise» sono le campagne finite per presa, per annientamento o perché l'avversario ha ritirato un contrattacco battuto; «richiamo» è la ritirata del giocatore. Le giornate di una campagna vanno da quella con cui il fronte si apre a quella in cui si conclude. Le forze sono in atomi delle formazioni armate, le unità sono le formazioni armate.
 
@@ -13,7 +13,7 @@ Una «campagna» è un fronte dell'anno che si è combattuto: quelli che il gioc
 | attendista | 2018 | 2,6 | 88,3 | 9,1 | 0 | 0 | 24,5 | 28 | 26 | 0 |
 | difensore | 2000 | 0 | 2 | 98 | 0 | 0 | 2 | 90 | 20 | 0 |
 | aggiratore | 2998 | 53,3 | 40,8 | 5,9 | 0 | 30,3 | 5,7 | 18 | 17 | 0 |
-| prudente | 2214 | 44 | 18,1 | 6,3 | 31,6 | 21 | 14,8 | 22 | 21 | 0 |
+| prudente | 2161 | 46,8 | 21,1 | 7,4 | 24,7 | 24,1 | 17,7 | 23 | 23 | 0 |
 | manovriero | 2035 | 67,5 | 22,2 | 10,3 | 0 | 40,5 | 7,6 | 20 | 19 | 0 |
 | principiante | 2574 | 43,4 | 55,3 | 1,3 | 0 | 23,6 | 25,6 | 24 | 24 | 0 |
 | distratto | 2319 | 56,7 | 32,6 | 10,7 | 0 | 32,1 | 16,7 | 24 | 23 | 0 |
@@ -32,7 +32,7 @@ I fronti dell'anno sono quelli che il giocatore apre e quelli che l'avversario a
 | attendista | 1,01 | 0,9 | 28 | 1999 | 2,6 | 0 | 0,9 | 10,5 | 0 | 1,23 | 3,1 | 0 | 0,5 | 10 |
 | difensore | 1 | 0 | 90 | 2000 | 0 | 0 | 0 | – | – | – | 0 | 0 | 0 | – |
 | aggiratore | 1,87 | 87,6 | 27 | 2310 | 44,5 | 0 | 43 | 82,7 | 0 | 1,14 | 64,2 | 5 | 89 | 8 |
-| prudente | 1,16 | 15,9 | 23 | 1910 | 47,2 | 0 | 15,9 | 24,3 | 22,7 | 0,14 | 57,7 | 4 | 46 | 9 |
+| prudente | 1,17 | 16,8 | 25 | 1850 | 51,3 | 0 | 16,8 | 20,3 | 19,6 | 0,15 | 51,8 | 5 | 57 | 9 |
 | manovriero | 1,45 | 42,6 | 35 | 1633 | 63,3 | 0 | 28,7 | 84,8 | 0 | 1,415 | 59,2 | 5 | 95,5 | 7 |
 | principiante | 1,34 | 34,3 | 30 | 1883 | 38,7 | 0 | 36 | 56,4 | 0 | 1,36 | 65 | 2 | 25 | 9 |
 | distratto | 1,4 | 41,3 | 43 | 1821 | 56,3 | 0 | 30 | 59,2 | 0 | 1,29 | 72 | 5 | 76 | 8 |
@@ -49,7 +49,7 @@ I fronti dell'anno sono quelli che il giocatore apre e quelli che l'avversario a
 | attendista | 2,66 | 11,1 | 11,6 | 0,6 | 94,5 | 4 | 0,1 | 0 | 0 | 11 | 9,99 | 8,51 |
 | difensore | 0,22 | 80 | 90,9 | 0 | 100 | 0 | 0 | 0 | 0 | 15 | 15,55 | 17,36 |
 | aggiratore | 3,33 | 1,2 | 34,4 | 87,2 | 4,3 | 128 | 2,4 | 0 | 0 | 12 | 10,05 | 10,29 |
-| prudente | 2,62 | 3,8 | 28,5 | 74,3 | 19,6 | 71 | 1,4 | 0 | 0 | 11 | 10,38 | 9,98 |
+| prudente | 2,62 | 4,3 | 29,9 | 80,4 | 13,2 | 65 | 1,3 | 0 | 0 | 11 | 10,42 | 10,19 |
 | manovriero | 2,67 | 5,3 | 56,6 | 78,8 | 7,9 | 49 | 1,3 | 0 | 0 | 14 | 12,24 | 13,25 |
 | principiante | 4,28 | 4,3 | 14,8 | 72,7 | 22,4 | 123 | 1,5 | 0 | 0 | 10 | 7,82 | 6,87 |
 | distratto | 3,24 | 9 | 33,4 | 69,8 | 19,7 | 134 | 2,5 | 0 | 0 | 11 | 9,48 | 10,19 |
@@ -66,7 +66,7 @@ I fronti dell'anno sono quelli che il giocatore apre e quelli che l'avversario a
 | attendista | 0 | 0 | 25 | 0 | 34,77 | 20,68 | 547 | 27,1 | 0,2 | 13,9 | 19,16 |
 | difensore | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | – | – | 0,74 |
 | aggiratore | 0 | 3 | 9,1 | 0,7 | 19,2 | 1,71 | 0 | 0 | – | – | 4,25 |
-| prudente | 0 | 10 | 15,9 | 2 | 17,46 | 2,97 | 0 | 0 | – | – | 4,56 |
+| prudente | 0 | 5 | 18,4 | 1,5 | 17,73 | 2,91 | 0 | 0 | – | – | 4,88 |
 | manovriero | 0 | 3 | 10,2 | 11,1 | 12,03 | 1,72 | 0 | 0 | – | – | 5,11 |
 | principiante | 0 | 9 | 27,7 | 0 | 23,03 | 4,32 | 0 | 0 | – | – | 7,31 |
 | distratto | 0 | 14 | 18,4 | 1,9 | 16,19 | 2,83 | 2 | 0,1 | 0 | 0 | 6,45 |
@@ -87,7 +87,7 @@ Che cosa decide chi presidia il quartier generale avversario in ogni giornata in
 | attendista | 38158 | 0 | 0,4 | 11,4 | 11,3 | 0 | 0 | 77 | 23018 | 9,6 | 0 | 1 | 0 | 1 |
 | difensore | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 88040 | 19,6 | 0 | 0 | – | – |
 | aggiratore | 6324 | 0 | 0 | 1,2 | 1,6 | 0 | 0,4 | 96,8 | 15834 | 6 | 0 | 556 | 0 | 1,23 |
-| prudente | 7940 | 0 | 0,6 | 9,8 | 6,6 | 0 | 3,3 | 79,6 | 18818 | 6 | 0 | 73 | 0 | 1,08 |
+| prudente | 8093 | 0 | 0,5 | 5,4 | 6,2 | 0 | 1,9 | 86 | 19266 | 5,5 | 0,1 | 62 | 0 | 1,06 |
 | manovriero | 3454 | 0 | 0 | 1,7 | 2,4 | 10 | 0 | 85,8 | 12703 | 7,4 | 0 | 344 | 0 | 1,13 |
 | principiante | 12975 | 1,1 | 2 | 13,4 | 4 | 0 | 7,2 | 72,3 | 21870 | 3,8 | 0,2 | 332 | 0 | 1,46 |
 | distratto | 7098 | 0,4 | 0,3 | 7,4 | 4,5 | 6,7 | 1,4 | 79,3 | 19866 | 7,8 | 0 | 302 | 0 | 1,27 |
@@ -104,7 +104,7 @@ Che cosa decide chi presidia il quartier generale avversario in ogni giornata in
 | attendista | 68 | 49,5 | 13 | 190 | 181 | 9 | 0,27 | 22,97 | 0 | 0 | 0 | 0 |
 | difensore | 68 | 180 | 3 | 190 | 238 | 6 | 1,44 | 13,32 | 0 | 0 | 0 | 0 |
 | aggiratore | 68 | 113 | 11 | 190 | 0 | 0 | 0,68 | 36,58 | 0 | 0 | 0,9 | 0,14 |
-| prudente | 68 | 122,5 | 7 | 190 | 49 | 3 | 1,1 | 31,64 | 0 | 0 | 0,6 | 0,06 |
+| prudente | 68 | 121,5 | 7 | 190 | 0 | 0 | 1,1 | 32,24 | 0 | 0 | 0,9 | 0,08 |
 | manovriero | 68 | 92 | 6 | 190 | 0 | 0 | 0,68 | 35,62 | 0 | 0 | 0,6 | 0,1 |
 | principiante | 68 | 67,5 | 8 | 190 | 115 | 6 | 0,73 | 32,7 | 0 | 0 | 0,1 | 0 |
 | distratto | 68 | 96 | 11,5 | 190 | 0 | 0 | 0,66 | 31,87 | 0 | 0 | 0,5 | 0,05 |
@@ -125,7 +125,7 @@ Mediane a ogni primavera: forze proprie / forze avversarie di tutti i fronti.
 | attendista | 68 / 190 | 27 / 167 | 35 / 168 | 37 / 172 | 38 / 175 | 39 / 177,5 | 41 / 180 | 44 / 179 | 46 / 182 | 48 / 181 |
 | difensore | 68 / 190 | 88 / 202 | 108 / 208 | 120 / 220 | 138 / 226 | 144 / 226 | 156 / 232 | 162 / 232 | 168 / 238 | 174 / 238 |
 | aggiratore | 68 / 190 | 49 / 158 | 56 / 159 | 55 / 137 | 64 / 122 | 78 / 118 | 83 / 110,5 | 89 / 87 | 97 / 79 | 106 / 77 |
-| prudente | 68 / 190 | 65 / 178 | 68,5 / 163 | 70 / 160 | 81,5 / 152 | 85,5 / 143 | 91 / 133 | 97 / 119 | 101 / 108 | 108 / 96 |
+| prudente | 68 / 190 | 71 / 178 | 69 / 157 | 74 / 151,5 | 83 / 146 | 86,5 / 133,5 | 90,5 / 123,5 | 99 / 114 | 102 / 100 | 105,5 / 95 |
 | manovriero | 68 / 190 | 32 / 146 | 52 / 128 | 46 / 108 | 61 / 93 | 71 / 66 | 74 / 56 | 77 / 57 | 77 / 64 | 73 / 61,5 |
 | principiante | 68 / 190 | 71,5 / 178 | 47 / 147 | 44 / 146 | 42 / 143 | 43 / 140 | 48 / 136 | 49 / 133,5 | 53 / 138 | 55 / 136 |
 | distratto | 68 / 190 | 35,5 / 148 | 51 / 153 | 52 / 133 | 56 / 121 | 61 / 104 | 69 / 92 | 72 / 90 | 76 / 97 | 84 / 88 |
@@ -142,7 +142,7 @@ Campagne vinte e perse, per cento, anno per anno.
 | attendista | 1,5 / 98,5 | 5 / 95 | 1 / 95 | 1 / 93,6 | 3,9 / 75,1 | 4 / 83,1 | 1 / 87,1 | 2,5 / 84,7 | 2,5 / 85,6 | 3,4 / 85,8 |
 | difensore | 0 / 20 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | aggiratore | 26,5 / 73,5 | 64,2 / 31,1 | 27,6 / 68,2 | 52,7 / 36,4 | 54,9 / 33,1 | 64,4 / 26,1 | 66 / 29 | 73,8 / 23,8 | 69,9 / 28,7 | 75,6 / 24,4 |
-| prudente | 17 / 0,5 | 49 / 8,5 | 29,7 / 19,2 | 56,6 / 20,4 | 46,8 / 26,8 | 43,1 / 23,5 | 40,1 / 25,6 | 44,4 / 18,5 | 59,5 / 15,6 | 54,7 / 15,1 |
+| prudente | 34 / 0,5 | 44,5 / 21 | 39,8 / 28,4 | 52,7 / 21,6 | 48 / 30,1 | 42 / 22,9 | 50 / 23,6 | 43,5 / 19,2 | 52,6 / 21,9 | 65,5 / 16,9 |
 | manovriero | 50,7 / 43,1 | 74,5 / 15 | 51,1 / 40,4 | 66,6 / 20,1 | 79,9 / 10,6 | 73,8 / 8,3 | 82,8 / 5,7 | 89,9 / 5,6 | 69,2 / 15,4 | 85,7 / 14,3 |
 | principiante | 88 / 12 | 57,8 / 41,6 | 31,4 / 67,1 | 32 / 66,5 | 30,5 / 68 | 35,8 / 63,8 | 35 / 62 | 42,6 / 56,6 | 46,8 / 50,8 | 43,7 / 55,4 |
 | distratto | 42,9 / 47,5 | 43,8 / 45,6 | 49,6 / 37,9 | 55 / 32,7 | 60,2 / 29,4 | 57,9 / 32 | 63,4 / 25,2 | 71,6 / 17,4 | 72,7 / 17,3 | 73,3 / 19 |
@@ -160,7 +160,7 @@ Campagne vinte e perse, per cento, anno per anno.
 | diretto | 308 | 61 | 39 | 0 | 18 | 2,07 | 0 | 31 | 0,615 |
 | attendista | 2 | 50 | 50 | 0 | 54 | 5,5 | 0 | 9,1 | 0,59 |
 | aggiratore | 308 | 57,8 | 42,2 | 0 | 17 | 2,48 | 0 | 23,7 | 0,73 |
-| prudente | 198 | 46,5 | 0 | 0,5 | 21 | 3,06 | 0,5 | 13,9 | 1,255 |
+| prudente | 214 | 53,3 | 0 | 0 | 21 | 3,32 | 0 | 14,5 | 1,28 |
 | manovriero | 250 | 76,4 | 8,8 | 14,8 | 22 | 2,23 | 0,4 | 52 | 0,91 |
 | principiante | 120 | 41,7 | 58,3 | 0 | 30 | 4,96 | 0 | 4,2 | 0,75 |
 | distratto | 211 | 72 | 12,3 | 15,6 | 29 | 2,98 | 2,8 | 28,3 | 0,92 |
@@ -175,7 +175,7 @@ Campagne vinte e perse, per cento, anno per anno.
 | attendista | 1136 | 1,8 | 92,7 | 5,5 | 28 | 2,47 | 18 | 14,8 | 0,24 |
 | difensore | 1560 | 0 | 0 | 100 | 90 | 0 | 100 | – | 1,41 |
 | aggiratore | 782 | 51 | 49 | 0 | 18 | 1,9 | 5,4 | 37,7 | 0,68 |
-| prudente | 517 | 44,5 | 19 | 10,8 | 24 | 2,25 | 7,5 | 39,4 | 1,1 |
+| prudente | 453 | 48,6 | 17 | 12,8 | 28 | 2,23 | 6,4 | 43,9 | 1,1 |
 | manovriero | 356 | 65,2 | 29,2 | 5,6 | 21 | 2,25 | 0,3 | 60 | 1 |
 | principiante | 681 | 55,5 | 44,2 | 0,3 | 21 | 2,59 | 9,8 | 23,7 | 0,725 |
 | distratto | 516 | 52,7 | 34,5 | 12,8 | 23 | 2,29 | 1,9 | 37,4 | 0,72 |
@@ -192,7 +192,7 @@ Campagne vinte e perse, per cento, anno per anno.
 | attendista | 432 | 2,8 | 70,1 | 27,1 | 45 | 3,09 | 1,6 | 5,5 | 0,31 |
 | difensore | 40 | 0 | 0 | 100 | 90 | 0 | 100 | – | 0,94 |
 | aggiratore | 831 | 37,3 | 41,9 | 20,8 | 13 | 1,45 | 20,6 | 25,3 | 0,69 |
-| prudente | 377 | 40,3 | 3,7 | 13,5 | 16 | 2,5 | 1,3 | 18,3 | 1,12 |
+| prudente | 374 | 44,7 | 5,3 | 16,6 | 16 | 2,48 | 2,9 | 18,5 | 1,155 |
 | manovriero | 589 | 53,7 | 22,6 | 23,8 | 17 | 1,5 | 11,5 | 50,6 | 0,64 |
 | principiante | 738 | 43,2 | 53,9 | 2,8 | 21 | 3,69 | 1,1 | 9,7 | 0,64 |
 | distratto | 565 | 49,4 | 30,6 | 20 | 23 | 2,15 | 8,8 | 26,1 | 0,57 |
@@ -209,7 +209,7 @@ Campagne vinte e perse, per cento, anno per anno.
 | attendista | 409 | 4,2 | 94,9 | 1 | 24 | 2,78 | 1,7 | 10,7 | 0,21 |
 | difensore | 400 | 0 | 10 | 90 | 90 | 1,1 | 0 | 90,9 | 1,63 |
 | aggiratore | 608 | 64 | 35,4 | 0,7 | 19 | 1,59 | 7,9 | 43,8 | 0,68 |
-| prudente | 653 | 42,6 | 21,3 | 4,4 | 21 | 1,92 | 10,3 | 30,5 | 0,84 |
+| prudente | 607 | 45,5 | 26,7 | 6,3 | 22 | 1,89 | 12 | 34,5 | 0,93 |
 | manovriero | 422 | 77,3 | 19,7 | 3,1 | 20 | 1,64 | 1,4 | 62,4 | 0,57 |
 | principiante | 565 | 39,6 | 59,1 | 1,2 | 25 | 3,1 | 14,3 | 16 | 0,75 |
 | distratto | 582 | 57,4 | 37,1 | 5,5 | 23 | 2,29 | 2,6 | 35,3 | 0,6 |
@@ -225,7 +225,7 @@ Campagne vinte e perse, per cento, anno per anno.
 | diretto | 644 | 44,6 | 55,4 | 0 | 20 | 1,75 | 0,6 | 34,7 | 0,385 |
 | attendista | 39 | 5,1 | 94,9 | 0 | 24 | 0,74 | 46,2 | 10,3 | 0,24 |
 | aggiratore | 469 | 68,7 | 31,3 | 0 | 21 | 1,92 | 0,9 | 40,3 | 0,67 |
-| prudente | 469 | 47,5 | 31,8 | 0,4 | 27 | 2,23 | 20 | 31,6 | 1,43 |
+| prudente | 513 | 45,8 | 38,4 | 0,2 | 27 | 2,06 | 16,8 | 31,8 | 1,25 |
 | manovriero | 418 | 73,7 | 26,3 | 0 | 23 | 1,94 | 0,7 | 58,1 | 0,59 |
 | principiante | 470 | 31,3 | 68,1 | 0,6 | 28 | 2,94 | 12,1 | 16,4 | 0,83 |
 | distratto | 445 | 62,5 | 36,6 | 0,9 | 26 | 2,29 | 2 | 38,1 | 0,74 |
@@ -263,7 +263,7 @@ Le stesse forze alle due parti. DAI DUE CAPI: il giocatore attacca col profilo d
 | attendista | 122,87 | 12,19 | 0 | 0 | 0 | 0,39 | 0 | 3,2 | 105 |
 | difensore | 265,58 | 0 | 0 | 0 | 0 | 1,04 | 0 | 0,56 | 0 |
 | aggiratore | 53,62 | 12,37 | 0 | 0 | 0 | 0,3 | 0 | 1,95 | 51,2 |
-| prudente | 96,52 | 13,81 | 0 | 0 | 0 | 1,24 | 0,98 | 2,76 | 12,4 |
+| prudente | 100,44 | 14,03 | 0 | 0 | 0 | 1,21 | 0,95 | 2,39 | 12,5 |
 | manovriero | 76,23 | 14,91 | 0 | 0 | 0 | 0,22 | 0 | 2,7 | 10,6 |
 | principiante | 64,35 | 14,2 | 9,42 | 11,39 | 0,97 | 0 | 0 | 4,71 | 48,1 |
 | distratto | 81,48 | 17,16 | 9,72 | 11,19 | 0,94 | 0,32 | 0 | 4,96 | 66,5 |
@@ -277,11 +277,11 @@ Quante notizie contengono ciò che la primavera ha poi mostrato, per arrivo (da 
 
 | arrivo | notizie | contengono il vero % | ampiezza media | scarto medio dal vero | livello medio |
 |---|---|---|---|---|---|
-| 1 | 96064 | 85,8 | 15,13 | 5,87 | 1,22 |
-| 2 | 96064 | 96 | 15,05 | 4,14 | 1,25 |
-| 3 | 96064 | 98,9 | 11,25 | 3,33 | 2,22 |
-| 4 | 96064 | 100 | 11,23 | 3,27 | 2,23 |
-| 5 | 96064 | 100 | 7,64 | 1,36 | 3,18 |
+| 1 | 95484 | 85,8 | 15,13 | 5,87 | 1,22 |
+| 2 | 95484 | 95,9 | 15,05 | 4,14 | 1,25 |
+| 3 | 95484 | 98,9 | 11,25 | 3,33 | 2,22 |
+| 4 | 95484 | 100 | 11,23 | 3,27 | 2,23 |
+| 5 | 95484 | 100 | 7,64 | 1,36 | 3,18 |
 
 Quante volte il fronte scelto era davvero quello dove il regno avversario era più debole.
 
@@ -292,7 +292,7 @@ Quante volte il fronte scelto era davvero quello dove il regno avversario era pi
 | attendista | 47,6 |
 | difensore | 98 |
 | aggiratore | 93 |
-| prudente | 96,3 |
+| prudente | 96,5 |
 | manovriero | 90,5 |
 | principiante | 47,7 |
 | distratto | 79,2 |
@@ -488,27 +488,27 @@ Lo stesso profilo con lo stesso seme, giocato una volta per ramo: fino alla scel
 
 | profilo | ramo | campagne vinte % | perse % | inverno % | battaglie per anno | anni senza battaglie % | battaglie vinte % | forze proprie dopo l'ultimo anno | forze avversarie dopo l'ultimo anno | fronte davvero più debole % | anni con scioglimenti % | anni con due fronti % | giornate di guerra | contrattacchi respinti % | territori dopo l'ultimo anno | regni vinti % | anno del regno vinto |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| prudente | mai | 43,2 | 23 | 12,1 | 2,46 | 4,1 | 29,8 | 123 | 12,5 | 95,9 | 0 | 15,9 | 25 | 29,9 | 4,5 | 50 | 10 |
-| prudente | subito | 46,8 | 22,8 | 9,2 | 2,66 | 1,9 | 30,1 | 121 | 0 | 96,2 | 0 | 17,7 | 25 | 19,8 | 5 | 56 | 8,5 |
-| prudente | dopo_una_sconfitta | 44,8 | 17,3 | 6,3 | 2,67 | 3 | 28,2 | 123 | 0 | 96,1 | 0 | 16,4 | 23,5 | 25 | 5 | 52 | 9 |
+| prudente | mai | 43,8 | 28,5 | 12,6 | 2,34 | 6,1 | 31,3 | 121 | 33,5 | 96,8 | 0 | 17,7 | 26 | 24,6 | 4 | 49 | 9 |
+| prudente | subito | 46,1 | 23,7 | 11,1 | 2,52 | 1,6 | 32,3 | 116,5 | 0 | 96,7 | 0 | 16 | 25 | 21,3 | 5 | 57 | 9 |
+| prudente | dopo_una_sconfitta | 46,7 | 20,5 | 7,6 | 2,65 | 4,2 | 29,7 | 120,5 | 0 | 96,7 | 0 | 16,8 | 25 | 23,9 | 5 | 58 | 9 |
 
 ### difficolta
 
 | profilo | ramo | campagne vinte % | perse % | inverno % | battaglie per anno | anni senza battaglie % | battaglie vinte % | forze proprie dopo l'ultimo anno | forze avversarie dopo l'ultimo anno | fronte davvero più debole % | anni con scioglimenti % | anni con due fronti % | giornate di guerra | contrattacchi respinti % | territori dopo l'ultimo anno | regni vinti % | anno del regno vinto |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| metodico | facile | 70,1 | 16,9 | 13 | 3,15 | 9,6 | 40,1 | 106 | 0 | 93,6 | 0 | 24,4 | 31 | 78,4 | 5 | 99 | 6 |
+| metodico | facile | 71,6 | 16,3 | 12,1 | 3,07 | 9,3 | 41 | 109,5 | 0 | 93,7 | 0 | 19,6 | 25 | 86 | 5 | 99 | 6 |
 | metodico | media | 66,3 | 22,2 | 11,5 | 3,24 | 8,7 | 39,5 | 107 | 0 | 92,9 | 0 | 40,6 | 41 | 75 | 5 | 94 | 7 |
 | metodico | difficile | 55,9 | 31 | 13,2 | 3,2 | 10,3 | 34,3 | 98 | 0 | 94,4 | 0 | 45,3 | 44 | 68,4 | 5 | 68 | 8 |
-| diretto | facile | 57,2 | 42,8 | 0 | 2,84 | 0,3 | 41,3 | 113,5 | 0 | 65,5 | 0 | 60,7 | 28 | 97,1 | 5 | 100 | 6,5 |
+| diretto | facile | 58,3 | 41,7 | 0 | 2,91 | 0 | 39,4 | 113 | 0 | 66,7 | 0 | 59,8 | 27 | 97,9 | 5 | 100 | 6 |
 | diretto | media | 53 | 47 | 0 | 2,93 | 0,1 | 34,1 | 110 | 0 | 49 | 0 | 57,3 | 27 | 87,4 | 5 | 93 | 8 |
 | diretto | difficile | 50,6 | 49,4 | 0 | 3,06 | 0 | 36 | 100 | 0 | 50 | 0 | 62,7 | 28 | 75,6 | 5 | 76 | 8 |
-| manovriero | facile | 70 | 20,2 | 9,7 | 2,47 | 6,5 | 58,9 | 92 | 0 | 91,3 | 0 | 26,6 | 28,5 | 76,6 | 5 | 98 | 6 |
+| manovriero | facile | 69,9 | 18,7 | 11,4 | 2,36 | 6,1 | 57,6 | 91 | 0 | 91,6 | 0 | 23,9 | 26 | 68,9 | 5 | 98 | 6 |
 | manovriero | media | 67,4 | 22 | 10,6 | 2,67 | 5,2 | 56,9 | 92 | 0 | 90,5 | 0 | 43,1 | 36 | 85,6 | 5 | 94 | 7 |
 | manovriero | difficile | 63,9 | 26,6 | 9,5 | 2,72 | 6,3 | 56,7 | 86 | 0 | 88,9 | 0 | 52,8 | 38 | 78,4 | 5 | 88 | 7 |
-| principiante | facile | 57,3 | 41,3 | 1,4 | 4,38 | 3 | 18,4 | 95 | 0 | 56 | 0 | 26 | 30 | 59,9 | 5 | 71 | 7 |
+| principiante | facile | 58,8 | 40 | 1,2 | 4,29 | 4 | 18 | 97 | 0 | 55,8 | 0 | 18,6 | 29 | 61,2 | 5 | 78 | 7 |
 | principiante | media | 43,9 | 55 | 1,2 | 4,32 | 4,4 | 15,2 | 67 | 109,5 | 48,4 | 0 | 35,5 | 30 | 59,7 | 2 | 24 | 9 |
 | principiante | difficile | 35,5 | 64,2 | 0,3 | 4,2 | 5,4 | 12,5 | 47 | 198 | 43,4 | 0 | 32,5 | 29 | 49,7 | 1 | 9 | 9 |
-| distratto | facile | 63,4 | 26,6 | 9,9 | 3,27 | 5,9 | 33,9 | 101,5 | 0 | 85,1 | 0 | 27,9 | 34 | 69,9 | 5 | 96 | 7 |
+| distratto | facile | 65,5 | 26,2 | 8,3 | 3,28 | 6 | 36 | 102 | 0 | 85,4 | 0 | 25,8 | 30 | 65,8 | 5 | 99 | 7 |
 | distratto | media | 58,5 | 30,1 | 11,3 | 3,25 | 8,9 | 34,4 | 100 | 0 | 80,4 | 0 | 42,7 | 44 | 63,9 | 5 | 82 | 8 |
 | distratto | difficile | 47,9 | 40,3 | 11,8 | 3,11 | 11 | 29,2 | 89 | 0 | 81,6 | 0 | 44,8 | 44 | 48 | 5 | 51 | 8 |
 
@@ -562,8 +562,12 @@ Lo stesso profilo con lo stesso seme, giocato una volta per ramo: fino alla scel
 | attendista | le_compra | 2,1 | 88,8 | 9,1 | 2,66 | 11,5 | 12 | 50 | 180 | 47,4 | 0 | 0,9 | 28 | 10 | 0 | 0 | – |
 | aggiratore | non_ne_compra | 52,7 | 41,9 | 5,4 | 3,32 | 1,4 | 35 | 112 | 0 | 93,6 | 0 | 86,9 | 28 | 82,2 | 5 | 84 | 8 |
 | aggiratore | le_compra | 53,1 | 40,4 | 6,5 | 3,32 | 1,4 | 34,6 | 114,5 | 0 | 93,7 | 0 | 88 | 28 | 83,9 | 5 | 92 | 8 |
+| prudente | non_ne_compra | 44,8 | 17,3 | 6,3 | 2,67 | 3 | 28,2 | 123 | 0 | 96,1 | 0 | 16,4 | 23,5 | 25 | 5 | 52 | 9 |
+| prudente | le_compra | 46,7 | 20,5 | 7,6 | 2,65 | 4,2 | 29,7 | 120,5 | 0 | 96,7 | 0 | 16,8 | 25 | 23,9 | 5 | 58 | 9 |
 | manovriero | non_ne_compra | 65,1 | 24,6 | 10,2 | 2,61 | 6,1 | 56,2 | 90 | 0 | 90,3 | 0 | 39,3 | 32 | 89,2 | 5 | 92 | 7 |
 | manovriero | le_compra | 67,4 | 22 | 10,6 | 2,67 | 5,2 | 56,9 | 92 | 0 | 90,5 | 0 | 43,1 | 36 | 85,6 | 5 | 94 | 7 |
+| principiante | non_ne_compra | 43,9 | 55 | 1,2 | 4,32 | 4,4 | 15,2 | 67 | 109,5 | 48,4 | 0 | 35,5 | 30 | 59,7 | 2 | 24 | 9 |
+| principiante | le_compra | 51,7 | 47 | 1,4 | 4,47 | 3,6 | 18,1 | 79 | 60 | 53 | 0 | 39,9 | 31 | 65 | 4 | 44 | 8 |
 
 ## Gli invarianti e le corse ferme
 

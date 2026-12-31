@@ -348,3 +348,12 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 - **`combattimento.json`, `privazione`**: 0,8 di capacità offensiva e 1,2 di danni subiti al primo giorno, 0,6 e 1,4 al secondo. Provati 0,85 e 1,15, 0,7 e 1,3: lo scarto fra le battaglie perse senza provviste e le rifornite era 8,2 punti, sotto i dieci del traguardo; con questi è 10,5.
 - **`stratega-campagna.json`, `sortita_contro_chi_e_senza_provviste`**: vero per i tre gradi della fama. Spento, le attese senza battaglia restano all'81,5 %; acceso, 57,0.
 
+## Le scorte, lo stratega che esce e la ritirata degli ufficiali (incarico 40; RDA-230–236)
+
+Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.py base`); le fasce stanno in `Bilanciamento/traguardi.json`.
+
+- **`regno.json`, `scorte`**: `giorni_di_viveri` 5, `massimo_per_anno` 1, `pesi` denaro 0,03. Provati dieci giorni: nessuna differenza misurata (100 semi). Il costo, dieci monete su venti all'inizio, è provato in un solo valore.
+- **`viveri-campagna.json`, `autonomia`** resta 10. Provati 12, 13, 14, 15 e 16: a quindici il principiante rientra nella sua fascia da solo e le scorte non servono più a nessuno.
+- **`stratega-campagna.json`, `minacce_sazie_tollerate`** 1 per i tre gradi. Con zero le attese senza battaglia dell'attendista erano il 56,3 % e i suoi inverni il 46,0; con una lo 0,5 e l'8,4 (120 semi).
+- **`ufficiali.json`, `tolleranza_perdite`** degli ufficiali dei fronti: 0,25 i prudenti, 0,3 gli intraprendenti, 0,35 gli irruenti (erano 0,4 tutti). Provati 0,3 e 0,25 per tutti, 0,25–0,3–0,4 e 0,3–0,3–0,4.
+- **`regno.json`, `difficolta`**, livello facile: 0,75 (era 0,8). Provati 0,7 e 0,65: lo scarto dalla media, per chi gioca bene, è 5,1 e 7,7 punti; con 0,75 è 5,3.

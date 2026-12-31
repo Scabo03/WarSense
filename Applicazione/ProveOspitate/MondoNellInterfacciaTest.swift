@@ -472,7 +472,7 @@ final class MondoNellInterfacciaTest: XCTestCase {
         try await attendi("arriva l'inverno") { self.lettura(schermata).contains("Anno 1, inverno, schermata 1 di 4") }
         // Al livello facile il regno avversario riceve otto decimi della rendita dei suoi territori.
         let avversario = await schermata.partitaPerProva.stato.regnoAvversario
-        XCTAssertEqual(avversario?.regno.entrataDellAnno[.denaro], 224)
+        XCTAssertEqual(avversario?.regno.entrataDellAnno[.denaro], 210)
         try premi("Cambia la difficoltà", in: schermata)
         try await attendi("si apre la scelta") { schermata.presentedViewController is PannelloAzioni }
         let pannello = try XCTUnwrap(schermata.presentedViewController as? PannelloAzioni)
@@ -490,7 +490,7 @@ final class MondoNellInterfacciaTest: XCTestCase {
         try await attendi("la riga della patria cambia") { self.lettura(schermata).contains("Difficoltà difficile") }
         let cambiato = await schermata.partitaPerProva.stato
         XCTAssertEqual(cambiato.difficolta, "difficile")
-        XCTAssertEqual(cambiato.regnoAvversario?.regno.entrataDellAnno[.denaro], 224, "l'entrata di quest'inverno è già arrivata")
+        XCTAssertEqual(cambiato.regnoAvversario?.regno.entrataDellAnno[.denaro], 210, "l'entrata di quest'inverno è già arrivata")
         // La ripresa dal giornale ritrova il livello.
         let ripreso = await (try PartitaRegno(riprendi: ambiente)).stato
         XCTAssertEqual(ripreso.difficolta, "difficile")

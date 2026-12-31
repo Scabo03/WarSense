@@ -42,15 +42,16 @@
  },
  {
   "identificatore": "ordini_per_dodici_giornate",
-  "stato": "presente",
-  "descrizione": "Chi dà ordini soltanto nelle prime dodici giornate di ogni campagna e chiude le altre col comando passa anni interi senza una battaglia: è il modo in cui il tester con VoiceOver ha giocato la build 35.",
+  "stato": "corretto",
+  "descrizione": "Chi dà ordini soltanto nelle prime dodici giornate di ogni campagna e chiude le altre col comando passa anni interi senza una battaglia: è il modo in cui il tester con VoiceOver ha giocato la build 35. Corretto nell'incarico 40 (RDA-230): chi smette di dare ordini accanto al quartier generale avversario finisce i viveri, e il presidio esce contro di lui; gli anni senza una battaglia passano dal 74,0 al 4,0 %. La variante di laboratorio fa nascere le campagne con la prima edizione delle regole.",
   "profili": [
    "ordini_per_dodici_giornate"
   ],
   "anni": 10,
   "semi": 100,
   "grandezza": "anni_senza_battaglie_pct",
-  "soglia": 25
+  "soglia": 25,
+  "variante": "regole_di_prima"
  },
  {
   "identificatore": "anno_senza_fronti_dopo_l_esercito_perduto",

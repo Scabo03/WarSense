@@ -2228,3 +2228,86 @@ Le tre voci che aprono un fronte solo fuori dal regno dicono «Nuovo fronte di p
 
 **Il difetto noto.** `anno_senza_fronti_dopo_l_esercito_perduto`, corretto, con la variante di laboratorio che lo rimette. I cinque difetti noti sono ritrovati (`scripts/bilanciamento.py ritrova`).
 
+### RDA-230 — La sortita che non scattava: perché, e la regola che ne viene (incide sulla condotta avversaria, sui dati, sulle misure; 01 §5.8.2; P §5.3, §11; chiude la parte di S37a sulle attese; incarico 40)
+
+**Il problema.** Le attese accanto al quartier generale avversario finivano ancora senza una battaglia nel 57,0 % dei casi, e RDA-227 non sapeva perché la sortita non scattasse. La sezione 11 del progetto d'insieme ne faceva tre ipotesi.
+
+**La misura.** `StrategaDiFronte.esitoDellaSortita` è la funzione che decide la sortita e ne dice il motivo; il motore delle corse la interroga una volta per ogni giornata d'assedio e ne scrive il conto nei dati grezzi (`sortita_<motivo>`), sicché la misura e la condotta non possono dire due cose diverse. Sul codice della build 39, per l'attendista (corsa di prova, 60 semi): il 71,3 % delle giornate d'assedio tutti gli assedianti accanto erano sazi; delle altre, circa sette su dieci erano fermate da un'altra minaccia sazia entro la soglia di difesa — l'altro gruppo di chi assedia, che non ha quasi mai fame lo stesso giorno —, una su quattro da una formazione NON ARMATA della parte che doveva uscire, ferma nella casella dell'assediante (01 §5.6.0.2: una formazione per parte), e meno di una su venti portava alla sortita. Le altre due ipotesi — l'assediante non osservato, o in una zona — non si sono presentate.
+
+**La scelta.** Tre regole insieme. Chi non combatte lascia la casella in cui è entrata una formazione armata del giocatore (`Piano.faStrada`): è il caso della partita di attesa dell'incarico 39, secondo anno. Chi presidia esce contro l'affamato anche se vicino gli resta UNA minaccia sazia (`minacce_sazie_tollerate`: 1 per i tre gradi). E chi copre, per l'intraprendente e l'irruente, si mette a contatto con l'assediante e lo colpisce quando ha fame, senza prezzo per il quartier generale.
+
+**Perché contraddice RDA-227.** Quella decisione aveva provato a uscire anche con altri sazi accanto, l'aveva trovata inutile (57,2 % di attese) e l'aveva scartata «per costruzione». Era inutile perché la casella restava sbarrata; tolto quell'impedimento la stessa regola toglie quasi tutte le attese a vuoto. Il prezzo temuto, il quartier generale lasciato a chi è sazio, si misura: le prese senza battaglia sono al più 14 per profilo, contro le 49 che il traguardo ammette. Inseguire l'affamato da lontano, invece che da contatto, è stato provato e scartato: il prudente andava e tornava a ogni giro di viveri, e il metodico passava dal 24,9 al 29,8 % di campagne perse.
+
+**Ciò che cambia** (`scripts/bilanciamento.py base`, commit `6c3c6b5`). Attese senza battaglia dell'attendista dal 57,0 al 0,2 %, campagne finite con l'inverno dal 61,5 al 9,1: i due traguardi sono raggiunti. Chi aspetta senza mai entrare ora perde l'88,3 % delle campagne (era il 34,6): è il costo dell'attesa che P §3.9 chiedeva, ed è alto.
+
+### RDA-231 — Un passo non si disfa due volte (incide sullo stato della campagna, sulla condotta; P §5.3; chiude S37i per la condotta; incarico 40)
+
+**Il problema.** Una formazione di Tisa faceva un passo avanti e uno indietro a ogni giornata, fino all'inverno, e il gioco lo annunciava. Riprodotto con la traccia (`StrumentoVerifica --traccia`): contro l'attendista il 42,1 % delle marce avversarie disfaceva la precedente (corsa di prova, 60 semi). Tre cause: l'irruente col bersaglio sbarrato passava all'offensiva, che lo allontanava, e il giorno dopo tornava; il prudente inseguiva l'affamato e rientrava quando quello aveva mangiato; due formazioni che si evitano a vicenda si scambiavano strada ogni giorno.
+
+**La scelta.** Le prime due si tolgono nel disegno dei compiti: chi non può avanzare il suo compito RESTA. La terza chiede memoria, che lo stratega non aveva: `Gruppo.ultimoPasso`, dalla quarta edizione, dice la casella lasciata e se la marcia era già un ripensamento, e chi ha ripensato una volta non ripete il passo finché se ne ricorda. Un ripensamento solo resta lecito: ha un motivo.
+
+**Scartato.** Vietare ogni ritorno: chi trova tenuto il quartier generale avversario deve poter tornare a coprire il proprio. Rompere la simmetria a sorte: il fronte non ha caso (01 §12.1).
+
+**La misura.** `andirivieni_avversari_pct`, le marce che ripetono quella di due marce prima: al più 0,2 % per profilo (dal 6 all'8 % con le regole della build 39). È un traguardo, e un difetto noto con la sua variante di laboratorio (`regole_della_build_39`).
+
+### RDA-232 — Il governo avversario richiama il contrattacco battuto (incide sulle regole di campagna, sul regno, sui testi; 01 §5.18.2.3; P §5.2; chiude S37h; incarico 40)
+
+**Il problema.** Respinto un contrattacco, a chi difende restando attorno al proprio quartier generale il fronte restava aperto e vuoto fino all'inverno: all'avversario restava la guardia del campo, che per P §5.3 non attacca. I profili non lo mostravano (14 fronti su 3 084 nella linea di base della build 39) perché in difesa vanno tutti a prendere il campo; un profilo che difende stando fermo (`difende_fermo`, nuovo) con le regole di allora ci finiva sempre: 116 difese su 116, e 69 giornate vuote in media (corsa di prova, 120 semi).
+
+**Le opzioni.** Un attacco ordinato alla guardia: provato nell'incarico 38 nell'altro verso, regalava il campo. Un comando nuovo dell'avversario nel giornale: chiede a ogni ciclo che muove l'avversario di darlo. Il richiamo, che il giocatore ha già.
+
+**La scelta.** Il richiamo, con gli stessi impedimenti, alla chiusura della giornata: è funzione dello stato, non una riga del giornale, e nessun ciclo che chiude giornate lo può dimenticare. Quando all'avversario resta un gruppo armato, nessun altro ne è atteso e ha perduto una battaglia. Il fronte è vinto da chi ha difeso; ciò che resta dell'esercito torna riserva.
+
+**Ciò che cambia.** Le difese con una battaglia vinta rimaste aperte fino all'inverno sono l'1,5 % per `difende_fermo`, e nessuna per gli altri; dall'ultima battaglia alla conclusione passano 2,0 giornate. Per il metodico i fronti chiusi così sono il 12,3 % di tutte le campagne. Il rapporto li conta fra le vinte e fra le decise; la prima stesura dello strumento toglieva OGNI richiamo dalle perse, anche questi, e dava al metodico il 12,4 % di perse invece del 23,9: corretto prima di usarlo.
+
+### RDA-233 — Le mosse dicono il verso soltanto quando riguarda chi ascolta, e la casella contesa parla per occupante (incide sull'annuncio, sul registro, sulla sonda; 02 §3.8.1, §6.5.9.1; precisa RDA-221; chiude S37i per gli annunci e S37j; incarico 40)
+
+**Le mosse.** «Marcia sul tuo quartier generale» si sentiva anche per un passo dalla seconda alla terza riga avversaria: vero per la distanza, e falso per chi ascolta. Dalla quarta edizione si dice di chi si avvicina entrando o avanzando nella metà di chi ascolta; «si allontana», di chi vi arretra o ne esce; il resto «si muove», col luogo. La soglia è la metà della mappa, che il gioco ha già (01 §5.2.1.1.1) e che è la stessa dei viveri: non un raggio nuovo da ricordare. La sonda rifà la geometria per conto suo.
+
+**La casella contesa.** La composizione del proprio gruppo si dice con lui, prima della formazione avversaria. Il livello sintetico, che si fermava alla prima voce non di testa, ora salta i dettagli e prosegue: altrimenti avrebbe taciuto l'avversario.
+
+### RDA-234 — Le scorte e le derrate, e perché il reclutamento breve no (incide sul regno, sulla campagna, sui giornali, sull'interfaccia, sui dati; 01 §5.5.1.4.1, §5.6.5.2, §5.6.5.4; 03 §4.3.3; P §7.9; incarico 40)
+
+**Che cosa il titolare ha stabilito.** Le scorte allungano l'autonomia di chi parte dal quartier generale, e si comprano fuori dall'inverno (23 novembre 2026). Quanto, quante volte e a che prezzo era da determinare.
+
+**La scelta.** Un acquisto per anno, cinque giorni di viveri, a un costo che segue le forze in armi con la formula di ogni voce: dieci monete su venti all'inizio. «Chi parte» è chi LASCIA la portata dei propri rifornimenti dopo l'acquisto, su qualunque fronte: è lì che un gruppo comincia a vivere di ciò che porta, e la regola non chiede di sapere dove un gruppo ha dormito. Il totale è del regno, che lo impone ai fronti aperti come impone il limite del calendario: un dato in una riga del loro giornale (`scorteDallaPatria`), riconciliato a ogni lettura.
+
+**Che cosa valgono** (bivio `scorte`, 100 semi; campagne perse per cento e regni vinti su cento corse, senza comprarle e comprandole): principiante, perse da 55,0 a 47,0 e regni da 24 a 44; aggiratore, perse da 41,9 a 40,4 e regni da 84 a 92; manovriero, perse da 24,6 a 22,0 e regni da 92 a 94; prudente, perse da 17,3 a 20,5 e regni da 52 a 58; metodico, perse da 22,2 a 24,9 e regni da 94 a 89. Servono a chi va lontano, a chi esita e a chi sbaglia; a chi si decide presto tolgono denaro all'inverno. È la forma che una scelta deve avere. Dieci giorni invece di cinque: nessuna differenza misurata.
+
+**L'autonomia di base resta dieci.** Provate 12, 13, 14, 15 e 16 (piani ridotti, da 120 a 200 semi): a quindici il principiante rientra nella sua fascia da solo, ma le scorte non servono più a nessuno (aggiratore 39,8 % di perse senza e 39,9 con). Il valore che rende inutile ciò che il titolare ha stabilito non è quello giusto.
+
+**Il reclutamento breve NON si costruisce.** Il riporto è al più un decimo dell'entrata: venti monete e due uomini. La leva più piccola costa trenta monete e sei uomini. Costruirlo oggi vorrebbe dire offrire un comando che non si può mai dare. Torna col cantiere 4, o con una leva più piccola.
+
+**Il governo avversario non ne compra.** Farlo all'apertura di un fronte cambierebbe ciò che un giornale del regno già scritto riproduce, che non ha un'edizione delle regole come quello di un fronte: va con le dottrine del cantiere 6.
+
+### RDA-235 — Gli ufficiali si ritirano secondo la fama (incide sui dati e sul bilanciamento; 01 §14.3.1; 03 §6.5.1.1; P §5.4; anticipa una parte del cantiere 9; incarico 40)
+
+**Il problema.** Il manovriero e i due fronti erano usciti dalle fasce, e i fronti si decidono presto. Misurato sui dati grezzi (corsa di prova): quando l'avversario perde una battaglia il suo gruppo è annientato dall'83 al 95 % delle volte, secondo il profilo. Tutti gli ufficiali si ritiravano perduto l'83 % di ciò che avevano impiegato.
+
+**La scelta.** La tolleranza alle perdite segue la fama: 0,25, 0,3, 0,35, cioè 52, 62 e 73 % col vantaggio nascosto, che resta com'è (01 §13.2). L'avversario che si ritira sopravvive, il fronte prosegue, e l'ufficiale si riconosce anche in battaglia. Provate altre quattro ripartizioni (100 e 150 semi): 0,3 e 0,25 per tutti, 0,25–0,3–0,4 e 0,3–0,3–0,4; le ultime due lasciavano il manovriero a 25,1 e 25,3 % di perse.
+
+**Ciò che cambia.** Il manovriero perde il 22,2 % delle campagne (era il 31,1, fascia fino a 25) e ha due fronti nel 42,6 % degli anni (era il 29,0, fascia almeno 30): i due traguardi peggiorati dall'incarico 39 sono raggiunti. Il suo profilo è cambiato in una cosa sola: compra le scorte; senza, perde il 24,6 %, ancora nella fascia (bivio `scorte`, 100 semi). La durata dei fronti non cambia: vedi P §11.
+
+### RDA-236 — Che cosa fa perdere il manovriero e il principiante, e il livello facile (incide sul bilanciamento; P §9, §11; incarico 40)
+
+**Il manovriero** non si arrende mai in battaglia, e nel regno arrendersi ora CONVIENE: con la resa di serie perdeva il 23,6 % delle campagne contro il 30,4 (100 semi, prima di RDA-235). P §3.11 diceva il contrario, sulla linea di base della build 36, quando si misurava la battaglia e non ciò che viene dopo. Il profilo resta com'è: il suo posto è mostrare quel prezzo.
+
+**Il principiante** perde per tre scelte: apre con le sole reclute (13 punti), prosegue senza viveri (5) e non compra scorte (6). Le prime due sono errori del profilo, la terza ha un rimedio nel gioco. Il traguardo delle sue sconfitte resta da raggiungere (55,3 %, fascia fino a 50), e accanto ne nasce uno che sorveglia il rimedio.
+
+**Il livello facile** passa dall'80 al 75 % dell'entrata avversaria: alla media chi gioca bene ora vince di più, e il facile gli si era avvicinato a 3,8 punti, sotto i cinque del traguardo.
+
+**Tre traguardi letti male.** Le occupazioni respinte si leggevano sul `diretto`, che per definizione non torna mai a riprendere il quartier generale: valeva zero per costruzione. Ora si leggono sull'aggiratore, che non lascia guardie e torna. Le giornate di guerra e la mediana delle decise passano al cantiere 9, perché li decide l'annientamento in battaglia e non i viveri; la condotta pari al 6, perché misura un avversario contro sé stesso, e due prudenti che si aspettano fanno ciò che la loro dottrina dice.
+
+### RDA-237 — Le versioni alla build 40: valori 0.23.0, la 0.22.0 fra le compatibili, schemi fermi, quarta edizione delle regole di campagna (incide sui salvataggi; 00 §15; 03 §9.2.1.10; RDA-228; incarico 40)
+
+**La valutazione.** Cambiano regole che incidono su una partita in corso: un regno della build 39 può comprare scorte, i fronti che apre da qui nascono con la quarta edizione, e in ogni battaglia l'avversario si ritira prima. La versione dei valori sale a 0.23.0. Quella dei testi resta 0.1.1 e quella di marketing non si tocca.
+
+**Che cosa si riapre.** Tutto ciò che la build 39 ha salvato. Un fronte della terza edizione non richiama il contrattacco, non ricorda l'ultimo passo, dice le mosse col senso di allora e non riceve scorte. Gli schemi restano 2, 9 e 5: i campi nuovi (`Gruppo.ultimoPasso`, `StatoCampagna.scorte`, `RegoleDiCampagna.scorte`, `StatoRegno.scorteComprate`) sono facoltativi e omessi quando nulli, dalla codifica e dall'impronta; la riga `scorteDallaPatria` e il comando `compraScorte` si aggiungono in coda ai loro enumerativi.
+
+**La prova.** `SalvataggiBuild39Test` riapre un regno e un fronte scritti dal codice della build 39 (`Codice/Tests/SessioneTest/SalvataggioRegnoBuild39/`, generati in un albero di lavoro al commit `687a52f`), ne ritrova le impronte e li fa proseguire. Visto fallire di proposito dando le scorte ai fronti nati prima (`Incarichi/40-2026-12-31-prodotti/cancelli-visti-fallire/`).
+
+### RDA-238 — Il pilota e la fascia della barra di stato (incide sulle prove; chiude S37k; incarico 40)
+
+**Accertato.** Il «pannello non aperto» sulla seconda riga della mappa di dieci righe era del PILOTA. Dai registri grezzi della partita dell'incarico 39: ogni volta la casella stava a 27–87 punti dall'alto, e il riquadro della mappa comincia a 80; il doppio tocco sintetico al centro della casella cadeva nella fascia della barra di stato, dove il sistema lo prende per riportare la mappa in cima («page 1 of 2»). Chi usa VoiceOver attiva ciò che ha il fuoco, e il fuoco ha già portato la casella in vista: per quella via il pannello si è aperto tutte e tredici le volte.
+
+**La scelta.** Il pilota tratta quella fascia come ogni altra cosa che copre il bersaglio (`chiLoCopre`): porta il fuoco sulla casella, come una persona, e poi la attiva. Il gioco non cambia.

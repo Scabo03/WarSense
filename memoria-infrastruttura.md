@@ -124,6 +124,15 @@ Device Hub (in Xcode 27.2, al posto dell'applicazione Simulator) è un canale di
 - **Il collaudo completo prima delle partite del tester, non dopo.** Nell'incarico 39 il primo giro ha trovato una regola caduta (il richiamo oltre la portata della catena): se le partite fossero già state giocate, sarebbero state giocate sul codice sbagliato.
 - **L'ordine dei tempi di una consegna** (misurati nell'incarico 39): linea di base cinque minuti e mezzo più due di `ritrova`; collaudo completo dodici minuti; una partita del tester di due anni da un'ora a due; sessioni complete venticinque minuti; il caricamento rifà da sé il collaudo.
 
+## Il bilanciamento e il tester dopo l'incarico 40
+
+- **Una prova di valori in dieci secondi.** Si mette da parte lo strumento compilato COL SUO PACCHETTO DI RISORSE (`Codice/.build/bilanciamento/release/StrumentoVerifica` e, accanto, `WarSense_Contenuti.bundle`: senza, si ferma all'avvio) e gli si danno un piano ridotto e una cartella di valori sovrapposti (`Incarichi/40-2026-12-31-prodotti/bilanciamento/prova.py`). Tre varianti insieme, con `WARSENSE_PROCESSORI=4` ciascuna. ATTENZIONE: se la compilazione fallisce lo strumento messo da parte è quello di prima, e la misura è di un altro codice: lo script che compila deve fermarsi (è successo una volta).
+- **La linea di base**: 17 000 corse circa, cinque minuti con undici processori; i dati grezzi pesano 30 MB.
+- **I cancelli si vedono fallire in un albero di lavoro a parte** (`Incarichi/40-2026-12-31-prodotti/cancelli-visti-fallire/mutanti.py`): un albero al commit corrente, una mutazione alla volta, la prova che la sorveglia, l'uscita salvata. Dieci mutazioni, meno di quattro minuti, e l'albero di lavoro vero non si tocca.
+- **Il pilota e la barra di stato** (RDA-238): su iPhone i primi 68 punti dello schermo, su iPad i primi 32, sono del sistema; un doppio tocco sintetico lì riporta in cima ciò che scorre. Il pilota li tratta come coperti e porta il fuoco sull'elemento.
+- **I registri grezzi del pilota** (`Applicazione/build-interattivo/<pilota>/corse/<tipo>-<istanza>-<nome>/{comandi,esiti}.jsonl`) restano dopo la partita finché un'altra con lo stesso nome non parte: portano le cornici di ogni elemento, e hanno chiuso S37k senza riaccendere un simulatore.
+- **Il tester compra le scorte** con `scorte=si`.
+
 ## Che cosa deve fare il titolare su App Store Connect
 
 Dopo ogni caricamento: la build compare in TestFlight dopo l'elaborazione (minuti). Il gruppo attuale «WarLab» è interno con accesso automatico a tutte le build (`hasAccessToAllBuilds: true`, verificato via API il 2026-08-03): ogni build caricata gli arriva DA SÉ, con notifica automatica ai tester — nessuna assegnazione manuale. Solo per eventuali gruppi futuri senza accesso automatico (o esterni, con prima build soggetta a revisione di Apple) serve aggiungere la build al gruppo a mano. La nota «cosa provare» è già allegata dallo script.
