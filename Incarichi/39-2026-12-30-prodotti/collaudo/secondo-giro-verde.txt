@@ -1,0 +1,23 @@
+# Collaudo completo dell'incarico 39, secondo giro (./scripts/collaudo-completo.sh al commit 4f53867): VERDE, uscita 0.
+1:== 0/3 Cancello dei simboli d'archetipo (biiezione archetipi <-> simboli, RDA-97) ==
+3:== 0b/3 Cancello delle impronte dei Contenuti (RDA-105) ==
+5:== 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfaccia (incarico 30) ==
+8:== 0d/3 Cancello delle deleghe: nessun documento che prescrive lascia una scelta al titolare (incarico 36) ==
+10:== 0e/3 Cancello dei traguardi: la linea di base del bilanciamento sta nelle fasce dichiarate (incarico 37) ==
+13:== 1/3 Collaudo del pacchetto (Motore, Dati, Sessione, Segnali, Verifica, Confini) ==
+106:	 Executed 13 tests, with 0 failures (0 unexpected) in 15.773 (15.774) seconds
+137:	 Executed 14 tests, with 0 failures (0 unexpected) in 74.394 (74.395) seconds
+152:	 Executed 6 tests, with 0 failures (0 unexpected) in 0.213 (0.213) seconds
+176:	 Executed 8 tests, with 0 failures (0 unexpected) in 0.532 (0.533) seconds
+201:	 Executed 11 tests, with 0 failures (0 unexpected) in 75.971 (75.972) seconds
+286:	 Executed 41 tests, with 0 failures (0 unexpected) in 4.825 (4.827) seconds
+295:	 Executed 3 tests, with 0 failures (0 unexpected) in 0.476 (0.476) seconds
+314:	 Executed 8 tests, with 0 failures (0 unexpected) in 18.931 (18.932) seconds
+2245:== 2/3 Generazione del progetto applicativo dalla sua sorgente di verità ==
+2250:== 3/3 Prove ospitate e d'interfaccia sul simulatore ==
+2679:  esecutore (xcresulttool summary): 202 prove eseguite fra ospitate e interfaccia — 202 passate, 0 fallite, 0 saltate; esito Passed
+2680:    per bersaglio: WarSenseTest = 185
+2681:    per bersaglio: WarSenseUITest = 17
+2682:== Collaudo completo: tutto verde ==
+2683:USCITA 0
+# Pacchetto (swift test dentro il collaudo), contato sulle righe «Test Case … passed/failed/skipped» dell'uscita: 866 passate, 0 fallite, 7 saltate.

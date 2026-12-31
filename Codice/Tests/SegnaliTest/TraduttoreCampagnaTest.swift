@@ -400,9 +400,9 @@ final class TraduttoreCampagnaTest: XCTestCase {
         XCTAssertEqual(detto("ardan", .intraprendente, 0, 0),
                        "Comanda l'avversario Ardan, ufficiale intraprendente. È la prima battaglia su questo fronte")
         XCTAssertEqual(detto("tisa", .irruente, 2, 1),
-                       "Comanda l'avversario Tisa, ufficiale irruente. Su questo fronte, battaglie vinte: 2; perse: 1")
+                       "Comanda l'avversario Tisa, ufficiale irruente. Su questo fronte, battaglie vinte da te: 2; perse: 1")
         XCTAssertEqual(detto("velko", .prudente, 0, 3),
-                       "Comanda l'avversario Velko, ufficiale prudente. Su questo fronte, battaglie vinte: 0; perse: 3")
+                       "Comanda l'avversario Velko, ufficiale prudente. Su questo fronte, battaglie vinte da te: 0; perse: 3")
         for ufficiale in ["ardan", "velko", "tisa", "odran", "sevra", "karsa"] as [IdentificatoreDati] {
             for fama in FamaDellUfficiale.allCases {
                 for (vinte, perse) in [(0, 0), (1, 0), (0, 1)] {

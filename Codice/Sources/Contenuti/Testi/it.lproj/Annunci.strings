@@ -234,7 +234,10 @@
    stessi termini dell'informazione di stato del fronte (campagna.stato_ufficiale); nessun pronome, perché la
    fama non cambia col genere di chi la porta. */
 "battaglia.ufficiale_prima_battaglia" = "Comanda l'avversario %1$@, ufficiale %2$@. È la prima battaglia su questo fronte";
-"battaglia.ufficiale" = "Comanda l'avversario %1$@, ufficiale %2$@. Su questo fronte, battaglie vinte: %3$d; perse: %4$d";
+/* Il conto è di chi gioca, e la frase lo dice («da te»): nella prima stesura «battaglie vinte: 0; perse: 1»,
+   detto subito dopo il nome dell'ufficiale, si prendeva per il conto dell'ufficiale (ascoltato nelle partite
+   del tester dell'incarico 39). */
+"battaglia.ufficiale" = "Comanda l'avversario %1$@, ufficiale %2$@. Su questo fronte, battaglie vinte da te: %3$d; perse: %4$d";
 
 /* Registro degli eventi (01 §5.17, 02 §6.6): ogni voce è una frase compiuta che
    dichiara il giorno cui si riferisce. Il giorno è una PROPRIETÀ della voce e non

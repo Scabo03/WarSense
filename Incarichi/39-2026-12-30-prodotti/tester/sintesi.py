@@ -63,14 +63,14 @@ NOVITA = [
     ("privazione: una formazione avversaria osservata senza provviste", r"[^|«»]*avversari[^|«»]*senza provviste[^|«»]*"),
     ("privazione in battaglia: i propri", r"[^|«»]*I tuoi combattono senza provviste[^|«»]*"),
     ("privazione in battaglia: l'avversario", r"[^|«»]*L'avversario combatte senza provviste[^|«»]*"),
-    ("ufficiale: la presentazione prima della battaglia", r"[^|«»]*Comanda l'avversario[^|«»]*"),
+    ("ufficiale: la presentazione prima della battaglia", r"[^|«»]*Comanda l'avversario[^|«»]*(?:prima battaglia su questo fronte|Su questo fronte, battaglie)[^|«»]*"),
     ("ufficiale: fa uscire una formazione dal suo quartier generale", r"[^|«»]*fa uscire una formazione dal suo quartier generale[^|«»]*"),
     ("ufficiale: riporta una formazione al suo quartier generale", r"[^|«»]*riporta una formazione al suo quartier generale[^|«»]*"),
     ("ufficiale: fa marciare una formazione sul tuo quartier generale", r"[^|«»]*fa marciare una formazione sul tuo quartier generale[^|«»]*"),
     ("ufficiale: allontana una formazione dal tuo quartier generale", r"[^|«»]*allontana una formazione dal tuo quartier generale[^|«»]*"),
     ("ufficiale: muove una formazione che non è più in vista", r"[^|«»]*muove una formazione da riga[^|«»]*"),
     ("mossa senza ufficiale nominato", r"[^|«»]*Una formazione avversaria (?:esce dal|torna al|marcia sul|si allontana|lascia)[^|«»]*"),
-    ("rotore dei fronti attivi", r"[^|«»]*Fronti attivi[^|«»]*"),
+    ("VoiceOver offre il rotore «Fronti attivi» sulla mappa", r"Use the rotor to access[^|«»]*Fronti attivi"),
 ]
 
 

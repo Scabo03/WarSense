@@ -1,0 +1,5 @@
+commit 4f53867, ramo incarico-39, righe di «git status --short»: 1, compilato in 11 s (date +%s) il 2026-12-31 01:20:16
+«git status --short» al momento della copia:
+?? Incarichi/39-2026-12-30-prodotti/collaudo/secondo-giro-verde.txt
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): f45c47b594f2be3738d958eb655f2a90df34799b491826852c06cfb4fe898ce5
+Xcode 27.3 Build version 27C47 
