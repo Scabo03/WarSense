@@ -226,7 +226,27 @@ public struct MotoreCampagna: Sendable {
                 return .nonValido(.riordinoImproprio)
             }
             return .valido
+
+        case .marciaForzata(let idGruppo, let destinazione, let giorni):
+            // Prima di tutto è una marcia, e vale per lei tutto ciò che vale per la marcia (01 §5.6.4).
+            let marcia = valida(.marcia(gruppo: idGruppo, a: destinazione, giorni: giorni), parte: parte, stato: stato)
+            guard marcia.eValido else { return marcia }
+            guard giorni > 1, let tetto = tettoDelleMarceForzate(stato) else { return .nonValido(.nullaDaForzare) }
+            guard stato.gruppi[idGruppo]!.turniMarciaForzata < tetto else { return .nonValido(.troppoStanco) }
+            return .valido
+
+        case .riposo(let idGruppo):
+            let presidio = valida(.presidio(gruppo: idGruppo), parte: parte, stato: stato)
+            guard presidio.eValido else { return presidio }
+            guard stato.gruppi[idGruppo]!.turniMarciaForzata > 0 else { return .nonValido(.nonEStanco) }
+            return .valido
         }
+    }
+
+    /// Quante marce forzate si possono fare prima di riposare, in questa campagna; nullo dove nessuno forza: nelle
+    /// campagne nate prima della quinta edizione delle regole, e nei valori che non lo dichiarano.
+    public func tettoDelleMarceForzate(_ stato: StatoCampagna) -> Int? {
+        stato.quintaEdizione ? valoriCampagna.marcia.marceForzatePrimaDelRiposo : nil
     }
 
     // MARK: - Assetti e riordino (01 §4.7–§4.11; incarico 33)
@@ -713,7 +733,8 @@ public struct MotoreCampagna: Sendable {
                                condotta: valoriCampagna.condotta,
                                gruppiPropri: propri, volumi: volumi,
                                formazioniGiocatoreNote: note, presa: presaNota(stato, armateNote: armateNote),
-                               stratega: vistaDelloStratega(stato, notiPerId: notiPerId))
+                               stratega: vistaDelloStratega(stato, notiPerId: notiPerId),
+                               forzaLaMarcia: tettoDelleMarceForzate(stato) != nil)
     }
 
     /// L'UFFICIALE CHE COMANDA IL FRONTE AVVERSARIO, con la fama che gli viene dalla propensione all'attacco
@@ -808,7 +829,8 @@ public struct MotoreCampagna: Sendable {
                  .rifornimentoInterrotto(let g, _, _), .sostaDiRifornimento(let g, _, _),
                  .rifornimentoRipreso(let g, _, _), .viveri(let g, _, _, _, _),
                  .imboscataOrdinata(let g, _, _), .sabotaggioCompiuto(let g, _, _, _),
-                 .studioCompiuto(let g, _, _), .assettiRiordinati(let g, _, _, _, _):
+                 .studioCompiuto(let g, _, _), .assettiRiordinati(let g, _, _, _, _),
+                 .marciaForzataOrdinata(let g, _, _, _, _), .riposoOrdinato(let g, _, _):
                 return diGiocatore(g)
             case .superstitiRientrati:
                 // Il ritorno in patria dei superstiti segue una battaglia, di cui il giocatore è sempre parte
@@ -988,6 +1010,7 @@ public struct MotoreCampagna: Sendable {
                 nuovo.gruppi[idNuovo]!.sostaDovuta = origine.sostaDovuta
                 nuovo.gruppi[idNuovo]!.viveri = origine.viveri
             }
+            nuovo.gruppi[idNuovo]!.turniMarciaForzata = origine.turniMarciaForzata // chi si stacca è stanco quanto lui
             // Oggi l'avversario non sa ancora che c'è (incarico 41).
             if nuovo.quintaEdizione, parte == .giocatore { nuovo.gruppi[idNuovo]!.distaccatoIl = nuovo.giorno }
             nuovo.prossimoIdGruppo += 1
@@ -1025,6 +1048,7 @@ public struct MotoreCampagna: Sendable {
             }
             // Resta nascosto soltanto chi nasce da due gruppi nascosti: l'altro lo si vedeva arrivare (incarico 41).
             if a.nascostoDal == nil || b.nascostoDal == nil { nuovo.gruppi[maggiore.id]!.nascostoDal = nil }
+            nuovo.gruppi[maggiore.id]!.turniMarciaForzata = max(a.turniMarciaForzata, b.turniMarciaForzata)
             // Dalla terza edizione (incarico 39) chi si riunisce mette in comune la fame: il gruppo che ne
             // risulta ha la privazione, la sosta dovuta e i viveri del peggio messo dei due. Riunirsi non
             // rifornisce nessuno.
@@ -1178,6 +1202,21 @@ public struct MotoreCampagna: Sendable {
                 gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione,
                 sciami: composizione.reduce(0) { $0 + regole.effettiva($1).count },
                 resti: composizione.reduce(0) { $0 + regole.resti($1) }))
+
+        case .marciaForzata(let idGruppo, let destinazione, let giorni):
+            // Una marcia che matura oggi, qualunque sia il suo costo a passo sostenibile, e un gradino di stanchezza.
+            let gruppo = nuovo.gruppi[idGruppo]!
+            nuovo.gruppi[idGruppo]!.marcia = MarciaInCorso(destinazione: destinazione, giorniTotali: 1, giorniCompiuti: 0)
+            nuovo.gruppi[idGruppo]!.azioneSpesa = true
+            nuovo.gruppi[idGruppo]!.turniMarciaForzata += 1
+            eventi.append(.marciaForzataOrdinata(gruppo: idGruppo, nome: gruppo.nome, a: destinazione, giorni: giorni,
+                                                 stanchezza: gruppo.turniMarciaForzata + 1))
+
+        case .riposo(let idGruppo):
+            let gruppo = nuovo.gruppi[idGruppo]!
+            nuovo.gruppi[idGruppo]!.azioneSpesa = true
+            nuovo.gruppi[idGruppo]!.turniMarciaForzata = 0
+            eventi.append(.riposoOrdinato(gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione))
         }
 
         eventi.append(contentsOf: chiudiLaGiornataSeServe(&nuovo))
@@ -1683,7 +1722,10 @@ public struct MotoreCampagna: Sendable {
             identificatore: BattagliaInSospeso.identificatore(casella: casella, giorno: stato.giorno),
             casella: casella, gruppoGiocatore: g.id, gruppoAvversario: a.id,
             primoOccupante: primoOccupante, imboscante: imboscante, giorno: stato.giorno,
-            privazioneGiocatore: privazione(g), privazioneAvversario: privazione(a)))
+            privazioneGiocatore: privazione(g), privazioneAvversario: privazione(a),
+            // La stanchezza delle marce forzate (01 §5.7; incarico 41), fissata adesso come la privazione.
+            stanchezzaGiocatore: g.turniMarciaForzata > 0 ? g.turniMarciaForzata : nil,
+            stanchezzaAvversario: a.turniMarciaForzata > 0 ? a.turniMarciaForzata : nil))
     }
 
     /// IL RITORNO IN CAMPAGNA (01 §15, incarico 24): piega sulla mappa l'esito di una battaglia

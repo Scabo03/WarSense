@@ -85,6 +85,8 @@ public struct VistaCampagna: Sendable {
         /// per prima dalla coda (02 §3.8.1). Non esiste per le formazioni avversarie, di cui non
         /// si dichiara il volume (02 §6.4.1): appartiene solo all'occupante proprio.
         case composizionePropria([Reparto])
+        /// La stanchezza della propria formazione (01 §5.7; incarico 41): le marce forzate dall'ultimo riposo.
+        case stanchezza(Int)
         case quartierGenerale(Parte)
         /// L'OCCUPAZIONE in corso del quartier generale che sta nella casella (01 §5.18.3, incarico 32):
         /// le giornate che mancano perché sia preso. Segue il quartier generale, e non compare finché
@@ -115,6 +117,9 @@ public struct VistaCampagna: Sendable {
                rifornimento.siDichiaraSullOccupante {
                 voci.append(.rifornimento(rifornimento))
             }
+            // La stanchezza delle marce forzate, accanto al rifornimento: sono le due cose che pesano in battaglia
+            // (incarico 41). Chi è riposato non la nomina (02 §8.7).
+            if gruppo.turniMarciaForzata > 0 { voci.append(.stanchezza(gruppo.turniMarciaForzata)) }
             // La COMPOSIZIONE della propria formazione subito dopo di lei, e prima di chiunque altro stia nella
             // casella (02 §3.8.1, versione 2.18; incarico 40): detta in coda alla formazione avversaria — «tuo
             // Falco, formazione avversaria, in sosta di rifornimento, composta da 9 atomi…» — si prendeva per la
@@ -198,6 +203,21 @@ public struct VistaCampagna: Sendable {
         guard let gruppo = stato.gruppi[id] else { return nil }
         return .marcia(gruppo: id, a: casella,
                        giorni: costoInGiorni(da: gruppo.posizione, a: casella))
+    }
+
+    /// L'ordine di FORZARE la marcia su una casella adiacente (01 §5.6.4; incarico 41): col costo a passo sostenibile.
+    public func comandoDiMarciaForzata(per id: IdGruppo, a casella: Cella) -> ComandoCampagna? {
+        guard let gruppo = stato.gruppi[id] else { return nil }
+        return .marciaForzata(gruppo: id, a: casella, giorni: costoInGiorni(da: gruppo.posizione, a: casella))
+    }
+
+    /// Le caselle che il gruppo può raggiungere oggi forzando la marcia, in ordine di lettura: quelle a cui a passo
+    /// sostenibile arriverebbe più tardi. Vuote se è troppo stanco, o se nessuna gliene chiede più di una giornata.
+    public func destinazioniForzate(per id: IdGruppo) -> [Cella] {
+        guard let gruppo = stato.gruppi[id] else { return [] }
+        return stato.griglia.vicini(di: gruppo.posizione).filter { casella in
+            comandoDiMarciaForzata(per: id, a: casella).map { motore.valida($0, parte: parte, stato: stato).eValido } ?? false
+        }.sorted()
     }
 
     /// Il comando di revoca della marcia, se il gruppo ne ha una in corso (01 §5.6.3.3).

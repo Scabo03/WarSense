@@ -202,6 +202,14 @@ public struct StatoBattaglia: Hashable, Codable, Sendable {
     /// dalla codifica e dall'impronta. Non cambiano durante la battaglia.
     public var privazioneGiocatore: Int? = nil
     public var privazioneAvversario: Int? = nil
+    /// LA STANCHEZZA delle marce forzate con cui ciascuna parte combatte (01 §5.7; incarico 41), come la privazione.
+    public var stanchezzaGiocatore: Int? = nil
+    public var stanchezzaAvversario: Int? = nil
+
+    /// Le marce forzate di una parte dall'ultimo riposo; zero se combatte riposata.
+    public func stanchezza(di parte: Parte) -> Int {
+        (parte == .giocatore ? stanchezzaGiocatore : stanchezzaAvversario) ?? 0
+    }
 
     /// La privazione di una parte; zero se combatte rifornita.
     public func privazione(di parte: Parte) -> Int {

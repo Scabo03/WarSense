@@ -92,6 +92,14 @@ public enum ComandoCampagna: Hashable, Codable, Sendable {
     /// dev'essere ammessa (`RegoleDegliAssetti.ammessa`), e almeno uno sciame deve cambiare: un
     /// riordino che lascia gli sciami come sono non è un'azione e non spende la giornata.
     case riordino(gruppo: IdGruppo, ripartizioni: [[Int]])
+    /// MARCIA FORZATA (01 §5.6.4, §5.6.8.1; incarico 41; RDA-244): lo scatto che costerebbe più giornate si compie
+    /// oggi. `giorni` è il costo dello scatto a passo sostenibile, come nella marcia, e dev'essere di due o più: chi
+    /// ci arriva già oggi non ha niente da forzare. Lascia al gruppo un gradino di stanchezza, che pesa in battaglia;
+    /// raggiunto il tetto dei valori non si forza più finché non ci si è riposati.
+    case marciaForzata(gruppo: IdGruppo, a: Cella, giorni: Int)
+    /// RIPOSO (01 §5.6.4.4, §5.6.8.1; incarico 41): una giornata di fermo che toglie la stanchezza delle marce
+    /// forzate, e nient'altro: non rifornisce (01 §5.2.2.5).
+    case riposo(gruppo: IdGruppo)
 
     /// Il gruppo che il comando riguarda: chi agisce, o — per la revoca e la riunione, che non sono
     /// azioni — il gruppo cui l'ordine è dato (incarico 28). Serve a chi deve attribuire un comando
@@ -101,7 +109,8 @@ public enum ComandoCampagna: Hashable, Codable, Sendable {
         switch self {
         case .marcia(let g, _, _), .presidio(let g), .revocaMarcia(let g), .divisione(let g, _, _),
              .riunione(let g, _), .sostaConRaccolta(let g), .esplorazione(let g), .imboscata(let g),
-             .sabotaggio(let g), .studioApprofondito(let g), .riordino(let g, _):
+             .sabotaggio(let g), .studioApprofondito(let g), .riordino(let g, _),
+             .marciaForzata(let g, _, _), .riposo(let g):
             return g
         }
     }
@@ -191,6 +200,11 @@ public enum MotivoNonValidoCampagna: String, Codable, Hashable, Sendable, CaseIt
     /// è avanti dello scarto massimo sul più arretrato dei fronti aperti —, e finché gli altri non lo
     /// raggiungono non vi si danno ordini. È il MEDESIMO motivo per ogni comando (02 §6.5).
     case fronteBloccato = "campagna.fronte_bloccato"
+    /// Nuovi della campagna (incarico 41): lo scatto si compie già oggi, e non c'è niente da forzare; il gruppo ha
+    /// raggiunto il tetto delle marce forzate e deve prima riposare; il riposo è chiesto a chi non è stanco.
+    case nullaDaForzare = "comando.non_valido.nulla_da_forzare"
+    case troppoStanco = "comando.non_valido.troppo_stanco"
+    case nonEStanco = "comando.non_valido.non_e_stanco"
 }
 
 /// L'esito DETERMINISTICO di un'esplorazione (01 §5.4): la riuscita discende dalla
@@ -235,6 +249,11 @@ public enum EventoCampagna: Hashable, Codable, Sendable {
     case marciaRevocata(gruppo: IdGruppo, nome: IdentificatoreDati, casella: Cella, giorniPersi: Int)
     /// Un gruppo è rimasto fermo in guardia (01 §5.6.8.1).
     case presidioOrdinato(gruppo: IdGruppo, nome: IdentificatoreDati, casella: Cella)
+    /// Un gruppo ha ricevuto l'ordine di FORZARE la marcia (01 §5.6.4; incarico 41): arriva oggi dove a passo
+    /// sostenibile servirebbero `giorni` giornate, con `stanchezza` marce forzate da quando si è riposato.
+    case marciaForzataOrdinata(gruppo: IdGruppo, nome: IdentificatoreDati, a: Cella, giorni: Int, stanchezza: Int)
+    /// Un gruppo si è RIPOSATO (01 §5.6.4.4; incarico 41): la stanchezza è passata.
+    case riposoOrdinato(gruppo: IdGruppo, nome: IdentificatoreDati, casella: Cella)
     /// La giornata si è chiusa perché tutti i gruppi hanno concluso (01 §5.6.0.6):
     /// non esiste alcun comando di fine giornata.
     case giornataChiusa(giorno: Int)

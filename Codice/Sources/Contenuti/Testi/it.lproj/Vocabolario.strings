@@ -41,6 +41,9 @@
 "gruppo.in_agguato" = "in agguato";
 "gruppo.in_attesa_nascosto" = "in attesa, ancora in agguato";
 "gruppo.scatto_disponibile" = "scatto disponibile";
+/* La stanchezza delle marce forzate (01 §5.6.4, §5.7; incarico 41): dopo una, e dopo due. */
+"stanchezza.lieve" = "stanchezza lieve";
+"stanchezza.grave" = "stanchezza grave";
 "rifornimento.senza_provviste_primo" = "senza provviste, primo giorno";
 "rifornimento.senza_provviste_secondo" = "senza provviste, secondo giorno";
 /* Oltre la portata dei rifornimenti (incarico 39): i viveri che restano hanno il plurale sui giorni, e stanno
@@ -157,6 +160,9 @@
 "comando.non_valido.deve_rifornirsi" = "il gruppo deve rifornirsi";
 "comando.non_valido.categoria_non_ammessa" = "azione non ammessa a questa formazione";
 "comando.non_valido.nessun_bersaglio" = "nessuna formazione da colpire in questa casella";
+"comando.non_valido.nulla_da_forzare" = "vi arriva già oggi";
+"comando.non_valido.troppo_stanco" = "troppo stanco per forzare: deve riposare";
+"comando.non_valido.non_e_stanco" = "non è stanco";
 "comando.non_valido.gruppo_non_in_agguato" = "il gruppo non è in agguato";
 "categoria.gruppo_armato" = "gruppo armato";
 "categoria.ricognizione" = "formazione di ricognizione";

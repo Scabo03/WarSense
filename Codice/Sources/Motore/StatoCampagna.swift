@@ -827,11 +827,17 @@ public struct BattagliaInSospeso: Hashable, Codable, Sendable {
     /// valutazione dei rifornimenti della stessa chiusura viene dopo (01 §5.6.11).
     public let privazioneGiocatore: Int?
     public let privazioneAvversario: Int?
+    /// LA STANCHEZZA con cui ciascuna parte scende in battaglia (01 §5.7; incarico 41): le marce forzate fatte da
+    /// quando si è riposata, al momento dell'innesco. Nulla — e omessa — per chi non ne ha fatte.
+    public let stanchezzaGiocatore: Int?
+    public let stanchezzaAvversario: Int?
 
     public init(identificatore: String, casella: Cella, gruppoGiocatore: IdGruppo,
                 gruppoAvversario: IdGruppo, primoOccupante: Parte,
                 imboscante: Parte?, giorno: Int,
-                privazioneGiocatore: Int? = nil, privazioneAvversario: Int? = nil) {
+                privazioneGiocatore: Int? = nil, privazioneAvversario: Int? = nil,
+                stanchezzaGiocatore: Int? = nil, stanchezzaAvversario: Int? = nil) {
+        self.stanchezzaGiocatore = stanchezzaGiocatore; self.stanchezzaAvversario = stanchezzaAvversario
         self.identificatore = identificatore; self.casella = casella
         self.gruppoGiocatore = gruppoGiocatore; self.gruppoAvversario = gruppoAvversario
         self.primoOccupante = primoOccupante; self.imboscante = imboscante; self.giorno = giorno

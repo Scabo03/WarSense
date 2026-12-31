@@ -262,6 +262,8 @@ extension StatoCampagna {
                 // La privazione (incarico 39): omessa per chi scende rifornito.
                 if let giorni = b.privazioneGiocatore { c.testo("privazione_giocatore"); c.intero(Int64(giorni)) }
                 if let giorni = b.privazioneAvversario { c.testo("privazione_avversario"); c.intero(Int64(giorni)) }
+                if let marce = b.stanchezzaGiocatore { c.testo("stanchezza_giocatore"); c.intero(Int64(marce)) }
+                if let marce = b.stanchezzaAvversario { c.testo("stanchezza_avversario"); c.intero(Int64(marce)) }
             }
         }
         // Il calendario e la conclusione (incarico 30): due campagne con calendari diversi, o una

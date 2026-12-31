@@ -176,6 +176,10 @@ public struct TraduttoreEventiCampagna: Sendable {
         }
     }
 
+    /// La chiave del termine della stanchezza (02 §4.4.1.2; incarico 41): lieve dopo una marcia forzata, grave dopo
+    /// due o più.
+    public static func chiave(dellaStanchezza marce: Int) -> String { marce >= 2 ? "stanchezza.grave" : "stanchezza.lieve" }
+
     /// Il significato di segnale per l'evento, se l'evento ne merita uno.
     ///
     /// La chiusura della giornata NON ha segnale tattile né sonoro proprio: il tetto
@@ -193,7 +197,7 @@ public struct TraduttoreEventiCampagna: Sendable {
         // significato (02 §11.5).
         case .gruppoDiviso, .gruppiRiuniti: return .conferma
         // Il riordino degli assetti (incarico 33) è un ordine del giocatore come gli altri: conferma.
-        case .assettiRiordinati: return .conferma
+        case .assettiRiordinati, .marciaForzataOrdinata, .riposoOrdinato: return .conferma
         // Il compimento di una marcia lunga è un fatto non deciso dal giocatore e ha
         // il proprio significato tattile già assegnato: `marcia_completata`, famiglia
         // della navigazione (02 §11.7.1). Non è una conferma di un ordine.
@@ -311,6 +315,14 @@ public struct TraduttoreEventiCampagna: Sendable {
         case .gruppiRiuniti(_, let chiave, _, let casella):
             return testi.frase("campagna.gruppi_riuniti", soggetto: soggetto(chiave),
                                verbosita: verbosita, casella.riga, casella.colonna)
+        case .marciaForzataOrdinata(_, let chiave, let casella, _, let stanchezza):
+            // Dove arriva, e che cosa gli costa: la stanchezza che ne ha (01 §5.6.4; incarico 41).
+            return testi.frase("campagna.marcia_forzata", soggetto: soggetto(chiave), verbosita: verbosita,
+                               casella.riga, casella.colonna,
+                               testi.termine(Self.chiave(dellaStanchezza: stanchezza)).testo)
+        case .riposoOrdinato(_, let chiave, let casella):
+            return testi.frase("campagna.riposo", soggetto: soggetto(chiave), verbosita: verbosita,
+                               casella.riga, casella.colonna)
         case .assettiRiordinati(_, let chiave, _, let sciami, let resti):
             // L'annuncio dice ciò che il riordino ha dato: quanti sciami scenderanno in battaglia e
             // quanti atomi restano fuori (01 §4.10), che è ciò su cui si decide.

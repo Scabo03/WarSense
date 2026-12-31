@@ -346,6 +346,12 @@
    bloccato (campagna.battaglia_in_sospeso) e il luogo della battaglia. */
 "pannello.bloccato_da_battaglia" = "Nessun ordine possibile: %1$@ in riga %2$d, casella %3$d";
 "pannello.marcia_designazione_avviata" = "Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi";
+/* La marcia forzata (01 §5.6.4; incarico 41): si offre soltanto se una casella chiede più di una giornata. Dichiara prima
+   che cosa costa. */
+"pannello.marcia_forzata" = "Forza la marcia: arriva oggi dove servirebbero più giorni, e si stanca";
+"pannello.marcia_forzata_designazione_avviata" = "Scegli la casella in cui arrivare oggi. La stanchezza pesa in battaglia, e passa con una giornata di riposo";
+"pannello.riposo" = "Riposa: resta fermo, e la stanchezza passa";
+"casella.disponibile_forzando" = "raggiungibile oggi, invece che in %d giorni";
 "pannello.presidio" = "Presidia: resta fermo in guardia";
 "pannello.sosta" = "Sosta con raccolta: resta fermo e raccogli provviste";
 /* Divisione e riunione (01 §5.6.0.2, §5.6.0.3). «Dividi» apre la schermata dei
@@ -518,6 +524,15 @@
 "campagna.marcia_compiuta.femminile.sintetico" = "%@ in riga %d, casella %d";
 "campagna.marcia_compiuta.maschile_plurale.sintetico" = "%@ in riga %d, casella %d";
 "campagna.marcia_compiuta.femminile_plurale.sintetico" = "%@ in riga %d, casella %d";
+/* La marcia forzata e il riposo (01 §5.6.4; incarico 41): dove arriva oggi e quanto lo stanca; la stanchezza che passa. */
+"campagna.marcia_forzata.maschile" = "%1$@ forza la marcia e arriva oggi in riga %2$d, casella %3$d: %4$@";
+"campagna.riposo.maschile" = "%1$@ riposa in riga %2$d, casella %3$d: la stanchezza passa";
+"campagna.marcia_forzata.femminile" = "%1$@ forza la marcia e arriva oggi in riga %2$d, casella %3$d: %4$@";
+"campagna.riposo.femminile" = "%1$@ riposa in riga %2$d, casella %3$d: la stanchezza passa";
+"campagna.marcia_forzata.maschile_plurale" = "%1$@ forzano la marcia e arrivano oggi in riga %2$d, casella %3$d: %4$@";
+"campagna.riposo.maschile_plurale" = "%1$@ riposano in riga %2$d, casella %3$d: la stanchezza passa";
+"campagna.marcia_forzata.femminile_plurale" = "%1$@ forzano la marcia e arrivano oggi in riga %2$d, casella %3$d: %4$@";
+"campagna.riposo.femminile_plurale" = "%1$@ riposano in riga %2$d, casella %3$d: la stanchezza passa";
 "campagna.presidio_ordinato.maschile" = "%@ presidia in riga %d, casella %d";
 "campagna.presidio_ordinato.femminile" = "%@ presidia in riga %d, casella %d";
 "campagna.presidio_ordinato.maschile_plurale" = "%@ presidiano in riga %d, casella %d";
@@ -568,6 +583,11 @@
 "campagna.rifornimento_ripreso.femminile_plurale.sintetico" = "%@ di nuovo rifornite";
 
 /* La privazione all'apertura della battaglia (01 §5.7, §5.8, §14.4; incarico 39): chi combatte senza provviste. */
+/* La stanchezza delle marce forzate all'apertura della battaglia (01 §5.7, §14.4; incarico 41). */
+"battaglia.stanchezza.propria.lieve" = "I tuoi combattono con stanchezza lieve: colpiscono un poco meno e reggono un poco meno";
+"battaglia.stanchezza.propria.grave" = "I tuoi combattono con stanchezza grave: colpiscono meno e reggono meno";
+"battaglia.stanchezza.avversaria.lieve" = "L'avversario combatte con stanchezza lieve: colpisce un poco meno e regge un poco meno";
+"battaglia.stanchezza.avversaria.grave" = "L'avversario combatte con stanchezza grave: colpisce meno e regge meno";
 "battaglia.privazione.propria.primo" = "I tuoi combattono senza provviste, primo giorno: colpiscono meno e reggono meno";
 "battaglia.privazione.propria.secondo" = "I tuoi combattono senza provviste, secondo giorno: colpiscono molto meno e reggono molto meno";
 "battaglia.privazione.avversaria.primo" = "L'avversario combatte senza provviste, primo giorno: colpisce meno e regge meno";

@@ -77,6 +77,10 @@ public enum CaricatoreCampagna {
             throw ErroreDati(chiave: "errore.dati.costo_marcia_incoerente",
                              file: "marcia-campagna.json")
         }
+        // Il tetto delle marce forzate (01 §5.6.4: due o tre, e non oltre; incarico 41).
+        guard (2...3).contains(marcia.marceForzatePrimaDelRiposo ?? 2) else {
+            throw ErroreDati(chiave: "errore.dati.costo_marcia_incoerente", file: "marcia-campagna.json")
+        }
         // I pesi confluiscono in una sola grandezza (01 §5.6.3.2) e nessun terreno o
         // strada può restare senza peso: un peso mancante sarebbe un fattore che si
         // somma in modo opaco, cioè per omissione. Si respinge la copia incompleta

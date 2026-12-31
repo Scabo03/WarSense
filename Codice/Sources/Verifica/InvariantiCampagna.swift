@@ -495,7 +495,9 @@ public struct SondaInvariantiCampagna: Sendable {
                     gruppo: gruppo.id.numero,
                     senza: gruppo.turniSenzaProvviste, sosta: gruppo.sostaDovuta))
             }
-            if gruppo.turniMarciaForzata != 0 {
+            // Le marce forzate dall'ultimo riposo (01 §5.6.4; incarico 41): nessuna prima della quinta edizione, e mai
+            // più di tre, che è il tetto più alto che i documenti ammettono.
+            if gruppo.turniMarciaForzata != 0, (stato.regole?.edizione ?? 1) < 5 || !(1...3).contains(gruppo.turniMarciaForzata) {
                 violazioni.append(.marciaForzataInattesa(gruppo: gruppo.id.numero,
                                                          turni: gruppo.turniMarciaForzata))
             }
@@ -755,8 +757,23 @@ public struct SondaInvariantiCampagna: Sendable {
         let giornoChiuso = eventi.contains { if case .giornataChiusa = $0 { return true } else { return false } }
 
         switch comando {
-        case .marcia(let id, let destinazione, _):
+        case .riposo(let id):
+            // Il riposo (01 §5.6.4.4; incarico 41): da fermi, e la stanchezza passa tutta.
             idAgente = id
+            if prima.gruppi[id]?.inMarcia == true {
+                violazioni.append(.gruppoInMarciaHaRicevutoOrdine(gruppo: id.numero))
+            }
+            if let dopo = dopo.gruppi[id], dopo.turniMarciaForzata != 0 {
+                violazioni.append(.marciaForzataInattesa(gruppo: id.numero, turni: dopo.turniMarciaForzata))
+            }
+        case .marcia(let id, let destinazione, _), .marciaForzata(let id, let destinazione, _):
+            idAgente = id
+            // Forzare stanca di un gradino, marciare no (incarico 41).
+            var forzate = prima.gruppi[id]?.turniMarciaForzata ?? 0
+            if case .marciaForzata = comando { forzate += 1 }
+            if let dopo = dopo.gruppi[id], dopo.turniMarciaForzata != forzate {
+                violazioni.append(.marciaForzataInattesa(gruppo: id.numero, turni: dopo.turniMarciaForzata))
+            }
             if let partenza = prima.gruppi[id]?.posizione, !adiacenti(partenza, destinazione) {
                 violazioni.append(.movimentoFraCaselleNonAdiacenti(
                     da: "\(partenza.riga)-\(partenza.colonna)",

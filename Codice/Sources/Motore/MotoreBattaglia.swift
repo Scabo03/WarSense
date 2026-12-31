@@ -80,11 +80,14 @@ public struct MotoreBattaglia: Sendable {
         // LA PRIVAZIONE (01 §5.7, §5.8; incarico 39; RDA-226): chi combatte senza provviste colpisce meno e
         // regge meno, quanto i valori dichiarano per i suoi giorni di digiuno e quanto il suo archetipo è
         // sensibile alla stanchezza (01 §3.4). Chi combatte rifornito ha la formula di sempre.
-        if let privazione = valori.combattimento.privazione {
-            if let gradino = privazione.gradino(giorni: stato.privazione(di: attaccante.parte)) {
+        // La STANCHEZZA delle marce forzate (incarico 41; RDA-244) ha gli stessi due effetti, più lievi, e si somma.
+        for (gradini, quanto) in [(valori.combattimento.privazione, stato.privazione(di:)),
+                                  (valori.combattimento.stanchezza, stato.stanchezza(di:))] {
+            guard let gradini else { continue }
+            if let gradino = gradini.gradino(giorni: quanto(attaccante.parte)) {
                 modificato = gradino.offesa(sensibilita: a.sensibilitaStanchezza).applicato(a: modificato)
             }
-            if let gradino = privazione.gradino(giorni: stato.privazione(di: bersaglio.parte)) {
+            if let gradino = gradini.gradino(giorni: quanto(bersaglio.parte)) {
                 let b = archetipo(bersaglio.archetipo)
                 modificato = gradino.subiti(sensibilita: b.sensibilitaStanchezza).applicato(a: modificato)
             }

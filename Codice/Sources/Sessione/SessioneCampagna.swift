@@ -356,6 +356,8 @@ public actor SessioneCampagna {
         case .sabotaggio: return "sabotaggio"
         case .studioApprofondito: return "studio_approfondito"
         case .riordino: return "riordino"
+        case .marciaForzata: return "marcia_forzata"
+        case .riposo: return "riposo"
         }
     }
 

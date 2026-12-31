@@ -198,6 +198,13 @@ public struct Profilo: Codable, Sendable, Hashable {
         public var condottaInDifesa: Condotta? = nil
 
         public var cheFaSenzaViveri: SenzaViveri { senzaViveri ?? .raccoglie }
+        /// Quando FORZA LA MARCIA (01 §5.6.4; incarico 41), se lo scatto costa più di una giornata e il gruppo può:
+        /// mai; soltanto per riprendere il proprio quartier generale occupato; o sempre, e riposa quando è al tetto e
+        /// non vede nessuno accanto. Nullo: mai.
+        public var forza: Forza? = nil
+        public enum Forza: String, Codable, Sendable, CaseIterable {
+            case mai, perRiprendere = "per_riprendere", sempre
+        }
     }
 
     // MARK: La battaglia
@@ -284,6 +291,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .senzaViveri:
             guard let scelta = SenzaViveri(rawValue: valore) else { return false }
             campagna.senzaViveri = scelta
+        case .forza:
+            guard let scelta = Campagna.Forza(rawValue: valore) else { return false }
+            campagna.forza = scelta
         case .condotta:
             guard let scelta = Condotta(rawValue: valore) else { return false }
             campagna.condotta = scelta
@@ -345,7 +355,7 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case conLeReclute = "con_le_reclute"
         case senzaViveri = "senza_viveri"
         case condottaInDifesa = "condotta_in_difesa"
-        case scorte
+        case scorte, forza
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"

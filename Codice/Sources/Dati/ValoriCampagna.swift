@@ -157,6 +157,9 @@ public struct ValoriMarcia: Codable, Hashable, Sendable {
     /// di quelle — rigiocato con la soglia nuova, il giornale di una campagna in corso darebbe marce di altra
     /// durata. Assente, le campagne di ogni edizione hanno la stessa soglia.
     public let sogliaVolumeDellaPrimaEdizione: Int?
+    /// QUANTE MARCE FORZATE un gruppo può fare prima di doversi riposare (01 §5.6.4; 03 §4.2.1; incarico 41): due o
+    /// tre, decisione di progetto e non dato storico. Assente, nessuno forza la marcia.
+    public let marceForzatePrimaDelRiposo: Int?
 
     /// I valori della marcia per una campagna della prima edizione delle regole: gli stessi, con la soglia
     /// del volume di allora.
@@ -165,13 +168,16 @@ public struct ValoriMarcia: Codable, Hashable, Sendable {
         return ValoriMarcia(costoGiorniBase: costoGiorniBase, posizioniVisive: posizioniVisive,
                             pesoTerrenoPartenza: pesoTerrenoPartenza, pesoTerrenoArrivo: pesoTerrenoArrivo,
                             pesoStradaArrivo: pesoStradaArrivo, costoStrettoia: costoStrettoia,
-                            sogliaVolumePerGiornoAggiuntivo: soglia, sogliaVolumeDellaPrimaEdizione: soglia)
+                            sogliaVolumePerGiornoAggiuntivo: soglia, sogliaVolumeDellaPrimaEdizione: soglia,
+                            marceForzatePrimaDelRiposo: marceForzatePrimaDelRiposo)
     }
 
     public init(costoGiorniBase: Int, posizioniVisive: Int,
                 pesoTerrenoPartenza: [String: Int], pesoTerrenoArrivo: [String: Int],
                 pesoStradaArrivo: [String: Int], costoStrettoia: Int,
-                sogliaVolumePerGiornoAggiuntivo: Int, sogliaVolumeDellaPrimaEdizione: Int? = nil) {
+                sogliaVolumePerGiornoAggiuntivo: Int, sogliaVolumeDellaPrimaEdizione: Int? = nil,
+                marceForzatePrimaDelRiposo: Int? = nil) {
+        self.marceForzatePrimaDelRiposo = marceForzatePrimaDelRiposo
         self.costoGiorniBase = costoGiorniBase
         self.posizioniVisive = posizioniVisive
         self.pesoTerrenoPartenza = pesoTerrenoPartenza
@@ -190,6 +196,7 @@ public struct ValoriMarcia: Codable, Hashable, Sendable {
         case pesoStradaArrivo = "peso_strada_arrivo"
         case costoStrettoia = "costo_strettoia"
         case sogliaVolumePerGiornoAggiuntivo = "soglia_volume_per_giorno_aggiuntivo"
+        case marceForzatePrimaDelRiposo = "marce_forzate_prima_del_riposo"
         case sogliaVolumeDellaPrimaEdizione = "soglia_volume_della_prima_edizione"
     }
 }

@@ -901,6 +901,45 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "marcia_forzata",
+   "profili": [
+    "metodico",
+    "manovriero",
+    "principiante",
+    "aggiratore"
+   ],
+   "semi": 200,
+   "rami": [
+    {
+     "identificatore": "mai",
+     "forzature": [
+      {
+       "punto": "forza",
+       "valore": "mai"
+      }
+     ]
+    },
+    {
+     "identificatore": "per_riprendere",
+     "forzature": [
+      {
+       "punto": "forza",
+       "valore": "per_riprendere"
+      }
+     ]
+    },
+    {
+     "identificatore": "sempre",
+     "forzature": [
+      {
+       "punto": "forza",
+       "valore": "sempre"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

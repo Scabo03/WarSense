@@ -52,3 +52,5 @@
 {"numero":52,"voce":{"comandoRegno":{"comando":{"scegliDifficolta":{"livello":"media"}}}}}
 {"numero":53,"voce":{"scorteDallaPatria":{"giorni":5}}}
 {"numero":54,"voce":{"comandoRegno":{"comando":{"compraScorte":{}}}}}
+{"numero":55,"voce":{"comandoCampagna":{"comando":{"marciaForzata":{"a":{"colonna":1,"riga":1},"giorni":3,"gruppo":{"numero":1}}},"parte":"giocatore"}}}
+{"numero":56,"voce":{"comandoCampagna":{"comando":{"riposo":{"gruppo":{"numero":1}}},"parte":"giocatore"}}}

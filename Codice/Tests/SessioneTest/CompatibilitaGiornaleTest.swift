@@ -85,7 +85,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case esplorazione, imboscata, sabotaggio, studioApprofondito
         /// Incarico 33: il riordino degli assetti. Un caso AGGIUNTO: nessun giornale scritto prima lo
         /// contiene, e la codifica degli altri non si sposta.
-        case riordino
+        case riordino, marciaForzata, riposo
     }
 
     // MARK: - I due lati della catena: dal tipo vero allo specchio e ritorno
@@ -220,6 +220,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .sabotaggio: return .sabotaggio
         case .studioApprofondito: return .studioApprofondito
         case .riordino: return .riordino
+        case .marciaForzata: return .marciaForzata
+        case .riposo: return .riposo
         }
     }
 
@@ -240,6 +242,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .sabotaggio: return .sabotaggio(gruppo: IdGruppo(1))
         case .studioApprofondito: return .studioApprofondito(gruppo: IdGruppo(1))
         case .riordino: return .riordino(gruppo: IdGruppo(1), ripartizioni: [[12, 8, 4], [6]])
+        case .marciaForzata: return .marciaForzata(gruppo: IdGruppo(1), a: Cella(riga: 1, colonna: 1), giorni: 3)
+        case .riposo: return .riposo(gruppo: IdGruppo(1))
         }
     }
 
@@ -398,18 +402,22 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         codificatore.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         let testo = try String(contentsOf: Self.campioni, encoding: .utf8)
         var righe = testo.split(separator: "\n").map(String.init)
-        var voci = Set<String>(), comandi = Set<String>()
+        var voci = Set<String>(), comandi = Set<String>(), diCampagna = Set<String>()
         var ultimo = 0
         for riga in righe {
             let voce = try JSONDecoder().decode(RigaGiornale.self, from: Data(riga.utf8))
             ultimo = max(ultimo, voce.numero)
             voci.insert(specie(di: voce.voce).rawValue)
             if case .comandoRegno(let comando) = voce.voce { comandi.insert(specie(di: comando).rawValue) }
+            if case .comandoCampagna(_, let comando) = voce.voce { diCampagna.insert(specie(di: comando).rawValue) }
         }
         var aggiunte: [VoceGiornale] = []
         for mancante in SpecieDiVoce.allCases where !voci.contains(mancante.rawValue) { aggiunte.append(esemplare(di: mancante)) }
         for mancante in SpecieDiComandoRegno.allCases where !comandi.contains(mancante.rawValue) {
             aggiunte.append(.comandoRegno(comando: esemplare(di: mancante)))
+        }
+        for mancante in SpecieDiComandoCampagna.allCases where !diCampagna.contains(mancante.rawValue) {
+            aggiunte.append(.comandoCampagna(parte: .giocatore, comando: esemplare(di: mancante)))
         }
         for voce in aggiunte {
             ultimo += 1

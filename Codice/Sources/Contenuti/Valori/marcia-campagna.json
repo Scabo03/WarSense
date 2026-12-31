@@ -6,5 +6,6 @@
  "peso_strada_arrivo": { "nessuna": 0, "sterrata": 0, "battuta": -1, "lastricata": -1 },
  "costo_strettoia": 1,
  "soglia_volume_per_giorno_aggiuntivo": 600,
- "soglia_volume_della_prima_edizione": 250
+ "soglia_volume_della_prima_edizione": 250,
+ "marce_forzate_prima_del_riposo": 2
 }

@@ -42,12 +42,19 @@ public struct ScenarioBattaglia: Hashable, Codable, Sendable {
     /// di prova, e allora omessi dalla codifica: uno scenario scritto prima si legge com'era.
     public let privazioneGiocatore: Int?
     public let privazioneAvversario: Int?
+    /// La STANCHEZZA con cui ciascuna parte scende in battaglia (01 §5.7; incarico 41): le marce forzate dall'ultimo
+    /// riposo. Nulla, e omessa, per chi non ne ha fatte.
+    public let stanchezzaGiocatore: Int?
+    public let stanchezzaAvversario: Int?
 
     public init(formato: IdentificatoreDati, caratteristica: IdentificatoreDati,
                 ostacoli: [Cella] = [], primoOccupante: Parte, imboscata: Bool,
                 deckGiocatore: [ElementoScenario], deckAvversario: [ElementoScenario],
                 ufficialeAvversario: IdentificatoreDati? = nil, fase: Fase? = nil,
-                privazioneGiocatore: Int? = nil, privazioneAvversario: Int? = nil) {
+                privazioneGiocatore: Int? = nil, privazioneAvversario: Int? = nil,
+                stanchezzaGiocatore: Int? = nil, stanchezzaAvversario: Int? = nil) {
+        self.stanchezzaGiocatore = stanchezzaGiocatore.flatMap { $0 > 0 ? $0 : nil }
+        self.stanchezzaAvversario = stanchezzaAvversario.flatMap { $0 > 0 ? $0 : nil }
         self.formato = formato; self.caratteristica = caratteristica
         self.ostacoli = ostacoli; self.primoOccupante = primoOccupante
         self.imboscata = imboscata
@@ -131,6 +138,8 @@ public enum FabbricaBattaglia {
         )
         stato.privazioneGiocatore = scenario.privazioneGiocatore
         stato.privazioneAvversario = scenario.privazioneAvversario
+        stato.stanchezzaGiocatore = scenario.stanchezzaGiocatore
+        stato.stanchezzaAvversario = scenario.stanchezzaAvversario
         let motore = MotoreBattaglia(valori: valori)
         let eventi = motore.apriPrimoTurno(&stato)
         return (stato, eventi)

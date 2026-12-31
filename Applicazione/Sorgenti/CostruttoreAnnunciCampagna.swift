@@ -22,6 +22,16 @@ struct CostruttoreAnnunciCampagna {
     enum Designazione: Equatable {
         case nessuna
         case marcia(gruppo: IdGruppo)
+        /// La scelta della casella in cui arrivare oggi forzando la marcia (01 §5.6.4; incarico 41).
+        case marciaForzata(gruppo: IdGruppo)
+
+        /// Il gruppo per cui si sceglie una casella, se la scelta è in corso.
+        var gruppo: IdGruppo? {
+            switch self {
+            case .nessuna: return nil
+            case .marcia(let id), .marciaForzata(let id): return id
+            }
+        }
     }
 
     // MARK: - Etichetta di casella
@@ -39,6 +49,15 @@ struct CostruttoreAnnunciCampagna {
     func etichettaCasella(_ casella: Cella, designazione: Designazione = .nessuna) -> String {
         var parti: [String] = [testi.frase("casella.testa", casella.riga, casella.colonna).testo]
         parti.append(contentsOf: contenutoCasella(casella))
+        if case .marciaForzata(let id) = designazione {
+            // Forzando: arriva oggi, e quanto avrebbe impiegato; oppure perché non serve o non si può.
+            if let comando = vista.comandoDiMarciaForzata(per: id, a: casella), case .marciaForzata(_, _, let giorni) = comando {
+                switch motore.valida(comando, parte: .giocatore, stato: stato) {
+                case .valido: parti.append(testi.frase("casella.disponibile_forzando", giorni).testo)
+                case .nonValido(let motivo): parti.append(testi.termine(motivo.rawValue).testo)
+                }
+            }
+        }
         if case .marcia(let id) = designazione {
             switch vista.anteprimaMarcia(da: id, a: casella) {
             case .valido:
@@ -116,7 +135,7 @@ struct CostruttoreAnnunciCampagna {
         for voce in voci {
             let eTesta: Bool
             switch voce {
-            case .conoscenza, .occupante, .occupanteAvversario, .rifornimento: eTesta = true
+            case .conoscenza, .occupante, .occupanteAvversario, .rifornimento, .stanchezza: eTesta = true
             default: eTesta = false
             }
             if !eTesta, verbosita == .sintetico { continue }
@@ -167,6 +186,8 @@ struct CostruttoreAnnunciCampagna {
                 return testi.frase(rifornimento.chiaveTesto, giorni).testo
             }
             return testi.termine(rifornimento.chiaveTesto).testo
+        case .stanchezza(let marce):
+            return testi.termine(TraduttoreEventiCampagna.chiave(dellaStanchezza: marce)).testo
         case .composizionePropria(let reparti):
             // I reparti e gli atomi della propria formazione (incarico 22), con la STESSA
             // frase della divisione — «N atomi di <archetipo>» — sicché non si conia alcun
@@ -239,6 +260,8 @@ struct CostruttoreAnnunciCampagna {
             // I giorni di viveri che restano (incarico 39): chi guarda legge il numero che chi ascolta sente.
             case .viveri(let giorni): return "v" + String(giorni)
             }
+        // La stanchezza (incarico 41): chi guarda legge quante marce forzate ha fatto chi ascolta sente lieve o grave.
+        case .stanchezza(let marce): return "z" + String(marce)
         case .composizionePropria:
             // La composizione è un DETTAGLIO parlato dell'occupante proprio, non una categoria:
             // il segno di CATEGORIA sta già sulla voce dell'occupante (incarico 19), e l'identità

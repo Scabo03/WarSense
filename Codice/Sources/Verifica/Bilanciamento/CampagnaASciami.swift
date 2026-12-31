@@ -65,6 +65,9 @@ struct CampagnaASciami: Sendable {
         case .sabotaggio: return ["sabotaggio", chi].joined(separator: ":")
         case .studioApprofondito: return ["studio", chi].joined(separator: ":")
         case .riordino: return ["riordino", chi].joined(separator: ":")
+        case .marciaForzata(_, let a, let giorni):
+            return ["forzata", chi, String(a.riga) + virgola + String(a.colonna), String(giorni)].joined(separator: ":")
+        case .riposo: return ["riposo", chi].joined(separator: ":")
         }
     }
 
@@ -628,12 +631,21 @@ struct CampagnaASciami: Sendable {
                 return false
             }
         }
+        let forza = c.forza ?? .mai
+        /// La marcia forzata, se lo scatto costa più di una giornata e il gruppo non è troppo stanco.
+        func forzata(_ scelta: Scelta) -> Scelta {
+            guard case .marcia(let id, let a, let giorni) = scelta.comando, giorni > 1, !scelta.sbagliata else { return scelta }
+            let comando = ComandoCampagna.marciaForzata(gruppo: id, a: a, giorni: giorni)
+            return valido(comando) ? Scelta(comando: comando) : scelta
+        }
         /// Vicino a sé vede una formazione armata: chi resta, se il profilo lo vuole, si apposta.
         var armataAccanto: Bool {
             stato.griglia.vicini(di: gruppo.posizione).contains(where: vedeUnArmata)
         }
         func resta() -> Scelta {
-            primo([c.imbosca && armataAccanto ? .imboscata(gruppo: gruppo.id) : nil])
+            // Chi è stanco e non ha nessuno accanto riposa, se sa forzare la marcia (incarico 41).
+            primo([forza != .mai && gruppo.turniMarciaForzata > 0 && !armataAccanto ? .riposo(gruppo: gruppo.id) : nil,
+                   c.imbosca && armataAccanto ? .imboscata(gruppo: gruppo.id) : nil])
         }
 
         /// La marcia verso una meta per la via più breve in giornate, girando attorno alle caselle da
@@ -693,7 +705,7 @@ struct CampagnaASciami: Sendable {
         if c.riprende, gruppo.posizione != mio, stato.quartierGeneraleOccupato(su: mio, da: .avversario),
            !sorte.accade(profilo.errori.occupazioneNonSentita, .occupazioneNonSentita, anno, giorno),
            chiTorna(stato)?.id == gruppo.id, let scelta = marcia(verso: mio) {
-            return scelta
+            return forza == .mai ? scelta : forzata(scelta)
         }
 
         // LA GUARDIA: le formazioni armate più piccole restano sul proprio quartier generale, se ne resta
@@ -732,7 +744,13 @@ struct CampagnaASciami: Sendable {
             } else if c.evita {
                 ostacoli = Set(stato.griglia.tutteLeCaselle.filter(vedeUnArmata))
             }
-            return marcia(verso: suo, evitando: ostacoli, metaVietata: !c.entra) ?? resta()
+            // Chi forza sempre si ferma a riposare quando non può più, lontano da chi vede: due giorni di corsa e uno
+            // di fermo (01 §5.6.4.4).
+            if forza == .sempre, gruppo.turniMarciaForzata >= (motore.tettoDelleMarceForzate(stato) ?? .max), !armataAccanto {
+                return primo([.riposo(gruppo: gruppo.id)])
+            }
+            let avanti = marcia(verso: suo, evitando: ostacoli, metaVietata: !c.entra) ?? resta()
+            return forza == .sempre ? forzata(avanti) : avanti
         }
     }
 

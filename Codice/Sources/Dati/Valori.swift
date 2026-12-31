@@ -212,8 +212,12 @@ public struct ParametriCombattimento: Codable, Hashable, Sendable {
     /// L'EFFETTO DELLA MANCANZA DI PROVVISTE IN BATTAGLIA (01 §5.7, §5.8; 03 §4.9.1; incarico 39): nullo nei
     /// valori che non lo dichiarano, e allora chi scende in battaglia senza provviste combatte come gli altri.
     public let privazione: ValoriPrivazione?
+    /// LA STANCHEZZA della marcia forzata (01 §5.7; 03 §4.2.2, §4.2.3, §4.9.1; incarico 41): gli stessi due effetti
+    /// della privazione, in due gradini — una marcia forzata, due —, il secondo più che doppio del primo e tutti e due
+    /// più lievi di quelli della privazione (03 §4.3.1). Le due cose si sommano. Assente, forzare non stanca.
+    public let stanchezza: ValoriPrivazione?
     enum CodingKeys: String, CodingKey {
-        case privazione
+        case privazione, stanchezza
         case efficaciaMinima = "efficacia_minima"
         case sogliaPocoEfficace = "soglia_poco_efficace"
         case fasciaPerditeLieviFino = "fascia_perdite_lievi_fino"

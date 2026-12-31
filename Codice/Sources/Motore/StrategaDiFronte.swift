@@ -158,6 +158,10 @@ public struct StrategaDiFronte: Sendable {
         /// Chi tiene una casella: si apposta se ha una formazione nota accanto e l'ufficiale vi è incline,
         /// altrimenti presidia.
         func tieni(_ gruppo: Gruppo) -> ComandoCampagna {
+            // Chi è stanco delle marce forzate riposa, se non sa di nessuno abbastanza vicino da coglierlo domani
+            // (01 §5.6.4.4; incarico 41).
+            if vista.forzaLaMarcia, gruppo.turniMarciaForzata > 0,
+               !minacce.contains(where: { griglia.distanza($0, gruppo.posizione) <= 2 }) { return .riposo(gruppo: gruppo.id) }
             let accanto = vista.formazioniGiocatoreNote.contains { griglia.distanza($0, gruppo.posizione) == 1 }
             return accanto && s.ufficiale.propensioneImboscata >= s.valori.sogliaImboscata
                 ? .imboscata(gruppo: gruppo.id) : .presidio(gruppo: gruppo.id)
@@ -265,8 +269,9 @@ public struct StrategaDiFronte: Sendable {
                     }
                     return Scelta(compito: .tiene, comando: tieni(gruppo))
                 }
+                // Chi soccorre FORZA la marcia (incarico 41): la presa ha una scadenza, e la stanchezza no.
                 if let comando = passo(gruppo, verso: qg, evitando: minacce, ripensando: true) ?? passo(gruppo, verso: qg, ripensando: true) {
-                    return Scelta(compito: .soccorso, comando: comando)
+                    return Scelta(compito: .soccorso, comando: vista.forzato(comando, di: gruppo))
                 }
                 return Scelta(compito: .tiene, comando: tieni(gruppo))
             }

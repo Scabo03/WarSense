@@ -118,6 +118,8 @@ extension StatoBattaglia {
         // diano l'impronta di prima.
         if let giorni = privazioneGiocatore { c.testo("privazione_giocatore"); c.intero(giorni) }
         if let giorni = privazioneAvversario { c.testo("privazione_avversario"); c.intero(giorni) }
+        if let marce = stanchezzaGiocatore { c.testo("stanchezza_giocatore"); c.intero(marce) }
+        if let marce = stanchezzaAvversario { c.testo("stanchezza_avversario"); c.intero(marce) }
         c.opzionale(esito) { cc, v in
             cc.testo(v.sconfitto.rawValue); cc.testo(v.modo.rawValue); cc.intero(v.turni)
         }

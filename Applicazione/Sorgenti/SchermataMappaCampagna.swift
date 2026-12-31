@@ -324,8 +324,7 @@ final class SchermataMappaCampagna: UIViewController {
 
         vistaMappa.coloreCasella = { [weak self] casella in
             guard let self, let costruttore = self.costruttore else { return nil }
-            if case .marcia(let id) = self.designazione,
-               costruttore.vista.destinazioniValide(per: id).contains(casella) {
+            if let id = self.designazione.gruppo, self.destinazioni(per: id, costruttore).contains(casella) {
                 return .systemGreen.withAlphaComponent(0.4)
             }
             // Il segno del nemico (incarico 23): una casella con una formazione avversaria
@@ -369,22 +368,29 @@ final class SchermataMappaCampagna: UIViewController {
         present(PannelloAzioni(titolo: titolo, messaggio: messaggio, voci: voci), animated: false)
     }
 
+    /// Le caselle fra cui si sta scegliendo: quelle della marcia, o quelle in cui si arriva oggi forzandola.
+    private func destinazioni(per id: IdGruppo, _ costruttore: CostruttoreAnnunciCampagna) -> [Cella] {
+        if case .marciaForzata = designazione { return costruttore.vista.destinazioniForzate(per: id) }
+        return costruttore.vista.destinazioniValide(per: id)
+    }
+
     func attiva(_ casella: Cella) -> Bool {
         guard let stato = statoCorrente else { return false }
-        if case .marcia(let id) = designazione {
+        if let id = designazione.gruppo {
             // L'ordine parte DIRETTAMENTE dalla voce del comando, senza pannello di
             // conferma intermedio (correzione del titolare, RDA-104). La conseguenza
             // dell'inchiodamento è già stata dichiarata sulla voce della casella di
             // destinazione, che chi ascolta ha sentito prima di attivarla: l'etichetta
             // vocale la porta (02 §9.2.1, `CostruttoreAnnunciCampagna.etichettaCasella`).
-            let esito = costruttore?.vista.anteprimaMarcia(da: id, a: casella) ?? .nonValido(.gruppoIgnoto)
+            let comando: ComandoCampagna?
+            if case .marciaForzata = designazione { comando = costruttore?.vista.comandoDiMarciaForzata(per: id, a: casella) }
+            else { comando = costruttore?.vista.comandoDiMarcia(per: id, a: casella) }
+            let esito = comando.map { partita.motore.valida($0, parte: .giocatore, stato: stato) } ?? .nonValido(.gruppoIgnoto)
             designazione = .nessuna
             aggiorna(con: stato)
             switch esito {
             case .valido:
-                if let comando = costruttore?.vista.comandoDiMarcia(per: id, a: casella) {
-                    Task { await eseguiComando(comando) }
-                }
+                if let comando { Task { await eseguiComando(comando) } }
             case .nonValido(let motivo):
                 partita.ambiente.segnali.annuncia(TestoLocalizzato(
                     testo: testi.termine(motivo.rawValue).testo, lingua: testi.lingua))
@@ -444,6 +450,26 @@ final class SchermataMappaCampagna: UIViewController {
                 if let stato = self.statoCorrente { self.aggiorna(con: stato) }
                 self.chiudiPannello(casella: gruppo.posizione, poi: nil,
                                     annunciando: self.testi.frase("pannello.marcia_designazione_avviata"))
+            })
+        }
+        // La MARCIA FORZATA (01 §5.6.4; incarico 41): subito dopo la marcia, e soltanto se c'è una casella a cui il
+        // gruppo arriverebbe più tardi e non è troppo stanco per forzare.
+        if !costruttore.vista.destinazioniForzate(per: gruppo.id).isEmpty {
+            voci.append(VocePannello(titolo: testi.frase("pannello.marcia_forzata").testo,
+                                     stile: .ordinaria) { [weak self] in
+                guard let self else { return }
+                self.designazione = .marciaForzata(gruppo: gruppo.id)
+                if let stato = self.statoCorrente { self.aggiorna(con: stato) }
+                self.chiudiPannello(casella: gruppo.posizione, poi: nil,
+                                    annunciando: self.testi.frase("pannello.marcia_forzata_designazione_avviata"))
+            })
+        }
+        // Il RIPOSO (01 §5.6.4.4): si offre a chi è stanco.
+        if partita.motore.valida(.riposo(gruppo: gruppo.id), parte: .giocatore, stato: costruttore.stato).eValido {
+            voci.append(VocePannello(titolo: testi.frase("pannello.riposo").testo, stile: .ordinaria) { [weak self] in
+                self?.chiudiPannello(casella: gruppo.posizione) {
+                    await self?.eseguiComando(.riposo(gruppo: gruppo.id))
+                }
             })
         }
         // Il presidio è sempre disponibile per un gruppo che non ha ancora agito:
@@ -1050,7 +1076,7 @@ final class SchermataMappaCampagna: UIViewController {
     /// Il gesto di fuga annulla la designazione in corso; senza designazione risale
     /// di un livello (02 §6.7).
     override func accessibilityPerformEscape() -> Bool {
-        if case .marcia = designazione {
+        if designazione != .nessuna {
             designazione = .nessuna
             if let stato = statoCorrente { aggiorna(con: stato) }
             partita.ambiente.segnali.annuncia(TestoLocalizzato(

@@ -278,7 +278,7 @@ public enum CaricatoreValori {
         }
         // La privazione (01 §5.7; incarico 39): ciascun gradino toglie offesa e non la dà, aggiunge danni e
         // non ne toglie; e il secondo giorno non è più lieve del primo.
-        if let privazione = combattimento.privazione {
+        for privazione in [combattimento.privazione, combattimento.stanchezza].compactMap({ $0 }) {
             for gradino in [privazione.primoGiorno, privazione.secondoGiorno] {
                 guard gradino.capacitaOffensiva > .zero, gradino.capacitaOffensiva <= .uno,
                       gradino.danniSubiti >= .uno else {
@@ -287,6 +287,21 @@ public enum CaricatoreValori {
             }
             guard privazione.secondoGiorno.capacitaOffensiva <= privazione.primoGiorno.capacitaOffensiva,
                   privazione.secondoGiorno.danniSubiti >= privazione.primoGiorno.danniSubiti else {
+                throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
+            }
+        }
+        // La stanchezza pesa meno della privazione, gradino per gradino (03 §4.3.1), e il secondo gradino toglie
+        // più del doppio del primo: il logoramento cresce più che in proporzione (01 §5.6.4).
+        if let stanchezza = combattimento.stanchezza {
+            let prima = Scalato.uno - stanchezza.primoGiorno.capacitaOffensiva
+            let seconda = Scalato.uno - stanchezza.secondoGiorno.capacitaOffensiva
+            let piuLieve = combattimento.privazione.map {
+                stanchezza.primoGiorno.capacitaOffensiva > $0.primoGiorno.capacitaOffensiva
+                    && stanchezza.secondoGiorno.capacitaOffensiva > $0.secondoGiorno.capacitaOffensiva
+                    && stanchezza.primoGiorno.danniSubiti < $0.primoGiorno.danniSubiti
+                    && stanchezza.secondoGiorno.danniSubiti < $0.secondoGiorno.danniSubiti
+            } ?? true
+            guard piuLieve, seconda > prima + prima else {
                 throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
             }
         }

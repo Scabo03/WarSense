@@ -281,6 +281,13 @@ struct CostruttoreAnnunci {
             guard giorni > 0 else { continue }
             frasi.append(testi.frase(chiave + (giorni >= 2 ? ".secondo" : ".primo")).testo)
         }
+        // La stanchezza delle marce forzate (incarico 41), con la stessa forma.
+        for (parte, chiave) in [(Parte.giocatore, "battaglia.stanchezza.propria"),
+                                (Parte.avversario, "battaglia.stanchezza.avversaria")] {
+            let marce = stato.stanchezza(di: parte)
+            guard marce > 0 else { continue }
+            frasi.append(testi.frase(chiave + (marce >= 2 ? ".grave" : ".lieve")).testo)
+        }
         return frasi
     }
 

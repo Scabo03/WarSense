@@ -32,6 +32,8 @@ public struct VistaAvversario: Sendable {
     /// Ciò che serve allo STRATEGA DI FRONTE (incarico 37). Nullo nelle campagne nate prima, e dove il fronte
     /// non ha un ufficiale: allora decide la condotta a pesi.
     public let stratega: Stratega?
+    /// Vero dove si può FORZARE LA MARCIA (01 §5.6.4; incarico 41): nei fronti della quinta edizione delle regole.
+    public let forzaLaMarcia: Bool
 
     /// L'ufficiale del fronte e ciò che lo stratega sa oltre le posizioni osservate ora (progetto d'insieme
     /// §5.3): è sempre e soltanto conoscenza dell'avversario.
@@ -90,7 +92,9 @@ public struct VistaAvversario: Sendable {
 
     public init(mappa: MappaCampagna, marcia: ValoriMarcia, condotta: ValoriCondotta,
                 gruppiPropri: [Gruppo], volumi: [IdGruppo: Int64],
-                formazioniGiocatoreNote: Set<Cella>, presa: Presa? = nil, stratega: Stratega? = nil) {
+                formazioniGiocatoreNote: Set<Cella>, presa: Presa? = nil, stratega: Stratega? = nil,
+                forzaLaMarcia: Bool = false) {
+        self.forzaLaMarcia = forzaLaMarcia
         self.mappa = mappa; self.marcia = marcia; self.condotta = condotta
         self.gruppiPropri = gruppiPropri; self.volumi = volumi
         self.formazioniGiocatoreNote = formazioniGiocatoreNote
@@ -137,6 +141,14 @@ public struct VistaAvversario: Sendable {
               occupanteProprio(arrivo) == nil,
               !gruppiPropri.contains(where: { $0.marcia?.destinazione == arrivo }) else { return nil }
         return .marcia(gruppo: gruppo.id, a: arrivo, giorni: costoInGiorni(di: gruppo, a: arrivo))
+    }
+
+    /// Lo stesso ordine FORZATO (01 §5.6.4; incarico 41), quando la marcia durerebbe più di una giornata e il gruppo
+    /// non ha raggiunto il tetto; altrimenti l'ordine com'è.
+    public func forzato(_ comando: ComandoCampagna, di gruppo: Gruppo) -> ComandoCampagna {
+        guard forzaLaMarcia, case .marcia(let id, let a, let giorni) = comando, giorni > 1,
+              gruppo.turniMarciaForzata < (marcia.marceForzatePrimaDelRiposo ?? 0) else { return comando }
+        return .marciaForzata(gruppo: id, a: a, giorni: giorni)
     }
 }
 

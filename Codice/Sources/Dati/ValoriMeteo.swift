@@ -73,6 +73,7 @@ extension ValoriMarcia {
                      pesoStradaArrivo: pesoStradaArrivo.merging(pioggia.pesoStradaArrivo, uniquingKeysWith: +),
                      costoStrettoia: costoStrettoia,
                      sogliaVolumePerGiornoAggiuntivo: sogliaVolumePerGiornoAggiuntivo,
-                     sogliaVolumeDellaPrimaEdizione: sogliaVolumeDellaPrimaEdizione)
+                     sogliaVolumeDellaPrimaEdizione: sogliaVolumeDellaPrimaEdizione,
+                     marceForzatePrimaDelRiposo: marceForzatePrimaDelRiposo)
     }
 }
