@@ -1,6 +1,8 @@
 # Incarico 39 — resoconto
 
-Coda del cantiere 2, poi il cantiere 3 «ciò che logora», prima parte. Ramo `incarico-39`, fuso su `principale`. Sessione del 30 e 31 dicembre 2026.
+Coda del cantiere 2, poi il cantiere 3 «ciò che logora», prima parte. LA BUILD 39 È USCITA: treno 1.1.0, dal commit `687a52f`, valida su App Store Connect e in prova nel gruppo interno. Ramo `incarico-39`, fuso su `principale`. Sessione dal 30 dicembre 2026, ore 19 circa, al 31 dicembre, ore 5:40 circa, con un'interruzione per il limite d'uso.
+
+Il minimo chiesto c'è: S36i corretto e misurato; una parte del cantiere 3 costruita e misurata; la linea di base nuova coi dati grezzi; la build. Il cantiere 3 NON è finito, e i suoi traguardi principali non sono raggiunti: punti 8 e 10.
 
 ## 1. Stato di partenza, verificato prima di cominciare
 
@@ -87,7 +89,9 @@ Quattro partite con VoiceOver acceso, attraverso il pilota, due per volta (iPhon
 
 ## 5. Lo stato su App Store Connect
 
-(Scritto dopo il caricamento, nel commit che lo segue.)
+`./scripts/carica-testflight.sh` da `principale` a `687a52f`, dalle 05:16 alle 05:31: i controlli preventivi passati al primo colpo (versione, numero di build «massimo: 38 -> nuovo: 39», note, registro, freschezza delle sessioni complete), il collaudo completo rifatto dallo script e verde (202 prove sul simulatore, 202 passate; `scripts/conta-prove.sh`), archivio, esportazione firmata coi certificati esistenti, `UPLOAD SUCCEEDED with no errors` (3 156 800 byte), nota allegata, riga scritta in `build-caricate.md`. Nell'uscita di altool c'è una riga `ERROR: … Failed to create URL for 'CDUploaderStateInfoResumeFilePath'. The file doesn't exist`, seguita dal successo: non ha avuto effetto. Durante l'archivio, due righe «failed with exit code 0 but produced no further output», le stesse viste in compilazione: uscita 0.
+
+Verifica dall'esterno, dopo (`scripts/asc_api.py`, alle 05:35): build 39 `VALID`, non scaduta, caricata il 2026-12-30T20:31:37-08:00, treno 1.1.0, che è il più alto dei tre che l'app ha (0.2.0, 1.0, 1.1.0); nota in italiano di 3 754 caratteri, che comincia «Questa build porta i viveri»; gruppo «WarLab» interno con accesso a tutte le build; stato interno `IN_BETA_TESTING`. `scripts/controlla-build.py`: «registro e App Store Connect concordano: 39 build, la più alta è la 39». Nessun certificato creato, revocato o modificato; nessuna firma automatica.
 
 ## 6. Versioni
 
@@ -134,4 +138,13 @@ Non misurato: perché la sortita non scatti in più di metà delle attese. Chi r
 
 Del tester: il gesto del rotore «Fronti attivi» non è guidato (il pilota non ha un'azione per il rotore: via tentata nell'incarico 28, e lasciata). Non ho stabilito perché nel secondo anno della partita C il presidio non esca, né di chi sia il «pannello non aperto», quattordici volte, della stessa partita.
 
-**I tempi.** (Scritti dopo il caricamento, nel commit che lo segue.)
+**I tempi.** Dagli orari dei commit, dei registri e dei diari; le somme sono fatte a mano.
+
+- Compilazione: quella del pacchetto e dell'app sta dentro i collaudi; la copia compilata per il tester 11, 9 e 3 secondi (incrementale; `compilazione.txt` di ogni partita).
+- Bilanciamento: otto corse da 303 a 337 secondi (tabella al punto 3), più da venti a trentasei secondi di compilazione dello strumento ciascuna; `ritrova` due volte, circa due minuti l'una. Circa cinquanta minuti in tutto.
+- Collaudo completo: tre giri da dodici minuti (00:37–00:49 fallito, 01:05–01:17, 04:38–04:50), di cui sul simulatore 453, 444 e 436 secondi; un quarto dentro il caricamento.
+- Sessioni complete: venticinque minuti (04:50–05:15).
+- Simulatore, tester con VoiceOver: quattro partite, 4 246, 6 504, 7 436 e 3 474 secondi di gioco, cioè sei ore e un minuto, in tre ore e diciotto di orologio (01:20–04:38) con due simulatori accesi per volta.
+- Caricamento: quindici minuti (05:16–05:31), collaudo compreso; verifica su App Store Connect, cinque.
+- Esplorazione a mano col pilota: nessuna.
+- Prima dell'interruzione (30 dicembre, 19:02–20:01 dagli orari dei commit) e fra la ripresa e la fusione dei due rami (fino alle 23:57): i tempi delle singole operazioni non li ho.
