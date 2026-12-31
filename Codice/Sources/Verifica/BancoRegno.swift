@@ -198,7 +198,10 @@ public struct SondaInvariantiRegno: Sendable {
             guard let formazione = dopo.forze.formazioni.first(where: { $0.nome == (rientro.accoltaDa ?? rientro.unita) })
             else { return [.rientratiNonAccolti] }
             if rientro.accoltaDa == nil {
-                if formazione.composizione != rientro.composizione || !formazione.inPatria { return [.rientratiNonAccolti] }
+                // I superstiti a sé sono tenuti in patria; un gruppo che rinasce coi suoi feriti riparte (incarico 41).
+                if formazione.composizione != rientro.composizione || (!formazione.inPatria && rientro.feriti != true) {
+                    return [.rientratiNonAccolti]
+                }
                 continue
             }
             for reparto in rientro.composizione {

@@ -15,6 +15,8 @@ public enum CaricatoreCampagna {
     public static let fileDeiViveri = "viveri-campagna.json"
     /// Il meteo (incarico 41).
     public static let fileDelMeteo = "meteo-campagna.json"
+    /// I feriti (incarico 41).
+    public static let fileDeiFeriti = "feriti-campagna.json"
 
     public static func carica(da cartella: URL) throws -> ValoriCampagna {
         let decoder = JSONDecoder()
@@ -199,10 +201,20 @@ public enum CaricatoreCampagna {
             meteo = letto
         }
 
+        // I feriti (incarico 41). Possono mancare; se ci sono, una quota fra zero e uno.
+        var feriti: ValoriFeriti?
+        if FileManager.default.fileExists(atPath: cartella.appendingPathComponent(fileDeiFeriti).path) {
+            let letti = try leggi(ValoriFeriti.self, fileDeiFeriti)
+            guard letti.quotaDeiPerduti >= .zero, letti.quotaDeiPerduti < .uno else {
+                throw ErroreDati(chiave: "errore.dati.feriti_incoerenti", file: fileDeiFeriti)
+            }
+            feriti = letti
+        }
+
         return ValoriCampagna(formatiMappa: formati, mappe: mappe,
                               nomiGruppi: nomi.chiavi, marcia: marcia, conoscenza: conoscenza,
                               condotta: condotta, ricognizione: ricognizione, presa: presa, stratega: stratega,
-                              viveri: viveri, meteo: meteo)
+                              viveri: viveri, meteo: meteo, feriti: feriti)
     }
 
     /// Coerenza di una mappa (05 §7.8): formato noto, caselle dentro i confini e

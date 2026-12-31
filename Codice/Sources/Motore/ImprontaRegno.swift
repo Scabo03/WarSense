@@ -109,6 +109,7 @@ extension RientroNelleForze: CodificabileCanonico {
         c.intero(Int64(composizione.count))
         for reparto in composizione { reparto.codifica(in: &c) }
         c.testo(accoltaDa ?? "")
+        if feriti == true { c.testo("feriti") } // incarico 41: omesso per i superstiti
     }
 }
 

@@ -1703,6 +1703,7 @@ public struct MotoreCampagna: Sendable {
         // stato, e i suoi uomini restano nella campagna fino alla conclusione, quando rientrano coi superstiti.
         // Una riga scritta dalla build 34 porta il solo numero dei dispersi e non i reparti: rigiocata, dà la
         // campagna di allora — il registro dice che il gruppo si è disperso, e nessun uomo resta da riportare.
+        curaIFeriti(di: esito, in: &stato)
         var rientri: [EventoCampagna] = []
         var registroDeiRientri: [FattoRegistrato] = []
         for parte in [Parte.giocatore, .avversario] {
@@ -1764,6 +1765,29 @@ public struct MotoreCampagna: Sendable {
         // giornata avanza subito, senza che il giocatore debba dare un ordine di troppo al reduce.
         eventi.append(contentsOf: chiudiLaGiornataSeServe(&stato))
         return eventi
+    }
+
+    /// I FERITI di una battaglia (01 §15.2.5.1; incarico 41; RDA-243): di ogni specie, quanti uomini il gruppo aveva e
+    /// non ha più, e di quelli la quota dei valori, per troncamento. Si mettono da parte come chi rientra in patria,
+    /// e tornano al regno della loro parte con la conclusione del fronte. Dalla quinta edizione delle regole.
+    private func curaIFeriti(di esito: EsitoInCampagna, in stato: inout StatoCampagna) {
+        guard stato.quintaEdizione, let quota = valoriCampagna.feriti?.quotaDeiPerduti, quota > .zero else { return }
+        for parte in [Parte.giocatore, .avversario] {
+            guard let gruppo = stato.gruppi[esito.gruppo(di: parte)] else { continue }
+            var restano: [Reparto.Specie: Int] = [:]
+            for reparto in esito.composizione(di: parte) + (esito.rientrati(di: parte) ?? []) {
+                restano[reparto.specie, default: 0] += reparto.atomi
+            }
+            let feriti = regoleDegliAssetti.totali(di: gruppo.composizione).compactMap { prima -> Reparto? in
+                let perduti = Int64(max(0, prima.atomi - (restano[prima.specie] ?? 0)))
+                let guariranno = Int(perduti * quota.grezzo / Scalato.fattore)
+                return guariranno > 0 ? Reparto(archetipo: prima.archetipo, atomi: guariranno,
+                                                miglioramento: prima.miglioramento, leva: prima.leva) : nil
+            }
+            guard !feriti.isEmpty else { continue }
+            stato.rientratiInPatria = (stato.rientratiInPatria ?? [])
+                + [RientroInPatria(parte: parte, nome: gruppo.nome, categoria: gruppo.categoria, composizione: feriti, feriti: true)]
+        }
     }
 
     /// La SCOPERTA delle imboscate (01 §5.11.1, incarico 21): dentro il raggio di un'esplorazione

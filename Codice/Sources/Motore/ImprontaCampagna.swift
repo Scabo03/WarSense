@@ -347,6 +347,7 @@ extension StatoCampagna {
                 rientro.categoria.codifica(in: &c)
                 c.intero(Int64(rientro.composizione.count))
                 for reparto in rientro.composizione { reparto.codifica(in: &c) }
+                if rientro.feriti == true { c.testo("feriti") }
             }
         }
         // La memoria dello stratega e la riserva avversaria (incarico 37): omesse quando nulle, come sopra.

@@ -953,7 +953,13 @@ public struct RientroInPatria: Hashable, Codable, Sendable {
     public let categoria: CategoriaFormazione
     public let composizione: [Reparto]
 
-    public init(parte: Parte, nome: IdentificatoreDati, categoria: CategoriaFormazione, composizione: [Reparto]) {
+    /// Vero se sono FERITI (incarico 41): uomini che una battaglia ha tolto al gruppo e che guariranno in patria. Nullo
+    /// — e omesso — per i superstiti di un gruppo troppo ridotto per restare sul fronte.
+    public let feriti: Bool?
+
+    public init(parte: Parte, nome: IdentificatoreDati, categoria: CategoriaFormazione, composizione: [Reparto],
+                feriti: Bool? = nil) {
+        self.feriti = feriti == true ? true : nil
         self.parte = parte; self.nome = nome; self.categoria = categoria; self.composizione = composizione
     }
 

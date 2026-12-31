@@ -426,6 +426,7 @@
 "errore.dati.conoscenza_incoerente" = "I valori della conoscenza sono incoerenti: raggio di osservazione negativo o soglia di decadimento sotto uno";
 "errore.dati.condotta_incoerente" = "I valori della condotta dell'avversario sono incoerenti: soglia di difesa del quartier generale sotto uno";
 "errore.dati.presa_incoerente" = "I valori della presa del quartier generale sono incoerenti: meno di una giornata di occupazione";
+"errore.dati.feriti_incoerenti" = "La quota dei feriti è fuori misura: deve stare fra zero e uno";
 "errore.dati.meteo_incoerente" = "I valori del meteo sono incoerenti: le previsioni, le probabilità o gli effetti della pioggia sono fuori misura";
 "errore.dati.viveri_incoerenti" = "I valori dei viveri sono incoerenti: l'autonomia, la raccolta o l'avviso sono fuori misura";
 "errore.dati.ricognizione_incoerente" = "I valori della ricognizione sono incoerenti: raggio di esplorazione non maggiore dell'osservazione, o soglie del rischio disordinate";
@@ -774,6 +775,25 @@
 "regno.superstiti_rientrati.femminile" = "%1$@ è rientrata in patria con %2$@";
 "regno.superstiti_rientrati.maschile_plurale" = "%1$@ sono rientrati in patria con %2$@";
 "regno.superstiti_rientrati.femminile_plurale" = "%1$@ sono rientrate in patria con %2$@";
+/* I feriti (incarico 41): degli uomini che una battaglia toglie a un gruppo una parte guarisce, e torna con la fine
+   del fronte. Il gruppo li ritrova; se era stato distrutto rinasce con loro; se sono troppo pochi li accoglie un'altra
+   formazione. */
+"regno.feriti_nel_gruppo.maschile" = "%1$@ ritrova i suoi feriti guariti: %2$@";
+"regno.feriti_nel_gruppo.femminile" = "%1$@ ritrova i suoi feriti guariti: %2$@";
+"regno.feriti_nel_gruppo.maschile_plurale" = "%1$@ ritrovano i loro feriti guariti: %2$@";
+"regno.feriti_nel_gruppo.femminile_plurale" = "%1$@ ritrovano i loro feriti guariti: %2$@";
+"regno.feriti_guariti.maschile" = "Dei feriti di %1$@ guariscono %2$@";
+"regno.feriti_accolti.maschile" = "%1$@ li accoglie";
+"regno.feriti_guariti.femminile" = "Dei feriti di %1$@ guariscono %2$@";
+"regno.feriti_accolti.femminile" = "%1$@ li accoglie";
+"regno.feriti_guariti.maschile_plurale" = "Dei feriti di %1$@ guariscono %2$@";
+"regno.feriti_accolti.maschile_plurale" = "%1$@ li accolgono";
+"regno.feriti_guariti.femminile_plurale" = "Dei feriti di %1$@ guariscono %2$@";
+"regno.feriti_accolti.femminile_plurale" = "%1$@ li accolgono";
+"regno.feriti_ricomposti.maschile" = "%1$@, distrutto sul fronte, si ricompone con chi ne torna: %2$@";
+"regno.feriti_ricomposti.femminile" = "%1$@, distrutta sul fronte, si ricompone con chi ne torna: %2$@";
+"regno.feriti_ricomposti.maschile_plurale" = "%1$@, distrutti sul fronte, si ricompongono con chi ne torna: %2$@";
+"regno.feriti_ricomposti.femminile_plurale" = "%1$@, distrutte sul fronte, si ricompongono con chi ne torna: %2$@";
 "regno.superstiti_accolti.maschile" = "%1$@ ne accoglie gli uomini";
 "regno.superstiti_accolti.femminile" = "%1$@ ne accoglie gli uomini";
 "regno.superstiti_accolti.maschile_plurale" = "%1$@ ne accolgono gli uomini";

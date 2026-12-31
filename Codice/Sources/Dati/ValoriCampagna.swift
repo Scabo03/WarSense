@@ -361,6 +361,16 @@ public struct ValoriViveri: Codable, Hashable, Sendable {
     }
 }
 
+/// I FERITI (01 §15.2.5.1; progetto d'insieme §7.11; incarico 41; RDA-243): degli uomini che una battaglia toglie a un
+/// gruppo, una parte non è morta. Rientra in patria con la conclusione del fronte, ed è in armi l'anno dopo. Vale
+/// identico per le due parti. PROVVISORIO, nei dati (00 §13.1).
+public struct ValoriFeriti: Codable, Hashable, Sendable {
+    /// La parte dei perduti di ciascuna specie che rientra, per troncamento.
+    public let quotaDeiPerduti: Scalato
+    public init(quotaDeiPerduti: Scalato) { self.quotaDeiPerduti = quotaDeiPerduti }
+    enum CodingKeys: String, CodingKey { case quotaDeiPerduti = "quota_dei_perduti" }
+}
+
 /// LA FAMA di un ufficiale avversario (01 §14.5; progetto d'insieme §5.4; incarico 37): il gradino della sua
 /// propensione all'attacco, detto con un termine chiuso. Tre gradini, coi termini invariabili per genere.
 public enum FamaDellUfficiale: String, Codable, Hashable, Sendable, CaseIterable {
@@ -503,13 +513,16 @@ public struct ValoriCampagna: Sendable {
     public let meteo: ValoriMeteo?
     /// I valori della marcia mentre piove, calcolati una volta: li legge ogni costo.
     public let marciaSottoLaPioggia: ValoriMarcia
+    /// I feriti (incarico 41). Nulli nei valori che non li dichiarano: allora chi cade è perduto, com'era.
+    public let feriti: ValoriFeriti?
 
     public init(formatiMappa: [IdentificatoreDati: FormatoMappa],
                 mappe: [IdentificatoreDati: DefinizioneMappa],
                 nomiGruppi: [IdentificatoreDati], marcia: ValoriMarcia,
                 conoscenza: ValoriConoscenza, condotta: ValoriCondotta,
                 ricognizione: ValoriRicognizione, presa: ValoriPresa, stratega: ValoriStratega? = nil,
-                viveri: ValoriViveri?, meteo: ValoriMeteo?) {
+                viveri: ValoriViveri?, meteo: ValoriMeteo?, feriti: ValoriFeriti?) {
+        self.feriti = feriti
         self.meteo = meteo
         marciaSottoLaPioggia = meteo.map { marcia.sottoLaPioggia($0.pioggia) } ?? marcia
         self.stratega = stratega

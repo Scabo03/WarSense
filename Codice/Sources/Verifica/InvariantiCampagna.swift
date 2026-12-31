@@ -666,7 +666,9 @@ public struct SondaInvariantiCampagna: Sendable {
         }
         if (dopo.regole?.edizione ?? 1) < 5 { violazioni.append(.meteoFuoriRegola(motivo: "edizione")) }
         guard let ieri = prima.meteo, dopo.conclusione == nil else { return violazioni }
-        let aperte = dopo.giorno - prima.giorno
+        // Il giorno oltre l'ultimo dell'anno non è una giornata che si apre: aspetta l'ultima battaglia (01 §5.9).
+        let ultima = dopo.calendario?.ultimaGiornata ?? dopo.giorno
+        let aperte = min(dopo.giorno, ultima) - min(prima.giorno, ultima)
         if meteo.caso.estrazioni != ieri.caso.estrazioni + 2 * aperte || meteo.caso.seme != ieri.caso.seme {
             violazioni.append(.meteoFuoriRegola(motivo: "estrazioni"))
         }

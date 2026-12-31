@@ -94,9 +94,13 @@ public struct RientroNelleForze: Hashable, Codable, Sendable {
     public let unita: IdentificatoreDati
     public let composizione: [Reparto]
     public let accoltaDa: IdentificatoreDati?
+    /// Vero se sono i FERITI del gruppo (incarico 41): accolti dal gruppo stesso, se c'è ancora; nulli di chi li
+    /// accoglie se il gruppo rinasce con loro. Nullo — e omesso — per i superstiti di 01 §4.10.2.
+    public let feriti: Bool?
 
-    public init(unita: IdentificatoreDati, composizione: [Reparto], accoltaDa: IdentificatoreDati?) {
+    public init(unita: IdentificatoreDati, composizione: [Reparto], accoltaDa: IdentificatoreDati?, feriti: Bool? = nil) {
         self.unita = unita; self.composizione = composizione; self.accoltaDa = accoltaDa
+        self.feriti = feriti == true ? true : nil
     }
 }
 
@@ -437,7 +441,32 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         var formazioni = superstiti
         var rientri: [RientroNelleForze] = []
         let candidate = superstiti.indices.filter { superstiti[$0].categoria.eArmata && superstiti[$0].arrivo == nil }
-        for gruppo in rientrati {
+        // I FERITI (incarico 41; RDA-243), prima degli altri e un gruppo alla volta, quante che siano le battaglie in
+        // cui sono caduti: tornano nel loro gruppo, se c'è ancora; se è stato annientato il gruppo rinasce coi suoi
+        // feriti, col nome che aveva, quando bastano a uno sciame — e parte col prossimo fronte, come prima —;
+        // altrimenti li accoglie chi ha più uomini della loro specie, come i superstiti qui sotto.
+        // Con loro i superstiti dello stesso gruppo che non formavano più uno sciame: è lo stesso gruppo, e un nome
+        // porta una formazione sola.
+        let coiFeriti = Set(rientrati.filter { $0.feriti == true }.map(\.nome))
+        var daAccogliere = rientrati.filter { !coiFeriti.contains($0.nome) }
+        var visti = Set<IdentificatoreDati>()
+        for primo in rientrati where coiFeriti.contains(primo.nome) && visti.insert(primo.nome).inserted {
+            let insieme = rientrati.filter { $0.nome == primo.nome }.flatMap(\.composizione)
+                .reduce(into: [Reparto]()) { $0 = nelTotale($1, di: $0, assetti: assetti) }
+            if let suo = candidate.first(where: { formazioni[$0].nome == primo.nome }) {
+                for reparto in insieme {
+                    formazioni[suo].composizione = nelTotale(reparto, di: formazioni[suo].composizione, assetti: assetti)
+                }
+                rientri.append(RientroNelleForze(unita: primo.nome, composizione: insieme, accoltaDa: primo.nome, feriti: true))
+            } else if let assetti, insieme.contains(where: { !RegoleDegliAssetti(assetti).effettiva($0).isEmpty }) {
+                formazioni.append(FormazioneDelRegno(nome: primo.nome, categoria: primo.categoria, composizione: insieme))
+                rientri.append(RientroNelleForze(unita: primo.nome, composizione: insieme, accoltaDa: nil, feriti: true))
+            } else {
+                daAccogliere.append(RientroInPatria(parte: primo.parte, nome: primo.nome, categoria: primo.categoria,
+                                                    composizione: insieme, feriti: true))
+            }
+        }
+        for gruppo in daAccogliere {
             var accolti: [(indice: Int, reparti: [Reparto])] = []
             var soli: [Reparto] = []
             for reparto in gruppo.composizione {
@@ -461,12 +490,12 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
                                                                       assetti: assetti)
                 }
                 rientri.append(RientroNelleForze(unita: gruppo.nome, composizione: reparti,
-                                                 accoltaDa: formazioni[indice].nome))
+                                                 accoltaDa: formazioni[indice].nome, feriti: gruppo.feriti))
             }
             if !soli.isEmpty {
                 formazioni.append(FormazioneDelRegno(nome: gruppo.nome, categoria: gruppo.categoria,
                                                      composizione: soli, inPatria: true))
-                rientri.append(RientroNelleForze(unita: gruppo.nome, composizione: soli, accoltaDa: nil))
+                rientri.append(RientroNelleForze(unita: gruppo.nome, composizione: soli, accoltaDa: nil, feriti: gruppo.feriti))
             }
         }
         return (formazioni, rientri)

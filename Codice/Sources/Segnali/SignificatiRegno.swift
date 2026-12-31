@@ -319,6 +319,17 @@ public struct TraduttoreEventiRegno: Sendable {
     public func rientro(_ rientro: RientroNelleForze) -> String {
         let reparti = composizione(rientro.composizione)
         let gruppo = testi.soggetto(.gruppo, rientro.unita)
+        // I FERITI (incarico 41): il gruppo li ritrova, o rinasce con loro; quando sono troppo pochi li accoglie
+        // un'altra formazione, o restano a sé.
+        if rientro.feriti == true {
+            if rientro.accoltaDa == rientro.unita { return testi.frase("regno.feriti_nel_gruppo", soggetto: gruppo, reparti).testo }
+            if let accolti = rientro.accoltaDa {
+                return testi.frase("regno.superstiti_rientrati_e_accolti",
+                                   testi.frase("regno.feriti_guariti", soggetto: gruppo, reparti).testo,
+                                   testi.frase("regno.feriti_accolti", soggetto: testi.soggetto(.gruppo, accolti)).testo).testo
+            }
+            return testi.frase("regno.feriti_ricomposti", soggetto: gruppo, reparti).testo
+        }
         guard let accolti = rientro.accoltaDa else {
             return testi.frase("regno.superstiti_rientrati_da_soli", soggetto: gruppo, reparti).testo
         }

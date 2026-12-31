@@ -387,7 +387,7 @@ final class BilanciamentoTest: XCTestCase {
         return BancoDelleCorse(banco, valoriCampagna: ValoriCampagna(
             formatiMappa: v.formatiMappa, mappe: mappe, nomiGruppi: v.nomiGruppi, marcia: v.marcia,
             conoscenza: v.conoscenza, condotta: v.condotta, ricognizione: v.ricognizione, presa: v.presa,
-            stratega: v.stratega, viveri: v.viveri, meteo: v.meteo))
+            stratega: v.stratega, viveri: v.viveri, meteo: v.meteo, feriti: v.feriti))
     }
 
     /// IL CANCELLO VISTO RIFIUTARE: la pianura lunga con l'acqua, entro due caselle, attorno al solo quartier

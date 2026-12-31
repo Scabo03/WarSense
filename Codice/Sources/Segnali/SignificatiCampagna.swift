@@ -129,7 +129,7 @@ public struct TraduttoreEventiCampagna: Sendable {
         // sullo stato, e se lo stato non lo dice la frase non si usa: resta quella che dichiara il solo esito.
         if vinta, ultima.giocatoreSconfitto {
             guard stato.gruppiArmati(di: .avversario) == 0 else { return nil }
-            let usciti = (stato.rientratiInPatria ?? []).contains { $0.parte == .avversario }
+            let usciti = (stato.rientratiInPatria ?? []).contains { $0.parte == .avversario && $0.feriti != true }
             return .vintaDopoUnaBattagliaPersa(avversari: usciti ? nil : .annientato)
         }
         if !vinta, !ultima.giocatoreSconfitto {
