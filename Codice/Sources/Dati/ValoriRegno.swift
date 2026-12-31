@@ -42,6 +42,9 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
     /// Modalità a sciami: mantiene per un altro anno il miglioramento che un reparto, scelto quando
     /// si ordina, porta già; non mantenuto, il miglioramento si perde e il reparto resta (01 §4.14).
     case mantieniMiglioramento(miglioramento: IdentificatoreDati)
+    /// ACQUISISCE una capacità del regno (01 §2.8.2.1; incarico 41): è del regno intero e non di una modalità, e sta fra
+    /// i ganci perché si ordina, si paga e si completa come ogni lavoro dell'inverno.
+    case acquisisci(acquisizione: IdentificatoreDati)
 
     /// La misura cui si applica il costo di base, quando la voce la porta con sé: per la leva, gli
     /// atomi del reparto. Nulla per le voci che agiscono su qualcosa di esistente, la cui misura è
@@ -50,6 +53,7 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
         switch self {
         case .reclutaReparto(_, let atomi): return atomi
         case .miglioraReparto, .mantieniMiglioramento: return nil
+        case .acquisisci: return 1
         }
     }
 
@@ -63,6 +67,7 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
         case recluta
         case migliora(IdentificatoreDati)
         case mantiene(IdentificatoreDati)
+        case acquisisce(IdentificatoreDati)
     }
 
     public var specie: Specie {
@@ -70,6 +75,7 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
         case .reclutaReparto: return .recluta
         case .miglioraReparto(let miglioramento): return .migliora(miglioramento)
         case .mantieniMiglioramento(let miglioramento): return .mantiene(miglioramento)
+        case .acquisisci(let acquisizione): return .acquisisce(acquisizione)
         }
     }
 
@@ -79,10 +85,11 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
         case .reclutaReparto: return "recluta_reparto"
         case .miglioraReparto: return "migliora_reparto"
         case .mantieniMiglioramento: return "mantieni_miglioramento"
+        case .acquisisci: return "acquisisci"
         }
     }
 
-    enum CodingKeys: String, CodingKey { case gancio, archetipo, atomi, miglioramento }
+    enum CodingKeys: String, CodingKey { case gancio, archetipo, atomi, miglioramento, acquisizione }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -95,6 +102,8 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
             self = .miglioraReparto(miglioramento: try c.decode(IdentificatoreDati.self, forKey: .miglioramento))
         case "mantieni_miglioramento":
             self = .mantieniMiglioramento(miglioramento: try c.decode(IdentificatoreDati.self, forKey: .miglioramento))
+        case "acquisisci":
+            self = .acquisisci(acquisizione: try c.decode(IdentificatoreDati.self, forKey: .acquisizione))
         default:
             throw DecodingError.dataCorruptedError(forKey: .gancio, in: c,
                                                    debugDescription: "gancio.ignoto")
@@ -110,6 +119,8 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
             try c.encode(atomi, forKey: .atomi)
         case .miglioraReparto(let miglioramento), .mantieniMiglioramento(let miglioramento):
             try c.encode(miglioramento, forKey: .miglioramento)
+        case .acquisisci(let acquisizione):
+            try c.encode(acquisizione, forKey: .acquisizione)
         }
     }
 }
@@ -556,6 +567,8 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// LE SCORTE che si comprano fuori dall'inverno (incarico 40). Nulle nei valori che non le dichiarano: allora
     /// non se ne comprano.
     public var scorte: ValoriScorte? = nil
+    /// LE ACQUISIZIONI (01 §2.8.2; incarico 41). Nulle nei valori che non le dichiarano: allora non se ne comprano.
+    public var acquisizioni: ValoriAcquisizioni? = nil
     /// Quante unità il regno del giocatore può tenere, se i valori lo dichiarano.
     public var tettoDelleUnita: Int? { nomiPerLAvversario.map { max(0, nomiDelleUnita.count - $0) } }
     /// I NOMI propri che le unità delle forze ricevono (01 §5.6.0.4): la lista chiusa e ordinata
@@ -620,7 +633,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case linguette, mantenimento, avversari, notizie
         case giornateDiViaggio = "giornate_di_viaggio"
         case nomiPerLAvversario = "nomi_per_l_avversario"
-        case mondo, difficolta, scorte
+        case mondo, difficolta, scorte, acquisizioni
         case difficoltaDiRiferimento = "difficolta_di_riferimento"
     }
 
@@ -647,6 +660,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         nomiPerLAvversario = try c.decodeIfPresent(Int.self, forKey: .nomiPerLAvversario)
         mondo = try c.decodeIfPresent(ValoriDelMondo.self, forKey: .mondo)
         scorte = try c.decodeIfPresent(ValoriScorte.self, forKey: .scorte)
+        acquisizioni = try c.decodeIfPresent(ValoriAcquisizioni.self, forKey: .acquisizioni)
         difficolta = try c.decodeIfPresent([LivelloDiDifficolta].self, forKey: .difficolta) ?? []
         difficoltaDiRiferimento = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .difficoltaDiRiferimento)
     }
@@ -674,6 +688,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         try c.encodeIfPresent(nomiPerLAvversario, forKey: .nomiPerLAvversario)
         try c.encodeIfPresent(mondo, forKey: .mondo)
         try c.encodeIfPresent(scorte, forKey: .scorte)
+        try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
         // Omessi quando vuoti: i valori che non li dichiarano si ricodificano com'erano.
         if !difficolta.isEmpty { try c.encode(difficolta, forKey: .difficolta) }
         try c.encodeIfPresent(difficoltaDiRiferimento, forKey: .difficoltaDiRiferimento)
@@ -807,8 +822,10 @@ public enum CaricatoreRegno {
             }
             guard Set(voce.pesi.keys).isSubset(of: risorse),
                   voce.pesi.values.allSatisfy({ $0 >= .zero }) else { throw rifiuto(voce.identificatore) }
+            var base = valori.baseLeva
+            if case .acquisisci = voce.effetto { base = valori.acquisizioni?.baseCosto ?? [:] }
             let costaQualcosa = Risorsa.allCases.contains {
-                voce.peso(su: $0) > .zero && (valori.baseLeva[$0.rawValue] ?? 0) > 0
+                voce.peso(su: $0) > .zero && (base[$0.rawValue] ?? 0) > 0
             }
             guard costaQualcosa, (voce.effetto.misuraPropria ?? 1) >= 1 else { throw rifiuto(voce.identificatore) }
             // La durata: almeno una stazione, e non oltre quella che, ordinata all'ultima stazione,
@@ -829,6 +846,9 @@ public enum CaricatoreRegno {
                 // reparto parte in primavera già addestrato, a qualunque stazione lo si ordini.
                 // Una durata più lunga farebbe maturare il miglioramento a campagna aperta, su un
                 // reparto che intanto può essere stato diviso, riunito o perduto.
+                guard voce.durata == 1 else { throw rifiuto(voce.identificatore) }
+            case .acquisisci:
+                // Un'acquisizione è del regno, e vale dalla primavera a qualunque schermata la si ordini (01 §2.6).
                 guard voce.durata == 1 else { throw rifiuto(voce.identificatore) }
             }
         }
@@ -1066,6 +1086,13 @@ public enum CaricatoreRegno {
                       negliSciami <= reparto.atomi, reparto.atomi - negliSciami < minima
                 else { throw rifiuto("forze_iniziali") }
             }
+        }
+        // Le acquisizioni (incarico 41): ciascuna ha la sua voce, e i suoi effetti sono coerenti.
+        if let acquisizioni = valori.acquisizioni {
+            guard acquisizioni.coerenti(voci: valori.voci, giornateDiViaggio: valori.giornateDiViaggio),
+                  Set(acquisizioni.baseCosto.keys).isSubset(of: risorse) else { throw rifiuto("acquisizioni") }
+        } else if valori.voci.contains(where: { if case .acquisisci = $0.effetto { return true } else { return false } }) {
+            throw rifiuto("acquisizioni")
         }
     }
 }

@@ -294,6 +294,7 @@ extension StatoCampagna {
             if let attaccante = regole.attaccante { c.testo("attaccante"); c.testo(attaccante.rawValue) }
             if let scorte = regole.scorte { c.testo("scorte_alla_nascita"); c.intero(Int64(scorte)) }
             if let seme = regole.semeDelMeteo { c.testo("seme_del_meteo"); c.testo(String(seme)) }
+            if let giorni = regole.viveriAvversari { c.testo("viveri_avversari"); c.intero(Int64(giorni)) }
         }
         // Le occupazioni in corso, i quartieri generali presi e le fortezze, quando ce ne sono.
         if let occupazioni, !occupazioni.isEmpty {

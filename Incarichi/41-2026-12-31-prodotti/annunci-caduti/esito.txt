@@ -1,0 +1,21 @@
+lab-prima-gesto.log: detti fino in fondo 112, interrotti dopo mezzo secondo o più 7, CADUTI 1
+   0.00 s  Anno 1, primavera, mancano 11 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l
+lab-prima-tastiera.log: detti fino in fondo 77, interrotti dopo mezzo secondo o più 19, CADUTI 11
+   0.31 s  Cervo resta in patria.
+   0.05 s  Mappa Guado, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 5
+   0.00 s  Anno 1, primavera, mancano 11 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l
+   0.09 s  Falco riordina gli assetti: 4 sciami, nessun atomo fuori
+   0.16 s  Giornata conclusa: comincia il giorno 3
+   0.05 s  Giornata conclusa: comincia il giorno 5
+   0.06 s  Giornata conclusa: comincia il giorno 12
+   0.09 s  Leva di fanteria leggera ordinata: pronta in primavera.
+   0.37 s  Inverno, schermata 2 di 4
+   0.20 s  Inverno, schermata 3 di 4
+   0.37 s  Inverno, schermata 4 di 4
+lab-dopo-gesto.log: detti fino in fondo 109, interrotti dopo mezzo secondo o più 7, CADUTI 1
+   0.01 s  Anno 1, primavera, mancano 11 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l
+lab-dopo-tastiera.log: detti fino in fondo 91, interrotti dopo mezzo secondo o più 25, CADUTI 4
+   0.00 s  Anno 1, primavera, mancano 11 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l
+   0.34 s  Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie i
+   0.35 s  Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie a
+   0.25 s  Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie a

@@ -50,6 +50,8 @@ final class SchermataPatria: UIViewController {
     private weak var intestazioneFronti: UILabel?
     /// Ciò che il regno possiede oltre la patria, e il livello di difficoltà (§4.4, §5.5).
     private let etichettaTerritori = UILabel()
+    /// Ciò che il regno ha acquisito, e che cosa cambia (01 §2.6; incarico 41): nascosta finché non ha niente.
+    private let etichettaAcquisizioni = UILabel()
     private let etichettaDifficolta = UILabel()
     private var pulsanteProsegui: PulsanteMultiriga?
     /// Ciò che il corpo mostra: quando cambia, il corpo si ricostruisce e il fuoco torna in testa.
@@ -66,7 +68,9 @@ final class SchermataPatria: UIViewController {
     required init?(coder: NSCoder) { nil }
 
     private var testi: Testi { partita.ambiente.testi }
-    private var traduttore: TraduttoreEventiRegno { TraduttoreEventiRegno(testi: testi) }
+    private var traduttore: TraduttoreEventiRegno {
+        TraduttoreEventiRegno(testi: testi, acquisizioni: partita.valori.acquisizioni?.elenco ?? [])
+    }
     private var segnali: PuntoSegnali { partita.ambiente.segnali }
 
     // MARK: - Impianto
@@ -96,6 +100,8 @@ final class SchermataPatria: UIViewController {
         pilaFronti.spacing = 6
         TestoDinamico.applica(etichettaTerritori, stile: .body)
         etichettaTerritori.accessibilityIdentifier = "patria.territori"
+        TestoDinamico.applica(etichettaAcquisizioni, stile: .body)
+        etichettaAcquisizioni.accessibilityIdentifier = "patria.acquisizioni"
         TestoDinamico.applica(etichettaDifficolta, stile: .body)
         etichettaDifficolta.accessibilityIdentifier = "patria.difficolta"
         Task { await carica() }
@@ -315,6 +321,9 @@ final class SchermataPatria: UIViewController {
             if stato.difficolta != nil { corpo.addArrangedSubview(etichettaDifficolta) }
         }
 
+        // Le acquisizioni del regno (01 §2.6; incarico 41), con ciò che il regno possiede.
+        corpo.addArrangedSubview(etichettaAcquisizioni)
+
         // Le notizie sull'avversario (01 §5.9.1.7; 02 §6.5.8): sempre nello stesso posto, dopo le forze
         // proprie e prima dei comandi, in ognuna delle quattro schermate dell'inverno e in primavera,
         // quando su quelle si sceglie il fronte. Una riga per fronte: ciascuna è un elemento solo.
@@ -347,7 +356,12 @@ final class SchermataPatria: UIViewController {
             // sue voci — tutte nella stessa colonna, perché nulla sparisca dietro una scheda.
             corpo.addArrangedSubview(intestazione("patria.lavori_da_ordinare"))
             for linguetta in partita.valori.linguette {
-                let voci = partita.valori.voci(in: linguetta)
+                // Le acquisizioni già compiute, e quelle di una fase che non è arrivata, non si offrono: né un elenco di ciò
+                // che verrà (01 §2.6.2.2), né una voce che non si può più ordinare (02 §9.5).
+                let voci = partita.valori.voci(in: linguetta).filter { voce in
+                    guard case .acquisisci(let quale) = voce.effetto else { return true }
+                    return !stato.ha(quale) && (partita.valori.acquisizione(quale).map { $0.fase <= stato.fase } ?? false)
+                }
                 guard !voci.isEmpty else { continue }
                 let titolo = TestoDinamico.applica(UILabel(), stile: .title3)
                 titolo.text = traduttore.linguetta(linguetta.identificatore)
@@ -410,6 +424,8 @@ final class SchermataPatria: UIViewController {
             etichetta.accessibilityIdentifier = riga.identificatore
             pilaFronti.addArrangedSubview(etichetta)
         }
+        etichettaAcquisizioni.text = traduttore.acquisite(stato.acquisizioni)
+        etichettaAcquisizioni.isHidden = etichettaAcquisizioni.text == nil
         etichettaTerritori.text = stato.regnoAvversario?.eVinto == true
             ? testi.frase("patria.regno_vinto").testo : traduttore.territoriPresi(stato.territoriPresi ?? [])
         if let livello = stato.difficolta { etichettaDifficolta.text = traduttore.difficoltaInCorso(livello) }
@@ -456,6 +472,8 @@ final class SchermataPatria: UIViewController {
                 testo = traduttore.etichetta(dellaVoceConBersaglio: voce,
                                              bersagli: partita.bersagli(di: voce, stato: stato).count,
                                              pronta: pronta, verbosita: Impostazioni.verbosita)
+            } else if case .acquisisci = voce.effetto, stato.lavori.contains(where: { $0.effetto == voce.effetto }) {
+                testo = traduttore.etichetta(giaOrdinata: voce)
             } else {
                 testo = traduttore.etichetta(dellaVoce: voce, costo: partita.costo(di: voce, stato: stato) ?? .vuote,
                                              riserve: stato.riserve, pronta: pronta,

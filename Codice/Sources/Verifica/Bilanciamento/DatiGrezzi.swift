@@ -212,6 +212,10 @@ public struct AnnoDellaCorsa: Codable, Sendable {
     public var soleReclute: String?
     /// Quante volte nell'anno il regno ha comprato scorte e derrate (incarico 40). Nullo se non ne ha comprate.
     public var scorteComprate: Int?
+    /// L'acquisizione ordinata nell'inverno (incarico 41), e quante il regno e l'avversario ne hanno alla primavera.
+    public var acquisizioneOrdinata: String? = nil
+    public var acquisizioni: Int? = nil
+    public var acquisizioniAvversarie: Int? = nil
 }
 
 /// I nomi delle misure della campagna nella modalità a sciami. Sono chiavi di `CampagnaDellaCorsa.misure`.

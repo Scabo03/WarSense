@@ -179,7 +179,7 @@ final class PartitaRegno {
             try await sessione.consegnaLaRiserva(sul: fronte.territorio, campagna: partita.sessione)
             // Le scorte comprate a fronte aperto valgono anche lì, per chi parte da adesso (incarico 40). Un fronte
             // che le ha già, o che è nato prima, non cambia.
-            try await partita.imponi(scorte: motore.giorniDelleScorte(await sessione.stato))
+            try await partita.imponi(scorte: motore.giorniDiViveriInPiu(await sessione.stato))
             aperti.append(FronteAperto(territorio: fronte.territorio, attaccante: fronte.attaccante, partita: partita))
         }
         // Chi non è più aperto non ha più una partita.

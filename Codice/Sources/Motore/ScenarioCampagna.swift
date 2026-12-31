@@ -33,6 +33,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// IL SEME DEL METEO del fronte (01 §12.2.1; 05 §2.10; incarico 41): lo fornisce chi fa nascere il fronte. Nullo —
     /// e allora omesso — dove non piove mai: nei fronti di prova, e nei fronti nati prima della quinta edizione.
     public let semeDelMeteo: UInt64?
+    /// I giorni di viveri in più che le acquisizioni del regno avversario danno ai suoi (incarico 41). Nulli, e omessi,
+    /// se non ne ha.
+    public let viveriAvversari: Int?
 
     /// L'edizione con cui nascono le campagne di oggi. La terza (incarico 39): i viveri oltre la portata della
     /// catena, la privazione che pesa in battaglia, chi si divide o si riunisce porta con sé la fame, e le
@@ -45,7 +48,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     public static let edizioneCorrente = 5
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
-                attaccante: Parte? = nil, scorte: Int? = nil, semeDelMeteo: UInt64? = nil) {
+                attaccante: Parte? = nil, scorte: Int? = nil, semeDelMeteo: UInt64? = nil,
+                viveriAvversari: Int? = nil) {
+        self.viveriAvversari = viveriAvversari
         self.scorte = scorte
         self.semeDelMeteo = semeDelMeteo
         self.giornatePerLaPresa = giornatePerLaPresa; self.edizione = edizione; self.ufficiale = ufficiale
@@ -55,13 +60,13 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     enum CodingKeys: String, CodingKey {
         case giornatePerLaPresa = "giornate_per_la_presa"
         case edizione, ufficiale, attaccante, scorte
-        case semeDelMeteo = "seme_del_meteo"
+        case semeDelMeteo = "seme_del_meteo", viveriAvversari = "viveri_avversari"
     }
 
     /// Le stesse regole, col seme del meteo.
     func conIlMeteo(seme: UInt64) -> RegoleDiCampagna {
         RegoleDiCampagna(giornatePerLaPresa: giornatePerLaPresa, edizione: edizione, ufficiale: ufficiale,
-                         attaccante: attaccante, scorte: scorte, semeDelMeteo: seme)
+                         attaccante: attaccante, scorte: scorte, semeDelMeteo: seme, viveriAvversari: viveriAvversari)
     }
 
     /// Vero se la campagna è nata con le regole della seconda edizione, o successive.

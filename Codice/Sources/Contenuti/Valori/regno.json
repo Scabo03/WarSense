@@ -75,6 +75,18 @@
   { "identificatore": "medi", "durata_minima": 3 },
   { "identificatore": "brevi", "durata_minima": 1 }
  ],
+ "acquisizioni": {
+  "base_costo": { "denaro": 10, "uomini": 1, "metalli": 1, "materiale": 1, "animali": 1 },
+  "elenco": [
+   { "identificatore": "ferro_ordinario", "ambito": "armi_e_protezioni", "fase": "arcaica", "effetto": { "gancio": "costo_delle_leve", "risorsa": "metalli", "quota": 0.5 } },
+   { "identificatore": "cavalleria_montata", "ambito": "montature_e_macchine", "fase": "arcaica", "effetto": { "gancio": "costo_della_leva", "voce": "leva_cavalleria_manovrata", "quota": 0.75 } },
+   { "identificatore": "stazioni_e_staffette", "ambito": "comando_e_trasmissione", "fase": "arcaica", "effetto": { "gancio": "viaggio_piu_breve", "giornate": 2 } },
+   { "identificatore": "carico_animale", "ambito": "logistica_e_vie", "fase": "arcaica", "effetto": { "gancio": "viveri_in_piu", "giorni": 3 } },
+   { "identificatore": "corpo_permanente", "ambito": "economia_militare", "fase": "arcaica", "effetto": { "gancio": "mantenimento", "quota": 0.8 } }
+  ],
+  "ordine_del_governo": ["stazioni_e_staffette", "corpo_permanente", "ferro_ordinario", "carico_animale", "cavalleria_montata"],
+  "denaro_per_le_leve": 30
+ },
  "voci": [
   {
    "identificatore": "leva_fanteria_leggera",
@@ -105,6 +117,36 @@
    "pesi": { "denaro": 0.2 },
    "durata": 1,
    "effetto": { "gancio": "mantieni_miglioramento", "miglioramento": "addestramento_mirato" }
+  },
+  {
+   "identificatore": "ferro_ordinario",
+   "pesi": {"denaro": 9, "metalli": 10, "materiale": 20},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "ferro_ordinario" }
+  },
+  {
+   "identificatore": "cavalleria_montata",
+   "pesi": {"denaro": 8, "animali": 8},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "cavalleria_montata" }
+  },
+  {
+   "identificatore": "stazioni_e_staffette",
+   "pesi": {"denaro": 7, "materiale": 25, "animali": 4},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "stazioni_e_staffette" }
+  },
+  {
+   "identificatore": "carico_animale",
+   "pesi": {"denaro": 7, "animali": 8},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "carico_animale" }
+  },
+  {
+   "identificatore": "corpo_permanente",
+   "pesi": {"denaro": 10},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "corpo_permanente" }
   }
  ],
  "fronti": [

@@ -414,7 +414,7 @@ public struct MotoreCampagna: Sendable {
     /// §5.6.5.2; incarico 40; RDA-234). Il governo avversario non ne compra: è materia delle sue dottrine
     /// (progetto d'insieme, cantiere 6). Nulli dove i viveri non valgono.
     public func autonomia(di parte: Parte, stato: StatoCampagna) -> Int? {
-        viveri(per: stato).map { $0.autonomia + (parte == .giocatore ? stato.scorte ?? 0 : 0) }
+        viveri(per: stato).map { $0.autonomia + (parte == .giocatore ? stato.scorte ?? 0 : stato.regole?.viveriAvversari ?? 0) }
     }
 
     /// LE SCORTE CHE IL REGNO HA COMPRATO A FRONTE APERTO (01 §5.6.5.2; incarico 40): da adesso chi lascia la

@@ -1,8 +1,8 @@
 {
  "impronte": {
-  "it.lproj/Annunci.strings": "a847bde7402d46cac7858d923b5d6af923183d0b293d88eb7c1e55da52d57d7f",
-  "it.lproj/Annunci.stringsdict": "8b65c091c69814aa9961848deef47cc3f2031bb12105a6faa34678fe17c20d5b",
-  "it.lproj/Vocabolario.strings": "0c0f747c9b192893fc75ae94f3909097f377258926669f8f21bcaf0ef65b4526"
+  "it.lproj/Annunci.strings": "a2333ba617ff849113f46cc1accc7fb54a7fa5527374f9f7c00be7823a4dae56",
+  "it.lproj/Annunci.stringsdict": "e0a6b435ab025069a862b4f8258369a5b4798d5e3161b79fca83c53148b064ff",
+  "it.lproj/Vocabolario.strings": "f353d67969af51b3fc13a279c9c0c70a26d808a0f45ef4cf98adfc2b770a9710"
  },
  "lingue": [
   "it"

@@ -228,6 +228,9 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     /// Un miglioramento ordinato nell'inverno è compiuto (01 §5.17.1: «il completamento di un'opera
     /// in patria entra nel registro della patria»): chi lo ha ricevuto.
     case miglioramentoDato(ElementoDelleForze)
+    /// Un'ACQUISIZIONE è compiuta (01 §2.6; incarico 41): il lavoro dell'inverno è finito, e vale da questa primavera.
+    /// `dellAvversario` vero: è il regno avversario ad averla — una capacità nuova si vede, e arriva a chiunque.
+    case acquisizioneCompiuta(acquisizione: IdentificatoreDati, dellAvversario: Bool)
     /// È cominciata la primavera; `eccedenzaPerduta` dice se il riporto ha tolto qualcosa (01 §5.5.1.4).
     case primaveraCominciata(eccedenzaPerduta: Bool)
     /// Il gioco ha prelevato da sé la quota annua di mantenimento delle forze (01 §4.14.1.1).
@@ -268,6 +271,8 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
         .campagnaConclusa(fronte: "guado", modo: .richiamo, vincitore: .giocatore),
         .invernoCominciato,
         .miglioramentoDato(Esemplari.migliorato),
+        .acquisizioneCompiuta(acquisizione: "stazioni_e_staffette", dellAvversario: false),
+        .acquisizioneCompiuta(acquisizione: "stazioni_e_staffette", dellAvversario: true),
         .primaveraCominciata(eccedenzaPerduta: false),
         .primaveraCominciata(eccedenzaPerduta: true),
         .mantenimentoPrelevato(quota: Riserve(["denaro": 30])),
@@ -489,6 +494,12 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// QUANTE VOLTE il regno ha comprato scorte e derrate in quest'anno (01 §5.6.5.2; incarico 40): valgono fino
     /// all'inverno, che le azzera. Nullo — e allora omesso dalla codifica e dall'impronta — se non ne ha comprate.
     public var scorteComprate: Int?
+    /// LE ACQUISIZIONI COMPIUTE (01 §2.6, §2.8.2; incarico 41), nell'ordine in cui sono arrivate. Nulle — e allora
+    /// omesse — finché il regno non ne ha. Le ha anche il regno avversario, con la stessa regola.
+    public var acquisizioni: [IdentificatoreDati]?
+
+    /// Vero se il regno ha quell'acquisizione.
+    public func ha(_ acquisizione: IdentificatoreDati) -> Bool { acquisizioni?.contains(acquisizione) ?? false }
     /// I lavori ordinati in questo inverno, nell'ordine in cui sono stati ordinati.
     public var lavori: [LavoroOrdinato]
     /// Il registro della patria, in ordine di accadimento (01 §5.17).
@@ -544,7 +555,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// (incarico 38). Fino allo schema 4 lo stato portava la sola `campagna` dell'anno.
     private enum Chiavi: String, CodingKey {
         case anno, momento, fase, riserve, entrataDellAnno, forze, campagna, frontiDellAnno, territoriPresi
-        case difficolta, scorteComprate, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
+        case difficolta, scorteComprate, acquisizioni, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
     }
 
     /// La campagna dell'anno nella forma di prima, se i fronti dell'anno si possono dire così senza perdere
@@ -566,6 +577,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         territoriPresi = try c.decodeIfPresent([IdentificatoreDati].self, forKey: .territoriPresi)
         difficolta = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .difficolta)
         scorteComprate = try c.decodeIfPresent(Int.self, forKey: .scorteComprate)
+        acquisizioni = try c.decodeIfPresent([IdentificatoreDati].self, forKey: .acquisizioni)
         lavori = try c.decode([LavoroOrdinato].self, forKey: .lavori)
         registro = try c.decode([VoceRegistroPatria].self, forKey: .registro)
         prossimoNumeroVoce = try c.decode(Int.self, forKey: .prossimoNumeroVoce)
@@ -607,6 +619,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         try c.encodeIfPresent(territoriPresi, forKey: .territoriPresi)
         try c.encodeIfPresent(difficolta, forKey: .difficolta)
         try c.encodeIfPresent(scorteComprate, forKey: .scorteComprate)
+        try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
         try c.encode(lavori, forKey: .lavori)
         try c.encode(registro, forKey: .registro)
         try c.encode(prossimoNumeroVoce, forKey: .prossimoNumeroVoce)
@@ -760,6 +773,8 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     case bersaglioNonAmmesso
     /// La stessa voce è già stata ordinata in questo inverno sullo stesso elemento.
     case giaOrdinato
+    /// L'acquisizione è già ordinata in questo inverno, o già compiuta (incarico 41): si compra una volta sola.
+    case acquisizioneGiaPresa
     /// I fronti aperti sono già quanti il regno ne può tenere insieme (01 §5.6.9; incarico 38).
     case troppiFrontiAperti
     /// Su quel territorio si è già combattuto quest'anno: un fronte per territorio per anno.
@@ -802,6 +817,7 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         case .bersaglioMancante: return "regno.non_valido.bersaglio_mancante"
         case .bersaglioNonAmmesso: return "regno.non_valido.bersaglio_non_ammesso"
         case .giaOrdinato: return "regno.non_valido.gia_ordinato"
+        case .acquisizioneGiaPresa: return "regno.non_valido.acquisizione_gia_presa"
         case .troppiFrontiAperti: return "regno.non_valido.troppi_fronti_aperti"
         case .fronteGiaCombattuto: return "regno.non_valido.fronte_gia_combattuto"
         case .territorioProprio: return "regno.non_valido.territorio_proprio"
@@ -821,7 +837,7 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     public static let casiDiRiferimento: [MotivoNonValidoRegno] = [
         .fronteIgnoto, .fronteSenzaAvversario, .voceIgnota, .eInverno, .nonEInverno, .campagnaAperta,
         .campagnaGiaCondotta, .nessunaForza, .risorseInsufficienti([.uomini]),
-        .unitaIgnota, .bersaglioMancante, .bersaglioNonAmmesso, .giaOrdinato,
+        .unitaIgnota, .bersaglioMancante, .bersaglioNonAmmesso, .giaOrdinato, .acquisizioneGiaPresa,
         .troppiFrontiAperti, .fronteGiaCombattuto, .territorioProprio, .territorioNonRaggiungibile,
         .nonRestanoGiornate, .giornoArretrato, .fronteNonAperto, .unitaNonInPatria, .chiamataNonPrevista,
         .livelloIgnoto, .scorteGiaComprate, .scorteNonPreviste,
@@ -875,6 +891,8 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     /// Sono state comprate scorte e derrate: ciò che sono costate, e i giorni di viveri in più che da adesso porta
     /// chi lascia i propri rifornimenti, con tutti gli acquisti dell'anno (incarico 40).
     case scorteComprate(costo: Riserve, giorni: Int)
+    /// Un'ACQUISIZIONE è compiuta con la primavera (01 §2.6; incarico 41), del regno o dell'avversario.
+    case acquisizioneCompiuta(acquisizione: IdentificatoreDati, dellAvversario: Bool)
     /// Il governo avversario ha chiamato la riserva su un fronte già aperto (progetto d'insieme §5.2): è
     /// tornata da un fronte che si è concluso, e accorre a quello. Il giocatore non lo sa: è un fatto per
     /// chi tiene i fronti, che fa arrivare la riserva su quello dopo le giornate di viaggio.

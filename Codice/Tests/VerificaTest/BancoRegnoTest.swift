@@ -700,6 +700,8 @@ final class BancoRegnoTest: XCTestCase {
         case territoriFuoriRegola, entrataFuoriRegola, chiamataFuoriRegola, fronteFuoriRegola, formazioneSuUnFronteChiuso
         // Le scorte (incarico 40): i mutanti stanno in `ScorteTest`.
         case scorteFuoriRegola
+        // Le acquisizioni (incarico 41): i mutanti stanno in `AcquisizioniTest`.
+        case acquisizioneFuoriRegola
     }
 
     private func specie(di violazione: SondaInvariantiRegno.Violazione) -> SpecieDiViolazione {
@@ -740,6 +742,7 @@ final class BancoRegnoTest: XCTestCase {
         case .fronteFuoriRegola: return .fronteFuoriRegola
         case .formazioneSuUnFronteChiuso: return .formazioneSuUnFronteChiuso
         case .scorteFuoriRegola: return .scorteFuoriRegola
+        case .acquisizioneFuoriRegola: return .acquisizioneFuoriRegola
         }
     }
 
@@ -781,6 +784,7 @@ final class BancoRegnoTest: XCTestCase {
         case .fronteFuoriRegola: return .fronteFuoriRegola
         case .formazioneSuUnFronteChiuso: return .formazioneSuUnFronteChiuso
         case .scorteFuoriRegola: return .scorteFuoriRegola
+        case .acquisizioneFuoriRegola: return .acquisizioneFuoriRegola
         }
     }
 
@@ -794,6 +798,10 @@ final class BancoRegnoTest: XCTestCase {
     /// L'invariante delle scorte (incarico 40; RDA-234): i suoi mutanti sono in
     /// `ScorteTest.test_la_sonda_riferisce_le_scorte_fuori_regola_e_tace_su_quelle_vere`.
     static let invariantiDelleScorte: Set<String> = ["scorte_fuori_regola"]
+
+    /// L'invariante delle acquisizioni (incarico 41; RDA-245): i suoi mutanti sono in
+    /// `AcquisizioniTest.test_la_sonda_riferisce_le_acquisizioni_fuori_regola`.
+    static let invariantiDelleAcquisizioni: Set<String> = ["acquisizione_fuori_regola"]
 
     /// L'invariante dell'apertura (incarico 36; S32a): il suo mutante è lo scenario con l'apertura com'era fino
     /// alla build 35, in `BilanciamentoTest.test_la_sonda_dell_apertura_rifiuta_il_quartier_generale_senza_la_formazione_piu_numerosa`.
@@ -1042,7 +1050,7 @@ final class BancoRegnoTest: XCTestCase {
         XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)
                         .union(Self.invariantiDellaTerzaTappa).union(Self.invariantiDeiSuperstitiRientrati)
                         .union(Self.invariantiDellApertura).union(Self.invariantiDelMondo)
-                        .union(Self.invariantiDelleScorte),
+                        .union(Self.invariantiDelleScorte).union(Self.invariantiDelleAcquisizioni),
                        "una violazione della sonda è priva di mutante, oppure un mutante attende un codice che non esiste")
     }
 }

@@ -26,6 +26,8 @@ public struct SondaInvariantiRegno: Sendable {
         /// Le forze sono cambiate fuori dai due soli momenti in cui possono: il rientro da una
         /// campagna e la primavera (01 §4.12: il reintegro avviene soltanto in patria).
         case forzeCambiateFuoriTempo
+        /// Un'acquisizione compiuta senza che il regno l'avesse ordinata, perduta, o avuta due volte (incarico 41).
+        case acquisizioneFuoriRegola
         /// Dal fronte è rientrato più di quanto era partito: non esiste reintegro sul campo (01 §4.12).
         case rientroMaggioreDellaPartenza
         /// In primavera le unità non sono quelle di prima più una formazione di reclute, quando un
@@ -119,6 +121,7 @@ public struct SondaInvariantiRegno: Sendable {
         case .annoFuoriPasso: return "anno_fuori_passo"
         case .stazioneFuoriPasso: return "stazione_fuori_passo"
         case .forzeCambiateFuoriTempo: return "forze_cambiate_fuori_tempo"
+        case .acquisizioneFuoriRegola: return "acquisizione_fuori_regola"
         case .rientroMaggioreDellaPartenza: return "rientro_maggiore_della_partenza"
         case .recluteNonArrivate: return "reclute_non_arrivate"
         case .lavoriFuoriTempo: return "lavori_fuori_tempo"
@@ -480,6 +483,16 @@ public struct SondaInvariantiRegno: Sendable {
         case .arrivoDellInverno: if dopo.scorteComprate != nil { v.append(.scorteFuoriRegola) }
         default: if dopo.scorteComprate != prima.scorteComprate { v.append(.scorteFuoriRegola) }
         }
+        // LE ACQUISIZIONI (01 §2.6; incarico 41) si compiono soltanto con la primavera, e sono quelle di prima più quelle
+        // ordinate in questo inverno: nessuna si perde, nessuna arriva senza essere stata pagata, nessuna due volte.
+        for (prima, dopo) in [(prima, dopo)] + zip([prima.regnoAvversario?.regno].compactMap { $0 },
+                                                   [dopo.regnoAvversario?.regno].compactMap { $0 }) {
+            var attese = prima.acquisizioni ?? []
+            if case .primavera = passo {
+                attese += prima.lavori.compactMap { if case .acquisisce(let quale) = $0.effetto.specie { return quale } else { return nil } }
+            }
+            if (dopo.acquisizioni ?? []) != attese || Set(attese).count != attese.count { v.append(.acquisizioneFuoriRegola) }
+        }
 
         switch passo {
         case .aperturaDellaCampagna, .aperturaDelFronte:
@@ -739,7 +752,7 @@ public struct SondaInvariantiRegno: Sendable {
                     switch lavoro?.effetto.specie {
                     case .migliora(let chiave): atteso = reparto.miglioramento ?? chiave
                     case .mantiene: atteso = reparto.miglioramento
-                    case .recluta, nil: atteso = nil
+                    case .recluta, .acquisisce, nil: atteso = nil
                     }
                     if nuova.composizione[r].miglioramento != atteso { v.append(.miglioramentoFuoriRegola) }
                 }
@@ -1289,7 +1302,7 @@ public struct BancoRegno: Sendable {
                     entrata = e; mantenimento = m[.denaro]; repartiSciolti = sciolti.count
                 }
             }
-            sorveglia(prima, .arrivoDellInverno(entrata: entrata, mantenimento: motoreRegno.valori.mantenimento))
+            sorveglia(prima, .arrivoDellInverno(entrata: entrata, mantenimento: motoreRegno.valori.mantenimento(con: prima.acquisizioni)))
             var leve = 0, atomiReclutati = 0, miglioramenti = 0, mantenimenti = 0
             let voci = motoreRegno.valori.voci
             /// Ordina la voce se si può, sul primo bersaglio che la ammette quando ne chiede uno.
@@ -1312,6 +1325,7 @@ public struct BancoRegno: Sendable {
                     atomiReclutati += voce.effetto.misuraPropria ?? 0
                 case .migliora: miglioramenti += 1
                 case .mantiene: mantenimenti += 1
+                case .acquisisce: break
                 }
                 return true
             }

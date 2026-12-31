@@ -10,9 +10,12 @@ import Motore
 /// piattaforma.
 public struct TraduttoreEventiRegno: Sendable {
     let testi: Testi
+    /// Le acquisizioni dei valori (incarico 41): servono a dire coi loro numeri che cosa cambiano. Vuote per chi ne
+    /// dice soltanto il nome.
+    let acquisizioni: [Acquisizione]
 
-    public init(testi: Testi) {
-        self.testi = testi
+    public init(testi: Testi, acquisizioni: [Acquisizione] = []) {
+        self.testi = testi; self.acquisizioni = acquisizioni
     }
 
     /// Vero se all'evento segue un'ALTRA SCHERMATA (incarico 32): aperta la campagna si entra sulla
@@ -24,7 +27,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .campagnaAperta, .campagnaConclusa, .invernoCominciato, .primaveraCominciata: return true
         case .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta: return false
         }
     }
 
@@ -39,7 +42,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
         case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta: return false
         }
     }
 
@@ -195,7 +198,7 @@ public struct TraduttoreEventiRegno: Sendable {
             return testi.frase("regno.miglioramento_in_corso", base, miglioramento(chiave)).testo
         case .mantiene:
             return testi.frase("regno.miglioramento_mantenuto", base).testo
-        case .recluta:
+        case .recluta, .acquisisce:
             return base
         }
     }
@@ -413,7 +416,34 @@ public struct TraduttoreEventiRegno: Sendable {
             return testi.frase("regno.effetto.migliora_reparto").testo
         case .mantieniMiglioramento:
             return testi.frase("regno.effetto.mantieni_miglioramento").testo
+        case .acquisisci(let quale):
+            return cheCosaCambia(quale)
         }
+    }
+
+    /// CIÒ CHE UN'ACQUISIZIONE CAMBIA (01 §2.6; incarico 41), in una frase coi numeri dei valori: una per ciascun
+    /// gancio, sicché un'acquisizione nuova non chiede testo nuovo se cambia una cosa che il gioco già conosce.
+    public func cheCosaCambia(_ quale: IdentificatoreDati) -> String {
+        guard let effetto = acquisizioni.first(where: { $0.identificatore == quale })?.effetto else { return "" }
+        func meno(_ quota: Scalato) -> Int { Int((Scalato.uno - quota).applicato(a: 100)) }
+        switch effetto {
+        case .costoDelleLeve(let risorsa, let quota):
+            return testi.frase("acquisizione.effetto.costo_delle_leve", testi.termine("risorsa.nelle_leve." + risorsa.rawValue).testo,
+                               meno(quota)).testo
+        case .costoDellaLeva(_, let quota): return testi.frase("acquisizione.effetto.costo_della_leva_a_cavallo", meno(quota)).testo
+        case .viaggioPiuBreve(let giornate): return testi.frase("acquisizione.effetto.viaggio_piu_breve", giornate).testo
+        case .viveriInPiu(let giorni): return testi.frase("acquisizione.effetto.viveri_in_piu", giorni).testo
+        case .mantenimento(let quota): return testi.frase("acquisizione.effetto.mantenimento", meno(quota)).testo
+        }
+    }
+
+    /// La riga della patria che dice che cosa il regno ha acquisito, nell'ordine in cui è arrivato, e che cosa cambia;
+    /// nulla finché non ha niente: le acquisizioni che mancano non si elencano (01 §2.6.2.2).
+    public func acquisite(_ acquisite: [IdentificatoreDati]?) -> String? {
+        guard let acquisite, !acquisite.isEmpty else { return nil }
+        return testi.frase("patria.acquisizioni", acquisite.map { quale in
+            testi.frase("patria.acquisizione", soggetto: voce(quale), cheCosaCambia(quale)).testo
+        }.joined(separator: separatoreDiFrasi)).testo
     }
 
     /// L'etichetta di una voce da ordinare (01 §5.9.1.5, 02 §8.7, §8.7.1), in ordine fisso: il nome;
@@ -432,6 +462,12 @@ public struct TraduttoreEventiRegno: Sendable {
                                      testi.termine(pronta.chiaveTesto).testo).testo)
         }
         return parti.joined(separator: separatoreDiFrasi)
+    }
+
+    /// L'etichetta di un'acquisizione che si è già ordinata in questo inverno (incarico 41): resta dov'era, perché il
+    /// fuoco non la perda (00 §11.1), e lo dice.
+    public func etichetta(giaOrdinata voce: VoceDelRegno) -> String {
+        testi.frase("regno.voce_gia_ordinata", soggetto: self.voce(voce.identificatore)).testo
     }
 
     /// L'ETICHETTA DELLE SCORTE E DERRATE (01 §5.6.5.2; 02 §6.5.4.8; incarico 40), nella patria fuori dall'inverno: il
@@ -529,7 +565,8 @@ public struct TraduttoreEventiRegno: Sendable {
         // Le notizie sugli avversari si annunciano a parole: il tetto dei significati è chiuso (02 §11.5).
         // Così il fronte che l'avversario apre e i territori che cambiano padrone: fatti del calendario.
         case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata,
-             .notizieArrivate, .fronteApertoDallAvversario, .territoriCambiati, .riservaAvversariaChiamata: return nil
+             .notizieArrivate, .fronteApertoDallAvversario, .territoriCambiati, .riservaAvversariaChiamata,
+             .acquisizioneCompiuta: return nil
         }
     }
 
@@ -607,6 +644,11 @@ public struct TraduttoreEventiRegno: Sendable {
             return TestoLocalizzato(testo: frasi.joined(separator: separatoreDiFrasi), lingua: testi.lingua)
         case .difficoltaScelta(let livello):
             return testi.frase("regno.difficolta_scelta", difficolta(livello))
+        case .acquisizioneCompiuta(let quale, let dellAvversario):
+            // Una capacità nuova, del regno o dell'avversario (01 §2.6, §2.8; incarico 41): il nome; che cosa cambia lo
+            // dice la riga della patria.
+            return dellAvversario ? testi.frase("regno.acquisizione_avversaria", soggetto: voce(quale))
+                                  : testi.frase("regno.acquisizione_compiuta", soggetto: voce(quale))
         case .scorteComprate(let costo, let giorni):
             return testi.frase("regno.scorte_comprate", giorni, elenco(costo, fase: fase))
         case .riservaAvversariaChiamata:
@@ -715,6 +757,9 @@ public struct TraduttoreEventiRegno: Sendable {
             return datato(sciolto(elemento))
         case .recluteEntrate(let ingresso):
             return datato(self.ingresso(ingresso))
+        case .acquisizioneCompiuta(let quale, let dellAvversario):
+            return dellAvversario ? datato(testi.frase("regno.acquisizione_avversaria", soggetto: self.voce(quale)).testo)
+                                  : datato(testi.frase("regno.acquisizione_compiuta", soggetto: self.voce(quale)).testo)
         case .miglioramentoDato(let elemento):
             return datato(migliorato(elemento))
         case .miglioramentoPerduto(let elemento):

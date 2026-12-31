@@ -102,13 +102,20 @@ public struct MotoreRegno: Sendable {
     /// risorsa; troncato per difetto (00 §13.5) e mai sotto il minimo dichiarato (00 §13.6). Le
     /// risorse che la voce non consuma non compaiono: la voce dichiara soltanto ciò che costa
     /// davvero (02 §8.7).
-    public func costo(di voce: VoceDelRegno, misura: Int) -> Riserve {
+    ///
+    /// Le ACQUISIZIONI del regno (incarico 41) hanno una base propria, che non è quella degli atomi; e quelle già
+    /// compiute, `acquisite`, abbassano il costo delle leve: la frazione si applica al costo pieno.
+    public func costo(di voce: VoceDelRegno, misura: Int, acquisite: [IdentificatoreDati]? = nil) -> Riserve {
         var costo = Riserve()
+        var basi = valori.baseLeva
+        if case .acquisisci = voce.effetto { basi = valori.acquisizioni?.baseCosto ?? [:] }
         for risorsa in Risorsa.allCases {
             let peso = voce.peso(su: risorsa)
-            let base = valori.baseLeva[risorsa.rawValue] ?? 0
+            let base = basi[risorsa.rawValue] ?? 0
             guard peso > .zero, base > 0 else { continue }
-            let pieno = peso.applicato(a: Int64(misura) * Int64(base))
+            var pieno = peso.applicato(a: Int64(misura) * Int64(base))
+            let quota = valori.quotaDelCosto(di: voce, su: risorsa, con: acquisite)
+            if quota != .uno { pieno = quota.applicato(a: pieno) }
             costo[risorsa] = max(Int(pieno), valori.costoMinimo)
         }
         return costo
@@ -118,7 +125,7 @@ public struct MotoreRegno: Sendable {
     /// voci che agiscono su qualcosa che esiste già (01 §4.13) — con quella del bersaglio. Nullo se
     /// la voce chiede un bersaglio e quello indicato non esiste.
     public func costo(di voce: VoceDelRegno, bersaglio: BersaglioMilitare?, stato: StatoRegno) -> Riserve? {
-        if let misura = voce.effetto.misuraPropria { return costo(di: voce, misura: misura) }
+        if let misura = voce.effetto.misuraPropria { return costo(di: voce, misura: misura, acquisite: stato.acquisizioni) }
         guard let bersaglio, let misura = stato.forze.misura(di: bersaglio) else { return nil }
         return costo(di: voce, misura: misura)
     }
@@ -140,6 +147,13 @@ public struct MotoreRegno: Sendable {
     /// I GIORNI DI VIVERI IN PIÙ che le scorte comprate nell'anno danno a chi lascia i propri rifornimenti; nullo se
     /// non se ne sono comprate. È ciò che il regno dà ai suoi fronti (progetto d'insieme §8.1).
     public func giorniDelleScorte(_ stato: StatoRegno) -> Int? { Self.giorniDelleScorte(stato, valori: valori) }
+    /// I GIORNI DI VIVERI IN PIÙ con cui il regno manda i suoi sul fronte: le scorte dell'anno e ciò che le
+    /// acquisizioni aggiungono (incarico 41). Nulli se nessuno dei due.
+    public func giorniDiViveriInPiu(_ stato: StatoRegno) -> Int? { Self.giorniDiViveriInPiu(stato, valori: valori) }
+    static func giorniDiViveriInPiu(_ stato: StatoRegno, valori: ValoriRegno) -> Int? {
+        let giorni = (giorniDelleScorte(stato, valori: valori) ?? 0) + (valori.viveriInPiu(con: stato.acquisizioni) ?? 0)
+        return giorni > 0 ? giorni : nil
+    }
     static func giorniDelleScorte(_ stato: StatoRegno, valori: ValoriRegno) -> Int? {
         guard let scorte = valori.scorte, let comprate = stato.scorteComprate, comprate > 0 else { return nil }
         return comprate * scorte.giorniDiViveri
@@ -333,6 +347,15 @@ public struct MotoreRegno: Sendable {
             } else {
                 guard bersaglio == nil else { return .nonValido(.bersaglioMancante) }
             }
+            // Un'acquisizione si compra una volta (01 §2.6.2.1), e soltanto nella fase che la ammette.
+            if case .acquisisci(let quale) = voce.effetto {
+                guard let acquisizione = valori.acquisizione(quale), acquisizione.fase <= stato.fase else {
+                    return .nonValido(.voceIgnota)
+                }
+                guard !stato.ha(quale), !stato.lavori.contains(where: { $0.effetto == voce.effetto }) else {
+                    return .nonValido(.acquisizioneGiaPresa)
+                }
+            }
             guard let costo = costo(di: voce, bersaglio: bersaglio, stato: stato) else {
                 return .nonValido(.bersaglioMancante)
             }
@@ -435,7 +458,7 @@ public struct MotoreRegno: Sendable {
 
         case .chiama(let unita, let fronte):
             nuovo.forze = stato.forze.chiamando(unita, sul: fronte)
-            eventi.append(.unitaChiamata(unita: unita, fronte: fronte, giornateDiViaggio: valori.giornateDiViaggio ?? 0))
+            eventi.append(.unitaChiamata(unita: unita, fronte: fronte, giornateDiViaggio: valori.giornateDiViaggio(con: stato.acquisizioni) ?? 0))
 
         case .scegliDifficolta(let livello):
             nuovo.difficolta = livello
@@ -493,8 +516,12 @@ public struct MotoreRegno: Sendable {
                 // Le notizie più nitide seguono la quarta schermata (01 §5.9.1.1): dicono ciò che il
                 // regno avversario ha alla fine dell'inverno, prima che la primavera lo metta in campo.
                 let notizie = arrivanoLeNotizie(Notizia.arrivoDiPrimavera, in: &nuovo, annotando: false)
+                var dellAvversario: [IdentificatoreDati] = []
                 if var avversario = nuovo.regnoAvversario, !avversario.eVinto {
+                    // Le capacità nuove dell'avversario (incarico 41): si vedono, e si dicono con la primavera.
+                    let aveva = Set(avversario.regno.acquisizioni ?? [])
                     _ = apriLaPrimavera(&avversario.regno, nomi: nomiAvversari)
+                    dellAvversario = (avversario.regno.acquisizioni ?? []).filter { !aveva.contains($0) }
                     avversario.regno.registro = []
                     avversario.regno.prossimoNumeroVoce = 0
                     avversario.conoscenza = [:]
@@ -507,6 +534,10 @@ public struct MotoreRegno: Sendable {
                 // Nel registro vengono dopo la primavera, di cui sono le notizie.
                 for notizia in nuovo.notizie where !notizie.isEmpty { annota(.notiziaArrivata(notizia), in: &nuovo) }
                 eventi.append(contentsOf: notizie)
+                for quale in dellAvversario {
+                    annota(.acquisizioneCompiuta(acquisizione: quale, dellAvversario: true), in: &nuovo)
+                    eventi.append(.acquisizioneCompiuta(acquisizione: quale, dellAvversario: true))
+                }
                 // IL CONTRATTACCO (progetto d'insieme §5.2; incarico 38): all'aprirsi della primavera il governo
                 // che ha perduto dei territori può aprire un fronte contro uno di essi. Il giocatore lo sa
                 // adesso, prima di decidere chi parte e per dove.
@@ -541,7 +572,7 @@ public struct MotoreRegno: Sendable {
         for fatto in fatti { annota(fatto, in: &stato) }
 
         let mantenute = stato.forze.conGliArriviGiunti()
-            .mantenute(con: stato.riserve[.denaro], valori: valori.mantenimento)
+            .mantenute(con: stato.riserve[.denaro], valori: valori.mantenimento(con: stato.acquisizioni))
         stato.forze = mantenute.forze
         var prelievo = Riserve()
         prelievo[.denaro] = mantenute.quota
@@ -571,6 +602,7 @@ public struct MotoreRegno: Sendable {
         var reclute: [(effetto: EffettoMilitare, pronto: Stagione)] = []
         var migliorie: [(bersaglio: BersaglioMilitare, miglioramento: IdentificatoreDati)] = []
         var mantenuti = Set<BersaglioMilitare>()
+        var acquisite: [IdentificatoreDati] = []
         for lavoro in stato.lavori {
             switch lavoro.effetto.specie {
             case .recluta:
@@ -580,6 +612,8 @@ public struct MotoreRegno: Sendable {
                 migliorie.append((bersaglio, miglioramento))
             case .mantiene:
                 if let bersaglio = lavoro.bersaglio { mantenuti.insert(bersaglio) }
+            case .acquisisce(let quale):
+                if !stato.ha(quale) { acquisite.append(quale) }
             }
         }
         // Il tetto vale per il regno del giocatore, che prende i nomi dalla lista chiusa: l'avversario ha i
@@ -589,6 +623,7 @@ public struct MotoreRegno: Sendable {
                                                     nomi: nomi ?? valori.nomiDelleUnita,
                                                     tetto: nomi == nil ? valori.tettoDelleUnita : nil)
         stato.forze = primavera.forze
+        if !acquisite.isEmpty { stato.acquisizioni = (stato.acquisizioni ?? []) + acquisite }
         stato.lavori = []
         stato.entrataDellAnno = .vuote
         stato.mantenimento = .vuote
@@ -603,8 +638,10 @@ public struct MotoreRegno: Sendable {
         for ingresso in primavera.ingressi { annota(.recluteEntrate(ingresso), in: &stato) }
         for migliorato in primavera.migliorati { annota(.miglioramentoDato(migliorato), in: &stato) }
         for perdita in primavera.perduti { annota(.miglioramentoPerduto(perdita), in: &stato) }
+        for quale in acquisite { annota(.acquisizioneCompiuta(acquisizione: quale, dellAvversario: false), in: &stato) }
         return [.primaveraCominciata(anno: stato.anno, perduto: perduto, ingressi: primavera.ingressi,
                                      migliorati: primavera.migliorati, miglioramentiPerduti: primavera.perduti)]
+            + acquisite.map { .acquisizioneCompiuta(acquisizione: $0, dellAvversario: false) }
     }
 
     // MARK: - L'esito della campagna (RDA-162)
@@ -865,7 +902,7 @@ public struct MotoreRegno: Sendable {
         stato.regnoAvversario = avversario
         stato.frontiDellAnno.append(fronte)
         annota(.fronteApertoDallAvversario(territorio: territorio), in: &stato)
-        return [.fronteApertoDallAvversario(territorio: territorio, giornateDiViaggio: valori.giornateDiViaggio ?? 0)]
+        return [.fronteApertoDallAvversario(territorio: territorio, giornateDiViaggio: valori.giornateDiViaggio(con: stato.regnoAvversario?.regno.acquisizioni) ?? 0)]
     }
 
     // MARK: - Le notizie d'inverno (01 §5.9.1.6, §5.9.1.7; decisione del titolare del 4 dicembre 2026)
@@ -1071,12 +1108,22 @@ public struct MotoreRegno: Sendable {
                 if case .mantiene = voce.effetto.specie { while ordina(voce) {} }
             }
         }
+        // LE ACQUISIZIONI DEL GOVERNO (01 §2.8; incarico 41): una per inverno al più, nella prima schermata, nell'ordine
+        // dei valori, e soltanto se dopo gli resta di che reclutare. Le altre voci non le comprano mai per caso.
+        if stazione == 1, let acquisizioni = valori.acquisizioni,
+           let quale = acquisizioni.ordineDelGoverno.first(where: { !regno.ha($0) }),
+           let voce = valori.voci.first(where: { $0.effetto == .acquisisci(acquisizione: quale) }),
+           let costo = costo(di: voce, bersaglio: nil, stato: regno),
+           regno.riserve[.denaro] - costo[.denaro] >= acquisizioni.denaroPerLeLeve {
+            _ = ordina(voce)
+        }
+        let voci = valori.voci.filter { if case .acquisisce = $0.effetto.specie { return false } else { return true } }
         if stazione < MomentoDellAnno.stazioniInvernali {
-            for voce in valori.voci { _ = ordina(voce) }
+            for voce in voci { _ = ordina(voce) }
         } else {
             var rifiutiDiFila = 0, indice = 0
-            while rifiutiDiFila < valori.voci.count {
-                if ordina(valori.voci[indice % valori.voci.count]) { rifiutiDiFila = 0 } else { rifiutiDiFila += 1 }
+            while rifiutiDiFila < voci.count {
+                if ordina(voci[indice % voci.count]) { rifiutiDiFila = 0 } else { rifiutiDiFila += 1 }
                 indice += 1
             }
         }

@@ -1036,6 +1036,28 @@
       <key>other</key><string>%3$d giornate</string>
     </dict>
   </dict>
+  <key>acquisizione.effetto.viaggio_piu_breve</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Chi chiami dalla patria arriva %1$#@giorni@ prima</string>
+    <key>giorni</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d giornata</string>
+      <key>other</key><string>%1$d giornate</string>
+    </dict>
+  </dict>
+  <key>acquisizione.effetto.viveri_in_piu</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Chi lascia i propri rifornimenti porta %1$#@giorni@ di viveri in più</string>
+    <key>giorni</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d giorno</string>
+      <key>other</key><string>%1$d giorni</string>
+    </dict>
+  </dict>
   <key>scorte.effetto</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key><string>Fino all'inverno chi lascia i propri rifornimenti porta %1$#@giorni@ di viveri in più.</string>

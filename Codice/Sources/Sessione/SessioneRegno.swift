@@ -229,7 +229,7 @@ public actor SessioneRegno {
         guard esito.eValido else { return (esito, []) }
         let giorno = await campagna.stato.giorno
         guard let chiamata = PonteRegnoCampagna.chiamata(di: unita, forze: stato.forze, giornoDelFronte: giorno,
-                                                         valoriRegno: motore.valori),
+                                                         valoriRegno: motore.valori, acquisite: stato.acquisizioni),
               try await campagna.accogli(chiamata) else {
             return (.nonValido(.fronteNonAperto), [])
         }

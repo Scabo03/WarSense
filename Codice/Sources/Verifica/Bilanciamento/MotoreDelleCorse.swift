@@ -209,7 +209,7 @@ struct ModalitaASciami: ModalitaDelleCorse {
     func chiama(_ unita: IdentificatoreDati, stato: StatoRegno, sul fronte: any FronteDelleCorse) -> Bool {
         guard let sciami = fronte as? FronteASciami,
               let chiamata = PonteRegnoCampagna.chiamata(di: unita, forze: stato.forze, giornoDelFronte: sciami.giorno,
-                                                         valoriRegno: valoriRegno) else { return false }
+                                                         valoriRegno: valoriRegno, acquisite: stato.acquisizioni) else { return false }
         return sciami.partita.accogli(chiamata)
     }
 
@@ -775,7 +775,7 @@ struct MotoreDelleCorse: Sendable {
                 }
                 if case .territoriCambiati(_, _, let vinto) = evento, vinto { riga.regnoVinto = true }
             }
-            sorveglia(prima, .arrivoDellInverno(entrata: entrata, mantenimento: valori.mantenimento))
+            sorveglia(prima, .arrivoDellInverno(entrata: entrata, mantenimento: valori.mantenimento(con: prima.acquisizioni)))
             if motoreRegno.haIlMondo {
                 riga.territoriDopo = stato.territoriPresi?.count
                 riga.rendita = motoreRegno.rendita(di: stato)[.denaro]
@@ -803,6 +803,7 @@ struct MotoreDelleCorse: Sendable {
                     riga.misuraReclutata += voce.effetto.misuraPropria ?? 0
                 case .migliora: riga.miglioramentiOrdinati += 1
                 case .mantiene: riga.mantenimentiOrdinati += 1
+                case .acquisisce(let quale): riga.acquisizioneOrdinata = quale
                 }
                 return true
             }
@@ -827,6 +828,11 @@ struct MotoreDelleCorse: Sendable {
                     for voce in valori.voci {
                         if case .migliora = voce.effetto.specie, profilo.regno.addestra { _ = ordina(voce) }
                     }
+                    // L'acquisizione dell'inverno (incarico 41): la prima che vuole e non ha, se gli resta di che reclutare.
+                    if let quale = (profilo.regno.acquisisce ?? []).first(where: { !stato.ha(IdentificatoreDati($0)) }),
+                       let voce = valori.voce(IdentificatoreDati(quale)),
+                       let costo = motoreRegno.costo(di: voce, bersaglio: nil, stato: stato),
+                       stato.riserve[.denaro] - costo[.denaro] >= profilo.regno.denaroPerLeLeve ?? 60 { _ = ordina(voce) }
                 }
                 if stazione == 1 || !interrotto {
                     switch profilo.regno.quandoSpende {

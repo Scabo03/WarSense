@@ -105,7 +105,7 @@ public enum PonteRegnoCampagna {
                                 giornateDiViaggio: Int? = nil,
                                 nomiPerLAvversario: Int? = nil,
                                 territorio: IdentificatoreDati? = nil,
-                                scorte: Int? = nil) throws -> ScenarioCampagna {
+                                scorte: Int? = nil, viveriAvversari: Int? = nil) throws -> ScenarioCampagna {
         guard case .sciami(let tutte, _) = forze else { throw Errore.forzeDiAltraModalita }
         var nemiche: [FormazioneDelRegno]? = avversarie.map { $0.sulFronteInPrimavera }
         if let nemiche, !nemiche.contains(where: { $0.categoria.eArmata }) {
@@ -316,7 +316,7 @@ public enum PonteRegnoCampagna {
                                 arrivi: arrivi,
                                 regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione,
                                                          edizione: edizione, ufficiale: secondaEdizione ? ufficiale : nil,
-                                                         scorte: scorte),
+                                                         scorte: scorte, viveriAvversari: viveriAvversari),
                                 arriviAvversari: arriviAvversari)
     }
 
@@ -357,10 +357,11 @@ public enum PonteRegnoCampagna {
             edizione: valori.stratega == nil ? nil : RegoleDiCampagna.edizioneCorrente,
             ufficiale: valoriRegno.avversari.ufficiale(del: fronte),
             riserva: riserva,
-            giornateDiViaggio: valoriRegno.giornateDiViaggio,
+            giornateDiViaggio: valoriRegno.giornateDiViaggio(con: avversario?.regno.acquisizioni),
             nomiPerLAvversario: valoriRegno.nomiPerLAvversario,
             territorio: fronte,
-            scorte: MotoreRegno.giorniDelleScorte(stato, valori: valoriRegno))
+            scorte: MotoreRegno.giorniDiViveriInPiu(stato, valori: valoriRegno),
+            viveriAvversari: valoriRegno.viveriInPiu(con: avversario?.regno.acquisizioni))
     }
 
     /// LO SCENARIO DEL CONTRATTACCO (progetto d'insieme §4.4.2, §5.2; incarico 38): il fronte che l'avversario
@@ -389,7 +390,8 @@ public enum PonteRegnoCampagna {
         // il quartier generale, e le altre arrivano riunite e attaccano (`StrategaDiFronte`). Riunito in una
         // formazione sola lasciava vuoto il proprio quartier generale, e bastava aggirarlo per prenderglielo
         // senza combattere (misura dell'incarico 38).
-        let giorno = calendario.giornoIniziale + (valoriRegno.giornateDiViaggio ?? 0)
+        let giorno = calendario.giornoIniziale
+            + (valoriRegno.giornateDiViaggio(con: stato.regnoAvversario?.regno.acquisizioni) ?? 0)
         var corpo = attaccano
         var arriviAvversari: [ScenarioCampagna.ArrivoProgrammato] = []
         // I nomi della lista chiusa che restano all'avversario su questo fronte: la guardia ne vuole uno suo.
@@ -437,7 +439,9 @@ public enum PonteRegnoCampagna {
                                                          edizione: RegoleDiCampagna.edizioneCorrente,
                                                          ufficiale: valoriRegno.avversari.ufficialeDellaRiserva,
                                                          attaccante: .avversario,
-                                                         scorte: MotoreRegno.giorniDelleScorte(stato, valori: valoriRegno)),
+                                                         scorte: MotoreRegno.giorniDiViveriInPiu(stato, valori: valoriRegno),
+                                                         viveriAvversari: valoriRegno.viveriInPiu(
+                                                            con: stato.regnoAvversario?.regno.acquisizioni)),
                                 arriviAvversari: arriviAvversari)
     }
 
@@ -455,8 +459,9 @@ public enum PonteRegnoCampagna {
     /// giornata del fronte in cui è chiamata. Nulla se la formazione non esiste o i valori non dichiarano il
     /// viaggio.
     public static func chiamata(di unita: IdentificatoreDati, forze: ForzeDelRegno, giornoDelFronte: Int,
-                                valoriRegno: ValoriRegno) -> ChiamataDallaPatria? {
-        guard let formazione = forze.formazione(unita), let viaggio = valoriRegno.giornateDiViaggio else { return nil }
+                                valoriRegno: ValoriRegno, acquisite: [IdentificatoreDati]? = nil) -> ChiamataDallaPatria? {
+        guard let formazione = forze.formazione(unita),
+              let viaggio = valoriRegno.giornateDiViaggio(con: acquisite) else { return nil }
         return ChiamataDallaPatria(parte: .giocatore, giorno: giornoDelFronte + viaggio, nome: formazione.nome,
                                    composizione: formazione.composizione, categoria: formazione.categoria)
     }
@@ -466,7 +471,7 @@ public enum PonteRegnoCampagna {
     /// viaggio. Nulla se su quel fronte non c'è la riserva, o se non ha nulla in armi.
     public static func chiamataDellaRiserva(sul fronte: IdentificatoreDati, regno stato: StatoRegno,
                                             giornoDelFronte: Int, valoriRegno: ValoriRegno) -> ChiamataDallaPatria? {
-        guard let viaggio = valoriRegno.giornateDiViaggio,
+        guard let viaggio = valoriRegno.giornateDiViaggio(con: stato.regnoAvversario?.regno.acquisizioni),
               let armate = stato.regnoAvversario?.riservaPartita(per: fronte).formazioni.filter({ $0.categoria.eArmata }),
               !armate.isEmpty else { return nil }
         return ChiamataDallaPatria(parte: .avversario, giorno: giornoDelFronte + viaggio, nome: nil,

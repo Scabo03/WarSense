@@ -1073,6 +1073,28 @@
 "registro_patria.fatto" = "Anno %1$d, %2$@: %3$@";
 /* Le frasi che hanno per soggetto una voce del regno (02 §4.6): intere per ciascun genere. Il
    soggetto è l'argomento 1. */
+/* Le acquisizioni (01 §2.6, §2.8.2; incarico 41): capacità del regno, che cambiano costi, tempi e rifornimenti. Che cosa
+   cambiano si dice coi numeri dei valori; quelle dell'avversario si sentono con la primavera. */
+"acquisizione.effetto.costo_delle_leve" = "Ogni leva costa il %2$d per cento di %1$@ in meno";
+"acquisizione.effetto.costo_della_leva_a_cavallo" = "La leva di cavalleria costa il %d per cento in meno";
+"acquisizione.effetto.mantenimento" = "Il mantenimento delle forze costa il %d per cento in meno";
+"patria.acquisizioni" = "Acquisizioni del regno. %@";
+"patria.acquisizione.maschile" = "%1$@: %2$@.";
+"patria.acquisizione.femminile" = "%1$@: %2$@.";
+"patria.acquisizione.maschile_plurale" = "%1$@: %2$@.";
+"patria.acquisizione.femminile_plurale" = "%1$@: %2$@.";
+"regno.acquisizione_compiuta.maschile" = "Acquisizione compiuta: %1$@";
+"regno.acquisizione_compiuta.femminile" = "Acquisizione compiuta: %1$@";
+"regno.acquisizione_compiuta.maschile_plurale" = "Acquisizione compiuta: %1$@";
+"regno.acquisizione_compiuta.femminile_plurale" = "Acquisizione compiuta: %1$@";
+"regno.acquisizione_avversaria.maschile" = "Il regno avversario ha un'acquisizione nuova: %1$@";
+"regno.acquisizione_avversaria.femminile" = "Il regno avversario ha un'acquisizione nuova: %1$@";
+"regno.acquisizione_avversaria.maschile_plurale" = "Il regno avversario ha un'acquisizione nuova: %1$@";
+"regno.acquisizione_avversaria.femminile_plurale" = "Il regno avversario ha un'acquisizione nuova: %1$@";
+"regno.voce_gia_ordinata.maschile" = "%1$@. Già ordinato in questo inverno.";
+"regno.voce_gia_ordinata.femminile" = "%1$@. Già ordinata in questo inverno.";
+"regno.voce_gia_ordinata.maschile_plurale" = "%1$@. Già ordinati in questo inverno.";
+"regno.voce_gia_ordinata.femminile_plurale" = "%1$@. Già ordinate in questo inverno.";
 "regno.voce_nome.maschile" = "%1$@.";
 "regno.voce_nome.femminile" = "%1$@.";
 "regno.voce_nome.maschile_plurale" = "%1$@.";

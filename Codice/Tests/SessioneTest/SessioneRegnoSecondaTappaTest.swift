@@ -17,7 +17,12 @@ final class SessioneRegnoSecondaTappaTest: XCTestCase {
 
     override func setUpWithError() throws {
         valori = try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica)
-        valoriCampagna = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
+        // Qui chi cade è perduto: i feriti che guariscono (incarico 41) hanno le loro prove (`FeritiTest`), e queste
+        // contano gli uomini di altre regole.
+        let v = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
+        valoriCampagna = ValoriCampagna(formatiMappa: v.formatiMappa, mappe: v.mappe, nomiGruppi: v.nomiGruppi, marcia: v.marcia,
+                                        conoscenza: v.conoscenza, condotta: v.condotta, ricognizione: v.ricognizione,
+                                        presa: v.presa, stratega: v.stratega, viveri: v.viveri, meteo: v.meteo, feriti: nil)
     }
 
     // MARK: - I valori e il fronte delle prove

@@ -558,7 +558,7 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
             for (indice, reparto) in formazione.composizione.enumerated() {
                 let ammesso: Bool
                 switch effetto {
-                case .reclutaReparto: ammesso = false
+                case .reclutaReparto, .acquisisci: ammesso = false
                 case .miglioraReparto: ammesso = reparto.miglioramento == nil
                 case .mantieniMiglioramento(let miglioramento): ammesso = reparto.miglioramento == miglioramento
                 }

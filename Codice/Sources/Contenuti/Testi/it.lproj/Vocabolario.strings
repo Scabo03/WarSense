@@ -271,6 +271,7 @@
 "regno.non_valido.unita_ignota" = "formazione non trovata";
 "regno.non_valido.bersaglio_mancante" = "va scelto il reparto";
 "regno.non_valido.bersaglio_non_ammesso" = "il reparto non può ricevere questo lavoro";
+"regno.non_valido.acquisizione_gia_presa" = "acquisizione già ordinata: si compra una volta sola";
 "regno.non_valido.gia_ordinato" = "per questo reparto c'è già un lavoro ordinato in questo inverno";
 /* I motivi del mondo (progetto d'insieme §4.3.1, §5.2, §5.5; incarico 38). */
 "regno.non_valido.troppi_fronti_aperti" = "hai già aperti tutti i fronti che puoi tenere insieme";
@@ -293,11 +294,26 @@
 "miglioramento.addestramento_mirato" = "addestramento mirato";
 /* Le voci che si ordinano in patria (01 §5.9.1.3): termini che fanno da soggetto di frase (02 §4.6),
    con il genere dichiarato. Stanno sempre in testa alla frase, e per questo hanno la maiuscola. */
+"regno.voce.ferro_ordinario" = "Ferro come materiale ordinario";
+"regno.voce.cavalleria_montata" = "Cavalleria montata";
+"regno.voce.stazioni_e_staffette" = "Rete di stazioni e staffette";
+"regno.voce.carico_animale" = "Carico animale migliorato";
+"regno.voce.corpo_permanente" = "Corpo permanente";
+"risorsa.nelle_leve.denaro" = "monete";
+"risorsa.nelle_leve.uomini" = "uomini";
+"risorsa.nelle_leve.metalli" = "metalli";
+"risorsa.nelle_leve.materiale" = "materiale da costruzione";
+"risorsa.nelle_leve.animali" = "animali";
 "regno.voce.leva_fanteria_leggera" = "Leva di fanteria leggera";
 "regno.voce.leva_fanteria_pesante" = "Leva di fanteria pesante";
 "regno.voce.leva_cavalleria_manovrata" = "Leva di cavalleria manovrata";
 "regno.voce.addestramento_mirato" = "Addestramento mirato";
 "regno.voce.mantenimento_addestramento" = "Mantenimento dell'addestramento mirato";
+"genere.regno.voce.ferro_ordinario" = "maschile";
+"genere.regno.voce.cavalleria_montata" = "femminile";
+"genere.regno.voce.stazioni_e_staffette" = "femminile";
+"genere.regno.voce.carico_animale" = "maschile";
+"genere.regno.voce.corpo_permanente" = "maschile";
 "genere.regno.voce.leva_fanteria_leggera" = "femminile";
 "genere.regno.voce.leva_fanteria_pesante" = "femminile";
 "genere.regno.voce.leva_cavalleria_manovrata" = "femminile";

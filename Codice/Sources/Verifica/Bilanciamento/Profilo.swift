@@ -123,6 +123,10 @@ public struct Profilo: Codable, Sendable, Hashable {
         /// Quante volte compra scorte e derrate in primavera, prima di aprire i fronti, se può (01 §5.6.5.2; incarico
         /// 40). Nullo: mai.
         public var scorte: Int?
+        /// LE ACQUISIZIONI che compra (01 §2.6; incarico 41), nell'ordine in cui le vuole: una per inverno, nella prima
+        /// schermata, se dopo gli resta il denaro di `denaroPerLeLeve`. Nullo o vuoto: nessuna.
+        public var acquisisce: [String]?
+        public var denaroPerLeLeve: Int?
 
         public var comeApreIlSecondoFronte: SecondoFronte { secondoFronte ?? .mai }
         public var comeDifende: Difesa { difesa ?? .tutto }
@@ -147,6 +151,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         /// misura se un fronte è vinto o perso in partenza, perché toglie dal confronto l'abilità.
         case specchio
     }
+
+    /// Il valore della forzatura che non compra nessuna acquisizione.
+    public static let nessunaAcquisizione = "nessuna"
 
     /// Che cosa fa un gruppo che ha finito i viveri oltre la portata dei propri rifornimenti (01 §5.6.5;
     /// incarico 39).
@@ -291,6 +298,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .senzaViveri:
             guard let scelta = SenzaViveri(rawValue: valore) else { return false }
             campagna.senzaViveri = scelta
+        case .acquisisce:
+            // «nessuna», oppure gli identificatori nell'ordine in cui le vuole, separati da una virgola.
+            regno.acquisisce = valore == Self.nessunaAcquisizione ? [] : valore.split(separator: ",").map(String.init)
         case .forza:
             guard let scelta = Campagna.Forza(rawValue: valore) else { return false }
             campagna.forza = scelta
@@ -355,7 +365,7 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case conLeReclute = "con_le_reclute"
         case senzaViveri = "senza_viveri"
         case condottaInDifesa = "condotta_in_difesa"
-        case scorte, forza
+        case scorte, forza, acquisisce
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"

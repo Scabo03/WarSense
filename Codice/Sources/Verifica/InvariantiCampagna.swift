@@ -397,7 +397,9 @@ public struct SondaInvariantiCampagna: Sendable {
     /// I giorni di viveri in più delle scorte che il regno del giocatore ha comprato (01 §5.6.5.2; incarico 40): del
     /// solo giocatore, e nelle sole campagne della quarta edizione.
     private func scorte(di parte: Parte, in stato: StatoCampagna) -> Int {
-        parte == .giocatore && (stato.regole?.edizione ?? 1) >= 4 ? stato.scorte ?? 0 : 0
+        // Dell'avversario, i giorni che le acquisizioni del suo regno gli danno (incarico 41).
+        if parte == .avversario { return stato.regole?.viveriAvversari ?? 0 }
+        return (stato.regole?.edizione ?? 1) >= 4 ? stato.scorte ?? 0 : 0
     }
 
     /// I viveri che valgono in quella campagna: quelli dati, se la campagna è nata con la terza edizione

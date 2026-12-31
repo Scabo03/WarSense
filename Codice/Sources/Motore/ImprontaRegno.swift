@@ -75,6 +75,8 @@ extension EffettoMilitare: CodificabileCanonico {
             c.testo(archetipo); c.intero(Int64(atomi))
         case .miglioraReparto(let miglioramento), .mantieniMiglioramento(let miglioramento):
             c.testo(miglioramento)
+        case .acquisisci(let acquisizione):
+            c.testo(acquisizione)
         }
     }
 }
@@ -135,6 +137,8 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo(vincitore?.rawValue ?? "")
         case .invernoCominciato:
             c.testo("inverno_cominciato")
+        case .acquisizioneCompiuta(let acquisizione, let dellAvversario):
+            c.testo(acquisizione); c.vero(dellAvversario)
         case .miglioramentoDato(let migliorato):
             c.testo("miglioramento_dato"); migliorato.codifica(in: &c)
         case .primaveraCominciata(let eccedenzaPerduta):
@@ -206,6 +210,10 @@ extension StatoRegno {
         }
         if let difficolta { c.testo("difficolta"); c.testo(difficolta) }
         if let scorteComprate { c.testo("scorte"); c.intero(Int64(scorteComprate)) }
+        if let acquisizioni {
+            c.testo("acquisizioni"); c.intero(Int64(acquisizioni.count))
+            for acquisizione in acquisizioni { c.testo(acquisizione) }
+        }
         // I lavori, nell'ordine in cui sono stati ordinati: è l'ordine in cui si annullano.
         c.intero(Int64(lavori.count))
         for lavoro in lavori {
