@@ -26,7 +26,11 @@ Cantiere 3.
 - `536673f` — il richiamo oltre la portata della catena: `Codice/Sources/Motore/{MotoreCampagna,PresaDelQuartierGenerale}.swift`, `Codice/Sources/Segnali/SignificatiCampagna.swift`, il testo `richiamo.nemico_alle_spalle`, le prove.
 - `c72d0ba`, `4f53867` — `Bilanciamento/linea-di-base/` (la seconda è quella che vale, al commit `536673f`), `Bilanciamento/traguardi.json`, `Bilanciamento/LEGGIMI.md`, `Fondamenta/{02-accessibilita,03-dati,05-architettura-tecnica}.md`, `memoria-infrastruttura.md`.
 - `70b4c90` — `Fondamenta/registro-decisioni-architetturali.md` (RDA-224–229), `registro-scostamenti.md` (S36i chiuso, S37), `Fondamenta/progetto-d-insieme.md` alla 1.4, `valori-provvisori.md`, `Incarichi/39-2026-12-30-prodotti/tester/sintesi.py`.
-⟦COMMIT FINALI⟧
+- `7fd924c` — `Codice/Sources/Contenuti/Testi/it.lproj/Annunci.strings` (`battaglia.ufficiale`), `Codice/Tests/SegnaliTest/TraduttoreCampagnaTest.swift`, `Fondamenta/02-accessibilita.md`: la presentazione dell'ufficiale dice di chi è il conto.
+- `6a790ff` — `scripts/tester.py` (l'etichetta della destinazione nel diario), `Incarichi/39-2026-12-30-prodotti/tester/ascoltato-dal-pilota.py`, `registro-scostamenti.md` (S37h, S37i).
+- `7219fff`, `51ea65c` — le quattro partite del tester in `Incarichi/39-2026-12-30-prodotti/tester/`, S37j e S37k, il caso dell'attesa in `Fondamenta/progetto-d-insieme.md` §11, `Incarichi/39-2026-12-30-prodotti/collaudo/`.
+- `b6482db` — `note-di-rilascio.txt`, `nota-per-il-titolare-cio-che-logora.md`.
+- I commit che seguono il caricamento: `build-caricate.md`, questo resoconto, `memoria-infrastruttura.md`, `esiti-sessioni-complete/esito.json`.
 
 ## 3. Che cosa è successo durante l'esecuzione
 
@@ -83,7 +87,7 @@ Quattro partite con VoiceOver acceso, attraverso il pilota, due per volta (iPhon
 
 ## 5. Lo stato su App Store Connect
 
-⟦ASC⟧
+(Scritto dopo il caricamento, nel commit che lo segue.)
 
 ## 6. Versioni
 
@@ -130,4 +134,4 @@ Non misurato: perché la sortita non scatti in più di metà delle attese. Chi r
 
 Del tester: il gesto del rotore «Fronti attivi» non è guidato (il pilota non ha un'azione per il rotore: via tentata nell'incarico 28, e lasciata). Non ho stabilito perché nel secondo anno della partita C il presidio non esca, né di chi sia il «pannello non aperto», quattordici volte, della stessa partita.
 
-**I tempi.** ⟦TEMPI⟧
+**I tempi.** (Scritti dopo il caricamento, nel commit che lo segue.)

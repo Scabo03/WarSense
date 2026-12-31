@@ -1,0 +1,9 @@
+# Corsa separata delle sessioni complete dell'incarico 39 (scripts/esegui-sessioni-complete.sh, dalle 04:50 alle 05:15 del 31 dicembre 2026): SUCCESSO, uscita 0.
+1:== 1/2 Sessioni complete di CAMPAGNA per l'interfaccia (144) ==
+1490:== 2/2 Sessioni complete HEADLESS: campagna e 32 di BATTAGLIA (Motore) ==
+1587:	 Executed 15 tests, with 0 failures (0 unexpected) in 20.972 (20.972) seconds
+1589:	 Executed 15 tests, with 0 failures (0 unexpected) in 20.972 (20.972) seconds
+1591:	 Executed 15 tests, with 0 failures (0 unexpected) in 20.972 (20.973) seconds
+1623:  esito scritto in esiti-sessioni-complete/esito.json: successo
+1624:== Corsa separata: SUCCESSO ==
+1625:USCITA 0
