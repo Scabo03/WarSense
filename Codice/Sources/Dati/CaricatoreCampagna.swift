@@ -166,6 +166,8 @@ public enum CaricatoreCampagna {
             let letto = try leggi(ValoriStratega.self, fileDelloStratega)
             guard letto.memoriaGiornate >= 0, letto.sogliaIntraprendente <= letto.sogliaIrruente,
                   letto.raggioDiCopertura >= 0,
+                  letto.corpoMinimoSullaGuardia ?? 1 >= 1,
+                  [letto.prudente, letto.intraprendente, letto.irruente].allSatisfy({ $0.minacceSazieTollerate ?? 0 >= 0 }),
                   [letto.prudente, letto.intraprendente, letto.irruente].allSatisfy({ $0.raggioSortita >= 0 }) else {
                 throw ErroreDati(chiave: "errore.dati.stratega_incoerente", file: fileDelloStratega)
             }

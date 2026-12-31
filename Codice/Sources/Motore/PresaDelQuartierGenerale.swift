@@ -235,11 +235,16 @@ extension MotoreCampagna {
     /// contrattacco ed è stato battuto non lascia sul fronte la sola guardia del campo fino all'inverno: ne
     /// richiama l'esercito, con la regola del richiamo che ha anche il giocatore (01 §5.18.2) — gli stessi
     /// impedimenti, la stessa conclusione —, e il fronte è di chi ha difeso. Accade alla chiusura della giornata,
-    /// quando all'avversario resta UN gruppo armato, nessun altro ne è atteso dalla patria, e su quel fronte ha
-    /// perduto almeno una battaglia: il corpo che attaccava non c'è più, e la guardia non attacca (§5.3). Nullo se
-    /// non accade, e sempre nelle campagne nate prima della quarta edizione.
+    /// quando su quel fronte ha perduto almeno una battaglia, nessun gruppo armato è atteso dalla patria, e ciò che
+    /// gli resta NON È PIÙ UN ESERCITO: un gruppo armato solo — la guardia del campo, che non attacca (§5.3) —,
+    /// oppure più d'uno, e il maggiore non è almeno `corpo_minimo_sulla_guardia` volte il minore. Senza la seconda
+    /// condizione un corpo ridotto a un pugno di uomini riassaltava il quartier generale a ogni giornata: accadeva
+    /// in una difesa su sei a chi difende stando fermo. Conta i propri uomini, che il governo conosce. Nullo se non
+    /// accade, e sempre nelle campagne nate prima della quarta edizione.
     func richiamaLAvversarioSeServe(_ stato: inout StatoCampagna) -> EventoCampagna? {
-        guard stato.quartaEdizione, stato.attaccante == .avversario, stato.gruppiArmati(di: .avversario) == 1,
+        let armati = stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }.map(\.atomiTotali)
+        guard stato.quartaEdizione, stato.attaccante == .avversario, let minore = armati.min(), let maggiore = armati.max(),
+              armati.count == 1 || valoriCampagna.stratega?.corpoMinimoSullaGuardia.map({ maggiore < $0 * minore }) ?? false,
               !(stato.arriviInAttesa ?? []).contains(where: { $0.diChi == .avversario && $0.categoria.eArmata }),
               stato.registro.contains(where: {
                   if case .battagliaConclusa(_, giocatoreSconfitto: false) = $0.fatto { return true }

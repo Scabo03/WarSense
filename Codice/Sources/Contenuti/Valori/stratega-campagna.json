@@ -6,5 +6,6 @@
  "intraprendente": { "raggio_sortita": 0, "margine_di_inferiorita": 0, "prende_l_offensiva": true, "assalta": false, "sortita_del_presidio": false, "riunisce_al_presidio": false, "sortita_contro_chi_e_senza_provviste": true, "minacce_sazie_tollerate": 1 },
  "irruente": { "raggio_sortita": 3, "margine_di_inferiorita": 0, "prende_l_offensiva": true, "assalta": true, "sortita_del_presidio": false, "riunisce_al_presidio": false, "sortita_contro_chi_e_senza_provviste": true, "minacce_sazie_tollerate": 1 },
  "soglia_imboscata": 0.5,
- "raggio_di_copertura": 1
+ "raggio_di_copertura": 1,
+ "corpo_minimo_sulla_guardia": 2
 }

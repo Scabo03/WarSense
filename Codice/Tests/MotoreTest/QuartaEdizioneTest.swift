@@ -195,9 +195,9 @@ final class QuartaEdizioneTest: XCTestCase {
     // MARK: - Il richiamo dell'avversario (S37h)
 
     private func contrattaccoBattuto(edizione: Int = RegoleDiCampagna.edizioneCorrente, attaccante: Parte? = .avversario,
-                                     vinta: Bool = true, avversari: [Cella]) throws -> StatoCampagna {
-        var stato = try guado([gruppo(mio, 12)], avversari.map { gruppo($0) }, ufficiale: "karsa", edizione: edizione,
-                              attaccante: attaccante)
+                                     vinta: Bool = true, corpo: Int = 12, avversari: [Cella]) throws -> StatoCampagna {
+        var stato = try guado([gruppo(mio, 12)], avversari.map { gruppo($0, $0 == suo ? 6 : corpo) }, ufficiale: "karsa",
+                              edizione: edizione, attaccante: attaccante)
         motore.annota(.battagliaConclusa(casella: mio, giocatoreSconfitto: !vinta), in: &stato)
         return stato
     }
@@ -213,6 +213,17 @@ final class QuartaEdizioneTest: XCTestCase {
         XCTAssertEqual(stato.conclusione, ConclusioneCampagna(modo: .richiamo, vincitore: .giocatore, giorno: 1))
         XCTAssertTrue(eventi.contains(.campagnaConclusa(modo: .richiamo, vincitore: .giocatore)))
         XCTAssertFalse(eventi.contains(.giornataAperta(giorno: 2)), "conclusa la campagna non si apre un'altra giornata")
+    }
+
+    /// Il corpo ridotto a un pugno di uomini non è più un esercito: il governo lo richiama con la guardia, invece di
+    /// mandarlo a riassaltare un quartier generale tenuto. La soglia è nei valori.
+    func test_il_governo_avversario_richiama_anche_il_corpo_ridotto_a_un_pugno_di_uomini() throws {
+        let volte = try XCTUnwrap(valoriCampagna.stratega?.corpoMinimoSullaGuardia)
+        for (corpo, richiama) in [(6 * volte - 1, true), (6 * volte, false)] {
+            var stato = try contrattaccoBattuto(corpo: corpo, avversari: [suo, Cella(riga: 3, colonna: 3)])
+            _ = chiudi(&stato)
+            XCTAssertEqual(stato.conclusione?.modo == .richiamo, richiama, "un corpo di \(corpo) atomi e una guardia di 6")
+        }
     }
 
     func test_il_governo_avversario_non_richiama_chi_puo_ancora_attaccare_ne_chi_non_e_stato_battuto() throws {

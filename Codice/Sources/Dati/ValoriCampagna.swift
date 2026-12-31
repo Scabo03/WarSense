@@ -434,9 +434,15 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
     public let sogliaImboscata: Scalato
     /// Fin dove, in caselle dal proprio quartier generale, sta un gruppo armato che non ha un compito.
     public let raggioDiCopertura: Int
+    /// Quante volte la GUARDIA del campo — il gruppo armato minore — dev'essere il maggiore degli altri perché ciò
+    /// che resta di un contrattacco battuto sia ancora un esercito (incarico 40; RDA-232): sotto, il governo lo
+    /// richiama. Assente nei valori scritti prima: allora lo richiama soltanto quando resta un gruppo solo.
+    public let corpoMinimoSullaGuardia: Int?
 
     public init(memoriaGiornate: Int, sogliaIntraprendente: Scalato, sogliaIrruente: Scalato, prudente: Grado,
-                intraprendente: Grado, irruente: Grado, sogliaImboscata: Scalato, raggioDiCopertura: Int) {
+                intraprendente: Grado, irruente: Grado, sogliaImboscata: Scalato, raggioDiCopertura: Int,
+                corpoMinimoSullaGuardia: Int? = nil) {
+        self.corpoMinimoSullaGuardia = corpoMinimoSullaGuardia
         self.memoriaGiornate = memoriaGiornate
         self.sogliaIntraprendente = sogliaIntraprendente; self.sogliaIrruente = sogliaIrruente
         self.prudente = prudente; self.intraprendente = intraprendente; self.irruente = irruente
@@ -450,6 +456,7 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
         case prudente, intraprendente, irruente
         case sogliaImboscata = "soglia_imboscata"
         case raggioDiCopertura = "raggio_di_copertura"
+        case corpoMinimoSullaGuardia = "corpo_minimo_sulla_guardia"
     }
 
     /// La fama che discende da una propensione all'attacco.

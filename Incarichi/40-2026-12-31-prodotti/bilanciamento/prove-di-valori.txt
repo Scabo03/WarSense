@@ -1,0 +1,235 @@
+LE PROVE CHE HANNO PORTATO AI VALORI (incarico 40): piani ridotti, uscite di prova.py. Ogni blocco: il nome, i valori sovrapposti a quelli del gioco com'era in quel momento, le corse; poi una riga per profilo. I semi sono nel numero delle corse.
+
+### Il codice e i valori della build 39, con la sola misura della sortita aggiunta (l'andirivieni e le difese vuote non vi erano ancora misurati: le loro colonne non valgono)
+== build-39  | corse.corse=240,righe=2117,anni_con_violazioni=0,corse_ferme=0,errori=0  8s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  attendista         8.3      30.1      61.6      44.6      36.5       0.2      90.0        21       0.0       0.0       0.0         0         0
+  metodico          60.4      25.6      14.0      16.7       8.2      34.9        41      22.0       2.8      65.5      86.7         0         0
+  manovriero        62.4      30.6       7.0      None       5.7      29.7      28.0        20       5.2      71.6      95.0         1         0
+  principiante      42.0      55.9       2.1      None       5.2      30.6      30.0        25       0.0      51.1      28.3         2         0
+    attendista    tutti_sazi:71.3 altre_minacce:19.7 casella_sbarrata:7.2 esce:1.0 nessun_presidio:0.9 | disf 42.1 andir 0.0 | difese 0 aperte None vuote None rich.avv 0.0
+    metodico      tutti_sazi:64.8 nessuno_in_vista:22.6 altre_minacce:4.6 nessun_presidio:3.2 casella_sbarrata:1.8 esce:1.8 presidio_senza_provviste:1.3 | disf 18.1 andir 0.0 | difese 83 aperte 0.0 vuote 2.1 rich.avv 0.0
+    manovriero    tutti_sazi:83.0 nessuno_in_vista:8.2 nessun_presidio:4.3 esce:4.0 | disf 15.7 andir 0.0 | difese 85 aperte 3.5 vuote 4.38 rich.avv 0.0
+    principiante  tutti_sazi:68.9 casella_sbarrata:11.7 altre_minacce:7.2 presidio_senza_provviste:6.8 esce:2.7 nessun_presidio:2.7 | disf 9.4 andir 0.0 | difese 80 aperte 0.0 vuote 2.21 rich.avv 0.0
+
+### La ritirata degli ufficiali: la stessa tolleranza per tutti
+== u40 ufficiali.json:2.tolleranza_perdite=0.4 ufficiali.json:3.tolleranza_perdite=0.4 ufficiali.json:4.tolleranza_perdite=0.4 ufficiali.json:5.tolleranza_perdite=0.4 ufficiali.json:6.tolleranza_perdite=0.4 ufficiali.json:7.tolleranza_perdite=0.4 | corse.corse=500,righe=4396,anni_con_violazioni=0,corse_ferme=0,errori=0  14s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          64.0      23.9      12.1      66.7       9.4      37.2        39      21.0       4.8      72.6      89.0         1         0
+  manovriero        62.5      30.4       7.1       0.0       5.2      31.1      29.0      19.0       2.1      82.1      91.0         4         0
+  principiante      41.2      58.0       0.9      None       4.5      32.3        29      24.0       0.0      57.5      21.0         4         0
+  attendista         2.1      90.4       7.5       0.0       2.0       1.2      25.0      24.0       0.0       0.0       0.0         0         0
+  diretto           45.3      54.7       0.0      None       0.0      46.5      21.5        15       0.0      81.9      85.0         0         0
+    metodico      tutti_sazi:75.5 nessuno_in_vista:13.4 esce:4.9 nessun_presidio:3.6 presidio_senza_provviste:1.5 altre_minacce:1.1 | disf 9.7 andir 0.0 | difese 152 aperte 0.0 vuote 1.06 rich.avv 11.3
+    manovriero    tutti_sazi:79.5 nessuno_in_vista:12.4 nessun_presidio:4.0 esce:3.3 casella_sbarrata:0.8 | disf 8.2 andir 0.0 | difese 145 aperte 0.0 vuote 1.1 rich.avv 12.6
+    principiante  tutti_sazi:72.4 esce:13.4 presidio_senza_provviste:6.9 nessun_presidio:4.3 casella_sbarrata:2.3 altre_minacce:0.8 | disf 3.7 andir 0.2 | difese 156 aperte 0.0 vuote 1.44 rich.avv 8.0
+    attendista    tutti_sazi:68.3 nessun_presidio:16.1 esce:15.0 casella_sbarrata:0.5 | disf 9.4 andir 0.0 | difese 0 aperte None vuote None rich.avv 0.0
+    diretto       tutti_sazi:95.8 nessun_presidio:2.1 esce:1.5 presidio_senza_provviste:0.6 | disf 4.0 andir 0.0 | difese 110 aperte 0.0 vuote 1.02 rich.avv 7.6
+== u30 ufficiali.json:2.tolleranza_perdite=0.3 ufficiali.json:3.tolleranza_perdite=0.3 ufficiali.json:4.tolleranza_perdite=0.3 ufficiali.json:5.tolleranza_perdite=0.3 ufficiali.json:6.tolleranza_perdite=0.3 ufficiali.json:7.tolleranza_perdite=0.3 | corse.corse=500,righe=4226,anni_con_violazioni=0,corse_ferme=0,errori=0  15s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.6      20.6      12.8      50.0       9.6      42.6        42      21.0       6.3      79.8      91.0         3         0
+  manovriero        65.3      24.7      10.0      None       5.9      35.5      31.0        19       2.8      83.6      91.0         7         0
+  principiante      44.0      54.6       1.4      None       3.9      34.3        30        24       0.0      57.2      28.0         7         0
+  attendista         2.4      88.9       8.8       0.0       1.7       1.4      25.0        24       0.0       7.1       0.0         0         0
+  diretto           51.1      48.9       0.0      None       0.0      50.8      25.0        16       0.0      83.0      95.0         1         0
+    metodico      tutti_sazi:78.5 nessuno_in_vista:13.0 esce:4.1 nessun_presidio:2.5 presidio_senza_provviste:1.0 altre_minacce:0.9 | disf 9.3 andir 0.0 | difese 187 aperte 0.0 vuote 1.28 rich.avv 14.5
+    manovriero    tutti_sazi:83.3 nessuno_in_vista:9.4 esce:3.6 nessun_presidio:2.8 presidio_senza_provviste:0.6 | disf 7.4 andir 0.0 | difese 154 aperte 0.0 vuote 1.23 rich.avv 13.1
+    principiante  tutti_sazi:73.3 esce:13.5 presidio_senza_provviste:6.9 nessun_presidio:3.4 casella_sbarrata:2.0 altre_minacce:0.9 | disf 3.7 andir 0.2 | difese 177 aperte 0.0 vuote 1.54 rich.avv 9.5
+    attendista    tutti_sazi:68.4 nessun_presidio:15.8 esce:14.5 casella_sbarrata:1.3 | disf 9.4 andir 0.0 | difese 1 aperte 0.0 vuote 1.0 rich.avv 0.1
+    diretto       tutti_sazi:95.5 nessun_presidio:2.6 esce:1.6 | disf 3.6 andir 0.0 | difese 131 aperte 0.0 vuote 1.11 rich.avv 9.3
+== u25 ufficiali.json:2.tolleranza_perdite=0.25 ufficiali.json:3.tolleranza_perdite=0.25 ufficiali.json:4.tolleranza_perdite=0.25 ufficiali.json:5.tolleranza_perdite=0.25 ufficiali.json:6.tolleranza_perdite=0.25 ufficiali.json:7.tolleranza_perdite=0.25 | corse.corse=500,righe=4097,anni_con_violazioni=0,corse_ferme=0,errori=0  14s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          67.3      19.9      12.9      50.0       8.5      43.4        44      21.0       4.1      76.2      96.0        13         0
+  manovriero        68.9      21.9       9.2     100.0       7.4      53.5        42        20      13.1      84.8      95.0         8         0
+  principiante      47.9      51.1       1.0      None       4.4      38.6      31.0      24.0       0.0      63.5      35.0         4         0
+  attendista         2.0      88.6       9.4       0.0       1.6       1.2      25.0        24       0.0      16.7       0.0         0         0
+  diretto           50.5      49.5       0.0      None       0.0      56.9        27      15.0       0.0      89.8      93.0         0         0
+    metodico      tutti_sazi:74.1 nessuno_in_vista:13.1 esce:6.1 nessun_presidio:3.4 presidio_senza_provviste:2.2 altre_minacce:1.0 | disf 9.6 andir 0.0 | difese 177 aperte 0.0 vuote 1.29 rich.avv 14.6
+    manovriero    tutti_sazi:79.1 nessuno_in_vista:13.0 esce:3.4 nessun_presidio:3.3 casella_sbarrata:0.9 | disf 7.6 andir 0.0 | difese 224 aperte 0.0 vuote 1.46 rich.avv 17.2
+    principiante  tutti_sazi:72.8 esce:13.6 presidio_senza_provviste:6.8 nessun_presidio:3.3 casella_sbarrata:2.2 altre_minacce:1.2 | disf 3.7 andir 0.2 | difese 224 aperte 0.0 vuote 1.75 rich.avv 10.8
+    attendista    tutti_sazi:69.1 nessun_presidio:15.0 esce:14.7 casella_sbarrata:1.2 | disf 9.5 andir 0.0 | difese 2 aperte 0.0 vuote 1.0 rich.avv 0.2
+    diretto       tutti_sazi:97.6 esce:1.4 nessun_presidio:0.5 | disf 3.4 andir 0.0 | difese 225 aperte 0.0 vuote 1.39 rich.avv 13.4
+
+### La ritirata secondo la fama (prudente, intraprendente, irruente)
+== fA ufficiali.json:3.tolleranza_perdite=0.25 ufficiali.json:6.tolleranza_perdite=0.25 ufficiali.json:2.tolleranza_perdite=0.3 ufficiali.json:5.tolleranza_perdite=0.3 ufficiali.json:4.tolleranza_perdite=0.4 ufficiali.json:7.tolleranza_perdite=0.4 | corse.corse=1050,righe=8877,anni_con_violazioni=0,corse_ferme=0,errori=0  33s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          65.9      23.3      10.8      50.0       7.9      39.4      40.0        21       6.4      75.8      92.0         9         0
+  manovriero        64.6      25.1      10.2       0.0       6.1      35.8      32.0        19       3.4      87.8      89.3         3         0
+  principiante      43.3      55.5       1.2      None       4.6      34.6      30.0      24.0       0.0      57.2      20.7         7         0
+  attendista         2.0      90.2       7.8       0.0       1.7       1.3      25.0      24.0       0.0       0.0       0.0         0         0
+  diretto           52.3      47.7       0.0      None       0.1      56.9      27.0      16.0       0.0      86.6      90.7         1         0
+  aggiratore        52.4      42.6       4.9      None       1.2      87.6        27        17       0.5      81.7      82.7         4         0
+  distratto         57.0      33.0       9.9       0.0       8.7      41.7      43.0        23       1.6      60.1      78.7         6         0
+    metodico      tutti_sazi:78.5 nessuno_in_vista:10.8 esce:4.6 nessun_presidio:4.1 presidio_senza_provviste:1.3 altre_minacce:0.6 | disf 9.3 andir 0.0 | difese 246 aperte 0.0 vuote 1.17 rich.avv 12.3
+    manovriero    tutti_sazi:79.6 nessuno_in_vista:12.2 nessun_presidio:3.8 esce:3.7 casella_sbarrata:0.5 | disf 8.1 andir 0.0 | difese 261 aperte 0.0 vuote 1.11 rich.avv 14.8
+    principiante  tutti_sazi:72.7 esce:13.2 presidio_senza_provviste:7.0 nessun_presidio:4.2 casella_sbarrata:2.1 altre_minacce:0.8 | disf 3.8 andir 0.2 | difese 254 aperte 0.0 vuote 1.45 rich.avv 8.4
+    attendista    tutti_sazi:68.2 nessun_presidio:16.4 esce:14.9 | disf 9.3 andir 0.0 | difese 0 aperte None vuote None rich.avv 0.0
+    diretto       tutti_sazi:93.8 nessun_presidio:4.4 esce:1.5 | disf 3.6 andir 0.0 | difese 226 aperte 0.0 vuote 1.02 rich.avv 10.7
+    aggiratore    tutti_sazi:91.3 esce:4.4 nessun_presidio:3.1 presidio_senza_provviste:1.1 | disf 6.0 andir 0.0 | difese 400 aperte 0.0 vuote 1.19 rich.avv 15.2
+    distratto     tutti_sazi:78.2 nessuno_in_vista:7.4 esce:7.1 nessun_presidio:5.3 presidio_senza_provviste:1.4 | disf 7.5 andir 0.0 | difese 223 aperte 0.0 vuote 1.18 rich.avv 9.1
+== fB ufficiali.json:3.tolleranza_perdite=0.3 ufficiali.json:6.tolleranza_perdite=0.3 ufficiali.json:2.tolleranza_perdite=0.3 ufficiali.json:5.tolleranza_perdite=0.3 ufficiali.json:4.tolleranza_perdite=0.4 ufficiali.json:7.tolleranza_perdite=0.4 | corse.corse=1050,righe=8910,anni_con_violazioni=0,corse_ferme=0,errori=0  34s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          65.3      21.8      12.9      50.0       8.8      37.7        41        21       6.3      76.5      90.7         8         0
+  manovriero        64.3      25.3      10.4       0.0       6.3      32.3      30.0        19       3.2      83.9      90.7         3         0
+  principiante      43.1      55.4       1.5      None       5.2      33.4        30        24       0.0      58.4      21.3         6         0
+  attendista         2.0      90.1       7.9       0.0       1.7       1.3      25.0        24       0.0       0.0       0.0         0         0
+  diretto           50.8      49.2       0.0      None       0.0      51.1      25.0      16.0       0.0      83.3      95.3         0         0
+  aggiratore        50.1      44.1       5.8      None       1.7      87.5      27.0        17       0.9      80.2      80.0         4         0
+  distratto         56.4      33.2      10.5       0.0       9.6      40.0      42.0        23       2.0      59.8      78.7         9         0
+    metodico      tutti_sazi:79.6 nessuno_in_vista:11.3 esce:4.1 nessun_presidio:3.4 presidio_senza_provviste:1.0 altre_minacce:0.6 | disf 9.9 andir 0.0 | difese 233 aperte 0.0 vuote 1.11 rich.avv 12.3
+    manovriero    tutti_sazi:79.7 nessuno_in_vista:12.2 esce:3.7 nessun_presidio:3.5 casella_sbarrata:0.5 | disf 7.5 andir 0.0 | difese 217 aperte 0.0 vuote 1.13 rich.avv 12.4
+    principiante  tutti_sazi:72.8 esce:13.1 presidio_senza_provviste:7.1 nessun_presidio:4.2 casella_sbarrata:2.0 altre_minacce:0.8 | disf 3.7 andir 0.2 | difese 249 aperte 0.0 vuote 1.45 rich.avv 8.8
+    attendista    tutti_sazi:68.2 nessun_presidio:16.4 esce:14.9 | disf 9.3 andir 0.0 | difese 0 aperte None vuote None rich.avv 0.0
+    diretto       tutti_sazi:95.6 nessun_presidio:2.6 esce:1.5 | disf 3.8 andir 0.0 | difese 178 aperte 0.0 vuote 1.07 rich.avv 8.7
+    aggiratore    tutti_sazi:92.3 esce:4.2 nessun_presidio:2.5 presidio_senza_provviste:1.0 | disf 6.0 andir 0.0 | difese 407 aperte 0.0 vuote 1.19 rich.avv 14.8
+    distratto     tutti_sazi:79.1 nessuno_in_vista:7.5 esce:7.2 nessun_presidio:4.2 presidio_senza_provviste:1.4 | disf 7.5 andir 0.0 | difese 213 aperte 0.0 vuote 1.15 rich.avv 9.0
+== fC ufficiali.json:3.tolleranza_perdite=0.25 ufficiali.json:6.tolleranza_perdite=0.25 ufficiali.json:2.tolleranza_perdite=0.3 ufficiali.json:5.tolleranza_perdite=0.3 ufficiali.json:4.tolleranza_perdite=0.35 ufficiali.json:7.tolleranza_perdite=0.35 | corse.corse=1050,righe=8806,anni_con_violazioni=0,corse_ferme=0,errori=0  33s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.4      22.8      10.8      50.0       7.9      40.6        41      21.0       6.5      75.2      93.3         8         0
+  manovriero        65.4      24.1      10.5      None       6.4      38.7        32        19       3.7      87.9      92.0        11         0
+  principiante      44.1      54.8       1.1      None       4.6      35.2      30.0      24.0       0.0      57.8      26.0         6         0
+  attendista         2.2      90.0       7.8       0.0       1.6       1.3      25.0        24       0.0       0.0       0.0         0         0
+  diretto           53.0      47.0       0.0      None       0.2      57.3      27.0      16.0       0.0      87.6      93.3         1         0
+  aggiratore        52.6      42.4       4.9      None       1.2      87.7        28        17       0.0      82.0      85.3         3         0
+  distratto         57.6      31.8      10.6       0.0       9.2      42.6        43      23.0       1.3      59.9      78.7         9         0
+    metodico      tutti_sazi:78.6 nessuno_in_vista:11.2 esce:4.8 nessun_presidio:3.4 presidio_senza_provviste:1.4 altre_minacce:0.7 | disf 9.2 andir 0.0 | difese 251 aperte 0.0 vuote 1.24 rich.avv 11.9
+    manovriero    tutti_sazi:81.4 nessuno_in_vista:10.1 esce:4.1 nessun_presidio:4.0 | disf 8.0 andir 0.0 | difese 275 aperte 0.0 vuote 1.1 rich.avv 15.4
+    principiante  tutti_sazi:72.5 esce:13.2 presidio_senza_provviste:7.2 nessun_presidio:4.2 casella_sbarrata:2.0 altre_minacce:1.0 | disf 3.7 andir 0.2 | difese 264 aperte 0.0 vuote 1.48 rich.avv 8.6
+    attendista    tutti_sazi:68.3 nessun_presidio:16.4 esce:14.9 casella_sbarrata:0.5 | disf 9.4 andir 0.0 | difese 0 aperte None vuote None rich.avv 0.0
+    diretto       tutti_sazi:94.0 nessun_presidio:4.2 esce:1.5 | disf 3.6 andir 0.0 | difese 241 aperte 0.0 vuote 1.06 rich.avv 11.2
+    aggiratore    tutti_sazi:91.2 esce:4.5 nessun_presidio:3.1 presidio_senza_provviste:1.1 | disf 6.0 andir 0.0 | difese 414 aperte 0.0 vuote 1.21 rich.avv 15.5
+    distratto     tutti_sazi:79.1 esce:7.3 nessuno_in_vista:6.7 nessun_presidio:4.8 presidio_senza_provviste:1.4 | disf 7.4 andir 0.0 | difese 231 aperte 0.0 vuote 1.24 rich.avv 9.7
+
+### L'autonomia di base
+== a12 regno.json:difficolta.0.quota_entrata=0.75 viveri-campagna.json:autonomia=12 | corse.corse=2460,righe=19639,anni_con_violazioni=0,corse_ferme=0,errori=0  73s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.2      22.8      11.0       0.0      10.3      42.1        39      21.0       2.0      75.5      94.2         4         0
+  manovriero        67.7      22.4       9.9      None       5.3      44.1      36.5        19      11.0      86.3      93.3         0         0
+  principiante      47.1      51.7       1.3      None       4.3      37.1      31.0        24       0.0      59.3      34.2         7         0
+  attendista         3.5      87.6       8.9       0.3      13.5       1.3      30.0      27.0       0.0      17.6       0.0         0         0
+  diretto           53.5      46.5       0.0      None       0.0      57.8        27        16       0.0      86.8      93.3         0         0
+  distratto         58.1      31.9      10.0      None       9.0      43.8      42.0      23.0       2.4      63.4      80.0         1         0
+  aggiratore        53.4      40.6       6.0      None       1.5      87.7      28.0        18       0.0      82.2      91.7         1         0
+  prudente          43.6      19.4       6.8      None       4.3      16.6        23        21       3.2      23.6      42.5         4         0
+   difficolta metodico facile:70.3/19.2 r100.0 media:66.5/23.0 r96.0 difficile:57.6/30.9 r66.0
+   difficolta manovriero facile:70.7/18.2 r99.0 media:67.5/22.3 r93.0 difficile:64.8/26.0 r90.0
+   difficolta principiante facile:66.7/32.4 r89.0 media:48.0/50.8 r35.0 difficile:37.1/62.2 r10.0
+   difficolta diretto facile:58.5/41.5 r100.0 media:53.2/46.8 r93.0 difficile:51.2/48.8 r76.0
+   difficolta distratto facile:67.8/24.6 r100.0 media:58.5/31.8 r83.0 difficile:49.5/41.4 r53.0
+    metodico      tutti_sazi:80.2 nessuno_in_vista:10.7 nessun_presidio:4.1 esce:3.7 presidio_senza_provviste:0.7 altre_minacce:0.5 | disf 9.1 andir 0.1 | difese 197 aperte 0.0 vuote 1.18 rich.avv 12.0
+    manovriero    tutti_sazi:85.8 nessuno_in_vista:10.6 nessun_presidio:2.3 esce:1.1 | disf 7.5 andir 0.0 | difese 218 aperte 0.0 vuote 1.08 rich.avv 16.1
+    principiante  tutti_sazi:80.3 esce:9.4 presidio_senza_provviste:4.9 nessun_presidio:3.3 casella_sbarrata:1.3 altre_minacce:0.8 | disf 3.7 andir 0.1 | difese 223 aperte 0.0 vuote 1.43 rich.avv 9.7
+    attendista    tutti_sazi:79.9 nessun_presidio:10.0 esce:9.8 | disf 10.0 andir 0.0 | difese 2 aperte 0.0 vuote 1.0 rich.avv 0.2
+    diretto       tutti_sazi:95.7 nessun_presidio:3.9 | disf 3.6 andir 0.0 | difese 191 aperte 0.0 vuote 1.06 rich.avv 11.0
+    distratto     tutti_sazi:84.0 nessuno_in_vista:7.0 esce:4.4 nessun_presidio:3.2 presidio_senza_provviste:0.9 | disf 7.5 andir 0.0 | difese 194 aperte 0.0 vuote 1.33 rich.avv 9.7
+    aggiratore    tutti_sazi:98.1 nessun_presidio:1.3 esce:0.5 | disf 5.9 andir 0.0 | difese 337 aperte 0.0 vuote 1.2 rich.avv 15.7
+    prudente      tutti_sazi:82.8 nessun_presidio:7.4 esce:6.8 presidio_senza_provviste:2.4 casella_sbarrata:0.6 | disf 6.2 andir 0.0 | difese 44 aperte 0.0 vuote 1.05 rich.avv 3.2
+== a13 regno.json:difficolta.0.quota_entrata=0.75 viveri-campagna.json:autonomia=13 | corse.corse=2460,righe=19591,anni_con_violazioni=0,corse_ferme=0,errori=0  72s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.2      24.1       9.7      50.0      11.4      44.1      40.0      21.0       4.9      77.0      94.2         2         0
+  manovriero        67.7      22.0      10.2      None       5.1      43.4        36        19      10.8      85.3      95.0         0         0
+  principiante      49.6      49.2       1.2      None       4.4      38.1        31        24       0.0      60.1      36.7         3         0
+  attendista         2.6      88.4       9.0       0.2      13.8       0.8      30.0        28       0.0      18.2       0.0         0         0
+  diretto           53.6      46.4       0.0      None       0.0      58.0        27        16       0.0      86.8      93.3         0         0
+  distratto         60.5      30.5       9.0       0.0       7.7      46.2      43.0        23       3.4      64.3      84.2         4         0
+  aggiratore        53.7      40.1       6.1      None       1.6      87.3        28        18       0.0      82.6      90.8         1         0
+  prudente          45.4      18.5       6.1      None       4.2      17.2        23        23       3.0      19.5      52.5         2         0
+   difficolta metodico facile:71.7/18.2 r100.0 media:66.3/24.3 r95.0 difficile:55.3/33.4 r60.0
+   difficolta manovriero facile:70.9/18.3 r99.0 media:67.4/21.7 r94.0 difficile:64.1/26.5 r89.0
+   difficolta principiante facile:65.5/33.0 r87.0 media:50.6/48.1 r40.0 difficile:35.6/63.1 r6.0
+   difficolta diretto facile:58.4/41.6 r100.0 media:53.3/46.7 r93.0 difficile:51.2/48.8 r76.0
+   difficolta distratto facile:67.9/25.0 r100.0 media:61.3/30.0 r87.0 difficile:51.6/40.1 r61.0
+    metodico      tutti_sazi:80.9 nessuno_in_vista:12.4 nessun_presidio:3.0 esce:2.4 altre_minacce:0.8 presidio_senza_provviste:0.5 | disf 8.9 andir 0.0 | difese 203 aperte 0.0 vuote 1.24 rich.avv 12.4
+    manovriero    tutti_sazi:86.1 nessuno_in_vista:10.9 nessun_presidio:2.4 esce:0.5 | disf 7.7 andir 0.0 | difese 212 aperte 0.0 vuote 1.09 rich.avv 15.6
+    principiante  tutti_sazi:83.7 esce:7.5 presidio_senza_provviste:4.0 nessun_presidio:3.0 casella_sbarrata:1.1 altre_minacce:0.6 | disf 3.6 andir 0.1 | difese 235 aperte 0.0 vuote 1.37 rich.avv 10.4
+    attendista    tutti_sazi:80.8 nessun_presidio:9.6 esce:9.3 | disf 10.4 andir 0.0 | difese 1 aperte 0.0 vuote 1.0 rich.avv 0.1
+    diretto       tutti_sazi:96.0 nessun_presidio:3.9 | disf 3.6 andir 0.0 | difese 191 aperte 0.0 vuote 1.06 rich.avv 11.0
+    distratto     tutti_sazi:84.5 nessuno_in_vista:7.1 esce:4.2 nessun_presidio:2.9 presidio_senza_provviste:0.8 | disf 7.3 andir 0.0 | difese 201 aperte 0.0 vuote 1.22 rich.avv 10.7
+    aggiratore    tutti_sazi:98.3 nessun_presidio:1.3 | disf 6.0 andir 0.0 | difese 337 aperte 0.0 vuote 1.2 rich.avv 15.7
+    prudente      tutti_sazi:85.7 nessun_presidio:6.8 esce:5.5 presidio_senza_provviste:1.8 | disf 6.1 andir 0.0 | difese 38 aperte 0.0 vuote 1.11 rich.avv 2.7
+== a15 regno.json:difficolta.0.quota_entrata=0.75 viveri-campagna.json:autonomia=15 | corse.corse=2460,righe=19427,anni_con_violazioni=0,corse_ferme=0,errori=0  73s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          67.3      21.9      10.8       0.0       8.6      41.8        41        21       3.8      77.4      95.0         2         0
+  manovriero        67.5      22.1      10.5      None       5.0      43.0      35.0        19      11.9      84.8      94.2         0         0
+  principiante      49.5      49.2       1.3      None       3.6      37.8      30.0      24.0       0.0      62.1      40.0         6         0
+  attendista         3.3      88.2       8.4       0.0      14.8       0.7      41.0      30.0       0.0      12.5       0.0         0         0
+  diretto           53.6      46.4       0.0      None       0.0      58.0        27      16.0       0.0      86.8      93.3         0         0
+  distratto         59.0      31.7       9.4       0.0       6.7      43.8        41        23       3.8      62.7      82.5         2         0
+  aggiratore        53.8      40.1       6.1      None       1.6      87.7        28      18.0       0.0      82.7      91.7         1         0
+  prudente          49.8      20.1       5.8      None       3.9      18.9      24.0      22.0       2.2      26.2      64.2         2         0
+   difficolta metodico facile:73.2/15.7 r99.0 media:66.9/22.0 r96.0 difficile:58.8/28.1 r75.0
+   difficolta manovriero facile:70.4/18.4 r99.0 media:67.1/21.7 r93.0 difficile:64.1/26.5 r89.0
+   difficolta principiante facile:68.2/30.5 r95.0 media:51.2/47.5 r43.0 difficile:36.8/62.3 r9.0
+   difficolta diretto facile:58.4/41.6 r100.0 media:53.4/46.6 r93.0 difficile:51.2/48.8 r76.0
+   difficolta distratto facile:66.5/24.4 r99.0 media:59.3/31.3 r85.0 difficile:49.7/38.5 r60.0
+    metodico      tutti_sazi:84.9 nessuno_in_vista:10.8 nessun_presidio:2.2 esce:1.4 | disf 10.0 andir 0.0 | difese 202 aperte 0.0 vuote 1.29 rich.avv 12.5
+    manovriero    tutti_sazi:86.4 nessuno_in_vista:10.9 nessun_presidio:2.2 esce:0.5 | disf 7.8 andir 0.0 | difese 210 aperte 0.0 vuote 1.08 rich.avv 15.3
+    principiante  tutti_sazi:88.5 esce:5.0 presidio_senza_provviste:2.7 nessun_presidio:2.6 casella_sbarrata:0.7 altre_minacce:0.6 | disf 3.5 andir 0.1 | difese 238 aperte 0.0 vuote 1.39 rich.avv 10.6
+    attendista    tutti_sazi:82.9 nessun_presidio:8.7 esce:8.2 | disf 10.2 andir 0.0 | difese 1 aperte 0.0 vuote 1.0 rich.avv 0.1
+    diretto       tutti_sazi:96.0 nessun_presidio:4.0 | disf 3.6 andir 0.0 | difese 190 aperte 0.0 vuote 1.06 rich.avv 11.0
+    distratto     tutti_sazi:86.1 nessuno_in_vista:7.4 nessun_presidio:3.1 esce:2.7 | disf 7.6 andir 0.0 | difese 195 aperte 0.0 vuote 1.28 rich.avv 10.2
+    aggiratore    tutti_sazi:98.6 nessun_presidio:1.2 | disf 6.0 andir 0.0 | difese 340 aperte 0.0 vuote 1.2 rich.avv 15.8
+    prudente      tutti_sazi:90.2 nessun_presidio:5.3 esce:3.1 presidio_senza_provviste:1.3 | disf 5.9 andir 0.0 | difese 55 aperte 0.0 vuote 1.15 rich.avv 3.9
+== b14 regno.json:difficolta.0.quota_entrata=0.75 viveri-campagna.json:autonomia=14 | corse.corse=1200,righe=9801,anni_con_violazioni=0,corse_ferme=0,errori=0  39s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.7      23.2      10.1      50.0      11.0      44.8      38.5      21.0       2.7      77.2      94.5         1         0
+  principiante      50.7      48.0       1.3      None       4.2      40.8        32        24       0.0      63.8      41.0         6         0
+  distratto         58.7      31.7       9.7      25.0       8.3      43.3        42      23.0       4.5      62.8      85.5         2         0
+  manovriero        67.3      22.1      10.6      None       5.7      43.1      35.0      19.0      11.7      84.7      95.0         0         0
+   senza_viveri attendista raccoglie:3.2/88.1 r0.0 prosegue:2.1/87.5 r0.0
+   senza_viveri metodico raccoglie:67.1/23.4 r96.0 prosegue:63.6/23.5 r94.0
+    metodico      tutti_sazi:80.1 nessuno_in_vista:12.7 nessun_presidio:3.2 esce:2.8 altre_minacce:1.0 | disf 8.8 andir 0.1 | difese 351 aperte 0.0 vuote 1.23 rich.avv 12.8
+    principiante  tutti_sazi:85.3 esce:6.4 presidio_senza_provviste:3.5 nessun_presidio:3.1 casella_sbarrata:1.1 altre_minacce:0.5 | disf 3.6 andir 0.1 | difese 439 aperte 0.0 vuote 1.47 rich.avv 11.3
+    distratto     tutti_sazi:84.1 nessuno_in_vista:8.7 esce:3.1 nessun_presidio:2.8 altre_minacce:0.7 presidio_senza_provviste:0.6 | disf 7.6 andir 0.0 | difese 324 aperte 0.0 vuote 1.21 rich.avv 10.0
+    manovriero    tutti_sazi:86.6 nessuno_in_vista:10.7 nessun_presidio:2.1 esce:0.5 | disf 7.5 andir 0.0 | difese 345 aperte 0.0 vuote 1.08 rich.avv 15.2
+== b15 regno.json:difficolta.0.quota_entrata=0.75 viveri-campagna.json:autonomia=15 | corse.corse=3400,righe=26870,anni_con_violazioni=0,corse_ferme=0,errori=0  89s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          67.0      21.4      11.6      50.0       7.6      41.2      41.0      21.0       4.6      78.6      94.0         2         0
+  principiante      49.9      48.8       1.2      None       3.8      38.6      31.0        24       0.0      61.7      41.0         7         0
+  distratto         58.1      32.7       9.3       0.0       7.4      43.3        41        23       3.3      60.1      81.0         4         0
+  manovriero        67.5      22.0      10.5      None       5.5      42.4        35      19.0      12.4      84.6      95.5         0         0
+   notizie aggiratore sceglie_il_piu_debole:53.7/39.9 r92.0 non_le_ascolta:51.0/44.9 r80.0 sceglie_il_piu_forte:46.3/48.5 r50.0 sempre_lo_stesso_fronte:51.2/44.3 r83.0
+   notizie diretto sceglie_il_piu_debole:46.1/53.9 r87.0 non_le_ascolta:53.4/46.6 r93.0 sceglie_il_piu_forte:50.0/50.0 r89.0 sempre_lo_stesso_fronte:50.8/49.2 r96.0
+   notizie metodico sceglie_il_piu_debole:66.9/22.0 r96.0 non_le_ascolta:56.7/31.2 r82.0 sceglie_il_piu_forte:55.5/35.4 r73.0 sempre_lo_stesso_fronte:62.4/28.3 r96.0
+   guardia_al_quartier_generale diretto nessuna:53.4/46.6 r93.0 una:52.3/47.7 r91.0 due:52.3/47.7 r91.0
+   guardia_al_quartier_generale metodico nessuna:78.3/21.0 r100.0 una:66.9/22.0 r96.0 due:44.7/14.7 r60.0
+   scorte aggiratore non_ne_compra:53.7/39.8 r87.0 le_compra:53.7/39.9 r92.0
+   scorte attendista non_ne_compra:3.4/88.7 r0.0 le_compra:3.3/88.5 r0.0
+   scorte manovriero non_ne_compra:68.4/21.2 r95.0 le_compra:67.1/21.7 r93.0
+   scorte metodico non_ne_compra:66.9/22.0 r96.0 le_compra:65.2/24.2 r92.0
+    metodico      tutti_sazi:82.5 nessuno_in_vista:12.7 nessun_presidio:2.4 esce:1.4 altre_minacce:0.9 | disf 9.9 andir 0.0 | difese 347 aperte 0.0 vuote 1.23 rich.avv 12.8
+    principiante  tutti_sazi:88.3 esce:4.9 presidio_senza_provviste:2.9 nessun_presidio:2.7 casella_sbarrata:0.7 altre_minacce:0.5 | disf 3.8 andir 0.1 | difese 402 aperte 0.0 vuote 1.43 rich.avv 10.4
+    distratto     tutti_sazi:85.7 nessuno_in_vista:8.0 nessun_presidio:2.8 esce:2.7 | disf 7.6 andir 0.0 | difese 308 aperte 0.0 vuote 1.26 rich.avv 9.8
+    manovriero    tutti_sazi:87.0 nessuno_in_vista:10.5 nessun_presidio:2.1 esce:0.5 | disf 7.6 andir 0.0 | difese 339 aperte 0.0 vuote 1.07 rich.avv 15.0
+== b16 regno.json:difficolta.0.quota_entrata=0.75 viveri-campagna.json:autonomia=16 | corse.corse=1200,righe=9760,anni_con_violazioni=0,corse_ferme=0,errori=0  39s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          67.1      23.0       9.9      33.3      10.7      44.8      39.0        21       2.7      79.6      95.5         2         0
+  principiante      49.0      50.0       1.0      None       3.3      39.0      31.0      24.0       0.0      58.5      37.0         5         0
+  distratto         59.5      30.9       9.6       0.0       8.9      44.5      43.0      23.0       2.8      64.4      85.5         1         0
+  manovriero        67.5      22.0      10.5      None       5.6      42.8      35.0        19      11.9      84.8      94.5         0         0
+   senza_viveri attendista raccoglie:2.3/88.3 r0.0 prosegue:1.9/87.9 r0.0
+   senza_viveri metodico raccoglie:66.9/23.3 r96.0 prosegue:63.9/24.6 r95.0
+    metodico      tutti_sazi:82.3 nessuno_in_vista:12.6 nessun_presidio:2.6 esce:1.7 altre_minacce:0.7 | disf 8.6 andir 0.0 | difese 369 aperte 0.0 vuote 1.25 rich.avv 12.9
+    principiante  tutti_sazi:90.2 esce:4.1 nessun_presidio:2.6 presidio_senza_provviste:2.1 casella_sbarrata:0.6 | disf 3.7 andir 0.1 | difese 380 aperte 0.0 vuote 1.5 rich.avv 9.4
+    distratto     tutti_sazi:86.6 nessuno_in_vista:8.0 nessun_presidio:2.5 esce:2.2 | disf 7.6 andir 0.0 | difese 326 aperte 0.0 vuote 1.25 rich.avv 10.5
+    manovriero    tutti_sazi:86.9 nessuno_in_vista:10.5 nessun_presidio:2.0 esce:0.5 | disf 7.5 andir 0.0 | difese 343 aperte 0.0 vuote 1.07 rich.avv 15.2
+
+### Il livello facile
+q75
+   difficolta diretto facile:58.3/41.7 r100.0 media:53.0/47.0 r93.0 difficile:50.6/49.4 r76.0
+   difficolta distratto facile:65.5/26.2 r99.0 media:58.5/30.1 r82.0 difficile:47.9/40.3 r51.0
+   difficolta manovriero facile:69.9/18.7 r98.0 media:67.4/22.0 r94.0 difficile:63.9/26.6 r88.0
+   difficolta metodico facile:71.6/16.3 r99.0 media:66.3/22.2 r94.0 difficile:55.9/31.0 r68.0
+   difficolta principiante facile:58.8/40.0 r78.0 media:43.9/55.0 r24.0 difficile:35.5/64.2 r9.0
+q70
+   difficolta diretto facile:57.5/42.5 r100.0 media:53.0/47.0 r93.0 difficile:50.6/49.4 r76.0
+   difficolta distratto facile:67.7/24.0 r100.0 media:58.5/30.1 r82.0 difficile:47.9/40.3 r51.0
+   difficolta manovriero facile:74.3/18.5 r100.0 media:67.4/22.0 r94.0 difficile:63.9/26.6 r88.0
+   difficolta metodico facile:71.4/16.3 r100.0 media:66.3/22.2 r94.0 difficile:55.9/31.0 r68.0
+   difficolta principiante facile:67.1/30.5 r94.0 media:43.9/55.0 r24.0 difficile:35.5/64.2 r9.0
+q65
+   difficolta diretto facile:59.7/40.3 r100.0 media:53.0/47.0 r93.0 difficile:50.6/49.4 r76.0
+   difficolta distratto facile:70.3/21.8 r100.0 media:58.5/30.1 r82.0 difficile:47.9/40.3 r51.0
+   difficolta manovriero facile:74.8/19.0 r100.0 media:67.4/22.0 r94.0 difficile:63.9/26.6 r88.0
+   difficolta metodico facile:74.0/15.1 r100.0 media:66.3/22.2 r94.0 difficile:55.9/31.0 r68.0
+   difficolta principiante facile:74.2/25.2 r97.0 media:43.9/55.0 r24.0 difficile:35.5/64.2 r9.0

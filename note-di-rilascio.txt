@@ -1,23 +1,23 @@
-Questa build porta i viveri: andare lontano dai propri rifornimenti costa, e aspettare davanti al nemico anche.
+Questa build corregge ciò che nella precedente si sentiva male, e porta le scorte.
 
-I VIVERI. I rifornimenti arrivano fino alla tua metà della mappa, quella dalla parte del tuo quartier generale, e attorno al quartier generale stesso. Un gruppo che va oltre porta viveri per dieci giorni e ne consuma uno a ogni giornata chiusa là. Il gioco lo dice quando il gruppo esce dalla portata dei rifornimenti, quando gli restano due giorni e quando li ha finiti; la casella del gruppo dice i giorni di viveri che gli restano. Mentre scegli dove marciare, la casella che ti farebbe uscire lo dichiara in coda, coi giorni di viveri; quella che ti riporta dentro dice che sei di nuovo dentro i rifornimenti. Tornato nella tua metà il gruppo è rifornito per intero. Gli esploratori non contano viveri.
+L'AVVERSARIO NON VA PIÙ AVANTI E INDIETRO. Una sua formazione poteva fare un passo avanti e uno indietro a ogni giornata, annunciato ogni volta. Ora chi non può raggiungere il bersaglio resta a tenerlo d'occhio, e chi è già tornato sui suoi passi non li ripete.
 
-SENZA VIVERI. Finiti i viveri il gruppo è senza provviste: primo giorno, poi secondo, e allora deve fermarsi due giornate. Se ordini tu la sosta con raccolta al primo giorno, si ferma una giornata sola. Dopo la sosta ha viveri per tre giorni. La sosta ordinata quando di viveri ne hai ancora non ne aggiunge.
+LE MOSSE DICONO IL VERSO QUANDO TI RIGUARDA. «Marcia sul tuo quartier generale» si sente soltanto di una formazione che entra o avanza nella tua metà della mappa; «si allontana», di una che arretra da lì. Le altre si muovono, e la frase dice dove sono.
 
-CHI HA FAME COMBATTE PEGGIO. Chi scende in battaglia senza provviste colpisce meno e regge meno, e al secondo giorno molto meno. All'apertura della battaglia il gioco dice chi dei due è senza provviste. Di una formazione armata avversaria che vedi, la casella dice se è senza provviste.
+IL PRESIDIO ESCE. Se aspetti accanto al quartier generale avversario e finisci i viveri, chi lo presidia esce contro di te, anche se accanto hai un altro gruppo che ha di che vivere. Prima non usciva quasi mai. Le formazioni avversarie che non combattono lasciano la casella in cui entri.
 
-ASPETTARE COSTA. Se aspetti accanto al quartier generale avversario finisci i viveri, e chi lo presidia esce contro di te quando ti vede senza provviste. Vale anche per lui: l'esercito che viene a riprendersi un territorio combatte lontano dai suoi rifornimenti.
+LA DIFESA VINTA SI CHIUDE. Quando respingi un contrattacco e all'avversario resta sul fronte la sola guardia del suo campo, richiama l'esercito: il fronte è tuo e il territorio resta tuo. Prima il fronte restava aperto, e vuoto, fino all'inverno.
 
-L'ANNO DOPO UN ESERCITO PERDUTO. Con le sole reclute ora puoi aprire un fronte: sono sulla mappa dalla prima giornata. Le puoi anche chiamare a difendere un territorio. Sono poche: aprire non è sempre la scelta giusta.
+LA CASELLA CON DUE FORMAZIONI. Gli atomi del tuo gruppo si sentono subito dopo il tuo gruppo, e la formazione avversaria viene dopo.
 
-L'UFFICIALE AVVERSARIO. Le mosse delle sue formazioni che vedi sono dette col loro senso: esce dal suo quartier generale, vi torna, marcia sul tuo, se ne allontana, non è più in vista. Prima di ogni battaglia il gioco dice chi comanda l'avversario, la sua fama e come sono andate le battaglie su quel fronte.
+LE SCORTE. In patria, fuori dall'inverno, c'è un comando nuovo dopo Campagne: Compra scorte e derrate. Costano monete, secondo quanti uomini hai in armi, e una volta all'anno. Fino all'inverno ogni gruppo che lascia i propri rifornimenti porta cinque giorni di viveri in più: quindici invece di dieci. Valgono anche sui fronti già aperti, per chi parte dopo l'acquisto; chi è già lontano tiene i viveri che ha. L'avversario non ne compra.
 
-DA UN FRONTE ALL'ALTRO. Sulla mappa di un fronte il rotore dei fronti attivi porta al fronte aperto seguente, senza passare dalla schermata delle campagne.
+GLI UFFICIALI SI RITIRANO. Chi comanda l'avversario non combatte più sempre quasi fino all'ultimo: il prudente si ritira prima dell'intraprendente, e questo prima dell'irruente. Chi si ritira torna sulla mappa con ciò che gli resta, e puoi doverlo battere di nuovo.
 
-ALL'AVVIO. Le campagne di prova si chiamano ora fronti di prova.
+LA DIFFICOLTÀ FACILE è un poco più facile: il regno avversario riceve settantacinque centesimi della sua rendita invece di ottanta.
 
-LE PARTITE SALVATE si riaprono. Un fronte cominciato con la build precedente prosegue senza viveri fino alla fine; i fronti che apri da adesso li hanno.
+LE PARTITE SALVATE si riaprono. Un fronte cominciato con la build precedente prosegue con le regole di allora per i viveri, le mosse e la fine della difesa; i fronti che apri da adesso hanno quelle nuove.
 
-LIMITI NOTI. Aspettare costa, ma più di metà delle attese finisce ancora con l'inverno senza una battaglia. Tutti i gruppi portano gli stessi giorni di viveri: le scorte che li allungano non ci sono ancora. Respinto un contrattacco, il fronte di difesa resta aperto fino all'inverno e le giornate si chiudono una alla volta. Le mosse dell'ufficiale a volte si ripetono a ogni giornata, avanti e indietro. Nella casella dove stanno un tuo gruppo e una formazione avversaria, la composizione detta in coda è la tua, anche se viene dopo l'avversario. Se un tuo gruppo ha l'avversario alle spalle l'esercito non si può richiamare, anche oltre i rifornimenti.
+LIMITI NOTI. Aspettare a lungo accanto al quartier generale avversario senza mai entrare ora si paga caro. Il meteo, la marcia forzata e le macchine non ci sono ancora. Fuori dall'inverno si comprano soltanto le scorte: non si recluta. Se un tuo gruppo ha l'avversario alle spalle l'esercito non si può richiamare, anche oltre i rifornimenti.
 
-COSA PROVARE. Porta un gruppo oltre la metà della mappa: ascolta la destinazione prima di confermare, poi l'annuncio a fine giornata. Fermati accanto al quartier generale avversario e aspetta: dicci se gli avvisi dei viveri arrivano in tempo per decidere, e se si capisce perché il presidio esce. Combatti una battaglia senza provviste e dicci se si capisce perché è andata peggio. Dopo aver perso un esercito, apri un fronte con le reclute. Dicci se le mosse dell'ufficiale sono troppe, poche, o dette male.
+COSA PROVARE. Compra le scorte in primavera e porta un gruppo oltre la metà della mappa: la casella di destinazione deve dire quindici giorni. Fermati accanto al quartier generale avversario finché finisci i viveri: dicci se si capisce perché il presidio esce. Difendi un territorio preso restando accanto al tuo quartier generale, e dicci se la fine del fronte è chiara. Ascolta le mosse dell'ufficiale per qualche giornata: sono abbastanza, troppe, o dette male?
