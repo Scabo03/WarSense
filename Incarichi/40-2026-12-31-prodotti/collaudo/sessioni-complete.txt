@@ -1,13 +1,9 @@
-	 Executed 15 tests, with 0 failures (0 unexpected) in 19.815 (19.816) seconds
-	 Executed 15 tests, with 0 failures (0 unexpected) in 19.815 (19.817) seconds
-    |                            `- warning: result of call to 'concludiBattaglia(_:esito:)' is unused [#NoUsage]
-  campagna per l'interfaccia (144): VERDE (durata prova 1491.9s)
+	 Executed 15 tests, with 0 failures (0 unexpected) in 20.445 (20.446) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 20.445 (20.447) seconds
+  campagna per l'interfaccia (144): VERDE (durata prova 1546.5s)
   esito scritto in esiti-sessioni-complete/esito.json: successo
   headless (campagna + 32 battaglia): VERDE
-/Users/lucascabini/Developer/WarSense/Applicazione/ProveOspitate/AnnoDelRegnoTest.swift:264:28: warning: result of call to 'concludiBattaglia(_:esito:)' is unused [#NoUsage]
 == 1/2 Sessioni complete di CAMPAGNA per l'interfaccia (144) ==
 == 2/2 Sessioni complete HEADLESS: campagna e 32 di BATTAGLIA (Motore) ==
 == Corsa separata: SUCCESSO ==
-263 |         let esito = await campagna.esitoDiRitorno(inSospeso, statoBattaglia: finale)
-264 |         try await campagna.concludiBattaglia(inSospeso, esito: esito)
 uscita 0
