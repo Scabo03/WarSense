@@ -1,0 +1,232 @@
+LE PROVE DI VALORI DELL'INCARICO 41, com'escono da Incarichi/40-2026-12-31-prodotti/bilanciamento/prova.py (corse ridotte di StrumentoVerifica).
+Ogni blocco: il nome della prova, i valori cambiati, le corse, poi una riga per profilo o una riga per ramo di un bivio (vinte/perse, regni vinti).
+Le cartelle v?, w?, k?, h?-?, o? sono i valori del gioco con costi delle acquisizioni, riserva del governo, quota dei feriti e ordine del governo cambiati come dice RDA-243 e RDA-245.
+
+== base200  | corse.corse=600,righe=4752,anni_con_violazioni=0,corse_ferme=0,errori=0  27s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.1      23.4      10.5       0.0       8.7      46.2        42        22       1.2      78.8      93.0        13         0
+  principiante      41.7      57.0       1.3      None       5.3      30.5      29.0        24       0.0      55.9      24.5        11         0
+  manovriero        68.7      24.2       7.2      50.0       4.5      42.3        35        20       4.0      80.4     100.0        11         0
+
+== veloce marcia-campagna.json:soglia_volume_per_giorno_aggiuntivo=100000 marcia-campagna.json:peso_terreno_arrivo.bosco=0 marcia-campagna.json:peso_terreno_partenza.bosco=0 marcia-campagna.json:peso_terreno_arrivo.acqua=0 marcia-campagna.json:peso_terreno_partenza.acqua=0 | corse.corse=600,righe=4440,anni_con_violazioni=0,corse_ferme=0,errori=0  20s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          72.8      25.3       1.9       0.0       4.7      53.0      33.0      18.0       2.7      82.3      99.0         4         0
+  principiante      47.4      52.6       0.0      None       9.2      32.3      27.0      20.0       0.0      46.0      46.5        13         0
+  manovriero        71.7      26.2       2.0     100.0       3.5      44.5      28.0      17.0       2.0      85.9      99.5         1         0
+
+== forz  | corse.corse=1500,righe=11355,anni_con_violazioni=0,corse_ferme=0,errori=0  37s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.0      23.4      10.6       0.0       4.3      62.0        46        21       4.2      78.0      95.0         6         0
+  principiante      56.8      38.7       4.5      None       1.2      47.0        42      25.0       0.0      66.7      59.0         6         0
+  manovriero        71.5      19.8       8.7      None      12.2      47.0        38        21       5.0      87.4      98.0         1         0
+   marcia_forzata aggiratore mai:54.6/38.0 r86.0 per_riprendere:54.6/38.0 r86.0 sempre:52.2/36.1 r71.0
+   marcia_forzata manovriero mai:71.5/19.8 r98.0 per_riprendere:71.5/19.8 r98.0 sempre:67.9/22.6 r94.0
+   marcia_forzata metodico mai:66.0/23.4 r95.0 per_riprendere:66.0/23.5 r95.0 sempre:65.7/24.6 r95.0
+   marcia_forzata principiante mai:56.8/38.7 r59.0 per_riprendere:56.8/38.7 r59.0 sempre:49.2/46.4 r45.0
+
+== acq  | corse.corse=1800,righe=13734,anni_con_violazioni=0,corse_ferme=0,errori=0  54s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          68.2      24.1       7.8       0.0       3.6      53.0        40        21       6.0      68.4      99.0         4         0
+  principiante      53.9      42.3       3.8      None       3.1      38.7      35.0        25       0.0      57.9      60.0         9         0
+  manovriero        77.8      17.8       4.3      None       6.4      48.3      36.0      20.0       7.8      87.0     100.0         0         0
+  diretto           47.8      52.2       0.0      None       0.1      69.2      29.0        15       0.0      68.1      89.0         1         0
+   acquisizioni metodico nessuna:68.2/24.1 r99.0 tutte:62.9/30.9 r88.0 stazioni_e_staffette:69.0/24.0 r98.0 corpo_permanente:66.4/26.0 r99.0 ferro_ordinario:66.6/25.4 r96.0 carico_animale:67.0/25.6 r99.0 cavalleria_montata:66.4/25.3 r98.0
+   acquisizioni principiante nessuna:53.9/42.3 r60.0 tutte:55.5/40.3 r62.0 stazioni_e_staffette:59.4/37.6 r68.0 corpo_permanente:51.4/45.8 r60.0 ferro_ordinario:52.3/44.5 r60.0 carico_animale:57.1/38.7 r68.0 cavalleria_montata:52.7/44.1 r62.0
+
+== acq-a  | corse.corse=960,righe=7369,anni_con_violazioni=0,corse_ferme=0,errori=0  36s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.1      25.8      11.1       0.0       8.8      46.4        39        21       2.8      66.4      86.7         1         0
+  principiante      49.9      46.6       3.4      None       3.3      40.2        34      25.0       0.0      52.9      46.7         9         0
+   acquisizioni metodico nessuna:63.1/25.8 r86.7 tutte:67.4/27.5 r93.3 stazioni_e_staffette:69.9/23.3 r98.3 corpo_permanente:67.0/24.4 r98.3 ferro_ordinario:66.6/25.2 r91.7 carico_animale:67.8/25.9 r95.0 cavalleria_montata:68.5/25.0 r96.7
+   acquisizioni principiante nessuna:49.9/46.6 r46.7 tutte:50.9/45.4 r48.3 stazioni_e_staffette:51.5/45.0 r50.0 corpo_permanente:49.4/46.9 r45.0 ferro_ordinario:50.0/46.7 r45.0 carico_animale:51.0/44.6 r53.3 cavalleria_montata:49.7/47.1 r45.0
+
+== acq-b  | corse.corse=960,righe=7754,anni_con_violazioni=0,corse_ferme=0,errori=0  39s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.9      27.3       8.8      50.0       7.4      51.3        42      21.0       4.2      66.5      90.0         6         0
+  principiante      47.0      48.3       4.7      None       3.1      38.9        34      25.0       0.0      47.4      45.0         4         0
+   acquisizioni metodico nessuna:63.9/27.3 r90.0 tutte:66.1/25.4 r93.3 stazioni_e_staffette:67.7/22.5 r95.0 corpo_permanente:65.3/25.5 r95.0 ferro_ordinario:64.8/25.3 r88.3 carico_animale:66.4/25.5 r91.7 cavalleria_montata:66.1/24.6 r95.0
+   acquisizioni principiante nessuna:47.0/48.3 r45.0 tutte:50.2/46.1 r35.0 stazioni_e_staffette:50.3/45.2 r40.0 corpo_permanente:47.8/47.3 r48.3 ferro_ordinario:47.4/48.0 r46.7 carico_animale:50.2/44.9 r48.3 cavalleria_montata:47.4/48.3 r46.7
+
+== acq-c  | corse.corse=960,righe=7696,anni_con_violazioni=0,corse_ferme=0,errori=0  38s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          65.9      25.0       9.1       0.0       7.5      51.8        41        21       7.5      65.1      93.3         2         0
+  principiante      47.2      48.0       4.9      None       4.2      39.5      34.0      24.0       0.0      48.8      43.3         3         0
+   acquisizioni metodico nessuna:65.9/25.0 r93.3 tutte:66.0/26.3 r95.0 stazioni_e_staffette:66.7/23.8 r91.7 corpo_permanente:67.7/23.2 r95.0 ferro_ordinario:65.3/25.5 r90.0 carico_animale:67.5/24.3 r95.0 cavalleria_montata:66.5/24.7 r91.7
+   acquisizioni principiante nessuna:47.2/48.0 r43.3 tutte:48.8/46.7 r40.0 stazioni_e_staffette:49.4/45.7 r35.0 corpo_permanente:47.4/48.0 r43.3 ferro_ordinario:47.4/48.0 r43.3 carico_animale:48.7/46.8 r40.0 cavalleria_montata:47.4/48.0 r43.3
+
+== acq200-metodico  | corse.corse=3000,righe=23009,anni_con_violazioni=0,corse_ferme=0,errori=0  136s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          64.8      25.7       9.5       0.0       7.3      47.4      40.0      21.0       3.2      71.3      89.0         1         0
+   acquisizioni metodico nessuna:64.8/25.7 r89.0 tutte:66.9/27.1 r93.5 stazioni_e_staffette:69.0/23.8 r97.5 corpo_permanente:65.3/24.9 r96.5 ferro_ordinario:66.0/25.8 r93.5 carico_animale:67.1/25.8 r96.0 cavalleria_montata:67.0/25.7 r96.0
+   acquisizioni principiante nessuna:48.9/46.4 r46.5 tutte:53.0/43.0 r55.5 stazioni_e_staffette:52.2/44.0 r52.5 corpo_permanente:48.1/47.0 r44.5 ferro_ordinario:48.5/46.7 r44.5 carico_animale:50.7/45.1 r53.5 cavalleria_montata:48.6/46.8 r45.0
+
+== acq200-principiante  | corse.corse=3000,righe=23443,anni_con_violazioni=0,corse_ferme=0,errori=0  136s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  principiante      48.9      46.4       4.7      None       3.4      39.2      36.0        25       0.0      50.3      46.5        22         0
+   acquisizioni metodico nessuna:64.8/25.7 r89.0 tutte:66.9/27.1 r93.5 stazioni_e_staffette:69.0/23.8 r97.5 corpo_permanente:65.3/24.9 r96.5 ferro_ordinario:66.0/25.8 r93.5 carico_animale:67.1/25.8 r96.0 cavalleria_montata:67.0/25.7 r96.0
+   acquisizioni principiante nessuna:48.9/46.4 r46.5 tutte:53.0/43.0 r55.5 stazioni_e_staffette:52.2/44.0 r52.5 corpo_permanente:48.1/47.0 r44.5 ferro_ordinario:48.5/46.7 r44.5 carico_animale:50.7/45.1 r53.5 cavalleria_montata:48.6/46.8 r45.0
+
+== giro41  | corse.corse=500,righe=4054,anni_con_violazioni=0,corse_ferme=0,errori=0  8s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  attendista         6.0      79.4      14.6       1.5      23.1       2.5      27.0        24       0.0      40.7       2.0         0         0
+  metodico          65.4      27.6       7.0       0.0       0.7      56.7      39.0        20       0.7      80.4      88.0         4         0
+  manovriero        74.3      20.5       5.2      None       1.3      53.9        36      19.0       1.5      90.1     100.0         1         0
+  diretto           40.8      59.1       0.1      None       0.0      65.5        25        14       0.0      69.6      69.0         0         0
+  principiante      51.0      44.4       4.5      None       2.9      40.8      37.0      24.0       0.0      54.1      53.0        12         0
+
+== w1  | corse.corse=900,righe=6692,anni_con_violazioni=0,corse_ferme=0,errori=0  41s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          65.4      28.1       6.5       0.0       1.2      55.6        39        20       1.7      81.7      89.3         8         0
+  principiante      48.1      46.9       5.0      None       3.8      38.0      35.0      24.0       0.0      51.1      44.0        23         0
+  manovriero        74.9      20.3       4.9      None       1.7      55.5        37      19.0       0.5      90.6     100.0         2         0
+
+== w2  | corse.corse=900,righe=6902,anni_con_violazioni=0,corse_ferme=0,errori=0  44s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.2      28.1       8.7      33.3       4.0      57.7        43        20       0.8      81.0      89.0        10         0
+  principiante      47.4      47.9       4.7      None       3.4      38.2      35.0      24.0       0.0      53.1      42.3        24         0
+  manovriero        73.1      20.6       6.3      None       4.4      54.9        38      19.0       1.4      90.2      97.7         2         0
+
+== w3  | corse.corse=900,righe=6865,anni_con_violazioni=0,corse_ferme=0,errori=0  43s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.1      27.8       9.0       0.0       4.1      53.5        42        20       1.3      82.3      91.0         5         0
+  principiante      46.6      49.1       4.3      None       3.1      36.7      34.0      24.0       0.0      53.4      38.7        26         0
+  manovriero        73.7      18.4       7.9      None       4.1      55.1      38.0      19.0       5.7      95.7      98.0         2         0
+
+== w4  | corse.corse=900,righe=6865,anni_con_violazioni=0,corse_ferme=0,errori=0  45s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.4      27.4       9.2      50.0       4.6      56.0      44.0        20       1.0      77.5      91.7         8         0
+  principiante      50.6      45.2       4.2      None       3.2      41.0        37        25       0.0      54.8      47.0        28         0
+  manovriero        72.4      20.6       7.0      None       6.8      49.0      37.0        19       2.5      88.0      98.3         4         0
+
+== y1  | corse.corse=2000,righe=13556,anni_con_violazioni=0,corse_ferme=0,errori=0  52s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          65.7      27.7       6.6       0.0       1.2      56.7      40.0      20.0       0.7      82.2      89.5         6         0
+   acquisizioni metodico nessuna:64.8/25.8 r90.5 tutte:66.0/27.5 r91.5 tre:67.4/26.3 r94.0 due:68.2/25.1 r95.0 stazioni_e_staffette:68.7/24.1 r95.0 corpo_permanente:65.9/25.0 r96.0 ferro_ordinario:66.6/25.7 r93.0 carico_animale:67.0/25.2 r95.0 cavalleria_montata:68.3/23.9 r96.0
+
+== y4  | corse.corse=2000,righe=14175,anni_con_violazioni=0,corse_ferme=0,errori=0  56s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.4      27.5       9.1      25.0       4.6      56.4      43.0      20.0       1.2      77.5      91.5         6         0
+   acquisizioni metodico nessuna:65.6/25.7 r97.0 tutte:63.1/27.8 r91.0 tre:64.7/26.2 r93.0 due:65.5/25.6 r91.5 stazioni_e_staffette:66.2/24.7 r95.0 corpo_permanente:64.0/25.8 r95.0 ferro_ordinario:63.8/26.3 r94.5 carico_animale:64.2/26.1 r93.0 cavalleria_montata:64.6/25.2 r95.5
+
+== k1  | corse.corse=600,righe=4742,anni_con_violazioni=0,corse_ferme=0,errori=0  32s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          67.7      25.6       6.7      33.3       1.0      58.9      43.0        20       3.3      81.1      94.7         2         0
+  principiante      47.3      48.7       3.9      None       3.3      39.8      36.5      24.0       0.0      48.1      39.7        27         0
+
+== k2  | corse.corse=600,righe=4803,anni_con_violazioni=0,corse_ferme=0,errori=0  32s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          67.2      25.9       6.9       0.0       3.3      59.6        43      20.0       1.9      79.5      95.0         6         0
+  principiante      45.0      51.0       4.0      None       3.5      38.6      36.0      24.0       0.1      44.8      38.3        24         0
+
+== k3  | corse.corse=600,righe=4809,anni_con_violazioni=0,corse_ferme=0,errori=0  32s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.4      24.7       8.9      33.3       4.1      58.3      44.0      20.0       2.8      80.6      93.7         2         0
+  principiante      45.6      50.0       4.4      None       3.3      39.1        36      24.0       0.0      48.9      36.7        25         0
+
+== k4  | corse.corse=600,righe=4860,anni_con_violazioni=0,corse_ferme=0,errori=0  32s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.2      27.0       6.8       0.0       1.2      59.5      42.0        20       2.1      80.2      93.7         8         0
+  principiante      48.4      46.5       5.1      None       3.8      38.6      36.0      24.0       0.0      52.7      45.3        19         0
+
+== h0.2-0.75  | corse.corse=800,righe=6477,anni_con_violazioni=0,corse_ferme=0,errori=0  44s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.5      25.0      11.5      75.0       4.7      56.1        46      20.0       3.4      81.4      90.2         6         0
+  principiante      48.0      47.1       5.0      None       3.2      40.2      37.0      25.0       0.1      51.4      43.8        39         0
+
+== h0.2-1  | corse.corse=800,righe=6528,anni_con_violazioni=0,corse_ferme=0,errori=0  43s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.8      26.1      10.0      57.1       5.5      56.5      44.0        20       1.6      78.2      91.8         8         0
+  principiante      51.0      44.4       4.6      None       3.1      41.0      37.0        25       0.0      54.4      47.5        42         0
+
+== h0.22-0.75  | corse.corse=800,righe=6455,anni_con_violazioni=0,corse_ferme=0,errori=0  43s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          62.5      25.6      11.8      75.0       5.8      54.3        45      20.0       3.0      79.9      87.0         9         0
+  principiante      48.7      46.1       5.2      None       3.6      41.2      37.0      25.0       0.1      51.2      46.8        41         0
+
+== h0.22-1  | corse.corse=800,righe=6507,anni_con_violazioni=0,corse_ferme=0,errori=0  43s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          62.9      26.3      10.8      60.0       7.0      54.6        44      20.0       1.2      78.5      89.8         5         0
+  principiante      51.2      43.9       4.9      None       3.4      41.4      37.0        25       0.0      53.2      50.0        42         0
+
+== o1  | corse.corse=800,righe=6556,anni_con_violazioni=0,corse_ferme=0,errori=0  37s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.6      24.4      12.0      57.1       5.4      57.9      46.0        21       3.7      87.8      89.5         9         0
+  principiante      49.4      46.1       4.5      None       2.1      43.6      39.0      25.0       0.0      58.3      43.0        27         0
+
+== o2  | corse.corse=800,righe=6459,anni_con_violazioni=0,corse_ferme=0,errori=0  37s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.0      25.9      11.1      71.4       4.7      57.9        46        21       2.0      78.2      90.2         8         0
+  principiante      50.8      44.4       4.7      None       2.3      42.5      39.0        25       0.0      58.2      47.2        35         0
+
+== o3  | corse.corse=800,righe=6547,anni_con_violazioni=0,corse_ferme=0,errori=0  37s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.1      25.0      11.9      71.4       5.5      59.4        47      21.0       1.9      85.9      87.2         8         0
+  principiante      50.5      44.9       4.6      None       2.0      44.6      40.0        25       0.0      61.8      45.0        20         0
+
+== d130 regno.json:difficolta.2.quota_entrata=1.35 | corse.corse=4800,righe=35893,anni_con_violazioni=0,corse_ferme=0,errori=0  165s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.6      25.0      11.4      50.0       5.1      57.6      45.0      20.0       3.5      86.8      87.7         7         0
+   difficolta diretto facile:48.6/51.4 r100.0 media:39.1/60.9 r77.7 difficile:26.7/73.3 r25.3
+   difficolta distratto facile:67.2/24.1 r99.3 media:59.8/30.1 r82.7 difficile:52.3/38.0 r56.0
+   difficolta manovriero facile:76.0/19.6 r100.0 media:72.1/20.0 r98.0 difficile:68.0/23.7 r89.3
+   difficolta metodico facile:72.9/19.6 r100.0 media:63.6/25.0 r87.7 difficile:58.8/28.8 r70.7
+   difficolta principiante facile:70.5/26.7 r93.0 media:49.5/45.7 r42.3 difficile:38.1/56.9 r15.7
+
+== d140 regno.json:difficolta.2.quota_entrata=1.45 | corse.corse=4800,righe=36285,anni_con_violazioni=0,corse_ferme=0,errori=0  166s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.6      25.0      11.4      50.0       5.1      57.6      45.0      20.0       3.5      86.8      87.7         7         0
+   difficolta diretto facile:48.6/51.4 r100.0 media:39.1/60.9 r77.7 difficile:23.8/76.2 r19.3
+   difficolta distratto facile:67.2/24.1 r99.3 media:59.8/30.1 r82.7 difficile:50.6/39.6 r47.7
+   difficolta manovriero facile:76.0/19.6 r100.0 media:72.1/20.0 r98.0 difficile:65.3/26.3 r83.0
+   difficolta metodico facile:72.9/19.6 r100.0 media:63.6/25.0 r87.7 difficile:55.7/31.8 r62.3
+   difficolta principiante facile:70.5/26.7 r93.0 media:49.5/45.7 r42.3 difficile:35.7/59.8 r8.3
+
+== sc  | corse.corse=3900,righe=32858,anni_con_violazioni=0,corse_ferme=0,errori=0  115s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  principiante      49.5      45.7       4.8      None       2.0      43.5        39        25       0.0      58.1      42.3        18         0
+   scorte aggiratore non_ne_compra:57.7/35.3 r84.7 le_compra:58.0/33.9 r82.7
+   scorte attendista non_ne_compra:5.1/77.7 r0.3 le_compra:4.0/80.1 r0.0
+   scorte manovriero non_ne_compra:70.0/21.6 r98.0 le_compra:72.1/20.0 r98.0
+   scorte metodico non_ne_compra:63.6/25.0 r87.7 le_compra:63.8/24.7 r91.3
+   scorte principiante non_ne_compra:49.5/45.7 r42.3 le_compra:54.7/41.7 r52.3
+   scorte prudente non_ne_compra:47.4/18.6 r60.3 le_compra:48.9/20.0 r59.0
+
+== mille  | corse.corse=1000,righe=7494,anni_con_violazioni=0,corse_ferme=0,errori=0  35s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.6      24.5      12.0      61.5       5.6      57.2      46.0      21.0       2.9      86.9      88.5        22         0
+
+== q0.08 feriti-campagna.json:quota_dei_perduti=0.08 | corse.corse=800,righe=6230,anni_con_violazioni=0,corse_ferme=0,errori=0  36s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          66.8      22.5      10.8      50.0       8.8      47.1      42.0      22.0       4.5      76.7      95.0        11         0
+  principiante      42.9      55.6       1.6      None       4.0      33.5      31.0      24.0       0.0      58.6      25.5        14         0
+  manovriero        70.6      21.1       8.3      None       5.5      42.5      36.0        20       5.3      83.4      99.5        11         0
+  distratto         59.6      31.2       9.2       0.0       7.0      46.3      46.0        24       2.7      66.2      86.0        10         0
+
+== q0.12 feriti-campagna.json:quota_dei_perduti=0.12 | corse.corse=800,righe=6238,anni_con_violazioni=0,corse_ferme=0,errori=0  37s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          65.9      24.1      10.1      50.0       8.8      49.5      43.0        21       3.2      76.8      94.0         7         0
+  principiante      45.2      52.9       1.8      None       3.3      35.1      32.0      25.0       0.0      57.9      34.5        18         0
+  manovriero        71.1      21.5       7.4       0.0       5.1      46.5      35.0        20       4.1      83.9      99.0         2         0
+  distratto         58.2      33.0       8.8       0.0       6.2      47.0      45.0      24.0       1.9      62.9      82.5        10         0
+
+== q0.15 feriti-campagna.json:quota_dei_perduti=0.15 | corse.corse=800,righe=6145,anni_con_violazioni=0,corse_ferme=0,errori=0  38s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          62.7      25.9      11.4       0.0       9.8      53.2      45.0      21.0       3.9      73.1      93.5        11         0
+  principiante      48.1      49.1       2.8      None       3.1      39.6      35.0        25       0.0      61.0      36.5        14         0
+  manovriero        72.7      20.0       7.3      None       8.9      46.1      36.0      20.0       6.8      86.1     100.0         3         0
+  distratto         60.2      31.3       8.5       0.0       5.0      50.4        47      24.0       2.2      60.5      89.5        19         0
+
+== q0.16 feriti-campagna.json:quota_dei_perduti=0.16 | corse.corse=1200,righe=9784,anni_con_violazioni=0,corse_ferme=0,errori=0  261s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.8      24.1      12.1      50.0      10.7      54.8      46.0      21.0       3.6      77.3      93.0        23         0
+  principiante      48.5      48.7       2.8      None       2.7      40.7      35.0      25.0       0.0      61.7      38.0        42         0
+
+== q0.17 feriti-campagna.json:quota_dei_perduti=0.17 | corse.corse=1200,righe=9776,anni_con_violazioni=0,corse_ferme=0,errori=0  264s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.3      24.1      12.6      66.7       9.7      55.5      47.0        21       3.2      77.5      92.2        21         0
+  principiante      49.3      46.6       4.1      None       2.5      41.6      37.0      25.0       0.0      62.8      39.2        46         0
+
+== q0.18 feriti-campagna.json:quota_dei_perduti=0.18 | corse.corse=1200,righe=9775,anni_con_violazioni=0,corse_ferme=0,errori=0  264s
+  profilo          vinte     perse   inverno att.senza  senzaBat       2fr    guerra    decise   occResp contrResp     regni       pSB      viol
+  metodico          63.3      24.0      12.8      50.0       9.8      55.7      47.0      21.0       3.1      77.4      92.2        23         0
+  principiante      49.3      46.5       4.2      None       2.4      41.4        37        25       0.0      62.9      40.7        49         0
