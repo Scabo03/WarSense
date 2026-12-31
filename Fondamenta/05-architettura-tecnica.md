@@ -350,6 +350,8 @@ Novità della versione 1.1, in conseguenza del limite dei bersagli simultanei di
 
 11.6.1 L'annuncio caduto (versione 1.17; 02 §2.7.2; RDA-240). `CodaAnnunci.concluso(testo:durata:riuscito:)` riceve quanto è durata la pronuncia e restituisce ciò che esce e dopo quanto: lo stesso annuncio, se è caduto, oppure il seguente. Le soglie sono costanti del tipo, e non valori di gioco.
 
+11.6.2 La coda che non resta ferma (versione 1.17; 02 §2.7.3; RDA-247). `PuntoSegnali` osserva `UIAccessibility.elementFocusedNotification` e lo dice alla coda (`CodaAnnunci.fuocoArrivato(dopo:chiestoDalGioco:)`); se l'annuncio in corso è di quelli che la lettura taglia, dopo `notificaDelTaglio` chiede `maiConcluso(turno:)`, che lo mette fra gli interrotti e fa uscire il seguente. La stessa funzione è la rete di sicurezza, dopo `attesaMassima(_:)`.
+
 ---
 
 ## 12. Il programma di verifica

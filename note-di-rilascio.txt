@@ -1,6 +1,6 @@
 Questa build completa ciò che logora un esercito e apre il primo pezzo del progresso del regno.
 
-GLI ANNUNCI CHE NON SI SENTIVANO. A volte la chiusura di una giornata non si sentiva, per esempio quando cambiava la stagione: VoiceOver lasciava cadere un annuncio che partiva mentre cominciava a leggere una casella. Ora il gioco se ne accorge e lo ridice.
+GLI ANNUNCI CHE NON SI SENTIVANO. A volte la chiusura di una giornata non si sentiva, o arrivava molto dopo: VoiceOver lasciava cadere un annuncio che partiva mentre cominciava a leggere una casella, oppure il gioco restava ad aspettare la fine di uno che avevi lasciato a metà. Ora li ridice, e non aspetta più.
 
 DUE REPARTI UGUALI si sentono come uno, col totale: dodici atomi di fanteria leggera, non due volte sei.
 

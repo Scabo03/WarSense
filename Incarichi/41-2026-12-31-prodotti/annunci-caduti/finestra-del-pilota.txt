@@ -1,0 +1,50 @@
+Dal registro del pilota (esiti.jsonl): secondi dall'attivazione, pronuncia. A sinistra la partita strumentata sull'istmo (sentite), poi le quattro della partita B (non sentite).
+
+== partita strumentata, dopo la correzione: la copia della frase lunga dura 1,4 secondi
+-- comando 86 22:20:24
+    0 Azioni per Orso in riga 6, casella 4 Heading
+    0.27 Orso ha esplorato la zona attorno a riga 6, casella 4
+    1.05 riga 6, casella 4, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera Bu
+    2.5 riga 6, casella 4, tuo Orso, formazione di ricognizione, in atte
+    4.07 Giornata conclusa: comincia il giorno 3
+    6.65 Ha smesso di piovere
+-- comando 186 22:23:44
+    0 Azioni per Orso in riga 6, casella 4 Heading
+    0.27 Orso ha esplorato la zona attorno a riga 6, casella 4
+    1.05 riga 6, casella 4, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera Bu
+    2.47 riga 6, casella 4, tuo Orso, formazione di ricognizione, in atte
+    4.02 Giornata conclusa: comincia il giorno 7
+    7.13 Ha smesso di piovere
+-- comando 288 22:27:06
+    0 Azioni per Orso in riga 6, casella 4 Heading
+    0.26 Orso ha esplorato la zona attorno a riga 6, casella 4
+    1.04 riga 6, casella 4, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera Bu
+    2.47 riga 6, casella 4, tuo Orso, formazione di ricognizione, in atte
+    4.03 Giornata conclusa: comincia il giorno 11
+    7.14 Ha smesso di piovere
+
+== partita B: la copia dura 6,1 secondi, e copre «Giornata conclusa»
+-- comando 2267 21:35:57
+    0 Azioni per Orso in riga 8, casella 5 Heading
+    0.26 Orso ha esplorato la zona attorno a riga 8, casella 5
+    1.05 riga 8, casella 5, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera Bu
+    7.15 riga 8, casella 5, tuo Orso, formazione di ricognizione, in atte
+    7.42 Ha smesso di piovere
+-- comando 2313 21:38:58
+    0 Azioni per Orso in riga 8, casella 5 Heading
+    0.26 Orso ha esplorato la zona attorno a riga 8, casella 5
+    1.04 riga 8, casella 5, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera Bu
+    7.13 riga 8, casella 5, tuo Orso, formazione di ricognizione, in atte
+    7.39 Comincia a piovere: chi si mette in marcia fuori dalle strade ba
+-- comando 2340 21:40:39
+    0 Orso ha esplorato la zona attorno a riga 8, casella 5
+    0.79 riga 8, casella 5, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera Bu
+    6.85 riga 8, casella 5, tuo Orso, formazione di ricognizione, in atte
+    7.11 Ha smesso di piovere
+-- comando 2704 21:57:51
+    0 Azioni per Orso in riga 8, casella 5 Heading
+    0.26 Orso ha esplorato la zona attorno a riga 8, casella 5
+    1.05 riga 8, casella 5, tuo Orso, formazione di ricognizione, in attesa, composta da 3 atomi di fanteria leggera Bu
+    7.21 riga 8, casella 5, tuo Orso, formazione di ricognizione, in atte
+    7.47 Odran allontana una formazione dal tuo quartier generale: è in r
+    13.82 Ha smesso di piovere

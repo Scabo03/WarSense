@@ -9,6 +9,8 @@ S, G = 'Sources/Motore/', 'Sources/Segnali/'
 M = [
  ('l-annuncio-caduto-non-si-ridice', G+'CodaAnnunci.swift', 'if caduto, inCorso != nil, cadute < Self.ripetizioni', 'if false, caduto, inCorso != nil, cadute < Self.ripetizioni', 'CodaAnnunciTest'),
  ('dopo-un-annuncio-caduto-non-si-respira', G+'CodaAnnunci.swift', 'let respiro = riuscito && !caduto ? 0 : Self.respiro', 'let respiro: TimeInterval = 0', 'CodaAnnunciTest'),
+ ('la-coda-aspetta-per-sempre', G+'CodaAnnunci.swift', 'guard turno == atteso, let testo = inCorso, !aspettaDiUscire else { return nil }', 'guard false, turno == atteso, let testo = inCorso, !aspettaDiUscire else { return nil }', 'CodaAnnunciTest'),
+ ('la-frase-dice-lo-stesso-tempo-per-tutti', S+'MotoreRegno.swift', 'diChiSiChiama: valori.giornateDiViaggio(con: stato.acquisizioni) ?? 0', 'diChiSiChiama: valori.giornateDiViaggio ?? 0', 'MondoDelRegnoTest'),
  ('due-leve-uguali-dette-come-due', G+'SignificatiRegno.swift', 'let chiave = [voce.reparto.archetipo, voce.reparto.miglioramento ?? "", voce.stato]', 'let chiave = [voce.reparto.archetipo, voce.reparto.miglioramento ?? "", voce.stato, String(posto)]', 'CioCheSiSenteDallaBuild41Test/test_S38g'),
  ('nascosto-dal-giorno-stesso', S+'MotoreCampagna.swift', 'g.nascostoDal.map { $0 < stato.giorno } ?? false', 'g.nascostoDal != nil', 'QuintaEdizioneTest'),
  ('l-agguato-non-si-perde', S+'MotoreCampagna.swift', 'if !g.ordineImboscata { stato.gruppi[id]!.nascostoDal = nil }', '', 'QuintaEdizioneTest|InvariantiCampagnaTest'),

@@ -2381,3 +2381,12 @@ Le tre voci che aprono un fronte solo fuori dal regno dicono «Nuovo fronte di p
 **Il bivio delle scorte ha 300 semi.** Con cento lo scarto che il cancello sorveglia era 2,9 contro i tre richiesti, con un errore tipo di due punti; con 300 è 4,0. È la ragione per cui l'incarico 40 aveva portato a 300 il bivio della difficoltà.
 
 **Cinque traguardi nuovi**: nessuna corsa ferma col caso acceso; chi forza sempre la marcia non vince di più; nessun ambito porta troppo, per chi gioca bene e per chi gioca male; e chi gioca bene vince almeno dieci punti più di chi gioca male, perché le due fasce di riferimento si toccano a 50 e da sole lascerebbero passare un gioco in cui giocare bene non serve.
+
+### RDA-247 — Un annuncio di cui VoiceOver non notifica la fine non ferma più la coda (incide sui segnali; 02 §2.7.3; 05 §11.6.2; RDA-240; incarico 41)
+
+**Accertato.** Cercando perché il tester non avesse sentito quattro chiusure nella partita su iPad, la copia strumentata dell'app ha mostrato un altro silenzio, vero: 54 secondi in cui il gioco non pubblicava nulla. Chi ascolta chiede lo stato col tocco magico, poi si sposta; la lettura della casella taglia lo stato, e VoiceOver ne notifica la conclusione soltanto quando arriva un annuncio nuovo. Ma la coda, per pubblicarne uno, aspettava quella notifica. Gli ordini e la chiusura della giornata restavano fermi finché chi gioca non chiedeva qualcosa che interrompe. C'era prima di questo incarico: nei registri delle corse per il giorno 30 lo stato resta appeso 29 e 34 secondi (`Incarichi/41-2026-12-31-prodotti/annunci-caduti/coda-ferma.txt`).
+
+**La scelta.** Chi pronuncia dice alla coda quando il fuoco arriva su un elemento. Se l'annuncio in corso è di quelli che quella lettura taglia, un secondo dopo la coda lo dà per finito da sé, e ignora la notifica se arriva più tardi; tagliato nel primo mezzo secondo si ridice, come in RDA-240. Sotto sta una rete: nessun annuncio tiene la coda per più di cinque secondi e un quarto di secondo a carattere. Dopo la correzione, nella stessa partita breve, nessun annuncio appeso e undici chiusure su undici dette intere.
+
+**Le quattro chiusure non sentite erano dette.** Il pilota, quando VoiceOver legge una frase più lunga di 64 caratteri, la copia; su iPad la copia dura di solito un secondo e mezzo, a volte sei, e in quel tempo il pilota non ascolta. In quelle quattro è durata sei secondi, e ha coperto l'istante in cui la partita strumentata, con la stessa sequenza, dice «Giornata conclusa».
+

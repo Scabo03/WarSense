@@ -1,0 +1,16 @@
+lab-prima-0.log: annunci 38, conclusioni in ritardo o mai arrivate 0; chiusure di giornata 3, dette per intero 3
+lab-prima-1.log: annunci 59, conclusioni in ritardo o mai arrivate 2; chiusure di giornata 5, dette per intero 3
+   7.8 s invece di 2.6 s  Nuova stagione: estate
+   mai invece di 3.6 s  Corvo presidia in riga 8, casella 6
+lab-prima-gesto.log: annunci 121, conclusioni in ritardo o mai arrivate 0; chiusure di giornata 11, dette per intero 11
+lab-prima-tastiera.log: annunci 123, conclusioni in ritardo o mai arrivate 1; chiusure di giornata 11, dette per intero 8
+   7.8 s invece di 2.6 s  Nuova stagione: estate
+lab-dopo-gesto.log: annunci 118, conclusioni in ritardo o mai arrivate 2; chiusure di giornata 11, dette per intero 11
+   34.4 s invece di 12.5 s  Anno 1, primavera, mancano 11 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agit
+   14.4 s invece di 5.4 s  È arrivato l'inverno: il fronte è concluso, senza vincitore
+lab-dopo-tastiera.log: annunci 134, conclusioni in ritardo o mai arrivate 1; chiusure di giornata 12, dette per intero 10
+   28.7 s invece di 12.5 s  Anno 1, primavera, mancano 11 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agit
+lab-pioggia-gesto.log: annunci 118, conclusioni in ritardo o mai arrivate 2; chiusure di giornata 10, dette per intero 10
+   54.4 s invece di 13.9 s  Anno 1, primavera, mancano 11 giornate all'inverno. Domani pioggia, possibilità alta. Gior
+   14.3 s invece di 5.4 s  È arrivato l'inverno: il fronte è concluso, senza vincitore
+lab-pioggia-istmo-dopo.log: annunci 120, conclusioni in ritardo o mai arrivate 0; chiusure di giornata 11, dette per intero 11
