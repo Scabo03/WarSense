@@ -1,0 +1,10 @@
+mutazione in Codice/Sources/Segnali/SignificatiRegno.swift:
+  tolto: let chiave = [voce.reparto.archetipo, voce.reparto.miglioramento ?? "", voce.stato]
+  messo: let chiave = [voce.reparto.archetipo, voce.reparto.miglioramento ?? "", voce.stato, String(posto)]
+prove: swift test --filter 'CioCheSiSenteDallaBuild41Test/test_S38g'
+uscita: 1
+
+Tests/SegnaliTest/CioCheSiSenteDallaBuild41Test.swift:64: error: -[SegnaliTest.CioCheSiSenteDallaBuild41Test test_S38g_due_leve_uguali_si_dicono_come_una] : XCTAssertEqual failed: ("Lince, gruppo armato: 8 atomi di fanteria pesante, 6 atomi di fanteria leggera, 6 atomi di fanteria leggera. Parte col prossimo fronte") is not equal to ("Lince, gruppo armato: 8 atomi di fanteria pesante, 12 atomi di fanteria leggera. Parte col prossimo fronte")
+Tests/SegnaliTest/CioCheSiSenteDallaBuild41Test.swift:65: error: -[SegnaliTest.CioCheSiSenteDallaBuild41Test test_S38g_due_leve_uguali_si_dicono_come_una] : XCTAssertEqual failed: ("Lince, gruppo armato: 8 atomi di fanteria pesante, 6 atomi di fanteria leggera, 6 atomi di fanteria leggera. Parte col prossimo fronte") is not equal to ("Lince, gruppo armato: 8 atomi di fanteria pesante, 12 atomi di fanteria leggera. Parte col prossimo fronte")
+
+Executed 1 test, with 2 failures (0 unexpected) in 0.105 (0.106) seconds

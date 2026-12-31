@@ -17,7 +17,7 @@
  "difficolta": [
   { "identificatore": "facile", "quota_entrata": 0.7 },
   { "identificatore": "media", "quota_entrata": 1 },
-  { "identificatore": "difficile", "quota_entrata": 1.25 }
+  { "identificatore": "difficile", "quota_entrata": 1.45 }
  ],
  "difficolta_di_riferimento": "media",
  "avversari": {

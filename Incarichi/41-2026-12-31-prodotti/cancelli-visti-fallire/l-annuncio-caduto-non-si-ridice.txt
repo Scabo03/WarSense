@@ -1,0 +1,15 @@
+mutazione in Codice/Sources/Segnali/CodaAnnunci.swift:
+  tolto: if caduto, inCorso != nil, cadute < Self.ripetizioni
+  messo: if false, caduto, inCorso != nil, cadute < Self.ripetizioni
+prove: swift test --filter 'CodaAnnunciTest'
+uscita: 1
+
+Tests/SegnaliTest/CodaAnnunciTest.swift:234: error: -[SegnaliTest.CodaAnnunciTest test_l_annuncio_caduto_si_dice_di_nuovo_prima_di_cio_che_lo_segue] : XCTAssertEqual failed: ("Nuova stagione: estate") is not equal to ("Giornata conclusa: comincia il giorno 31") - caduta: si dice di nuovo
+Tests/SegnaliTest/CodaAnnunciTest.swift:237: error: -[SegnaliTest.CodaAnnunciTest test_l_annuncio_caduto_si_dice_di_nuovo_prima_di_cio_che_lo_segue] : XCTUnwrap failed: expected non-nil value of type "Uscita"
+Tests/SegnaliTest/CodaAnnunciTest.swift:266: error: -[SegnaliTest.CodaAnnunciTest test_l_esito_supera_chi_aspetta_di_uscire] : XCTAssertNotNil failed
+Tests/SegnaliTest/CodaAnnunciTest.swift:248: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_che_cade_sempre_non_ferma_la_coda] : XCTAssertEqual failed: ("Optional("secondo")") is not equal to ("Optional("primo")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:248: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_che_cade_sempre_non_ferma_la_coda] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("primo")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:250: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_che_cade_sempre_non_ferma_la_coda] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("secondo")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:251: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_che_cade_sempre_non_ferma_la_coda] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("secondo")")
+
+Executed 19 tests, with 7 failures (0 unexpected) in 0.033 (0.035) seconds

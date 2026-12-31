@@ -502,7 +502,7 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertEqual(fabbrica.difficoltaDiRiferimento, "media")
         XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "facile"), Scalato(millesimi: 700))
         XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "media"), .uno, "il livello di riferimento è la parità")
-        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "difficile"), Scalato(millesimi: 1250))
+        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "difficile"), Scalato(millesimi: 1450))
         XCTAssertEqual(fabbrica.quotaEntrata(alLivello: nil), .uno, "senza livello vale la quota dei valori")
 
         func nelMondo(_ modifica: @escaping (inout [String: Any]) -> Void) -> (inout [String: Any]) -> Void {

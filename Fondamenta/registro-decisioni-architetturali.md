@@ -2313,3 +2313,61 @@ Le tre voci che aprono un fronte solo fuori dal regno dicono «Nuovo fronte di p
 **Accertato.** Il «pannello non aperto» sulla seconda riga della mappa di dieci righe era del PILOTA. Dai registri grezzi della partita dell'incarico 39: ogni volta la casella stava a 27–87 punti dall'alto, e il riquadro della mappa comincia a 80; il doppio tocco sintetico al centro della casella cadeva nella fascia della barra di stato, dove il sistema lo prende per riportare la mappa in cima («page 1 of 2»). Chi usa VoiceOver attiva ciò che ha il fuoco, e il fuoco ha già portato la casella in vista: per quella via il pannello si è aperto tutte e tredici le volte.
 
 **La scelta.** Il pilota tratta quella fascia come ogni altra cosa che copre il bersaglio (`chiLoCopre`): porta il fuoco sulla casella, come una persona, e poi la attiva. Il gioco non cambia.
+
+### RDA-239 — Le due parti decidono sulla stessa situazione, e l'agguato nasconde dal giorno dopo: quinta edizione delle regole di campagna (incide sul Motore, sui segnali e sui salvataggi; 01 §5.11.1; 02 §6.5; P §7.4; chiude 3.7; incarico 41)
+
+**Il problema.** Il giocatore ordina per primo e l'avversario decideva dopo, vedendo ciò che era appena accaduto: un agguato ordinato oggi lo nascondeva subito, e una divisione o una riunione cambiava la situazione sotto gli occhi di chi decideva dopo. Al contrario un gruppo avversario in agguato tornava visibile ogni mattina, perché l'ordine si azzera all'apertura della giornata: per il giocatore l'agguato altrui non esisteva.
+
+**La scelta.** L'avversario decide sulla situazione com'era all'apertura della giornata. Chi si mette in agguato è nascosto dal giorno DOPO l'ordine, e lo resta finché l'ordine si rinnova o finché non viene scoperto; vale per le due parti. L'imboscata scatta soltanto contro chi non poteva vederla. Quando una formazione avversaria osservata si nasconde, il gioco lo dice («La formazione avversaria in riga 2, casella 6 si è nascosta: non la vedi più») e resta nel registro: chi ascolta deve sapere che ciò che non sente più c'è ancora. Il pannello dice che l'effetto è da domani; la mattina dopo il gruppo si legge «in attesa, ancora in agguato».
+
+**Come.** Lo stato non porta una copia dell'apertura: bastano due segni (`Gruppo.nascostoDal`, `Gruppo.distaccatoIl`) e l'elenco delle formazioni riunite in giornata (`StatoCampagna.riunitiOggi`). La prima stesura conservava la copia intera e rompeva le prove che costruiscono uno stato a mano. I fronti nati con le edizioni da 1 a 4 si comportano come prima.
+
+### RDA-240 — Un annuncio che VoiceOver lascia cadere si ridice (incide sui segnali; 02 §2.7, §6.7; incarico 41)
+
+**Accertato: era il gioco, non il tester.** In due partite dell'incarico 40 la chiusura del giorno 30 non si era sentita. Riprodotto sull'iPad con stagioni di quattro giornate: un annuncio consegnato nell'istante in cui VoiceOver comincia a leggere l'elemento che ha appena ricevuto il fuoco viene scartato, e il sistema lo dichiara concluso dopo 0,03–0,16 secondi. La coda lo credeva pronunciato e passava al seguente. Con la copia del pilota che usa la tastiera cadevano 11 annunci, fra cui tre «Giornata conclusa» su undici, una col cambio di stagione; con quella che usa il gesto, uno (`Incarichi/41-2026-12-31-prodotti/annunci-caduti/`).
+
+**La scelta.** La coda misura quanto è durata la pronuncia. Un annuncio concluso prima di 0,2 secondi, o interrotto prima di 0,5, è caduto: si ridice dopo mezzo secondo, al più due volte. Dopo un annuncio che non è finito il seguente aspetta mezzo secondo. La conclusione tardiva dello stesso testo chiesto due volte di fila non conta. Dopo la correzione, nelle stesse due corse, nessuna chiusura perduta.
+
+**Che cosa non si è scelto.** Ritardare ogni annuncio: la voce del gioco diventerebbe lenta sempre, per un caso che capita qualche volta. E togliere la mossa del fuoco: il fuoco sulla casella è ciò che dice dove si è.
+
+### RDA-241 — Il meteo e la sua previsione (incide sul Motore, sui dati, sui segnali; 01 §12.2.1; 02 §8.7.1; P §7.10; incarico 41)
+
+**Ciò che il titolare ha stabilito** è che il tempo esista, che sia estratto col seme e che la previsione lo dichiari prima come possibilità. Il resto è scelto qui.
+
+**La scelta.** Un solo tempo che conta, la pioggia: chi si mette in marcia in un giorno di pioggia, fuori dalle strade battute e lastricate, impiega un giorno in più. La previsione della sera dice «Domani pioggia, possibilità bassa» o «alta», e tace quando non può piovere: mai piove senza che sia stato detto. Le probabilità cambiano con la stagione (`meteo-campagna.json`). Nella frase dello stato vengono la data, «Piove.» se piove, la previsione, poi il giorno. Il cambio si annuncia quando accade. Nessun effetto in battaglia: la battaglia ha già quattro cose che ne spostano l'esito.
+
+**Il caso.** Un generatore proprio (`GeneratoreDelCaso`), con due estrazioni a ogni giornata qualunque cosa sia accaduta: la giornata n usa sempre le stesse. Il seme viene da quello della partita, dall'anno e dal territorio: chi ricarica trova lo stesso tempo. È il primo caso fuori dallo scontro a campioni, e la sonda ne rifà il conto (`meteo_fuori_regola`).
+
+### RDA-242 — Le versioni alla build 41: valori 0.24.0, la 0.23.0 fra le compatibili, schemi fermi, quinta edizione delle regole di campagna (incide sui salvataggi; 00 §15; 03 §9.2.1.10; RDA-237; incarico 41)
+
+**La valutazione.** Cambiano regole che incidono su una partita in corso: la versione dei valori sale a 0.24.0. Testi fermi a 0.1.1, versione di marketing non toccata. Gli schemi restano 2, 9 e 5: i campi nuovi sono facoltativi e omessi quando nulli, dalla codifica e dall'impronta; i comandi (`marciaForzata`, `riposo`) e i fatti nuovi si aggiungono in coda ai loro enumerativi.
+
+**Che cosa accade a un regno della build 40.** Si riapre. Un fronte già aperto resta alla quarta edizione: niente meteo, niente feriti, niente marcia forzata, agguato com'era. I fronti che apre da qui nascono con la quinta. D'inverno trova le acquisizioni, e da quell'inverno le compra anche il suo avversario: gli ordini del governo sono scritti nel giornale, e ciò che è già accaduto non cambia.
+
+**La prova.** `SalvataggiBuild40Test` riapre un regno e un fronte scritti dal codice della build 40 (`Codice/Tests/SessioneTest/SalvataggioRegnoBuild40/`, generati in un albero di lavoro al commit `342f9ba`), ne ritrova le impronte e li fa proseguire.
+
+### RDA-243 — I feriti che guariscono (incide sul Motore, sui dati, sui segnali; 01 §15.2.5.1; P §7.11; incarico 41)
+
+**Il problema.** Chi gioca male perdeva il 55,3 % delle campagne, e il giro cominciava dall'esercito annientato: una battaglia perduta toglieva tutto, e l'anno dopo si apriva con le sole reclute. Il piano affidava la cura alla taratura della battaglia (cantiere 9).
+
+**La scelta.** Una quota degli uomini perduti in battaglia — uno su cinque — guarisce e torna in patria alla fine del fronte, per le due parti. I feriti tornano nel proprio gruppo; un gruppo distrutto si ricompone col suo nome, se chi ne torna basta a uno sciame; altrimenti li accoglie la formazione che ha più uomini della loro specie. La battaglia non cambia: chi perde perde, e il fronte è perduto. Cambia l'anno dopo.
+
+**La quota.** Provata da 0,08 a 0,22 (`prova.py`, da 100 a 600 semi): sotto 0,15 il principiante resta sopra il 50 % di sconfitte; sopra 0,2 non migliora più. Scelta dapprima 0,18, poi 0,20 quando le acquisizioni, che compra anche l'avversario, hanno alzato di un punto le sconfitte del principiante.
+
+### RDA-244 — La marcia forzata e il riposo (incide sul Motore, sui dati, sui segnali, sullo stratega; 01 §5.6.4; P §7.6; `decisioni-fase-2.md` §1.36; incarico 41)
+
+**La scelta.** «Forza la marcia»: si arriva oggi dove servirebbero due giorni o più, e il gruppo si stanca. Alla prima marcia la stanchezza è lieve, alla seconda grave; una terza non si può ordinare senza una giornata di riposo, che le toglie tutte. In battaglia chi è stanco colpisce meno e subisce di più: 0,94 e 1,06 da lieve, 0,8 e 1,2 da grave, sempre meno di chi è senza provviste. L'apertura della battaglia dice chi è stanco. Le destinazioni offerte sono soltanto quelle in cui si guadagna qualcosa, e ciascuna dice quanto: «raggiungibile oggi, invece che in 3 giorni». L'avversario la usa per accorrere al proprio quartier generale, e riposa quando nessuno lo minaccia.
+
+**Misurata prima di costruirla**, come il piano chiedeva: con tutti i passi a un giorno i fronti si accorciano di otto-dieci giornate. Costruita col suo prezzo, chi la usa sempre vince MENO di chi non la usa mai (bivio `marcia_forzata`): serve a un'emergenza, ed è ciò che deve essere.
+
+**Il «secondo scatto» di 01 §5.6.4.1–.3 NON si costruisce.** Raddoppierebbe il passo dei gruppi piccoli e già veloci, contro la regola del passo delle colonne (P §3.4, §7.3) che ha tolto dal gioco lo sciame di gruppi piccoli. La marcia forzata è decisione del titolare, il secondo scatto è una scelta di progetto: 01 è riallineato.
+
+### RDA-245 — Le cinque acquisizioni della fase arcaica (incide sul Motore, sui dati, sulla patria, sul governo avversario; 01 §2.6, §2.8.2; P §6.5; prima parte del cantiere 4; incarico 41)
+
+**La scelta.** Una per ambito, ordinata d'inverno, valida dalla primavera e per sempre. Ferro come materiale ordinario: le leve costano metà dei metalli. Cavalleria montata: la sua leva costa un quarto in meno. Rete di stazioni e staffette: chi si chiama dalla patria arriva due giornate prima. Carico animale migliorato: tre giorni di viveri in più. Corpo permanente: il mantenimento costa un quinto in meno. Nessuna tocca portata, passo o danno: cambiano il regno, non la battaglia, e nessuna si paga da sé in un solo anno. La voce dell'inverno dice costo ed effetto; quelle compiute spariscono dalle voci e stanno in una riga della patria.
+
+**Il governo avversario** ne compra al più una per inverno, se gli restano 80 monete per le leve, e il giocatore lo sente in primavera. Le compra nell'ordine: corpo permanente, ferro, cavalleria, carico animale, staffette. Le staffette per ultime, per una misura: comprate per prime la sua riserva accorreva due giornate prima già dal secondo anno, e chi gioca bene perdeva il 25,0 % delle campagne invece del 24,4, il principiante il 47,1 invece del 46,1 (`prova.py`, 400 semi: dentro il rumore, ma nello stesso verso per tutti e due).
+
+**I costi.** Partiti da 70–100 monete, chi le comprava tutte vinceva meno di chi non ne comprava (62,9 contro 68,2 %, 100 semi). Portati fra 35 e 45 monete più i materiali.
+
+**Il passaggio di fase NON si costruisce ora.** Il suo traguardo — fra il decimo e il ventesimo anno — chiede partite che durino tanto, e oggi il solo regno avversario cade verso il settimo: lo dà il secondo regno del cantiere 6.

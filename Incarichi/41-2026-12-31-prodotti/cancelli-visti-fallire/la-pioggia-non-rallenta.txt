@@ -1,0 +1,25 @@
+mutazione in Codice/Sources/Motore/MotoreCampagna.swift:
+  tolto: if stato.meteo?.piove == true { return valoriCampagna.marciaSottoLaPioggia }
+  messo: (nulla)
+prove: swift test --filter 'MeteoTest'
+uscita: 1
+
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 1) Cella(riga: 1, colonna: 2)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 1) Cella(riga: 2, colonna: 1)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 2) Cella(riga: 1, colonna: 3)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 2) Cella(riga: 1, colonna: 1)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("2") is not equal to ("3") - Cella(riga: 1, colonna: 2) Cella(riga: 2, colonna: 2)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 3) Cella(riga: 1, colonna: 2)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("2") is not equal to ("3") - Cella(riga: 1, colonna: 3) Cella(riga: 2, colonna: 3)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 4) Cella(riga: 1, colonna: 5)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 4) Cella(riga: 1, colonna: 3)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 5) Cella(riga: 1, colonna: 6)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("2") is not equal to ("3") - Cella(riga: 1, colonna: 6) Cella(riga: 1, colonna: 7)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 6) Cella(riga: 1, colonna: 5)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("1") is not equal to ("2") - Cella(riga: 1, colonna: 6) Cella(riga: 2, colonna: 6)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("2") is not equal to ("3") - Cella(riga: 1, colonna: 7) Cella(riga: 1, colonna: 8)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("2") is not equal to ("3") - Cella(riga: 1, colonna: 7) Cella(riga: 1, colonna: 6)
+Tests/MotoreTest/MeteoTest.swift:97: error: -[MotoreTest.MeteoTest test_03_4_11_1_la_pioggia_allunga_gli_scatti_fuori_dalle_strade_battute] : XCTAssertEqual failed: ("2") is not equal to ("3") - Cella(riga: 1, colonna: 7) Cella(riga: 2, colonna: 7)
+Tests/MotoreTest
+
+Executed 5 tests, with 382 failures (0 unexpected) in 0.763 (0.765) seconds

@@ -1,0 +1,16 @@
+mutazione in Codice/Sources/Motore/MotoreCampagna.swift:
+  tolto: nuovo.gruppi[idGruppo]!.turniMarciaForzata += 1
+  messo: nuovo.gruppi[idGruppo]!.turniMarciaForzata += 0
+prove: swift test --filter 'MarciaForzataTest'
+uscita: 1
+
+Tests/MotoreTest/MarciaForzataTest.swift:65: error: -[MotoreTest.MarciaForzataTest test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Tests/MotoreTest/MarciaForzataTest.swift:65: error: -[MotoreTest.MarciaForzataTest test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto] : XCTAssertEqual failed: ("0") is not equal to ("2")
+Tests/MotoreTest/MarciaForzataTest.swift:68: error: -[MotoreTest.MarciaForzataTest test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto] : XCTAssertTrue failed
+Tests/MotoreTest/MarciaForzataTest.swift:70: error: -[MotoreTest.MarciaForzataTest test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.troppoStanco)")
+Tests/MotoreTest/MarciaForzataTest.swift:71: error: -[MotoreTest.MarciaForzataTest test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto] : XCTAssertTrue failed - la casella lo dice
+Tests/MotoreTest/MarciaForzataTest.swift:76: error: -[MotoreTest.MarciaForzataTest test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto] : XCTAssertEqual failed: ("0") is not equal to ("2")
+Tests/MotoreTest/MarciaForzataTest.swift:78: error: -[MotoreTest.MarciaForzataTest test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto] : XCTAssertNil failed: "nonEStanco" - riposo(gruppo: gruppo-1)
+error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest MotoreTest.MarciaForzataTest/test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto,MotoreTest.MarciaForzataTest/test_01_5_7_la_stanchezza_pesa_in_battaglia_meno_della_privazione,MotoreTest.MarciaForzataTest/test_l_ufficiale_forza_la_marcia_per_soccorrere_e_poi_riposa,MotoreTest.MarciaForzataTest/test_non_si_forza_uno_scatto_di_una_giornata_ne_in_una_campagna_nata_prima .build/out/Products/Debug/MotoreTest.xctest' exited with unexpected signal code 5
+
+Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds

@@ -1,46 +1,46 @@
 # I traguardi dei cantieri
 
-Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `e623db3`, del 2026-12-31 15:44:53).
+Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `fae525a`, del 2026-12-31 19:18:05).
 
 | cantiere | traguardo | fascia | vale | esito |
 |---|---|---|---|---|
 | 1 | nessun_invariante_violato | al più 0 | 0 | raggiunto |
-| 1 | prese_senza_battaglia | al più 49 | 12 | raggiunto |
-| 1 | sciame_di_gruppi_piccoli_metodico | al più 20 | 4 | raggiunto |
+| 1 | prese_senza_battaglia | al più 49 | 13 | raggiunto |
+| 1 | sciame_di_gruppi_piccoli_metodico | al più 20 | 4,5 | raggiunto |
 | 1 | sciame_di_gruppi_piccoli_diretto | al più 20 | 0 | raggiunto |
 | 1 | specchio_dai_due_capi | al più 33.3 | 32 | raggiunto |
-| 1 | freno_alla_crescita_del_metodico | al più 1.99 | 1,57 | raggiunto |
-| 6 | le_notizie_contano | almeno 10 | 7,7 | da raggiungere |
-| 9 | chi_gioca_male_perde | da 20 a 50 | 55,3 | da raggiungere |
-| 2 | rapporto_di_forze_sul_fronte | al più 1.99 | 0,7 | raggiunto |
-| 2 | freno_alla_crescita_di_chi_combatte | al più 135 | 122 | raggiunto |
+| 1 | freno_alla_crescita_del_metodico | al più 1.99 | 1,72 | raggiunto |
+| 6 | le_notizie_contano | almeno 10 | 4,8 | da raggiungere |
+| 9 | chi_gioca_male_perde | da 20 a 50 | 45 | RIFIUTATO: dichiarato da raggiungere, ma è dentro la fascia |
+| 2 | rapporto_di_forze_sul_fronte | al più 1.99 | 0,66 | raggiunto |
+| 2 | freno_alla_crescita_di_chi_combatte | al più 135 | 134,5 | raggiunto |
 | 6 | chi_difende_viene_attaccato | al più 50 | 80 | da raggiungere |
-| 5 | la_guardia_paga | almeno 0 | -12,9 | da raggiungere |
-| 9 | l_anno_non_finisce_presto | almeno 30 | 21 | da raggiungere |
-| 2 | chi_gioca_bene_vince_il_giusto | da 50 a 75 | 64,5 | raggiunto |
-| 2 | chi_gioca_bene_perde_qualcosa | da 10 a 25 | 21,8 | raggiunto |
-| 2 | chi_gioca_male_vince_poco | da 20 a 50 | 43,1 | raggiunto |
-| 3 | chi_aspetta_combatte | al più 49.9 | 0,2 | raggiunto |
-| 3 | l_attendista_non_arriva_all_inverno | al più 19.9 | 9,5 | raggiunto |
-| 5 | il_quartier_generale_si_riprende | almeno 20 | 0 | da raggiungere |
+| 5 | la_guardia_paga | almeno 0 | -8,2 | da raggiungere |
+| 9 | l_anno_non_finisce_presto | almeno 30 | 20 | da raggiungere |
+| 2 | chi_gioca_bene_vince_il_giusto | da 50 a 75 | 64,6 | raggiunto |
+| 2 | chi_gioca_bene_perde_qualcosa | da 10 a 25 | 24,8 | raggiunto |
+| 2 | chi_gioca_male_vince_poco | da 20 a 50 | 50 | raggiunto |
+| 3 | chi_aspetta_combatte | al più 49.9 | 3,7 | raggiunto |
+| 3 | l_attendista_non_arriva_all_inverno | al più 19.9 | 15,7 | raggiunto |
+| 5 | il_quartier_generale_si_riprende | almeno 20 | 1,3 | da raggiungere |
 | 6 | a_condotta_pari_qualcosa_si_decide | al più 80 | 88 | da raggiungere |
-| 3 | due_fronti_nello_stesso_anno | almeno 30 | 39,7 | raggiunto |
-| 9 | giornate_di_guerra | almeno 45 | 39 | da raggiungere |
-| 2 | la_difficolta_ordina_chi_gioca_bene | almeno 5 | 5,6 | raggiunto |
-| 2 | la_difficolta_ordina_chi_gioca_bene_in_alto | almeno 5 | 9,6 | raggiunto |
-| 2 | la_difficolta_ordina_chi_gioca_male | almeno 10 | 31,7 | raggiunto |
-| 2 | le_fasce_al_livello_facile | da 60 a 85 | 69,7 | raggiunto |
-| 2 | le_fasce_al_livello_difficile | da 40 a 65 | 54,5 | raggiunto |
-| 2 | chi_gioca_bene_vince_il_regno | almeno 60 | 90,5 | raggiunto |
-| 2 | chi_gioca_male_non_vince_il_regno | al più 50 | 27 | raggiunto |
-| 5 | difendere_un_territorio_paga | almeno 0 | -4 | da raggiungere |
-| 2 | chi_cerca_la_battaglia_combatte_ogni_anno | al più 10 | 8,5 | raggiunto |
-| 3 | senza_provviste_si_perde_di_piu | almeno 10 | 18,4 | raggiunto |
-| 3 | chi_manovra_perde_qualcosa | da 10 a 25 | 23,1 | raggiunto |
+| 3 | due_fronti_nello_stesso_anno | almeno 30 | 57,2 | raggiunto |
+| 9 | giornate_di_guerra | almeno 45 | 45 | RIFIUTATO: dichiarato da raggiungere, ma è dentro la fascia |
+| 2 | la_difficolta_ordina_chi_gioca_bene | almeno 5 | 9,3 | raggiunto |
+| 2 | la_difficolta_ordina_chi_gioca_bene_in_alto | almeno 5 | 4,5 | RIFIUTATO: dichiarato raggiunto, ma fuori dalla fascia |
+| 2 | la_difficolta_ordina_chi_gioca_male | almeno 10 | 29,9 | raggiunto |
+| 2 | le_fasce_al_livello_facile | da 60 a 85 | 72,9 | raggiunto |
+| 2 | le_fasce_al_livello_difficile | da 40 a 65 | 59,1 | raggiunto |
+| 2 | chi_gioca_bene_vince_il_regno | almeno 60 | 89,5 | raggiunto |
+| 2 | chi_gioca_male_non_vince_il_regno | al più 50 | 44,5 | raggiunto |
+| 5 | difendere_un_territorio_paga | almeno 0 | -6 | da raggiungere |
+| 2 | chi_cerca_la_battaglia_combatte_ogni_anno | al più 10 | 4,3 | raggiunto |
+| 3 | senza_provviste_si_perde_di_piu | almeno 10 | 18,1 | raggiunto |
+| 3 | chi_manovra_perde_qualcosa | da 10 a 25 | 20 | raggiunto |
 | 2 | l_anno_dopo_l_esercito_perduto_si_combatte | al più 1 | 0 | raggiunto |
 | 3 | lo_stratega_non_va_avanti_e_indietro | al più 1 | 0,1 | raggiunto |
-| 3 | la_difesa_vinta_si_chiude | al più 10 | 0 | raggiunto |
-| 3 | le_scorte_servono_a_chi_sbaglia | almeno 3 | 7,6 | raggiunto |
+| 3 | la_difesa_vinta_si_chiude | al più 10 | 0,5 | raggiunto |
+| 3 | le_scorte_servono_a_chi_sbaglia | almeno 3 | 2,9 | RIFIUTATO: dichiarato raggiunto, ma fuori dalla fascia |
 
 **nessun_invariante_violato** — In nessun anno di nessun profilo la sonda degli invarianti trova una violazione.
 

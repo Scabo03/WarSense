@@ -1,0 +1,10 @@
+mutazione in Codice/Sources/Motore/MotoreCampagna.swift:
+  tolto: guard stato.gruppi[idGruppo]!.turniMarciaForzata < tetto else { return .nonValido(.troppoStanco) }
+  messo: _ = tetto
+prove: swift test --filter 'MarciaForzataTest'
+uscita: 1
+
+Tests/MotoreTest/MarciaForzataTest.swift:68: error: -[MotoreTest.MarciaForzataTest test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto] : XCTAssertTrue failed
+Tests/MotoreTest/MarciaForzataTest.swift:70: error: -[MotoreTest.MarciaForzataTest test_01_5_6_4_la_marcia_forzata_arriva_oggi_e_stanca_fino_al_tetto] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.troppoStanco)")
+
+Executed 4 tests, with 2 failures (0 unexpected) in 0.103 (0.104) seconds

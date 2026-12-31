@@ -104,12 +104,12 @@
   },
   {
    "identificatore": "chi_gioca_male_perde",
-   "cantiere": 9,
-   "descrizione": "Fascia di riferimento, chi gioca male: il principiante perde fra il 20 e il 50 % delle campagne (ne perdeva il 2,6 prima del cantiere 1, il 26,7 dopo, il 51,1 col mondo). Con l'incarico 39 ne perde il 54,4: respinge più di un contrattacco su due (54,2 %, era il 23,9), ma apre comunque un fronte l'anno in cui ha le sole reclute (il 28,8 % dei suoi anni) e prosegue anche senza viveri. Nelle quattro corse di prova dei viveri è rimasto fra il 54,4 e il 56,5. Prossima sessione del cantiere 3. Con l'incarico 40 il 55,3. Che cosa lo fa perdere è misurato (RDA-236): apre con le sole reclute, tredici punti; prosegue senza viveri, cinque; non compra scorte, che gliene toglierebbero 7,6. L'esercito annientato in una battaglia, da cui il giro comincia, è materia del cantiere 9.",
+   "cantiere": 3,
+   "descrizione": "Fascia di riferimento, chi gioca male: il principiante perde fra il 20 e il 50 % delle campagne (ne perdeva il 2,6 prima del cantiere 1, il 26,7 dopo, il 51,1 col mondo). Con l'incarico 39 ne perde il 54,4: respinge più di un contrattacco su due (54,2 %, era il 23,9), ma apre comunque un fronte l'anno in cui ha le sole reclute (il 28,8 % dei suoi anni) e prosegue anche senza viveri. Nelle quattro corse di prova dei viveri è rimasto fra il 54,4 e il 56,5. Prossima sessione del cantiere 3. Con l'incarico 40 il 55,3. Che cosa lo fa perdere è misurato (RDA-236): apre con le sole reclute, tredici punti; prosegue senza viveri, cinque; non compra scorte, che gliene toglierebbero 7,6. L'esercito annientato in una battaglia, da cui il giro comincia, è materia del cantiere 9. Con l'incarico 41 il 45,0: i feriti che guariscono (RDA-243) rompono il giro che cominciava dall'esercito annientato. RAGGIUNTO, dal cantiere 3 e non dal 9.",
    "grandezza": "profili/principiante/campagne_perse_pct",
    "minimo": 20,
    "massimo": 50,
-   "stato": "da_raggiungere"
+   "stato": "raggiunto"
   },
   {
    "identificatore": "rapporto_di_forze_sul_fronte",
@@ -245,11 +245,11 @@
   },
   {
    "identificatore": "giornate_di_guerra",
-   "cantiere": 9,
-   "descrizione": "Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 39,0. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9.",
+   "cantiere": 3,
+   "descrizione": "Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 39,0. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9. Con l'incarico 41 45: chi perde una battaglia ha più uomini per il fronte dopo. RAGGIUNTO, sul filo.",
    "grandezza": "profili/metodico/giornate_di_guerra_mediana",
    "minimo": 45,
-   "stato": "da_raggiungere"
+   "stato": "raggiunto"
   },
   {
    "identificatore": "la_difficolta_ordina_chi_gioca_bene",
@@ -266,7 +266,7 @@
   {
    "identificatore": "la_difficolta_ordina_chi_gioca_bene_in_alto",
    "cantiere": 2,
-   "descrizione": "Bivio «difficolta», metodico: dalla media alla difficile almeno cinque punti di campagne vinte (63,8 e 49,7).",
+   "descrizione": "Bivio «difficolta», metodico: dalla media alla difficile almeno cinque punti di campagne vinte (63,8 e 49,7). Con l'incarico 41 lo scarto era sceso a 4,5: il livello difficile dà al regno avversario il 145 % dell'entrata (era il 125), e con 300 semi lo scarto è 7,9.",
    "grandezza": [
     "bivi/difficolta/metodico/media/campagne_vinte_pct",
     "bivi/difficolta/metodico/difficile/campagne_vinte_pct"
@@ -411,13 +411,77 @@
   {
    "identificatore": "le_scorte_servono_a_chi_sbaglia",
    "cantiere": 3,
-   "descrizione": "Bivio «scorte», principiante: comprare scorte e derrate gli toglie almeno tre punti di campagne perse (54,5 senza, 46,9 con; RDA-234). È il rimedio che il gioco offre a chi lascia i propri rifornimenti senza pensarci; con un'autonomia di quindici giorni invece di dieci non servirebbero più a nessuno.",
+   "descrizione": "Bivio «scorte», principiante: comprare scorte e derrate gli toglie almeno tre punti di campagne perse (54,5 senza, 46,9 con; RDA-234). È il rimedio che il gioco offre a chi lascia i propri rifornimenti senza pensarci; con un'autonomia di quindici giorni invece di dieci non servirebbero più a nessuno. Con l'incarico 41 il bivio ha 300 semi: con cento lo scarto era 2,9, dentro un errore di due punti; con 300 è 4,0.",
    "grandezza": [
     "bivi/scorte/principiante/non_ne_compra/campagne_perse_pct",
     "bivi/scorte/principiante/le_compra/campagne_perse_pct"
    ],
    "misura": "differenza",
    "minimo": 3,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "nessuna_corsa_ferma_col_caso_acceso",
+   "cantiere": 3,
+   "descrizione": "Col meteo estratto a caso nessuna campagna di nessun profilo si ferma senza potersi concludere (P §9, cantiere 3). La linea di base la sorveglia su 2 400 corse; su mille semi diversi del metodico, provati a parte nell'incarico 41, nessuna.",
+   "grandezza": "tutti_i_profili/campagne_ferme",
+   "massimo": 0,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "forzare_sempre_non_conviene",
+   "cantiere": 3,
+   "descrizione": "Bivio «marcia_forzata», manovriero: chi forza ogni marcia non vince più campagne di chi non la forza mai. La marcia forzata è un'emergenza, non un modo di giocare (RDA-244).",
+   "grandezza": [
+    "bivi/marcia_forzata/manovriero/sempre/campagne_vinte_pct",
+    "bivi/marcia_forzata/manovriero/mai/campagne_vinte_pct"
+   ],
+   "misura": "differenza",
+   "massimo": 0,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "chi_gioca_bene_vince_di_piu",
+   "cantiere": 2,
+   "descrizione": "Il metodico vince almeno dieci punti di campagne più del principiante: le due fasce di riferimento si toccano a 50, e da sole lascerebbero passare un gioco in cui giocare bene non serve (incarico 41).",
+   "grandezza": [
+    "profili/metodico/campagne_vinte_pct",
+    "profili/principiante/campagne_vinte_pct"
+   ],
+   "misura": "differenza",
+   "minimo": 10,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "nessun_ambito_porta_troppo_metodico",
+   "cantiere": 4,
+   "descrizione": "Bivio «acquisizioni», metodico: fra chi non acquisisce nulla e chi acquisisce una sola cosa, qualunque sia, al più dieci punti di campagne vinte (P §9, cantiere 4).",
+   "grandezza": [
+    "bivi/acquisizioni/metodico/nessuna/campagne_vinte_pct",
+    "bivi/acquisizioni/metodico/ferro_ordinario/campagne_vinte_pct",
+    "bivi/acquisizioni/metodico/cavalleria_montata/campagne_vinte_pct",
+    "bivi/acquisizioni/metodico/stazioni_e_staffette/campagne_vinte_pct",
+    "bivi/acquisizioni/metodico/carico_animale/campagne_vinte_pct",
+    "bivi/acquisizioni/metodico/corpo_permanente/campagne_vinte_pct"
+   ],
+   "misura": "scarto",
+   "massimo": 10,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "nessun_ambito_porta_troppo_principiante",
+   "cantiere": 4,
+   "descrizione": "Bivio «acquisizioni», principiante: fra chi non acquisisce nulla e chi acquisisce una sola cosa, qualunque sia, al più dieci punti di campagne vinte (P §9, cantiere 4).",
+   "grandezza": [
+    "bivi/acquisizioni/principiante/nessuna/campagne_vinte_pct",
+    "bivi/acquisizioni/principiante/ferro_ordinario/campagne_vinte_pct",
+    "bivi/acquisizioni/principiante/cavalleria_montata/campagne_vinte_pct",
+    "bivi/acquisizioni/principiante/stazioni_e_staffette/campagne_vinte_pct",
+    "bivi/acquisizioni/principiante/carico_animale/campagne_vinte_pct",
+    "bivi/acquisizioni/principiante/corpo_permanente/campagne_vinte_pct"
+   ],
+   "misura": "scarto",
+   "massimo": 10,
    "stato": "raggiunto"
   }
  ]

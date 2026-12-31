@@ -46,11 +46,13 @@ final class NovitaDellaBuild41InterfacciaTest: XCTestCase {
         return LettoreAccessibilita.ordineDiLettura(radice: schermata.view as Any).map { LettoreAccessibilita.etichetta(di: $0) }
     }
 
-    private func mappa(semeDelMeteo: UInt64? = nil) async throws -> (SchermataMappaCampagna, Ambiente) {
+    private func mappa(semeDelMeteo: UInt64? = nil, pesante: Bool = false) async throws -> (SchermataMappaCampagna, Ambiente) {
         let ambiente = try Ambiente()
         var scenario = ScenarioCampagna(
             mappa: "fronte_guado",
-            gruppiGiocatore: [.init(riga: 6, colonna: 5, composizione: [.init(archetipo: "fanteria_leggera", atomi: 6)])],
+            gruppiGiocatore: [.init(riga: 6, colonna: 5, composizione: pesante
+                ? [.init(archetipo: "fanteria_pesante", atomi: 24), .init(archetipo: "cavalleria_manovrata", atomi: 24)]
+                : [.init(archetipo: "fanteria_leggera", atomi: 6)])],
             gruppiAvversario: [], calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: 30),
             regole: RegoleDiCampagna(giornatePerLaPresa: 3, edizione: RegoleDiCampagna.edizioneCorrente))
         if let semeDelMeteo { scenario = scenario.conIlMeteo(seme: semeDelMeteo) }
@@ -84,7 +86,7 @@ final class NovitaDellaBuild41InterfacciaTest: XCTestCase {
     private func detti(_ ambiente: Ambiente) -> [String] { ambiente.segnali.annunciPronunciati.map(\.testo) }
 
     func test_la_marcia_forzata_arriva_oggi_stanca_e_il_riposo_la_toglie() async throws {
-        let (schermata, ambiente) = try await mappa()
+        let (schermata, ambiente) = try await mappa(pesante: true)
         let partenza = try mio(schermata).posizione
         ambiente.segnali.azzeraAnnunciPronunciati()
         try await scegli("Forza la marcia: arriva oggi dove servirebbero più giorni, e si stanca", su: partenza, schermata)
@@ -131,14 +133,16 @@ final class NovitaDellaBuild41InterfacciaTest: XCTestCase {
         XCTAssertTrue(etichetta(schermata, qui).contains("ancora in agguato"), etichetta(schermata, qui))
     }
 
-    func test_lo_stato_della_mappa_dice_la_pioggia_e_la_previsione() async throws {
+    func test_il_tocco_magico_dice_la_pioggia_e_la_previsione() async throws {
         var previste = 0, piovose = 0
         for seme in UInt64(1)...4 {
-            let (schermata, _) = try await mappa(semeDelMeteo: seme)
+            let (schermata, ambiente) = try await mappa(semeDelMeteo: seme)
             for _ in 0..<12 {
                 let stato = try XCTUnwrap(schermata.statoPerProva)
-                let riga = try XCTUnwrap(lettura(schermata).first { $0.contains("giorno \(stato.giorno)") || $0.contains("Giorno \(stato.giorno)") },
-                                         "manca la riga dello stato in \(lettura(schermata).prefix(6))")
+                // Il tocco magico: lo stato, com'è pronunciato.
+                XCTAssertTrue(schermata.accessibilityPerformMagicTap())
+                try await attendi("lo stato si sente") { self.detti(ambiente).last?.contains("iorno \(stato.giorno)") == true }
+                let riga = try XCTUnwrap(detti(ambiente).last)
                 let meteo = try XCTUnwrap(stato.meteo)
                 let piove = meteo.piove, domani = meteo.domani
                 XCTAssertEqual(riga.contains("Piove."), piove, riga)

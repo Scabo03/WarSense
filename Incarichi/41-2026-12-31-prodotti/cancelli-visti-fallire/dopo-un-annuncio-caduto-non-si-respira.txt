@@ -1,0 +1,10 @@
+mutazione in Codice/Sources/Segnali/CodaAnnunci.swift:
+  tolto: let respiro = riuscito && !caduto ? 0 : Self.respiro
+  messo: let respiro: TimeInterval = 0
+prove: swift test --filter 'CodaAnnunciTest'
+uscita: 1
+
+Tests/SegnaliTest/CodaAnnunciTest.swift:230: error: -[SegnaliTest.CodaAnnunciTest test_l_annuncio_caduto_si_dice_di_nuovo_prima_di_cio_che_lo_segue] : XCTAssertGreaterThan failed: ("0.0") is not greater than ("0.0")
+Tests/SegnaliTest/CodaAnnunciTest.swift:231: error: -[SegnaliTest.CodaAnnunciTest test_l_annuncio_caduto_si_dice_di_nuovo_prima_di_cio_che_lo_segue] : XCTAssertTrue failed
+
+Executed 19 tests, with 2 failures (0 unexpected) in 0.034 (0.035) seconds

@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Motore/MotoreCampagna.swift:
+  tolto: g.nascostoDal.map { $0 < stato.giorno } ?? false
+  messo: g.nascostoDal != nil
+prove: swift test --filter 'QuintaEdizioneTest'
+uscita: 1
+
+Tests/MotoreTest/QuintaEdizioneTest.swift:115: error: -[MotoreTest.QuintaEdizioneTest test_chi_si_apposta_e_nascosto_dalla_giornata_dopo_e_finche_rinnova_l_ordine] : XCTAssertNotNil failed - lo ricorda dov'era: la casella non è confermata, e non è vuota
+Tests/MotoreTest/QuintaEdizioneTest.swift:85: error: -[MotoreTest.QuintaEdizioneTest test_gli_ordini_della_giornata_non_cambiano_cio_su_cui_l_avversario_decide] : XCTAssertEqual failed: ("[Motore.Cella(riga: 3, colonna: 5)]") is not equal to ("[Motore.Cella(riga: 3, colonna: 5), Motore.Cella(riga: 3, colonna: 4)]") - agguato
+Tests/MotoreTest/QuintaEdizioneTest.swift:86: error: -[MotoreTest.QuintaEdizioneTest test_gli_ordini_della_giornata_non_cambiano_cio_su_cui_l_avversario_decide] : XCTAssertEqual failed: ("Optional(Set([Motore.Cella(riga: 3, colonna: 5)]))") is not equal to ("Optional(Set([Motore.Cella(riga: 3, colonna: 5), Motore.Cella(riga: 3, colonna: 4)]))") - agguato
+
+Executed 7 tests, with 3 failures (0 unexpected) in 0.146 (0.147) seconds

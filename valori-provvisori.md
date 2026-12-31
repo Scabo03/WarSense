@@ -359,3 +359,15 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 - **`stratega-campagna.json`, `giornate_fra_due_ripensamenti`** 12: provati 6, 12 e 20 (100 semi), senza differenze nelle vittorie; con 6 resta un giro di sette giornate.
 - **`ufficiali.json`, `tolleranza_perdite`** degli ufficiali dei fronti: 0,25 i prudenti, 0,3 gli intraprendenti, 0,35 gli irruenti (erano 0,4 tutti). Provati 0,3 e 0,25 per tutti, 0,25–0,3–0,4 e 0,3–0,3–0,4.
 - **`regno.json`, `difficolta`**, livello facile: 0,7 (era 0,8). Lo scarto dalla media per chi gioca bene, con 600 semi: 4,4 punti a 0,75 e 5,8 a 0,7, con un errore tipo di 0,9. Con cento semi l'errore è di due punti, e 0,75 pareva bastare.
+
+## Il meteo, i feriti, la marcia forzata e le acquisizioni (incarico 41; RDA-239–245)
+
+Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.py base`; le prove con `Incarichi/40-2026-12-31-prodotti/bilanciamento/prova.py`); le fasce stanno in `Bilanciamento/traguardi.json`.
+
+- **`meteo-campagna.json`**: un solo insieme di probabilità provato. Col meteo il metodico è passato da 63,7 e 24,0 per cento di campagne vinte e perse (60 semi) a 66,1 e 23,4 (200 semi): dentro il rumore.
+- **`feriti-campagna.json`, `quota_dei_perduti`** 0,2. Provati 0,08, 0,12, 0,15, 0,16, 0,17, 0,18, 0,2 e 0,22.
+- **`regno.json`, `difficolta`**, livello difficile: 1,45 (era 1,25). Lo scarto dalla media per chi gioca bene, con 300 semi: 4,5 punti a 1,25, 4,8 a 1,35, 7,9 a 1,45.
+- **`marcia-campagna.json`, `marce_forzate_prima_del_riposo`** 2: è il limite basso di «due o tre turni» (01 §5.6.4). Tre non è stato provato.
+- **`combattimento.json`, `stanchezza`**: 0,94 e 1,06, poi 0,8 e 1,2. Un solo valore provato, scelto fra zero e la privazione.
+- **`regno.json`, `acquisizioni`**: `denaro_per_le_leve` 80 (provati 30, 60, 80, 100 e 140); costi fra 35 e 45 monete più i materiali (provati al doppio, a tre quarti e alla metà); effetti provati in un solo valore, tranne le staffette, provate a una giornata.
+

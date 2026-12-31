@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/Meteo.swift:
+  tolto: case nil: piove = false
+  messo: case nil: piove = tratto < 100
+prove: swift test --filter 'MeteoTest'
+uscita: 1
+
+Tests/MotoreTest/MeteoTest.swift:69: error: -[MotoreTest.MeteoTest test_01_12_2_1_il_tempo_segue_la_previsione_e_il_seme] : XCTAssertFalse failed - piove senza preavviso
+
+Executed 5 tests, with 510 failures (0 unexpected) in 0.760 (0.762) seconds

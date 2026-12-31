@@ -1,0 +1,22 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: if !stato.ha(quale) { acquisite.append(quale) }
+  messo: _ = quale
+prove: swift test --filter 'AcquisizioniTest'
+uscita: 1
+
+Tests/VerificaTest/AcquisizioniTest.swift:122: error: -[VerificaTest.AcquisizioniTest test_il_governo_avversario_acquisisce_nel_suo_ordine_e_si_sente] : XCTAssertGreaterThanOrEqual failed: ("0") is less than ("2")
+Tests/VerificaTest/AcquisizioniTest.swift:124: error: -[VerificaTest.AcquisizioniTest test_il_governo_avversario_acquisisce_nel_suo_ordine_e_si_sente] : XCTAssertEqual failed: ("nil") is not equal to ("Optional([])")
+Tests/VerificaTest/AcquisizioniTest.swift:62: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["ferro_ordinario"])")
+Tests/VerificaTest/AcquisizioniTest.swift:63: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertTrue failed
+Tests/VerificaTest/AcquisizioniTest.swift:66: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoRegno.acquisizioneGiaPresa)")
+Tests/VerificaTest/AcquisizioniTest.swift:67: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["ferro_ordinario"])") - non si perde
+Tests/VerificaTest/AcquisizioniTest.swift:62: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["cavalleria_montata"])")
+Tests/VerificaTest/AcquisizioniTest.swift:67: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["cavalleria_montata"])") - non si perde
+Tests/VerificaTest/AcquisizioniTest.swift:62: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["stazioni_e_staffette"])")
+Tests/VerificaTest/AcquisizioniTest.swift:67: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["stazioni_e_staffette"])") - non si perde
+Tests/VerificaTest/AcquisizioniTest.swift:62: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["carico_animale"])")
+Tests/VerificaTest/AcquisizioniTest.swift:67: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["carico_animale"])") - non si perde
+Tests/VerificaTest/AcquisizioniTest.swift:62: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["corpo_permanente"])")
+Tests/VerificaTest/AcquisizioniTest.swift:67: error: -[VerificaTest.AcquisizioniTest test_si_ordina_una_volta_vale_dalla_primavera_e_resta] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["corpo_permanente"])") - non si perde
+
+Executed 7 tests, with 22 failures (0 unexpected) in 0.200 (0.201) seconds
