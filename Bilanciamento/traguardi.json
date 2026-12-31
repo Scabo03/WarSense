@@ -159,7 +159,7 @@
   {
    "identificatore": "l_anno_non_finisce_presto",
    "cantiere": 9,
-   "descrizione": "La mediana delle giornate delle campagne decise sta sopra 30 per il metodico (era 25; dopo il cantiere 1, 15; col mondo 22; con l'incarico 39 ancora 22). I fronti dell'anno sono più d'uno, ma ciascuno si decide ancora al primo scontro sul quartier generale: i viveri non hanno allungato il fronte di chi attacca e vince. Prossima sessione del cantiere 3. Con l'incarico 40 21,0: fra la prima battaglia e la decisione passano diciassette giornate di mediana, perché il gruppo che perde è annientato (RDA-235). Cantiere 9.",
+   "descrizione": "La mediana delle giornate delle campagne decise sta sopra 30 per il metodico (era 25; dopo il cantiere 1, 15; col mondo 22; con l'incarico 39 ancora 22). I fronti dell'anno sono più d'uno, ma ciascuno si decide ancora al primo scontro sul quartier generale: i viveri non hanno allungato il fronte di chi attacca e vince. Prossima sessione del cantiere 3. Con l'incarico 40 vale 21,0: fra la prima battaglia e la decisione passano diciassette giornate di mediana, perché il gruppo che perde è annientato (RDA-235). Cantiere 9.",
    "grandezza": "profili/metodico/giornate_mediana_delle_decise",
    "minimo": 30,
    "stato": "da_raggiungere"
@@ -246,7 +246,7 @@
   {
    "identificatore": "giornate_di_guerra",
    "cantiere": 9,
-   "descrizione": "Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 41. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9.",
+   "descrizione": "Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 valgono 41. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9.",
    "grandezza": "profili/metodico/giornate_di_guerra_mediana",
    "minimo": 45,
    "stato": "da_raggiungere"
