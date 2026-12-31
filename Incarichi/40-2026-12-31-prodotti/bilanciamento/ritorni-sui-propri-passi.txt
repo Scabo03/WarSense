@@ -1,5 +1,14 @@
-I RITORNI SUI PROPRI PASSI dei gruppi armati avversari, contati sulle tracce (ritorni.py; 40 semi, 5 anni per seme). p39 = codice e valori della build 39; ora = la prima stesura della regola (commit 3e8c935, vietava soltanto lo stesso passo ripetuto); v8 = la regola com'è (dodici giornate fra due ripensamenti).
+I RITORNI SUI PROPRI PASSI dei gruppi armati avversari, contati sulle tracce (ritorni-sui-propri-passi.py; 40 semi, 5 anni per seme). p39 = codice e valori della build 39; ora = la prima stesura della regola (commit 3e8c935, vietava soltanto lo stesso passo ripetuto); v8 = la regola com'è (dodici giornate fra due ripensamenti).
 
+p39-metodico fronti 259, marce 2003, ritorni 356 (17.8%); fronti con almeno due ritorni dello stesso gruppo in dodici giornate 41 (15.8%), con almeno tre 30 (11.6%)
+ora-metodico fronti 264, marce 2180, ritorni 258 (11.8%); fronti con almeno due ritorni dello stesso gruppo in dodici giornate 29 (11.0%), con almeno tre 14 (5.3%)
+v8-metodico fronti 261, marce 2088, ritorni 166 (8.0%); fronti con almeno due ritorni dello stesso gruppo in dodici giornate 1 (0.4%), con almeno tre 0 (0.0%)
+p39-principiante fronti 260, marce 2190, ritorni 194 (8.9%); fronti con almeno due ritorni dello stesso gruppo in dodici giornate 28 (10.8%), con almeno tre 8 (3.1%)
+ora-principiante fronti 266, marce 2661, ritorni 190 (7.1%); fronti con almeno due ritorni dello stesso gruppo in dodici giornate 19 (7.1%), con almeno tre 0 (0.0%)
+v8-principiante fronti 265, marce 2633, ritorni 161 (6.1%); fronti con almeno due ritorni dello stesso gruppo in dodici giornate 8 (3.0%), con almeno tre 0 (0.0%)
+p39-difende_e_basta fronti 200, marce 7976, ritorni 1520 (19.1%); fronti con almeno due ritorni dello stesso gruppo in dodici giornate 128 (64.0%), con almeno tre 0 (0.0%)
+ora-difende_e_basta fronti 200, marce 7976, ritorni 1520 (19.1%); fronti con almeno due ritorni dello stesso gruppo in dodici giornate 128 (64.0%), con almeno tre 0 (0.0%)
+v8-difende_e_basta fronti 200, marce 7968, ritorni 776 (9.7%); fronti con almeno due ritorni dello stesso gruppo in dodici giornate 0 (0.0%), con almeno tre 0 (0.0%)
 
 L'INTERVALLO fra due ripensamenti (prova.py, 100 semi; null = nessuna regola)
 == gnull stratega-campagna.json:giornate_fra_due_ripensamenti=null | corse.corse=600,righe=5141,anni_con_violazioni=0,corse_ferme=0,errori=0  12s

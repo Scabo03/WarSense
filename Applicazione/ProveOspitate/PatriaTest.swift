@@ -571,7 +571,7 @@ final class PatriaTest: XCTestCase {
         let scelta = try XCTUnwrap(avvio.presentedViewController as? PannelloAzioni)
         XCTAssertEqual(scelta.titolo, "Con quale difficoltà?")
         XCTAssertEqual(scelta.voci.map(\.titolo), [
-            "Difficoltà facile: il regno avversario riceve 75 centesimi della rendita dei suoi territori",
+            "Difficoltà facile: il regno avversario riceve 70 centesimi della rendita dei suoi territori",
             "Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori",
             "Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori",
             "Chiudi il pannello"])

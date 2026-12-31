@@ -493,7 +493,7 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertEqual(fabbrica.avversari.ufficialeDellaRiserva, "karsa")
         XCTAssertEqual(fabbrica.difficolta.map(\.identificatore), ["facile", "media", "difficile"])
         XCTAssertEqual(fabbrica.difficoltaDiRiferimento, "media")
-        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "facile"), Scalato(millesimi: 750))
+        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "facile"), Scalato(millesimi: 700))
         XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "media"), .uno, "il livello di riferimento è la parità")
         XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "difficile"), Scalato(millesimi: 1250))
         XCTAssertEqual(fabbrica.quotaEntrata(alLivello: nil), .uno, "senza livello vale la quota dei valori")

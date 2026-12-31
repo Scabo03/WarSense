@@ -472,13 +472,13 @@ final class MondoNellInterfacciaTest: XCTestCase {
         try await attendi("arriva l'inverno") { self.lettura(schermata).contains("Anno 1, inverno, schermata 1 di 4") }
         // Al livello facile il regno avversario riceve otto decimi della rendita dei suoi territori.
         let avversario = await schermata.partitaPerProva.stato.regnoAvversario
-        XCTAssertEqual(avversario?.regno.entrataDellAnno[.denaro], 210)
+        XCTAssertEqual(avversario?.regno.entrataDellAnno[.denaro], 196)
         try premi("Cambia la difficoltà", in: schermata)
         try await attendi("si apre la scelta") { schermata.presentedViewController is PannelloAzioni }
         let pannello = try XCTUnwrap(schermata.presentedViewController as? PannelloAzioni)
         XCTAssertEqual(pannello.titolo, "Con quale difficoltà?")
         XCTAssertEqual(pannello.voci.map(\.titolo), [
-            "Difficoltà facile: il regno avversario riceve 75 centesimi della rendita dei suoi territori",
+            "Difficoltà facile: il regno avversario riceve 70 centesimi della rendita dei suoi territori",
             "Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori",
             "Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori",
             "Chiudi il pannello"])
@@ -490,7 +490,7 @@ final class MondoNellInterfacciaTest: XCTestCase {
         try await attendi("la riga della patria cambia") { self.lettura(schermata).contains("Difficoltà difficile") }
         let cambiato = await schermata.partitaPerProva.stato
         XCTAssertEqual(cambiato.difficolta, "difficile")
-        XCTAssertEqual(cambiato.regnoAvversario?.regno.entrataDellAnno[.denaro], 210, "l'entrata di quest'inverno è già arrivata")
+        XCTAssertEqual(cambiato.regnoAvversario?.regno.entrataDellAnno[.denaro], 196, "l'entrata di quest'inverno è già arrivata")
         // La ripresa dal giornale ritrova il livello.
         let ripreso = await (try PartitaRegno(riprendi: ambiente)).stato
         XCTAssertEqual(ripreso.difficolta, "difficile")

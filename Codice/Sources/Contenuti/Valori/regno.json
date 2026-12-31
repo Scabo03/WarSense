@@ -15,7 +15,7 @@
  "nomi_per_l_avversario": 6,
  "mondo": { "fronti_aperti_massimi": 3, "scarto_massimo_fra_i_fronti": 14, "avviso_dello_scarto": 3 },
  "difficolta": [
-  { "identificatore": "facile", "quota_entrata": 0.75 },
+  { "identificatore": "facile", "quota_entrata": 0.7 },
   { "identificatore": "media", "quota_entrata": 1 },
   { "identificatore": "difficile", "quota_entrata": 1.25 }
  ],

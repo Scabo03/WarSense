@@ -358,4 +358,4 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 - **`stratega-campagna.json`, `corpo_minimo_sulla_guardia`** 2: un solo valore provato.
 - **`stratega-campagna.json`, `giornate_fra_due_ripensamenti`** 12: provati 6, 12 e 20 (100 semi), senza differenze nelle vittorie; con 6 resta un giro di sette giornate.
 - **`ufficiali.json`, `tolleranza_perdite`** degli ufficiali dei fronti: 0,25 i prudenti, 0,3 gli intraprendenti, 0,35 gli irruenti (erano 0,4 tutti). Provati 0,3 e 0,25 per tutti, 0,25–0,3–0,4 e 0,3–0,3–0,4.
-- **`regno.json`, `difficolta`**, livello facile: 0,75 (era 0,8). Provati 0,7 e 0,65: lo scarto dalla media, per chi gioca bene, è 5,1 e 7,7 punti; con 0,75 è 5,3.
+- **`regno.json`, `difficolta`**, livello facile: 0,7 (era 0,8). Lo scarto dalla media per chi gioca bene, con 600 semi: 4,4 punti a 0,75 e 5,8 a 0,7, con un errore tipo di 0,9. Con cento semi l'errore è di due punti, e 0,75 pareva bastare.
