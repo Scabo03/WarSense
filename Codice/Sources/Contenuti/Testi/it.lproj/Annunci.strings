@@ -802,13 +802,13 @@
 "regno.feriti_nel_gruppo.femminile" = "%1$@ ritrova i suoi feriti guariti: %2$@";
 "regno.feriti_nel_gruppo.maschile_plurale" = "%1$@ ritrovano i loro feriti guariti: %2$@";
 "regno.feriti_nel_gruppo.femminile_plurale" = "%1$@ ritrovano i loro feriti guariti: %2$@";
-"regno.feriti_guariti.maschile" = "Dei feriti di %1$@ guariscono %2$@";
+"regno.feriti_guariti.maschile" = "Feriti di %1$@ guariti: %2$@";
 "regno.feriti_accolti.maschile" = "%1$@ li accoglie";
-"regno.feriti_guariti.femminile" = "Dei feriti di %1$@ guariscono %2$@";
+"regno.feriti_guariti.femminile" = "Feriti di %1$@ guariti: %2$@";
 "regno.feriti_accolti.femminile" = "%1$@ li accoglie";
-"regno.feriti_guariti.maschile_plurale" = "Dei feriti di %1$@ guariscono %2$@";
+"regno.feriti_guariti.maschile_plurale" = "Feriti di %1$@ guariti: %2$@";
 "regno.feriti_accolti.maschile_plurale" = "%1$@ li accolgono";
-"regno.feriti_guariti.femminile_plurale" = "Dei feriti di %1$@ guariscono %2$@";
+"regno.feriti_guariti.femminile_plurale" = "Feriti di %1$@ guariti: %2$@";
 "regno.feriti_accolti.femminile_plurale" = "%1$@ li accolgono";
 "regno.feriti_ricomposti.maschile" = "%1$@, distrutto sul fronte, si ricompone con chi ne torna: %2$@";
 "regno.feriti_ricomposti.femminile" = "%1$@, distrutta sul fronte, si ricompone con chi ne torna: %2$@";

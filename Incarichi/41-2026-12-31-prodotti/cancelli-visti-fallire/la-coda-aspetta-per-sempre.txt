@@ -1,0 +1,18 @@
+mutazione in Codice/Sources/Segnali/CodaAnnunci.swift:
+  tolto: guard turno == atteso, let testo = inCorso, !aspettaDiUscire else { return nil }
+  messo: guard false, turno == atteso, let testo = inCorso, !aspettaDiUscire else { return nil }
+prove: swift test --filter 'CodaAnnunciTest'
+uscita: 1
+
+Tests/SegnaliTest/CodaAnnunciTest.swift:338: error: -[SegnaliTest.CodaAnnunciTest test_chi_e_tagliato_appena_cominciato_si_dice_di_nuovo_al_piu_due_volte] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Giornata conclusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:342: error: -[SegnaliTest.CodaAnnunciTest test_chi_e_tagliato_appena_cominciato_si_dice_di_nuovo_al_piu_due_volte] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Nuova stagione: estate")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:352: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_mai_concluso_si_da_per_finito] : XCTAssertNil failed: "stato"
+Tests/SegnaliTest/CodaAnnunciTest.swift:353: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_mai_concluso_si_da_per_finito] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Giornata conclusa")") - il seguente esce subito
+Tests/SegnaliTest/CodaAnnunciTest.swift:355: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_mai_concluso_si_da_per_finito] : XCTAssertEqual failed: ("Optional("stato")") is not equal to ("Optional("Giornata conclusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:302: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_tagliato_senza_notifica_non_ferma_la_coda] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Corvo presidia")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:303: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_tagliato_senza_notifica_non_ferma_la_coda] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(0.0)")
+Tests/SegnaliTest/CodaAnnunciTest.swift:306: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_tagliato_senza_notifica_non_ferma_la_coda] : XCTAssertNil failed: "Uscita(annuncio: "stato", dopo: 0.5)"
+Tests/SegnaliTest/CodaAnnunciTest.swift:307: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_tagliato_senza_notifica_non_ferma_la_coda] : XCTAssertEqual failed: ("Optional("stato")") is not equal to ("Optional("Corvo presidia")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:308: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_tagliato_senza_notifica_non_ferma_la_coda] : XCTAssertEqual failed: ("Optional("Corvo presidia")") is not equal to ("Optional("Giornata conclusa")")
+
+Executed 24 tests, with 11 failures (0 unexpected) in 0.086 (0.088) seconds

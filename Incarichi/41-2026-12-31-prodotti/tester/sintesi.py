@@ -60,7 +60,7 @@ NOVITA = [
     ("agguato: ancora in agguato", r"[^|«»]*ancora in agguato[^|«»]*"),
     ("agguato: una formazione avversaria si è nascosta", r"[^|«»]*si è nascosta: non la vedi più[^|«»]*"),
     ("feriti: ritrovati dal proprio gruppo", r"[^|«»]*feriti guariti[^|«»]*"),
-    ("feriti: accolti da un'altra formazione", r"[^|«»]*Dei feriti di[^|«»]*"),
+    ("feriti: accolti da un'altra formazione", r"[^|«»]*(?:Dei f|F)eriti di[^|«»]*"),
     ("feriti: un gruppo distrutto si ricompone", r"[^|«»]*si ricompon[^|«»]*"),
     ("acquisizioni: la voce dell'inverno", r"[^|«»]*Vale dalla primavera e per sempre[^|«»]*"),
     ("acquisizioni: compiuta", r"[^|«»]*Acquisizione compiuta[^|«»]*"),

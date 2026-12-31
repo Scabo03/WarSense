@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: diChiSiChiama: valori.giornateDiViaggio(con: stato.acquisizioni) ?? 0
+  messo: diChiSiChiama: valori.giornateDiViaggio ?? 0
+prove: swift test --filter 'MondoDelRegnoTest'
+uscita: 1
+
+Tests/MotoreTest/MondoDelRegnoTest.swift:409: error: -[MotoreTest.MondoDelRegnoTest test_progetto_5_2_il_governo_contrattacca_il_territorio_perduto_per_ultimo_se_la_riserva_basta] : XCTAssertTrue failed
+
+Executed 19 tests, with 1 failure (0 unexpected) in 0.391 (0.393) seconds

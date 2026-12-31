@@ -12,4 +12,4 @@ Tests/SegnaliTest/CodaAnnunciTest.swift:248: error: -[SegnaliTest.CodaAnnunciTes
 Tests/SegnaliTest/CodaAnnunciTest.swift:250: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_che_cade_sempre_non_ferma_la_coda] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("secondo")")
 Tests/SegnaliTest/CodaAnnunciTest.swift:251: error: -[SegnaliTest.CodaAnnunciTest test_un_annuncio_che_cade_sempre_non_ferma_la_coda] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("secondo")")
 
-Executed 19 tests, with 7 failures (0 unexpected) in 0.033 (0.035) seconds
+Executed 24 tests, with 7 failures (0 unexpected) in 0.081 (0.082) seconds

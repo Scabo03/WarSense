@@ -50,7 +50,7 @@ final class CioCheSiSenteDallaBuild41Test: XCTestCase {
         XCTAssertEqual(traduttore.rientro(.init(unita: "lince", composizione: feriti, accoltaDa: nil, feriti: true)),
                        "Lince, distrutta sul fronte, si ricompone con chi ne torna: 3 atomi di fanteria pesante")
         XCTAssertEqual(traduttore.rientro(.init(unita: "falco", composizione: feriti, accoltaDa: "lupo", feriti: true)),
-                       "Dei feriti di Falco guariscono 3 atomi di fanteria pesante, e Lupo li accoglie")
+                       "Feriti di Falco guariti: 3 atomi di fanteria pesante, e Lupo li accoglie")
     }
 
     /// S38g: due leve dello stesso reparto sono un totale, in patria e d'inverno; restano due se il lavoro ordinato
