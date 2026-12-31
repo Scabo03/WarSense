@@ -255,6 +255,16 @@ public struct Gruppo: Hashable, Codable, Sendable {
     /// avversari delle campagne della quarta edizione; nullo per tutti gli altri, e allora omesso dalla codifica e
     /// dall'impronta. Una battaglia lo cancella.
     public var ultimoPasso: UltimoPasso?
+    /// DA QUANDO IL GRUPPO È NASCOSTO (progetto d'insieme §7.4; incarico 41; RDA-239): la giornata del primo ordine
+    /// d'agguato della fila in corso. L'altra parte non lo vede dalla giornata DOPO, finché l'ordine si rinnova:
+    /// nella giornata in cui lo dà decide ancora su ciò che vedeva all'apertura. Si perde all'apertura che segue
+    /// una giornata senza l'ordine, con una marcia compiuta e con una battaglia. Nullo per chi non è in agguato e
+    /// nelle campagne nate prima della quinta edizione, e allora omesso dalla codifica e dall'impronta.
+    public var nascostoDal: Int?
+    /// LA GIORNATA IN CUI IL GRUPPO SI È STACCATO da un altro (01 §5.6.0.2; progetto d'insieme §7.4; incarico 41):
+    /// quel giorno l'altra parte, che decide su ciò che vedeva all'apertura, non sa ancora che esiste. Si perde
+    /// con l'apertura seguente; nullo per ogni altro gruppo, e allora omesso.
+    public var distaccatoIl: Int?
 
     /// La casella lasciata con l'ultima marcia compiuta, la giornata in cui la marcia si è compiuta, e la giornata
     /// dell'ultimo RIPENSAMENTO: la marcia che riportò il gruppo dove stava prima della precedente. Il ripensamento
@@ -311,6 +321,9 @@ public struct Gruppo: Hashable, Codable, Sendable {
     public var statoDichiarato: StatoGruppo {
         if let marcia { return .inMarcia(giorniMancanti: marcia.giorniMancanti) }
         if ordineImboscata { return .inAgguato }
+        // Chi ieri era in agguato e oggi attende un ordine è ancora nascosto (incarico 41): chi ascolta deve
+        // saperlo prima di scegliere, perché un ordine diverso lo rivela.
+        if !azioneSpesa, nascostoDal != nil { return .inAttesaNascosto }
         return azioneSpesa ? .haAgito : .inAttesa
     }
 
@@ -475,6 +488,9 @@ public enum StatoGruppo: Hashable, Codable, Sendable {
     /// unità rende esistente nel gioco senza ampliarlo. Va dichiarato perché non è
     /// deducibile dal fatto che il gruppo sia fermo.
     case inAgguato
+    /// Gruppo che attende un ordine ed è ANCORA NASCOSTO, perché ieri era in agguato (progetto d'insieme §7.4;
+    /// incarico 41): lo resta se rinnova l'agguato, e un ordine diverso lo rivela dalla giornata seguente.
+    case inAttesaNascosto
 
     /// La chiave del termine chiuso (00 §14.1): il traduttore vi risolve la frase.
     public var chiaveTesto: String {
@@ -483,6 +499,7 @@ public enum StatoGruppo: Hashable, Codable, Sendable {
         case .haAgito: return "gruppo.ha_agito"
         case .inMarcia: return "gruppo.in_marcia"
         case .inAgguato: return "gruppo.in_agguato"
+        case .inAttesaNascosto: return "gruppo.in_attesa_nascosto"
         }
     }
 
@@ -490,7 +507,7 @@ public enum StatoGruppo: Hashable, Codable, Sendable {
     /// che con il valore associato non si sintetizza, per le prove che pretendono
     /// che OGNI stato abbia il proprio termine (`TraduttoreCampagnaTest`).
     public static let casiDiRiferimento: [StatoGruppo] = [
-        .inAttesa, .haAgito, .inMarcia(giorniMancanti: 1), .inAgguato,
+        .inAttesa, .haAgito, .inMarcia(giorniMancanti: 1), .inAgguato, .inAttesaNascosto,
     ]
 }
 
@@ -560,6 +577,10 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
     /// su una casella non osservata non entra mai nel registro, o il registro darebbe al
     /// giocatore informazione che la sua conoscenza non gli ha dato.
     case formazioneAvversariaAvvistata(casella: Cella)
+    /// Una formazione avversaria che il giocatore vedeva SI È NASCOSTA dov'era (progetto d'insieme §7.4; incarico
+    /// 41): si è messa in agguato, e la mappa non la mostra più. Chi guarda vede il segno sparire da una casella
+    /// che osserva, senza che nessuno se ne sia andato; chi ascolta lo sente dire. Soltanto dalla quinta edizione.
+    case formazioneAvversariaNascosta(casella: Cella)
     /// Una MOSSA AVVERSARIA OSSERVATA, col suo senso (01 §14.5; progetto d'insieme §5.4; incarico 39): la
     /// formazione armata che il giocatore ha visto uscire dal proprio quartier generale, tornarvi, marciare
     /// sul suo o allontanarsene, e dov'è ora — o che non è più in vista —, con l'ufficiale che comanda il
@@ -653,6 +674,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         .viveri(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), fatto: .finiti, giorni: 0),
         .viveri(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), fatto: .raccolti, giorni: 3),
         .formazioneAvversariaAvvistata(casella: Cella(riga: 1, colonna: 1)),
+        .formazioneAvversariaNascosta(casella: Cella(riga: 1, colonna: 1)),
         .esploratoriPerduti(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
         .esploratoriNotati(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
         .formazioneSabotata(casella: Cella(riga: 1, colonna: 1)),
@@ -685,6 +707,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .rifornimentoRipreso: return "registro.rifornimento_ripreso"
         case .viveri(_, _, let fatto, _): return "registro.viveri." + fatto.rawValue
         case .formazioneAvversariaAvvistata: return "registro.formazione_avvistata"
+        case .formazioneAvversariaNascosta: return "registro.formazione_nascosta"
         case .mossaAvversariaOsservata(let mossa):
             // Una frase intera per ciascun senso, e un'altra quando il fronte ha un ufficiale da nominare.
             return "registro.mossa_" + mossa.chiave + (mossa.ufficiale == nil ? "" : "_ufficiale")
@@ -720,6 +743,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .rifornimentoRipreso(_, let casella): return casella
         case .viveri(_, let casella, _, _): return casella
         case .formazioneAvversariaAvvistata(let casella): return casella
+        case .formazioneAvversariaNascosta(let casella): return casella
         case .mossaAvversariaOsservata(let mossa): return mossa.luogo
         case .esploratoriPerduti(_, let casella): return casella
         case .esploratoriNotati(_, let casella): return casella
@@ -996,6 +1020,24 @@ public struct RicordoDiFormazione: Hashable, Codable, Sendable {
     }
 }
 
+/// UNA FORMAZIONE DEL GIOCATORE COM'ERA ALL'APERTURA della giornata (progetto d'insieme §7.4; incarico 41): ciò di
+/// cui l'avversario può avere notizia mentre decide. Che ne abbia davvero lo dicono le regole della conoscenza,
+/// applicate a questa e non allo stato di adesso.
+public struct FormazioneAllApertura: Hashable, Codable, Sendable {
+    public let gruppo: IdGruppo
+    public let casella: Cella
+    public let armata: Bool
+    /// Vero se era già nascosta: in agguato da una giornata precedente.
+    public let nascosta: Bool
+    /// Vero se era senza provviste: chi lo è si vede (RDA-227).
+    public let senzaProvviste: Bool
+
+    public init(gruppo: IdGruppo, casella: Cella, armata: Bool, nascosta: Bool, senzaProvviste: Bool) {
+        self.gruppo = gruppo; self.casella = casella; self.armata = armata
+        self.nascosta = nascosta; self.senzaProvviste = senzaProvviste
+    }
+}
+
 /// Il CALENDARIO che il regno dichiara alla campagna dell'anno (01 §5.9, §5.6.9.1; incarico 30). Il
 /// fronte conserva il proprio calendario in giornate; il calendario dice in quale anno cadono e quante
 /// ne conta ciascuna stagione operativa, sicché la campagna sa da sé quando cambia la stagione e
@@ -1216,6 +1258,12 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     /// Nulli — e allora omessi, come il limite — se il regno non ne ha comprate. Li dà il regno: alla nascita del
     /// fronte con le regole, e a fronte aperto con una riga del giornale, come il limite del calendario.
     public var scorte: Int?
+    /// I GRUPPI DEL GIOCATORE CHE SI SONO RIUNITI OGGI, com'erano all'apertura della giornata (progetto d'insieme
+    /// §7.4; incarico 41; RDA-239). L'avversario muove dopo il giocatore e decide su ciò che vedeva all'apertura:
+    /// la riunione non gliela rivela nessuno, come non gli si rivela chi si è staccato oggi (`distaccatoIl`). Si
+    /// svuota con l'apertura seguente e con una battaglia; nullo — e allora omesso — quando nessuno si è riunito,
+    /// e nelle campagne nate prima della quinta edizione.
+    public var riunitiOggi: [FormazioneAllApertura]?
 
     public init(mappa: MappaCampagna, giorno: Int, gruppi: [IdGruppo: Gruppo],
                 prossimoIdGruppo: Int, prossimoIndiceNome: Int,
@@ -1292,6 +1340,8 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     public var terzaEdizione: Bool { regole?.terzaEdizione == true }
     /// Vero se la campagna è nata con le regole della quarta edizione, o successive (incarico 40).
     public var quartaEdizione: Bool { regole?.quartaEdizione == true }
+    /// Vero se la campagna è nata con le regole della quinta edizione, o successive (incarico 41).
+    public var quintaEdizione: Bool { regole?.quintaEdizione == true }
 
     /// Quanti gruppi ARMATI ha una parte sul fronte: senza, non può più combattere (RDA-164).
     public func gruppiArmati(di parte: Parte) -> Int {

@@ -72,7 +72,7 @@ struct CostruttoreAnnunciCampagna {
     /// due termini sono del vocabolario chiuso semplice.
     func fraseStato(_ stato: StatoGruppo) -> String {
         switch stato {
-        case .inAttesa, .haAgito, .inAgguato: return testi.termine(stato.chiaveTesto).testo
+        case .inAttesa, .haAgito, .inAgguato, .inAttesaNascosto: return testi.termine(stato.chiaveTesto).testo
         case .inMarcia(let giorniMancanti): return testi.frase(stato.chiaveTesto, giorniMancanti).testo
         }
     }

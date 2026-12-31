@@ -221,7 +221,7 @@ public struct TraduttoreEventiCampagna: Sendable {
         // ma NON ha un significato tattile proprio: il tetto dei quindici è chiuso
         // (02 §11.5) e l'elenco dei suoni dedicati (02 §11.7.1) non lo prevede; non se ne
         // conia uno, come per la ripresa del rifornimento. Il fuoco non è rubato.
-        case .formazioneAvversariaAvvistata: return nil
+        case .formazioneAvversariaAvvistata, .formazioneAvversariaNascosta: return nil
         // La mossa avversaria osservata (incarico 39) prende il posto dell'avvistamento e ne segue la regola:
         // si dice a parole, col suo senso, e non ha un significato tattile proprio.
         case .mossaAvversariaOsservata: return nil
@@ -340,6 +340,9 @@ public struct TraduttoreEventiCampagna: Sendable {
             // Il fatto e il luogo, senza nome né volume (02 §6.4.1): «una formazione
             // avversaria, e dove». È la mossa avversaria che il giocatore apprende.
             return testi.frase("campagna.formazione_avvistata", verbosita: verbosita,
+                               casella.riga, casella.colonna)
+        case .formazioneAvversariaNascosta(let casella):
+            return testi.frase("campagna.formazione_nascosta", verbosita: verbosita,
                                casella.riga, casella.colonna)
         case .mossaAvversariaOsservata(let mossa):
             // LA MOSSA COL SUO SENSO (01 §14.5; progetto d'insieme §5.4; incarico 39): una frase intera per
@@ -526,6 +529,7 @@ public struct TraduttoreEventiCampagna: Sendable {
             // soggetto (argomento 1) delle forme accordate, il giorno l'argomento 2 (02 §4.6).
             return testi.frase(chiave, soggetto: soggetto(gruppo), voce.giorno, casella.riga, casella.colonna)
         case .formazioneAvversariaAvvistata(let casella),
+             .formazioneAvversariaNascosta(let casella),
              .formazioneSabotata(let casella),
              .formazioneStudiata(let casella),
              .imboscataScattata(let casella),

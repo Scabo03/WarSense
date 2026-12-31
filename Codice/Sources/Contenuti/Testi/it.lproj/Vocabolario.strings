@@ -36,6 +36,7 @@
 "gruppo.ha_agito" = "ha agito";
 "gruppo.in_marcia" = "in marcia";
 "gruppo.in_agguato" = "in agguato";
+"gruppo.in_attesa_nascosto" = "in attesa, ancora in agguato";
 "gruppo.scatto_disponibile" = "scatto disponibile";
 "rifornimento.senza_provviste_primo" = "senza provviste, primo giorno";
 "rifornimento.senza_provviste_secondo" = "senza provviste, secondo giorno";

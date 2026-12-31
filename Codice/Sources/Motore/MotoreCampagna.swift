@@ -523,7 +523,7 @@ public struct MotoreCampagna: Sendable {
         // se nessuna sua formazione lo osserva e anche se l'occupante vi sta appostato: non deve
         // scoprire la caduta quando è già avvenuta.
         if stato.quartierGeneraleOccupato(su: cella, da: avversa) { return .confermato }
-        let appostatoNascosto = stato.occupante(di: cella, parte: avversa)?.ordineImboscata == true
+        let appostatoNascosto = stato.occupante(di: cella, parte: avversa).map { eNascosto($0, stato: stato) } == true
             && stato.imboscateScoperte[parte]?.contains(cella) != true
         if appostatoNascosto {
             let base = statoDalRicordo(di: cella, per: parte, stato: stato, soglia: soglia)
@@ -569,10 +569,72 @@ public struct MotoreCampagna: Sendable {
     /// stato scoperto (01 §5.11.1); oppure è il gruppo che gli occupa il quartier generale, che sa sempre
     /// (01 §5.18.3.3). È la sola porta da cui una posizione del giocatore arriva all'avversario.
     func notaAllAvversario(_ g: Gruppo, stato: StatoCampagna) -> Bool {
-        let confermata = g.ordineImboscata
-            ? stato.imboscateScoperte[.avversario]?.contains(g.posizione) == true
-            : osservata(g.posizione, da: .avversario, stato: stato)
-        return confermata || stato.quartierGeneraleOccupato(su: g.posizione, da: .giocatore)
+        notaAllAvversario(casella: g.posizione, nascosta: eNascosto(g, stato: stato), stato: stato)
+    }
+
+    private func notaAllAvversario(casella: Cella, nascosta: Bool, stato: StatoCampagna) -> Bool {
+        let confermata = nascosta
+            ? stato.imboscateScoperte[.avversario]?.contains(casella) == true
+            : osservata(casella, da: .avversario, stato: stato)
+        return confermata || stato.quartierGeneraleOccupato(su: casella, da: .giocatore)
+    }
+
+    // MARK: - Chi è nascosto, e la situazione su cui l'avversario decide (progetto d'insieme §7.4; incarico 41)
+
+    /// Vero se il gruppo è NASCOSTO all'altra parte (01 §5.11.1): in agguato da una giornata precedente. Chi vi si
+    /// mette oggi è ancora dov'era per chi decide sulla stessa giornata, e domani non lo è più. Nelle campagne nate
+    /// prima della quinta edizione è nascosto chi ha oggi l'ordine, com'era.
+    public func eNascosto(_ g: Gruppo, stato: StatoCampagna) -> Bool {
+        stato.quintaEdizione ? g.nascostoDal.map { $0 < stato.giorno } ?? false : g.ordineImboscata
+    }
+
+    /// Il gruppo com'è ora, nella forma di ciò che l'avversario ne può sapere.
+    private func comEAdesso(_ g: Gruppo, stato: StatoCampagna) -> FormazioneAllApertura {
+        FormazioneAllApertura(gruppo: g.id, casella: g.posizione, armata: g.categoria.eArmata,
+                              nascosta: eNascosto(g, stato: stato), senzaProvviste: g.privazione > 0)
+    }
+
+    /// LE FORMAZIONI DEL GIOCATORE SU CUI L'AVVERSARIO DECIDE (RDA-239): quelle dell'apertura della giornata. Le
+    /// posizioni non cambiano prima della chiusura; ciò che gli ordini di oggi hanno cambiato — chi si è staccato,
+    /// chi si è riunito — si toglie e si rimette com'era.
+    private func formazioniPerLAvversario(_ stato: StatoCampagna) -> [FormazioneAllApertura] {
+        let riuniti = stato.riunitiOggi ?? []
+        return riuniti + stato.gruppi(di: .giocatore).filter { g in
+            g.distaccatoIl != stato.giorno && !riuniti.contains { $0.gruppo == g.id }
+        }.map { comEAdesso($0, stato: stato) }
+    }
+
+    /// CHI SI NASCONDE E CHI SI MOSTRA, all'apertura della giornata nuova (RDA-239): chi ieri non ha avuto
+    /// l'ordine d'agguato non è più nascosto; chi l'ha avuto lo è da adesso, o lo resta. Una scoperta degli
+    /// esploratori vale finché chi è stato scoperto sta lì nascosto. Al giocatore si dice ciò che la sua mappa
+    /// cambia: la formazione che vedeva e che non vede più, benché nessuno se ne sia andato; quella che
+    /// ricompare. Gli eventi sono suoi soltanto, e soltanto per le caselle che osserva.
+    private func aggiornaChiENascosto(_ stato: inout StatoCampagna, chiuso: Int) -> [EventoCampagna] {
+        guard stato.quintaEdizione else { return [] }
+        var eventi: [EventoCampagna] = []
+        for id in stato.gruppi.keys.sorted() {
+            let g = stato.gruppi[id]!
+            guard let dal = g.nascostoDal else { continue }
+            let eraNascosto = dal < chiuso
+            let scoperto = stato.imboscateScoperte[g.parte.avversaria]?.contains(g.posizione) == true
+            if !g.ordineImboscata { stato.gruppi[id]!.nascostoDal = nil }
+            guard g.parte == .avversario, osservata(g.posizione, da: .giocatore, stato: stato),
+                  !stato.quartierGeneraleOccupato(su: g.posizione, da: .avversario),
+                  stato.battagliaInSospeso(su: g.posizione) == nil else { continue }
+            if !eraNascosto, g.ordineImboscata {
+                eventi.append(.formazioneAvversariaNascosta(casella: g.posizione))
+                annota(.formazioneAvversariaNascosta(casella: g.posizione), in: &stato)
+            } else if eraNascosto, !g.ordineImboscata, !scoperto {
+                eventi.append(.formazioneAvversariaAvvistata(casella: g.posizione))
+                annota(.formazioneAvversariaAvvistata(casella: g.posizione), in: &stato)
+            }
+        }
+        for parte in Parte.allCases {
+            guard let scoperte = stato.imboscateScoperte[parte], !scoperte.isEmpty else { continue }
+            let restano = scoperte.filter { stato.occupante(di: $0, parte: parte.avversaria)?.nascostoDal != nil }
+            stato.imboscateScoperte[parte] = restano.isEmpty ? nil : restano
+        }
+        return eventi
     }
 
     /// LA MEMORIA DELLO STRATEGA (progetto d'insieme §5.3; incarico 37): passo di fine giornata, dentro la
@@ -590,17 +652,23 @@ public struct MotoreCampagna: Sendable {
         var ricordi = stato.ricordiAvversari ?? []
         let viste = soloNota ? [] : caselleOsservate(da: .avversario, stato: stato)
         var noti = Set<IdGruppo>()
-        for g in stato.gruppi(di: .giocatore) where notaAllAvversario(g, stato: stato) {
-            noti.insert(g.id)
-            let ricordo = RicordoDiFormazione(gruppo: g.id, casella: g.posizione, giorno: stato.giorno,
-                                              armata: g.categoria.eArmata)
-            if let posto = ricordi.firstIndex(where: { $0.gruppo == g.id }) { ricordi[posto] = ricordo }
+        // Mentre decideva ha visto le formazioni dell'apertura; a marce avanzate, quelle di adesso.
+        let formazioni = soloNota ? formazioniPerLAvversario(stato)
+            : stato.gruppi(di: .giocatore).map { comEAdesso($0, stato: stato) }
+        for f in formazioni where notaAllAvversario(casella: f.casella, nascosta: f.nascosta, stato: stato) {
+            noti.insert(f.gruppo)
+            let ricordo = RicordoDiFormazione(gruppo: f.gruppo, casella: f.casella, giorno: stato.giorno, armata: f.armata)
+            if let posto = ricordi.firstIndex(where: { $0.gruppo == f.gruppo }) { ricordi[posto] = ricordo }
             else { ricordi.append(ricordo) }
         }
         if !soloNota {
             ricordi.removeAll { ricordo in
                 if noti.contains(ricordo.gruppo) { return false }
-                if viste.contains(ricordo.casella) { return true }
+                // La casella di chi si è nascosto dov'era non risulta vuota: non è più confermata (01 §5.11.1), e
+                // il ricordo resta, finché invecchia (incarico 41).
+                let nascostoLi = stato.quintaEdizione
+                    && stato.gruppi[ricordo.gruppo].map { $0.posizione == ricordo.casella && $0.nascostoDal != nil } == true
+                if viste.contains(ricordo.casella), !nascostoLi { return true }
                 return stato.giorno - ricordo.giorno >= stratega.memoriaGiornate
             }
         }
@@ -625,22 +693,26 @@ public struct MotoreCampagna: Sendable {
         for g in propri { volumi[g.id] = volume(di: g) }
         var note = Set<Cella>()
         var notiPerId = Set<IdGruppo>()
-        for g in stato.gruppi.values where g.parte == .giocatore {
+        var armateNote = Set<Cella>()
+        for f in formazioniPerLAvversario(stato) {
             // Un gruppo del giocatore APPOSTATO resta occulto per l'avversario (01 §5.11.1,
             // incarico 21): non entra fra le note — l'avversario decide sulla propria conoscenza e
             // vi può cadere — finché i propri esploratori non lo SCOPRONO. Scoperto, l'avversario lo
             // tratta come ostacolo e ne sta alla larga (aggiramento). Un gruppo non appostato entra
             // fra le note appena l'avversario lo osserva, come sempre (incarico 18). Il proprio quartier
-            // generale occupato lo sa sempre (01 §5.18.3.3), come il giocatore.
-            if notaAllAvversario(g, stato: stato) {
-                note.insert(g.posizione)
-                notiPerId.insert(g.id)
+            // generale occupato lo sa sempre (01 §5.18.3.3), come il giocatore. Dalla quinta edizione (incarico
+            // 41) le formazioni sono quelle dell'apertura della giornata: gli ordini che il giocatore vi ha dato
+            // nessuno glieli rivela, e nessuno glieli nasconde (progetto d'insieme §7.4).
+            if notaAllAvversario(casella: f.casella, nascosta: f.nascosta, stato: stato) {
+                note.insert(f.casella)
+                notiPerId.insert(f.gruppo)
+                if f.armata { armateNote.insert(f.casella) }
             }
         }
         return VistaAvversario(mappa: stato.mappa, marcia: marcia(per: stato),
                                condotta: valoriCampagna.condotta,
                                gruppiPropri: propri, volumi: volumi,
-                               formazioniGiocatoreNote: note, presa: presaNota(stato, note: note),
+                               formazioniGiocatoreNote: note, presa: presaNota(stato, armateNote: armateNote),
                                stratega: vistaDelloStratega(stato, notiPerId: notiPerId))
     }
 
@@ -676,10 +748,8 @@ public struct MotoreCampagna: Sendable {
         // l'avversario sa ora dove sono, quelle in privazione. Soltanto dove valgono i viveri.
         var affamate = Set<Cella>()
         if viveri(per: stato) != nil {
-            for gruppo in stato.gruppi.values
-            where gruppo.parte == .giocatore && gruppo.categoria.eArmata && notiPerId.contains(gruppo.id)
-                && gruppo.privazione > 0 {
-                affamate.insert(gruppo.posizione)
+            for f in formazioniPerLAvversario(stato) where f.armata && f.senzaProvviste && notiPerId.contains(f.gruppo) {
+                affamate.insert(f.casella)
             }
         }
         return VistaAvversario.Stratega(valori: valoriStratega, ufficiale: ufficiale, giorno: stato.giorno,
@@ -692,7 +762,7 @@ public struct MotoreCampagna: Sendable {
 
     /// Ciò che l'avversario sa della presa dei quartieri generali (01 §5.18.3): il proprio occupato, e il
     /// conteggio della propria occupazione. Nulla se la campagna non dichiara la regola.
-    private func presaNota(_ stato: StatoCampagna, note: Set<Cella>) -> VistaAvversario.Presa? {
+    private func presaNota(_ stato: StatoCampagna, armateNote: Set<Cella>) -> VistaAvversario.Presa? {
         guard let regole = stato.regole else { return nil }
         // Chiusure che mancano alla caduta: quelle della regola meno le giornate già contate, e una in più
         // se chi vi sta non ha ancora cominciato a occuparla, perché comincerà alla prossima chiusura.
@@ -704,7 +774,7 @@ public struct MotoreCampagna: Sendable {
         return VistaAvversario.Presa(
             mancanoAlGiocatore: mancano(stato.mappa.quartierGenerale(di: .avversario), .giocatore),
             mancanoAllAvversario: mancano(stato.mappa.quartierGenerale(di: .giocatore), .avversario),
-            armateNote: note.filter { stato.occupante(di: $0, parte: .giocatore)?.categoria.eArmata == true })
+            armateNote: armateNote)
     }
 
     /// Proietta una sequenza di eventi PER IL GIOCATORE (01 §5.6.11): passano gli eventi
@@ -719,7 +789,7 @@ public struct MotoreCampagna: Sendable {
         func diGiocatore(_ id: IdGruppo) -> Bool { stato.gruppi[id]?.parte == .giocatore }
         return eventi.filter { evento in
             switch evento {
-            case .giornataChiusa, .giornataAperta, .formazioneAvversariaAvvistata,
+            case .giornataChiusa, .giornataAperta, .formazioneAvversariaAvvistata, .formazioneAvversariaNascosta,
                  .mossaAvversariaOsservata,
                  .imboscataScattata, .direzioneDedotta,
                  .battagliaInnescata, .battagliaConclusa,
@@ -915,6 +985,8 @@ public struct MotoreCampagna: Sendable {
                 nuovo.gruppi[idNuovo]!.sostaDovuta = origine.sostaDovuta
                 nuovo.gruppi[idNuovo]!.viveri = origine.viveri
             }
+            // Oggi l'avversario non sa ancora che c'è (incarico 41).
+            if nuovo.quintaEdizione, parte == .giocatore { nuovo.gruppi[idNuovo]!.distaccatoIl = nuovo.giorno }
             nuovo.prossimoIdGruppo += 1
             nuovo.prossimoIndiceNome = libero.indice + 1
             // Fatto DECISO dal giocatore: l'evento annuncia, il registro non annota.
@@ -940,6 +1012,16 @@ public struct MotoreCampagna: Sendable {
             nuovo.gruppi.removeValue(forKey: assorbito.id)
             nuovo.gruppi[maggiore.id]!.composizione = maggiore.composizione + assorbito.composizione
             nuovo.gruppi[maggiore.id]!.azioneSpesa = a.azioneSpesa || b.azioneSpesa
+            // Oggi l'avversario li sa ancora dov'erano, tutti e due (incarico 41); chi si è staccato oggi non lo sa.
+            if nuovo.quintaEdizione, parte == .giocatore {
+                let gia = Set((nuovo.riunitiOggi ?? []).map(\.gruppo))
+                nuovo.riunitiOggi = (nuovo.riunitiOggi ?? []) + [a, b].sorted { $0.id < $1.id }
+                    .filter { $0.distaccatoIl != nuovo.giorno && !gia.contains($0.id) }
+                    .map { comEAdesso($0, stato: stato) }
+                if nuovo.riunitiOggi?.isEmpty == true { nuovo.riunitiOggi = nil }
+            }
+            // Resta nascosto soltanto chi nasce da due gruppi nascosti: l'altro lo si vedeva arrivare (incarico 41).
+            if a.nascostoDal == nil || b.nascostoDal == nil { nuovo.gruppi[maggiore.id]!.nascostoDal = nil }
             // Dalla terza edizione (incarico 39) chi si riunisce mette in comune la fame: il gruppo che ne
             // risulta ha la privazione, la sosta dovuta e i viveri del peggio messo dei due. Riunirsi non
             // rifornisce nessuno.
@@ -1021,6 +1103,8 @@ public struct MotoreCampagna: Sendable {
             // l'avversario non individua l'appostato perché la casella non è per lui confermata, non
             // perché il gioco menta. Fatto deciso dal giocatore: annuncio di conferma, non registro.
             nuovo.gruppi[idGruppo]!.ordineImboscata = true
+            // Nascosto dalla giornata DOPO la prima della fila (incarico 41): chi rinnova resta nascosto.
+            if nuovo.quintaEdizione { nuovo.gruppi[idGruppo]!.nascostoDal = gruppo.nascostoDal ?? nuovo.giorno }
             nuovo.gruppi[idGruppo]!.azioneSpesa = true
             eventi.append(.imboscataOrdinata(gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione))
 
@@ -1195,11 +1279,15 @@ public struct MotoreCampagna: Sendable {
             // un gruppo tornato in attesa non è più «concluso», e il ciclo si ferma. Nessun freno
             // che nasconda: la terminazione discende dalla natura dell'ordine. Le imboscate
             // SCOPERTE si azzerano con esse — ogni giornata è una nuova imboscata da scoprire (§5.4).
+            let nascondigli = aggiornaChiENascosto(&stato, chiuso: chiuso)
             for id in stato.gruppi.keys.sorted() {
                 stato.gruppi[id]!.azioneSpesa = false
                 stato.gruppi[id]!.ordineImboscata = false
+                stato.gruppi[id]!.distaccatoIl = nil
             }
-            stato.imboscateScoperte = [:]
+            stato.riunitiOggi = nil
+            if !stato.quintaEdizione { stato.imboscateScoperte = [:] }
+            eventi.append(contentsOf: nascondigli)
             // L'apertura della giornata NON produce una voce di registro: il giorno è
             // una proprietà di ciascuna voce (02 §6.6) e non un fatto a sé. Resta
             // l'annuncio, che il cambiamento di stato rilevante richiede (00 §11.4).
@@ -1507,11 +1595,16 @@ public struct MotoreCampagna: Sendable {
         var eventi: [EventoCampagna] = []
         for id in stato.gruppi.keys.sorted() {
             guard let appostato = stato.gruppi[id], appostato.ordineImboscata else { continue }
+            // Coglie di sorpresa chi non poteva vederlo (01 §5.11.1): dalla quinta edizione, chi si è appostato
+            // oggi era ancora in vista per chi gli è entrato in casa, e lo scontro è quello ordinario (RDA-239).
+            guard !stato.quintaEdizione || (eNascosto(appostato, stato: stato)
+                && stato.imboscateScoperte[appostato.parte.avversaria]?.contains(appostato.posizione) != true) else { continue }
             let casella = appostato.posizione
             let avversa: Parte = appostato.parte == .giocatore ? .avversario : .giocatore
             guard let intruso = stato.occupante(di: casella, parte: avversa),
                   intruso.categoria.eArmata, arrivati.contains(intruso.id) else { continue }
             stato.gruppi[id]!.ordineImboscata = false
+            stato.gruppi[id]!.nascostoDal = nil
             stato.imboscateInSospeso.append(ImboscataInSospeso(
                 casella: casella, imboscante: appostato.parte, intruso: intruso.id, giorno: stato.giorno))
             annota(.imboscataScattata(casella: casella), in: &stato)
@@ -1638,6 +1731,7 @@ public struct MotoreCampagna: Sendable {
                 // La battaglia interrompe la marcia e ogni agguato.
                 stato.gruppi[id]!.marcia = nil
                 stato.gruppi[id]!.ordineImboscata = false
+                stato.gruppi[id]!.nascostoDal = nil
                 stato.gruppi[id]!.azioneSpesa = true
                 stato.gruppi[id]!.ultimoPasso = nil
             }
@@ -1658,6 +1752,8 @@ public struct MotoreCampagna: Sendable {
         // L'occupazione dei quartieri generali (01 §5.18.3.2): chi ha perduto la battaglia nata su quello
         // che occupava vede azzerarsi il conteggio, chi l'ha vinta contro il difensore la comincia.
         eventi.append(contentsOf: rivediLeOccupazioni(dopo: esito, &stato))
+        // La battaglia ha cambiato la situazione: l'avversario decide da qui su ciò che ne resta (incarico 41).
+        stato.riunitiOggi = nil
         // Sbloccata la campagna e speso il combattente, la giornata si chiude da sé se non resta
         // altro da fare (01 §5.6.0.6): i combattenti hanno agito, e se erano gli ultimi in attesa la
         // giornata avanza subito, senza che il giocatore debba dare un ordine di troppo al reduce.
@@ -1678,7 +1774,7 @@ public struct MotoreCampagna: Sendable {
         let avversa: Parte = parte == .giocatore ? .avversario : .giocatore
         var scoperte = stato.imboscateScoperte[parte] ?? []
         for g in stato.gruppi(di: avversa)
-        where g.ordineImboscata
+        where eNascosto(g, stato: stato)
             && stato.griglia.distanza(g.posizione, centro) <= raggio
             && !scoperte.contains(g.posizione) {
             scoperte.insert(g.posizione)
@@ -1780,7 +1876,7 @@ public struct MotoreCampagna: Sendable {
         var eventi: [EventoCampagna] = []
         // Le marce AVVERSARIE che si compiono questa giornata — da dove, verso dove, e se la formazione è
         // armata —: gli avvistamenti si valutano DOPO, sulle posizioni settlate (vedi sotto).
-        var arriviAvversari: [(da: Cella, a: Cella, armata: Bool)] = []
+        var arriviAvversari: [(da: Cella, a: Cella, armata: Bool, nascosta: Bool)] = []
         // Ciò che il giocatore osservava PRIMA che qualcuno si muovesse (incarico 39): serve a dire il senso
         // di una mossa, che è di chi ha visto la formazione dov'era. Soltanto nelle campagne della terza
         // edizione delle regole: in quelle nate prima nulla cambia, nemmeno il costo di questo passo.
@@ -1796,6 +1892,7 @@ public struct MotoreCampagna: Sendable {
                 let arrivo = marcia.destinazione
                 stato.gruppi[id]!.posizione = arrivo
                 stato.gruppi[id]!.marcia = nil
+                stato.gruppi[id]!.nascostoDal = nil
                 if gruppo.parte == .giocatore {
                     // L'ARRIVO si annuncia — l'evento e il richiamo tattile del completamento
                     // di marcia (02 §11.7.1) — ma NON entra più nel registro (seconda correzione
@@ -1804,7 +1901,10 @@ public struct MotoreCampagna: Sendable {
                     // guardava altrove. La voce di registro se ne va; l'annuncio resta.
                     eventi.append(.marciaCompiuta(gruppo: id, nome: nome, da: partenza, a: arrivo))
                 } else {
-                    arriviAvversari.append((partenza, arrivo, gruppo.categoria.eArmata))
+                    // Chi parte da un agguato il giocatore non lo vedeva: dov'è arrivato è un avvistamento (incarico 41).
+                    let nascosta = stato.quintaEdizione && eNascosto(gruppo, stato: stato)
+                        && stato.imboscateScoperte[.giocatore]?.contains(partenza) != true
+                    arriviAvversari.append((partenza, arrivo, gruppo.categoria.eArmata, nascosta))
                     // L'ultimo passo, per lo stratega (incarico 40): dove il gruppo stava, e quando è tornato
                     // l'ultima volta sui suoi passi.
                     if stato.quartaEdizione, gruppo.categoria.eArmata {
@@ -1842,7 +1942,7 @@ public struct MotoreCampagna: Sendable {
         let riguardaChiOsserva: ((Cella) -> Bool)? = stato.quartaEdizione ? { mappa.nellaMeta(di: .giocatore, $0) } : nil
         for mossa in arriviAvversari {
             let inVista = osservata(mossa.a, da: .giocatore, stato: stato)
-            guard diceLeMosse, mossa.armata, vistePrima.contains(mossa.da) else {
+            guard diceLeMosse, mossa.armata, !mossa.nascosta, vistePrima.contains(mossa.da) else {
                 if inVista {
                     eventi.append(.formazioneAvversariaAvvistata(casella: mossa.a))
                     annota(.formazioneAvversariaAvvistata(casella: mossa.a), in: &stato)

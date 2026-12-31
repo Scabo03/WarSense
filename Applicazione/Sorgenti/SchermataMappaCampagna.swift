@@ -540,7 +540,8 @@ final class SchermataMappaCampagna: UIViewController {
         // dopo il gruppo torna in attesa e va riappostato. Non esiste più una revoca dell'imboscata.
         if partita.motore.valida(.imboscata(gruppo: gruppo.id),
                                  parte: .giocatore, stato: costruttore.stato).eValido {
-            voci.append(VocePannello(titolo: testi.frase("pannello.imboscata").testo,
+            voci.append(VocePannello(titolo: testi.frase(gruppo.nascostoDal == nil ? "pannello.imboscata"
+                                                                                               : "pannello.imboscata_rinnovata").testo,
                                      stile: .ordinaria) { [weak self] in
                 self?.chiudiPannello(casella: gruppo.posizione) {
                     await self?.eseguiComando(.imboscata(gruppo: gruppo.id))

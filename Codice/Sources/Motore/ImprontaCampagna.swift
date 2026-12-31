@@ -81,6 +81,9 @@ extension Gruppo: CodificabileCanonico {
             c.testo("ultimo_passo"); ultimoPasso.lasciata.codifica(in: &c)
             c.intero(Int64(ultimoPasso.giorno)); c.intero(Int64(ultimoPasso.ripensatoIl ?? 0))
         }
+        // Da quando è nascosto (incarico 41): omesso per chi non lo è, e prima della quinta edizione.
+        if let nascostoDal { c.testo("nascosto_dal"); c.intero(Int64(nascostoDal)) }
+        if let distaccatoIl { c.testo("distaccato_il"); c.intero(Int64(distaccatoIl)) }
     }
 }
 
@@ -100,6 +103,7 @@ extension FattoRegistrato: CodificabileCanonico {
              .esploratoriNotati(let gruppo, let casella):
             c.testo(gruppo); casella.codifica(in: &c)
         case .formazioneAvversariaAvvistata(let casella),
+             .formazioneAvversariaNascosta(let casella),
              .formazioneSabotata(let casella),
              .formazioneStudiata(let casella),
              .imboscataScattata(let casella),
@@ -361,6 +365,15 @@ extension StatoCampagna {
         if let limiteDelGiorno { c.testo("limite_del_giorno"); c.intero(Int64(limiteDelGiorno)) }
         // I giorni delle scorte (incarico 40): omessi quando nulli, come sopra.
         if let scorte { c.testo("scorte"); c.intero(Int64(scorte)) }
+        // I gruppi riuniti oggi (incarico 41): ciò su cui l'avversario decide. Omessi quando nulli, come sopra.
+        if let riunitiOggi {
+            c.testo("riuniti_oggi")
+            c.intero(Int64(riunitiOggi.count))
+            for f in riunitiOggi {
+                c.intero(f.gruppo.numero); f.casella.codifica(in: &c)
+                c.vero(f.armata); c.vero(f.nascosta); c.vero(f.senzaProvviste)
+            }
+        }
         return SHA256.improntaEsadecimale(c.byte)
     }
 }

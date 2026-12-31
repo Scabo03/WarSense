@@ -83,7 +83,8 @@ public final class PuntoSegnali {
             // conclusione tardiva di un annuncio interrotto (`CodaAnnunci`).
             let valore = nota.userInfo?[UIAccessibility.announcementStringValueUserInfoKey]
             let testo = (valore as? String) ?? (valore as? NSAttributedString)?.string
-            MainActor.assumeIsolated { self?.annuncioConcluso(testo) }
+            let riuscito = (nota.userInfo?[UIAccessibility.announcementWasSuccessfulUserInfoKey] as? NSNumber)?.boolValue ?? true
+            MainActor.assumeIsolated { self?.annuncioConcluso(testo, riuscito: riuscito) }
         }
     }
 
@@ -192,8 +193,22 @@ public final class PuntoSegnali {
         }
     }
 
-    private func annuncioConcluso(_ testo: String?) {
-        if let daDire = coda.concluso(testo: testo) { pubblica(daDire) }
+    /// L'istante in cui l'annuncio in corso è stato consegnato al sistema.
+    private var consegnatoA: TimeInterval = 0
+
+    /// Un annuncio si è concluso: esce il prossimo, oppure lo stesso se è caduto senza essere detto (incarico 41;
+    /// RDA-240). Chi deve aspettare esce più tardi, se nel frattempo nessun esito lo ha superato.
+    private func annuncioConcluso(_ testo: String?, riuscito: Bool) {
+        let durata = ProcessInfo.processInfo.systemUptime - consegnatoA
+        guard let uscita = coda.concluso(testo: testo, durata: durata, riuscito: riuscito) else { return }
+        guard uscita.dopo > 0 else { return pubblica(uscita.annuncio) }
+        let turno = coda.turno
+        DispatchQueue.main.asyncAfter(deadline: .now() + uscita.dopo) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.coda.turno == turno, self.coda.aspettaDiUscire else { return }
+                self.pubblica(uscita.annuncio)
+            }
+        }
     }
 
     /// Consegna al sistema l'annuncio che la coda fa uscire. La PRIORITÀ si decide qui, nell'istante in
@@ -204,6 +219,8 @@ public final class PuntoSegnali {
     /// non da chi gioca: ogni suo gesto di navigazione lo interrompe, come sempre (misurato).
     private func pubblica(_ inCoda: AnnuncioInCoda) {
         let annuncio = inCoda.testo
+        coda.consegnato()
+        consegnatoA = ProcessInfo.processInfo.systemUptime
         guard Self.finestra.alta(apertaAllIngresso: inCoda.apertaAllIngresso, esceA: ProcessInfo.processInfo.systemUptime) else {
             UIAccessibility.post(notification: .announcement, argument: annuncio)
             return

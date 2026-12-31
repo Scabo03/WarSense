@@ -275,6 +275,10 @@ public enum EventoCampagna: Hashable, Codable, Sendable {
     /// avversaria non riceve mai questo evento sui gruppi del giocatore, perché
     /// l'evento è già proiettato per l'osservatore (`proiettaPerIlGiocatore`).
     case formazioneAvversariaAvvistata(casella: Cella)
+    /// Una formazione avversaria che il giocatore vedeva SI È NASCOSTA dov'era, mettendosi in agguato (progetto
+    /// d'insieme §7.4; incarico 41): la mappa non la mostra più, e chi ascolta lo sente dire. Già proiettato per
+    /// l'osservatore, come l'avvistamento.
+    case formazioneAvversariaNascosta(casella: Cella)
     /// Una MOSSA AVVERSARIA che il giocatore ha OSSERVATO, col suo SENSO (01 §14.5; progetto d'insieme §5.4;
     /// incarico 39, chiude S36b): una formazione ARMATA che il giocatore vedeva in una casella ne è uscita, ed
     /// è ora in un'altra che osserva — esce dal proprio quartier generale, vi torna, marcia sul suo, se ne

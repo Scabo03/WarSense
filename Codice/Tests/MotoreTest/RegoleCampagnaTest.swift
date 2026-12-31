@@ -379,7 +379,7 @@ final class RegoleCampagnaTest: XCTestCase {
         // Il vocabolario degli stati di gruppo conta quattro termini realizzati: in attesa,
         // ha agito, in marcia e — da questa unità — in agguato (02 §4.4.5). «scatto disponibile»
         // appartiene alla marcia forzata, non ancora costruita.
-        XCTAssertEqual(StatoGruppo.casiDiRiferimento.count, 4)
+        XCTAssertEqual(StatoGruppo.casiDiRiferimento.count, 5)
     }
 
     func test_01_5_6_0_4_ogni_gruppo_riceve_un_nome_proprio_stabile_e_unico() throws {

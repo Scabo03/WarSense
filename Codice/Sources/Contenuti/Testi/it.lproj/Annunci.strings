@@ -185,6 +185,9 @@
    apprende, e passa dalla conoscenza confermato. */
 "campagna.formazione_avvistata" = "Formazione avversaria avvistata in riga %d, casella %d";
 "campagna.formazione_avvistata.sintetico" = "Avversario in riga %d, casella %d";
+/* La formazione che il giocatore vedeva si è messa in agguato dov'era (incarico 41): la mappa non la mostra più. */
+"campagna.formazione_nascosta" = "La formazione avversaria in riga %d, casella %d si è nascosta: non la vedi più";
+"campagna.formazione_nascosta.sintetico" = "Avversario nascosto in riga %d, casella %d";
 /* Le mosse dell'ufficiale dette col loro senso (01 §14.5; progetto d'insieme §5.4; incarico 39, chiude S36b):
    la formazione armata che il giocatore VEDEVA in una casella e vede in un'altra — esce dal proprio quartier
    generale, vi torna, marcia sul suo, se ne allontana —, o che non è più in vista. Una frase intera
@@ -253,6 +256,7 @@
    ripresa sono fatti che il giocatore NON ha deciso, e perciò si annotano, con il
    giorno e il luogo. La sosta VOLONTARIA, che è un ordine, non entra nel registro. */
 "registro.formazione_avvistata" = "Giorno %1$d: formazione avversaria avvistata in riga %2$d, casella %3$d";
+"registro.formazione_nascosta" = "Giorno %1$d: la formazione avversaria in riga %2$d, casella %3$d si è nascosta";
 /* Le mosse avversarie osservate, col loro senso (incarico 39): le stesse frasi dell'annuncio, col giorno in testa. */
 "registro.mossa_esce" = "Giorno %1$d: una formazione avversaria esce dal suo quartier generale, ed è in riga %2$d, casella %3$d";
 "registro.mossa_torna" = "Giorno %1$d: una formazione avversaria torna al suo quartier generale, in riga %2$d, casella %3$d";
@@ -355,7 +359,10 @@
 "pannello.esplora" = "Esplora la zona";
 "pannello.sabota" = "Sabota la formazione avversaria";
 "pannello.studia" = "Studia a fondo la formazione avversaria";
-"pannello.imboscata" = "Mettiti in agguato";
+/* L'agguato (incarico 41): chi lo ordina è ancora in vista per l'avversario che decide oggi, e nascosto da domani;
+   chi è già nascosto lo resta rinnovando l'ordine, e un ordine diverso lo rivela. */
+"pannello.imboscata" = "Mettiti in agguato: da domani l'avversario non ti vede, se l'ordine si rinnova";
+"pannello.imboscata_rinnovata" = "Resta in agguato: l'avversario continua a non vederti";
 /* Apertura della battaglia in sospeso dal comando della casella (01 §6.2, incarico 24): il
    passaggio alla schermata di battaglia avviene per scelta del giocatore, non forzato. */
 "pannello.apri_battaglia" = "Apri la battaglia";

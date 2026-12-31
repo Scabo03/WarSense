@@ -830,7 +830,7 @@ struct CampagnaASciami: Sendable {
     }
 
     func notaAlGiocatore(_ g: Gruppo, stato: StatoCampagna) -> Bool {
-        let confermata = g.ordineImboscata
+        let confermata = motore.eNascosto(g, stato: stato)
             ? stato.imboscateScoperte[.giocatore]?.contains(g.posizione) == true
             : motore.osservata(g.posizione, da: .giocatore, stato: stato)
         return confermata || stato.quartierGeneraleOccupato(su: g.posizione, da: .avversario)

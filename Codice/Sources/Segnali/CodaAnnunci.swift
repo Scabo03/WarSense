@@ -13,12 +13,27 @@ import Foundation
 /// proprio l'annuncio che ha interrotto. La coda ricorda perciò il testo degli annunci che ha
 /// interrotto e ne ignora la conclusione; una conclusione che non riconosce la tratta come quella
 /// dell'annuncio in corso, sicché nessun caso la può fermare.
+///
+/// L'ANNUNCIO CADUTO (incarico 41; RDA-240). VoiceOver scarta l'annuncio che gli arriva nell'istante in cui comincia a
+/// leggere l'elemento su cui è appena arrivato il fuoco: lo dichiara concluso dopo tre–sedici centesimi di secondo,
+/// senza averne detto nulla. La coda passava al successivo, e la frase andava perduta — «Giornata conclusa» alla
+/// chiusura che apre l'estate, sentita mancare in due partite dell'incarico 40. Due regole: chi è caduto si dice di
+/// nuovo, e dopo un annuncio che non è arrivato in fondo il successivo aspetta, perché non cada nello stesso istante.
 struct CodaAnnunci<Annuncio> {
 
     /// Gli annunci non ancora pronunciati, dal primo che uscirà.
     private(set) var inAttesa: [(testo: String, annuncio: Annuncio)] = []
     /// Il testo dell'annuncio che si sta pronunciando, se ce n'è uno.
     private(set) var inCorso: String?
+    /// L'annuncio in corso, per dirlo di nuovo se cade.
+    private var annuncioInCorso: Annuncio?
+    /// Quante volte l'annuncio in corso è già caduto.
+    private var cadute = 0
+    /// Vero se l'annuncio in corso aspetta ancora di essere consegnato al sistema.
+    private(set) var aspettaDiUscire = false
+    /// Cambia ogni volta che cambia l'annuncio in corso: chi ha rimandato una consegna controlla che sia ancora
+    /// quella, perché nel frattempo un esito può averla superata.
+    private(set) var turno = 0
     /// I testi degli annunci interrotti di cui la conclusione non è ancora arrivata.
     private(set) var interrotti: [String] = []
 
@@ -26,22 +41,65 @@ struct CodaAnnunci<Annuncio> {
     /// conclusione che non arrivasse mai non deve far crescere l'elenco per sempre.
     static var tettoDegliInterrotti: Int { 8 }
 
+    // Tempi d'interfaccia e non di gioco (05 §0.4, 00 §4.2): nulla vi scade per chi gioca.
+    /// Un annuncio concluso prima di così non è stato detto, qualunque cosa la notifica dichiari: la più corta
+    /// delle frasi del gioco, alla voce più rapida, dura di più.
+    static var mai: TimeInterval { 0.2 }
+    /// Un annuncio che la notifica dà per non riuscito prima di così non l'ha interrotto chi gioca: nessuno sente
+    /// l'inizio di una frase e muove il dito in mezzo secondo.
+    static var troppoPresto: TimeInterval { 0.5 }
+    /// Quanto aspetta chi esce dopo un annuncio che non è arrivato in fondo: l'inizio di una lettura è passato.
+    static var respiro: TimeInterval { 0.5 }
+    /// Quante volte si dice di nuovo un annuncio caduto.
+    static var ripetizioni: Int { 2 }
+
     /// Accoda un annuncio. Restituisce quello da pronunciare SUBITO, se ce n'è uno: l'annuncio stesso
     /// quando nulla è in corso o quando interrompe, nulla quando deve attendere il proprio turno.
     mutating func accoda(_ annuncio: Annuncio, testo: String, interrompente: Bool) -> Annuncio? {
         if interrompente {
-            if let interrotto = inCorso {
+            if let interrotto = inCorso, !aspettaDiUscire {
                 interrotti.append(interrotto)
                 if interrotti.count > Self.tettoDegliInterrotti {
                     interrotti.removeFirst(interrotti.count - Self.tettoDegliInterrotti)
                 }
             }
             inAttesa.removeAll()
-            inCorso = nil
+            libera()
         }
         inAttesa.append((testo: testo, annuncio: annuncio))
         return prossimo()
     }
+
+    /// Ciò che esce dalla coda quando un annuncio si conclude, e quanto aspettare prima di consegnarlo.
+    struct Uscita {
+        let annuncio: Annuncio
+        let dopo: TimeInterval
+    }
+
+    /// Il sistema notifica che un annuncio è concluso, sapendo quanto è durato e se la notifica lo dà per
+    /// riuscito. Chi è caduto esce di nuovo; chi segue un annuncio non arrivato in fondo aspetta un respiro.
+    mutating func concluso(testo: String?, durata: TimeInterval, riuscito: Bool) -> Uscita? {
+        let caduto = durata < Self.mai || (!riuscito && durata < Self.troppoPresto)
+        // Lo stesso testo chiesto due volte di fila — lo stato, col gesto ripetuto —: la conclusione che arriva appena
+        // il secondo è uscito è quella del primo, che il secondo ha interrotto.
+        if caduto, let testo, let indice = interrotti.firstIndex(of: testo) {
+            interrotti.remove(at: indice)
+            return nil
+        }
+        if caduto, inCorso != nil, cadute < Self.ripetizioni, let annuncio = annuncioInCorso {
+            cadute += 1
+            turno += 1
+            aspettaDiUscire = true
+            return Uscita(annuncio: annuncio, dopo: Self.respiro)
+        }
+        guard let annuncio = concluso(testo: testo) else { return nil }
+        let respiro = riuscito && !caduto ? 0 : Self.respiro
+        aspettaDiUscire = respiro > 0
+        return Uscita(annuncio: annuncio, dopo: respiro)
+    }
+
+    /// L'annuncio in corso è stato consegnato al sistema.
+    mutating func consegnato() { aspettaDiUscire = false }
 
     /// Il sistema notifica che un annuncio è concluso; `testo` è quello che la notifica dichiara, se
     /// lo dichiara. Restituisce il prossimo annuncio da pronunciare, se ce n'è uno.
@@ -50,7 +108,7 @@ struct CodaAnnunci<Annuncio> {
             interrotti.remove(at: indice)
             return nil
         }
-        inCorso = nil
+        libera()
         return prossimo()
     }
 
@@ -59,14 +117,25 @@ struct CodaAnnunci<Annuncio> {
     /// sistema non notifica la conclusione, e la coda li attenderebbe per sempre.
     mutating func svuota() {
         inAttesa.removeAll()
-        inCorso = nil
+        libera()
         interrotti.removeAll()
+    }
+
+    private mutating func libera() {
+        inCorso = nil
+        annuncioInCorso = nil
+        cadute = 0
+        aspettaDiUscire = false
+        turno += 1
     }
 
     private mutating func prossimo() -> Annuncio? {
         guard inCorso == nil, !inAttesa.isEmpty else { return nil }
         let primo = inAttesa.removeFirst()
         inCorso = primo.testo
+        annuncioInCorso = primo.annuncio
+        cadute = 0
+        turno += 1
         return primo.annuncio
     }
 }

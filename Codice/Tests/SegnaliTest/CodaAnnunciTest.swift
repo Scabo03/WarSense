@@ -214,4 +214,76 @@ final class CodaAnnunciTest: XCTestCase {
                        "fra le schermate dell'inverno gli elementi si aggiornano sul posto e il fuoco resta (02 §8.7.3)")
         XCTAssertFalse(TraduttoreEventiRegno.cambiaSchermata(.unitaDestinata(unita: "lupo", alFronte: true)))
     }
+
+    // MARK: - L'annuncio caduto (incarico 41; RDA-240)
+
+    /// La chiusura che apre l'estate, com'è stata registrata: «Giornata conclusa» esce mentre VoiceOver comincia a
+    /// leggere la casella, e cade in cinque centesimi. Si dice di nuovo, prima di ciò che la segue.
+    func test_l_annuncio_caduto_si_dice_di_nuovo_prima_di_cio_che_lo_segue() throws {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "Corvo presidia"); coda.consegnato()
+        _ = accoda(&coda, "Giornata conclusa: comincia il giorno 31")
+        _ = accoda(&coda, "Nuova stagione: estate")
+        // La conferma è stata tagliata dopo un secondo: la frase dopo aspetta un respiro.
+        let prima = try XCTUnwrap(coda.concluso(testo: "Corvo presidia", durata: 1.07, riuscito: false))
+        XCTAssertEqual(prima.annuncio, "Giornata conclusa: comincia il giorno 31")
+        XCTAssertGreaterThan(prima.dopo, 0)
+        XCTAssertTrue(coda.aspettaDiUscire)
+        coda.consegnato()
+        let diNuovo = try XCTUnwrap(coda.concluso(testo: prima.annuncio, durata: 0.05, riuscito: false))
+        XCTAssertEqual(diNuovo.annuncio, prima.annuncio, "caduta: si dice di nuovo")
+        XCTAssertGreaterThan(diNuovo.dopo, 0)
+        coda.consegnato()
+        let poi = try XCTUnwrap(coda.concluso(testo: prima.annuncio, durata: 2.9, riuscito: true))
+        XCTAssertEqual(poi.annuncio, "Nuova stagione: estate")
+        XCTAssertEqual(poi.dopo, 0, "detta fino in fondo: la frase dopo esce subito")
+    }
+
+    /// Chi la notifica dà per riuscito dopo quasi nulla è caduto lo stesso; e nessun annuncio ferma la coda: dopo le
+    /// ripetizioni si passa oltre.
+    func test_un_annuncio_che_cade_sempre_non_ferma_la_coda() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "primo"); _ = accoda(&coda, "secondo")
+        for _ in 0..<CodaAnnunci<String>.ripetizioni {
+            XCTAssertEqual(coda.concluso(testo: "primo", durata: 0.0, riuscito: true)?.annuncio, "primo")
+        }
+        XCTAssertEqual(coda.concluso(testo: "primo", durata: 0.0, riuscito: true)?.annuncio, "secondo")
+        XCTAssertEqual(coda.inCorso, "secondo")
+    }
+
+    /// L'annuncio che chi gioca interrompe, muovendosi dopo averne sentito l'inizio, non si ripete.
+    func test_l_annuncio_interrotto_da_chi_gioca_non_si_ripete() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "una frase lunga"); _ = accoda(&coda, "la frase dopo")
+        XCTAssertEqual(coda.concluso(testo: "una frase lunga", durata: 1.4, riuscito: false)?.annuncio, "la frase dopo")
+    }
+
+    /// L'esito chiesto da chi gioca supera anche chi aspetta di uscire: la consegna rimandata non vale più, e chi non
+    /// era ancora uscito non lascia una conclusione da aspettare.
+    func test_l_esito_supera_chi_aspetta_di_uscire() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "fatto"); coda.consegnato()
+        XCTAssertNotNil(coda.concluso(testo: "fatto", durata: 0.05, riuscito: false))
+        let turno = coda.turno
+        XCTAssertEqual(accoda(&coda, "esito", interrompente: true), "esito")
+        XCTAssertNotEqual(coda.turno, turno, "chi aveva rimandato la consegna se ne accorge")
+        XCTAssertFalse(coda.aspettaDiUscire)
+        XCTAssertTrue(coda.interrotti.isEmpty)
+        // La conclusione tardiva di un annuncio interrotto davvero non fa ripetere né avanzare nulla.
+        coda.consegnato()
+        _ = accoda(&coda, "esito nuovo", interrompente: true)
+        XCTAssertNil(coda.concluso(testo: "esito", durata: 0.1, riuscito: false))
+        XCTAssertEqual(coda.inCorso, "esito nuovo")
+    }
+
+    /// Lo stato chiesto due volte di fila: la conclusione del primo, che ha lo stesso testo, non fa ripetere il secondo.
+    func test_lo_stesso_testo_chiesto_due_volte_non_si_ripete() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "Giorno 1", interrompente: true); coda.consegnato()
+        _ = accoda(&coda, "Giorno 1", interrompente: true); coda.consegnato()
+        XCTAssertNil(coda.concluso(testo: "Giorno 1", durata: 0.0, riuscito: false))
+        XCTAssertEqual(coda.inCorso, "Giorno 1")
+        XCTAssertNil(coda.concluso(testo: "Giorno 1", durata: 4, riuscito: true))
+        XCTAssertNil(coda.inCorso)
+    }
 }

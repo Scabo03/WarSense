@@ -36,8 +36,10 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// mosse dell'ufficiale dette col loro senso. La quarta (incarico 40): il governo avversario richiama
     /// l'esercito che ha contrattaccato ed è stato battuto, lo stratega ricorda l'ultimo passo dei suoi gruppi e
     /// non ripensa due volte, le mosse dell'ufficiale dicono il verso soltanto quando riguarda chi ascolta, e le
-    /// scorte comprate in patria allungano l'autonomia.
-    public static let edizioneCorrente = 4
+    /// scorte comprate in patria allungano l'autonomia. La quinta (incarico 41): l'avversario decide su ciò che
+    /// sapeva all'apertura della giornata, e chi si mette in agguato è nascosto dalla giornata dopo, finché
+    /// rinnova l'ordine.
+    public static let edizioneCorrente = 5
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
                 attaccante: Parte? = nil, scorte: Int? = nil) {
@@ -61,6 +63,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
 
     /// Vero se la campagna è nata con le regole della QUARTA edizione, o successive (incarico 40).
     public var quartaEdizione: Bool { (edizione ?? 1) >= 4 }
+
+    /// Vero se la campagna è nata con le regole della QUINTA edizione, o successive (incarico 41).
+    public var quintaEdizione: Bool { (edizione ?? 1) >= 5 }
 }
 
 /// La definizione dichiarativa di una campagna: da qui nasce lo stato iniziale.

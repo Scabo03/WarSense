@@ -632,7 +632,10 @@ public struct SondaInvariantiCampagna: Sendable {
     public func controllaOccultamento(stato: StatoCampagna,
                                       conoscenzaDelNemico: (Parte, Cella) -> StatoConoscenza) -> [Violazione] {
         var violazioni: [Violazione] = []
-        for gruppo in stato.gruppiOrdinati where gruppo.ordineImboscata {
+        // Dalla quinta edizione (incarico 41) è nascosto chi era in agguato già ieri, e lo resta mentre attende di
+        // rinnovare l'ordine; prima, chi ha l'ordine oggi. La regola è scritta QUI, e non chiesta al Motore.
+        for gruppo in stato.gruppiOrdinati
+        where stato.quintaEdizione ? (gruppo.nascostoDal ?? stato.giorno) < stato.giorno : gruppo.ordineImboscata {
             let nemico: Parte = gruppo.parte == .giocatore ? .avversario : .giocatore
             let cella = gruppo.posizione
             guard stato.imboscateScoperte[nemico]?.contains(cella) != true else { continue }
@@ -1105,6 +1108,17 @@ public struct SondaInvariantiCampagna: Sendable {
                     violazioni.append(.registroRivelaIgnoto(voce: voce.numero))
                 } else if !dopo.gruppi.values.contains(where: {
                     $0.parte == .avversario && $0.posizione == casella }) {
+                    violazioni.append(.avvistamentoSenzaFormazione(riga: casella.riga, colonna: casella.colonna))
+                }
+            case .formazioneAvversariaNascosta(let casella):
+                // CHI SI È NASCOSTO (progetto d'insieme §7.4; incarico 41): si dice soltanto dove il giocatore osserva
+                // — altrimenti gli si rivelerebbe chi non vedeva —, e soltanto se lì sta davvero una formazione
+                // armata avversaria in agguato. Come per la mossa, le posizioni valgono per l'ultima giornata chiusa.
+                let fresca = voce.giorno >= dopo.giorno
+                if fresca, !osservataDalGiocatore(casella) {
+                    violazioni.append(.registroRivelaIgnoto(voce: voce.numero))
+                } else if fresca, !dopo.gruppi.values.contains(where: {
+                    $0.parte == .avversario && $0.posizione == casella && $0.categoria.eArmata && $0.nascostoDal != nil }) {
                     violazioni.append(.avvistamentoSenzaFormazione(riga: casella.riga, colonna: casella.colonna))
                 }
             case .mossaAvversariaOsservata(let mossa):
