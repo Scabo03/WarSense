@@ -737,7 +737,11 @@ public struct TraduttoreEventiRegno: Sendable {
     ///
     /// `territorio` (progetto d'insieme §4.4; incarico 38) è ciò che l'esito fa del territorio, quando il mondo
     /// c'è: la voce che lo dice segue quella dell'esito. Nullo senza il mondo, e allora non si dice nulla.
-    public func dichiarazioneDiConclusione(_ esito: EsitoCampagna, premi: Riserve, fase: Fase,
+    ///
+    /// `apertoIlGiorno` (incarico 40): l'esito dice l'ULTIMA GIORNATA dell'anno in cui il fronte è vissuto, non
+    /// quante ne ha avute; di un fronte aperto al giorno 21 e finito al 41 la dichiarazione diceva «Durata: 41
+    /// giornate». Non ha un valore predefinito: chi dichiara una conclusione deve sapere quando il fronte è nato.
+    public func dichiarazioneDiConclusione(_ esito: EsitoCampagna, premi: Riserve, fase: Fase, apertoIlGiorno apertura: Int,
                                            nesso: TraduttoreEventiCampagna.NessoDellaConclusione? = nil,
                                            territorio: SorteDelTerritorio? = nil) -> [String] {
         let nome = fronte(esito.fronte)
@@ -773,7 +777,7 @@ public struct TraduttoreEventiRegno: Sendable {
             voci.append(testi.frase(esito.vinta ? "conclusione.richiamo_avversario" : "conclusione.richiamo", nome).testo)
         }
         if let territorio { voci.append(sorte(territorio, di: esito.fronte)) }
-        voci.append(testi.frase("conclusione.giornate", esito.giornate).testo)
+        voci.append(testi.frase("conclusione.giornate", esito.giornate - apertura + 1).testo)
         voci.append(testi.frase("conclusione.battaglie", esito.battaglieVinte, esito.battagliePerse).testo)
         let rientrano = esito.superstiti.numeroDiUnita
         voci.append(rientrano == 0 ? testi.frase("conclusione.nessun_rientro").testo

@@ -226,7 +226,7 @@ final class TraduttoreRegnoTest: XCTestCase {
         let forze = try forzeIniziali()
         let vinta = EsitoCampagna(fronte: "guado", anno: 1, modo: .annientamento, vincitore: .giocatore,
                                   giornate: 12, battaglieVinte: 1, battagliePerse: 0, superstiti: forze)
-        XCTAssertEqual(traduttore.dichiarazioneDiConclusione(vinta, premi: motore.premi(per: vinta), fase: .arcaica), [
+        XCTAssertEqual(traduttore.dichiarazioneDiConclusione(vinta, premi: motore.premi(per: vinta), fase: .arcaica, apertoIlGiorno: 1), [
             "Vittoria: l'avversario non ha più gruppi armati sul fronte del guado",
             "Durata: 12 giornate",
             "Battaglie vinte: 1. Battaglie perse: 0",
@@ -239,16 +239,16 @@ final class TraduttoreRegnoTest: XCTestCase {
         // CHE COSA IL FRONTE FA DEL TERRITORIO (progetto d'insieme §4.4): la dichiarazione lo dice subito dopo
         // l'esito, nei quattro casi; e il territorio che nessuno difendeva ha la sua dichiarazione, di due voci.
         func seconda(_ sorte: TraduttoreEventiRegno.SorteDelTerritorio) -> String {
-            traduttore.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, territorio: sorte)[1]
+            traduttore.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1, territorio: sorte)[1]
         }
         XCTAssertEqual(seconda(.preso), "Il territorio del guado è tuo dall'inverno, con la sua rendita")
         XCTAssertEqual(seconda(.nonPreso), "Il territorio del guado resta all'avversario")
         XCTAssertEqual(seconda(.tenuto), "Il territorio del guado resta tuo")
         XCTAssertEqual(seconda(.perduto), "Il territorio del guado torna all'avversario con l'inverno")
-        XCTAssertEqual(traduttore.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, territorio: .preso).count, 6)
+        XCTAssertEqual(traduttore.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1, territorio: .preso).count, 6)
         let indifeso = EsitoCampagna(fronte: "selva", anno: 2, modo: .presa, vincitore: .giocatore, giornate: 20,
                                      battaglieVinte: 0, battagliePerse: 0, superstiti: .vuote, senzaDifesa: true)
-        XCTAssertEqual(traduttore.dichiarazioneDiConclusione(indifeso, premi: .vuote, fase: .arcaica, territorio: .preso), [
+        XCTAssertEqual(traduttore.dichiarazioneDiConclusione(indifeso, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1, territorio: .preso), [
             "Nessuno difendeva il territorio della selva: lo hai preso senza combattere",
             "Il territorio della selva è tuo dall'inverno, con la sua rendita",
         ])
@@ -256,7 +256,7 @@ final class TraduttoreRegnoTest: XCTestCase {
                                        giornate: 90, battaglieVinte: 0, battagliePerse: 0,
                                        superstiti: .sciami(formazioni: [forze.formazioni[0]], prossimoNome: 0))
         XCTAssertEqual(traduttore.dichiarazioneDiConclusione(interrotta, premi: motore.premi(per: interrotta),
-                                                             fase: .arcaica), [
+                                                             fase: .arcaica, apertoIlGiorno: 1), [
             "L'inverno ha interrotto la guerra sul fronte della pianura lunga: nessun vincitore",
             "Durata: 90 giornate",
             "Battaglie vinte: 0. Battaglie perse: 0",
@@ -266,10 +266,24 @@ final class TraduttoreRegnoTest: XCTestCase {
         let perduta = EsitoCampagna(fronte: "istmo", anno: 1, modo: .annientamento, vincitore: .avversario,
                                     giornate: 1, battaglieVinte: 0, battagliePerse: 1,
                                     superstiti: .sciami(formazioni: [], prossimoNome: 0))
-        let voci = traduttore.dichiarazioneDiConclusione(perduta, premi: motore.premi(per: perduta), fase: .arcaica)
+        let voci = traduttore.dichiarazioneDiConclusione(perduta, premi: motore.premi(per: perduta), fase: .arcaica, apertoIlGiorno: 1)
         XCTAssertEqual(voci[0], "Sconfitta: non hai più gruppi armati sul fronte dell'istmo")
         XCTAssertEqual(voci[1], "Durata: 1 giornata")
         XCTAssertEqual(voci[3], "Nessuna formazione rientra in patria")
+    }
+
+    /// La durata è quella del FRONTE, non il giorno dell'anno in cui finisce (incarico 40): con più fronti in un
+    /// anno il secondo nasce a stagione avanzata, e aperto al giorno 21 e finito al 41 diceva «41 giornate».
+    func test_la_durata_dichiarata_si_conta_dall_apertura_del_fronte() throws {
+        let esito = EsitoCampagna(fronte: "selva", anno: 2, modo: .presa, vincitore: .giocatore, giornate: 41,
+                                  battaglieVinte: 1, battagliePerse: 1,
+                                  superstiti: .sciami(formazioni: [], prossimoNome: 0))
+        func durata(apertoIl giorno: Int) -> String {
+            traduttore.dichiarazioneDiConclusione(esito, premi: .vuote, fase: .arcaica, apertoIlGiorno: giorno)[1]
+        }
+        XCTAssertEqual(durata(apertoIl: 21), "Durata: 21 giornate")
+        XCTAssertEqual(durata(apertoIl: 1), "Durata: 41 giornate")
+        XCTAssertEqual(durata(apertoIl: 41), "Durata: 1 giornata")
     }
 
     /// Gli uomini dei gruppi che avevano lasciato il fronte perché non formavano più uno sciame (01 §4.10.2;
@@ -282,7 +296,7 @@ final class TraduttoreRegnoTest: XCTestCase {
                        RientroNelleForze(unita: "corvo", composizione: [Reparto(archetipo: "fanteria_pesante", atomi: 3)], accoltaDa: "falco")]
         let esito = EsitoCampagna(fronte: "guado", anno: 1, modo: .inverno, vincitore: nil, giornate: 90,
                                   battaglieVinte: 1, battagliePerse: 1, superstiti: forze, rientratiInPatria: rientri)
-        let voci = traduttore.dichiarazioneDiConclusione(esito, premi: motore.premi(per: esito), fase: .arcaica)
+        let voci = traduttore.dichiarazioneDiConclusione(esito, premi: motore.premi(per: esito), fase: .arcaica, apertoIlGiorno: 1)
         XCTAssertEqual(Array(voci[3...5]), [
             "Rientrano in patria: 5 formazioni",
             "Corvo è rientrato in patria con 2 atomi di fanteria leggera, e Lupo ne accoglie gli uomini",
@@ -316,7 +330,7 @@ final class TraduttoreRegnoTest: XCTestCase {
             EsitoCampagna(fronte: "guado", anno: 2, modo: modo, vincitore: vincitore, giornate: 20, battaglieVinte: 1,
                           battagliePerse: 2, superstiti: .sciami(formazioni: [], prossimoNome: 0))
         }
-        func prima(_ e: EsitoCampagna) -> String { traduttore.dichiarazioneDiConclusione(e, premi: .vuote, fase: .arcaica)[0] }
+        func prima(_ e: EsitoCampagna) -> String { traduttore.dichiarazioneDiConclusione(e, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1)[0] }
         XCTAssertEqual(prima(esito(.presa, .giocatore)), "Vittoria: il quartier generale avversario sul fronte del guado è caduto")
         XCTAssertEqual(prima(esito(.presa, .avversario)), "Sconfitta: il tuo quartier generale sul fronte del guado è caduto")
         XCTAssertEqual(prima(esito(.richiamo, .avversario)),

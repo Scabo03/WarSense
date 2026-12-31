@@ -280,6 +280,8 @@ final class PartitaRegno {
         let esito: EsitoCampagna
         let sorte: TraduttoreEventiRegno.SorteDelTerritorio?
         let nesso: TraduttoreEventiCampagna.NessoDellaConclusione?
+        /// La giornata dell'anno in cui il fronte si è aperto: la durata si conta da lì.
+        let giornoDiApertura: Int
     }
 
     /// PORTA IN PATRIA GLI ESITI dei fronti che si sono conclusi — li iscrive nel giornale del regno — e
@@ -299,7 +301,8 @@ final class PartitaRegno {
             try? FileManager.default.removeItem(at: Self.cartella(delFronte: fronte.territorio))
             guard let concluso = await sessione.stato.frontiDellAnno.last(where: { $0.territorio == fronte.territorio }),
                   let esito = concluso.esito else { continue }
-            conclusi.append(FronteConcluso(esito: esito, sorte: sorte(di: concluso), nesso: nesso))
+            conclusi.append(FronteConcluso(esito: esito, sorte: sorte(di: concluso), nesso: nesso,
+                                          giornoDiApertura: concluso.giornoDiApertura))
         }
         if !conclusi.isEmpty { _ = try await frontiAperti() }
         return conclusi

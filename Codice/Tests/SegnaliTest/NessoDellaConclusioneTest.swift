@@ -376,39 +376,39 @@ final class NessoDellaConclusioneTest: XCTestCase {
         }
         // La dichiarazione che il tester ha letto, e quella di adesso.
         let vinta = esito(vincitore: .giocatore, vinte: 0, perse: 1)
-        XCTAssertEqual(Array(regno.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica).prefix(3)), [
+        XCTAssertEqual(Array(regno.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1).prefix(3)), [
             "Vittoria: l'avversario non ha più gruppi armati sul fronte della pianura lunga",
             "Durata: 12 giornate", "Battaglie vinte: 0. Battaglie perse: 1"])
-        XCTAssertEqual(Array(regno.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica,
+        XCTAssertEqual(Array(regno.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1,
                                                               nesso: .vintaDopoUnaBattagliaPersa(avversari: .rientrato(atomi: 2))).prefix(3)), [
             "Vittoria: hai perso l'ultima battaglia, ma la formazione avversaria ne è uscita con 2 atomi, che non bastavano a "
             + "formare uno sciame, ed è rientrata nel suo regno. L'avversario non ha più gruppi armati sul fronte della pianura lunga",
             "Durata: 12 giornate", "Battaglie vinte: 0. Battaglie perse: 1"])
         // Il caso gemello, col nome del gruppo che fa da soggetto e si accorda al suo genere (02 §4.6).
         let perduta = esito(vincitore: .avversario, vinte: 1, perse: 0)
-        XCTAssertEqual(regno.dichiarazioneDiConclusione(perduta, premi: .vuote, fase: .arcaica,
+        XCTAssertEqual(regno.dichiarazioneDiConclusione(perduta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1,
                                                         nesso: .perdutaDopoUnaBattagliaVinta(gruppo: "lince", propri: .rientrato(atomi: 1))).first,
                        "Sconfitta: hai vinto l'ultima battaglia, ma Lince ne è uscita con 1 atomo, che non bastava a formare "
                        + "uno sciame, ed è rientrata in patria. Non hai più gruppi armati sul fronte della pianura lunga")
-        XCTAssertEqual(regno.dichiarazioneDiConclusione(perduta, premi: .vuote, fase: .arcaica,
+        XCTAssertEqual(regno.dichiarazioneDiConclusione(perduta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1,
                                                         nesso: .perdutaDopoUnaBattagliaVinta(gruppo: "lupo", propri: .rientrato(atomi: 3))).first,
                        "Sconfitta: hai vinto l'ultima battaglia, ma Lupo ne è uscito con 3 atomi, che non bastavano a formare "
                        + "uno sciame, ed è rientrato in patria. Non hai più gruppi armati sul fronte della pianura lunga")
         // Il vincitore della battaglia annientato, e il come non detto, hanno ciascuno la propria frase.
-        XCTAssertEqual(regno.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica,
+        XCTAssertEqual(regno.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1,
                                                         nesso: .vintaDopoUnaBattagliaPersa(avversari: .annientato)).first,
                        "Vittoria: hai perso l'ultima battaglia, ma la formazione avversaria è stata annientata. "
                        + "L'avversario non ha più gruppi armati sul fronte della pianura lunga")
-        XCTAssertEqual(regno.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica,
+        XCTAssertEqual(regno.dichiarazioneDiConclusione(vinta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1,
                                                         nesso: .vintaDopoUnaBattagliaPersa(avversari: nil)).first,
                        "Vittoria: hai perso l'ultima battaglia, ma dopo di essa l'avversario non ha più gruppi armati "
                        + "sul fronte della pianura lunga")
-        XCTAssertEqual(regno.dichiarazioneDiConclusione(perduta, premi: .vuote, fase: .arcaica,
+        XCTAssertEqual(regno.dichiarazioneDiConclusione(perduta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1,
                                                         nesso: .perdutaDopoUnaBattagliaVinta(gruppo: nil, propri: .annientato)).first,
                        "Sconfitta: hai vinto l'ultima battaglia, ma il tuo gruppo è stato annientato. "
                        + "Non hai più gruppi armati sul fronte della pianura lunga")
         // Un nesso che non è della conclusione data non la cambia: la frase resta quella dell'esito.
-        XCTAssertEqual(regno.dichiarazioneDiConclusione(perduta, premi: .vuote, fase: .arcaica,
+        XCTAssertEqual(regno.dichiarazioneDiConclusione(perduta, premi: .vuote, fase: .arcaica, apertoIlGiorno: 1,
                                                         nesso: .vintaDopoUnaBattagliaPersa(avversari: .rientrato(atomi: 2))).first,
                        "Sconfitta: non hai più gruppi armati sul fronte della pianura lunga")
         for genere in Genere.allCases {

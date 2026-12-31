@@ -262,7 +262,8 @@ final class SchermataCampagne: UIViewController {
                 // Nessuno lo difendeva: nessuna mappa si apre, e il fronte si dichiara concluso.
                 let concluso = stato?.frontiDellAnno.last { $0.territorio == territorio }
                 mostraLeConclusioni([PartitaRegno.FronteConcluso(
-                    esito: preso, sorte: concluso.flatMap { partita.sorte(di: $0) }, nesso: nil)])
+                    esito: preso, sorte: concluso.flatMap { partita.sorte(di: $0) }, nesso: nil,
+                    giornoDiApertura: concluso?.giornoDiApertura ?? preso.giornate)])
                 return
             }
             guard let nuova = aperto.campagna else { return }
@@ -367,6 +368,7 @@ final class SchermataCampagne: UIViewController {
         guard let primo = conclusi.first else { return }
         let schermata = SchermataResoconto(
             voci: traduttore.dichiarazioneDiConclusione(primo.esito, premi: partita.premi(per: primo.esito), fase: fase,
+                                                        apertoIlGiorno: primo.giornoDiApertura,
                                                         nesso: primo.nesso, territorio: primo.sorte),
             testi: testi, chiaveTitolo: "conclusione.titolo", chiaveCongedo: "campagne.torna_alle_campagne")
         schermata.modalPresentationStyle = .fullScreen

@@ -650,7 +650,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         ], prossimoNome: 0)
         let esito = EsitoCampagna(fronte: "guado", anno: 2, modo: .annientamento, vincitore: .giocatore, giornate: 40,
                                   battaglieVinte: 1, battagliePerse: 0, superstiti: superstiti)
-        let voci = traduttore.dichiarazioneDiConclusione(esito, premi: motore.premi(per: esito), fase: .arcaica)
+        let voci = traduttore.dichiarazioneDiConclusione(esito, premi: motore.premi(per: esito), fase: .arcaica, apertoIlGiorno: 1)
         XCTAssertEqual(voci[3], "Rientrano in patria: 2 formazioni")
         for voce in voci { risolta(voce, "conclusione") }
     }

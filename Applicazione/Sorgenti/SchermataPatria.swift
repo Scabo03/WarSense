@@ -636,6 +636,7 @@ final class SchermataPatria: UIViewController {
         let fase = stato?.fase ?? partita.valori.faseIniziale
         let schermata = SchermataResoconto(
             voci: traduttore.dichiarazioneDiConclusione(primo.esito, premi: partita.premi(per: primo.esito), fase: fase,
+                                                        apertoIlGiorno: primo.giornoDiApertura,
                                                         nesso: primo.nesso, territorio: primo.sorte),
             testi: testi, chiaveTitolo: "conclusione.titolo", chiaveCongedo: "conclusione.torna")
         schermata.modalPresentationStyle = .fullScreen

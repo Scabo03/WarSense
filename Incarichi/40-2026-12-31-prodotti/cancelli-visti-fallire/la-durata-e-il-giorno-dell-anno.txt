@@ -1,0 +1,5 @@
+MUTANTE: la durata dichiarata è il giorno dell'anno, com'era fino alla build 39 (esito.giornate invece di esito.giornate - apertura + 1)
+	 Executed 13 tests, with 2 failures (0 unexpected) in 0.789 (0.790) seconds
+	 Executed 13 tests, with 2 failures (0 unexpected) in 0.789 (0.791) seconds
+Tests/SegnaliTest/TraduttoreRegnoTest.swift:284: error: -[SegnaliTest.TraduttoreRegnoTest test_la_durata_dichiarata_si_conta_dall_apertura_del_fronte] : XCTAssertEqual failed: ("Durata: 41 giornate") is not equal to ("Durata: 21 giornate")
+Tests/SegnaliTest/TraduttoreRegnoTest.swift:286: error: -[SegnaliTest.TraduttoreRegnoTest test_la_durata_dichiarata_si_conta_dall_apertura_del_fronte] : XCTAssertEqual failed: ("Durata: 41 giornate") is not equal to ("Durata: 1 giornata")
