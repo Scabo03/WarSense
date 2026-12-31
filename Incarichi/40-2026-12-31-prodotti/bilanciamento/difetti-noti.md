@@ -1,16 +1,16 @@
 # I difetti noti, ritrovati dal sistema
 
-Prodotto da `scripts/bilanciamento.py ritrova` al commit `3e8c935`. Un difetto è ritrovato quando la sua grandezza supera la soglia: sul gioco com'è se è ancora presente, sulla variante di laboratorio che lo rimette — e non sul gioco — se è stato corretto.
+Prodotto da `scripts/bilanciamento.py ritrova` al commit `e623db3`. Un difetto è ritrovato quando la sua grandezza supera la soglia: sul gioco com'è se è ancora presente, sulla variante di laboratorio che lo rimette — e non sul gioco — se è stato corretto.
 
 | difetto | stato | profili | grandezza | soglia | sul gioco | sulla variante | verdetto |
 |---|---|---|---|---|---|---|---|
-| quartier_generale_avversario_scoperto | corretto | diretto, aggiratore | aperture_col_quartier_generale_avversario_scoperto | 0 | 0 | 98 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
-| quartier_generale_preso_senza_battaglia | corretto | metodico, diretto | prese_senza_battaglia | 50 | 7 | 616 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
+| quartier_generale_avversario_scoperto | corretto | diretto, aggiratore | aperture_col_quartier_generale_avversario_scoperto | 0 | 0 | 85 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
+| quartier_generale_preso_senza_battaglia | corretto | metodico, diretto | prese_senza_battaglia | 50 | 3 | 616 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
 | chi_aspetta_non_combatte_mai | corretto | attendista | attese_senza_battaglia_pct | 50 | 0,4 | 98,4 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
-| ordini_per_dodici_giornate | corretto | ordini_per_dodici_giornate | anni_senza_battaglie_pct | 25 | 4 | 66 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
+| ordini_per_dodici_giornate | corretto | ordini_per_dodici_giornate | anni_senza_battaglie_pct | 25 | 0 | 66 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
 | anno_senza_fronti_dopo_l_esercito_perduto | corretto | diretto, principiante | anni_senza_fronti_pct | 5 | 0 | 15,7 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
-| lo_stratega_va_avanti_e_indietro | corretto | metodico, manovriero | andirivieni_avversari_pct | 2 | 0 | 6,3 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
-| il_fronte_di_difesa_vuoto | corretto | difende_fermo | difese_vinte_e_aperte_fino_all_inverno_pct | 20 | 1,1 | 99 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
+| lo_stratega_va_avanti_e_indietro | corretto | metodico, manovriero | andirivieni_avversari_pct | 2 | 0 | 8,2 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
+| il_fronte_di_difesa_vuoto | corretto | difende_fermo | difese_vinte_e_aperte_fino_all_inverno_pct | 20 | 0 | 99 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
 
 **quartier_generale_avversario_scoperto** — Il quartier generale avversario si apre senza una formazione armata sopra: caduta la formazione armata originaria di un fronte, sul quartier generale cominciava la ricognizione (S32a). Corretto nell'incarico 36 con la regola d'apertura: la prima casella alla formazione armata più numerosa.
 
@@ -22,6 +22,6 @@ Prodotto da `scripts/bilanciamento.py ritrova` al commit `3e8c935`. Un difetto �
 
 **anno_senza_fronti_dopo_l_esercito_perduto** — L'anno dopo un esercito annientato il regno non poteva aprire nessun fronte: in armi aveva soltanto le reclute dell'ultimo inverno, che entravano sul fronte come arrivi ma non lo aprivano (S36i). Col mondo accadeva in un anno su otto a chi gioca bene e in uno su cinque a chi attacca senza guardarsi (12,0 e 20,6 % degli anni senza alcun fronte per il metodico e per il diretto, sulla linea di base dell'incarico 38). Corretto nell'incarico 39 (RDA-224): le reclute pronte aprono il fronte. La variante di laboratorio fa ciò che il gioco imponeva: l'anno delle sole reclute nessun fronte si apre. Si misura sui profili che con le reclute aprono comunque: chi sceglie di aspettare un anno lo fa per scelta, e non è il difetto.
 
-**lo_stratega_va_avanti_e_indietro** — Una formazione avversaria faceva un passo avanti e uno indietro, a ogni giornata e fino all'inverno, e il gioco lo annunciava ogni volta (S37i; partita di attesa dell'incarico 39). Alla build 39 il 42 % delle marce avversarie contro l'attendista disfaceva la precedente. Corretto nell'incarico 40 (RDA-231): chi non può avanzare verso il bersaglio lo tiene d'occhio invece di passare all'offensiva, chi non combatte lascia la casella in cui è entrato l'assediante, e chi è già tornato sui suoi passi non li ripete. La variante fa nascere i fronti con la terza edizione delle regole, dove l'ultimo passo non si ricorda: rimette soltanto l'ultima delle tre cause.
+**lo_stratega_va_avanti_e_indietro** — Una formazione avversaria faceva un passo avanti e uno indietro, a ogni giornata e fino all'inverno, e il gioco lo annunciava ogni volta (S37i; partita di attesa dell'incarico 39). Alla build 39 il 42 % delle marce avversarie contro l'attendista disfaceva la precedente. Corretto nell'incarico 40 (RDA-231): chi non può avanzare verso il bersaglio lo tiene d'occhio invece di passare all'offensiva, chi non combatte lascia la casella in cui è entrato l'assediante, e chi è già tornato sui suoi passi non li ripete. La variante fa nascere i fronti con la terza edizione delle regole, dove l'ultimo passo non si ricorda: rimette soltanto l'ultima delle tre cause. La grandezza conta il secondo ritorno dello stesso gruppo in dodici giornate, qualunque passo ci sia in mezzo.
 
 **il_fronte_di_difesa_vuoto** — Respinto un contrattacco, a chi difende restando attorno al proprio quartier generale il fronte restava aperto fino all'inverno senza che accadesse più nulla: all'avversario restava la sola guardia del campo, che non attacca (S37h; settanta giornate vuote nella partita dell'incarico 39). Corretto nell'incarico 40 (RDA-232): il governo avversario richiama il contrattacco battuto, e il fronte è di chi ha difeso. La variante fa nascere i fronti con la terza edizione delle regole.

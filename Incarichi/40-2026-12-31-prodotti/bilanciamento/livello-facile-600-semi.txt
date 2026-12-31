@@ -1,0 +1,3 @@
+Lo scarto fra il livello facile e il medio, metodico, 600 semi (diff400.py: il bivio difficolta con la sola quota del livello facile cambiata).
+0,75: facile 68,4 % vinte, media 64,0; scarto 4,4, errore tipo 0,9
+0,70: facile 69,8 % vinte, media 64,0; scarto 5,8, errore tipo 0,9
