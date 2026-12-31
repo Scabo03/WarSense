@@ -2,7 +2,7 @@
 
 Che cosa cambia per chi gioca.
 
-**La chiusura della giornata si sente sempre.** Qualche volta VoiceOver la lasciava cadere: il gioco ora se ne accorge e la ridice.
+**Gli annunci non si perdono più.** Qualche volta VoiceOver lasciava cadere la chiusura della giornata, e qualche volta il gioco restava in silenzio dopo uno stato della mappa lasciato a metà.
 
 **Il meteo c'è**, con la previsione che avevi stabilito: «Domani pioggia, possibilità alta». Quando piove chi si mette in marcia fuori dalle strade battute impiega un giorno in più.
 

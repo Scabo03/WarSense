@@ -1,0 +1,3 @@
+  campagna per l'interfaccia (144): VERDE (durata prova 1483.1s)
+  headless (campagna + 32 battaglia): VERDE
+== Corsa separata: SUCCESSO ==

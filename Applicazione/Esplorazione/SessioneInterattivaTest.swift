@@ -133,6 +133,27 @@ final class SessioneInterattivaTest: XCTestCase {
         serveLaCopia(di: pronuncia) ? (interaDagliAppunti() ?? "") : pronuncia
     }
 
+    /// Quante volte la pronuncia intera è venuta dall'albero e non dal gesto (incarico 41).
+    private var gestiEvitati = 0
+
+    /// LA PRONUNCIA CHE È UN'ETICHETTA (incarico 41; S39e). Il gesto di copia dura sei secondi, e in quel tempo il pilota
+    /// non ascolta: un annuncio breve che vi cade dentro non entra negli esiti, e il diario lo dà per non sentito. La
+    /// frase lunga che lo fa chiedere è quasi sempre l'etichetta dell'elemento su cui è appena arrivato il fuoco, che
+    /// l'istantanea della schermata porta già intera, in un quarto di secondo. Nulla se nessun elemento comincia così:
+    /// allora è un annuncio, e serve la copia.
+    private func interaDallAlbero(_ pronuncia: String) -> String? {
+        guard pronuncia.count >= 20, let radice = try? app.snapshot() else { return nil }
+        var trovata: String?
+        func scendi(_ n: XCUIElementSnapshot) {
+            guard trovata == nil else { return }
+            if n.label.hasPrefix(pronuncia) || (n.label.count >= 20 && pronuncia.hasPrefix(n.label)) { trovata = n.label; return }
+            for figlio in n.children { scendi(figlio) }
+        }
+        scendi(radice)
+        if trovata != nil { gestiEvitati += 1 }
+        return trovata
+    }
+
     /// L'elemento su cui dare il gesto di copia. Il gesto è di VoiceOver e vale ovunque cada, ma XCUITest
     /// lo dà su un elemento, e deve poterne calcolare le coordinate: sull'iPad la finestra e l'applicazione
     /// intere non le hanno, e nemmeno un elemento di cui resti scoperta una striscia — «unable to compute
@@ -258,7 +279,8 @@ final class SessioneInterattivaTest: XCTestCase {
         func istante() -> Double { (Date().timeIntervalSince(inizio) * 100).rounded() / 100 }
         func copia() {
             let richiesta = istante()
-            guard let intera = interaDagliAppunti() else { return }
+            let dallAlbero = copiaColGesto ? esito.pronunce.last.flatMap(interaDallAlbero) : nil
+            guard let intera = dallAlbero ?? interaDagliAppunti() else { return }
             // «t_richiesta» è l'istante in cui si è dato il comando di copia, «t» quello in cui gli
             // appunti sono tornati: ciò che si è copiato era la pronuncia corrente fra i due.
             esito.intere.append(["t_richiesta": richiesta, "t": istante(), "testo": intera])
@@ -267,7 +289,8 @@ final class SessioneInterattivaTest: XCTestCase {
             // Mentre si copia non si ascolta: se ciò che si è copiato non è la pronuncia che aveva
             // fatto chiedere la copia, è una pronuncia arrivata nel frattempo, e va in elenco.
             let inizioDellaCopiata = String(intera.prefix(64))
-            if !intera.isEmpty, esito.pronunce.last != inizioDellaCopiata {
+            // Dall'albero è venuta l'etichetta di quella stessa pronuncia: non c'è nulla da aggiungere.
+            if dallAlbero == nil, !intera.isEmpty, esito.pronunce.last != inizioDellaCopiata {
                 esito.pronunce.append(inizioDellaCopiata)
                 esito.istanti.append(istante())
                 ultimoCambio = Date()
@@ -769,7 +792,7 @@ final class SessioneInterattivaTest: XCTestCase {
             esito["schermata"] = schermata(c["nome"] as? String ?? "passo-\(c["n"] ?? 0)")
         }
         esito["vo_acceso"] = vo.isEnabled
-        if copiaColGesto { esito["gesti_di_copia"] = gestiDati; esito["gesti_senza_bersaglio"] = gestiSenzaBersaglio }
+        if copiaColGesto { esito["gesti_di_copia"] = gestiDati; esito["gesti_senza_bersaglio"] = gestiSenzaBersaglio; esito["gesti_evitati"] = gestiEvitati }
         return esito
     }
 

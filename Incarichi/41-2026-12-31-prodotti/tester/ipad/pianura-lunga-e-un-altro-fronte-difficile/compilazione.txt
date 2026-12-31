@@ -1,0 +1,6 @@
+commit 12692d9, ramo incarico-41, righe di «git status --short»: 2, compilato in 6 s (date +%s) il 2026-12-31 23:10:42
+«git status --short» al momento della copia:
+?? Incarichi/41-2026-12-31-prodotti/bilanciamento/confronto-con-la-linea-di-base-della-build-40.md
+?? Incarichi/41-2026-12-31-prodotti/collaudo/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 5220d7c4950743e4f4bed5318b89032e5112717317957d88ff91213e5f2942cf
+Xcode 27.3 Build version 27C47 

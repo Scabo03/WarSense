@@ -1,0 +1,39 @@
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.161 (0.162) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 70.112 (70.113) seconds
+	 Executed 116 tests, with 0 failures (0 unexpected) in 4.477 (4.482) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.182 (0.182) seconds
+	 Executed 120 tests, with 9 tests skipped and 0 failures (0 unexpected) in 1.914 (1.919) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 16.393 (16.393) seconds
+	 Executed 139 tests, with 0 failures (0 unexpected) in 223.899 (223.907) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 76.633 (76.634) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 19.372 (19.373) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.194 (0.194) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.233 (0.233) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.271 (0.272) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.844 (0.845) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 1.171 (1.172) seconds
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.338 (0.339) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.022 (0.023) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.624 (0.625) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.313 (0.314) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.383 (0.384) seconds
+	 Executed 30 tests, with 0 failures (0 unexpected) in 0.364 (0.365) seconds
+	 Executed 41 tests, with 0 failures (0 unexpected) in 5.044 (5.046) seconds
+	 Executed 489 tests, with 0 failures (0 unexpected) in 6.393 (6.412) seconds
+	 Executed 74 tests, with 0 failures (0 unexpected) in 1.560 (1.563) seconds
+    per bersaglio: WarSenseTest = 191
+    per bersaglio: WarSenseUITest = 17
+  esecutore (xcresulttool summary): 208 prove eseguite fra ospitate e interfaccia — 208 passate, 0 fallite, 0 saltate; esito Passed
+== 0/3 Cancello dei simboli d'archetipo (biiezione archetipi <-> simboli, RDA-97) ==
+== 0b/3 Cancello delle impronte dei Contenuti (RDA-105) ==
+== 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfaccia (incarico 30) ==
+== 0d/3 Cancello delle deleghe: nessun documento che prescrive lascia una scelta al titolare (incarico 36) ==
+== 0e/3 Cancello dei traguardi: la linea di base del bilanciamento sta nelle fasce dichiarate (incarico 37) ==
+== 1/3 Collaudo del pacchetto (Motore, Dati, Sessione, Segnali, Verifica, Confini) ==
+== 2/3 Generazione del progetto applicativo dalla sua sorgente di verità ==
+== 3/3 Prove ospitate e d'interfaccia sul simulatore ==
+== Collaudo completo: tutto verde ==
+== Conteggio delle prove ospitate e d'interfaccia, dall'esecutore ==
+deleghe: nessuna scelta lasciata al titolare in 21 documenti
+traguardi: 42 letti su linea-di-base, 35 raggiunti, 7 da raggiungere, 0 rifiuti
