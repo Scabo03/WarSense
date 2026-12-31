@@ -1,0 +1,7 @@
+commit 675f192, ramo incarico-40, righe di «git status --short»: 3, compilato in 5 s (date +%s) il 2026-12-31 15:19:29
+«git status --short» al momento della copia:
+?? Incarichi/40-2026-12-31-il-cantiere-3-seconda-parte-resoconto.md
+?? Incarichi/40-2026-12-31-prodotti/tester/ipad/selva-senza-guardia-con-le-scorte-difficile/
+?? Incarichi/40-2026-12-31-prodotti/tester/iphone/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 15f9b232b1f841b77b7a864ec313786b7d4b35d8e7d0690c4f8c9fdfeb293b07
+Xcode 27.3 Build version 27C47 
