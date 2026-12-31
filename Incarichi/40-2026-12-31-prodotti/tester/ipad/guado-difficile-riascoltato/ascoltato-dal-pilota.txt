@@ -1,0 +1,51 @@
+Ciò che VoiceOver ha pronunciato, dal registro del pilota (2949 comandi): le frasi nuove della build 39.
+Prodotto da ascoltato-dal-pilota.py. I numeri sono le voci del campo «ascoltate» in cui la frase compare: la stessa
+pronuncia compare in più comandi consecutivi, sicché il numero dice SE è stata detta, non quante volte.
+
+   11 × le scorte: il comando e l'acquisto
+          comando 10: «Scorte e derrate comprate: fino all'inverno chi lascia i propri »
+    4 × la formazione che si muove, senza un verso che riguardi chi ascolta
+          comando 140: «Ardan muove una formazione: è in riga 3, casella 4»
+          comando 154: «Ardan muove una formazione: è in riga 3, casella 5»
+          comando 163: «Ardan muove una formazione: è in riga 2, casella 5»
+    1 × il richiamo dell'avversario
+          comando 1955: «Fronte concluso: l'avversario ha richiamato il suo esercito. Il »
+    0 × la ritirata dell'avversario dalla battaglia: NON PRONUNCIATO in questa partita
+    7 × l'uscita dalla portata dei rifornimenti
+          comando 112: «Lupo è oltre la portata dei rifornimenti in riga 4, casella 5. G»
+          comando 140: «Corvo è oltre la portata dei rifornimenti in riga 4, casella 6. »
+          comando 163: «Falco è oltre la portata dei rifornimenti in riga 4, casella 5. »
+    0 × i pochi viveri: NON PRONUNCIATO in questa partita
+    0 × i viveri finiti: NON PRONUNCIATO in questa partita
+    0 × la raccolta: NON PRONUNCIATO in questa partita
+  104 × la casella di un proprio gruppo coi giorni di viveri
+          comando 117: «riga 4, casella 5, tuo Lupo, in attesa, viveri per 14 giorni, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, acqua, strada battuta, non adiacente Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+          comando 118: «riga 4, casella 5, tuo Lupo, in attesa, viveri per 14 giorni, co»
+          comando 130: «riga 3, casella 5, tuo Lupo, in attesa, viveri per 13 giorni, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, strada battuta, non adiacente Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+    0 × la casella di un proprio gruppo coi viveri finiti: NON PRONUNCIATO in questa partita
+    0 × la destinazione oltre i rifornimenti: NON PRONUNCIATO in questa partita
+    0 × la destinazione di nuovo dentro i rifornimenti: NON PRONUNCIATO in questa partita
+    2 × un proprio gruppo senza provviste
+          comando 1182: «riga 8, casella 6, tua Lince, in attesa, senza provviste, primo giorno, composta da 8 atomi di fanteria pesante, 6 atomi di fanteria leggera Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+          comando 1182: «riga 8, casella 6, tua Lince, in attesa, senza provviste, primo »
+    3 × un proprio gruppo in sosta di rifornimento
+          comando 370: «riga 1, casella 4, tuo Lupo, in agguato, viveri per 9 giorni, composta da 2 atomi di fanteria leggera, 7 atomi di fanteria pesante, formazione avversaria, in sosta di rifornimento, quartier generale avversario, occupato, sarà preso fra 2 giornate, strada battuta Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note»
+          comando 382: «riga 1, casella 4, tuo Lupo, in agguato, viveri per 8 giorni, composta da 2 atomi di fanteria leggera, 7 atomi di fanteria pesante, formazione avversaria, in sosta di rifornimento, quartier generale avversario, occupato, sarà preso fra 1 giornata, strada battuta Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note»
+          comando 2874: «riga 1, casella 6, tua Lince, ha agito, viveri per 10 giorni, composta da 6 atomi di fanteria leggera, 4 atomi di fanteria pesante, formazione avversaria, in sosta di rifornimento, quartier generale avversario, occupato, sarà preso fra 2 giornate, strada battuta Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note»
+    6 × una formazione avversaria senza provviste
+          comando 2703: «L'avversario combatte senza provviste, primo giorno: colpisce me»
+    0 × la privazione in battaglia, i propri: NON PRONUNCIATO in questa partita
+    6 × la privazione in battaglia, l'avversario
+          comando 2703: «L'avversario combatte senza provviste, primo giorno: colpisce me»
+   17 × la presentazione dell'ufficiale prima della battaglia
+          comando 169: «Comanda l'avversario Ardan, ufficiale intraprendente. È la prima»
+          comando 1030: «Comanda l'avversario Karsa, ufficiale irruente. È la prima batta»
+          comando 1188: «Comanda l'avversario Karsa, ufficiale irruente. Su questo fronte»
+    0 × mossa: esce dal suo quartier generale: NON PRONUNCIATO in questa partita
+    0 × mossa: torna al suo quartier generale: NON PRONUNCIATO in questa partita
+    5 × mossa: marcia sul tuo quartier generale
+          comando 774: «Karsa fa marciare una formazione sul tuo quartier generale: è in»
+    2 × mossa: si allontana dal tuo quartier generale
+          comando 836: «Karsa allontana una formazione dal tuo quartier generale: è in r»
+    0 × mossa: non è più in vista: NON PRONUNCIATO in questa partita
+    0 × il richiamo impedito: NON PRONUNCIATO in questa partita

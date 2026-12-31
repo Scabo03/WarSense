@@ -1,0 +1,1 @@
+2026-12-31 17:40:26 tester «guado-difficile-riascoltato» ipad 3 (DE7E53B0-885C-4048-A495-9215A1CBB5F7), argomenti «anni=2 primo_fronte=guado modo=senza_guardia scorte=si difficolta=difficile»: avvio 68 s, partita 6811 s, chiusura 26 s (date +%s); VoiceOver spento: sì

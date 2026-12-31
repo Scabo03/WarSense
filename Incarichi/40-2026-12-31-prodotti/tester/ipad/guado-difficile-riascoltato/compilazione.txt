@@ -1,0 +1,11 @@
+commit e623db3, ramo incarico-40, righe di «git status --short»: 7, compilato in 12 s (date +%s) il 2026-12-31 15:45:33
+«git status --short» al momento della copia:
+ M Bilanciamento/linea-di-base/corsa/corse.jsonl.gz
+ M Bilanciamento/linea-di-base/corsa/specchio.jsonl.gz
+ M Bilanciamento/linea-di-base/metriche.json
+ M Bilanciamento/linea-di-base/rapporto.md
+?? Incarichi/40-2026-12-31-il-cantiere-3-seconda-parte-resoconto.md
+?? Incarichi/40-2026-12-31-prodotti/tester/ipad/selva-senza-guardia-con-le-scorte-difficile/
+?? Incarichi/40-2026-12-31-prodotti/tester/iphone/istmo-con-le-scorte-facile/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): fde774db8db7792fa4752942a76aa5d04159af4ef629889b07c39e9e236e3fff
+Xcode 27.3 Build version 27C47 
