@@ -82,6 +82,13 @@ CAMBIA_DIFFICOLTA = OPZIONI.get("cambia_difficolta")
 SECONDO_FRONTE = OPZIONI.get("secondo_fronte", "mai")
 DIFENDI = OPZIONI.get("difendi", "si") != "no"
 SCORTE = OPZIONI.get("scorte", "no") == "si"
+# Le scelte della build 41 (incarico 41): `forza=si` forza la marcia dei gruppi armati quando fa arrivare oggi dove
+# servirebbero più giorni, e riposa chi è stanco se nessuno gli sta accanto; `agguato=si` mette in agguato chi resta
+# fermo — la guardia, chi difende, chi aspetta — e rinnova l'ordine; `acquisisce=Nome,Nome` ordina d'inverno la prima
+# acquisizione dell'elenco che la schermata offre, col nome che si legge.
+FORZA = OPZIONI.get("forza", "no") == "si"
+AGGUATO = OPZIONI.get("agguato", "no") == "si"
+ACQUISISCE = [x for x in OPZIONI.get("acquisisce", "").split(",") if x]
 # Con `fino_al_blocco=si` la partita finisce al primo blocco del calendario: serve a riascoltare, in pochi minuti,
 # l'avviso e il blocco di due fronti aperti insieme.
 FINO_AL_BLOCCO = OPZIONI.get("fino_al_blocco", "no") == "si"
@@ -116,7 +123,10 @@ P_SOSTA = "Sosta con raccolta: resta fermo e raccogli provviste"
 P_ESPLORA = "Esplora la zona"
 P_APRI = "Apri la battaglia"
 P_CHIUDI = "Chiudi il pannello"
-P_AGGUATO = "Mettiti in agguato"
+P_AGGUATO = "Mettiti in agguato: da domani l'avversario non ti vede, se l'ordine si rinnova"
+P_RESTA_IN_AGGUATO = "Resta in agguato: l'avversario continua a non vederti"
+P_FORZA = "Forza la marcia: arriva oggi dove servirebbero più giorni, e si stanca"
+P_RIPOSO = "Riposa: resta fermo, e la stanchezza passa"
 P_RIORDINA = "Riordina gli assetti"
 BATTAGLIA_IN = re.compile(r"[Bb]attaglia in sospeso(?: da imboscata)? in riga (\d+), casella (\d+)")
 CHIUDI_GIORNATA = "Chiudi la giornata"
@@ -400,6 +410,42 @@ def ordina(voce, voci, ultimo, giorno):
     return sentito(e) or "ordine dato"
 
 
+def in_agguato(voci, ultimo, giorno):
+    """L'agguato, da cominciare o da rinnovare: il pannello offre l'uno o l'altro (incarico 41)."""
+    s = ordina(P_AGGUATO, voci, ultimo, giorno)
+    if s:
+        CONTI["agguati"] += 1
+        return s
+    s = ordina(P_RESTA_IN_AGGUATO, voci, ultimo, giorno)
+    if s:
+        CONTI["agguati_rinnovati"] += 1
+    return s
+
+
+def marcia_forzata(casella, meta_di, voci, ultimo, giorno):
+    """La marcia forzata (incarico 41): le destinazioni che la mappa dice «raggiungibili oggi, invece che in N giorni»."""
+    if P_FORZA not in voci:
+        return None
+    attiva(etichetta=P_FORZA, tipo="pulsante", ascolto=1.0)
+    lette = caselle()
+    raggiungibili = {}
+    for c, e in lette.items():
+        m = re.search(r"raggiungibile oggi, invece che in (\d+) giorn", e)
+        if m:
+            raggiungibili[c] = 1
+    scelta = meta_di(raggiungibili) if raggiungibili else None
+    if scelta is None:
+        attiva(contiene=f"riga {casella[0]}, casella {casella[1]},", ascolto=0.6)
+        chiudi_pannello()
+        return None
+    e = attiva(contiene=f"riga {scelta[0]}, casella {scelta[1]},", **ascolto_dell_ordine(ultimo, giorno))
+    s = sentito(e)
+    CONTI["ordini"] += 1
+    CONTI["marce_forzate"] += 1
+    diario("marcia_forzata", giorno=giorno, da=casella, verso=scelta, sentito=s[:400], destinazione_letta=lette[scelta][:300])
+    return s or "marcia forzata ordinata"
+
+
 def marcia(casella, meta_di, voci, ultimo, giorno):
     """L'ordine di marcia verso una casella scelta fra quelle che la mappa dichiara raggiungibili: la designazione,
     la lettura delle caselle raggiungibili coi loro giorni, la scelta, la conferma ascoltata. `meta_di` riceve le
@@ -517,6 +563,12 @@ def giornata(anno, giorno):
     nemiche = {c for c, e in mappa.items() if armata_avversaria(e)}
     # Il proprio quartier generale è occupato quando la mappa vi mostra una formazione armata avversaria.
     occupato = mio is not None and armata_avversaria(mappa[mio])
+    # La riga dello stato, che si legge ogni volta che ci si torna: il tempo di oggi e la previsione (incarico 41).
+    stato = next((n for n in nomi if n.startswith("Anno ") and "giorno" in n), "")
+    if "Piove." in stato:
+        CONTI["giornate_di_pioggia_lette"] += 1
+    if "Domani pioggia" in stato:
+        CONTI["previsioni_lette"] += 1
     # La guardia: il gruppo armato più piccolo, se ce ne sono almeno due.
     guardia = min(armati, key=lambda c: (armati[c]["atomi"], c)) if len(armati) >= 2 and modo() != "senza_guardia" else None
     # Chi torna a riprendere il proprio quartier generale: il più vicino.
@@ -593,9 +645,7 @@ def giornata(anno, giorno):
                 meta, evitando = mio, set()
             if casella == meta or meta is None:
                 # Sul proprio quartier generale la guardia resta; sul quartier generale avversario lo si tiene.
-                s = ordina(P_AGGUATO, voci, ultimo, giorno) if any(v in nemiche for v in vicine(casella)) else None
-                if s:
-                    CONTI["agguati"] += 1
+                s = in_agguato(voci, ultimo, giorno) if AGGUATO or any(v in nemiche for v in vicine(casella)) else None
                 s = s if s is not None else ordina(P_PRESIDIO, voci, ultimo, giorno)
                 if casella == suo:
                     CONTI["giornate_sul_quartier_generale_avversario"] += 1
@@ -615,12 +665,19 @@ def giornata(anno, giorno):
                         return min(brevi, key=lambda c: (campo[c], raggiungibili[c], c))
                     return min(buone, key=lambda c: (raggiungibili[c], campo[c], c), default=None)
 
-                s = marcia(casella, scegli, voci, ultimo, giorno)
+                s = None
+                if FORZA and "stanchezza" in gruppo["testo"] and not any(v in nemiche for v in vicine(casella)):
+                    s = ordina(P_RIPOSO, voci, ultimo, giorno)
+                    if s:
+                        CONTI["riposi"] += 1
+                elif FORZA and P_FORZA in voci:
+                    s = marcia_forzata(casella, scegli, voci, ultimo, giorno)
+                    if s is None:
+                        _, voci = apri_pannello(casella)
+                s = s if s is not None else marcia(casella, scegli, voci, ultimo, giorno)
                 if s is None:
                     _, voci = apri_pannello(casella)
-                    s = ordina(P_AGGUATO, voci, ultimo, giorno) if any(v in nemiche for v in vicine(casella)) else None
-                    if s:
-                        CONTI["agguati"] += 1
+                    s = in_agguato(voci, ultimo, giorno) if AGGUATO or any(v in nemiche for v in vicine(casella)) else None
                     s = s if s is not None else ordina(P_PRESIDIO, voci, ultimo, giorno)
                     s = s if s is not None else ordina(P_SOSTA, voci, ultimo, giorno)
                     if s:
@@ -667,6 +724,9 @@ def ascolta_la_chiusura(anno, giorno, s, ordini=0):
                           ("osservat", "avvistamenti_sentiti"), ("mboscata", "imboscate_sentite"),
                           ("si blocca", "avvisi_dello_scarto_sentiti"), ("arrivato dalla patria", "arrivi_dalla_patria_sentiti"),
                           ("arrivata dalla patria", "arrivi_dalla_patria_sentiti"), ("non è più bloccato", "sblocchi_sentiti"),
+                          # Ciò che la build 41 fa sentire di nuovo (incarico 41).
+                          ("Comincia a piovere", "piogge_sentite"), ("Ha smesso di piovere", "schiarite_sentite"),
+                          ("si è nascosta: non la vedi più", "formazioni_nascoste_sentite"),
                           # Le mosse dell'ufficiale dette col loro senso (incarico 39): con chi comanda per
                           # soggetto, e senza.
                           ("fa uscire una formazione", "mosse_dell_ufficiale_sentite"),
@@ -1151,6 +1211,8 @@ def gioca(anno, fronte, giorno):
         if not annunciati or giorno % 10 == 0:
             stato = tocco_magico()
             diario("stato", anno=anno, fronte=fronte, giorno_creduto=giorno, sentito=stato)
+            if "Domani pioggia" in stato:
+                CONTI["previsioni_sentite"] += 1
             m = re.search(r"Giorno (\d+)", stato)
             giorno = int(m.group(1)) if m else giorno + (0 if annunciati else 1)
             if "Bloccato" in stato and not conclusa():
@@ -1418,6 +1480,19 @@ def inverno(anno):
         else:
             chiudi_pannello()
 
+    # L'acquisizione dell'inverno (incarico 41): la prima che si vuole fra quelle che la schermata offre e si può pagare.
+    for nome in ACQUISISCE:
+        voce = next((n for n in etichette() if n.startswith(nome + ".") and "Costa:" in n), None)
+        if voce is None or "Non si può ordinare" in voce:
+            diario("acquisizione_non_ordinabile", anno=anno, nome=nome, voce=voce)
+            continue
+        e = attiva(prefisso=nome + ".", tipo="pulsante", ascolto=6.0, quiete=3, intere=True)
+        dopo = next((n for n in etichette() if n.startswith(nome + ".")), None)
+        diario("acquisizione", anno=anno, voce=voce, sentito=sentito(e), dopo=dopo)
+        if dopo and "Già ordinat" in dopo:
+            CONTI["acquisizioni_ordinate"] += 1
+        break
+
     def ordina_le_leve(tutte):
         """Le leve che la schermata dice di poter ordinare: una per voce, e nell'ultima schermata finché ce n'è.
         Le voci si rileggono dopo ogni ordine: una leva ordinata toglie risorse alle altre, e una voce letta
@@ -1468,7 +1543,12 @@ def inverno(anno):
                data=[n for n in voci_nuove() if n.startswith("Anno ")])
         raise PartitaFerma(f"primavera dell'anno {anno + 1}")
     ascolta_le_notizie(anno + 1, "primavera", e)
+    for parola, conto in (("Acquisizione compiuta", "acquisizioni_sentite"),
+                          ("Il regno avversario ha un'acquisizione nuova", "acquisizioni_avversarie_sentite")):
+        if parola in sentito(e):
+            CONTI[conto] += 1
     diario("primavera", anno=anno + 1, sentito=sentito(e), riserve=[n for n in etichette() if RISERVA.match(n)],
+           acquisizioni=next((n for n in etichette() if n.startswith("Acquisizioni del regno.")), None),
            forze=[f["riga"] for f in forze_in_patria()])
     cmd({"azione": "schermata", "nome": f"primavera-anno-{anno + 1}", "ascolto": 0.2})
 

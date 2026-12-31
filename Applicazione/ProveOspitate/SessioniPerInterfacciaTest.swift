@@ -130,7 +130,8 @@ final class SessioniPerInterfacciaTest: XCTestCase {
                     in: CGPoint(x: bersaglio.midX, y: bersaglio.midY)),
                               "il dito non ordina la marcia verso \(meta)")
             case .revocaMarcia, .divisione, .riunione, .sostaConRaccolta,
-                 .esplorazione, .imboscata, .sabotaggio, .studioApprofondito, .riordino:
+                 .esplorazione, .imboscata, .sabotaggio, .studioApprofondito, .riordino,
+                 .marciaForzata, .riposo:
                 // La condotta delle sessioni complete non revoca, non divide, non
                 // riunisce e non sosta: le sue campagne non hanno forze nemiche (il
                 // rifornimento non si taglia mai), sicché la sosta non si presenta. Né
@@ -138,7 +139,7 @@ final class SessioniPerInterfacciaTest: XCTestCase {
                 // armati, senza esploratori né formazioni non armate (incarico 19). Se
                 // accadesse, la traduzione in tocchi non sarebbe esercitata e la prova
                 // mentirebbe.
-                XCTFail("la condotta non prevede revoca, divisione, riunione, sosta, esplorazione, imboscata, sabotaggio, studio o riordino in questa sessione")
+                XCTFail("la condotta non prevede revoca, divisione, riunione, sosta, esplorazione, imboscata, sabotaggio, studio, riordino, marcia forzata o riposo in questa sessione")
             }
             ordini += 1
             try await attendi("ordine applicato") {

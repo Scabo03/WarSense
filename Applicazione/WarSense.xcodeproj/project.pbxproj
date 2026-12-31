@@ -74,6 +74,7 @@
 		E3377223A159BC8874F878FF /* CostruttoreAnnunci.swift in Sources */ = {isa = PBXBuildFile; fileRef = D09017EA703DD5FF54F15458 /* CostruttoreAnnunci.swift */; };
 		E92E862F8FAE7463EED1209F /* SchermataDivisione.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FCD9653D2440473853AF041 /* SchermataDivisione.swift */; };
 		EB86C51E7B518FAFF816812F /* SchermataRiordino.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B1A2825BABC497CF7B703F /* SchermataRiordino.swift */; };
+		EBBD0B38FD1BCCF55752E975 /* NovitaDellaBuild41InterfacciaTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B939CC4F94ED49DB9A35FDA /* NovitaDellaBuild41InterfacciaTest.swift */; };
 		F153F7238148016D1A99A85F /* RaggiungibilitaTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03ACD38B8C2F68821502F3C4 /* RaggiungibilitaTest.swift */; };
 		F490E61A6685A9413EE8DE50 /* PassaggioBattagliaInterfacciaTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DF274D15CDC79502145A2C /* PassaggioBattagliaInterfacciaTest.swift */; };
 		F6191577324CE6B6F2D420AF /* EsplorazioneInterfacciaTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA35E60BF76CBA9D9456CC57 /* EsplorazioneInterfacciaTest.swift */; };
@@ -136,6 +137,7 @@
 		52406D8EA4A880585D67DA47 /* EsploratoriAvversarioInterfacciaTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EsploratoriAvversarioInterfacciaTest.swift; sourceTree = "<group>"; };
 		57DF274D15CDC79502145A2C /* PassaggioBattagliaInterfacciaTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassaggioBattagliaInterfacciaTest.swift; sourceTree = "<group>"; };
 		589A5B5EA3AF0D6D1EFB3900 /* DesignazioneBersaglioTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignazioneBersaglioTest.swift; sourceTree = "<group>"; };
+		5B939CC4F94ED49DB9A35FDA /* NovitaDellaBuild41InterfacciaTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovitaDellaBuild41InterfacciaTest.swift; sourceTree = "<group>"; };
 		6577A86F528EDA9D040E936D /* MondoNellInterfacciaTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondoNellInterfacciaTest.swift; sourceTree = "<group>"; };
 		6FCD9653D2440473853AF041 /* SchermataDivisione.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchermataDivisione.swift; sourceTree = "<group>"; };
 		7088EBAC70470929FF7BA18A /* SessioniPerInterfacciaTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessioniPerInterfacciaTest.swift; sourceTree = "<group>"; };
@@ -310,6 +312,7 @@
 				BFBBE1B0B402FC90D14716A4 /* MisuraDellaMappaTest.swift */,
 				6577A86F528EDA9D040E936D /* MondoNellInterfacciaTest.swift */,
 				C85935BFB2D92C2C25586320 /* MosseDellUfficialeInterfacciaTest.swift */,
+				5B939CC4F94ED49DB9A35FDA /* NovitaDellaBuild41InterfacciaTest.swift */,
 				9B5A65298E62BF03714DD82F /* OsservazioniEsplorazioneTest.swift */,
 				A169EFE841A32EA35429F504 /* OsservazioniTesterTest.swift */,
 				325B59A8BC855637ABF9B2CB /* PannelloAzioniTest.swift */,
@@ -514,6 +517,7 @@
 				07ED8F787BD3D478C73ACC4A /* MisuraDellaMappaTest.swift in Sources */,
 				FD36CF07ECF478C559C20FEE /* MondoNellInterfacciaTest.swift in Sources */,
 				2E1657470BF8D5847720D4FD /* MosseDellUfficialeInterfacciaTest.swift in Sources */,
+				EBBD0B38FD1BCCF55752E975 /* NovitaDellaBuild41InterfacciaTest.swift in Sources */,
 				2A6515987A3A5AE13194DFF1 /* OsservazioniEsplorazioneTest.swift in Sources */,
 				47BD548F691A31A53FD0B380 /* OsservazioniTesterTest.swift in Sources */,
 				F9D782BD8B4FD18B38DF5922 /* PannelloAzioniTest.swift in Sources */,
