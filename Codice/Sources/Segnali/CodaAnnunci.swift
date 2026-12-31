@@ -19,6 +19,13 @@ import Foundation
 /// senza averne detto nulla. La coda passava al successivo, e la frase andava perduta — «Giornata conclusa» alla
 /// chiusura che apre l'estate, sentita mancare in due partite dell'incarico 40. Due regole: chi è caduto si dice di
 /// nuovo, e dopo un annuncio che non è arrivato in fondo il successivo aspetta, perché non cada nello stesso istante.
+///
+/// L'ANNUNCIO DI CUI NON SI SA PIÙ NULLA (incarico 41; RDA-247). Quando la lettura di un elemento taglia un annuncio,
+/// VoiceOver a volte ne notifica la conclusione soltanto all'annuncio seguente: che non arrivava mai, perché la coda
+/// aspettava quella notifica. Misurato: 54 secondi di silenzio dopo un'informazione di stato lasciata a metà, con la
+/// chiusura della giornata ferma in coda. Perciò chi pronuncia dice alla coda quando il fuoco arriva su un elemento, e
+/// se l'annuncio in corso è di quelli che quella lettura taglia la coda lo dà per finito da sé dopo un poco; e un
+/// annuncio di cui non si è saputo nulla per molto più di quanto dura a dirlo si dà per finito comunque.
 struct CodaAnnunci<Annuncio> {
 
     /// Gli annunci non ancora pronunciati, dal primo che uscirà.
@@ -29,6 +36,10 @@ struct CodaAnnunci<Annuncio> {
     private var annuncioInCorso: Annuncio?
     /// Quante volte l'annuncio in corso è già caduto.
     private var cadute = 0
+    /// Vero se l'annuncio in corso è uscito a priorità alta.
+    private var protetto = false
+    /// Quanto dopo la consegna la lettura di un elemento ha tagliato l'annuncio in corso, se l'ha tagliato.
+    private var tagliatoDopo: TimeInterval?
     /// Vero se l'annuncio in corso aspetta ancora di essere consegnato al sistema.
     private(set) var aspettaDiUscire = false
     /// Cambia ogni volta che cambia l'annuncio in corso: chi ha rimandato una consegna controlla che sia ancora
@@ -52,6 +63,11 @@ struct CodaAnnunci<Annuncio> {
     static var respiro: TimeInterval { 0.5 }
     /// Quante volte si dice di nuovo un annuncio caduto.
     static var ripetizioni: Int { 2 }
+    /// Quanto si aspetta la notifica di un annuncio che la lettura di un elemento ha tagliato: di solito arriva subito.
+    static var notificaDelTaglio: TimeInterval { 1 }
+    /// Quanto si aspetta la notifica di un annuncio qualunque prima di darlo per finito: molto più di quanto dura alla
+    /// voce più lenta, perché chi l'ha scelta non se lo veda tagliare.
+    static func attesaMassima(_ testo: String) -> TimeInterval { 5 + 0.25 * Double(testo.count) }
 
     /// Accoda un annuncio. Restituisce quello da pronunciare SUBITO, se ce n'è uno: l'annuncio stesso
     /// quando nulla è in corso o quando interrompe, nulla quando deve attendere il proprio turno.
@@ -98,8 +114,38 @@ struct CodaAnnunci<Annuncio> {
         return Uscita(annuncio: annuncio, dopo: respiro)
     }
 
-    /// L'annuncio in corso è stato consegnato al sistema.
-    mutating func consegnato() { aspettaDiUscire = false }
+    /// L'annuncio in corso è stato consegnato al sistema. `protetto` se la lettura di ciò che compare da sé non lo
+    /// taglia: è la priorità alta (`FinestraDelFuoco`).
+    mutating func consegnato(protetto: Bool = false) {
+        aspettaDiUscire = false
+        self.protetto = protetto
+        tagliatoDopo = nil
+    }
+
+    /// Il fuoco è arrivato su un elemento, `dopo` tanto dalla consegna dell'annuncio in corso. Vero se la sua lettura lo
+    /// taglia, e bisogna controllare fra poco che la notifica sia arrivata: un annuncio protetto lo taglia soltanto chi
+    /// gioca, quando il fuoco lo sposta lui.
+    mutating func fuocoArrivato(dopo: TimeInterval, chiestoDalGioco: Bool) -> Bool {
+        guard inCorso != nil, !aspettaDiUscire, tagliatoDopo == nil, !(protetto && chiestoDalGioco) else { return false }
+        tagliatoDopo = dopo
+        return true
+    }
+
+    /// Dell'annuncio uscito in quel `turno` la conclusione non è arrivata: lo si dà per finito, e si ignora la notifica
+    /// se arriva più tardi. Se era stato tagliato appena cominciato non l'ha sentito nessuno, e si dice di nuovo.
+    mutating func maiConcluso(turno atteso: Int) -> Uscita? {
+        guard turno == atteso, let testo = inCorso, !aspettaDiUscire else { return nil }
+        interrotti.append(testo)
+        if interrotti.count > Self.tettoDegliInterrotti { interrotti.removeFirst(interrotti.count - Self.tettoDegliInterrotti) }
+        if let tagliatoDopo, tagliatoDopo < Self.troppoPresto, cadute < Self.ripetizioni, let annuncio = annuncioInCorso {
+            cadute += 1
+            turno += 1
+            self.tagliatoDopo = nil
+            return Uscita(annuncio: annuncio, dopo: 0)
+        }
+        libera()
+        return prossimo().map { Uscita(annuncio: $0, dopo: 0) }
+    }
 
     /// Il sistema notifica che un annuncio è concluso; `testo` è quello che la notifica dichiara, se
     /// lo dichiara. Restituisce il prossimo annuncio da pronunciare, se ce n'è uno.
@@ -125,6 +171,7 @@ struct CodaAnnunci<Annuncio> {
         inCorso = nil
         annuncioInCorso = nil
         cadute = 0
+        tagliatoDopo = nil
         aspettaDiUscire = false
         turno += 1
     }

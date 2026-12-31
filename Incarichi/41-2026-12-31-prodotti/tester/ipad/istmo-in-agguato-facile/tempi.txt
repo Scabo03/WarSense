@@ -1,0 +1,1 @@
+2026-12-31 22:13:02 tester «istmo-in-agguato-facile» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=istmo modo=assalto agguato=si scorte=si acquisisce=Corpo permanente,Cavalleria montata difficolta=facile»: avvio 92 s, partita 6956 s, chiusura 28 s (date +%s); VoiceOver spento: sì

@@ -286,4 +286,74 @@ final class CodaAnnunciTest: XCTestCase {
         XCTAssertNil(coda.concluso(testo: "Giorno 1", durata: 4, riuscito: true))
         XCTAssertNil(coda.inCorso)
     }
+
+    // MARK: - L'annuncio di cui non si sa più nulla (incarico 41; RDA-247)
+
+    /// La sequenza misurata: lo stato chiesto col tocco magico, il fuoco che si sposta e lo taglia, nessuna notifica; poi
+    /// gli ordini e la chiusura della giornata. Prima restavano fermi finché qualcosa non interrompeva.
+    func test_un_annuncio_tagliato_senza_notifica_non_ferma_la_coda() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "stato", interrompente: true); coda.consegnato()
+        let turno = coda.turno
+        XCTAssertTrue(coda.fuocoArrivato(dopo: 5.7, chiestoDalGioco: true), "a priorità predefinita la lettura taglia")
+        XCTAssertNil(accoda(&coda, "Corvo presidia"))
+        XCTAssertNil(accoda(&coda, "Giornata conclusa"))
+        let uscita = coda.maiConcluso(turno: turno)
+        XCTAssertEqual(uscita?.annuncio, "Corvo presidia")
+        XCTAssertEqual(uscita?.dopo, 0)
+        coda.consegnato()
+        // La notifica arriva tardi, appena il seguente è uscito: non lo fa passare per caduto e non fa avanzare la coda.
+        XCTAssertNil(coda.concluso(testo: "stato", durata: 0.01, riuscito: false))
+        XCTAssertEqual(coda.inCorso, "Corvo presidia")
+        XCTAssertEqual(coda.concluso(testo: "Corvo presidia", durata: 2, riuscito: true)?.annuncio, "Giornata conclusa")
+    }
+
+    func test_se_la_notifica_arriva_il_controllo_non_fa_nulla() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "stato"); coda.consegnato()
+        _ = accoda(&coda, "Giornata conclusa")
+        let turno = coda.turno
+        XCTAssertTrue(coda.fuocoArrivato(dopo: 3, chiestoDalGioco: false))
+        XCTAssertEqual(coda.concluso(testo: "stato", durata: 3.1, riuscito: false)?.annuncio, "Giornata conclusa")
+        coda.consegnato()
+        XCTAssertNil(coda.maiConcluso(turno: turno))
+        XCTAssertEqual(coda.inCorso, "Giornata conclusa")
+    }
+
+    /// A priorità alta la lettura di ciò che compare da sé non taglia l'annuncio; il gesto di chi gioca sì.
+    func test_l_annuncio_protetto_lo_taglia_soltanto_chi_gioca() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "Giornata conclusa"); coda.consegnato(protetto: true)
+        XCTAssertFalse(coda.fuocoArrivato(dopo: 0.8, chiestoDalGioco: true))
+        XCTAssertTrue(coda.fuocoArrivato(dopo: 1.2, chiestoDalGioco: false))
+        XCTAssertFalse(coda.fuocoArrivato(dopo: 1.6, chiestoDalGioco: false), "un controllo basta")
+    }
+
+    func test_chi_e_tagliato_appena_cominciato_si_dice_di_nuovo_al_piu_due_volte() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "Giornata conclusa"); coda.consegnato()
+        _ = accoda(&coda, "Nuova stagione: estate")
+        for _ in 0..<2 {
+            XCTAssertTrue(coda.fuocoArrivato(dopo: 0.1, chiestoDalGioco: true))
+            XCTAssertEqual(coda.maiConcluso(turno: coda.turno)?.annuncio, "Giornata conclusa")
+            coda.consegnato()
+        }
+        XCTAssertTrue(coda.fuocoArrivato(dopo: 0.1, chiestoDalGioco: true))
+        XCTAssertEqual(coda.maiConcluso(turno: coda.turno)?.annuncio, "Nuova stagione: estate")
+    }
+
+    /// La rete di sicurezza: anche senza alcuno spostamento del fuoco nessun annuncio ferma la coda per sempre; e aspetta
+    /// molto più di quanto una frase dura, perché una voce lenta non sia tagliata.
+    func test_un_annuncio_mai_concluso_si_da_per_finito() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "stato"); coda.consegnato()
+        let turno = coda.turno
+        XCTAssertNil(coda.maiConcluso(turno: turno), "niente aspettava, e la coda è libera")
+        XCTAssertNil(coda.inCorso)
+        XCTAssertEqual(accoda(&coda, "Giornata conclusa"), "Giornata conclusa", "il seguente esce subito")
+        XCTAssertNil(coda.maiConcluso(turno: turno), "un controllo vecchio non tocca chi è venuto dopo")
+        XCTAssertEqual(coda.inCorso, "Giornata conclusa")
+        // Centosettantadue caratteri durano una dozzina di secondi alla voce predefinita (misurato).
+        XCTAssertGreaterThan(CodaAnnunci<String>.attesaMassima(String(repeating: "a", count: 172)), 40)
+    }
 }

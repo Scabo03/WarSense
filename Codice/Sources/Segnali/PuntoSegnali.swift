@@ -86,6 +86,13 @@ public final class PuntoSegnali {
             let riuscito = (nota.userInfo?[UIAccessibility.announcementWasSuccessfulUserInfoKey] as? NSNumber)?.boolValue ?? true
             MainActor.assumeIsolated { self?.annuncioConcluso(testo, riuscito: riuscito) }
         }
+        // Il fuoco arrivato su un elemento: la sua lettura può tagliare l'annuncio in corso senza che il sistema lo
+        // notifichi (incarico 41; RDA-247).
+        NotificationCenter.default.addObserver(
+            forName: UIAccessibility.elementFocusedNotification,
+            object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.fuocoArrivato() }
+        }
     }
 
     // MARK: - Il fuoco in arrivo (incarico 32, RDA-183)
@@ -211,6 +218,26 @@ public final class PuntoSegnali {
         }
     }
 
+    /// Il fuoco di VoiceOver è arrivato su un elemento: se la lettura taglia l'annuncio in corso, fra poco si controlla
+    /// che la notifica della conclusione sia arrivata, e se non è arrivata si va avanti.
+    private func fuocoArrivato() {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        let ora = ProcessInfo.processInfo.systemUptime
+        guard coda.fuocoArrivato(dopo: ora - consegnatoA, chiestoDalGioco: Self.finestra.eAperta(a: ora)) else { return }
+        controllaChiNonSiConclude(fra: CodaAnnunci<AnnuncioInCoda>.notificaDelTaglio)
+    }
+
+    /// Fra tanto tempo, se l'annuncio in corso è ancora questo, lo si dà per finito.
+    private func controllaChiNonSiConclude(fra tempo: TimeInterval) {
+        let turno = coda.turno
+        DispatchQueue.main.asyncAfter(deadline: .now() + tempo) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, let uscita = self.coda.maiConcluso(turno: turno) else { return }
+                self.pubblica(uscita.annuncio)
+            }
+        }
+    }
+
     /// Consegna al sistema l'annuncio che la coda fa uscire. La PRIORITÀ si decide qui, nell'istante in
     /// cui esce (RDA-183): alta se uno spostamento del fuoco può ancora arrivare, o se poteva ancora
     /// arrivare quando l'annuncio è entrato in coda (incarico 34, RDA-201), predefinita altrimenti. A quella predefinita la lettura dell'elemento su cui il fuoco arriva taglia
@@ -219,16 +246,21 @@ public final class PuntoSegnali {
     /// non da chi gioca: ogni suo gesto di navigazione lo interrompe, come sempre (misurato).
     private func pubblica(_ inCoda: AnnuncioInCoda) {
         let annuncio = inCoda.testo
-        coda.consegnato()
         consegnatoA = ProcessInfo.processInfo.systemUptime
-        guard Self.finestra.alta(apertaAllIngresso: inCoda.apertaAllIngresso, esceA: ProcessInfo.processInfo.systemUptime) else {
+        let alta = Self.finestra.alta(apertaAllIngresso: inCoda.apertaAllIngresso, esceA: consegnatoA)
+        coda.consegnato(protetto: alta)
+        // A lettore spento nessuna conclusione arriva, e la coda si svuota quando si accende: niente da controllare.
+        if UIAccessibility.isVoiceOverRunning {
+            controllaChiNonSiConclude(fra: CodaAnnunci<AnnuncioInCoda>.attesaMassima(annuncio.string))
+        }
+        guard alta else {
             UIAccessibility.post(notification: .announcement, argument: annuncio)
             return
         }
-        let alta = NSMutableAttributedString(attributedString: annuncio)
-        alta.addAttribute(.accessibilitySpeechAnnouncementPriority, value: UIAccessibilityPriority.high,
-                          range: NSRange(location: 0, length: alta.length))
-        UIAccessibility.post(notification: .announcement, argument: alta)
+        let protetto = NSMutableAttributedString(attributedString: annuncio)
+        protetto.addAttribute(.accessibilitySpeechAnnouncementPriority, value: UIAccessibilityPriority.high,
+                          range: NSRange(location: 0, length: protetto.length))
+        UIAccessibility.post(notification: .announcement, argument: protetto)
     }
 
     // MARK: - Suoni (02 §12)
