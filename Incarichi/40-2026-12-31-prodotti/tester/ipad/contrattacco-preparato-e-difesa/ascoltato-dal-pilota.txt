@@ -1,0 +1,45 @@
+Ciò che VoiceOver ha pronunciato, dal registro del pilota (2034 comandi): le frasi nuove della build 39.
+Prodotto da ascoltato-dal-pilota.py. I numeri sono le voci del campo «ascoltate» in cui la frase compare: la stessa
+pronuncia compare in più comandi consecutivi, sicché il numero dice SE è stata detta, non quante volte.
+
+    0 × le scorte: il comando e l'acquisto: NON PRONUNCIATO in questa partita
+    0 × la formazione che si muove, senza un verso che riguardi chi ascolta: NON PRONUNCIATO in questa partita
+    1 × il richiamo dell'avversario
+          comando 1120: «Fronte concluso: l'avversario ha richiamato il suo esercito. Il »
+    0 × la ritirata dell'avversario dalla battaglia: NON PRONUNCIATO in questa partita
+    2 × l'uscita dalla portata dei rifornimenti
+          comando 1248: «Falco è oltre la portata dei rifornimenti in riga 4, casella 4. »
+          comando 1350: «Lupo è oltre la portata dei rifornimenti in riga 4, casella 5. G»
+    4 × i pochi viveri
+          comando 1374: «Falco ha pochi viveri in riga 1, casella 6. Giorni di viveri: 2»
+          comando 1954: «Lupo ha pochi viveri in riga 1, casella 6. Giorni di viveri: 2»
+    0 × i viveri finiti: NON PRONUNCIATO in questa partita
+    0 × la raccolta: NON PRONUNCIATO in questa partita
+   35 × la casella di un proprio gruppo coi giorni di viveri
+          comando 1253: «riga 4, casella 4, tuo Falco, in attesa, viveri per 9 giorni, composta da 14 atomi di fanteria pesante, bosco, strada battuta, non adiacente Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+          comando 1254: «riga 4, casella 4, tuo Falco, in attesa, viveri per 9 giorni, co»
+          comando 1279: «riga 4, casella 5, tuo Falco, in attesa, viveri per 7 giorni, composta da 14 atomi di fanteria pesante, bosco, strada battuta, non adiacente Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+    0 × la casella di un proprio gruppo coi viveri finiti: NON PRONUNCIATO in questa partita
+    0 × la destinazione oltre i rifornimenti: NON PRONUNCIATO in questa partita
+    0 × la destinazione di nuovo dentro i rifornimenti: NON PRONUNCIATO in questa partita
+    2 × un proprio gruppo senza provviste
+          comando 684: «riga 8, casella 6, tuo Lupo, in attesa, senza provviste, primo giorno, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+          comando 684: «riga 8, casella 6, tuo Lupo, in attesa, senza provviste, primo g»
+    2 × un proprio gruppo in sosta di rifornimento
+          comando 1941: «riga 1, casella 6, tuo Lupo, ha agito, viveri per 3 giorni, composta da 1 atomo di fanteria leggera, 7 atomi di fanteria pesante, formazione avversaria, in sosta di rifornimento, quartier generale avversario, occupato, sarà preso fra 2 giornate, strada battuta Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, »
+          comando 1958: «riga 1, casella 6, tuo Lupo, ha agito, viveri per 2 giorni, composta da 1 atomo di fanteria leggera, 7 atomi di fanteria pesante, formazione avversaria, in sosta di rifornimento, quartier generale avversario, occupato, sarà preso fra 1 giornata, strada battuta Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, »
+    0 × una formazione avversaria senza provviste: NON PRONUNCIATO in questa partita
+    0 × la privazione in battaglia, i propri: NON PRONUNCIATO in questa partita
+    0 × la privazione in battaglia, l'avversario: NON PRONUNCIATO in questa partita
+   17 × la presentazione dell'ufficiale prima della battaglia
+          comando 496: «Comanda l'avversario Karsa, ufficiale irruente. È la prima batta»
+          comando 690: «Comanda l'avversario Karsa, ufficiale irruente. Su questo fronte»
+          comando 1380: «Comanda l'avversario Odran, ufficiale intraprendente. È la prima»
+    0 × mossa: esce dal suo quartier generale: NON PRONUNCIATO in questa partita
+    0 × mossa: torna al suo quartier generale: NON PRONUNCIATO in questa partita
+    4 × mossa: marcia sul tuo quartier generale
+          comando 397: «Karsa fa marciare una formazione sul tuo quartier generale: è in»
+    1 × mossa: si allontana dal tuo quartier generale
+          comando 428: «Karsa allontana una formazione dal tuo quartier generale: è in r»
+    0 × mossa: non è più in vista: NON PRONUNCIATO in questa partita
+    0 × il richiamo impedito: NON PRONUNCIATO in questa partita

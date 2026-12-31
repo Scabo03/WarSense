@@ -1,0 +1,35 @@
+Collaudo a pezzi del 31 dicembre 2026, prima delle partite (le stesse prove di scripts/collaudo-completo.sh, pacchetto e simulatore insieme). Codice: 5ae1e10 per il simulatore; a3df202 per il pacchetto, che differisce per due attesi di prova.
+
+### Cancelli
+Simboli d'archetipo: biiezione verificata su 9 archetipi (cavalleria_manovrata, cavalleria_ricognizione, fanteria_leggera, fanteria_pesante, guardia_elite, macchina_assedio, macchina_tiro, piattaforma_trainata, tiratori)
+Impronte dei Contenuti coerenti col manifest.
+simulatore dedicato: WarSense iPhone Air (iOS 27.2) 0E969D9F-FAD2-48E1-8955-1D712AAB3BBC
+  VoiceOver spento sul simulatore 0E969D9F-FAD2-48E1-8955-1D712AAB3BBC
+deleghe: nessuna scelta lasciata al titolare in 21 documenti
+traguardi: 37 letti su linea-di-base, 28 raggiunti, 9 da raggiungere, 0 rifiuti
+scritto /Users/lucascabini/Developer/WarSense/Bilanciamento/linea-di-base/traguardi.md
+uscita 0
+
+### Pacchetto, primo giro: due prove col vecchio livello facile
+Codice/Tests/DatiTest/CaricamentoRegnoTest.swift:496: error: -[DatiTest.CaricamentoRegnoTest test_incarico_38_i_valori_del_mondo_si_caricano_e_i_guasti_sono_respinti] : XCTAssertEqual failed: ("Scalato(grezzo: 750)") is not equal to ("Scalato(grezzo: 800)")
+Codice/Tests/MotoreTest/RegniAvversariTest.swift:440: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("12") is not equal to ("13") - animali: otto decimi, troncati
+Codice/Tests/MotoreTest/RegniAvversariTest.swift:440: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("210") is not equal to ("224") - denaro: otto decimi, troncati
+Codice/Tests/MotoreTest/RegniAvversariTest.swift:440: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("24") is not equal to ("26") - uomini: otto decimi, troncati
+Codice/Tests/MotoreTest/RegniAvversariTest.swift:440: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("32") is not equal to ("34") - materiale: otto decimi, troncati
+Codice/Tests/MotoreTest/RegniAvversariTest.swift:440: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("32") is not equal to ("34") - metalli: otto decimi, troncati
+Codice/Tests/MotoreTest/RegniAvversariTest.swift:444: error: -[MotoreTest.RegniAvversariTest test_01_14_1_la_difficolta_agisce_sull_entrata_dell_avversario_e_su_nient_altro] : XCTAssertEqual failed: ("[210, 350]") is not equal to ("[224, 350]")
+Note: Some test targets reported failures:
+  - DatiTest (XCTest)
+  - MotoreTest (XCTest)
+uscita 1
+
+### Pacchetto, secondo giro
+[897/897]
+uscita 0
+
+### Simulatore
+2026-12-31 12:58:48.694 xcodebuild[79958:2272164] [MT] IDETestOperationsObserverDebug: 451.714 elapsed -- Testing started completed.
+  esecutore (xcresulttool summary): 204 prove eseguite fra ospitate e interfaccia — 204 passate, 0 fallite, 0 saltate; esito Passed
+    per bersaglio: WarSenseTest = 187
+    per bersaglio: WarSenseUITest = 17
+uscita 0

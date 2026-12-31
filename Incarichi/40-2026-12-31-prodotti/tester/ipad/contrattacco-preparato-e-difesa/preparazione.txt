@@ -1,0 +1,1 @@
+regno.json: tolte 1 formazioni armate dal guado, soglia del contrattacco a 0,1
