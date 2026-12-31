@@ -389,6 +389,24 @@ public struct MotoreCampagna: Sendable {
         stato.terzaEdizione ? valoriCampagna.viveri : nil
     }
 
+    /// I GIORNI DI VIVERI CHE UN GRUPPO DI QUELLA PARTE PORTA quando lascia la portata dei propri rifornimenti:
+    /// l'autonomia, uguale per tutti, più i giorni delle scorte che il regno del giocatore ha comprato (01
+    /// §5.6.5.2; incarico 40; RDA-234). Il governo avversario non ne compra: è materia delle sue dottrine
+    /// (progetto d'insieme, cantiere 6). Nulli dove i viveri non valgono.
+    public func autonomia(di parte: Parte, stato: StatoCampagna) -> Int? {
+        viveri(per: stato).map { $0.autonomia + (parte == .giocatore ? stato.scorte ?? 0 : 0) }
+    }
+
+    /// LE SCORTE CHE IL REGNO HA COMPRATO A FRONTE APERTO (01 §5.6.5.2; incarico 40): da adesso chi lascia la
+    /// portata dei rifornimenti ne ha i giorni. Senza effetto nelle campagne nate prima della quarta edizione.
+    /// Vero se qualcosa è cambiato.
+    @discardableResult
+    public func imponi(scorte: Int?, a stato: inout StatoCampagna) -> Bool {
+        guard stato.quartaEdizione, stato.conclusione == nil, stato.scorte != scorte else { return false }
+        stato.scorte = scorte
+        return true
+    }
+
     /// LA PORTATA DELLA CATENA (incarico 39; RDA-225). La catena dei rifornimenti (01 §5.2.2) arriva alla
     /// propria metà della mappa — le righe più vicine al proprio quartier generale che a quello dell'altra
     /// parte (01 §5.2.1.1.1) — e alle zone di rifornimento, dovunque siano (01 §5.2.2.6). Vero se la casella è
@@ -450,11 +468,11 @@ public struct MotoreCampagna: Sendable {
     }
 
     public func passaggioDellaCatena(di gruppo: Gruppo, verso casella: Cella, stato: StatoCampagna) -> PassaggioDellaCatena? {
-        guard let viveri = viveri(per: stato), !gruppo.esenteDalTaglio else { return nil }
+        guard let autonomia = autonomia(di: gruppo.parte, stato: stato), !gruppo.esenteDalTaglio else { return nil }
         let ora = oltreLaCatena(gruppo, stato: stato)
         let poi = oltreLaCatena(casella, di: gruppo.parte, stato: stato)
         guard ora != poi else { return nil }
-        return poi ? .esce(giorniDiViveri: gruppo.viveri ?? viveri.autonomia) : .rientra
+        return poi ? .esce(giorniDiViveri: gruppo.viveri ?? autonomia) : .rientra
     }
 
     // MARK: - Conoscenza incompleta (01 §5.3)
@@ -1944,7 +1962,7 @@ public struct MotoreCampagna: Sendable {
             // dell'avviso. Finiti i viveri è senza provviste, col corso di sempre (01 §5.2.2.4): il primo
             // giorno, poi il secondo con la sosta imposta di due turni.
             if let viveri, oltre {
-                let aveva = gruppo.viveri ?? viveri.autonomia
+                let aveva = gruppo.viveri ?? autonomia(di: gruppo.parte, stato: stato) ?? viveri.autonomia
                 if aveva > 0 {
                     let restano = aveva - 1
                     stato.gruppi[id]!.viveri = restano

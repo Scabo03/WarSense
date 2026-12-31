@@ -388,6 +388,12 @@ public struct SondaInvariantiCampagna: Sendable {
         self.taglie = taglie; self.viveri = viveri
     }
 
+    /// I giorni di viveri in più delle scorte che il regno del giocatore ha comprato (01 §5.6.5.2; incarico 40): del
+    /// solo giocatore, e nelle sole campagne della quarta edizione.
+    private func scorte(di parte: Parte, in stato: StatoCampagna) -> Int {
+        parte == .giocatore && (stato.regole?.edizione ?? 1) >= 4 ? stato.scorte ?? 0 : 0
+    }
+
     /// I viveri che valgono in quella campagna: quelli dati, se la campagna è nata con la terza edizione
     /// delle regole. La sonda legge l'edizione dallo stato, non la chiede al Motore.
     private func viveri(in stato: StatoCampagna) -> ValoriViveri? {
@@ -491,7 +497,7 @@ public struct SondaInvariantiCampagna: Sendable {
             // dove li ha stanno fra zero e i giorni dell'autonomia; gli esploratori non ne contano mai.
             if let contati = gruppo.viveri {
                 if let regola = viveri(in: stato) {
-                    if contati < 0 || contati > regola.autonomia {
+                    if contati < 0 || contati > regola.autonomia + scorte(di: gruppo.parte, in: stato) {
                         violazioni.append(.viveriFuoriRegola(gruppo: gruppo.id.numero, motivo: "fuori_intervallo"))
                     }
                     if gruppo.categoria.eRicognizione {
@@ -900,7 +906,7 @@ public struct SondaInvariantiCampagna: Sendable {
                                 let attesi = ieri.sostaDovuta == 1 ? regola.giorniDallaRaccolta : ieri.viveri
                                 if attesi != nil, contati != attesi { fuori("sosta_senza_la_raccolta") }
                             } else {
-                                let aveva = ieri.viveri ?? regola.autonomia
+                                let aveva = ieri.viveri ?? regola.autonomia + scorte(di: gruppo.parte, in: prima)
                                 if aveva > 0 {
                                     if contati != aveva - 1 { fuori("non_consumati") }
                                 } else {

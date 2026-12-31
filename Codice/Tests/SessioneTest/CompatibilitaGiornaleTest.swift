@@ -58,6 +58,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case ordineDelGoverno
         /// Incarico 38: il limite del calendario di un fronte e la chiamata dalla patria. Casi AGGIUNTI.
         case limiteDelCalendario, chiamataDallaPatria
+        /// Incarico 40: le scorte che il regno compra a fronte aperto. Un caso AGGIUNTO.
+        case scorteDallaPatria
     }
 
     /// Specchio di `ComandoRegno` (incarico 30): il giornale del regno è anch'esso formato di
@@ -67,6 +69,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case apriCampagna, attendiInverno, ordina, destina, prosegui
         /// Incarico 38: il fronte aperto a una giornata data, la chiamata dalla patria, la difficoltà. Casi AGGIUNTI.
         case apriFronte, chiama, scegliDifficolta
+        /// Incarico 40: l'acquisto di scorte e derrate, fuori dall'inverno. Un caso AGGIUNTO.
+        case compraScorte
     }
 
     /// Specchio di `ComandoBattaglia`.
@@ -106,6 +110,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .ordineDelGoverno: return .ordineDelGoverno
         case .limiteDelCalendario: return .limiteDelCalendario
         case .chiamataDallaPatria: return .chiamataDallaPatria
+        case .scorteDallaPatria: return .scorteDallaPatria
         }
     }
 
@@ -132,6 +137,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
             return .ordineDelGoverno(ordine: OrdineDelGoverno(voce: "leva_fanteria_leggera"))
         case .limiteDelCalendario: return .limiteDelCalendario(giorno: 15)
         case .chiamataDallaPatria: return .chiamataDallaPatria(chiamata: Self.chiamataDiProva)
+        case .scorteDallaPatria: return .scorteDallaPatria(giorni: 5)
         }
     }
 
@@ -151,6 +157,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .apriFronte: return .apriFronte
         case .chiama: return .chiama
         case .scegliDifficolta: return .scegliDifficolta
+        case .compraScorte: return .compraScorte
         }
     }
 
@@ -164,6 +171,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .apriFronte: return .apriFronte(territorio: "istmo", giorno: 24)
         case .chiama: return .chiama(unita: "lupo", fronte: "guado")
         case .scegliDifficolta: return .scegliDifficolta(livello: "media")
+        case .compraScorte: return .compraScorte
         }
     }
 
@@ -460,7 +468,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
                 case .ordina(_, let bersaglio):
                     if bersaglio == nil { ordiniSenzaBersaglio += 1 } else { ordiniConBersaglio += 1 }
                 case .destina(_, let alFronte): destinazioni.insert(alFronte)
-                case .apriCampagna, .attendiInverno, .prosegui, .apriFronte, .chiama, .scegliDifficolta: break
+                case .apriCampagna, .attendiInverno, .prosegui, .apriFronte, .chiama, .scegliDifficolta, .compraScorte: break
                 }
             }
             if case .fondazioneRegno(let fondazione) = voce.voce { fondazioniDelRegno.append(fondazione) }

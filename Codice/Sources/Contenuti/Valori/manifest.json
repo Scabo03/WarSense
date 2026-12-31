@@ -23,17 +23,17 @@
   "nomi-gruppi.json": "8047ad69f0dd50db80821e9140e5f95e49745ef7aada4fa91b002ffd6b481ae3",
   "offese-e-protezioni.json": "bb48b76b1c6f93837850dda262114c4cc4ce9ead5a3c4b463dee75ef65bcc35f",
   "presa-campagna.json": "3a7ccb953c97cf3d159a9bb5598ceca251d6d169ff093a40b76a2919030d862e",
-  "regno.json": "a8cb94ec52426418f3c7ce61d6180143cfad40dc6f25b2d52c3b9428ca30a548",
+  "regno.json": "ddc1214c9e7000a907fa891dd928dce2328b9af5c252f19b3ef774adc43ee317",
   "ricognizione-campagna.json": "0cc8fc6636a594893c6454542a5d912f4072f2350bfd1f6b66a23f8eac1b657e",
   "scenari-campagna.json": "bc174993598a67b899803d2a956328946bd46590ac096478a41523c4830d563b",
   "scenari.json": "c7617df35ae7dd7b5f27a45c0cd970451e22ee311f614badc0a2d69267341d2a",
   "stratega-campagna.json": "28954e159bd4ead97dc483e9ad3f0053ff36d7d6542634f044cefd0a20a40357",
   "suoni.json": "ccdadb8399bdf155ac910dc099877395f95061ec76825304279a2277e8eb665f",
-  "ufficiali.json": "4ea567eea439398e540adb1d67dc499ac0017a3e086fd3feeafb69983c8f1544",
+  "ufficiali.json": "d6675706edbe3c4de47be44e80b4d3236624f6185973349c9ee3de549ed6c98c",
   "vantaggi-nascosti.json": "65c7d952ce06cd5c9a8b594be77b0cfb3171045d77b6007673299c6b36d253f8",
   "viveri-campagna.json": "75fd4a87e0e83ffab360636fa1f1e97fb86ec955eb403b5bf51b2766d1b86635"
  },
- "versione": "0.22.0",
+ "versione": "0.23.0",
  "versioni_compatibili": [
   "0.8.0",
   "0.9.0",
@@ -48,6 +48,7 @@
   "0.18.0",
   "0.19.0",
   "0.20.0",
-  "0.21.0"
+  "0.21.0",
+  "0.22.0"
  ]
 }

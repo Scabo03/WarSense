@@ -221,6 +221,45 @@ final class SessioneDelMondoTest: XCTestCase {
         XCTAssertNil(libero.limiteDelGiorno)
     }
 
+    // MARK: - 01 §5.6.5.2: le scorte e le derrate (incarico 40)
+
+    /// Il regno le compra e le registra; il fronte già aperto le riceve con una riga del proprio giornale, una volta
+    /// sola; il fronte che si apre dopo nasce con esse. Riaperti, regno e fronti sono quelli lasciati.
+    func test_01_5_6_5_2_le_scorte_passano_dal_regno_ai_fronti_aperti_e_a_quelli_che_si_aprono() async throws {
+        let cartella = try slot()
+        let regno = try await nuovo(cartella)
+        let motoreRegno = MotoreRegno(valori: valoriRegno, fronti: fronti)
+        try await esegui(regno, .destina(unita: "falco", alFronte: false))
+        let guado = try await apri(regno, "guado", in: cartella)
+        let prima = await guado.stato.scorte
+        XCTAssertNil(prima)
+        let (esito, eventi) = try await regno.esegui(.compraScorte)
+        XCTAssertNil(esito.motivo)
+        let dopoLAcquisto = await regno.stato
+        let giorni = try XCTUnwrap(motoreRegno.giorniDelleScorte(dopoLAcquisto))
+        XCTAssertEqual(eventi.count, 1)
+        let primaVolta = try await guado.imponi(scorte: giorni), secondaVolta = try await guado.imponi(scorte: giorni)
+        XCTAssertTrue(primaVolta)
+        XCTAssertFalse(secondaVolta, "le stesse scorte non scrivono un'altra riga")
+        XCTAssertEqual(try righe(cartella, fronte: "guado").filter { $0.contains(#""scorteDallaPatria""#) }.count, 1)
+        XCTAssertTrue(try XCTUnwrap(try righe(cartella).last).contains("compraScorte"))
+        // Il fronte che si apre dopo le ha dalla nascita.
+        try await esegui(regno, .destina(unita: "falco", alFronte: true))
+        let istmo = try await apri(regno, "istmo", in: cartella)
+        let dellIstmo = await istmo.stato
+        XCTAssertEqual(dellIstmo.regole?.scorte, giorni)
+        XCTAssertEqual(dellIstmo.scorte, giorni)
+        // Riaperti dal giornale, sono gli stessi.
+        for (territorio, viva) in [("guado", guado), ("istmo", istmo)] {
+            let slotDelFronte = cartella.appendingPathComponent(SessioneRegno.cartella(delFronte: territorio))
+            for file in try FileManager.default.contentsOfDirectory(at: slotDelFronte, includingPropertiesForKeys: nil)
+            where file.lastPathComponent.hasPrefix("istantanea-") { try FileManager.default.removeItem(at: file) }
+            let riaperta = try SessioneCampagna(riprendi: slotDelFronte, valori: valori, valoriCampagna: valoriCampagna)
+            let dalGiornale = await riaperta.impronta(), dalVivo = await viva.impronta()
+            XCTAssertEqual(dalGiornale, dalVivo, territorio)
+        }
+    }
+
     // MARK: - §5.2: la chiamata dalla patria
 
     func test_progetto_5_2_la_chiamata_dalla_patria_passa_dal_fronte_al_regno_e_arriva_dopo_il_viaggio() async throws {

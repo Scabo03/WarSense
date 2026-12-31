@@ -1209,6 +1209,11 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     /// chiude, finché il regno non alza il limite. Nullo quando nessun altro fronte lo trattiene; facoltativo,
     /// come il calendario, per le istantanee scritte prima.
     public var limiteDelGiorno: Int?
+    /// I GIORNI DI VIVERI IN PIÙ che le scorte comprate in patria danno ai gruppi del giocatore che lasciano la
+    /// portata dei propri rifornimenti da adesso (01 §5.6.5.2; incarico 40): chi l'ha già lasciata tiene i suoi.
+    /// Nulli — e allora omessi, come il limite — se il regno non ne ha comprate. Li dà il regno: alla nascita del
+    /// fronte con le regole, e a fronte aperto con una riga del giornale, come il limite del calendario.
+    public var scorte: Int?
 
     public init(mappa: MappaCampagna, giorno: Int, gruppi: [IdGruppo: Gruppo],
                 prossimoIdGruppo: Int, prossimoIndiceNome: Int,

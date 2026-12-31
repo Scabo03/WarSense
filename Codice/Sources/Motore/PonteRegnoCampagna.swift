@@ -104,7 +104,8 @@ public enum PonteRegnoCampagna {
                                 riserva: ForzeDelRegno? = nil,
                                 giornateDiViaggio: Int? = nil,
                                 nomiPerLAvversario: Int? = nil,
-                                territorio: IdentificatoreDati? = nil) throws -> ScenarioCampagna {
+                                territorio: IdentificatoreDati? = nil,
+                                scorte: Int? = nil) throws -> ScenarioCampagna {
         guard case .sciami(let tutte, _) = forze else { throw Errore.forzeDiAltraModalita }
         var nemiche: [FormazioneDelRegno]? = avversarie.map { $0.sulFronteInPrimavera }
         if let nemiche, !nemiche.contains(where: { $0.categoria.eArmata }) {
@@ -314,7 +315,8 @@ public enum PonteRegnoCampagna {
                                 nomiRiservati: restano.map(\.nome) + riservatiInPiu,
                                 arrivi: arrivi,
                                 regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione,
-                                                         edizione: edizione, ufficiale: secondaEdizione ? ufficiale : nil),
+                                                         edizione: edizione, ufficiale: secondaEdizione ? ufficiale : nil,
+                                                         scorte: scorte),
                                 arriviAvversari: arriviAvversari)
     }
 
@@ -357,7 +359,8 @@ public enum PonteRegnoCampagna {
             riserva: riserva,
             giornateDiViaggio: valoriRegno.giornateDiViaggio,
             nomiPerLAvversario: valoriRegno.nomiPerLAvversario,
-            territorio: fronte)
+            territorio: fronte,
+            scorte: MotoreRegno.giorniDelleScorte(stato, valori: valoriRegno))
     }
 
     /// LO SCENARIO DEL CONTRATTACCO (progetto d'insieme §4.4.2, §5.2; incarico 38): il fronte che l'avversario
@@ -433,7 +436,8 @@ public enum PonteRegnoCampagna {
                                 regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione,
                                                          edizione: RegoleDiCampagna.edizioneCorrente,
                                                          ufficiale: valoriRegno.avversari.ufficialeDellaRiserva,
-                                                         attaccante: .avversario),
+                                                         attaccante: .avversario,
+                                                         scorte: MotoreRegno.giorniDelleScorte(stato, valori: valoriRegno)),
                                 arriviAvversari: arriviAvversari)
     }
 

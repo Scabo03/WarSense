@@ -1036,6 +1036,39 @@
       <key>other</key><string>%3$d giornate</string>
     </dict>
   </dict>
+  <key>scorte.effetto</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Fino all'inverno chi lascia i propri rifornimenti porta %1$#@giorni@ di viveri in più.</string>
+    <key>giorni</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d giorno</string>
+      <key>other</key><string>%1$d giorni</string>
+    </dict>
+  </dict>
+  <key>scorte.gia_nell_anno</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Le scorte di quest'anno ne danno già %1$#@giorni@.</string>
+    <key>giorni</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d</string>
+      <key>other</key><string>%1$d</string>
+    </dict>
+  </dict>
+  <key>regno.scorte_comprate</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>Scorte e derrate comprate: fino all'inverno chi lascia i propri rifornimenti porta %1$#@giorni@ di viveri in più. Spesa: %2$@.</string>
+    <key>giorni</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d giorno</string>
+      <key>other</key><string>%1$d giorni</string>
+    </dict>
+  </dict>
   <key>regno.fronte_aperto_dall_avversario</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key><string>L'avversario marcia sul %1$@: vi arriva fra %3$#@giornate@. Il %2$@ è aperto: per difenderlo chiama le formazioni dalla patria, che impiegano lo stesso tempo.</string>

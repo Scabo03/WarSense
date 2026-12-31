@@ -869,6 +869,36 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "scorte",
+   "profili": [
+    "metodico",
+    "manovriero",
+    "attendista",
+    "aggiratore"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "non_ne_compra",
+     "forzature": [
+      {
+       "punto": "scorte",
+       "valore": "0"
+      }
+     ]
+    },
+    {
+     "identificatore": "le_compra",
+     "forzature": [
+      {
+       "punto": "scorte",
+       "valore": "1"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

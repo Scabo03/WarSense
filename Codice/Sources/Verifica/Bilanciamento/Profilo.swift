@@ -120,6 +120,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         /// Per chi apre «in forze» con le sole reclute: ciò che parte, in millesimi del centro dell'intervallo
         /// che le notizie danno del presidio. Nullo: mille, cioè almeno quanto il presidio.
         public var forzaConLeReclute: Int?
+        /// Quante volte compra scorte e derrate in primavera, prima di aprire i fronti, se può (01 §5.6.5.2; incarico
+        /// 40). Nullo: mai.
+        public var scorte: Int?
 
         public var comeApreIlSecondoFronte: SecondoFronte { secondoFronte ?? .mai }
         public var comeDifende: Difesa { difesa ?? .tutto }
@@ -284,6 +287,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .condotta:
             guard let scelta = Condotta(rawValue: valore) else { return false }
             campagna.condotta = scelta
+        case .scorte:
+            guard let volte = Int(valore), volte >= 0 else { return false }
+            regno.scorte = volte
         case .condottaInDifesa:
             guard let scelta = Condotta(rawValue: valore) else { return false }
             campagna.condottaInDifesa = scelta
@@ -339,6 +345,7 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case conLeReclute = "con_le_reclute"
         case senzaViveri = "senza_viveri"
         case condottaInDifesa = "condotta_in_difesa"
+        case scorte
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"

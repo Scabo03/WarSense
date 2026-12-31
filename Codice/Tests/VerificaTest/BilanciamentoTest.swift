@@ -157,12 +157,12 @@ final class BilanciamentoTest: XCTestCase {
                                 (.fronte, "rotazione"), (.secondoFronte, "insieme"), (.difesa, "mai"),
                                 (.chiamata, "subito"), (.difficolta, "difficile"), (.forzaPerUnAltroFronte, "2000"),
                                 (.guardieInDifesa, "2"), (.conLeReclute, "attende"), (.senzaViveri, "prosegue"),
-                                (.condottaInDifesa, "difende")] {
+                                (.condottaInDifesa, "difende"), (.scorte, "1")] {
             let prima = p
             XCTAssertTrue(p.forza(punto, valore), "\(punto.rawValue)=\(valore) non è riconosciuto")
             XCTAssertNotEqual(p, prima, "\(punto.rawValue)=\(valore) non cambia il profilo")
         }
-        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 25, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 26, "un punto nuovo va aggiunto a questa prova")
         XCTAssertFalse(p.forza(.condottaInDifesa, "scappa"), "come si difende: una condotta di campagna (incarico 40)")
         XCTAssertFalse(p.forza(.senzaViveri, "digiuna"), "chi ha finito i viveri: raccoglie o prosegue (incarico 39)")
         XCTAssertFalse(p.forza(.conLeReclute, "forse"), "l'anno delle sole reclute: apre, in_forze, attende (incarico 39)")

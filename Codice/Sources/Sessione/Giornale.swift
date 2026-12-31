@@ -269,6 +269,11 @@ public enum VoceGiornale: Codable, Sendable {
     /// quartier generale alla giornata dichiarata. Dato autosufficiente, come l'esito di una battaglia: il
     /// regno della sua parte la dichiara partita nel proprio giornale, e qui sta ciò che arriva.
     case chiamataDallaPatria(chiamata: ChiamataDallaPatria)
+    /// LE SCORTE che il regno ha comprato mentre il fronte era aperto (01 §5.6.5.2; incarico 40): i giorni di
+    /// viveri in più, con tutti gli acquisti dell'anno, che da qui in poi porta chi lascia i propri rifornimenti.
+    /// Un dato che il regno dà al fronte, come il limite del calendario. Aggiunto in coda: i casi preesistenti si
+    /// ricodificano identici (`CompatibilitaGiornaleTest`).
+    case scorteDallaPatria(giorni: Int?)
 }
 
 /// Una riga del giornale, numerata progressivamente.

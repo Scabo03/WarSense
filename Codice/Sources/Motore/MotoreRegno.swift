@@ -123,6 +123,28 @@ public struct MotoreRegno: Sendable {
         return costo(di: voce, misura: misura)
     }
 
+    /// IL COSTO DI UN ACQUISTO DI SCORTE adesso (03 §4.3.3; incarico 40): la formula di ogni voce, con la misura
+    /// delle forze che il regno ha in armi. Nullo se i valori non dichiarano scorte.
+    public func costoDelleScorte(_ stato: StatoRegno) -> Riserve? {
+        guard let scorte = valori.scorte else { return nil }
+        let misura = Int64(stato.forze.consistenzaInArmi.misura)
+        var costo = Riserve()
+        for risorsa in Risorsa.allCases {
+            guard let peso = scorte.pesi[risorsa.rawValue], peso > .zero else { continue }
+            let base = Int64(valori.baseLeva[risorsa.rawValue] ?? 0)
+            costo[risorsa] = max(Int(peso.applicato(a: misura * base)), valori.costoMinimo)
+        }
+        return costo
+    }
+
+    /// I GIORNI DI VIVERI IN PIÙ che le scorte comprate nell'anno danno a chi lascia i propri rifornimenti; nullo se
+    /// non se ne sono comprate. È ciò che il regno dà ai suoi fronti (progetto d'insieme §8.1).
+    public func giorniDelleScorte(_ stato: StatoRegno) -> Int? { Self.giorniDelleScorte(stato, valori: valori) }
+    static func giorniDelleScorte(_ stato: StatoRegno, valori: ValoriRegno) -> Int? {
+        guard let scorte = valori.scorte, let comprate = stato.scorteComprate, comprate > 0 else { return nil }
+        return comprate * scorte.giorniDiViveri
+    }
+
     /// L'ENTRATA di un anno (01 §5.5.1.6; RDA-165): la rendita, che è il canale astratto che
     /// non si gestisce, più un premio per ogni battaglia vinta e un premio per la campagna vinta,
     /// entrambi coefficienti della rendita. Senza una campagna condotta, la sola rendita. Una
@@ -279,6 +301,15 @@ public struct MotoreRegno: Sendable {
             guard valori.livello(livello) != nil else { return .nonValido(.livelloIgnoto) }
             return .valido(costo: .vuote)
 
+        case .compraScorte:
+            // LE SCORTE E LE DERRATE (01 §5.5.1.4.1): fuori dall'inverno, con ciò che il riporto ha lasciato.
+            guard let scorte = valori.scorte, let costo = costoDelleScorte(stato) else { return .nonValido(.scorteNonPreviste) }
+            guard !stato.momento.eInverno else { return .nonValido(.eInverno) }
+            guard (stato.scorteComprate ?? 0) < scorte.massimoPerAnno else { return .nonValido(.scorteGiaComprate) }
+            let mancanti = stato.riserve.mancanti(per: costo)
+            guard mancanti.isEmpty else { return .nonValido(.risorseInsufficienti(mancanti)) }
+            return .valido(costo: costo)
+
         case .attendiInverno:
             guard !stato.momento.eInverno else { return .nonValido(.eInverno) }
             // L'inverno non arriva finché un fronte è aperto: ogni fronte ha il proprio calendario, e
@@ -410,7 +441,15 @@ public struct MotoreRegno: Sendable {
             nuovo.difficolta = livello
             eventi.append(.difficoltaScelta(livello: livello))
 
+        case .compraScorte:
+            guard case .valido(let costo) = esito else { break }
+            nuovo.riserve = stato.riserve - costo
+            nuovo.scorteComprate = (stato.scorteComprate ?? 0) + 1
+            eventi.append(.scorteComprate(costo: costo, giorni: giorniDelleScorte(nuovo) ?? 0))
+
         case .attendiInverno:
+            // Le scorte dell'anno valgono fino all'inverno (01 §5.6.5.2): non si custodiscono.
+            nuovo.scorteComprate = nil
             // I TERRITORI CAMBIANO PADRONE PRIMA CHE L'ENTRATA SI CALCOLI (progetto d'insieme §4.4.1): il
             // territorio vinto rende dall'inverno che segue, e quello perduto non rende più.
             let cambio = cambiaITerritori(&nuovo)
@@ -1063,7 +1102,7 @@ public struct MotoreRegno: Sendable {
         switch comando {
         case .attendiInverno: return stato.momento.eInverno
         case .prosegui: return stato.momento.eInverno
-        case .apriCampagna, .ordina, .destina, .apriFronte, .chiama, .scegliDifficolta: return false
+        case .apriCampagna, .ordina, .destina, .apriFronte, .chiama, .scegliDifficolta, .compraScorte: return false
         }
     }
 

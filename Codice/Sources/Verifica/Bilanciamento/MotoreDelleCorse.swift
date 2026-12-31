@@ -404,6 +404,13 @@ struct MotoreDelleCorse: Sendable {
                 }
             }
             destina()
+            // LE SCORTE E LE DERRATE (01 §5.6.5.2; incarico 40): chi le compra lo fa prima di aprire i fronti.
+            for _ in 0..<(profilo.regno.scorte ?? 0) where motoreRegno.valida(.compraScorte, stato: stato).eValido {
+                let prima = stato
+                _ = applica(.compraScorte)
+                sorveglia(prima, .acquistoDiScorte)
+            }
+            let scorteComprate = stato.scorteComprate
             let forzeProprie = modalita.misura(stato.forze)
             let forzeAvversarie = stato.regnoAvversario.map { modalita.misura($0.regno.forze) } ?? .nulla
             let territoriInPrimavera = stato.territoriPresi?.count
@@ -742,6 +749,7 @@ struct MotoreDelleCorse: Sendable {
                 riga.giornateDiGuerra = giornateDiGuerra
                 riga.difficolta = stato.difficolta
                 riga.soleReclute = soleReclute
+                riga.scorteComprate = scorteComprate
             }
             if ferma {
                 // Una campagna che non si conclude ferma la corsa: l'anno si registra com'è, e si dichiara.

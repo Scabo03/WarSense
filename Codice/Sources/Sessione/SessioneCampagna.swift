@@ -286,6 +286,18 @@ public actor SessioneCampagna {
         return motore.proiettaPerIlGiocatore(eventi, stato: stato)
     }
 
+    /// RICEVE LE SCORTE comprate in patria a fronte aperto (01 §5.6.5.2; incarico 40): le iscrive nel giornale e le
+    /// piega sullo stato. Falso, senza una riga, se il fronte le ha già, se è concluso, o se è nato prima.
+    @discardableResult
+    public func imponi(scorte: Int?) throws -> Bool {
+        var prova = stato
+        guard motore.imponi(scorte: scorte, a: &prova) else { return false }
+        do { try giornale.appendi(.scorteDallaPatria(giorni: scorte)) }
+        catch { throw ErroreSessione.scritturaFallita }
+        stato = prova
+        return true
+    }
+
     /// ACCOGLIE UNA CHIAMATA DALLA PATRIA (progetto d'insieme §5.2): la iscrive nel giornale del fronte e la
     /// mette fra gli arrivi attesi. Falso, senza una riga, se il fronte non la può accogliere — è concluso,
     /// o quel nome vi è già.
@@ -695,6 +707,8 @@ public actor SessioneCampagna {
                 // Il limite che il regno ha dato al fronte (incarico 38): rigiocato, ferma e scioglie le
                 // giornate come dal vivo. Il turno dell'avversario che l'ha seguito sta nelle righe dopo.
                 _ = motore.imponi(limite: giorno, a: &statoCorrente)
+            case .scorteDallaPatria(let giorni):
+                _ = motore.imponi(scorte: giorni, a: &statoCorrente)
             case .chiamataDallaPatria(let chiamata):
                 // Chi è stato chiamato dalla patria arriva come dal vivo (incarico 38).
                 guard motore.accogli(chiamata, in: &statoCorrente) else {

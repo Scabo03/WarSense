@@ -273,6 +273,8 @@
 "regno.non_valido.unita_non_in_patria" = "la formazione non è in patria";
 "regno.non_valido.chiamata_non_prevista" = "non si possono chiamare formazioni dalla patria";
 "regno.non_valido.livello_ignoto" = "livello di difficoltà non disponibile";
+"regno.non_valido.scorte_gia_comprate" = "scorte già comprate quante volte si può in un anno";
+"regno.non_valido.scorte_non_previste" = "scorte non disponibili";
 /* I livelli di difficoltà (01 §14.1; progetto d'insieme §5.5; incarico 38): tre termini chiusi. */
 "difficolta.facile" = "facile";
 "difficolta.media" = "media";

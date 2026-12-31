@@ -146,6 +146,11 @@ final class PartitaCampagna {
         _ = try await sessione.imponi(limite: limite)
     }
 
+    /// Dà al fronte i giorni delle scorte che il regno ha comprato (01 §5.6.5.2; incarico 40).
+    func imponi(scorte: Int?) async throws {
+        _ = try await sessione.imponi(scorte: scorte)
+    }
+
     // MARK: - Letture
 
     var stato: StatoCampagna { get async { await sessione.stato } }

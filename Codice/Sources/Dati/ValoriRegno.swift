@@ -467,6 +467,30 @@ public struct ValoriNotizie: Codable, Hashable, Sendable {
     }
 }
 
+/// LE SCORTE E LE DERRATE (01 §5.5.1.4.1, §5.6.5.2, decisione del titolare del 23 novembre 2026; 03 §4.3.3;
+/// incarico 40; RDA-234): la voce che si compra in patria FUORI dall'inverno, con ciò che il riporto ha lasciato.
+/// Ciascun acquisto dà, fino all'inverno, dei giorni di viveri in più ai gruppi che lasciano la portata dei propri
+/// rifornimenti. Costa in proporzione alle forze in armi, con la formula di ogni voce (00 §13.3): sono loro che
+/// mangiano. Non è una risorsa del bilancio e non si custodisce (01 §5.5.1.1, §5.5.1.4). PROVVISORI, nei dati.
+public struct ValoriScorte: Codable, Hashable, Sendable {
+    /// I giorni di viveri in più che un acquisto dà.
+    public let giorniDiViveri: Int
+    /// Quante volte si possono comprare in un anno.
+    public let massimoPerAnno: Int
+    /// Il peso su ciascuna risorsa, per unità di misura delle forze in armi e per la base di quella risorsa.
+    public let pesi: [String: Scalato]
+
+    public init(giorniDiViveri: Int, massimoPerAnno: Int, pesi: [String: Scalato]) {
+        self.giorniDiViveri = giorniDiViveri; self.massimoPerAnno = massimoPerAnno; self.pesi = pesi
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case giorniDiViveri = "giorni_di_viveri"
+        case massimoPerAnno = "massimo_per_anno"
+        case pesi
+    }
+}
+
 /// I valori del regno caricati e validati (`regno.json`). Tutti provvisori finché una misura o una
 /// decisione del titolare non li fissa (`valori-provvisori.md`).
 public struct ValoriRegno: Codable, Hashable, Sendable {
@@ -529,6 +553,9 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// Il livello con cui un regno nasce quando chi lo fa nascere non ne indica uno: quello di riferimento,
     /// a cui si tarano i traguardi (progetto d'insieme §5.5). Nullo senza livelli.
     public let difficoltaDiRiferimento: IdentificatoreDati?
+    /// LE SCORTE che si comprano fuori dall'inverno (incarico 40). Nulle nei valori che non le dichiarano: allora
+    /// non se ne comprano.
+    public var scorte: ValoriScorte? = nil
     /// Quante unità il regno del giocatore può tenere, se i valori lo dichiarano.
     public var tettoDelleUnita: Int? { nomiPerLAvversario.map { max(0, nomiDelleUnita.count - $0) } }
     /// I NOMI propri che le unità delle forze ricevono (01 §5.6.0.4): la lista chiusa e ordinata
@@ -593,7 +620,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case linguette, mantenimento, avversari, notizie
         case giornateDiViaggio = "giornate_di_viaggio"
         case nomiPerLAvversario = "nomi_per_l_avversario"
-        case mondo, difficolta
+        case mondo, difficolta, scorte
         case difficoltaDiRiferimento = "difficolta_di_riferimento"
     }
 
@@ -619,6 +646,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         giornateDiViaggio = try c.decodeIfPresent(Int.self, forKey: .giornateDiViaggio)
         nomiPerLAvversario = try c.decodeIfPresent(Int.self, forKey: .nomiPerLAvversario)
         mondo = try c.decodeIfPresent(ValoriDelMondo.self, forKey: .mondo)
+        scorte = try c.decodeIfPresent(ValoriScorte.self, forKey: .scorte)
         difficolta = try c.decodeIfPresent([LivelloDiDifficolta].self, forKey: .difficolta) ?? []
         difficoltaDiRiferimento = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .difficoltaDiRiferimento)
     }
@@ -645,6 +673,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         try c.encodeIfPresent(giornateDiViaggio, forKey: .giornateDiViaggio)
         try c.encodeIfPresent(nomiPerLAvversario, forKey: .nomiPerLAvversario)
         try c.encodeIfPresent(mondo, forKey: .mondo)
+        try c.encodeIfPresent(scorte, forKey: .scorte)
         // Omessi quando vuoti: i valori che non li dichiarano si ricodificano com'erano.
         if !difficolta.isEmpty { try c.encode(difficolta, forKey: .difficolta) }
         try c.encodeIfPresent(difficoltaDiRiferimento, forKey: .difficoltaDiRiferimento)
@@ -936,6 +965,12 @@ public enum CaricatoreRegno {
         // arriva a ogni altro — o un territorio non si potrebbe mai attaccare. Se non lo dichiarano, nessun
         // fronte porta le voci del territorio: sarebbero valori che nessuna regola legge (00 §13.1).
         let territoriali = valori.fronti.filter { $0.genere != nil || $0.accesso != nil || $0.rendita != nil }
+        // Le scorte (incarico 40): un acquisto dà almeno un giorno, se ne può fare almeno uno, e costa qualcosa.
+        if let scorte = valori.scorte {
+            guard scorte.giorniDiViveri >= 1, scorte.massimoPerAnno >= 1, !scorte.pesi.isEmpty,
+                  scorte.pesi.allSatisfy({ Risorsa(rawValue: $0.key) != nil && $0.value > .zero
+                                           && (valori.baseLeva[$0.key] ?? 0) > 0 }) else { throw rifiuto("scorte") }
+        }
         if let mondo = valori.mondo {
             guard mondo.frontiApertiMassimi >= 1 else { throw rifiuto("mondo.fronti_aperti_massimi") }
             guard mondo.scartoMassimoFraIFronti >= 1 else { throw rifiuto("mondo.scarto_massimo_fra_i_fronti") }

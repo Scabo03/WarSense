@@ -48,6 +48,9 @@ public struct SondaInvariantiRegno: Sendable {
         case formazioneInPatriaCambiata
         /// La scelta di chi parte ha cambiato altro che la destinazione dell'unità indicata.
         case destinazioneFuoriRegola
+        /// Le scorte e le derrate (01 §5.6.5.2; incarico 40): comprate d'inverno o oltre gli acquisti dell'anno, a un
+        /// costo che non è quello della regola, cambiate senza un acquisto, o sopravvissute all'inverno.
+        case scorteFuoriRegola
         /// All'arrivo dell'inverno il saldo non è quello di prima più l'entrata meno il
         /// mantenimento dichiarato, o il mantenimento ha toccato altro che il denaro (01 §4.14.1.1).
         case mantenimentoNonConservato(Risorsa)
@@ -125,6 +128,7 @@ public struct SondaInvariantiRegno: Sendable {
         case .nomeNonConservato: return "nome_non_conservato"
         case .formazioneInPatriaCambiata: return "formazione_in_patria_cambiata"
         case .destinazioneFuoriRegola: return "destinazione_fuori_regola"
+        case .scorteFuoriRegola: return "scorte_fuori_regola"
         case .mantenimentoNonConservato: return "mantenimento_non_conservato"
         case .mantenimentoErrato: return "mantenimento_errato"
         case .scioltoSenzaNecessita: return "sciolto_senza_necessita"
@@ -398,6 +402,8 @@ public struct SondaInvariantiRegno: Sendable {
         case aperturaDelFronte(territorio: IdentificatoreDati, giorno: Int)
         /// La chiamata dalla patria di un'unità su un fronte aperto (progetto d'insieme §5.2).
         case chiamata(unita: IdentificatoreDati, fronte: IdentificatoreDati)
+        /// L'acquisto di scorte e derrate, fuori dall'inverno (01 §5.6.5.2; incarico 40).
+        case acquistoDiScorte
     }
 
     /// Le formazioni senza il fronte su cui sono: ciò che di esse non cambia quando partono o sono chiamate.
@@ -463,6 +469,13 @@ public struct SondaInvariantiRegno: Sendable {
         let apertiDopo = Set(dopo.frontiAperti.map(\.territorio))
         if dopo.forze.formazioni.contains(where: { $0.fronte.map { !apertiDopo.contains($0) } ?? false }) {
             v.append(.formazioneSuUnFronteChiuso)
+        }
+
+        // Le scorte dell'anno (incarico 40) cambiano soltanto comprandone, e l'inverno le azzera.
+        switch passo {
+        case .acquistoDiScorte: break
+        case .arrivoDellInverno: if dopo.scorteComprate != nil { v.append(.scorteFuoriRegola) }
+        default: if dopo.scorteComprate != prima.scorteComprate { v.append(.scorteFuoriRegola) }
         }
 
         switch passo {
@@ -728,6 +741,26 @@ public struct SondaInvariantiRegno: Sendable {
                     if nuova.composizione[r].miglioramento != atteso { v.append(.miglioramentoFuoriRegola) }
                 }
             }
+
+        case .acquistoDiScorte:
+            // Il costo si rifà qui: per ciascuna risorsa il peso per la misura delle forze in armi e per la base, per
+            // difetto, mai sotto il minimo. Nient'altro del regno cambia.
+            var attese = prima.riserve
+            if let scorte = valori?.scorte {
+                for risorsa in Risorsa.allCases {
+                    guard let peso = scorte.pesi[risorsa.rawValue] else { continue }
+                    let pieno = Int64(prima.forze.consistenzaInArmi.misura) * Int64(valori?.baseLeva[risorsa.rawValue] ?? 0)
+                    attese[risorsa] -= max(Int(peso.applicato(a: pieno)), valori?.costoMinimo ?? 1)
+                }
+                if (dopo.scorteComprate ?? 0) > scorte.massimoPerAnno { v.append(.scorteFuoriRegola) }
+            } else {
+                v.append(.scorteFuoriRegola)
+            }
+            var resto = dopo
+            resto.riserve = prima.riserve
+            resto.scorteComprate = prima.scorteComprate
+            if prima.momento.eInverno || dopo.scorteComprate != (prima.scorteComprate ?? 0) + 1
+                || dopo.riserve != attese || resto != prima { v.append(.scorteFuoriRegola) }
 
         case .destinazione(let unita, let alFronte):
             if dopo.anno != prima.anno || dopo.momento != prima.momento { v.append(.annoFuoriPasso) }

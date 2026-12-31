@@ -177,6 +177,9 @@ final class PartitaRegno {
             }
             try await sessione.completaLeChiamate(sul: fronte.territorio, campagna: await partita.stato)
             try await sessione.consegnaLaRiserva(sul: fronte.territorio, campagna: partita.sessione)
+            // Le scorte comprate a fronte aperto valgono anche lì, per chi parte da adesso (incarico 40). Un fronte
+            // che le ha già, o che è nato prima, non cambia.
+            try await partita.imponi(scorte: motore.giorniDelleScorte(await sessione.stato))
             aperti.append(FronteAperto(territorio: fronte.territorio, attaccante: fronte.attaccante, partita: partita))
         }
         // Chi non è più aperto non ha più una partita.
@@ -249,6 +252,15 @@ final class PartitaRegno {
         partite[territorio] = partita
         _ = try await frontiAperti()
         return (partita, aperta.esito, nil)
+    }
+
+    /// COMPRA SCORTE E DERRATE (01 §5.6.5.2; incarico 40), e le dà ai fronti aperti. Restituisce l'esito, col motivo
+    /// se il regno le rifiuta.
+    @discardableResult
+    func compraScorte() async throws -> EsitoValidazioneRegno {
+        let esito = try await esegui(.compraScorte)
+        if esito.eValido { _ = try await frontiAperti() }
+        return esito
     }
 
     /// CHIAMA DALLA PATRIA una formazione sul fronte aperto di quel territorio (§5.2): arriva al quartier

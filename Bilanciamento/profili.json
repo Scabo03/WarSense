@@ -88,7 +88,8 @@
    "leve": "tutte",
    "quando_spende": "distribuito",
    "addestra": false,
-   "mantiene": true
+   "mantiene": true,
+   "scorte": 1
   },
   "campagna": {
    "condotta": "dritta",
@@ -166,7 +167,8 @@
    "secondo_fronte": "insieme",
    "difesa": "tutto",
    "con_le_reclute": "in_forze",
-   "forza_con_le_reclute": 750
+   "forza_con_le_reclute": 750,
+   "scorte": 1
   },
   "campagna": {
    "condotta": "aggira",
@@ -248,7 +250,8 @@
    "difesa": "tutto",
    "forza_per_un_altro_fronte": 1500,
    "con_le_reclute": "in_forze",
-   "forza_con_le_reclute": 750
+   "forza_con_le_reclute": 750,
+   "scorte": 1
   },
   "campagna": {
    "condotta": "aggira",

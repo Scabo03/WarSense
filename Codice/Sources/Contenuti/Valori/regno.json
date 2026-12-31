@@ -11,6 +11,7 @@
  "base_leva": { "denaro": 5, "uomini": 1, "metalli": 1, "materiale": 0, "animali": 1 },
  "mantenimento": { "quota_per_misura": 1, "quota_minima": 1 },
  "giornate_di_viaggio": 5,
+ "scorte": { "giorni_di_viveri": 5, "massimo_per_anno": 1, "pesi": { "denaro": 0.03 } },
  "nomi_per_l_avversario": 6,
  "mondo": { "fronti_aperti_massimi": 3, "scarto_massimo_fra_i_fronti": 14, "avviso_dello_scarto": 3 },
  "difficolta": [

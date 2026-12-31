@@ -204,6 +204,7 @@ extension StatoRegno {
             for territorio in territoriPresi { c.testo(territorio) }
         }
         if let difficolta { c.testo("difficolta"); c.testo(difficolta) }
+        if let scorteComprate { c.testo("scorte"); c.intero(Int64(scorteComprate)) }
         // I lavori, nell'ordine in cui sono stati ordinati: è l'ordine in cui si annullano.
         c.intero(Int64(lavori.count))
         for lavoro in lavori {

@@ -51,6 +51,7 @@
 		910699A922C8982CE07BAEE1 /* Impaginazione.swift in Sources */ = {isa = PBXBuildFile; fileRef = B35836D88F72DCE771CB2A93 /* Impaginazione.swift */; };
 		939EB534A7DF2E8F28165724 /* SchermataMappaCampagna.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33237A45EB1B4EBEA09B1769 /* SchermataMappaCampagna.swift */; };
 		94A9A556DB6F6992ED60E383 /* StabilitaDellaDisposizioneTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 026CC99253672C0BE5244297 /* StabilitaDellaDisposizioneTest.swift */; };
+		9630471A7637D04CB7276963 /* ScorteNellInterfacciaTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA4E7970986764982C095337 /* ScorteNellInterfacciaTest.swift */; };
 		97001026DB01BF5F115E1088 /* Immagini.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1D9A4053BF022DBABE96D5E9 /* Immagini.xcassets */; };
 		97BD99543E0A390799A108E2 /* TaglieEOrientamentiInterfacciaTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A1FEDB5D9071EBFD321E35 /* TaglieEOrientamentiInterfacciaTest.swift */; };
 		9834F71661D44043584E4993 /* PartitaCorrente.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EF7773BD1ED816307203E97 /* PartitaCorrente.swift */; };
@@ -180,6 +181,7 @@
 		E8F1BCAAD6759DF8A5005678 /* RiordinoInterfacciaTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RiordinoInterfacciaTest.swift; sourceTree = "<group>"; };
 		F5CF5758DBDF15E75D992F76 /* GrigliaAccessibile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrigliaAccessibile.swift; sourceTree = "<group>"; };
 		F9064DDE9EA140B49E4AF2BA /* AnnoDelRegnoTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnoDelRegnoTest.swift; sourceTree = "<group>"; };
+		FA4E7970986764982C095337 /* ScorteNellInterfacciaTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScorteNellInterfacciaTest.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -319,6 +321,7 @@
 				1BE339E6703B78CDC77E5B87 /* RegistroVisibileTest.swift */,
 				E8F1BCAAD6759DF8A5005678 /* RiordinoInterfacciaTest.swift */,
 				83B800AA216AA323E6CE20F9 /* RotoreDeiFrontiAttiviTest.swift */,
+				FA4E7970986764982C095337 /* ScorteNellInterfacciaTest.swift */,
 				15EC68D0BB8055291E482C84 /* SecondaTappaDelRegnoTest.swift */,
 				7088EBAC70470929FF7BA18A /* SessioniPerInterfacciaTest.swift */,
 				B3FD0402E55F3494E1F28DCF /* SimboliDegliArchetipiTest.swift */,
@@ -522,6 +525,7 @@
 				45C1B6E90486F2F6078B2B8B /* RegistroVisibileTest.swift in Sources */,
 				A59990D39AB990C210B388A3 /* RiordinoInterfacciaTest.swift in Sources */,
 				A7D59DFEB4912E77E39D421B /* RotoreDeiFrontiAttiviTest.swift in Sources */,
+				9630471A7637D04CB7276963 /* ScorteNellInterfacciaTest.swift in Sources */,
 				90C1D0E20A9BAA2245763914 /* SecondaTappaDelRegnoTest.swift in Sources */,
 				4F7ECFCC6A61E15D90A39997 /* SessioniPerInterfacciaTest.swift in Sources */,
 				873A5D26551D3035FC2D2BFE /* SimboliDegliArchetipiTest.swift in Sources */,

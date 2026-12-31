@@ -965,6 +965,10 @@
 "patria.scegli_fronte" = "Contro quale territorio?";
 "patria.fronte_voce" = "%1$@, mappa %2$d per %3$d";
 "patria.entra_nel_fronte" = "Entra nel %@";
+/* Le scorte e le derrate (01 §5.6.5.2; 02 §6.5.4.8; incarico 40): il comando della patria fuori dall'inverno, una
+   frase per ciò che dichiara. I giorni declinano al plurale e stanno in Annunci.stringsdict. */
+"scorte.nome" = "Compra scorte e derrate.";
+"scorte.gia_comprate" = "Non si può: le hai già comprate quante volte si può in un anno.";
 "patria.attendi_inverno" = "Attendi l'inverno";
 "patria.annulla_spesa" = "Annulla l'ultima spesa";
 "patria.azzera_spese" = "Azzera le spese di questa schermata";

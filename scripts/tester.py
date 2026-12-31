@@ -44,7 +44,8 @@ Uso:
                             [giornate=90] [turni=40] [rapido=si|no] [modo=assalto|senza_guardia|attesa|difesa]
                             [ordini_fino_a=N] [difficolta=facile|media|difficile] [secondo_fronte=mai|dopo|insieme]
                             [difendi=si|no] [cambia_difficolta=facile|media|difficile] [fino_al_blocco=si|no]
-                            [chiama_e_ferma=si|no]
+                            [chiama_e_ferma=si|no] [scorte=si|no]
+`scorte=si`: in primavera, prima di aprire i fronti, compra scorte e derrate dal comando della patria (incarico 40).
 `cambia_difficolta=L`: nel primo inverno cambia la difficoltà del regno al livello L, dal comando della patria.
 `ordini_fino_a=N`: dalla giornata N+1 il tester non dà più ordini e chiude ogni giornata col comando «Chiudi la
 giornata», come chi aspetta o difende e non ha altro da ordinare (il passo sempre possibile, 01 §5.6.0.6); una
@@ -80,6 +81,7 @@ DIFFICOLTA = OPZIONI.get("difficolta", "media")
 CAMBIA_DIFFICOLTA = OPZIONI.get("cambia_difficolta")
 SECONDO_FRONTE = OPZIONI.get("secondo_fronte", "mai")
 DIFENDI = OPZIONI.get("difendi", "si") != "no"
+SCORTE = OPZIONI.get("scorte", "no") == "si"
 # Con `fino_al_blocco=si` la partita finisce al primo blocco del calendario: serve a riascoltare, in pochi minuti,
 # l'avviso e il blocco di due fronti aperti insieme.
 FINO_AL_BLOCCO = OPZIONI.get("fino_al_blocco", "no") == "si"
@@ -1471,6 +1473,21 @@ def inverno(anno):
     cmd({"azione": "schermata", "nome": f"primavera-anno-{anno + 1}", "ascolto": 0.2})
 
 
+def compra_le_scorte(anno):
+    """Le scorte e le derrate (01 §5.6.5.2; incarico 40), dal comando della patria: ciò che il comando dice prima, ciò
+    che si sente comprandole, e ciò che il comando dice dopo."""
+    prima = next((n for n in etichette() if n.startswith("Compra scorte e derrate.")), None)
+    if prima is None:
+        blocco("la patria non offre le scorte", anno=anno)
+        return
+    monete_prima = monete()
+    e = attiva(prefisso="Compra scorte e derrate.", tipo="pulsante", ascolto=8.0, quiete=4, intere=True)
+    dopo = next((n for n in etichette() if n.startswith("Compra scorte e derrate.")), None)
+    diario("scorte", anno=anno, comando=prima, sentito=sentito(e), dopo=dopo, monete_prima=monete_prima, monete_dopo=monete())
+    if dopo and "Le scorte di quest'anno" in dopo:
+        CONTI["scorte_comprate"] += 1
+
+
 def partita():
     e = attiva(etichetta="Nuovo regno", tipo="pulsante", ascolto=3.0, intere=True)
     voci = [n for n in voci_nuove() if n.startswith("Difficoltà ") and ":" in n]
@@ -1485,6 +1502,8 @@ def partita():
     diario("patria", anno=1, sentito=sentito(e), letta=letta_per_intero())
     for anno in range(1, ANNI + 1):
         CONTI["anni_cominciati"] += 1
+        if SCORTE:
+            compra_le_scorte(anno)
         if not anno_di_guerra(anno):
             break
         try:

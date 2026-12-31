@@ -284,6 +284,7 @@ extension StatoCampagna {
             if let edizione = regole.edizione { c.testo("edizione"); c.intero(Int64(edizione)) }
             if let ufficiale = regole.ufficiale { c.testo("ufficiale"); c.testo(ufficiale) }
             if let attaccante = regole.attaccante { c.testo("attaccante"); c.testo(attaccante.rawValue) }
+            if let scorte = regole.scorte { c.testo("scorte_alla_nascita"); c.intero(Int64(scorte)) }
         }
         // Le occupazioni in corso, i quartieri generali presi e le fortezze, quando ce ne sono.
         if let occupazioni, !occupazioni.isEmpty {
@@ -358,6 +359,8 @@ extension StatoCampagna {
         // Il limite del calendario (incarico 38): un fronte bloccato e uno che non lo è non sono lo stesso
         // stato. Omesso quando nullo, come sopra.
         if let limiteDelGiorno { c.testo("limite_del_giorno"); c.intero(Int64(limiteDelGiorno)) }
+        // I giorni delle scorte (incarico 40): omessi quando nulli, come sopra.
+        if let scorte { c.testo("scorte"); c.intero(Int64(scorte)) }
         return SHA256.improntaEsadecimale(c.byte)
     }
 }

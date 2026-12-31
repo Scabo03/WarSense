@@ -24,7 +24,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .campagnaAperta, .campagnaConclusa, .invernoCominciato, .primaveraCominciata: return true
         case .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate: return false
         }
     }
 
@@ -39,7 +39,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
         case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate: return false
         }
     }
 
@@ -418,6 +418,24 @@ public struct TraduttoreEventiRegno: Sendable {
         return parti.joined(separator: separatoreDiFrasi)
     }
 
+    /// L'ETICHETTA DELLE SCORTE E DERRATE (01 §5.6.5.2; 02 §6.5.4.8; incarico 40), nella patria fuori dall'inverno: il
+    /// nome; perché non si possono comprare adesso, se non si può — le risorse che mancano, o gli acquisti
+    /// dell'anno già fatti —; il costo sulla riserva; ciò che danno; e i giorni che l'anno ha già.
+    public func etichetta(delleScorte scorte: ValoriScorte, comprate: Int, giorni: Int, costo: Riserve,
+                          riserve: Riserve, fase: Fase, verbosita: Verbosita) -> String {
+        var parti = [testi.frase("scorte.nome").testo]
+        if comprate >= scorte.massimoPerAnno {
+            parti.append(testi.frase("scorte.gia_comprate").testo)
+        } else {
+            let mancanti = riserve.mancanti(per: costo)
+            if !mancanti.isEmpty { parti.append(impedimento(mancanti, fase: fase)) }
+            parti.append(self.costo(costo, su: riserve, fase: fase))
+            if verbosita != .sintetico { parti.append(testi.frase("scorte.effetto", scorte.giorniDiViveri).testo) }
+        }
+        if giorni > 0 { parti.append(testi.frase("scorte.gia_nell_anno", giorni).testo) }
+        return parti.joined(separator: separatoreDiFrasi)
+    }
+
     /// L'etichetta di una voce che si ordina SU un reparto esistente (01 §4.13, §4.14), nell'elenco
     /// dell'inverno: il nome; che il reparto si sceglie, oppure che non ce n'è alcuno; ciò che dà e
     /// quando sarà pronta. Il costo dipende dal reparto e lo dichiara ciascuna scelta.
@@ -491,7 +509,7 @@ public struct TraduttoreEventiRegno: Sendable {
     /// calendario si annunciano a parole e non ne aggiungono.
     public func significato(per evento: EventoRegno) -> SignificatoSegnale? {
         switch evento {
-        case .campagnaAperta, .lavoroOrdinato, .unitaDestinata, .unitaChiamata, .difficoltaScelta: return .conferma
+        case .campagnaAperta, .lavoroOrdinato, .unitaDestinata, .unitaChiamata, .difficoltaScelta, .scorteComprate: return .conferma
         // Le notizie sugli avversari si annunciano a parole: il tetto dei significati è chiuso (02 §11.5).
         // Così il fronte che l'avversario apre e i territori che cambiano padrone: fatti del calendario.
         case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata,
@@ -573,6 +591,8 @@ public struct TraduttoreEventiRegno: Sendable {
             return TestoLocalizzato(testo: frasi.joined(separator: separatoreDiFrasi), lingua: testi.lingua)
         case .difficoltaScelta(let livello):
             return testi.frase("regno.difficolta_scelta", difficolta(livello))
+        case .scorteComprate(let costo, let giorni):
+            return testi.frase("regno.scorte_comprate", giorni, elenco(costo, fase: fase))
         case .riservaAvversariaChiamata:
             // Ciò che il governo avversario fa della sua riserva il giocatore non lo sa (01 §5.6.11).
             return nil

@@ -210,6 +210,8 @@ public struct AnnoDellaCorsa: Codable, Sendable {
     /// L'ANNO DELLE SOLE RECLUTE (incarico 39): «apre» se il profilo ha aperto il fronte avendo in armi le sole
     /// reclute dell'ultimo inverno, «attende» se ha scelto di non aprirlo. Nullo negli altri anni.
     public var soleReclute: String?
+    /// Quante volte nell'anno il regno ha comprato scorte e derrate (incarico 40). Nullo se non ne ha comprate.
+    public var scorteComprate: Int?
 }
 
 /// I nomi delle misure della campagna nella modalità a sciami. Sono chiavi di `CampagnaDellaCorsa.misure`.

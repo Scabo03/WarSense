@@ -486,6 +486,9 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// IL LIVELLO DI DIFFICOLTÀ (progetto d'insieme §5.5): l'identificatore fra quelli dei valori. Nullo in un
     /// regno i cui valori non dichiarano livelli.
     public var difficolta: IdentificatoreDati?
+    /// QUANTE VOLTE il regno ha comprato scorte e derrate in quest'anno (01 §5.6.5.2; incarico 40): valgono fino
+    /// all'inverno, che le azzera. Nullo — e allora omesso dalla codifica e dall'impronta — se non ne ha comprate.
+    public var scorteComprate: Int?
     /// I lavori ordinati in questo inverno, nell'ordine in cui sono stati ordinati.
     public var lavori: [LavoroOrdinato]
     /// Il registro della patria, in ordine di accadimento (01 §5.17).
@@ -541,7 +544,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// (incarico 38). Fino allo schema 4 lo stato portava la sola `campagna` dell'anno.
     private enum Chiavi: String, CodingKey {
         case anno, momento, fase, riserve, entrataDellAnno, forze, campagna, frontiDellAnno, territoriPresi
-        case difficolta, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
+        case difficolta, scorteComprate, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
     }
 
     /// La campagna dell'anno nella forma di prima, se i fronti dell'anno si possono dire così senza perdere
@@ -562,6 +565,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         forze = try c.decode(ForzeDelRegno.self, forKey: .forze)
         territoriPresi = try c.decodeIfPresent([IdentificatoreDati].self, forKey: .territoriPresi)
         difficolta = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .difficolta)
+        scorteComprate = try c.decodeIfPresent(Int.self, forKey: .scorteComprate)
         lavori = try c.decode([LavoroOrdinato].self, forKey: .lavori)
         registro = try c.decode([VoceRegistroPatria].self, forKey: .registro)
         prossimoNumeroVoce = try c.decode(Int.self, forKey: .prossimoNumeroVoce)
@@ -602,6 +606,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         }
         try c.encodeIfPresent(territoriPresi, forKey: .territoriPresi)
         try c.encodeIfPresent(difficolta, forKey: .difficolta)
+        try c.encodeIfPresent(scorteComprate, forKey: .scorteComprate)
         try c.encode(lavori, forKey: .lavori)
         try c.encode(registro, forKey: .registro)
         try c.encode(prossimoNumeroVoce, forKey: .prossimoNumeroVoce)
@@ -720,6 +725,9 @@ public enum ComandoRegno: Hashable, Codable, Sendable {
     /// Sceglie il livello di difficoltà (progetto d'insieme §5.5): d'inverno, con effetto dall'entrata
     /// dell'inverno seguente.
     case scegliDifficolta(livello: IdentificatoreDati)
+    /// COMPRA SCORTE E DERRATE (01 §5.5.1.4.1, §5.6.5.2; incarico 40), fuori dall'inverno: giorni di viveri in più,
+    /// fino all'inverno, a chi lascia la portata dei propri rifornimenti.
+    case compraScorte
 }
 
 /// I motivi chiusi di non ammissibilità di un comando del regno (05 §3.2): ciascuno corrisponde a
@@ -732,7 +740,7 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     case voceIgnota
     /// D'inverno non si conduce campagna (01 §5.9).
     case eInverno
-    /// I lavori si ordinano d'inverno (01 §4.13; le voci fuori dall'inverno non sono costruite).
+    /// I lavori si ordinano d'inverno (01 §4.13).
     case nonEInverno
     /// C'è una campagna aperta: non se ne apre un'altra, e l'inverno non arriva finché dura.
     case campagnaAperta
@@ -772,6 +780,10 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     case chiamataNonPrevista
     /// Il livello di difficoltà non è fra quelli dei valori.
     case livelloIgnoto
+    /// Le scorte sono già state comprate quante volte si può in un anno (incarico 40).
+    case scorteGiaComprate
+    /// I valori non dichiarano scorte: non se ne comprano.
+    case scorteNonPreviste
 
     /// La chiave del termine chiuso che dichiara il motivo. Per le risorse insufficienti la frase
     /// nomina ciascuna risorsa che manca, e la compone chi annuncia.
@@ -800,6 +812,8 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         case .unitaNonInPatria: return "regno.non_valido.unita_non_in_patria"
         case .chiamataNonPrevista: return "regno.non_valido.chiamata_non_prevista"
         case .livelloIgnoto: return "regno.non_valido.livello_ignoto"
+        case .scorteGiaComprate: return "regno.non_valido.scorte_gia_comprate"
+        case .scorteNonPreviste: return "regno.non_valido.scorte_non_previste"
         }
     }
 
@@ -810,7 +824,7 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         .unitaIgnota, .bersaglioMancante, .bersaglioNonAmmesso, .giaOrdinato,
         .troppiFrontiAperti, .fronteGiaCombattuto, .territorioProprio, .territorioNonRaggiungibile,
         .nonRestanoGiornate, .giornoArretrato, .fronteNonAperto, .unitaNonInPatria, .chiamataNonPrevista,
-        .livelloIgnoto,
+        .livelloIgnoto, .scorteGiaComprate, .scorteNonPreviste,
     ]
 }
 
@@ -858,6 +872,9 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     case territoriCambiati(presi: [IdentificatoreDati], perduti: [IdentificatoreDati], regnoVinto: Bool)
     /// Il livello di difficoltà è stato scelto.
     case difficoltaScelta(livello: IdentificatoreDati)
+    /// Sono state comprate scorte e derrate: ciò che sono costate, e i giorni di viveri in più che da adesso porta
+    /// chi lascia i propri rifornimenti, con tutti gli acquisti dell'anno (incarico 40).
+    case scorteComprate(costo: Riserve, giorni: Int)
     /// Il governo avversario ha chiamato la riserva su un fronte già aperto (progetto d'insieme §5.2): è
     /// tornata da un fronte che si è concluso, e accorre a quello. Il giocatore non lo sa: è un fatto per
     /// chi tiene i fronti, che fa arrivare la riserva su quello dopo le giornate di viaggio.

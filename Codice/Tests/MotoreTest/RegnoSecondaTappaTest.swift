@@ -1081,7 +1081,7 @@ final class RegnoSecondaTappaTest: XCTestCase {
 
     func test_incarico_31_ogni_motivo_del_regno_ha_la_propria_chiave_distinta() {
         let chiavi = MotivoNonValidoRegno.casiDiRiferimento.map(\.chiaveTesto)
-        XCTAssertEqual(chiavi.count, 23, "gli otto motivi della prima tappa, i quattro della seconda, il fronte senza avversario (incarico 33) e i dieci del mondo (incarico 38)")
+        XCTAssertEqual(chiavi.count, 25, "gli otto motivi della prima tappa, i quattro della seconda, il fronte senza avversario (incarico 33), i dieci del mondo (incarico 38) e i due delle scorte (incarico 40)")
         XCTAssertEqual(Set(chiavi).count, chiavi.count)
         for nuova in ["regno.non_valido.unita_ignota", "regno.non_valido.bersaglio_mancante",
                       "regno.non_valido.bersaglio_non_ammesso", "regno.non_valido.gia_ordinato"] {

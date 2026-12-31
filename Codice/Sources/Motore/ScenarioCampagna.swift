@@ -27,6 +27,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// senza alcun gruppo del giocatore, che vi manda le formazioni dalla patria; e lo stratega avversario
     /// vi ha il compito dell'offensiva, qualunque sia la fama dell'ufficiale.
     public let attaccante: Parte?
+    /// I GIORNI DI VIVERI IN PIÙ delle scorte che il regno del giocatore ha comprato prima che il fronte nascesse
+    /// (01 §5.6.5.2; incarico 40). Nulli — e allora omessi dalla codifica — se non ne ha comprate.
+    public let scorte: Int?
 
     /// L'edizione con cui nascono le campagne di oggi. La terza (incarico 39): i viveri oltre la portata della
     /// catena, la privazione che pesa in battaglia, chi si divide o si riunisce porta con sé la fame, e le
@@ -37,14 +40,15 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     public static let edizioneCorrente = 4
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
-                attaccante: Parte? = nil) {
+                attaccante: Parte? = nil, scorte: Int? = nil) {
+        self.scorte = scorte
         self.giornatePerLaPresa = giornatePerLaPresa; self.edizione = edizione; self.ufficiale = ufficiale
         self.attaccante = attaccante == .giocatore ? nil : attaccante
     }
 
     enum CodingKeys: String, CodingKey {
         case giornatePerLaPresa = "giornate_per_la_presa"
-        case edizione, ufficiale, attaccante
+        case edizione, ufficiale, attaccante, scorte
     }
 
     /// Vero se la campagna è nata con le regole della seconda edizione, o successive.
@@ -620,6 +624,7 @@ public enum FabbricaCampagna {
                                   regole: scenario.regole,
                                   fortezze: scenario.fortezze.isEmpty ? nil : scenario.fortezze,
                                   riservaAvversaria: riservaAvversaria.isEmpty ? nil : riservaAvversaria)
+        stato.scorte = scenario.regole?.scorte
         // Le reclute pronte in primavera entrano con la prima giornata: gli arrivi della giornata
         // d'apertura si consegnano qui, e il registro nasce già con la loro voce.
         _ = MotoreCampagna.consegnaGliArrivi(&stato)

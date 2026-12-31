@@ -35,6 +35,8 @@ final class SchermataPatria: UIViewController {
     private let corpo = UIStackView()
     private var etichetteRiserve: [Risorsa: UILabel] = [:]
     private var pulsantiVoci: [(voce: VoceDelRegno, pulsante: PulsanteMultiriga)] = []
+    /// Il comando delle scorte e derrate, fuori dall'inverno (incarico 40).
+    private var pulsanteScorte: PulsanteMultiriga?
     /// Le righe delle forze, una per formazione, nell'ordine in cui il regno le conserva: comandi
     /// in primavera, quando si sceglie chi parte, testo negli altri momenti (incarico 31).
     private var righeForze: [(unita: IdentificatoreDati, vista: UIView)] = []
@@ -252,6 +254,7 @@ final class SchermataPatria: UIViewController {
         for vista in corpo.arrangedSubviews { vista.removeFromSuperview() }
         etichetteRiserve = [:]
         pulsantiVoci = []
+        pulsanteScorte = nil
         righeForze = []
         pulsanteProsegui = nil
 
@@ -326,6 +329,15 @@ final class SchermataPatria: UIViewController {
         switch quale {
         case .operativo:
             corpo.addArrangedSubview(comando("patria.campagne", #selector(apriLeCampagne)))
+            // Le scorte e le derrate (01 §5.5.1.4.1, §5.6.5.2; 02 §6.5.4.8; incarico 40): ciò che si compra fuori
+            // dall'inverno. Il comando dice da sé costo, effetto e perché non si può, e si aggiorna sul posto.
+            if partita.valori.scorte != nil {
+                let scorte = PulsanteMultiriga.crea(titolo: "", stile: .body, allineamento: .natural)
+                scorte.accessibilityIdentifier = "patria.scorte"
+                scorte.addTarget(self, action: #selector(compraScorte), for: .touchUpInside)
+                pulsanteScorte = scorte
+                corpo.addArrangedSubview(scorte)
+            }
             corpo.addArrangedSubview(comando("patria.attendi_inverno", #selector(attendiLInverno)))
         case .inverno:
             // Ciascuna delle quattro schermate contiene sempre tutte le voci, nella stessa forma
@@ -428,6 +440,15 @@ final class SchermataPatria: UIViewController {
                 pilaNotizie.addArrangedSubview(etichetta)
             }
         }
+        if let pulsanteScorte, let scorte = partita.valori.scorte {
+            let testo = traduttore.etichetta(delleScorte: scorte, comprate: stato.scorteComprate ?? 0,
+                                             giorni: partita.motore.giorniDelleScorte(stato) ?? 0,
+                                             costo: partita.motore.costoDelleScorte(stato) ?? .vuote,
+                                             riserve: stato.riserve, fase: stato.fase, verbosita: Impostazioni.verbosita)
+            pulsanteScorte.setTitle(testo, for: .normal)
+            pulsanteScorte.accessibilityLabel = testo
+            pulsanteScorte.invalidateIntrinsicContentSize()
+        }
         for (voce, pulsante) in pulsantiVoci {
             let pronta = partita.prontoIn(voce, stato: stato)
             let testo: String
@@ -491,7 +512,9 @@ final class SchermataPatria: UIViewController {
     /// Esegue un comando del regno. Se è respinto ne annuncia il motivo; se cambia il momento
     /// dell'anno porta il fuoco in testa, altrimenti aggiorna sul posto senza muoverlo.
     private func esegui(_ comando: ComandoRegno) async {
-        guard let esito = try? await partita.esegui(comando) else { return }
+        // Le scorte passano dalla partita, che le dà anche ai fronti già aperti (incarico 40).
+        let tentativo = comando == .compraScorte ? try? await partita.compraScorte() : try? await partita.esegui(comando)
+        guard let esito = tentativo else { return }
         if let motivo = esito.motivo {
             let fase = stato?.fase ?? partita.valori.faseIniziale
             let conRisorse: Bool
@@ -503,6 +526,7 @@ final class SchermataPatria: UIViewController {
         if await aggiorna() { portaIlFuocoInTesta() }
     }
 
+    @objc private func compraScorte() { Task { await esegui(.compraScorte) } }
     @objc private func attendiLInverno() { Task { await esegui(.attendiInverno) } }
     @objc private func proseguiNellInverno() { Task { await esegui(.prosegui) } }
     private func ordina(_ voce: VoceDelRegno, bersaglio: BersaglioMilitare? = nil) {

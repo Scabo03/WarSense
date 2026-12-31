@@ -698,6 +698,8 @@ final class BancoRegnoTest: XCTestCase {
         case aperturaSenzaLaFormazionePiuNumerosa
         // Il mondo (incarico 38): i mutanti stanno in `MondoDelRegnoTest`.
         case territoriFuoriRegola, entrataFuoriRegola, chiamataFuoriRegola, fronteFuoriRegola, formazioneSuUnFronteChiuso
+        // Le scorte (incarico 40): i mutanti stanno in `ScorteTest`.
+        case scorteFuoriRegola
     }
 
     private func specie(di violazione: SondaInvariantiRegno.Violazione) -> SpecieDiViolazione {
@@ -737,6 +739,7 @@ final class BancoRegnoTest: XCTestCase {
         case .chiamataFuoriRegola: return .chiamataFuoriRegola
         case .fronteFuoriRegola: return .fronteFuoriRegola
         case .formazioneSuUnFronteChiuso: return .formazioneSuUnFronteChiuso
+        case .scorteFuoriRegola: return .scorteFuoriRegola
         }
     }
 
@@ -777,6 +780,7 @@ final class BancoRegnoTest: XCTestCase {
         case .chiamataFuoriRegola: return .chiamataFuoriRegola
         case .fronteFuoriRegola: return .fronteFuoriRegola
         case .formazioneSuUnFronteChiuso: return .formazioneSuUnFronteChiuso
+        case .scorteFuoriRegola: return .scorteFuoriRegola
         }
     }
 
@@ -786,6 +790,10 @@ final class BancoRegnoTest: XCTestCase {
         "territori_fuori_regola", "entrata_fuori_regola", "chiamata_fuori_regola", "fronte_fuori_regola",
         "formazione_su_un_fronte_chiuso",
     ]
+
+    /// L'invariante delle scorte (incarico 40; RDA-234): i suoi mutanti sono in
+    /// `ScorteTest.test_la_sonda_riferisce_le_scorte_fuori_regola_e_tace_su_quelle_vere`.
+    static let invariantiDelleScorte: Set<String> = ["scorte_fuori_regola"]
 
     /// L'invariante dell'apertura (incarico 36; S32a): il suo mutante è lo scenario con l'apertura com'era fino
     /// alla build 35, in `BilanciamentoTest.test_la_sonda_dell_apertura_rifiuta_il_quartier_generale_senza_la_formazione_piu_numerosa`.
@@ -1028,12 +1036,13 @@ final class BancoRegnoTest: XCTestCase {
         }
         let codici = SpecieDiViolazione.allCases.map { SondaInvariantiRegno.codice(di: esemplare(di: $0)) }
         XCTAssertEqual(Set(codici).count, codici.count, "due violazioni hanno lo stesso codice")
-        XCTAssertEqual(codici.count, 35, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura e le cinque del mondo")
+        XCTAssertEqual(codici.count, 36, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura, le cinque del mondo e quella delle scorte")
         XCTAssertTrue(Self.invariantiDellaPrimaTappa.isDisjoint(with: Self.invariantiDellaSecondaTappa))
         XCTAssertTrue(Self.invariantiDellaTerzaTappa.isDisjoint(with: Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)))
         XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)
                         .union(Self.invariantiDellaTerzaTappa).union(Self.invariantiDeiSuperstitiRientrati)
-                        .union(Self.invariantiDellApertura).union(Self.invariantiDelMondo),
+                        .union(Self.invariantiDellApertura).union(Self.invariantiDelMondo)
+                        .union(Self.invariantiDelleScorte),
                        "una violazione della sonda è priva di mutante, oppure un mutante attende un codice che non esiste")
     }
 }
