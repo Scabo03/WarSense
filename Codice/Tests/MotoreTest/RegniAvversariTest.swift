@@ -437,11 +437,11 @@ final class RegniAvversariTest: XCTestCase {
         let f = try XCTUnwrap(facile.regnoAvversario), m = try XCTUnwrap(media.regnoAvversario), d = try XCTUnwrap(difficile.regnoAvversario)
         for risorsa in Risorsa.allCases {
             let rendita = m.regno.entrataDellAnno[risorsa]
-            XCTAssertEqual(f.regno.entrataDellAnno[risorsa], rendita * 8 / 10, "\(risorsa): otto decimi, troncati")
+            XCTAssertEqual(f.regno.entrataDellAnno[risorsa], rendita * 75 / 100, "\(risorsa): tre quarti, troncati")
             XCTAssertEqual(d.regno.entrataDellAnno[risorsa], rendita * 125 / 100, "\(risorsa): cinque quarti, troncati")
         }
         XCTAssertEqual(m.regno.entrataDellAnno[.denaro], 280)
-        XCTAssertEqual([f.regno.entrataDellAnno[.denaro], d.regno.entrataDellAnno[.denaro]], [224, 350])
+        XCTAssertEqual([f.regno.entrataDellAnno[.denaro], d.regno.entrataDellAnno[.denaro]], [210, 350])
         XCTAssertEqual(f.regno.forze, m.regno.forze, "le forze con cui comincia non dipendono dalla difficoltà")
         XCTAssertEqual(d.regno.forze, m.regno.forze)
         XCTAssertEqual(f.regno.mantenimento, m.regno.mantenimento, "né il mantenimento")
