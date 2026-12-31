@@ -1,16 +1,16 @@
 # I difetti noti, ritrovati dal sistema
 
-Prodotto da `scripts/bilanciamento.py ritrova` al commit `6c3c6b5`. Un difetto è ritrovato quando la sua grandezza supera la soglia: sul gioco com'è se è ancora presente, sulla variante di laboratorio che lo rimette — e non sul gioco — se è stato corretto.
+Prodotto da `scripts/bilanciamento.py ritrova` al commit `3e8c935`. Un difetto è ritrovato quando la sua grandezza supera la soglia: sul gioco com'è se è ancora presente, sulla variante di laboratorio che lo rimette — e non sul gioco — se è stato corretto.
 
 | difetto | stato | profili | grandezza | soglia | sul gioco | sulla variante | verdetto |
 |---|---|---|---|---|---|---|---|
-| quartier_generale_avversario_scoperto | corretto | diretto, aggiratore | aperture_col_quartier_generale_avversario_scoperto | 0 | 0 | 97 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
-| quartier_generale_preso_senza_battaglia | corretto | metodico, diretto | prese_senza_battaglia | 50 | 7 | 629 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
+| quartier_generale_avversario_scoperto | corretto | diretto, aggiratore | aperture_col_quartier_generale_avversario_scoperto | 0 | 0 | 98 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
+| quartier_generale_preso_senza_battaglia | corretto | metodico, diretto | prese_senza_battaglia | 50 | 7 | 616 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
 | chi_aspetta_non_combatte_mai | corretto | attendista | attese_senza_battaglia_pct | 50 | 0,4 | 98,4 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
 | ordini_per_dodici_giornate | corretto | ordini_per_dodici_giornate | anni_senza_battaglie_pct | 25 | 4 | 66 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
 | anno_senza_fronti_dopo_l_esercito_perduto | corretto | diretto, principiante | anni_senza_fronti_pct | 5 | 0 | 15,7 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
 | lo_stratega_va_avanti_e_indietro | corretto | metodico, manovriero | andirivieni_avversari_pct | 2 | 0 | 6,3 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
-| il_fronte_di_difesa_vuoto | corretto | difende_fermo | difese_vinte_e_aperte_fino_all_inverno_pct | 20 | 2,2 | 99 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
+| il_fronte_di_difesa_vuoto | corretto | difende_fermo | difese_vinte_e_aperte_fino_all_inverno_pct | 20 | 1,1 | 99 | RITROVATO sulla variante che lo rimette, e assente dal gioco |
 
 **quartier_generale_avversario_scoperto** — Il quartier generale avversario si apre senza una formazione armata sopra: caduta la formazione armata originaria di un fronte, sul quartier generale cominciava la ricognizione (S32a). Corretto nell'incarico 36 con la regola d'apertura: la prima casella alla formazione armata più numerosa.
 

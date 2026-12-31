@@ -105,7 +105,7 @@
   {
    "identificatore": "chi_gioca_male_perde",
    "cantiere": 9,
-   "descrizione": "Fascia di riferimento, chi gioca male: il principiante perde fra il 20 e il 50 % delle campagne (ne perdeva il 2,6 prima del cantiere 1, il 26,7 dopo, il 51,1 col mondo). Con l'incarico 39 ne perde il 54,4: respinge più di un contrattacco su due (54,2 %, era il 23,9), ma apre comunque un fronte l'anno in cui ha le sole reclute (il 28,8 % dei suoi anni) e prosegue anche senza viveri. Nelle quattro corse di prova dei viveri è rimasto fra il 54,4 e il 56,5. Prossima sessione del cantiere 3. Con l'incarico 40 il 55,3. Che cosa lo fa perdere è misurato (RDA-236): apre con le sole reclute, tredici punti; prosegue senza viveri, cinque; non compra scorte, che gliene toglierebbero 8,0. L'esercito annientato in una battaglia, da cui il giro comincia, è materia del cantiere 9.",
+   "descrizione": "Fascia di riferimento, chi gioca male: il principiante perde fra il 20 e il 50 % delle campagne (ne perdeva il 2,6 prima del cantiere 1, il 26,7 dopo, il 51,1 col mondo). Con l'incarico 39 ne perde il 54,4: respinge più di un contrattacco su due (54,2 %, era il 23,9), ma apre comunque un fronte l'anno in cui ha le sole reclute (il 28,8 % dei suoi anni) e prosegue anche senza viveri. Nelle quattro corse di prova dei viveri è rimasto fra il 54,4 e il 56,5. Prossima sessione del cantiere 3. Con l'incarico 40 il 55,3. Che cosa lo fa perdere è misurato (RDA-236): apre con le sole reclute, tredici punti; prosegue senza viveri, cinque; non compra scorte, che gliene toglierebbero 8,1. L'esercito annientato in una battaglia, da cui il giro comincia, è materia del cantiere 9.",
    "grandezza": "profili/principiante/campagne_perse_pct",
    "minimo": 20,
    "massimo": 50,
@@ -210,7 +210,7 @@
   {
    "identificatore": "il_quartier_generale_si_riprende",
    "cantiere": 5,
-   "descrizione": "Delle occupazioni del proprio quartier generale almeno una su cinque è respinta, per il diretto che non lascia guardia (con l'incarico 39 ancora nessuna). Chi lo occupa è la riserva avversaria riunita, e per riprenderlo bisogna vincerla entrando: la presa dura tre giornate, e i viveri di chi occupa dieci. Lo cambia un logoramento più rapido di chi occupa lontano da casa: prossima sessione del cantiere 3. Con l'incarico 40 la grandezza si legge sull'aggiratore: il diretto per definizione non torna mai a riprendere il suo (`riprende` è falso), e valeva zero per costruzione. L'aggiratore, che non lascia guardie e torna, ne respinge lo 0,7 %; il manovriero, con una guardia, l'11,1. Chi riprende entra contro la riserva riunita, che agisce per prima: cantiere 5, con la caratteristica del campo.",
+   "descrizione": "Delle occupazioni del proprio quartier generale almeno una su cinque è respinta, per il diretto che non lascia guardia (con l'incarico 39 ancora nessuna). Chi lo occupa è la riserva avversaria riunita, e per riprenderlo bisogna vincerla entrando: la presa dura tre giornate, e i viveri di chi occupa dieci. Lo cambia un logoramento più rapido di chi occupa lontano da casa: prossima sessione del cantiere 3. Con l'incarico 40 la grandezza si legge sull'aggiratore: il diretto per definizione non torna mai a riprendere il suo (`riprende` è falso), e valeva zero per costruzione. L'aggiratore, che non lascia guardie e torna, ne respinge lo 0,7 %; il manovriero, con una guardia, l'8,4. Chi riprende entra contro la riserva riunita, che agisce per prima: cantiere 5, con la caratteristica del campo.",
    "grandezza": "profili/aggiratore/occupazioni_respinte_pct",
    "minimo": 20,
    "stato": "da_raggiungere"
@@ -231,7 +231,7 @@
   {
    "identificatore": "due_fronti_nello_stesso_anno",
    "cantiere": 3,
-   "descrizione": "Gli anni con due fronti sono più di tre su dieci per i profili che ne aprono un secondo. Col cantiere 2 lo erano per tutti (dal 31,8 del manovriero al 74,1 dell'aggiratore). Con l'incarico 39: metodico 34,6; distratto 36,5; diretto 44,3; aggiratore 87,4; manovriero 29,0, un punto sotto la fascia. Che cosa lo abbassa non è misurato con un bivio a parte: con le sole reclute che aprono, senza i viveri e senza la soglia, il manovriero ne aveva il 36,8; coi viveri e con la soglia sta fra il 28,8 e il 29,7 in quattro corse. Lo riprende la prossima sessione del cantiere 3. Con l'incarico 40 tutti sopra la fascia: metodico 39,9; manovriero 42,6; distratto 41,3; diretto 57,0; aggiratore 87,6 (RDA-235).",
+   "descrizione": "Gli anni con due fronti sono più di tre su dieci per i profili che ne aprono un secondo. Col cantiere 2 lo erano per tutti (dal 31,8 del manovriero al 74,1 dell'aggiratore). Con l'incarico 39: metodico 34,6; distratto 36,5; diretto 44,3; aggiratore 87,4; manovriero 29,0, un punto sotto la fascia. Che cosa lo abbassa non è misurato con un bivio a parte: con le sole reclute che aprono, senza i viveri e senza la soglia, il manovriero ne aveva il 36,8; coi viveri e con la soglia sta fra il 28,8 e il 29,7 in quattro corse. Lo riprende la prossima sessione del cantiere 3. Con l'incarico 40 tutti sopra la fascia: metodico 40,3; manovriero 41,2; distratto 41,3; diretto 56,9; aggiratore 87,7 (RDA-235).",
    "grandezza": [
     "profili/metodico/anni_con_due_fronti_pct",
     "profili/manovriero/anni_con_due_fronti_pct",
@@ -246,7 +246,7 @@
   {
    "identificatore": "giornate_di_guerra",
    "cantiere": 9,
-   "descrizione": "Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 41,0. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9.",
+   "descrizione": "Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 41. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9.",
    "grandezza": "profili/metodico/giornate_di_guerra_mediana",
    "minimo": 45,
    "stato": "da_raggiungere"
@@ -351,7 +351,7 @@
   {
    "identificatore": "senza_provviste_si_perde_di_piu",
    "cantiere": 3,
-   "descrizione": "Le battaglie in cui il giocatore scende senza provviste contro un avversario rifornito sono perse almeno dieci punti più di quelle in cui le due parti sono rifornite, su tutti i profili insieme (P §9, cantiere 3). Con l'incarico 39: 81,9 % contro 71,4, su 2 430 battaglie senza provviste; coi coefficienti 0,85 e 1,15 al primo giorno, provati prima, lo scarto era 8,2. Con l'incarico 40 84,8 contro 67,6.",
+   "descrizione": "Le battaglie in cui il giocatore scende senza provviste contro un avversario rifornito sono perse almeno dieci punti più di quelle in cui le due parti sono rifornite, su tutti i profili insieme (P §9, cantiere 3). Con l'incarico 39: 81,9 % contro 71,4, su 2 430 battaglie senza provviste; coi coefficienti 0,85 e 1,15 al primo giorno, provati prima, lo scarto era 8,2. Con l'incarico 40 84,9 contro 67,7.",
    "grandezza": [
     "tutti_i_profili/battaglie_senza_provviste_perse_pct",
     "tutti_i_profili/battaglie_rifornite_perse_pct"
@@ -363,7 +363,7 @@
   {
    "identificatore": "chi_manovra_perde_qualcosa",
    "cantiere": 3,
-   "descrizione": "Fascia di riferimento, chi gioca bene (P §9: metodico e manovriero): il manovriero perde fra il 10 e il 25 % delle campagne. Col mondo ne perdeva il 24,7, e il cancello sorvegliava il solo metodico. Con l'incarico 39 ne perde il 31,1. Viene dalle reclute che aprono il fronte più che dai viveri: con le sole reclute che aprono, senza i viveri, ne perdeva il 31,7 (annientato nel 22,1 % delle campagne, era il 15,4); con la soglia a 1000 e coi viveri il 28,5; con la soglia a 750, che riporta sotto uno su dieci gli anni senza battaglie, il 31,1, e perde più di metà dei fronti aperti con le sole reclute (55,9 %). Il traguardo nasce qui perché la fascia sia sorvegliata anche su di lui. Prossima sessione del cantiere 3. Con l'incarico 40 il 22,2, per la ritirata degli ufficiali secondo la fama (RDA-235); il profilo ora compra le scorte, e senza ne perderebbe il 24,6.",
+   "descrizione": "Fascia di riferimento, chi gioca bene (P §9: metodico e manovriero): il manovriero perde fra il 10 e il 25 % delle campagne. Col mondo ne perdeva il 24,7, e il cancello sorvegliava il solo metodico. Con l'incarico 39 ne perde il 31,1. Viene dalle reclute che aprono il fronte più che dai viveri: con le sole reclute che aprono, senza i viveri, ne perdeva il 31,7 (annientato nel 22,1 % delle campagne, era il 15,4); con la soglia a 1000 e coi viveri il 28,5; con la soglia a 750, che riporta sotto uno su dieci gli anni senza battaglie, il 31,1, e perde più di metà dei fronti aperti con le sole reclute (55,9 %). Il traguardo nasce qui perché la fascia sia sorvegliata anche su di lui. Prossima sessione del cantiere 3. Con l'incarico 40 il 23,1, per la ritirata degli ufficiali secondo la fama (RDA-235); il profilo ora compra le scorte, e senza ne perderebbe il 25,1.",
    "grandezza": "profili/manovriero/campagne_perse_pct",
    "minimo": 10,
    "massimo": 25,
@@ -403,7 +403,7 @@
   {
    "identificatore": "la_difesa_vinta_si_chiude",
    "cantiere": 3,
-   "descrizione": "I contrattacchi in cui chi difende ha vinto almeno una battaglia e il fronte resta aperto fino all'inverno sono al più uno su dieci, per chi difende restando fermo (S37h; RDA-232). Con le regole della build 39 erano tutti; ora l'1,5 %.",
+   "descrizione": "I contrattacchi in cui chi difende ha vinto almeno una battaglia e il fronte resta aperto fino all'inverno sono al più uno su dieci, per chi difende restando fermo (S37h; RDA-232). Con le regole della build 39 erano tutti; ora l'0,5 %.",
    "grandezza": "profili/difende_fermo/difese_vinte_e_aperte_fino_all_inverno_pct",
    "massimo": 10,
    "stato": "raggiunto"
@@ -411,7 +411,7 @@
   {
    "identificatore": "le_scorte_servono_a_chi_sbaglia",
    "cantiere": 3,
-   "descrizione": "Bivio «scorte», principiante: comprare scorte e derrate gli toglie almeno tre punti di campagne perse (55,0 senza, 47,0 con; RDA-234). È il rimedio che il gioco offre a chi lascia i propri rifornimenti senza pensarci; con un'autonomia di quindici giorni invece di dieci non servirebbero più a nessuno.",
+   "descrizione": "Bivio «scorte», principiante: comprare scorte e derrate gli toglie almeno tre punti di campagne perse (55,0 senza, 46,9 con; RDA-234). È il rimedio che il gioco offre a chi lascia i propri rifornimenti senza pensarci; con un'autonomia di quindici giorni invece di dieci non servirebbero più a nessuno.",
    "grandezza": [
     "bivi/scorte/principiante/non_ne_compra/campagne_perse_pct",
     "bivi/scorte/principiante/le_compra/campagne_perse_pct"
