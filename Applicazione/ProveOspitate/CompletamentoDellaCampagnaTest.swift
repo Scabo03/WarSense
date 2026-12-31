@@ -276,7 +276,14 @@ final class CompletamentoDellaCampagnaTest: XCTestCase {
         let lette = patria.corpoPerProva.arrangedSubviews.compactMap(\.accessibilityIdentifier)
             .filter { $0.hasPrefix("formazione.") }.map { String($0.dropFirst("formazione.".count)) }
         XCTAssertEqual(lette, forze.formazioni.map(\.nome), "le righe delle forze dopo il fronte")
-        XCTAssertLessThan(forze.formazioni.count, 5, "chi ha perso quella battaglia non è tornato")
+        // Chi ha perso quella battaglia non è tornato: di lui restano al più i feriti che guariscono (01 §15.2.5.1;
+        // incarico 41), che lo rifanno col suo nome o che un'altra formazione accoglie.
+        let perduto = try XCTUnwrap(prima.gruppi[battaglia.gruppoGiocatore])
+        let atomi = perduto.composizione.reduce(0) { $0 + $1.atomi }
+        let quota = try XCTUnwrap(ambiente.valoriCampagna.feriti).quotaDeiPerduti
+        let rifatto = Int64(forze.formazioni.first { $0.nome == perduto.nome }?.composizione.reduce(0) { $0 + $1.atomi } ?? 0)
+        XCTAssertLessThanOrEqual(rifatto, quota.applicato(a: Int64(atomi)), "del gruppo distrutto restano soltanto i feriti")
+        XCTAssertLessThanOrEqual(forze.formazioni.count, 5)
     }
 
     /// La stessa campagna RIPRESA dopo la conclusione, quando l'esito non era ancora arrivato in patria: i

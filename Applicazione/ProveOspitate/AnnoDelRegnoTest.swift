@@ -126,7 +126,9 @@ final class AnnoDelRegnoTest: XCTestCase {
         // formavano più uno sciame (01 §4.10.2): con la riserva che accorre (incarico 37) il fronte costa più
         // uomini, e quelle voci ci sono.
         let rientri = voci.filter { $0.contains(" è rientrato in patria con ") }.count
-        XCTAssertEqual(voci.count, 8 + rientri, "\(voci)")
+        // E una per ogni gruppo di feriti che guarisce (01 §15.2.5.1; incarico 41).
+        let feriti = voci.filter { $0.contains(" feriti ") || $0.contains("si ricompone con chi ne torna: ") }.count
+        XCTAssertEqual(voci.count, 8 + rientri + feriti, "\(voci)")
         XCTAssertTrue(voci[2].hasPrefix("Il territorio del guado "), "\(voci)")
         dichiarazione.chiudiTuttoPerProva()
         try await attendi("si torna alle campagne") { campagne.presentedViewController == nil }
@@ -155,6 +157,8 @@ final class AnnoDelRegnoTest: XCTestCase {
             // Le leve: le voci che non chiedono un reparto su cui agire (le altre le percorre
             // `SecondaTappaDelRegnoTest`).
             for voce in ambiente.valoriRegno.voci where !voce.effetto.richiedeBersaglio {
+                // Le acquisizioni (incarico 41) le percorre `NovitaDellaBuild41InterfacciaTest`.
+                if case .acquisisci = voce.effetto { continue }
                 guard await patria.partitaPerProva.anteprima(.ordina(voce: voce.identificatore, bersaglio: nil)).eValido else { continue }
                 let pulsante = try XCTUnwrap(patria.corpoPerProva.arrangedSubviews
                     .first { $0.accessibilityIdentifier == "voce." + voce.identificatore } as? UIControl)
@@ -269,7 +273,9 @@ final class AnnoDelRegnoTest: XCTestCase {
         let ritrovata = try await FlussoDelMondo.partita(delFronte: "guado", in: regnoDiNuovo)
         let statoDiNuovo = await ritrovata.stato
         XCTAssertEqual(statoDiNuovo.impronta(), dopoLaBattaglia.impronta(), "l'esito sopravvive al riavvio")
-        XCTAssertTrue(statoDiNuovo.battaglieInSospeso.isEmpty)
+        // Quella battaglia non è più in sospeso. Un'altra può esserlo: col meteo (incarico 41) due gruppi arrivano a
+        // contatto in giorni che dipendono dal seme della partita, e due battaglie possono nascere insieme.
+        XCTAssertFalse(statoDiNuovo.battaglieInSospeso.contains { $0.identificatore == battaglia.identificatore })
         XCTAssertTrue(statoDiNuovo.registro.contains {
             if case .battagliaConclusa(let casella, _) = $0.fatto { return casella == battaglia.casella }
             return false

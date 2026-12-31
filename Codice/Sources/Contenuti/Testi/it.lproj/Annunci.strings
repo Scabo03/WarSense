@@ -1078,6 +1078,7 @@
 "acquisizione.effetto.costo_delle_leve" = "Ogni leva costa il %2$d per cento di %1$@ in meno";
 "acquisizione.effetto.costo_della_leva_a_cavallo" = "La leva di cavalleria costa il %d per cento in meno";
 "acquisizione.effetto.mantenimento" = "Il mantenimento delle forze costa il %d per cento in meno";
+"regno.voce_acquisizione" = "%@. Vale dalla primavera e per sempre.";
 "patria.acquisizioni" = "Acquisizioni del regno. %@";
 "patria.acquisizione.maschile" = "%1$@: %2$@.";
 "patria.acquisizione.femminile" = "%1$@: %2$@.";

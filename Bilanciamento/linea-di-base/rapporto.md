@@ -1,6 +1,6 @@
 # Rapporto di bilanciamento
 
-Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `fae525a`, valori 0.24.0, modalità a sciami. Piano: 12 profili per 200 semi per 10 anni nel tronco, 26 bivi; 25500 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
+Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `b79fa52+modifiche`, valori 0.24.0, modalità a sciami. Piano: 12 profili per 200 semi per 10 anni nel tronco, 26 bivi; 27900 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
 
 Una «campagna» è un fronte dell'anno che si è combattuto: quelli che il giocatore apre e quelli in cui difende un territorio preso. Le percentuali delle campagne sono sul loro numero; quelle delle battaglie sulle battaglie concluse. «Decise» sono le campagne finite per presa, per annientamento o perché l'avversario ha ritirato un contrattacco battuto; «richiamo» è la ritirata del giocatore. Le giornate di una campagna vanno da quella con cui il fronte si apre a quella in cui si conclude. Le forze sono in atomi delle formazioni armate, le unità sono le formazioni armate.
 
@@ -499,19 +499,19 @@ Lo stesso profilo con lo stesso seme, giocato una volta per ramo: fino alla scel
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | metodico | facile | 72,9 | 19,6 | 7,5 | 3,71 | 0,1 | 39,9 | 116 | 0 | 92,1 | 0 | 41,7 | 31 | 95,1 | 5 | 100 | 6 |
 | metodico | media | 63,6 | 25 | 11,4 | 3,68 | 5,1 | 37,5 | 117 | 0 | 91,4 | 0 | 57,6 | 45 | 86,8 | 5 | 87,7 | 7 |
-| metodico | difficile | 59,1 | 28,9 | 12 | 3,71 | 5,1 | 34,1 | 110 | 0 | 90,7 | 0 | 62,2 | 48 | 82,8 | 5 | 75,3 | 7 |
+| metodico | difficile | 55,7 | 31,8 | 12,6 | 3,72 | 5,6 | 31,5 | 106 | 0 | 90,6 | 0 | 63,9 | 50 | 81,3 | 5 | 62,3 | 8 |
 | diretto | facile | 48,6 | 51,4 | 0 | 3,36 | 0,3 | 37,7 | 127 | 0 | 60,7 | 0 | 70 | 28 | 95,4 | 5 | 100 | 6 |
 | diretto | media | 39,1 | 60,9 | 0 | 3,4 | 0 | 31,8 | 112 | 0 | 51,3 | 0 | 76,5 | 28 | 71,6 | 5 | 77,7 | 8 |
-| diretto | difficile | 30,7 | 69,3 | 0 | 3,42 | 0 | 27,1 | 92,5 | 88 | 48,3 | 0 | 75,1 | 27 | 48,6 | 3 | 39,3 | 8 |
+| diretto | difficile | 23,8 | 76,2 | 0 | 3,3 | 0 | 22,8 | 73 | 219 | 43,2 | 0 | 68,5 | 25 | 40,5 | 1 | 19,3 | 7 |
 | manovriero | facile | 76 | 19,6 | 4,4 | 2,9 | 0,9 | 55,3 | 111 | 0 | 94,1 | 0 | 26,9 | 29 | 98,1 | 5 | 100 | 5 |
 | manovriero | media | 72,1 | 20 | 7,9 | 3,08 | 4,1 | 58,7 | 113 | 0 | 93,7 | 0 | 62,4 | 42 | 95,5 | 5 | 98 | 7 |
-| manovriero | difficile | 69,2 | 23,3 | 7,5 | 3,09 | 4,1 | 56 | 109 | 0 | 93,2 | 0 | 63,8 | 42 | 91,5 | 5 | 93 | 7 |
+| manovriero | difficile | 65,3 | 26,3 | 8,4 | 3,09 | 4,5 | 53,3 | 106 | 0 | 92,7 | 0 | 66,2 | 43 | 86,7 | 5 | 83 | 7 |
 | principiante | facile | 70,5 | 26,7 | 2,8 | 5,14 | 2 | 19,3 | 114 | 0 | 55,9 | 0 | 27,5 | 33 | 72,5 | 5 | 93 | 6 |
 | principiante | media | 49,5 | 45,7 | 4,8 | 5,33 | 2 | 14,4 | 87 | 102,5 | 46,5 | 0 | 43,5 | 39 | 58,1 | 3 | 42,3 | 8 |
-| principiante | difficile | 40,6 | 54,7 | 4,7 | 5,35 | 2,9 | 12,3 | 65 | 204,5 | 45,4 | 0 | 43,6 | 39 | 54,2 | 1 | 18,7 | 6 |
+| principiante | difficile | 35,7 | 59,8 | 4,5 | 5,23 | 3,4 | 11,4 | 62 | 242 | 42,9 | 0 | 41,2 | 37 | 52,6 | 1 | 8,3 | 7 |
 | distratto | facile | 67,2 | 24,1 | 8,6 | 3,52 | 1,8 | 36,9 | 113,5 | 0 | 85,2 | 0 | 37,7 | 39 | 79,9 | 5 | 99,3 | 6 |
 | distratto | media | 59,8 | 30,1 | 10,1 | 3,59 | 4,7 | 34,4 | 109 | 0 | 82,7 | 0 | 56,5 | 48 | 75 | 5 | 82,7 | 7 |
-| distratto | difficile | 54,1 | 36,6 | 9,3 | 3,63 | 5,5 | 31,4 | 101 | 0 | 80,7 | 0 | 60,6 | 50 | 65,2 | 5 | 64,3 | 8 |
+| distratto | difficile | 50,6 | 39,6 | 9,8 | 3,63 | 5,5 | 29,6 | 92 | 76 | 80,8 | 0 | 62,1 | 51 | 65,3 | 4 | 47,7 | 8 |
 
 ### guardia_in_difesa
 
@@ -557,18 +557,18 @@ Lo stesso profilo con lo stesso seme, giocato una volta per ramo: fino alla scel
 
 | profilo | ramo | campagne vinte % | perse % | inverno % | battaglie per anno | anni senza battaglie % | battaglie vinte % | forze proprie dopo l'ultimo anno | forze avversarie dopo l'ultimo anno | fronte davvero più debole % | anni con scioglimenti % | anni con due fronti % | giornate di guerra | contrattacchi respinti % | territori dopo l'ultimo anno | regni vinti % | anno del regno vinto |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| metodico | non_ne_compra | 65 | 25,1 | 10 | 3,7 | 4 | 38,4 | 117 | 0 | 89,3 | 0 | 60,1 | 45 | 85,8 | 5 | 90 | 7 |
-| metodico | le_compra | 64,2 | 24 | 11,7 | 3,6 | 4,9 | 37 | 116 | 0 | 90,1 | 0 | 59,3 | 46 | 85,8 | 5 | 91 | 7 |
-| attendista | non_ne_compra | 5,9 | 78,2 | 15,9 | 2,86 | 7,2 | 13,9 | 72 | 208 | 43,4 | 0 | 3,7 | 29 | 12,2 | 0 | 1 | 10 |
-| attendista | le_compra | 5 | 78,9 | 16,1 | 2,58 | 15,2 | 12,5 | 73 | 209 | 45,8 | 0 | 2,3 | 30 | 21,7 | 0 | 0 | – |
-| aggiratore | non_ne_compra | 59,1 | 33,7 | 7,2 | 3,64 | 0,9 | 37,1 | 117,5 | 0 | 92,1 | 0 | 95,6 | 36 | 91,2 | 5 | 86 | 7 |
-| aggiratore | le_compra | 58,8 | 34,3 | 6,9 | 3,64 | 1,1 | 36,4 | 122 | 0 | 92,4 | 0 | 93,2 | 35 | 91,4 | 5 | 88 | 8 |
-| prudente | non_ne_compra | 48,4 | 17,8 | 8,4 | 2,88 | 2,5 | 26,7 | 135,5 | 0 | 94,5 | 0 | 24,7 | 25 | 39,4 | 5 | 57 | 9 |
-| prudente | le_compra | 48,7 | 18,6 | 10,3 | 2,82 | 4,6 | 27,5 | 133 | 0 | 94,6 | 0 | 24,7 | 26 | 35,7 | 5 | 62 | 8 |
-| manovriero | non_ne_compra | 70,2 | 21,3 | 8,5 | 3,1 | 3 | 58,1 | 113 | 0 | 94,7 | 0 | 59 | 41 | 96,5 | 5 | 99 | 7 |
-| manovriero | le_compra | 72,6 | 20 | 7,4 | 3,14 | 3 | 58,7 | 115 | 0 | 93,5 | 0 | 65,5 | 41 | 95,6 | 5 | 99 | 7 |
-| principiante | non_ne_compra | 51,6 | 43,3 | 5,1 | 5,38 | 2,2 | 15 | 91 | 0 | 50,8 | 0 | 44,1 | 40 | 57,8 | 5 | 51 | 8 |
-| principiante | le_compra | 55,9 | 40,4 | 3,7 | 5,52 | 1,3 | 16,5 | 95 | 0 | 50,8 | 0 | 47,5 | 41 | 67,8 | 5 | 57 | 8 |
+| metodico | non_ne_compra | 63,6 | 25 | 11,4 | 3,68 | 5,1 | 37,5 | 117 | 0 | 91,4 | 0 | 57,6 | 45 | 86,8 | 5 | 87,7 | 7 |
+| metodico | le_compra | 63,8 | 24,7 | 11,5 | 3,61 | 5,9 | 37,1 | 116 | 0 | 91,2 | 0 | 57,4 | 46 | 87,2 | 5 | 91,3 | 7 |
+| attendista | non_ne_compra | 5,1 | 77,7 | 17,2 | 2,81 | 7,9 | 13,6 | 72 | 210 | 44,3 | 0 | 3,2 | 29 | 15 | 0 | 0,3 | 10 |
+| attendista | le_compra | 4 | 80,1 | 16 | 2,55 | 16,2 | 12,6 | 74 | 209 | 45,4 | 0 | 1,9 | 30 | 19,3 | 0 | 0 | – |
+| aggiratore | non_ne_compra | 57,7 | 35,3 | 7,1 | 3,62 | 0,7 | 36,5 | 118 | 0 | 92,8 | 0 | 95,2 | 36 | 90,8 | 5 | 84,7 | 8 |
+| aggiratore | le_compra | 58 | 33,9 | 8,2 | 3,56 | 0,8 | 37,3 | 117 | 0 | 91,3 | 0 | 94,4 | 36 | 91,7 | 5 | 82,7 | 8 |
+| prudente | non_ne_compra | 47,4 | 18,6 | 7,9 | 2,83 | 3,5 | 26,5 | 135 | 0 | 95,2 | 0 | 23,1 | 24 | 36,5 | 5 | 60,3 | 9 |
+| prudente | le_compra | 48,9 | 20 | 9,6 | 2,78 | 5,6 | 28,7 | 134 | 0 | 94,6 | 0 | 24,7 | 25 | 35,2 | 5 | 59 | 9 |
+| manovriero | non_ne_compra | 70 | 21,6 | 8,4 | 3,07 | 3,8 | 58 | 113 | 0 | 94,1 | 0 | 58,2 | 42 | 96,1 | 5 | 98 | 7 |
+| manovriero | le_compra | 72,1 | 20 | 7,9 | 3,08 | 4,1 | 58,7 | 113 | 0 | 93,7 | 0 | 62,4 | 42 | 95,5 | 5 | 98 | 7 |
+| principiante | non_ne_compra | 49,5 | 45,7 | 4,8 | 5,33 | 2 | 14,4 | 87 | 102,5 | 46,5 | 0 | 43,5 | 39 | 58,1 | 3 | 42,3 | 8 |
+| principiante | le_compra | 54,7 | 41,7 | 3,7 | 5,45 | 1,9 | 16,4 | 94 | 0 | 50 | 0 | 47,2 | 40 | 60,8 | 5 | 52,3 | 8 |
 
 ### marcia_forzata
 

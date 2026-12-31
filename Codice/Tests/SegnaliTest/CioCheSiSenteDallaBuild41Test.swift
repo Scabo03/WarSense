@@ -85,6 +85,10 @@ final class CioCheSiSenteDallaBuild41Test: XCTestCase {
         XCTAssertEqual(traduttore.acquisite(["stazioni_e_staffette"]),
                        "Acquisizioni del regno. Rete di stazioni e staffette: Chi chiami dalla patria arriva 2 giornate prima.")
         let voce = try XCTUnwrap(valoriRegno.voce("corpo_permanente"))
+        XCTAssertEqual(traduttore.etichetta(dellaVoce: voce, costo: Riserve(["denaro": 45]), riserve: Riserve(["denaro": 145]),
+                                            pronta: .primavera, fase: .arcaica, verbosita: .normale),
+                       "Corpo permanente. Costa: monete di bronzo 45 su 145. "
+                       + "Il mantenimento delle forze costa il 20 per cento in meno. Vale dalla primavera e per sempre.")
         XCTAssertEqual(traduttore.etichetta(giaOrdinata: voce), "Corpo permanente. Già ordinato in questo inverno.")
     }
 }

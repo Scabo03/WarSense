@@ -2370,4 +2370,14 @@ Le tre voci che aprono un fronte solo fuori dal regno dicono «Nuovo fronte di p
 
 **I costi.** Partiti da 70–100 monete, chi le comprava tutte vinceva meno di chi non ne comprava (62,9 contro 68,2 %, 100 semi). Portati fra 35 e 45 monete più i materiali.
 
+**Che cosa valgono** (bivio `acquisizioni`, 200 semi, linea di base): fra non acquisire nulla e acquisire una cosa sola al più 3,3 punti di campagne vinte per il metodico e 5,5 per il principiante, contro i dieci del traguardo. Tutte e cinque: il principiante da 50,0 a 54,1 di vinte, il metodico da 63,8 a 64,1.
+
 **Il passaggio di fase NON si costruisce ora.** Il suo traguardo — fra il decimo e il ventesimo anno — chiede partite che durino tanto, e oggi il solo regno avversario cade verso il settimo: lo dà il secondo regno del cantiere 6.
+
+### RDA-246 — Il livello difficile al 145 %, e i traguardi che guardano il campione giusto (incide sul bilanciamento; P §5.5, §9; RDA-236; incarico 41)
+
+**Il livello difficile.** Lo scarto fra la media e il difficile, per chi gioca bene, era sceso a 4,5 punti contro i cinque del traguardo: le acquisizioni del governo e i feriti valgono a ogni livello, e l'entrata in più pesava meno. Provati 1,35 e 1,45 con 300 semi: 4,8 e 7,9. Scelto 1,45: il metodico vince il 55,7 % delle campagne (fascia da 40 a 65) e il regno in 62 corse su cento, il principiante in 8.
+
+**Il bivio delle scorte ha 300 semi.** Con cento lo scarto che il cancello sorveglia era 2,9 contro i tre richiesti, con un errore tipo di due punti; con 300 è 4,0. È la ragione per cui l'incarico 40 aveva portato a 300 il bivio della difficoltà.
+
+**Cinque traguardi nuovi**: nessuna corsa ferma col caso acceso; chi forza sempre la marcia non vince di più; nessun ambito porta troppo, per chi gioca bene e per chi gioca male; e chi gioca bene vince almeno dieci punti più di chi gioca male, perché le due fasce di riferimento si toccano a 50 e da sole lascerebbero passare un gioco in cui giocare bene non serve.

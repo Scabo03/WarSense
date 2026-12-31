@@ -1,25 +1,23 @@
-Questa build corregge ciò che nella precedente si sentiva male, e porta le scorte.
+Questa build completa ciò che logora un esercito e apre il primo pezzo del progresso del regno.
 
-L'AVVERSARIO NON VA PIÙ AVANTI E INDIETRO. Una sua formazione poteva fare un passo avanti e uno indietro a ogni giornata, annunciato ogni volta. Ora chi non può raggiungere il bersaglio resta a tenerlo d'occhio, e chi è tornato una volta sui suoi passi non lo rifà per dodici giornate.
+GLI ANNUNCI CHE NON SI SENTIVANO. A volte la chiusura di una giornata non si sentiva, per esempio quando cambiava la stagione: VoiceOver lasciava cadere un annuncio che partiva mentre cominciava a leggere una casella. Ora il gioco se ne accorge e lo ridice.
 
-LE MOSSE DICONO IL VERSO QUANDO TI RIGUARDA. «Marcia sul tuo quartier generale» si sente soltanto di una formazione che entra o avanza nella tua metà della mappa; «si allontana», di una che arretra da lì. Le altre si muovono, e la frase dice dove sono.
+DUE REPARTI UGUALI si sentono come uno, col totale: dodici atomi di fanteria leggera, non due volte sei.
 
-IL PRESIDIO ESCE. Se aspetti accanto al quartier generale avversario e finisci i viveri, chi lo presidia esce contro di te, anche se accanto hai un altro gruppo che ha di che vivere; e se vicino c'è un'altra sua formazione, può colpirti lei. Prima accadeva di rado. Le formazioni avversarie che non combattono lasciano la casella in cui entri.
+IL METEO. Lo stato della mappa dice se domani può piovere, con possibilità bassa o alta, e se oggi piove. Chi si mette in marcia mentre piove, fuori dalle strade battute, impiega un giorno in più. Non piove mai senza preavviso, e in battaglia il tempo non conta.
 
-LA DIFESA VINTA SI CHIUDE. Quando respingi un contrattacco e all'avversario non resta più un esercito, ma la guardia del suo campo o poco di più, lo richiama: il fronte è tuo e il territorio resta tuo. Prima il fronte restava aperto, e vuoto, fino all'inverno.
+LA MARCIA FORZATA. Nel pannello di un gruppo c'è una voce nuova: arriva oggi dove servirebbero più giorni. Il gruppo si stanca, e chi è stanco combatte peggio: poco la prima volta, molto la seconda. Poi deve riposare: una giornata fermo, con la voce Riposa, e la stanchezza passa. Anche l'avversario lo fa, quando deve soccorrere il suo quartier generale.
 
-LA DURATA DI UN FRONTE. Alla sua conclusione si sentono le giornate che è durato davvero. Prima, per un fronte aperto a stagione avanzata, si sentiva il giorno dell'anno in cui finiva.
+L'AGGUATO. Chi si mette in agguato non è più visto dal giorno dopo, finché rinnovi l'ordine; la casella dice ancora in agguato. Vale anche per l'avversario: quando una sua formazione che vedevi si nasconde, lo senti. L'avversario non sa più che cosa hai ordinato nella giornata in corso.
 
-LA CASELLA CON DUE FORMAZIONI. Gli atomi del tuo gruppo si sentono subito dopo il tuo gruppo, e la formazione avversaria viene dopo.
+I FERITI. Un quinto degli uomini perduti in battaglia guarisce e torna in patria quando il fronte finisce, per te e per l'avversario. Un gruppo distrutto può ricomporsi col suo nome, più piccolo.
 
-LE SCORTE. In patria, fuori dall'inverno, c'è un comando nuovo dopo Campagne: Compra scorte e derrate. Costano monete, secondo quanti uomini hai in armi, e una volta all'anno. Fino all'inverno ogni gruppo che lascia i propri rifornimenti porta cinque giorni di viveri in più: quindici invece di dieci. Valgono anche sui fronti già aperti, per chi parte dopo l'acquisto; chi è già lontano tiene i viveri che ha. L'avversario non ne compra.
+LE ACQUISIZIONI. D'inverno, fra i lavori brevi, ci sono cinque voci nuove: ferro, cavalleria montata, stazioni e staffette, carico animale, corpo permanente. Ciascuna si compra una volta e vale per sempre, dalla primavera: costi più bassi, rinforzi che arrivano prima, più viveri. La patria elenca quelle che hai. Anche il regno avversario ne compra, e in primavera senti quale.
 
-GLI UFFICIALI SI RITIRANO. Chi comanda l'avversario non combatte più sempre quasi fino all'ultimo: il prudente si ritira prima dell'intraprendente, e questo prima dell'irruente. Chi si ritira torna sulla mappa con ciò che gli resta, e puoi doverlo battere di nuovo.
+LA DIFFICOLTÀ DIFFICILE è più difficile: il regno avversario riceve una parte più grande della sua rendita.
 
-LA DIFFICOLTÀ FACILE è un poco più facile: il regno avversario riceve settanta centesimi della sua rendita invece di ottanta, e nel primo inverno non riesce a pagare tutta la sua riserva.
+LE PARTITE SALVATE si riaprono. Un fronte già aperto prosegue con le regole con cui è nato: niente pioggia, niente feriti, niente marcia forzata, agguato com'era. I fronti che apri da adesso hanno le regole nuove, e le acquisizioni ci sono dal prossimo inverno.
 
-LE PARTITE SALVATE si riaprono. Un fronte cominciato con la build precedente prosegue con le regole di allora per i viveri, le mosse e la fine della difesa; i fronti che apri da adesso hanno quelle nuove.
+LIMITI NOTI. Le acquisizioni sono quelle della prima epoca: il passaggio all'epoca seguente non c'è ancora. Le macchine non ci sono ancora. Fuori dall'inverno si comprano soltanto le scorte.
 
-LIMITI NOTI. Aspettare a lungo accanto al quartier generale avversario senza mai entrare ora si paga caro. Il meteo, la marcia forzata e le macchine non ci sono ancora. Fuori dall'inverno si comprano soltanto le scorte: non si recluta. Se un tuo gruppo ha l'avversario alle spalle l'esercito non si può richiamare, anche oltre i rifornimenti.
-
-COSA PROVARE. Compra le scorte in primavera e porta un gruppo oltre la metà della mappa: la casella di destinazione deve dire quindici giorni. Fermati accanto al quartier generale avversario finché finisci i viveri: dicci se si capisce perché il presidio esce. Difendi un territorio preso restando accanto al tuo quartier generale, e dicci se la fine del fronte è chiara. Ascolta le mosse dell'ufficiale per qualche giornata: sono abbastanza, troppe, o dette male?
+COSA PROVARE. Ascolta lo stato della mappa per qualche giornata: la previsione è chiara, o è troppo? Forza la marcia di un gruppo grande e combatti da stanco: si capisce perché va peggio? Metti in agguato un gruppo per due giornate di fila. E dicci se ti capita ancora una giornata che si chiude senza che tu senta niente.

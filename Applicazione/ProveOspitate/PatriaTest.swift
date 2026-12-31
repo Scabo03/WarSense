@@ -181,6 +181,12 @@ final class PatriaTest: XCTestCase {
             "Leva di fanteria leggera. Costa: monete di bronzo 30 su 145, uomini 6 su 26, metalli 3 su 33. 6 atomi, pronta in primavera.",
             "Addestramento mirato. Si sceglie il reparto. Accresce la capacità offensiva del reparto, pronto in primavera.",
             "Mantenimento dell'addestramento mirato. Nessun reparto disponibile. Conserva il miglioramento del reparto per un altro anno, pronto in primavera.",
+            // Le acquisizioni della fase arcaica (01 §2.8.2.3; incarico 41), dopo le voci che c'erano.
+            "Ferro come materiale ordinario. Costa: monete di bronzo 40 su 145, metalli 4 su 33, materiale da costruzione 9 su 33. Ogni leva costa il 50 per cento di metalli in meno. Vale dalla primavera e per sempre.",
+            "Cavalleria montata. Costa: monete di bronzo 40 su 145, animali 4 su 13. La leva di cavalleria costa il 25 per cento in meno. Vale dalla primavera e per sempre.",
+            "Rete di stazioni e staffette. Costa: monete di bronzo 35 su 145, materiale da costruzione 11 su 33, animali 2 su 13. Chi chiami dalla patria arriva 2 giornate prima. Vale dalla primavera e per sempre.",
+            "Carico animale migliorato. Costa: monete di bronzo 35 su 145, animali 4 su 13. Chi lascia i propri rifornimenti porta 3 giorni di viveri in più. Vale dalla primavera e per sempre.",
+            "Corpo permanente. Costa: monete di bronzo 45 su 145. Il mantenimento delle forze costa il 20 per cento in meno. Vale dalla primavera e per sempre.",
             "Lavori ordinati",
             "Nessun lavoro ordinato in questo inverno",
             "Annulla l'ultima spesa",
@@ -395,9 +401,11 @@ final class PatriaTest: XCTestCase {
         XCTAssertFalse(lettura(mappa).contains("Torna all'inizio"))
         ambiente.segnali.azzeraAnnunciPronunciati()
         XCTAssertTrue(mappa.accessibilityPerformMagicTap())
-        // In coda, chi comanda il fronte avversario e la fama che ha (progetto d'insieme §5.4; incarico 37).
+        // In coda, chi comanda il fronte avversario e la fama che ha (progetto d'insieme §5.4; incarico 37). Dopo la
+        // data, la previsione del meteo se domani può piovere (01 §12.2.1; incarico 41): viene dal seme della partita.
+        let previsione = try XCTUnwrap(stato.meteo).domani.map { "Domani pioggia, possibilità \($0.rawValue). " } ?? ""
         XCTAssertEqual(ambiente.segnali.annunciPronunciati.last?.testo,
-                       "Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 5"
+                       "Anno 1, primavera, mancano 89 giornate all'inverno. \(previsione)Giorno 1. Nessun gruppo ha ancora agito, sono 5"
                        + ". Comanda l'avversario Velko, ufficiale prudente")
         XCTAssertEqual(stato.regole?.ufficiale, "velko")
         XCTAssertEqual(stato.regole?.edizione, RegoleDiCampagna.edizioneCorrente)
@@ -573,7 +581,7 @@ final class PatriaTest: XCTestCase {
         XCTAssertEqual(scelta.voci.map(\.titolo), [
             "Difficoltà facile: il regno avversario riceve 70 centesimi della rendita dei suoi territori",
             "Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori",
-            "Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori",
+            "Difficoltà difficile: il regno avversario riceve 145 centesimi della rendita dei suoi territori",
             "Chiudi il pannello"])
         scelta.attivaPerProva(2)
         try await attendi("si apre la patria") { avvio.presentedViewController is SchermataPatria }

@@ -429,7 +429,9 @@ final class MondoNellInterfacciaTest: XCTestCase {
         var mappa = try await FlussoDelMondo.entra(dalle: campagne, nel: "guado")
         XCTAssertEqual(mappa.statoPerProva?.gruppi.count, 0, "sul fronte non c'è ancora nessuno")
         XCTAssertEqual(mappa.statoPerProva?.attaccante, .avversario)
-        let stato = "Anno 2, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessuna tua formazione è su questo fronte. "
+        // La previsione del meteo, se domani può piovere, sta fra la data e il giorno (01 §12.2.1; incarico 41).
+        let previsione = try XCTUnwrap(mappa.statoPerProva?.meteo).domani.map { "Domani pioggia, possibilità \($0.rawValue). " } ?? ""
+        let stato = "Anno 2, primavera, mancano 89 giornate all'inverno. \(previsione)Giorno 1. Nessuna tua formazione è su questo fronte. "
             + "L'esercito avversario è in marcia: arriva fra \(viaggio) giornate. Comanda l'avversario Karsa, ufficiale irruente"
         try await attendi("l'apertura dice lo stato del fronte vuoto") { ambiente.segnali.annunciPronunciati.contains { $0.testo == stato } }
         // Sul fronte vuoto la giornata si chiude col comando, una alla volta.
@@ -480,7 +482,7 @@ final class MondoNellInterfacciaTest: XCTestCase {
         XCTAssertEqual(pannello.voci.map(\.titolo), [
             "Difficoltà facile: il regno avversario riceve 70 centesimi della rendita dei suoi territori",
             "Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori",
-            "Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori",
+            "Difficoltà difficile: il regno avversario riceve 145 centesimi della rendita dei suoi territori",
             "Chiudi il pannello"])
         ambiente.segnali.azzeraAnnunciPronunciati()
         pannello.attivaPerProva(2)

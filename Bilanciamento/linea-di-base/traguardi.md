@@ -1,6 +1,6 @@
 # I traguardi dei cantieri
 
-Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `fae525a`, del 2026-12-31 19:18:05).
+Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `b79fa52+modifiche`, del 2026-12-31 19:42:13).
 
 | cantiere | traguardo | fascia | vale | esito |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 | 1 | specchio_dai_due_capi | al più 33.3 | 32 | raggiunto |
 | 1 | freno_alla_crescita_del_metodico | al più 1.99 | 1,72 | raggiunto |
 | 6 | le_notizie_contano | almeno 10 | 4,8 | da raggiungere |
-| 9 | chi_gioca_male_perde | da 20 a 50 | 45 | RIFIUTATO: dichiarato da raggiungere, ma è dentro la fascia |
+| 3 | chi_gioca_male_perde | da 20 a 50 | 45 | raggiunto |
 | 2 | rapporto_di_forze_sul_fronte | al più 1.99 | 0,66 | raggiunto |
 | 2 | freno_alla_crescita_di_chi_combatte | al più 135 | 134,5 | raggiunto |
 | 6 | chi_difende_viene_attaccato | al più 50 | 80 | da raggiungere |
@@ -25,12 +25,12 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 | 5 | il_quartier_generale_si_riprende | almeno 20 | 1,3 | da raggiungere |
 | 6 | a_condotta_pari_qualcosa_si_decide | al più 80 | 88 | da raggiungere |
 | 3 | due_fronti_nello_stesso_anno | almeno 30 | 57,2 | raggiunto |
-| 9 | giornate_di_guerra | almeno 45 | 45 | RIFIUTATO: dichiarato da raggiungere, ma è dentro la fascia |
+| 3 | giornate_di_guerra | almeno 45 | 45 | raggiunto |
 | 2 | la_difficolta_ordina_chi_gioca_bene | almeno 5 | 9,3 | raggiunto |
-| 2 | la_difficolta_ordina_chi_gioca_bene_in_alto | almeno 5 | 4,5 | RIFIUTATO: dichiarato raggiunto, ma fuori dalla fascia |
-| 2 | la_difficolta_ordina_chi_gioca_male | almeno 10 | 29,9 | raggiunto |
+| 2 | la_difficolta_ordina_chi_gioca_bene_in_alto | almeno 5 | 7,9 | raggiunto |
+| 2 | la_difficolta_ordina_chi_gioca_male | almeno 10 | 34,8 | raggiunto |
 | 2 | le_fasce_al_livello_facile | da 60 a 85 | 72,9 | raggiunto |
-| 2 | le_fasce_al_livello_difficile | da 40 a 65 | 59,1 | raggiunto |
+| 2 | le_fasce_al_livello_difficile | da 40 a 65 | 55,7 | raggiunto |
 | 2 | chi_gioca_bene_vince_il_regno | almeno 60 | 89,5 | raggiunto |
 | 2 | chi_gioca_male_non_vince_il_regno | al più 50 | 44,5 | raggiunto |
 | 5 | difendere_un_territorio_paga | almeno 0 | -6 | da raggiungere |
@@ -40,7 +40,12 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 | 2 | l_anno_dopo_l_esercito_perduto_si_combatte | al più 1 | 0 | raggiunto |
 | 3 | lo_stratega_non_va_avanti_e_indietro | al più 1 | 0,1 | raggiunto |
 | 3 | la_difesa_vinta_si_chiude | al più 10 | 0,5 | raggiunto |
-| 3 | le_scorte_servono_a_chi_sbaglia | almeno 3 | 2,9 | RIFIUTATO: dichiarato raggiunto, ma fuori dalla fascia |
+| 3 | le_scorte_servono_a_chi_sbaglia | almeno 3 | 4 | raggiunto |
+| 3 | nessuna_corsa_ferma_col_caso_acceso | al più 0 | 0 | raggiunto |
+| 3 | forzare_sempre_non_conviene | al più 0 | -4,8 | raggiunto |
+| 2 | chi_gioca_bene_vince_di_piu | almeno 10 | 14,6 | raggiunto |
+| 4 | nessun_ambito_porta_troppo_metodico | al più 10 | 3,3 | raggiunto |
+| 4 | nessun_ambito_porta_troppo_principiante | al più 10 | 5,5 | raggiunto |
 
 **nessun_invariante_violato** — In nessun anno di nessun profilo la sonda degli invarianti trova una violazione.
 
@@ -56,7 +61,7 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 
 **le_notizie_contano** — Bivio «notizie», metodico: aprire il fronte che le notizie dicono più debole vale almeno dieci punti di campagne vinte più del non ascoltarle. Col cantiere 1 valeva 26,8 punti; col mondo 5,7. Con le reclute che aprono il fronte e coi viveri (incarico 39) ne vale 10,5 (62,5 contro 52,0; contro chi sceglie il più forte, 15,8): chi apre senza guardare perde di più, perché il fronte forte lo trattiene oltre i propri rifornimenti. È raggiunto di mezzo punto: resta in carico al cantiere 6, che con il secondo regno ridà la scelta della via, e che lo deve tenere. Con l'incarico 40 7,7 punti: sta sulla soglia, dentro il rumore del bivio (100 semi, circa tre punti). Il secondo regno del cantiere 6 dà alle notizie più territori fra cui scegliere.
 
-**chi_gioca_male_perde** — Fascia di riferimento, chi gioca male: il principiante perde fra il 20 e il 50 % delle campagne (ne perdeva il 2,6 prima del cantiere 1, il 26,7 dopo, il 51,1 col mondo). Con l'incarico 39 ne perde il 54,4: respinge più di un contrattacco su due (54,2 %, era il 23,9), ma apre comunque un fronte l'anno in cui ha le sole reclute (il 28,8 % dei suoi anni) e prosegue anche senza viveri. Nelle quattro corse di prova dei viveri è rimasto fra il 54,4 e il 56,5. Prossima sessione del cantiere 3. Con l'incarico 40 il 55,3. Che cosa lo fa perdere è misurato (RDA-236): apre con le sole reclute, tredici punti; prosegue senza viveri, cinque; non compra scorte, che gliene toglierebbero 7,6. L'esercito annientato in una battaglia, da cui il giro comincia, è materia del cantiere 9.
+**chi_gioca_male_perde** — Fascia di riferimento, chi gioca male: il principiante perde fra il 20 e il 50 % delle campagne (ne perdeva il 2,6 prima del cantiere 1, il 26,7 dopo, il 51,1 col mondo). Con l'incarico 39 ne perde il 54,4: respinge più di un contrattacco su due (54,2 %, era il 23,9), ma apre comunque un fronte l'anno in cui ha le sole reclute (il 28,8 % dei suoi anni) e prosegue anche senza viveri. Nelle quattro corse di prova dei viveri è rimasto fra il 54,4 e il 56,5. Prossima sessione del cantiere 3. Con l'incarico 40 il 55,3. Che cosa lo fa perdere è misurato (RDA-236): apre con le sole reclute, tredici punti; prosegue senza viveri, cinque; non compra scorte, che gliene toglierebbero 7,6. L'esercito annientato in una battaglia, da cui il giro comincia, è materia del cantiere 9. Con l'incarico 41 il 45,0: i feriti che guariscono (RDA-243) rompono il giro che cominciava dall'esercito annientato. RAGGIUNTO, dal cantiere 3 e non dal 9.
 
 **rapporto_di_forze_sul_fronte** — Mediana del rapporto fra le forze che il metodico porta sul fronte e quelle che vi incontra (presidio e riserva accorsa): sotto 2 a 1. Valeva 2,0 dopo il cantiere 1; col mondo 0,64: i presidi dell'interno e della capitale sono più forti, e chi apre due fronti divide le forze.
 
@@ -84,11 +89,11 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 
 **due_fronti_nello_stesso_anno** — Gli anni con due fronti sono più di tre su dieci per i profili che ne aprono un secondo. Col cantiere 2 lo erano per tutti (dal 31,8 del manovriero al 74,1 dell'aggiratore). Con l'incarico 39: metodico 34,6; distratto 36,5; diretto 44,3; aggiratore 87,4; manovriero 29,0, un punto sotto la fascia. Che cosa lo abbassa non è misurato con un bivio a parte: con le sole reclute che aprono, senza i viveri e senza la soglia, il manovriero ne aveva il 36,8; coi viveri e con la soglia sta fra il 28,8 e il 29,7 in quattro corse. Lo riprende la prossima sessione del cantiere 3. Con l'incarico 40 tutti sopra la fascia: metodico 39,7; manovriero 41,7; distratto 43,9; diretto 57,1; aggiratore 88,1 (RDA-235).
 
-**giornate_di_guerra** — Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 39,0. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9.
+**giornate_di_guerra** — Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 39,0. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9. Con l'incarico 41 45: chi perde una battaglia ha più uomini per il fronte dopo. RAGGIUNTO, sul filo.
 
 **la_difficolta_ordina_chi_gioca_bene** — Bivio «difficolta», metodico: fra un livello e il successivo ci sono almeno cinque punti di campagne vinte (facile 73,6; media 63,8; difficile 49,7). La scelta della difficoltà si sente. Con l'incarico 40 69,7 contro 64,1, col livello facile al 70 % dell'entrata avversaria e 300 semi: all'80 lo scarto era sceso a 3,8.
 
-**la_difficolta_ordina_chi_gioca_bene_in_alto** — Bivio «difficolta», metodico: dalla media alla difficile almeno cinque punti di campagne vinte (63,8 e 49,7).
+**la_difficolta_ordina_chi_gioca_bene_in_alto** — Bivio «difficolta», metodico: dalla media alla difficile almeno cinque punti di campagne vinte (63,8 e 49,7). Con l'incarico 41 lo scarto era sceso a 4,5: il livello difficile dà al regno avversario il 145 % dell'entrata (era il 125), e con 300 semi lo scarto è 7,9.
 
 **la_difficolta_ordina_chi_gioca_male** — Bivio «difficolta», principiante: dal livello facile al difficile almeno dieci punti di campagne vinte (59,5; 45,8; 36,3).
 
@@ -114,4 +119,14 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 
 **la_difesa_vinta_si_chiude** — I contrattacchi in cui chi difende ha vinto almeno una battaglia e il fronte resta aperto fino all'inverno sono al più uno su dieci, per chi difende restando fermo (S37h; RDA-232). Con le regole della build 39 erano tutti; ora l'0,0 %.
 
-**le_scorte_servono_a_chi_sbaglia** — Bivio «scorte», principiante: comprare scorte e derrate gli toglie almeno tre punti di campagne perse (54,5 senza, 46,9 con; RDA-234). È il rimedio che il gioco offre a chi lascia i propri rifornimenti senza pensarci; con un'autonomia di quindici giorni invece di dieci non servirebbero più a nessuno.
+**le_scorte_servono_a_chi_sbaglia** — Bivio «scorte», principiante: comprare scorte e derrate gli toglie almeno tre punti di campagne perse (54,5 senza, 46,9 con; RDA-234). È il rimedio che il gioco offre a chi lascia i propri rifornimenti senza pensarci; con un'autonomia di quindici giorni invece di dieci non servirebbero più a nessuno. Con l'incarico 41 il bivio ha 300 semi: con cento lo scarto era 2,9, dentro un errore di due punti; con 300 è 4,0.
+
+**nessuna_corsa_ferma_col_caso_acceso** — Col meteo estratto a caso nessuna campagna di nessun profilo si ferma senza potersi concludere (P §9, cantiere 3). La linea di base la sorveglia su 2 400 corse; su mille semi diversi del metodico, provati a parte nell'incarico 41, nessuna.
+
+**forzare_sempre_non_conviene** — Bivio «marcia_forzata», manovriero: chi forza ogni marcia non vince più campagne di chi non la forza mai. La marcia forzata è un'emergenza, non un modo di giocare (RDA-244).
+
+**chi_gioca_bene_vince_di_piu** — Il metodico vince almeno dieci punti di campagne più del principiante: le due fasce di riferimento si toccano a 50, e da sole lascerebbero passare un gioco in cui giocare bene non serve (incarico 41).
+
+**nessun_ambito_porta_troppo_metodico** — Bivio «acquisizioni», metodico: fra chi non acquisisce nulla e chi acquisisce una sola cosa, qualunque sia, al più dieci punti di campagne vinte (P §9, cantiere 4).
+
+**nessun_ambito_porta_troppo_principiante** — Bivio «acquisizioni», principiante: fra chi non acquisisce nulla e chi acquisisce una sola cosa, qualunque sia, al più dieci punti di campagne vinte (P §9, cantiere 4).

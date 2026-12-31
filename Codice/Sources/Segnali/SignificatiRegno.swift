@@ -458,8 +458,13 @@ public struct TraduttoreEventiRegno: Sendable {
         if !mancanti.isEmpty { parti.append(impedimento(mancanti, fase: fase)) }
         parti.append(self.costo(costo, su: riserve, fase: fase))
         if verbosita != .sintetico {
-            parti.append(testi.frase("regno.voce_effetto", soggetto: soggetto, effetto(voce.effetto),
-                                     testi.termine(pronta.chiaveTesto).testo).testo)
+            if case .acquisisci(let quale) = voce.effetto {
+                // Un'acquisizione non è pronta e basta: vale per sempre, ed è ciò che la distingue da ogni altra voce.
+                parti.append(testi.frase("regno.voce_acquisizione", cheCosaCambia(quale)).testo)
+            } else {
+                parti.append(testi.frase("regno.voce_effetto", soggetto: soggetto, effetto(voce.effetto),
+                                         testi.termine(pronta.chiaveTesto).testo).testo)
+            }
         }
         return parti.joined(separator: separatoreDiFrasi)
     }

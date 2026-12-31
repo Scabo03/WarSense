@@ -105,13 +105,27 @@ def leggi(cartella):
 
 def comprimi(cartella):
     """Comprime i dati grezzi di una corsa: le righe degli anni e quelle dello specchio. Sono i file che, per la
-    linea di base, si versionano (incarico 37): da essi `rapporto` rifà metriche e rapporto senza il Motore."""
+    linea di base, si versionano (incarico 37): da essi `rapporto` rifà metriche e rapporto senza il Motore.
+
+    Le notizie si misurano sul tronco dei profili (`metriche`): nelle righe dei bivi nessuna grandezza le legge, e
+    pesavano la metà del file. Lì si tolgono (incarico 41): la linea di base era arrivata a 58 MB."""
+    corse = cartella / "corse.jsonl"
+    if corse.exists():
+        snella = cartella / "corse.snelle"
+        with open(corse, encoding="utf-8") as origine, open(snella, "w", encoding="utf-8") as uscita:
+            for riga in origine:
+                a = json.loads(riga)
+                if a.get("bivio"):
+                    a.pop("notizie", None)
+                    riga = json.dumps(a, ensure_ascii=False, separators=(",", ":")) + "\n"
+                uscita.write(riga)
+        snella.replace(corse)
     for nome in ("corse.jsonl", "specchio.jsonl"):
         file = cartella / nome
         if file.exists():
             # `mtime=0`: lo stesso contenuto dà lo stesso file compresso, byte per byte.
             with open(file, "rb") as origine, open(cartella / (nome + ".gz"), "wb") as grezzo, \
-                    gzip.GzipFile(filename="", mode="wb", fileobj=grezzo, compresslevel=6, mtime=0) as meta:
+                    gzip.GzipFile(filename="", mode="wb", fileobj=grezzo, compresslevel=9, mtime=0) as meta:
                 while True:
                     pezzo = origine.read(1 << 22)
                     if not pezzo:
