@@ -351,7 +351,7 @@
   {
    "identificatore": "senza_provviste_si_perde_di_piu",
    "cantiere": 3,
-   "descrizione": "Le battaglie in cui il giocatore scende senza provviste contro un avversario rifornito sono perse almeno dieci punti più di quelle in cui le due parti sono rifornite, su tutti i profili insieme (P §9, cantiere 3). Con l'incarico 39: 81,9 % contro 71,3, su 2 433 battaglie senza provviste; coi coefficienti 0,85 e 1,15 al primo giorno, provati prima, lo scarto era 8,2.",
+   "descrizione": "Le battaglie in cui il giocatore scende senza provviste contro un avversario rifornito sono perse almeno dieci punti più di quelle in cui le due parti sono rifornite, su tutti i profili insieme (P §9, cantiere 3). Con l'incarico 39: 81,9 % contro 71,4, su 2 430 battaglie senza provviste; coi coefficienti 0,85 e 1,15 al primo giorno, provati prima, lo scarto era 8,2.",
    "grandezza": [
     "tutti_i_profili/battaglie_senza_provviste_perse_pct",
     "tutti_i_profili/battaglie_rifornite_perse_pct"

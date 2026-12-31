@@ -1,10 +1,12 @@
+<!-- Prodotto dalla funzione `confronto` di scripts/bilanciamento.py sulle due linee di base committate: quella della build 38 (Bilanciamento/linea-di-base/metriche.json al commit bec49b6) e quella dell'incarico 39 (la stessa al commit che porta questo file). Nessuna corsa nuova: sono le misure delle due linee di base, confrontate. -->
+
 # Confronto con la linea di base
 
-Linea di base: commit `1fd5b57`, valori 0.21.0, del 2026-12-30 00:36:56. Adesso: commit `2f0d2de+modifiche`, valori 0.22.0.
+Linea di base: commit `1fd5b57`, valori 0.21.0, del 2026-12-30 00:36:56. Adesso: commit `536673f`, valori 0.22.0.
 
 **Il piano o i profili non sono quelli della linea di base**: le differenze qui sotto misurano anche quel cambiamento, non soltanto quello del gioco.
 
-Grandezze confrontate: 21283. Cambiate: 10211. Nuove: 3831. Sparite: 0.
+Grandezze confrontate: 21283. Cambiate: 10203. Nuove: 3831. Sparite: 0.
 
 ## Le grandezze dei profili che sono cambiate
 
@@ -234,65 +236,64 @@ Grandezze confrontate: 21283. Cambiate: 10211. Nuove: 3831. Sparite: 0.
 | aggiratore | regni_vinti_pct | 71 | 76,5 | 5,5 |
 | aggiratore | anno_del_regno_vinto_mediana | 8 | 9 | 1 |
 | aggiratore | fronte_davvero_piu_debole_pct | 92 | 94,6 | 2,6 |
-| prudente | anni | 1733 | 1837 | 104 |
-| prudente | campagne | 2039 | 2109 | 70 |
-| prudente | campagne_vinte_pct | 52,8 | 47,6 | -5,2 |
-| prudente | campagne_perse_pct | 21,5 | 24,6 | 3,1 |
-| prudente | campagne_interrotte_dall_inverno_pct | 4 | 3,1 | -0,9 |
-| prudente | campagne_richiamate_pct | 21,6 | 24,8 | 3,2 |
+| prudente | anni | 1733 | 1805 | 72 |
+| prudente | campagne | 2039 | 2102 | 63 |
+| prudente | campagne_vinte_pct | 52,8 | 49,8 | -3 |
+| prudente | campagne_perse_pct | 21,5 | 25,6 | 4,1 |
+| prudente | campagne_interrotte_dall_inverno_pct | 4 | 3,8 | -0,2 |
+| prudente | campagne_richiamate_pct | 21,6 | 20,8 | -0,8 |
 | prudente | vinte_per_presa_pct | 20,8 | 18,3 | -2,5 |
-| prudente | vinte_per_annientamento_pct | 32 | 29,3 | -2,7 |
-| prudente | perse_per_presa_pct | 19,1 | 21,3 | 2,2 |
-| prudente | perse_per_annientamento_pct | 2,4 | 3,2 | 0,8 |
+| prudente | vinte_per_annientamento_pct | 32 | 31,5 | -0,5 |
+| prudente | perse_per_presa_pct | 19,1 | 22,9 | 3,8 |
+| prudente | perse_per_annientamento_pct | 2,4 | 2,7 | 0,3 |
 | prudente | giornate_mediana | 25 | 23 | -2 |
 | prudente | giornate_mediana_delle_decise | 25 | 23 | -2 |
-| prudente | battaglie_per_anno | 2,98 | 2,52 | -0,46 |
+| prudente | battaglie_per_anno | 2,98 | 2,59 | -0,39 |
 | prudente | anni_senza_battaglie_pct | 2,4 | 4,8 | 2,4 |
-| prudente | battaglie | 5167 | 4621 | -546 |
-| prudente | battaglie_vinte_pct | 19,9 | 23,4 | 3,5 |
+| prudente | battaglie | 5167 | 4681 | -486 |
+| prudente | battaglie_vinte_pct | 19,9 | 23,2 | 3,3 |
 | prudente | battaglie_cercate_dal_giocatore_pct | 94,2 | 88,3 | -5,9 |
 | prudente | battaglie_cercate_dall_avversario_pct | 2,9 | 7,2 | 4,3 |
-| prudente | battaglie_senza_un_colpo | 49 | 51 | 2 |
-| prudente | battaglie_senza_un_colpo_pct | 0,9 | 1,1 | 0,2 |
-| prudente | battaglie_sul_proprio_quartier_generale_pct | 1,3 | 1,2 | -0,1 |
-| prudente | battaglie_sul_quartier_generale_avversario_pct | 91,7 | 84,2 | -7,5 |
+| prudente | battaglie_senza_un_colpo | 49 | 58 | 9 |
+| prudente | battaglie_senza_un_colpo_pct | 0,9 | 1,2 | 0,3 |
+| prudente | battaglie_sul_proprio_quartier_generale_pct | 1,3 | 1 | -0,3 |
+| prudente | battaglie_sul_quartier_generale_avversario_pct | 91,7 | 84,8 | -6,9 |
 | prudente | giri_per_battaglia_mediana | 11 | 12 | 1 |
-| prudente | perdite_proprie_per_battaglia | 10,08 | 10,86 | 0,78 |
-| prudente | perdite_avversarie_per_battaglia | 10,06 | 10,87 | 0,81 |
-| prudente | prese_senza_battaglia | 0 | 4 | 4 |
-| prudente | occupazioni_del_proprio_quartier_generale_per_cento_campagne | 20,3 | 22,5 | 2,2 |
-| prudente | occupazioni_respinte_pct | 1 | 2,1 | 1,1 |
-| prudente | giornate_col_quartier_generale_scoperto_per_campagna | 17,6 | 15,91 | -1,69 |
-| prudente | giornate_fronte_a_fronte_per_campagna | 8,1 | 4,76 | -3,34 |
-| prudente | giornate_accanto_al_quartier_generale_avversario_per_campagna | 6,24 | 3,2 | -3,04 |
-| prudente | giornate_senza_provviste_per_campagna | 8,95 | 2,26 | -6,69 |
-| prudente | ordini_per_campagna | 104,87 | 89,02 | -15,85 |
-| prudente | giornate_con_marce_per_campagna | 15,81 | 13,8 | -2,01 |
-| prudente | riunioni_per_campagna | 1,2 | 1,22 | 0,02 |
-| prudente | richiami_impediti_per_campagna | 1,89 | 0,85 | -1,04 |
-| prudente | gruppi_rientrati_in_patria_per_cento_campagne | 16,1 | 11,4 | -4,7 |
-| prudente | anni_con_scioglimenti_avversari_pct | 0,5 | 0,2 | -0,3 |
-| prudente | misura_sciolta_avversaria_per_anno | 0,05 | 0,01 | -0,04 |
-| prudente | misura_reclutata_per_anno | 35,79 | 32,31 | -3,48 |
-| prudente | mantenimento_mediana | 57 | 65 | 8 |
-| prudente | forze_proprie_dopo_l_ultimo_anno_mediana | 132 | 124,5 | -7,5 |
-| prudente | rapporto_di_forze_sul_fronte_mediana | 0,97 | 1,11 | 0,14 |
-| prudente | rapporto_di_forze_col_solo_presidio_mediana | 1,6 | 2,23 | 0,63 |
-| prudente | riserva_avversaria_mediana | 20 | 26 | 6 |
-| prudente | fronti_per_anno | 1,18 | 1,15 | -0,03 |
-| prudente | anni_con_due_fronti_pct | 17,7 | 14,8 | -2,9 |
+| prudente | perdite_proprie_per_battaglia | 10,08 | 10,63 | 0,55 |
+| prudente | perdite_avversarie_per_battaglia | 10,06 | 10,73 | 0,67 |
+| prudente | occupazioni_del_proprio_quartier_generale_per_cento_campagne | 20,3 | 23,8 | 3,5 |
+| prudente | occupazioni_respinte_pct | 1 | 2 | 1 |
+| prudente | giornate_col_quartier_generale_scoperto_per_campagna | 17,6 | 16,12 | -1,48 |
+| prudente | giornate_fronte_a_fronte_per_campagna | 8,1 | 4,82 | -3,28 |
+| prudente | giornate_accanto_al_quartier_generale_avversario_per_campagna | 6,24 | 3,29 | -2,95 |
+| prudente | giornate_senza_provviste_per_campagna | 8,95 | 2,3 | -6,65 |
+| prudente | ordini_per_campagna | 104,87 | 91,37 | -13,5 |
+| prudente | giornate_con_marce_per_campagna | 15,81 | 14,09 | -1,72 |
+| prudente | riunioni_per_campagna | 1,2 | 1,19 | -0,01 |
+| prudente | richiami_impediti_per_campagna | 1,89 | 1,05 | -0,84 |
+| prudente | gruppi_rientrati_in_patria_per_cento_campagne | 16,1 | 11,2 | -4,9 |
+| prudente | anni_con_scioglimenti_avversari_pct | 0,5 | 0,3 | -0,2 |
+| prudente | misura_sciolta_avversaria_per_anno | 0,05 | 0,04 | -0,01 |
+| prudente | misura_reclutata_per_anno | 35,79 | 32,99 | -2,8 |
+| prudente | mantenimento_mediana | 57 | 64 | 7 |
+| prudente | forze_proprie_dopo_l_ultimo_anno_mediana | 132 | 128 | -4 |
+| prudente | rapporto_di_forze_sul_fronte_mediana | 0,97 | 1,1 | 0,13 |
+| prudente | rapporto_di_forze_col_solo_presidio_mediana | 1,6 | 2,13 | 0,53 |
+| prudente | riserva_avversaria_mediana | 20 | 23 | 3 |
+| prudente | fronti_per_anno | 1,18 | 1,16 | -0,02 |
+| prudente | anni_con_due_fronti_pct | 17,7 | 16,5 | -1,2 |
 | prudente | giornate_di_guerra_mediana | 28 | 24 | -4 |
-| prudente | fronti_aperti_dal_giocatore | 1733 | 1837 | 104 |
-| prudente | territori_presi_pct | 60,1 | 52,3 | -7,8 |
-| prudente | contrattacchi | 306 | 272 | -34 |
-| prudente | contrattacchi_per_cento_anni | 17,7 | 14,8 | -2,9 |
+| prudente | fronti_aperti_dal_giocatore | 1733 | 1805 | 72 |
+| prudente | territori_presi_pct | 60,1 | 55,4 | -4,7 |
+| prudente | contrattacchi | 306 | 297 | -9 |
+| prudente | contrattacchi_per_cento_anni | 17,7 | 16,5 | -1,2 |
 | prudente | contrattacchi_respinti_pct | 11,8 | 15,8 | 4 |
-| prudente | contrattacchi_senza_difensori_pct | 52 | 26,1 | -25,9 |
+| prudente | contrattacchi_senza_difensori_pct | 52 | 37 | -15 |
 | prudente | rapporto_di_forze_nel_contrattacco_mediana | 0 | 0,13 | 0,13 |
-| prudente | chiamate_per_cento_fronti | 52,4 | 53,4 | 1 |
-| prudente | regni_vinti_pct | 84,5 | 71 | -13,5 |
+| prudente | chiamate_per_cento_fronti | 52,4 | 51,6 | -0,8 |
+| prudente | regni_vinti_pct | 84,5 | 76,5 | -8 |
 | prudente | anno_del_regno_vinto_mediana | 8 | 9 | 1 |
-| prudente | fronte_davvero_piu_debole_pct | 94,5 | 96,1 | 1,6 |
+| prudente | fronte_davvero_piu_debole_pct | 94,5 | 95 | 0,5 |
 | manovriero | anni | 1542 | 1606 | 64 |
 | manovriero | campagne | 1882 | 2051 | 169 |
 | manovriero | anni_senza_campagna_pct | 12,3 | 3,2 | -9,1 |
@@ -533,7 +534,7 @@ Grandezze confrontate: 21283. Cambiate: 10211. Nuove: 3831. Sparite: 0.
 
 ## Le altre grandezze cambiate (per fronte, per anno, notizie, bivi, specchio)
 
-Sono 9691; qui le cinquanta con lo scarto relativo più grande. Tutte stanno in `confronto.json`.
+Sono 9684; qui le cinquanta con lo scarto relativo più grande. Tutte stanno in `confronto.json`.
 
 | grandezza | linea di base | adesso | scarto |
 |---|---|---|---|

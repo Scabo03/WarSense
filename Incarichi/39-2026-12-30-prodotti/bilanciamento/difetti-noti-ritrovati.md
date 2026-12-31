@@ -1,6 +1,6 @@
 # I difetti noti, ritrovati dal sistema
 
-Prodotto da `scripts/bilanciamento.py ritrova` al commit `61861bf`. Un difetto è ritrovato quando la sua grandezza supera la soglia: sul gioco com'è se è ancora presente, sulla variante di laboratorio che lo rimette — e non sul gioco — se è stato corretto.
+Prodotto da `scripts/bilanciamento.py ritrova` al commit `536673f`. Un difetto è ritrovato quando la sua grandezza supera la soglia: sul gioco com'è se è ancora presente, sulla variante di laboratorio che lo rimette — e non sul gioco — se è stato corretto.
 
 | difetto | stato | profili | grandezza | soglia | sul gioco | sulla variante | verdetto |
 |---|---|---|---|---|---|---|---|

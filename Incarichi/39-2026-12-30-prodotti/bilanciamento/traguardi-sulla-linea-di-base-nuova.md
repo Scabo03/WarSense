@@ -1,6 +1,6 @@
 # I traguardi dei cantieri
 
-Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `61861bf`, del 2026-12-31 00:30:44).
+Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `536673f`, del 2026-12-31 01:02:26).
 
 | cantiere | traguardo | fascia | vale | esito |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 | 6 | le_notizie_contano | almeno 10 | 10,5 | raggiunto |
 | 3 | chi_gioca_male_perde | da 20 a 50 | 54,4 | da raggiungere |
 | 2 | rapporto_di_forze_sul_fronte | al più 1.99 | 0,73 | raggiunto |
-| 2 | freno_alla_crescita_di_chi_combatte | al più 135 | 124,5 | raggiunto |
+| 2 | freno_alla_crescita_di_chi_combatte | al più 135 | 128 | raggiunto |
 | 6 | chi_difende_viene_attaccato | al più 50 | 80 | da raggiungere |
 | 3 | la_guardia_paga | almeno 0 | -8,1 | da raggiungere |
 | 3 | l_anno_non_finisce_presto | almeno 30 | 22 | da raggiungere |
@@ -35,7 +35,7 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 | 2 | chi_gioca_male_non_vince_il_regno | al più 50 | 29,5 | raggiunto |
 | 3 | difendere_un_territorio_paga | almeno 0 | -1 | da raggiungere |
 | 2 | chi_cerca_la_battaglia_combatte_ogni_anno | al più 10 | 8,3 | raggiunto |
-| 3 | senza_provviste_si_perde_di_piu | almeno 10 | 10,6 | raggiunto |
+| 3 | senza_provviste_si_perde_di_piu | almeno 10 | 10,5 | raggiunto |
 | 3 | chi_manovra_perde_qualcosa | da 10 a 25 | 31,1 | da raggiungere |
 | 2 | l_anno_dopo_l_esercito_perduto_si_combatte | al più 1 | 0 | raggiunto |
 
