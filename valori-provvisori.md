@@ -356,5 +356,6 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 - **`viveri-campagna.json`, `autonomia`** resta 10. Provati 12, 13, 14, 15 e 16: a quindici il principiante rientra nella sua fascia da solo e le scorte non servono più a nessuno.
 - **`stratega-campagna.json`, `minacce_sazie_tollerate`** 1 per i tre gradi. Con zero le attese senza battaglia dell'attendista erano il 56,3 % e i suoi inverni il 46,0; con una lo 0,5 e l'8,4 (120 semi).
 - **`stratega-campagna.json`, `corpo_minimo_sulla_guardia`** 2: un solo valore provato.
+- **`stratega-campagna.json`, `giornate_fra_due_ripensamenti`** 12: provati 6, 12 e 20 (100 semi), senza differenze nelle vittorie; con 6 resta un giro di sette giornate.
 - **`ufficiali.json`, `tolleranza_perdite`** degli ufficiali dei fronti: 0,25 i prudenti, 0,3 gli intraprendenti, 0,35 gli irruenti (erano 0,4 tutti). Provati 0,3 e 0,25 per tutti, 0,25–0,3–0,4 e 0,3–0,3–0,4.
 - **`regno.json`, `difficolta`**, livello facile: 0,75 (era 0,8). Provati 0,7 e 0,65: lo scarto dalla media, per chi gioca bene, è 5,1 e 7,7 punti; con 0,75 è 5,3.

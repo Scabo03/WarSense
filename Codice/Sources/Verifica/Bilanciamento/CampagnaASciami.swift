@@ -173,7 +173,7 @@ struct CampagnaASciami: Sendable {
         private var giornoDelleMarce = Int.min
         /// Dove ciascun gruppo armato avversario era prima della sua ultima marcia compiuta (incarico 40).
         private var primaDellUltimaMarcia: [IdGruppo: Cella] = [:]
-        private var haDisfattoIlPasso = Set<IdGruppo>()
+        private var haDisfattoIlPasso: [IdGruppo: Int] = [:]
         private var posizioniAvversarie: [IdGruppo: Cella] = [:]
         private var giornoDellaSortita = Int.min
 
@@ -242,18 +242,19 @@ struct CampagnaASciami: Sendable {
         private mutating func contaIPassiDisfatti(dopoUnaBattaglia: Bool) {
             let ora = Self.armateAvversarie(stato)
             if dopoUnaBattaglia {
-                primaDellUltimaMarcia = [:]; haDisfattoIlPasso = []
+                primaDellUltimaMarcia = [:]; haDisfattoIlPasso = [:]
                 posizioniAvversarie = ora
                 return
             }
             for (id, casella) in ora {
                 guard let prima = posizioniAvversarie[id], prima != casella else { continue }
                 conta(MisureDellaCampagna.marceAvversarie)
-                if primaDellUltimaMarcia[id] == casella {
-                    if casella != suo { conta(MisureDellaCampagna.passiDisfattiAvversari) }
-                    if !haDisfattoIlPasso.insert(id).inserted { conta(MisureDellaCampagna.andirivieniAvversari) }
-                } else {
-                    haDisfattoIlPasso.remove(id)
+                if primaDellUltimaMarcia[id] == casella, casella != suo {
+                    conta(MisureDellaCampagna.passiDisfattiAvversari)
+                    if let ieri = haDisfattoIlPasso[id], stato.giorno - ieri <= MisureDellaCampagna.finestraDellAndirivieni {
+                        conta(MisureDellaCampagna.andirivieniAvversari)
+                    }
+                    haDisfattoIlPasso[id] = stato.giorno
                 }
                 primaDellUltimaMarcia[id] = prima
             }

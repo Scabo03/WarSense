@@ -79,7 +79,7 @@ extension Gruppo: CodificabileCanonico {
         // edizione, e per i gruppi del giocatore.
         if let ultimoPasso {
             c.testo("ultimo_passo"); ultimoPasso.lasciata.codifica(in: &c)
-            c.intero(Int64(ultimoPasso.giorno)); c.vero(ultimoPasso.ripensamento)
+            c.intero(Int64(ultimoPasso.giorno)); c.intero(Int64(ultimoPasso.ripensatoIl ?? 0))
         }
     }
 }

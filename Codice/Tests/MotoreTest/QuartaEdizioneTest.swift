@@ -158,9 +158,12 @@ final class QuartaEdizioneTest: XCTestCase {
                 continue
             }
             XCTAssertEqual(stato.gruppi[id]!.ultimoPasso?.lasciata, Cella(riga: 3, colonna: 4))
-            XCTAssertEqual(stato.gruppi[id]!.ultimoPasso?.ripensamento, false)
+            XCTAssertEqual(stato.gruppi[id]!.ultimoPasso?.ripensatoIl, nil)
             marcia(Cella(riga: 3, colonna: 4))
-            XCTAssertEqual(stato.gruppi[id]!.ultimoPasso?.ripensamento, true)
+            let ripensato = try XCTUnwrap(stato.gruppi[id]!.ultimoPasso?.ripensatoIl, "è tornato dov'era")
+            marcia(Cella(riga: 3, colonna: 3))
+            XCTAssertEqual(stato.gruppi[id]!.ultimoPasso?.lasciata, Cella(riga: 3, colonna: 4))
+            XCTAssertEqual(stato.gruppi[id]!.ultimoPasso?.ripensatoIl, ripensato, "un passo diverso non lo fa dimenticare")
             XCTAssertTrue(stato.gruppi(di: .giocatore).allSatisfy { $0.ultimoPasso == nil })
         }
     }
@@ -172,13 +175,16 @@ final class QuartaEdizioneTest: XCTestCase {
         var stato = try guado([gruppo(Cella(riga: 5, colonna: 1))], [gruppo(suo, 12), gruppo(qui, 6)])
         let id = try sua(stato, qui).id
         let prima = try XCTUnwrap(try decide(stato, stato.gruppi[id]!).meta, "l'intraprendente marcia sul quartier generale")
-        stato.gruppi[id]!.ultimoPasso = .init(lasciata: prima, giorno: stato.giorno, ripensamento: false)
+        stato.gruppi[id]!.ultimoPasso = .init(lasciata: prima, giorno: stato.giorno)
         XCTAssertEqual(try decide(stato, stato.gruppi[id]!).meta, prima, "un ripensamento solo è lecito")
-        stato.gruppi[id]!.ultimoPasso = .init(lasciata: prima, giorno: stato.giorno, ripensamento: true)
+        stato.gruppi[id]!.ultimoPasso = .init(lasciata: prima, giorno: stato.giorno, ripensatoIl: stato.giorno)
         XCTAssertNotEqual(try decide(stato, stato.gruppi[id]!).meta, prima, "il secondo è un andirivieni")
-        let memoria = try XCTUnwrap(valoriCampagna.stratega).memoriaGiornate
-        stato.gruppi[id]!.ultimoPasso = .init(lasciata: prima, giorno: stato.giorno - memoria - 1, ripensamento: true)
-        XCTAssertEqual(try decide(stato, stato.gruppi[id]!).meta, prima, "e la memoria finisce")
+        // Anche quando il ripensamento è di giornate prima, e l'ultimo passo era un altro: a destra, ritorno, a sinistra.
+        let intervallo = try XCTUnwrap(valoriCampagna.stratega?.giornateFraDueRipensamenti)
+        stato.gruppi[id]!.ultimoPasso = .init(lasciata: prima, giorno: stato.giorno, ripensatoIl: stato.giorno - intervallo)
+        XCTAssertNotEqual(try decide(stato, stato.gruppi[id]!).meta, prima, "non se ne dimentica al primo passo diverso")
+        stato.gruppi[id]!.ultimoPasso = .init(lasciata: prima, giorno: stato.giorno, ripensatoIl: stato.giorno - intervallo - 1)
+        XCTAssertEqual(try decide(stato, stato.gruppi[id]!).meta, prima, "e l'intervallo finisce")
     }
 
     /// L'irruente col bersaglio irraggiungibile — nella sua casella sta una formazione della sua parte — resta a

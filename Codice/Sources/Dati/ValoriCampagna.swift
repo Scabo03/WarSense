@@ -438,10 +438,14 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
     /// che resta di un contrattacco battuto sia ancora un esercito (incarico 40; RDA-232): sotto, il governo lo
     /// richiama. Assente nei valori scritti prima: allora lo richiama soltanto quando resta un gruppo solo.
     public let corpoMinimoSullaGuardia: Int?
+    /// Per quante giornate chi è tornato sui suoi passi non vi torna di nuovo (incarico 40; RDA-231). Assente nei
+    /// valori scritti prima: allora non se ne tiene conto.
+    public let giornateFraDueRipensamenti: Int?
 
     public init(memoriaGiornate: Int, sogliaIntraprendente: Scalato, sogliaIrruente: Scalato, prudente: Grado,
                 intraprendente: Grado, irruente: Grado, sogliaImboscata: Scalato, raggioDiCopertura: Int,
-                corpoMinimoSullaGuardia: Int? = nil) {
+                corpoMinimoSullaGuardia: Int? = nil, giornateFraDueRipensamenti: Int? = nil) {
+        self.giornateFraDueRipensamenti = giornateFraDueRipensamenti
         self.corpoMinimoSullaGuardia = corpoMinimoSullaGuardia
         self.memoriaGiornate = memoriaGiornate
         self.sogliaIntraprendente = sogliaIntraprendente; self.sogliaIrruente = sogliaIrruente
@@ -457,6 +461,7 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
         case sogliaImboscata = "soglia_imboscata"
         case raggioDiCopertura = "raggio_di_copertura"
         case corpoMinimoSullaGuardia = "corpo_minimo_sulla_guardia"
+        case giornateFraDueRipensamenti = "giornate_fra_due_ripensamenti"
     }
 
     /// La fama che discende da una propensione all'attacco.

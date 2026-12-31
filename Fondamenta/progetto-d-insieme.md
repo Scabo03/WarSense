@@ -107,7 +107,7 @@ Le notizie d'inverno dicono anche la riserva, per intervalli come il resto (01 �
 
 *Chi copre e chi non combatte* (incarico 40). Con un presidio sul quartier generale e un assediante accanto, un altro gruppo armato dell'intraprendente o dell'irruente gli si mette a contatto e vi RESTA finché quello mangia, e lo colpisce quando ha fame: inseguirlo soltanto nel giorno in cui ha fame lo faceva andare e tornare a ogni giro di viveri. Il prudente, che riunisce tutto al presidio, colpisce soltanto chi ha già accanto. La ricognizione e le formazioni non armate lasciano la casella in cui è entrata una formazione armata del giocatore: finché vi stanno, nessun gruppo armato della loro parte può entrarvi a dare battaglia (01 §5.6.0.2).
 
-*Un passo non si disfa due volte* (incarico 40). Chi ha un compito e adesso non può avanzarlo RESTA, e non passa al compito che viene dopo, che lo porterebbe altrove; e chi con l'ultima marcia è già tornato sui suoi passi non torna nella casella appena lasciata finché lo stratega se ne ricorda, salvo che rientri al quartier generale o soccorra. Un ripensamento ha un motivo; il secondo è un andirivieni, e chi ascolta lo sentiva a ogni giornata.
+*Un passo non si disfa due volte* (incarico 40). Chi ha un compito e adesso non può avanzarlo RESTA, e non passa al compito che viene dopo, che lo porterebbe altrove; e chi nelle ultime dodici giornate è già tornato sui suoi passi non torna nella casella appena lasciata, anche se in mezzo ne ha fatti di diversi, salvo che rientri al quartier generale o soccorra. Un ripensamento ha un motivo; il secondo è un andirivieni, e chi ascolta lo sentiva a ogni giornata.
 
 *I viveri* (incarico 39). Chi dei suoi ha finito i viveri oltre la portata della propria catena si ferma a raccogliere.
 

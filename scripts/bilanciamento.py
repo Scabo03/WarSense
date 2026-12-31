@@ -572,7 +572,7 @@ def rapporto(m, specchio=None):
     chiavi = sorted({k for v in p.values() for k in v["sortita_per_motivo_pct"]})
     r.append("Che cosa decide chi presidia il quartier generale avversario in ogni giornata in cui un gruppo armato del "
              "giocatore gli sta accanto, in per cento di quelle giornate; quante marce avversarie disfano la precedente, e "
-             "quante ripetono quella di due marce prima (l'andirivieni); e i contrattacchi in cui chi difende ha vinto "
+             "quante sono il secondo ritorno dello stesso gruppo in dodici giornate (l'andirivieni); e i contrattacchi in cui chi difende ha vinto "
              "almeno una battaglia: quanti restano aperti fino all'inverno, e quante giornate passano dall'ultima "
              "battaglia alla conclusione.")
     r.append("")

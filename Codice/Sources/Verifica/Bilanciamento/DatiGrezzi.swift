@@ -263,9 +263,12 @@ public enum MisureDellaCampagna {
     /// (`StrategaDiFronte.EsitoDellaSortita`). La chiave è questo prefisso più il motivo.
     public static let sortita = "sortita_"
     /// Le marce compiute dai gruppi armati avversari, e quelle che riportano il gruppo nella casella lasciata con
-    /// la marcia precedente, senza che ne sia nata una battaglia: un ripensamento. L'ANDIRIVIENI è il ripensamento
-    /// di un ripensamento — di nuovo la marcia di due marce prima —, cioè il passo avanti e indietro di S37i.
+    /// la marcia precedente, senza che ne sia nata una battaglia: un ripensamento. L'ANDIRIVIENI (S37i) è
+    /// il SECONDO ritorno dello stesso gruppo in dodici giornate, qualunque passo ci sia in mezzo: fino alla prima
+    /// stesura contava soltanto la stessa marcia ripetuta, e non vedeva chi va a destra, torna, va a sinistra e
+    /// torna — sentito da un tester in un contrattacco.
     public static let marceAvversarie = "marce_avversarie"
     public static let passiDisfattiAvversari = "passi_disfatti_avversari"
     public static let andirivieniAvversari = "andirivieni_avversari"
+    public static let finestraDellAndirivieni = 12
 }

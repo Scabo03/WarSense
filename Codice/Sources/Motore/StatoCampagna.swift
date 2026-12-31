@@ -256,14 +256,16 @@ public struct Gruppo: Hashable, Codable, Sendable {
     /// dall'impronta. Una battaglia lo cancella.
     public var ultimoPasso: UltimoPasso?
 
-    /// La casella lasciata con l'ultima marcia compiuta, la giornata in cui la marcia si è compiuta, e se quella
-    /// marcia aveva riportato il gruppo dove stava prima della precedente: un RIPENSAMENTO.
+    /// La casella lasciata con l'ultima marcia compiuta, la giornata in cui la marcia si è compiuta, e la giornata
+    /// dell'ultimo RIPENSAMENTO: la marcia che riportò il gruppo dove stava prima della precedente. Il ripensamento
+    /// resta anche dopo passi diversi — uno a destra, il ritorno, uno a sinistra, il ritorno è lo stesso andare e
+    /// venire —; nullo, e omesso, per chi non ha ancora ripensato.
     public struct UltimoPasso: Hashable, Codable, Sendable {
         public let lasciata: Cella
         public let giorno: Int
-        public let ripensamento: Bool
-        public init(lasciata: Cella, giorno: Int, ripensamento: Bool) {
-            self.lasciata = lasciata; self.giorno = giorno; self.ripensamento = ripensamento
+        public let ripensatoIl: Int?
+        public init(lasciata: Cella, giorno: Int, ripensatoIl: Int? = nil) {
+            self.lasciata = lasciata; self.giorno = giorno; self.ripensatoIl = ripensatoIl
         }
     }
 

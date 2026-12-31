@@ -174,14 +174,15 @@ public struct StrategaDiFronte: Sendable {
         /// qui: chi non può avvicinarsi non si muove. `entrando` falso: la meta stessa non si varca.
         func passo(_ gruppo: Gruppo, verso meta: Cella, evitando: Set<Cella> = [], entrando: Bool = true,
                    ripensando: Bool = false) -> ComandoCampagna? {
-            // NON SI RIPENSA DUE VOLTE (incarico 40; S37i): chi con l'ultima marcia era già tornato sui suoi passi
-            // non torna nella casella che ha appena lasciato, finché lo stratega se ne ricorda. Un ripensamento
-            // ha un motivo — il quartier generale trovato tenuto, una formazione venuta incontro —; il secondo è un
-            // andirivieni, e chi ascolta lo sentiva a ogni giornata. Resta libero chi torna a casa, chi soccorre e
-            // chi entra a dare battaglia (`ripensando`).
+            // NON SI RIPENSA DUE VOLTE (incarico 40; S37i): chi è tornato sui suoi passi nelle ultime
+            // `giornate_fra_due_ripensamenti` non torna nella casella che ha appena lasciato. Un ripensamento ha un
+            // motivo — il quartier generale trovato tenuto, una formazione venuta incontro —; il secondo è un
+            // andirivieni, e chi ascolta lo sente, anche quando in mezzo c'è un passo diverso: un ufficiale che
+            // saggia un fianco e poi l'altro tornando ogni volta al centro. Resta libero chi torna a casa, chi
+            // soccorre e chi entra a dare battaglia (`ripensando`).
             var evitando = evitando
-            if !ripensando, let passo = gruppo.ultimoPasso, passo.ripensamento, passo.lasciata != meta,
-               s.giorno - passo.giorno <= s.valori.memoriaGiornate {
+            if !ripensando, let passo = gruppo.ultimoPasso, let ripensato = passo.ripensatoIl, passo.lasciata != meta,
+               let intervallo = s.valori.giornateFraDueRipensamenti, s.giorno - ripensato <= intervallo {
                 evitando.insert(passo.lasciata)
             }
             let campo = giornate(di: gruppo, verso: meta, evitando: evitando)

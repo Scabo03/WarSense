@@ -70,7 +70,7 @@
  {
   "identificatore": "lo_stratega_va_avanti_e_indietro",
   "stato": "corretto",
-  "descrizione": "Una formazione avversaria faceva un passo avanti e uno indietro, a ogni giornata e fino all'inverno, e il gioco lo annunciava ogni volta (S37i; partita di attesa dell'incarico 39). Alla build 39 il 42 % delle marce avversarie contro l'attendista disfaceva la precedente. Corretto nell'incarico 40 (RDA-231): chi non può avanzare verso il bersaglio lo tiene d'occhio invece di passare all'offensiva, chi non combatte lascia la casella in cui è entrato l'assediante, e chi è già tornato sui suoi passi non li ripete. La variante fa nascere i fronti con la terza edizione delle regole, dove l'ultimo passo non si ricorda: rimette soltanto l'ultima delle tre cause.",
+  "descrizione": "Una formazione avversaria faceva un passo avanti e uno indietro, a ogni giornata e fino all'inverno, e il gioco lo annunciava ogni volta (S37i; partita di attesa dell'incarico 39). Alla build 39 il 42 % delle marce avversarie contro l'attendista disfaceva la precedente. Corretto nell'incarico 40 (RDA-231): chi non può avanzare verso il bersaglio lo tiene d'occhio invece di passare all'offensiva, chi non combatte lascia la casella in cui è entrato l'assediante, e chi è già tornato sui suoi passi non li ripete. La variante fa nascere i fronti con la terza edizione delle regole, dove l'ultimo passo non si ricorda: rimette soltanto l'ultima delle tre cause. La grandezza conta il secondo ritorno dello stesso gruppo in dodici giornate, qualunque passo ci sia in mezzo.",
   "profili": [
    "metodico",
    "manovriero"

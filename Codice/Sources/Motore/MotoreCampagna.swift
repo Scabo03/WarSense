@@ -1805,10 +1805,12 @@ public struct MotoreCampagna: Sendable {
                     eventi.append(.marciaCompiuta(gruppo: id, nome: nome, da: partenza, a: arrivo))
                 } else {
                     arriviAvversari.append((partenza, arrivo, gruppo.categoria.eArmata))
-                    // L'ultimo passo, per lo stratega (incarico 40): dove il gruppo stava, e se ora vi è tornato.
+                    // L'ultimo passo, per lo stratega (incarico 40): dove il gruppo stava, e quando è tornato
+                    // l'ultima volta sui suoi passi.
                     if stato.quartaEdizione, gruppo.categoria.eArmata {
                         stato.gruppi[id]!.ultimoPasso = Gruppo.UltimoPasso(
-                            lasciata: partenza, giorno: stato.giorno, ripensamento: gruppo.ultimoPasso?.lasciata == arrivo)
+                            lasciata: partenza, giorno: stato.giorno,
+                            ripensatoIl: gruppo.ultimoPasso?.lasciata == arrivo ? stato.giorno : gruppo.ultimoPasso?.ripensatoIl)
                     }
                 }
             } else {
