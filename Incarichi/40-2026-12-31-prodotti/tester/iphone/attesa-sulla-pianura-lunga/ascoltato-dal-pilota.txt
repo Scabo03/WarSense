@@ -1,0 +1,59 @@
+Ciò che VoiceOver ha pronunciato, dal registro del pilota (2755 comandi): le frasi nuove della build 39.
+Prodotto da ascoltato-dal-pilota.py. I numeri sono le voci del campo «ascoltate» in cui la frase compare: la stessa
+pronuncia compare in più comandi consecutivi, sicché il numero dice SE è stata detta, non quante volte.
+
+    0 × le scorte: il comando e l'acquisto: NON PRONUNCIATO in questa partita
+   12 × la formazione che si muove, senza un verso che riguardi chi ascolta
+          comando 164: «Tisa muove una formazione: è in riga 2, casella 4»
+          comando 176: «Tisa muove una formazione: è in riga 2, casella 5»
+          comando 400: «Tisa muove una formazione: è in riga 3, casella 4»
+    0 × il richiamo dell'avversario: NON PRONUNCIATO in questa partita
+    0 × la ritirata dell'avversario dalla battaglia: NON PRONUNCIATO in questa partita
+    5 × l'uscita dalla portata dei rifornimenti
+          comando 130: «Lupo è oltre la portata dei rifornimenti in riga 5, casella 5. G»
+          comando 379: «Falco è oltre la portata dei rifornimenti in riga 5, casella 5. »
+          comando 1469: «Corvo è oltre la portata dei rifornimenti in riga 5, casella 5. »
+   12 × i pochi viveri
+          comando 468: «Falco ha pochi viveri in riga 2, casella 6. Giorni di viveri: 2»
+          comando 1483: «Corvo ha pochi viveri in riga 5, casella 5. Giorni di viveri: 2»
+          comando 1828: «Lince ha pochi viveri in riga 2, casella 6. Giorni di viveri: 2»
+   10 × i viveri finiti
+          comando 872: «Falco ha finito i viveri in riga 2, casella 6: è senza provviste»
+          comando 1489: «Corvo ha finito i viveri in riga 5, casella 5: è senza provviste»
+          comando 2358: «Corvo ha finito i viveri in riga 1, casella 5: è senza provviste»
+    9 × la raccolta
+          comando 884: «Falco ha raccolto viveri in riga 2, casella 6. Giorni di viveri:»
+          comando 1495: «Corvo ha raccolto viveri in riga 5, casella 5. Giorni di viveri:»
+  129 × la casella di un proprio gruppo coi giorni di viveri
+          comando 135: «riga 5, casella 5, tuo Lupo, in attesa, viveri per 9 giorni, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, acqua, strada lastricata, non adiacente Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+          comando 136: «riga 5, casella 5, tuo Lupo, in attesa, viveri per 9 giorni, com»
+          comando 152: «riga 4, casella 5, tuo Lupo, in attesa, viveri per 8 giorni, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, strada lastricata, non adiacente Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+    8 × la casella di un proprio gruppo coi viveri finiti
+          comando 858: «riga 2, casella 6, tuo Falco, in attesa, viveri finiti, composta da 9 atomi di cavalleria manovrata, 20 atomi di fanteria pesante, strada lastricata Button Actions available»
+          comando 860: «riga 2, casella 6, tuo Falco, in attesa, viveri finiti, composta da 9 atomi di cavalleria manovrata, 20 atomi di fanteria pesante, strada lastricata, non adiacente Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+          comando 866: «riga 2, casella 6, tuo Falco, in agguato, viveri finiti, composta da 9 atomi di cavalleria manovrata, 20 atomi di fanteria pesante, strada lastricata Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+    0 × la destinazione oltre i rifornimenti: NON PRONUNCIATO in questa partita
+    0 × la destinazione di nuovo dentro i rifornimenti: NON PRONUNCIATO in questa partita
+    8 × un proprio gruppo senza provviste
+          comando 876: «riga 2, casella 6, tuo Falco, in attesa, senza provviste, primo giorno, composta da 9 atomi di cavalleria manovrata, 20 atomi di fanteria pesante, strada lastricata Button Actions available»
+          comando 898: «I tuoi combattono senza provviste, primo giorno: colpiscono meno»
+          comando 2360: «riga 1, casella 5, tuo Corvo, in attesa, senza provviste, primo giorno, composta da 6 atomi di fanteria leggera, formazione avversaria Button Actions available»
+   11 × un proprio gruppo in sosta di rifornimento
+          comando 878: «Falco in sosta di rifornimento in riga 2, casella 6»
+          comando 878: «riga 2, casella 6, tuo Falco, ha agito, in sosta di rifornimento, composta da 9 atomi di cavalleria manovrata, 20 atomi di fanteria pesante, strada lastricata Button Actions available Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+          comando 878: «riga 2, casella 6, tuo Falco, ha agito, in sosta di rifornimento»
+    0 × una formazione avversaria senza provviste: NON PRONUNCIATO in questa partita
+    5 × la privazione in battaglia, i propri
+          comando 898: «I tuoi combattono senza provviste, primo giorno: colpiscono meno»
+    0 × la privazione in battaglia, l'avversario: NON PRONUNCIATO in questa partita
+   45 × la presentazione dell'ufficiale prima della battaglia
+          comando 182: «Comanda l'avversario Tisa, ufficiale irruente. È la prima battag»
+          comando 474: «Comanda l'avversario Tisa, ufficiale irruente. Su questo fronte,»
+    1 × mossa: esce dal suo quartier generale
+          comando 884: «Tisa fa uscire una formazione dal suo quartier generale: è in ri»
+    0 × mossa: torna al suo quartier generale: NON PRONUNCIATO in questa partita
+    2 × mossa: marcia sul tuo quartier generale
+          comando 2534: «Tisa fa marciare una formazione sul tuo quartier generale: è in »
+    0 × mossa: si allontana dal tuo quartier generale: NON PRONUNCIATO in questa partita
+    0 × mossa: non è più in vista: NON PRONUNCIATO in questa partita
+    0 × il richiamo impedito: NON PRONUNCIATO in questa partita

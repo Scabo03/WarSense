@@ -1,0 +1,6 @@
+commit a3df202, ramo incarico-40, righe di «git status --short»: 0, compilato in 10 s (date +%s) il 2026-12-31 12:54:24
+«git status --short» al momento della copia:
+
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): f1b1ed960c4c3a3b665d7f1055b9b0144c4b8aeaa4f5bff5c8cd5e3400acece1
+Xcode 27.3 Build version 27C47 
+anche al commit 65d94a7 (2026-12-31 12:59:02) ciò da cui dipendono app e pilota ha la stessa impronta: nessuna ricompilazione
