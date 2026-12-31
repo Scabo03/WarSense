@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/PresaDelQuartierGenerale.swift:
+  tolto: guard stato.quartaEdizione, stato.attaccante
+  messo: guard stato.attaccante
+prove: swift test --filter 'QuartaEdizioneTest/test_il_governo'
+uscita: 1
+
+Tests/MotoreTest/QuartaEdizioneTest.swift:228: error: -[MotoreTest.QuartaEdizioneTest test_il_governo_avversario_non_richiama_chi_puo_ancora_attaccare_ne_chi_non_e_stato_battuto] : XCTAssertNil failed: "ConclusioneCampagna(modo: Motore.ConclusioneCampagna.Modo.richiamo, vincitore: Optional(Dati.Parte.giocatore), giorno: 1)" - un fronte nato con la build 39
+
+fallimenti riferiti da XCTest: 1

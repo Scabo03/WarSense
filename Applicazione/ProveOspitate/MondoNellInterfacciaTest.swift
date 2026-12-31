@@ -478,7 +478,7 @@ final class MondoNellInterfacciaTest: XCTestCase {
         let pannello = try XCTUnwrap(schermata.presentedViewController as? PannelloAzioni)
         XCTAssertEqual(pannello.titolo, "Con quale difficoltà?")
         XCTAssertEqual(pannello.voci.map(\.titolo), [
-            "Difficoltà facile: il regno avversario riceve 80 centesimi della rendita dei suoi territori",
+            "Difficoltà facile: il regno avversario riceve 75 centesimi della rendita dei suoi territori",
             "Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori",
             "Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori",
             "Chiudi il pannello"])

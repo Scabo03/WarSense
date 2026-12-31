@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/StrategaDiFronte.swift:
+  tolto: if !ripensando, let passo
+  messo: if false, !ripensando, let passo
+prove: swift test --filter 'QuartaEdizioneTest/test_chi_ha_gia_ripensato'
+uscita: 1
+
+Tests/MotoreTest/QuartaEdizioneTest.swift:178: error: -[MotoreTest.QuartaEdizioneTest test_chi_ha_gia_ripensato_non_ripete_il_passo] : XCTAssertNotEqual failed: ("Optional(Motore.Cella(riga: 4, colonna: 5))") is equal to ("Optional(Motore.Cella(riga: 4, colonna: 5))") - il secondo è un andirivieni
+
+fallimenti riferiti da XCTest: 1

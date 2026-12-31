@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/MotoreCampagna.swift:
+  tolto: (parte == .giocatore ? stato.scorte ?? 0 : 0)
+  messo: (stato.scorte ?? 0)
+prove: swift test --filter 'ScorteTest'
+uscita: 1
+
+Tests/VerificaTest/ScorteTest.swift:123: error: -[VerificaTest.ScorteTest test_chi_lascia_i_propri_rifornimenti_porta_i_giorni_delle_scorte_e_l_avversario_no] : XCTAssertEqual failed: ("Optional(14)") is not equal to ("Optional(9)")
+
+fallimenti riferiti da XCTest: 1

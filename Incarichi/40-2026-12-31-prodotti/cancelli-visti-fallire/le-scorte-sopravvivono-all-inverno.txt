@@ -1,0 +1,12 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto:             nuovo.scorteComprate = nil
+
+  messo: 
+prove: swift test --filter 'ScorteTest|BancoRegnoTest'
+uscita: 1
+
+Tests/VerificaTest/ScorteTest.swift:170: error: -[VerificaTest.ScorteTest test_la_sonda_riferisce_le_scorte_fuori_regola_e_tace_su_quelle_vere] : XCTAssertFalse failed
+Tests/VerificaTest/ScorteTest.swift:70: error: -[VerificaTest.ScorteTest test_non_si_comprano_d_inverno_ne_oltre_gli_acquisti_dell_anno_ne_senza_denaro] : XCTAssertNil failed: "1"
+Tests/VerificaTest/ScorteTest.swift:71: error: -[VerificaTest.ScorteTest test_non_si_comprano_d_inverno_ne_oltre_gli_acquisti_dell_anno_ne_senza_denaro] : XCTAssertNil failed: "5"
+
+fallimenti riferiti da XCTest: 3

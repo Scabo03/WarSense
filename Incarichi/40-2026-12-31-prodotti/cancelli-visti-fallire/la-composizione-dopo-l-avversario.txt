@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/InterrogazioniCampagna.swift:
+  tolto: None
+  messo: None
+prove: swift test --filter 'QuartaEdizioneTest/test_nella_casella_contesa'
+uscita: 1
+
+Tests/MotoreTest/QuartaEdizioneTest.swift:254: error: -[MotoreTest.QuartaEdizioneTest test_nella_casella_contesa_la_composizione_precede_la_formazione_avversaria] : XCTAssertLessThan failed: ("3") is not less than ("1")
+
+fallimenti riferiti da XCTest: 1

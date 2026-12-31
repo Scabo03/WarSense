@@ -208,7 +208,8 @@
    "mantiene": true,
    "secondo_fronte": "mai",
    "difesa": "riserva",
-   "chiamata": "dopo_una_sconfitta"
+   "chiamata": "dopo_una_sconfitta",
+   "scorte": 1
   },
   "campagna": {
    "condotta": "dritta",

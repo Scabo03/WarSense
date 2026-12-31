@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Motore/MotoreCampagna.swift:
+  tolto: guard stato.quartaEdizione, stato.conclusione == nil, stato.scorte
+  messo: guard stato.conclusione == nil, stato.scorte
+prove: swift test --filter 'ScorteTest|SalvataggiBuild39Test'
+uscita: 1
+
+Tests/VerificaTest/ScorteTest.swift:139: error: -[VerificaTest.ScorteTest test_comprate_a_fronte_aperto_valgono_per_chi_parte_dopo_e_non_per_chi_e_gia_oltre] : XCTAssertFalse failed
+Tests/VerificaTest/ScorteTest.swift:140: error: -[VerificaTest.ScorteTest test_comprate_a_fronte_aperto_valgono_per_chi_parte_dopo_e_non_per_chi_e_gia_oltre] : XCTAssertNil failed: "5"
+Tests/SessioneTest/SalvataggiBuild39Test.swift:124: error: -[SessioneTest.SalvataggiBuild39Test test_il_fronte_di_allora_conta_i_viveri_e_prosegue_senza_le_regole_nuove] : XCTAssertFalse failed - le scorte valgono per i fronti nati da qui in poi
+
+fallimenti riferiti da XCTest: 3

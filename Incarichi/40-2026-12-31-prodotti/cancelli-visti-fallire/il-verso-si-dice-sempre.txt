@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Motore/MosseOsservate.swift:
+  tolto: return .siMuove }
+  messo: return nil }
+prove: swift test --filter 'MosseOsservateTest/test_incarico_40'
+uscita: 1
+
+Tests/MotoreTest/MosseOsservateTest.swift:138: error: -[MotoreTest.MosseOsservateTest test_incarico_40_il_verso_si_dice_soltanto_nella_meta_di_chi_osserva] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.SensoDellaMossa.siMuove)")
+Tests/MotoreTest/MosseOsservateTest.swift:139: error: -[MotoreTest.MosseOsservateTest test_incarico_40_il_verso_si_dice_soltanto_nella_meta_di_chi_osserva] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.SensoDellaMossa.siMuove)")
+Tests/MotoreTest/MosseOsservateTest.swift:140: error: -[MotoreTest.MosseOsservateTest test_incarico_40_il_verso_si_dice_soltanto_nella_meta_di_chi_osserva] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.SensoDellaMossa.siMuove)")
+
+fallimenti riferiti da XCTest: 3

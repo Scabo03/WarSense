@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Motore/StrategaDiFronte.swift:
+  tolto: altre.count <= (grado.minacceSazieTollerate ?? 0)
+  messo: altre.isEmpty
+prove: swift test --filter 'QuartaEdizioneTest/test_l_esito|ViveriTest/test_chi_presidia'
+uscita: 1
+
+Tests/MotoreTest/QuartaEdizioneTest.swift:110: error: -[MotoreTest.QuartaEdizioneTest test_l_esito_della_sortita_dice_il_motivo_per_cui_chi_presidia_non_esce] : XCTAssertEqual failed: ("altreMinacce") is not equal to ("nessuno")
+Tests/MotoreTest/ViveriTest.swift:441: error: -[MotoreTest.ViveriTest test_chi_presidia_esce_contro_chi_gli_sta_accanto_senza_provviste_e_soltanto_contro_lui] : XCTAssertEqual failed: ("Optional(Motore.StrategaDiFronte.Compito.presidio)") is not equal to ("Optional(Motore.StrategaDiFronte.Compito.sortita)")
+Tests/MotoreTest/ViveriTest.swift:450: error: -[MotoreTest.ViveriTest test_chi_presidia_esce_contro_chi_gli_sta_accanto_senza_provviste_e_soltanto_contro_lui] : XCTAssertEqual failed: ("Optional(Motore.StrategaDiFronte.Compito.presidio)") is not equal to ("Optional(Motore.StrategaDiFronte.Compito.sortita)")
+
+fallimenti riferiti da XCTest: 3

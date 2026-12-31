@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Motore/StrategaDiFronte.swift:
+  tolto: guard viste.contains(gruppo.posizione) else { return nil }
+            typealias
+  messo: return nil
+            typealias
+prove: swift test --filter 'QuartaEdizioneTest/test_chi_non_combatte'
+uscita: 1
+
+Tests/MotoreTest/QuartaEdizioneTest.swift:80: error: -[MotoreTest.QuartaEdizioneTest test_chi_non_combatte_lascia_la_casella_in_cui_e_entrato_l_assediante] : XCTUnwrap failed: expected non-nil value of type "Cella" - non_armata: resta dov'è
+
+fallimenti riferiti da XCTest: 1

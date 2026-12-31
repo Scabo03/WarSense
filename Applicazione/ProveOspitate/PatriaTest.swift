@@ -117,6 +117,7 @@ final class PatriaTest: XCTestCase {
             "Nessuna notizia sull'avversario: arrivano con l'inverno",
             // I fronti si aprono dalla schermata delle campagne (01 §5.6.10): la patria vi porta.
             "Campagne",
+            "Compra scorte e derrate. Costa: monete di bronzo 10 su 20. Fino all'inverno chi lascia i propri rifornimenti porta 5 giorni di viveri in più.",
             "Attendi l'inverno",
             "Registro della patria",
             "Torna all'inizio",
@@ -570,7 +571,7 @@ final class PatriaTest: XCTestCase {
         let scelta = try XCTUnwrap(avvio.presentedViewController as? PannelloAzioni)
         XCTAssertEqual(scelta.titolo, "Con quale difficoltà?")
         XCTAssertEqual(scelta.voci.map(\.titolo), [
-            "Difficoltà facile: il regno avversario riceve 80 centesimi della rendita dei suoi territori",
+            "Difficoltà facile: il regno avversario riceve 75 centesimi della rendita dei suoi territori",
             "Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori",
             "Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori",
             "Chiudi il pannello"])

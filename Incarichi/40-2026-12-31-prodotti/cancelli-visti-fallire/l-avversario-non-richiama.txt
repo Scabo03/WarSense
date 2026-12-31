@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Motore/PresaDelQuartierGenerale.swift:
+  tolto: guard stato.quartaEdizione, stato.attaccante == .avversario
+  messo: guard false, stato.quartaEdizione, stato.attaccante == .avversario
+prove: swift test --filter 'QuartaEdizioneTest/test_il_governo'
+uscita: 1
+
+Tests/MotoreTest/QuartaEdizioneTest.swift:213: error: -[MotoreTest.QuartaEdizioneTest test_il_governo_avversario_richiama_il_contrattacco_battuto_e_il_fronte_e_di_chi_ha_difeso] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.ConclusioneCampagna(modo: Motore.ConclusioneCampagna.Modo.richiamo, vincitore: Optional(Dati.Parte.giocatore), giorno: 1))")
+Tests/MotoreTest/QuartaEdizioneTest.swift:214: error: -[MotoreTest.QuartaEdizioneTest test_il_governo_avversario_richiama_il_contrattacco_battuto_e_il_fronte_e_di_chi_ha_difeso] : XCTAssertTrue failed
+Tests/MotoreTest/QuartaEdizioneTest.swift:215: error: -[MotoreTest.QuartaEdizioneTest test_il_governo_avversario_richiama_il_contrattacco_battuto_e_il_fronte_e_di_chi_ha_difeso] : XCTAssertFalse failed - conclusa la campagna non si apre un'altra giornata
+
+fallimenti riferiti da XCTest: 3
