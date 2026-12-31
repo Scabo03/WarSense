@@ -1044,7 +1044,7 @@ final class BancoRegnoTest: XCTestCase {
         }
         let codici = SpecieDiViolazione.allCases.map { SondaInvariantiRegno.codice(di: esemplare(di: $0)) }
         XCTAssertEqual(Set(codici).count, codici.count, "due violazioni hanno lo stesso codice")
-        XCTAssertEqual(codici.count, 36, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura, le cinque del mondo e quella delle scorte")
+        XCTAssertEqual(codici.count, 37, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura, le cinque del mondo, quella delle scorte e quella delle acquisizioni")
         XCTAssertTrue(Self.invariantiDellaPrimaTappa.isDisjoint(with: Self.invariantiDellaSecondaTappa))
         XCTAssertTrue(Self.invariantiDellaTerzaTappa.isDisjoint(with: Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)))
         XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)

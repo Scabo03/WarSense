@@ -940,6 +940,88 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "acquisizioni",
+   "profili": [
+    "metodico",
+    "principiante"
+   ],
+   "semi": 200,
+   "rami": [
+    {
+     "identificatore": "nessuna",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "nessuna"
+      }
+     ]
+    },
+    {
+     "identificatore": "tutte",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette,corpo_permanente,ferro_ordinario,carico_animale,cavalleria_montata"
+      }
+     ]
+    },
+    {
+     "identificatore": "tre",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette,carico_animale,corpo_permanente"
+      }
+     ]
+    },
+    {
+     "identificatore": "stazioni_e_staffette",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette"
+      }
+     ]
+    },
+    {
+     "identificatore": "corpo_permanente",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "corpo_permanente"
+      }
+     ]
+    },
+    {
+     "identificatore": "ferro_ordinario",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "ferro_ordinario"
+      }
+     ]
+    },
+    {
+     "identificatore": "carico_animale",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "carico_animale"
+      }
+     ]
+    },
+    {
+     "identificatore": "cavalleria_montata",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "cavalleria_montata"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

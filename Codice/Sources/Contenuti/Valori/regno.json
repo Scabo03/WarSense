@@ -84,8 +84,8 @@
    { "identificatore": "carico_animale", "ambito": "logistica_e_vie", "fase": "arcaica", "effetto": { "gancio": "viveri_in_piu", "giorni": 3 } },
    { "identificatore": "corpo_permanente", "ambito": "economia_militare", "fase": "arcaica", "effetto": { "gancio": "mantenimento", "quota": 0.8 } }
   ],
-  "ordine_del_governo": ["stazioni_e_staffette", "corpo_permanente", "ferro_ordinario", "carico_animale", "cavalleria_montata"],
-  "denaro_per_le_leve": 30
+  "ordine_del_governo": ["corpo_permanente", "ferro_ordinario", "cavalleria_montata", "carico_animale", "stazioni_e_staffette"],
+  "denaro_per_le_leve": 80
  },
  "voci": [
   {
@@ -120,31 +120,31 @@
   },
   {
    "identificatore": "ferro_ordinario",
-   "pesi": {"denaro": 9, "metalli": 10, "materiale": 20},
+   "pesi": {"denaro": 4, "metalli": 4, "materiale": 9},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "ferro_ordinario" }
   },
   {
    "identificatore": "cavalleria_montata",
-   "pesi": {"denaro": 8, "animali": 8},
+   "pesi": {"denaro": 4, "animali": 4},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "cavalleria_montata" }
   },
   {
    "identificatore": "stazioni_e_staffette",
-   "pesi": {"denaro": 7, "materiale": 25, "animali": 4},
+   "pesi": {"denaro": 3.5, "materiale": 11, "animali": 2},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "stazioni_e_staffette" }
   },
   {
    "identificatore": "carico_animale",
-   "pesi": {"denaro": 7, "animali": 8},
+   "pesi": {"denaro": 3.5, "animali": 4},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "carico_animale" }
   },
   {
    "identificatore": "corpo_permanente",
-   "pesi": {"denaro": 10},
+   "pesi": {"denaro": 4.5},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "corpo_permanente" }
   }

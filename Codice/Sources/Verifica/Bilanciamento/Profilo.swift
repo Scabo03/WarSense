@@ -449,6 +449,7 @@ public struct Piano: Codable, Sendable, Hashable {
 /// La lettura dei file del bilanciamento: chiavi con il trattino basso, come ogni file di dati del progetto.
 public enum FileDelBilanciamento {
     public enum Errore: Error, Equatable {
+        case acquisizioneIgnota(String)
         case profiloIgnoto(String)
         case profiloDuplicato(String)
         case forzaturaNonValida(bivio: String, ramo: String, punto: String, valore: String)

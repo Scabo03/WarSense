@@ -325,6 +325,9 @@ def misure(anni, territorio=None):
     m["forze_avversarie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_avversarie_dopo"]["misura"] for a in ultimi])
     m["unita_proprie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_proprie_dopo"]["unita"] for a in ultimi])
     m["unita_avversarie_dopo_l_ultimo_anno_mediana"] = mediana([a["forze_avversarie_dopo"]["unita"] for a in ultimi])
+    # Le acquisizioni che i due regni hanno alla fine della corsa (incarico 41; RDA-245).
+    m["acquisizioni_dopo_l_ultimo_anno_mediana"] = mediana([a.get("acquisizioni", 0) for a in ultimi])
+    m["acquisizioni_avversarie_dopo_l_ultimo_anno_mediana"] = mediana([a.get("acquisizioni_avversarie", 0) for a in ultimi])
     # Il rapporto di forze sul fronte: ciò che parte contro ciò che l'avversario vi ha E vi fa accorrere — il
     # presidio più la riserva che il suo governo chiama (incarico 37). Il solo presidio resta accanto.
     # Si misura sui fronti che il giocatore apre: nel contrattacco il rapporto è un'altra cosa, e ha la sua riga.

@@ -12,7 +12,12 @@
    "difesa": "tutto",
    "forza_per_un_altro_fronte": 1500,
    "con_le_reclute": "in_forze",
-   "forza_con_le_reclute": 750
+   "forza_con_le_reclute": 750,
+   "acquisisce": [
+    "stazioni_e_staffette",
+    "carico_animale",
+    "corpo_permanente"
+   ]
   },
   "campagna": {
    "condotta": "aggira",
@@ -51,7 +56,11 @@
    "addestra": false,
    "mantiene": true,
    "secondo_fronte": "dopo",
-   "difesa": "tutto"
+   "difesa": "tutto",
+   "acquisisce": [
+    "ferro_ordinario",
+    "corpo_permanente"
+   ]
   },
   "campagna": {
    "condotta": "dritta",
@@ -89,7 +98,10 @@
    "quando_spende": "distribuito",
    "addestra": false,
    "mantiene": true,
-   "scorte": 1
+   "scorte": 1,
+   "acquisisce": [
+    "corpo_permanente"
+   ]
   },
   "campagna": {
    "condotta": "dritta",
@@ -126,7 +138,10 @@
    "leve": "tutte",
    "quando_spende": "distribuito",
    "addestra": false,
-   "mantiene": true
+   "mantiene": true,
+   "acquisisce": [
+    "corpo_permanente"
+   ]
   },
   "campagna": {
    "condotta": "difende",
@@ -168,7 +183,11 @@
    "difesa": "tutto",
    "con_le_reclute": "in_forze",
    "forza_con_le_reclute": 750,
-   "scorte": 1
+   "scorte": 1,
+   "acquisisce": [
+    "carico_animale",
+    "stazioni_e_staffette"
+   ]
   },
   "campagna": {
    "condotta": "aggira",
@@ -209,7 +228,11 @@
    "secondo_fronte": "mai",
    "difesa": "riserva",
    "chiamata": "dopo_una_sconfitta",
-   "scorte": 1
+   "scorte": 1,
+   "acquisisce": [
+    "corpo_permanente",
+    "stazioni_e_staffette"
+   ]
   },
   "campagna": {
    "condotta": "dritta",
@@ -252,7 +275,11 @@
    "forza_per_un_altro_fronte": 1500,
    "con_le_reclute": "in_forze",
    "forza_con_le_reclute": 750,
-   "scorte": 1
+   "scorte": 1,
+   "acquisisce": [
+    "stazioni_e_staffette",
+    "carico_animale"
+   ]
   },
   "campagna": {
    "condotta": "aggira",
@@ -332,7 +359,12 @@
    "difesa": "tutto",
    "forza_per_un_altro_fronte": 1500,
    "con_le_reclute": "in_forze",
-   "forza_con_le_reclute": 750
+   "forza_con_le_reclute": 750,
+   "acquisisce": [
+    "stazioni_e_staffette",
+    "carico_animale",
+    "corpo_permanente"
+   ]
   },
   "campagna": {
    "condotta": "aggira",
@@ -374,7 +406,12 @@
    "difesa": "tutto",
    "forza_per_un_altro_fronte": 1500,
    "con_le_reclute": "in_forze",
-   "forza_con_le_reclute": 750
+   "forza_con_le_reclute": 750,
+   "acquisisce": [
+    "stazioni_e_staffette",
+    "carico_animale",
+    "corpo_permanente"
+   ]
   },
   "campagna": {
    "condotta": "aggira",

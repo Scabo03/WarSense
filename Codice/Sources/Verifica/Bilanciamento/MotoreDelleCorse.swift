@@ -340,6 +340,12 @@ struct MotoreDelleCorse: Sendable {
         for forzatura in forzature where forzatura.punto == .difficolta && forzatura.anno == nil {
             _ = allaNascita.forza(forzatura.punto, forzatura.valore)
         }
+        // Un'acquisizione che i valori non hanno non si comprerebbe mai, in silenzio: la corsa si rifiuta (incarico 41).
+        let volute = (base.regno.acquisisce ?? []) + forzature.filter { $0.punto == .acquisisce && $0.valore != Profilo.nessunaAcquisizione }
+            .flatMap { $0.valore.split(separator: ",").map(String.init) }
+        if let ignota = volute.first(where: { valori.acquisizione(IdentificatoreDati($0)) == nil }) {
+            throw FileDelBilanciamento.Errore.acquisizioneIgnota(ignota)
+        }
         var stato = try motoreRegno.statoIniziale(difficolta: allaNascita.regno.difficolta)
         let giornateOperative = valori.giornateOperative
         var giocati: [AnnoDellaCorsa] = []
@@ -857,6 +863,8 @@ struct MotoreDelleCorse: Sendable {
             // 4. LA PRIMAVERA CHE SEGUE: ciò che i due regni hanno, e il vero contro cui le notizie si misurano.
             riga.ordiniDelGoverno = ordiniDelGoverno
             riga.forzeProprieDopo = modalita.misura(stato.forze)
+            riga.acquisizioni = stato.acquisizioni?.count ?? 0
+            riga.acquisizioniAvversarie = stato.regnoAvversario?.regno.acquisizioni?.count ?? 0
             if let avversario = stato.regnoAvversario {
                 riga.forzeAvversarieDopo = modalita.misura(avversario.regno.forze)
                 for indice in notizie.indices {

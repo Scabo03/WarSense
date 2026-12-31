@@ -157,12 +157,18 @@ final class BilanciamentoTest: XCTestCase {
                                 (.fronte, "rotazione"), (.secondoFronte, "insieme"), (.difesa, "mai"),
                                 (.chiamata, "subito"), (.difficolta, "difficile"), (.forzaPerUnAltroFronte, "2000"),
                                 (.guardieInDifesa, "2"), (.conLeReclute, "attende"), (.senzaViveri, "prosegue"),
-                                (.condottaInDifesa, "difende"), (.scorte, "1")] {
+                                (.condottaInDifesa, "difende"), (.scorte, "1"), (.forza, "sempre"),
+                                (.acquisisce, "ferro_ordinario")] {
             let prima = p
             XCTAssertTrue(p.forza(punto, valore), "\(punto.rawValue)=\(valore) non è riconosciuto")
             XCTAssertNotEqual(p, prima, "\(punto.rawValue)=\(valore) non cambia il profilo")
         }
-        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 26, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 28, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertFalse(p.forza(.forza, "volentieri"), "la marcia forzata: mai, per_riprendere, sempre (incarico 41)")
+        XCTAssertThrowsError(try banco.motore.corri(profilo: try profilo("metodico"), seme: 1, anni: 1,
+                                                    forzature: [Forzatura(punto: .acquisisce, valore: "polvere_nera")])) {
+            XCTAssertEqual($0 as? FileDelBilanciamento.Errore, .acquisizioneIgnota("polvere_nera"))
+        }
         XCTAssertFalse(p.forza(.condottaInDifesa, "scappa"), "come si difende: una condotta di campagna (incarico 40)")
         XCTAssertFalse(p.forza(.senzaViveri, "digiuna"), "chi ha finito i viveri: raccoglie o prosegue (incarico 39)")
         XCTAssertFalse(p.forza(.conLeReclute, "forse"), "l'anno delle sole reclute: apre, in_forze, attende (incarico 39)")
