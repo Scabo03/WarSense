@@ -112,7 +112,7 @@ final class CostoDellaMarciaTest: XCTestCase {
                                       conoscenza: valoriCampagna.conoscenza,
                                       condotta: valoriCampagna.condotta,
                                       ricognizione: valoriCampagna.ricognizione,
-                                      presa: valoriCampagna.presa, viveri: valoriCampagna.viveri)
+                                      presa: valoriCampagna.presa, viveri: valoriCampagna.viveri, meteo: valoriCampagna.meteo)
         let altroMotore = MotoreCampagna(valori: valori, valoriCampagna: alterati)
         let s = try stato()
         XCTAssertEqual(altroMotore.costoInGiorni(da: Cella(riga: 4, colonna: 2),

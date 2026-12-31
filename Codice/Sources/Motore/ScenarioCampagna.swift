@@ -30,6 +30,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// I GIORNI DI VIVERI IN PIÙ delle scorte che il regno del giocatore ha comprato prima che il fronte nascesse
     /// (01 §5.6.5.2; incarico 40). Nulli — e allora omessi dalla codifica — se non ne ha comprate.
     public let scorte: Int?
+    /// IL SEME DEL METEO del fronte (01 §12.2.1; 05 §2.10; incarico 41): lo fornisce chi fa nascere il fronte. Nullo —
+    /// e allora omesso — dove non piove mai: nei fronti di prova, e nei fronti nati prima della quinta edizione.
+    public let semeDelMeteo: UInt64?
 
     /// L'edizione con cui nascono le campagne di oggi. La terza (incarico 39): i viveri oltre la portata della
     /// catena, la privazione che pesa in battaglia, chi si divide o si riunisce porta con sé la fame, e le
@@ -38,12 +41,13 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// non ripensa due volte, le mosse dell'ufficiale dicono il verso soltanto quando riguarda chi ascolta, e le
     /// scorte comprate in patria allungano l'autonomia. La quinta (incarico 41): l'avversario decide su ciò che
     /// sapeva all'apertura della giornata, e chi si mette in agguato è nascosto dalla giornata dopo, finché
-    /// rinnova l'ordine.
+    /// rinnova l'ordine; e il meteo, con la sua previsione.
     public static let edizioneCorrente = 5
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
-                attaccante: Parte? = nil, scorte: Int? = nil) {
+                attaccante: Parte? = nil, scorte: Int? = nil, semeDelMeteo: UInt64? = nil) {
         self.scorte = scorte
+        self.semeDelMeteo = semeDelMeteo
         self.giornatePerLaPresa = giornatePerLaPresa; self.edizione = edizione; self.ufficiale = ufficiale
         self.attaccante = attaccante == .giocatore ? nil : attaccante
     }
@@ -51,6 +55,13 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     enum CodingKeys: String, CodingKey {
         case giornatePerLaPresa = "giornate_per_la_presa"
         case edizione, ufficiale, attaccante, scorte
+        case semeDelMeteo = "seme_del_meteo"
+    }
+
+    /// Le stesse regole, col seme del meteo.
+    func conIlMeteo(seme: UInt64) -> RegoleDiCampagna {
+        RegoleDiCampagna(giornatePerLaPresa: giornatePerLaPresa, edizione: edizione, ufficiale: ufficiale,
+                         attaccante: attaccante, scorte: scorte, semeDelMeteo: seme)
     }
 
     /// Vero se la campagna è nata con le regole della seconda edizione, o successive.
@@ -630,6 +641,7 @@ public enum FabbricaCampagna {
                                   fortezze: scenario.fortezze.isEmpty ? nil : scenario.fortezze,
                                   riservaAvversaria: riservaAvversaria.isEmpty ? nil : riservaAvversaria)
         stato.scorte = scenario.regole?.scorte
+        stato.meteo = MotoreCampagna.meteoAllaNascita(di: stato, valori: valori.meteo)
         // Le reclute pronte in primavera entrano con la prima giornata: gli arrivi della giornata
         // d'apertura si consegnano qui, e il registro nasce già con la loro voce.
         _ = MotoreCampagna.consegnaGliArrivi(&stato)

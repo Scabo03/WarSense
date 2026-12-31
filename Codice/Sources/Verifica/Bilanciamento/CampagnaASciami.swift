@@ -110,7 +110,8 @@ struct CampagnaASciami: Sendable {
                                 calendario: scenario.calendario, nomiRiservati: scenario.nomiRiservati,
                                 arrivi: scenario.arrivi,
                                 regole: RegoleDiCampagna(giornatePerLaPresa: regole.giornatePerLaPresa, edizione: edizione,
-                                                         ufficiale: regole.ufficiale, attaccante: regole.attaccante),
+                                                         ufficiale: regole.ufficiale, attaccante: regole.attaccante,
+                                                         semeDelMeteo: edizione >= 5 ? regole.semeDelMeteo : nil),
                                 fortezze: scenario.fortezze, arriviAvversari: scenario.arriviAvversari)
     }
 
@@ -227,6 +228,7 @@ struct CampagnaASciami: Sendable {
             }
             let chiuse = stato.giorno - precedente.giorno + (stato.conclusione != nil && precedente.conclusione == nil ? 1 : 0)
             let viste = gioco.sonda.controlla(stato: stato)
+                + gioco.sonda.controllaIlMeteo(prima: precedente, dopo: stato)
                 + gioco.sonda.controllaConteggioDellOccupazione(prima: precedente, dopo: stato, giornateChiuse: chiuse)
             precedente = stato
             violazioni.formUnion(viste.map(SondaInvariantiCampagna.codice(di:)))

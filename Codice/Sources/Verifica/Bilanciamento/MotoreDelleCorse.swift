@@ -175,6 +175,10 @@ struct ModalitaASciami: ModalitaDelleCorse {
                                                        fronte: fronte.identificatore, regno: stato,
                                                        valoriRegno: valoriRegno, valori: valoriCampagna, giorno: giorno)
         }
+        // Il tempo del fronte (incarico 41): dal seme della corsa, dall'anno e dal territorio, sicché due rami di un
+        // bivio con lo stesso seme giocano sotto lo stesso cielo.
+        scenario = scenario.conIlMeteo(seme: MeteoDiCampagna.seme(dellaPartita: sorte.seme, anno: stato.anno,
+                                                                    territorio: fronte.identificatore))
         var violazioni = Set<String>()
         if let avversarie, !contrattacco {
             violazioni.formUnion(sonda.controllaLeForzeAvversarie(scenario: scenario, avversarie: avversarie)

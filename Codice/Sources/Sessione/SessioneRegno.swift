@@ -206,6 +206,9 @@ public actor SessioneRegno {
         let scenario = try PonteRegnoCampagna.scenario(delFronte: scenarioDelFronte, fronte: fronte, regno: stato,
                                                        valoriRegno: motore.valori, valori: valoriCampagna,
                                                        giorno: giorno)
+            // Il tempo viene dal seme della partita (01 §12.2.1; incarico 41), non da quello dello slot.
+            .conIlMeteo(seme: MeteoDiCampagna.seme(dellaPartita: giornale.fondazioneRegno?.seme ?? seme,
+                                                   anno: stato.anno, territorio: fronte))
         let cartella = cartellaDelRegno.appendingPathComponent(Self.cartella(delFronte: fronte))
         try? FileManager.default.removeItem(at: cartella)
         return try SessioneCampagna(nuova: scenario, valori: valori, valoriCampagna: valoriCampagna,

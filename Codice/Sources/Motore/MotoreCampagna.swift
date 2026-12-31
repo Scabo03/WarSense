@@ -793,7 +793,7 @@ public struct MotoreCampagna: Sendable {
                  .mossaAvversariaOsservata,
                  .imboscataScattata, .direzioneDedotta,
                  .battagliaInnescata, .battagliaConclusa,
-                 .stagioneCambiata, .campagnaConclusa, .arrivoDallaPatria,
+                 .stagioneCambiata, .tempoCambiato, .campagnaConclusa, .arrivoDallaPatria,
                  .quartierGeneraleOccupato, .occupazioneProsegue, .occupazioneInterrotta,
                  .quartierGeneralePreso:
                 // Confini di giornata, avvistamenti, scatti d'imboscata (sempre fra parti
@@ -859,7 +859,10 @@ public struct MotoreCampagna: Sendable {
     /// un costo di marcia su uno stato passa di qui, sicché il motore, la vista e le condotte contano gli
     /// stessi giorni.
     public func marcia(per stato: StatoCampagna) -> ValoriMarcia {
-        stato.secondaEdizione ? valoriCampagna.marcia : valoriCampagna.marcia.dellaPrimaEdizione
+        // Mentre piove, coi giorni che la pioggia aggiunge (03 §4.11.1; incarico 41): uno scatto ordinato oggi li
+        // paga; una marcia già in corso ha il costo del giorno in cui è cominciata.
+        if stato.meteo?.piove == true { return valoriCampagna.marciaSottoLaPioggia }
+        return stato.secondaEdizione ? valoriCampagna.marcia : valoriCampagna.marcia.dellaPrimaEdizione
     }
 
     /// Il nucleo PURO del costo in giorni (01 §5.6.3.2): funzione soltanto della
@@ -1301,6 +1304,8 @@ public struct MotoreCampagna: Sendable {
                     eventi.append(.stagioneCambiata(stagione: nuova))
                 }
             }
+            // Il METEO della giornata (01 §5.6.11, §12.2.1; incarico 41): estratto con la probabilità dichiarata ieri.
+            eventi.append(contentsOf: apriIlTempo(&stato))
             // Gli ARRIVI DALLA PATRIA di questa giornata (01 §5.2.1; incarico 31): raggiungono il
             // quartier generale all'apertura, dopo il cambio di stagione che li porta. Un gruppo
             // appena arrivato attende una decisione, e la giornata non si chiude da sé.

@@ -258,6 +258,8 @@ public struct TraduttoreEventiCampagna: Sendable {
         // e NON aggiungono un significato tattile: il tetto è chiuso (02 §11.5). La conclusione è
         // seguita dalla dichiarazione di conclusione, che è una schermata a sé (05 §9.3).
         case .stagioneCambiata, .campagnaConclusa: return nil
+        // Il tempo che cambia (incarico 41) si dice a parole, come la stagione.
+        case .tempoCambiato: return nil
         // L'arrivo di una formazione dalla patria (incarico 31) si annuncia a parole ed entra nel
         // registro; non aggiunge un significato tattile, perché il tetto è chiuso (02 §11.5) e il
         // segnale dei rinforzi appartiene al deck della battaglia (02 §5.4).
@@ -424,6 +426,8 @@ public struct TraduttoreEventiCampagna: Sendable {
                                    verbosita: verbosita, atomi)
             }
             return testi.frase("campagna.superstiti_avversari_rientrati", verbosita: verbosita, atomi)
+        case .tempoCambiato(let piove):
+            return testi.frase(piove ? "campagna.comincia_a_piovere" : "campagna.smette_di_piovere", verbosita: verbosita)
         case .stagioneCambiata(let stagione):
             // Il termine della stagione è del vocabolario chiuso (02 §4.4.5) e sta in coda alla
             // frase, dove non chiede alcun accordo.
@@ -556,6 +560,8 @@ public struct TraduttoreEventiCampagna: Sendable {
             }
             return testi.frase("registro.mossa_" + mossa.chiave, voce.giorno, casella.riga, casella.colonna)
         case .ordineAnnullato, .giornataAzzerata:
+            return testi.frase(chiave, voce.giorno)
+        case .tempoCambiato:
             return testi.frase(chiave, voce.giorno)
         case .stagioneCambiata(let stagione):
             return testi.frase(chiave, voce.giorno, testi.termine(stagione.chiaveTesto).testo)

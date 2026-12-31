@@ -498,13 +498,20 @@ public struct ValoriCampagna: Sendable {
     /// qualunque regola la campagna dichiari. Chi costruisce i valori li deve dire, anche nulli: senza un
     /// valore predefinito, chi ne fa una copia con una mappa o una marcia cambiata non li perde per dimenticanza.
     public let viveri: ValoriViveri?
+    /// Il meteo (incarico 41). Nullo nei valori che non lo dichiarano: allora non piove mai. Come i viveri, chi
+    /// costruisce i valori lo deve dire, anche nullo.
+    public let meteo: ValoriMeteo?
+    /// I valori della marcia mentre piove, calcolati una volta: li legge ogni costo.
+    public let marciaSottoLaPioggia: ValoriMarcia
 
     public init(formatiMappa: [IdentificatoreDati: FormatoMappa],
                 mappe: [IdentificatoreDati: DefinizioneMappa],
                 nomiGruppi: [IdentificatoreDati], marcia: ValoriMarcia,
                 conoscenza: ValoriConoscenza, condotta: ValoriCondotta,
                 ricognizione: ValoriRicognizione, presa: ValoriPresa, stratega: ValoriStratega? = nil,
-                viveri: ValoriViveri?) {
+                viveri: ValoriViveri?, meteo: ValoriMeteo?) {
+        self.meteo = meteo
+        marciaSottoLaPioggia = meteo.map { marcia.sottoLaPioggia($0.pioggia) } ?? marcia
         self.stratega = stratega
         self.viveri = viveri
         self.formatiMappa = formatiMappa

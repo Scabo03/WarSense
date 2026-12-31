@@ -141,7 +141,7 @@ final class AnnuncioDiPrimaveraTest: XCTestCase {
                        "Anno 2, primavera: Aquila nasce dalle reclute dell'inverno, con 12 atomi di cavalleria manovrata, "
                        + "e raggiunge il fronte in estate, a fronte aperto, al quartier generale o nella casella libera più vicina")
         // Un reparto migliorato e uno no sono due cose diverse da dire, e restano distinti.
-        XCTAssertEqual(traduttore.composizionePerTotali([
+        XCTAssertEqual(traduttore.composizione([
             Reparto(archetipo: "fanteria_leggera", atomi: 6), Reparto(archetipo: "fanteria_pesante", atomi: 8),
             Reparto(archetipo: "fanteria_leggera", atomi: 6, miglioramento: "addestramento_mirato"),
             Reparto(archetipo: "fanteria_leggera", atomi: 3)]),

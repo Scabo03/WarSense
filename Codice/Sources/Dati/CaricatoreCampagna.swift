@@ -13,6 +13,8 @@ public enum CaricatoreCampagna {
 
     /// Il file dei valori dei viveri (incarico 39).
     public static let fileDeiViveri = "viveri-campagna.json"
+    /// Il meteo (incarico 41).
+    public static let fileDelMeteo = "meteo-campagna.json"
 
     public static func carica(da cartella: URL) throws -> ValoriCampagna {
         let decoder = JSONDecoder()
@@ -187,10 +189,20 @@ public enum CaricatoreCampagna {
             viveri = letti
         }
 
+        // Il meteo (01 §12.2.1; incarico 41). Può mancare come i viveri; se c'è dev'essere coerente.
+        var meteo: ValoriMeteo?
+        if FileManager.default.fileExists(atPath: cartella.appendingPathComponent(fileDelMeteo).path) {
+            let letto = try leggi(ValoriMeteo.self, fileDelMeteo)
+            guard letto.coerenti else {
+                throw ErroreDati(chiave: "errore.dati.meteo_incoerente", file: fileDelMeteo)
+            }
+            meteo = letto
+        }
+
         return ValoriCampagna(formatiMappa: formati, mappe: mappe,
                               nomiGruppi: nomi.chiavi, marcia: marcia, conoscenza: conoscenza,
                               condotta: condotta, ricognizione: ricognizione, presa: presa, stratega: stratega,
-                              viveri: viveri)
+                              viveri: viveri, meteo: meteo)
     }
 
     /// Coerenza di una mappa (05 §7.8): formato noto, caselle dentro i confini e

@@ -174,9 +174,8 @@ struct CostruttoreAnnunciCampagna {
             // dettaglio di che cosa la compone, uniti in elenco. Riguarda le proprie truppe:
             // il giocatore deve poter sapere che cosa muove.
             // Il reparto che porta un miglioramento lo dichiara (01 §4.13; incarico 31): la frase
-            // è la stessa della patria, che ne è l'autore.
-            let parti = reparti.map { TraduttoreEventiRegno(testi: testi).reparto($0) }
-            return testi.frase("casella.composizione", parti.joined(separator: ", ")).testo
+            // è la stessa della patria, che ne è l'autore; due leve dello stesso reparto sono un totale (S38g).
+            return testi.frase("casella.composizione", TraduttoreEventiRegno(testi: testi).composizione(reparti)).testo
         case .zonaDiRifornimento:
             // La zona riusa il termine chiuso «in zona di rifornimento» (02 §4.4.5):
             // è la stessa cosa, e non se ne conia uno nuovo per la casella.
@@ -323,6 +322,12 @@ struct CostruttoreAnnunciCampagna {
         // La DATA, nella campagna che dichiara un calendario (01 §5.16; 02 §6.5.1.3: «giorno e
         // stagione»; incarico 30): l'anno, la stagione e quanto manca all'inverno, in TESTA, prima
         // del giorno. Il giorno resta quello del fronte, lo stesso del registro e degli annunci.
+        // IL METEO (02 §6.5.2.1; 01 §12.2.1; incarico 41), fra la data e il giorno: che piove, e la previsione per
+        // domani coi termini della probabilità. Chi non corre rischi non ne sente parlare.
+        if let domani = stato.meteo?.domani {
+            frase = testi.frase("campagna.stato_previsione", testi.termine(domani.chiaveTesto).testo).testo + frase
+        }
+        if stato.meteo?.piove == true { frase = testi.frase("campagna.stato_piove").testo + frase }
         if let data = info.data, let mancano = info.giornateAllInverno {
             frase = testi.frase("campagna.stato_data", data.anno,
                                 testi.termine(data.stagione.chiaveTesto).testo, mancano).testo + frase

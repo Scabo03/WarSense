@@ -632,6 +632,9 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
     /// giocatore non ha deciso). Accade soltanto nella campagna che dichiara un calendario, cioè
     /// quella aperta dal regno (incarico 30). Non ha luogo: riguarda il fronte intero.
     case stagioneCambiata(stagione: Stagione)
+    /// IL TEMPO È CAMBIATO (01 §12.2.1; incarico 41): ha cominciato, o ha smesso, di piovere. Non ha luogo: riguarda il
+    /// fronte intero.
+    case tempoCambiato(piove: Bool)
     /// Una formazione è ARRIVATA DALLA PATRIA (01 §5.2.1, §5.17.1: «l'arrivo di truppe e
     /// rifornimenti dalla patria» è fra i fatti che il giocatore non ha deciso; incarico 31): le
     /// reclute pronte in primavera all'apertura della campagna, quelle che maturano in estate o in
@@ -685,6 +688,8 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         .battagliaInnescata(casella: Cella(riga: 1, colonna: 1)),
         .battagliaConclusa(casella: Cella(riga: 1, colonna: 1), giocatoreSconfitto: false),
         .stagioneCambiata(stagione: .estate),
+        .tempoCambiato(piove: true),
+        .tempoCambiato(piove: false),
         .arrivoDallaPatria(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1)),
         .quartierGeneraleOccupato(casella: Cella(riga: 1, colonna: 1)),
         .quartierGeneraleLiberato(casella: Cella(riga: 1, colonna: 1)),
@@ -722,6 +727,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .battagliaConclusa(_, let giocatoreSconfitto):
             return giocatoreSconfitto ? "registro.battaglia_persa" : "registro.battaglia_vinta"
         case .stagioneCambiata: return "registro.stagione_cambiata"
+        case .tempoCambiato(let piove): return piove ? "registro.comincia_a_piovere" : "registro.smette_di_piovere"
         case .arrivoDallaPatria: return "registro.arrivo_dalla_patria"
         case .quartierGeneraleOccupato: return "registro.quartier_generale_occupato"
         case .quartierGeneraleLiberato: return "registro.quartier_generale_liberato"
@@ -760,7 +766,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .quartierGeneralePreso(let casella, _): return casella
         case .superstitiDispersi(_, let casella): return casella
         case .superstitiRientrati(_, let casella, _): return casella
-        case .ordineAnnullato, .giornataAzzerata, .stagioneCambiata: return nil
+        case .ordineAnnullato, .giornataAzzerata, .stagioneCambiata, .tempoCambiato: return nil
         }
     }
 }
@@ -1264,6 +1270,8 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     /// svuota con l'apertura seguente e con una battaglia; nullo — e allora omesso — quando nessuno si è riunito,
     /// e nelle campagne nate prima della quinta edizione.
     public var riunitiOggi: [FormazioneAllApertura]?
+    /// IL METEO del fronte (incarico 41): che tempo fa, e la previsione. Nullo — e allora omesso — dove non piove mai.
+    public var meteo: MeteoDiCampagna?
 
     public init(mappa: MappaCampagna, giorno: Int, gruppi: [IdGruppo: Gruppo],
                 prossimoIdGruppo: Int, prossimoIndiceNome: Int,

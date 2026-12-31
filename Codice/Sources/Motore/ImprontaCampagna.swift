@@ -124,6 +124,8 @@ extension FattoRegistrato: CodificabileCanonico {
             break
         case .stagioneCambiata(let stagione):
             c.testo(stagione.rawValue)
+        case .tempoCambiato: // la chiave del testo dice già se comincia o smette
+            break
         case .arrivoDallaPatria(let gruppo, let casella), .superstitiDispersi(let gruppo, let casella):
             c.testo(gruppo); casella.codifica(in: &c)
         case .superstitiRientrati(let gruppo, let casella, let atomi):
@@ -289,6 +291,7 @@ extension StatoCampagna {
             if let ufficiale = regole.ufficiale { c.testo("ufficiale"); c.testo(ufficiale) }
             if let attaccante = regole.attaccante { c.testo("attaccante"); c.testo(attaccante.rawValue) }
             if let scorte = regole.scorte { c.testo("scorte_alla_nascita"); c.intero(Int64(scorte)) }
+            if let seme = regole.semeDelMeteo { c.testo("seme_del_meteo"); c.testo(String(seme)) }
         }
         // Le occupazioni in corso, i quartieri generali presi e le fortezze, quando ce ne sono.
         if let occupazioni, !occupazioni.isEmpty {
@@ -365,6 +368,12 @@ extension StatoCampagna {
         if let limiteDelGiorno { c.testo("limite_del_giorno"); c.intero(Int64(limiteDelGiorno)) }
         // I giorni delle scorte (incarico 40): omessi quando nulli, come sopra.
         if let scorte { c.testo("scorte"); c.intero(Int64(scorte)) }
+        // Il meteo (incarico 41): il tempo, la previsione, e il punto a cui sono le estrazioni. Omesso quando nullo.
+        if let meteo {
+            c.testo("meteo")
+            c.testo(String(meteo.caso.seme)); c.intero(Int64(meteo.caso.estrazioni))
+            c.vero(meteo.piove); c.testo(meteo.domani?.rawValue ?? "")
+        }
         // I gruppi riuniti oggi (incarico 41): ciò su cui l'avversario decide. Omessi quando nulli, come sopra.
         if let riunitiOggi {
             c.testo("riuniti_oggi")

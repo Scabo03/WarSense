@@ -356,7 +356,7 @@ public enum SpecchioDaRigaDiComando {
         return BancoDelleCorse(banco, valoriCampagna: ValoriCampagna(
             formatiMappa: v.formatiMappa, mappe: tutte, nomiGruppi: v.nomiGruppi, marcia: v.marcia,
             conoscenza: v.conoscenza, condotta: v.condotta, ricognizione: v.ricognizione, presa: v.presa,
-            stratega: v.stratega, viveri: v.viveri))
+            stratega: v.stratega, viveri: v.viveri, meteo: v.meteo))
     }
 
     /// IL PROFILO DI CHI ATTACCA, per lo specchio dai due capi: riunisce l'esercito in un gruppo, marcia

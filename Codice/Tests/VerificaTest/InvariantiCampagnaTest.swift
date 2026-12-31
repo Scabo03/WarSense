@@ -1050,6 +1050,15 @@ final class InvariantiCampagnaTest: XCTestCase {
                                    a: Cella(riga: 2, colonna: 1)))))
                 return sonda.controllaRegistro(prima: base, dopo: dopo, osservataDalGiocatore: { _ in true })
             }),
+            // Incarico 41 — il tempo cambia senza che una giornata si sia aperta.
+            ("meteo_fuori_regola", {
+                var prima = base, dopo = base
+                prima.regole = RegoleDiCampagna(giornatePerLaPresa: 3, edizione: 5, ufficiale: "ardan", semeDelMeteo: 1)
+                dopo.regole = prima.regole
+                prima.meteo = MeteoDiCampagna(seme: 1)
+                dopo.meteo = MeteoDiCampagna(seme: 1, piove: true)
+                return sonda.controllaIlMeteo(prima: prima, dopo: dopo)
+            }),
             // Incarico 23 — lo scenario iniziale deve schierare le tre categorie per entrambe le parti.
             ("categoria_mancante_nello_scenario", {
                 // Uno scenario di soli armati per il giocatore, senza avversario: come quello che

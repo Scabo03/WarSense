@@ -335,6 +335,9 @@ public enum EventoCampagna: Hashable, Codable, Sendable {
     /// La STAGIONE è cambiata all'apertura della giornata (01 §5.9, §5.17.1; incarico 30). Soltanto
     /// nella campagna che dichiara un calendario. Fatto non deciso dal giocatore: sempre consegnato.
     case stagioneCambiata(stagione: Stagione)
+    /// Il TEMPO è cambiato all'apertura della giornata (01 §12.2.1; incarico 41): comincia, o smette, di piovere.
+    /// Riguarda le due parti: sempre consegnato.
+    case tempoCambiato(piove: Bool)
     /// La CAMPAGNA si è CONCLUSA (incarico 30, RDA-164): per annientamento, con il vincitore, oppure
     /// per l'arrivo dell'inverno, senza vincitore. Da qui in poi ogni comando è respinto, e l'esito
     /// passa al regno. Sempre consegnato: riguarda il giocatore per definizione.

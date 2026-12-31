@@ -154,30 +154,31 @@ public struct TraduttoreEventiRegno: Sendable {
         return testi.frase("divisione.reparto", soggetto: unita, reparto.atomi).testo
     }
 
-    /// I reparti di una composizione, in fila.
+    /// I REPARTI DI UNA COMPOSIZIONE, DETTI PER TOTALI (S33l, S38g; incarichi 37 e 41): quelli che si dicono allo
+    /// stesso modo — stesso archetipo, stesso miglioramento — sono un totale solo, nell'ordine in cui
+    /// compaiono (01 §4.9): due leve di fanteria leggera sono «12 atomi di fanteria leggera», non «6 atomi di
+    /// fanteria leggera, 6 atomi di fanteria leggera», che chi ascolta non sa se sia una ripetizione. È la
+    /// sola frase con cui il gioco dice di che cosa è fatta una formazione, in patria e sulla mappa; i reparti
+    /// si tengono distinti soltanto dove se ne sceglie uno — la divisione, il bersaglio di una voce.
     public func composizione(_ reparti: [Reparto]) -> String {
-        reparti.map { reparto($0) }.joined(separator: separatoreDiElenco)
+        Self.perTotali(reparti.map { ($0, "") }).map { reparto($0.reparto) }.joined(separator: separatoreDiElenco)
     }
 
-    /// I reparti di una composizione detti PER TOTALI (S33l; incarico 37): quelli che si dicono allo
-    /// stesso modo — stesso archetipo, stesso miglioramento — sono un totale solo, nell'ordine in cui
-    /// compaiono. È come la mappa dice un gruppo (01 §4.9): due leve di fanteria leggera dello stesso
-    /// inverno sono «12 atomi di fanteria leggera», non «6 atomi di fanteria leggera, 6 atomi di fanteria
-    /// leggera». Serve dove si dichiara che cosa una formazione HA; le righe della patria, dove ogni
-    /// reparto è ciò su cui una voce si ordina (01 §4.13), li tengono distinti.
-    public func composizionePerTotali(_ reparti: [Reparto]) -> String {
+    /// I reparti che si dicono allo stesso modo, sommati: stesso archetipo, stesso miglioramento e stesso `stato`,
+    /// nell'ordine in cui compaiono. `primo` è il posto del primo fra quelli sommati.
+    static func perTotali(_ reparti: [(reparto: Reparto, stato: String)]) -> [(reparto: Reparto, primo: Int)] {
         var ordine: [[String]] = []
-        var atomi: [[String]: Int] = [:]
-        var campione: [[String]: Reparto] = [:]
-        for reparto in reparti {
-            let chiave = [reparto.archetipo, reparto.miglioramento ?? ""]
-            if atomi[chiave] == nil { ordine.append(chiave); campione[chiave] = reparto }
-            atomi[chiave, default: 0] += reparto.atomi
+        var trovati: [[String]: (atomi: Int, primo: Int)] = [:]
+        for (posto, voce) in reparti.enumerated() {
+            let chiave = [voce.reparto.archetipo, voce.reparto.miglioramento ?? "", voce.stato]
+            if trovati[chiave] == nil { ordine.append(chiave) }
+            trovati[chiave, default: (0, posto)].atomi += voce.reparto.atomi
         }
         return ordine.map { chiave in
-            reparto(Reparto(archetipo: campione[chiave]!.archetipo, atomi: atomi[chiave]!,
-                            miglioramento: campione[chiave]!.miglioramento))
-        }.joined(separator: separatoreDiElenco)
+            let (atomi, primo) = trovati[chiave]!
+            let campione = reparti[primo].reparto
+            return (Reparto(archetipo: campione.archetipo, atomi: atomi, miglioramento: campione.miglioramento), primo)
+        }
     }
 
     /// Un reparto di una formazione d'INVERNO, con ciò che il giocatore deve sapere per decidere
@@ -229,9 +230,13 @@ public struct TraduttoreEventiRegno: Sendable {
         }
         let reparti: String
         if let lavori {
-            reparti = formazione.composizione.enumerated().map { indice, reparto in
-                repartoDInverno(reparto, bersaglio: BersaglioMilitare(unita: formazione.nome, elemento: indice),
-                                lavori: lavori)
+            // D'inverno due reparti uguali si dicono insieme se è uguale anche il lavoro ordinato su ciascuno.
+            func bersaglio(_ indice: Int) -> BersaglioMilitare { BersaglioMilitare(unita: formazione.nome, elemento: indice) }
+            let voci = formazione.composizione.enumerated().map { indice, reparto in
+                (reparto: reparto, stato: lavori.first { $0.bersaglio == bersaglio(indice) }.map { "\($0.effetto.specie)" } ?? "")
+            }
+            reparti = Self.perTotali(voci).map {
+                repartoDInverno($0.reparto, bersaglio: bersaglio($0.primo), lavori: lavori)
             }.joined(separator: separatoreDiElenco)
         } else {
             reparti = composizione(formazione.composizione)
@@ -268,7 +273,7 @@ public struct TraduttoreEventiRegno: Sendable {
     public func ingresso(_ ingresso: IngressoNelleForze) -> String {
         let nome = testi.soggetto(.gruppo, ingresso.unita)
         // Per totali (S33l; incarico 37): la frase dice che cosa la formazione ha, come la dirà la mappa.
-        let reparti = composizionePerTotali(ingresso.composizione)
+        let reparti = composizione(ingresso.composizione)
         if ingresso.confluite {
             return testi.frase("regno.reclute_confluite", soggetto: nome, reparti).testo
         }
@@ -292,7 +297,7 @@ public struct TraduttoreEventiRegno: Sendable {
     /// 594 caratteri, e le notizie cominciavano 37,8 secondi dopo.
     func ingressoInFila(_ ingresso: IngressoNelleForze) -> String {
         let nome = testi.soggetto(.gruppo, ingresso.unita)
-        let reparti = composizionePerTotali(ingresso.composizione)
+        let reparti = composizione(ingresso.composizione)
         if ingresso.confluite {
             return testi.frase("regno.reclute_in_fila_confluite", soggetto: nome, reparti).testo
         }

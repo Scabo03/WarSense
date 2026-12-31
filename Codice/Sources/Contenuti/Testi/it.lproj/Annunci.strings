@@ -318,6 +318,10 @@
 /* campagna.stato, campagna.stato_con_marcia e campagna.stato_tutti_fermi portano il numero dei
    gruppi col plurale di sistema e stanno nel .stringsdict (incarico 29, osservazione 2 della
    sessione da tester: «Hanno agito 1 gruppi su 4»). */
+/* Il meteo nello stato del fronte (02 §6.5.1.3, §6.5.2.1; incarico 41): che tempo fa, se piove, e la previsione per
+   domani, se può piovere; fra la data e il giorno. Le condizioni assenti non si nominano. */
+"campagna.stato_piove" = "Piove. ";
+"campagna.stato_previsione" = "Domani pioggia, %@. ";
 "campagna.stato_solo_marcia" = "Giorno %d. Nessun gruppo ha agito, %d in marcia lunga su %d";
 /* Coda dell'informazione di stato (02 §6.5.1.3): i gruppi senza rifornimento, quando
    ce ne sono. Si aggiunge alle quattro forme di sopra e non le sostituisce. */
@@ -422,6 +426,7 @@
 "errore.dati.conoscenza_incoerente" = "I valori della conoscenza sono incoerenti: raggio di osservazione negativo o soglia di decadimento sotto uno";
 "errore.dati.condotta_incoerente" = "I valori della condotta dell'avversario sono incoerenti: soglia di difesa del quartier generale sotto uno";
 "errore.dati.presa_incoerente" = "I valori della presa del quartier generale sono incoerenti: meno di una giornata di occupazione";
+"errore.dati.meteo_incoerente" = "I valori del meteo sono incoerenti: le previsioni, le probabilità o gli effetti della pioggia sono fuori misura";
 "errore.dati.viveri_incoerenti" = "I valori dei viveri sono incoerenti: l'autonomia, la raccolta o l'avviso sono fuori misura";
 "errore.dati.ricognizione_incoerente" = "I valori della ricognizione sono incoerenti: raggio di esplorazione non maggiore dell'osservazione, o soglie del rischio disordinate";
 "errore.dati.formato_ignoto" = "Formato di mappa ignoto in %@: %@";
@@ -809,7 +814,12 @@
 "territorio.selva" = "territorio della selva";
 "territorio.capitale" = "territorio della capitale";
 /* La campagna del regno: stagioni e conclusione (01 §5.9; RDA-164). */
+"campagna.comincia_a_piovere" = "Comincia a piovere: chi si mette in marcia fuori dalle strade battute impiega un giorno in più";
+"campagna.comincia_a_piovere.sintetico" = "Comincia a piovere";
+"campagna.smette_di_piovere" = "Ha smesso di piovere";
 "campagna.stagione_cambiata" = "Nuova stagione: %@";
+"registro.comincia_a_piovere" = "Giorno %1$d: ha cominciato a piovere";
+"registro.smette_di_piovere" = "Giorno %1$d: ha smesso di piovere";
 "registro.stagione_cambiata" = "Giorno %1$d: nuova stagione, %2$@";
 "campagna.conclusa_vittoria" = "Fronte concluso: l'avversario non ha più gruppi armati. Hai vinto";
 "campagna.conclusa_sconfitta" = "Fronte concluso: non hai più gruppi armati. Hai perso";

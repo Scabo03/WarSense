@@ -171,6 +171,10 @@ public struct SondaInvariantiCampagna: Sendable {
         /// edizione delle regole, che è la sola a dirle. Il `motivo` dice quale. Che la mossa non riveli ciò che
         /// il giocatore non osserva lo dice già `registroRivelaIgnoto`.
         case mossaNonVera(voce: Int, motivo: String)
+        /// IL METEO non segue la regola (01 §12.2.1; incarico 41): piove senza che la previsione l'avesse dato
+        /// possibile, le estrazioni non sono due per giornata aperta, un fronte ha il meteo senza le regole che lo
+        /// danno, o il registro annota un tempo che non è quello che fa.
+        case meteoFuoriRegola(motivo: String)
         // Invariante dello scenario iniziale (01 §5.2, incarico 23).
         /// Uno scenario di campagna GIOCABILE non schiera una delle tre categorie per una delle due
         /// parti (incarico 23): è il difetto che ha reso inutili due build — lo scenario che arriva
@@ -285,6 +289,7 @@ public struct SondaInvariantiCampagna: Sendable {
             case .nessunAvvistamentoInPartita: return "nessun_avvistamento_in_partita"
             case .avvistamentoSenzaFormazione(let r, let c): return "avvistamento_senza_formazione:riga=\(r):casella=\(c)"
             case .mossaNonVera(let v, let m): return "mossa_non_vera:voce=\(v):motivo=\(m)"
+            case .meteoFuoriRegola(let m): return "meteo_fuori_regola:motivo=\(m)"
             case .categoriaMancanteNelloScenario(let s, let p, let c): return "categoria_mancante_nello_scenario:scenario=\(s):parte=\(p):categoria=\(c)"
             case .forzaNonConservataNelPassaggio(let p, let s, let r): return "forza_non_conservata_nel_passaggio:parte=\(p):superstiti=\(s):riportata=\(r)"
             case .ritornoInCampagnaScorretto(let g, let m): return "ritorno_in_campagna_scorretto:gruppo=\(g):motivo=\(m)"
@@ -342,6 +347,7 @@ public struct SondaInvariantiCampagna: Sendable {
         "privazione_fuori_regola",
         "conoscenza_regredita_senza_tempo",
         "conoscenza_falsa",
+        "meteo_fuori_regola",
         "registro_rivela_ignoto",
         "vista_avversaria_rivela_ignoto",
         "esploratori_in_battaglia",
@@ -647,6 +653,27 @@ public struct SondaInvariantiCampagna: Sendable {
                                                        riga: cella.riga, colonna: cella.colonna))
             }
         }
+        return violazioni
+    }
+
+    /// IL METEO (01 §12.2.1; 05 §4.2; incarico 41), fra due stati della stessa campagna: ciò che accade era dichiarato
+    /// possibile il giorno prima, e le estrazioni sono due per ogni giornata che si è aperta — una in più o in meno
+    /// e il giornale non si rigioca identico.
+    public func controllaIlMeteo(prima: StatoCampagna, dopo: StatoCampagna) -> [Violazione] {
+        var violazioni: [Violazione] = []
+        guard let meteo = dopo.meteo else {
+            return dopo.regole?.semeDelMeteo != nil && prima.meteo != nil ? [.meteoFuoriRegola(motivo: "perduto")] : []
+        }
+        if (dopo.regole?.edizione ?? 1) < 5 { violazioni.append(.meteoFuoriRegola(motivo: "edizione")) }
+        guard let ieri = prima.meteo, dopo.conclusione == nil else { return violazioni }
+        let aperte = dopo.giorno - prima.giorno
+        if meteo.caso.estrazioni != ieri.caso.estrazioni + 2 * aperte || meteo.caso.seme != ieri.caso.seme {
+            violazioni.append(.meteoFuoriRegola(motivo: "estrazioni"))
+        }
+        if aperte == 1, meteo.piove, ieri.domani == nil {
+            violazioni.append(.meteoFuoriRegola(motivo: "pioggia_non_prevista"))
+        }
+        if aperte == 0, meteo != ieri { violazioni.append(.meteoFuoriRegola(motivo: "cambia_senza_una_giornata")) }
         return violazioni
     }
 
@@ -1196,6 +1223,11 @@ public struct SondaInvariantiCampagna: Sendable {
                 }
             case .ordineAnnullato, .giornataAzzerata:
                 break
+            case .tempoCambiato(let piove):
+                // Il tempo che il registro annota è quello che fa (incarico 41), per la voce dell'ultima apertura.
+                if voce.giorno == dopo.giorno, dopo.meteo?.piove != piove {
+                    violazioni.append(.meteoFuoriRegola(motivo: "registro"))
+                }
             case .stagioneCambiata:
                 // Il cambio di stagione riguarda il fronte intero e non rivela nulla dell'avversario
                 // (01 §5.17.1; incarico 30).
