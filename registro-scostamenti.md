@@ -668,3 +668,6 @@ Lo stato del cantiere 3 è in `Fondamenta/progetto-d-insieme.md` (P) §11; le de
 **S39c — Del cantiere 4 è costruita la sola prima parte.** Restano le acquisizioni della fase antica, la soglia distribuita, il passaggio di fase col suo riquadro, gli archetipi nuovi, le macchine coi guasti (01 §5.7.1). Il passaggio non ha senso finché la partita finisce verso il settimo anno: P §6.5 e §11.
 
 **S39d — Una partita con stagioni di quattro giornate** è il modo rapido per sentire i cambi di stagione. La prepara `Incarichi/41-2026-12-31-prodotti/annunci-caduti/stagioni-brevi.py` attraverso `TESTER_PREPARA`: cambia i soli valori installati nel simulatore, e non è un canale del gioco.
+
+**S39e — La finestra sorda del pilota su iPad.** Mentre copia una frase lunga il pilota non ascolta, a volte per sei secondi: quattro chiusure di giornata dette dal gioco non sono entrate nel diario della partita `Incarichi/41-2026-12-31-prodotti/tester/ipad/istmo-in-agguato-facile`. È del pilota, non del gioco (RDA-247, `annunci-caduti/finestra-del-pilota.txt`). Perché la copia duri sei secondi invece di uno e mezzo non è accertato. Finché resta, una chiusura «non sentita» si verifica con la copia strumentata prima di chiamarla difetto.
+
