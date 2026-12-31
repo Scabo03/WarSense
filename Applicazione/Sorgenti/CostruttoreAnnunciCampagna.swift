@@ -105,10 +105,11 @@ struct CostruttoreAnnunciCampagna {
     /// separazione fra il piano sonoro e quello visivo diventa impossibile per
     /// costruzione anziché per disciplina (RDA-74).
     ///
-    /// I tagli di verbosità partono dalla coda: il livello sintetico tiene la sola
-    /// identità di ciò che occupa la casella E la sua prima anomalia, il rifornimento
-    /// (02 §3.8.1) — che un gruppo sia senza provviste è troppo per lasciarlo cadere
-    /// col resto. Il resto della coda cade nel sintetico, come in battaglia.
+    /// Il livello sintetico tiene la sola identità di ciò che occupa la casella E la sua prima
+    /// anomalia, il rifornimento (02 §3.8.1) — che un gruppo sia senza provviste è troppo per
+    /// lasciarlo cadere col resto —, per ciascuno di chi vi sta: la composizione della propria
+    /// formazione, che dall'incarico 40 le sta accanto e precede la formazione avversaria, si salta,
+    /// e il resto della coda cade, come in battaglia.
     private func contenutoCasella(_ casella: Cella) -> [String] {
         let voci = vista.vociDiCasella(casella)
         var parti: [String] = []
@@ -118,7 +119,7 @@ struct CostruttoreAnnunciCampagna {
             case .conoscenza, .occupante, .occupanteAvversario, .rifornimento: eTesta = true
             default: eTesta = false
             }
-            if !eTesta, verbosita == .sintetico { break }
+            if !eTesta, verbosita == .sintetico { continue }
             parti.append(frase(di: voce))
         }
         // «Libera» si dice soltanto quando la casella non dichiara nulla: una

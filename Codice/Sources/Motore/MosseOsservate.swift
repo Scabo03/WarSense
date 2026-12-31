@@ -21,6 +21,8 @@ public enum SensoDellaMossa: String, Hashable, Codable, Sendable, CaseIterable {
     case marciaSulQuartierGenerale = "marcia_sul_tuo"
     /// Si allontana dal quartier generale di chi osserva.
     case siAllontana = "si_allontana"
+    /// Si muove, e il verso non riguarda chi osserva (incarico 40): va e viene nella propria metà della mappa.
+    case siMuove = "si_muove"
     /// Ha lasciato una casella che chi osserva vede ancora, e non è più in vista: del verso non si sa nulla.
     case lasciaLaVista = "lascia_la_vista"
 
@@ -31,13 +33,21 @@ public enum SensoDellaMossa: String, Hashable, Codable, Sendable, CaseIterable {
     /// NULLO se la mossa non ha un senso da dire: la casella d'arrivo dista dal quartier generale di chi
     /// osserva quanto quella di partenza. Sulla griglia del gioco, senza diagonali (01 §5.1), uno scatto
     /// cambia sempre quella distanza di uno, sicché non accade; se accadesse resterebbe un avvistamento.
+    ///
+    /// `riguardaChiOsserva`, dalla quarta edizione delle regole (incarico 40), dice se una casella è nella metà
+    /// della mappa di chi osserva. Avvicinarsi al suo quartier generale è MARCIARVI soltanto entrando o
+    /// avanzando in quella metà, e allontanarsene è una notizia soltanto per chi ne esce o vi arretra: fino alla
+    /// build 39 anche la formazione che passava dalla seconda alla terza riga della propria metà era detta
+    /// marciare sul quartier generale di chi gioca, a sette caselle di distanza (S37i). Le altre SI MUOVONO, e la
+    /// frase dice dove sono. Nullo nelle campagne nate prima, dove il verso si dice sempre.
     public static func di(da partenza: Cella, a arrivo: Cella?, proprio: Cella, altrui: Cella,
-                          griglia: GrigliaCampagna) -> SensoDellaMossa? {
+                          griglia: GrigliaCampagna, riguardaChiOsserva: ((Cella) -> Bool)? = nil) -> SensoDellaMossa? {
         if let arrivo, arrivo == proprio { return .tornaAlQuartierGenerale }
         if partenza == proprio { return .esceDalQuartierGenerale }
         guard let arrivo else { return .lasciaLaVista }
         let prima = griglia.distanza(partenza, altrui), dopo = griglia.distanza(arrivo, altrui)
         if dopo == prima { return nil }
+        if let riguardaChiOsserva, !riguardaChiOsserva(dopo < prima ? arrivo : partenza) { return .siMuove }
         return dopo < prima ? .marciaSulQuartierGenerale : .siAllontana
     }
 }

@@ -189,6 +189,10 @@ public struct Profilo: Codable, Sendable, Hashable {
         public var guardieInDifesa: Int? = nil
         /// Che cosa fa chi ha finito i viveri (incarico 39). Nullo: raccoglie.
         public var senzaViveri: SenzaViveri? = nil
+        /// Come muove quando DIFENDE un territorio che l'avversario attacca (incarico 40). Nullo: come quando
+        /// attacca, cioè va a cercare il campo dell'avversario. «difende» è chi, nel dubbio, resta attorno al
+        /// proprio quartier generale: il modo in cui il tester ha giocato il contrattacco della build 39.
+        public var condottaInDifesa: Condotta? = nil
 
         public var cheFaSenzaViveri: SenzaViveri { senzaViveri ?? .raccoglie }
     }
@@ -280,6 +284,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .condotta:
             guard let scelta = Condotta(rawValue: valore) else { return false }
             campagna.condotta = scelta
+        case .condottaInDifesa:
+            guard let scelta = Condotta(rawValue: valore) else { return false }
+            campagna.condottaInDifesa = scelta
         case .entra:
             guard let scelta = Bool(valore) else { return false }
             campagna.entra = scelta
@@ -331,6 +338,7 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case guardieInDifesa = "guardie_in_difesa"
         case conLeReclute = "con_le_reclute"
         case senzaViveri = "senza_viveri"
+        case condottaInDifesa = "condotta_in_difesa"
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"
@@ -381,6 +389,10 @@ public enum Variante: String, Codable, Sendable, CaseIterable {
     /// dell'ultimo inverno nessun fronte si apre, qualunque cosa il profilo vorrebbe: è ciò che il gioco imponeva
     /// fino alla build 38 (S36i). Serve a ritrovare il difetto che RDA-224 ha tolto.
     case recluteCheNonAprono = "reclute_che_non_aprono"
+    /// LE REGOLE DELLA BUILD 39 (incarico 40): il fronte nasce con la terza edizione delle regole di campagna, come
+    /// il gioco stesso prosegue un fronte nato allora. Il governo avversario non richiama il contrattacco battuto, e
+    /// lo stratega non ricorda l'ultimo passo dei suoi gruppi: serve a ritrovare S37h e S37i.
+    case regoleDellaBuild39 = "regole_della_build_39"
 }
 
 /// IL PIANO DELLE CORSE (incarico 36): quali profili, quanti semi, quanti anni, quali bivi, quali varianti.

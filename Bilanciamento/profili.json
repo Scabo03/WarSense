@@ -358,6 +358,49 @@
   }
  },
  {
+  "identificatore": "difende_fermo",
+  "regno": {
+   "fronte": "piu_debole",
+   "in_patria": "non_armata",
+   "leve": "tutte",
+   "quando_spende": "distribuito",
+   "addestra": true,
+   "mantiene": true,
+   "secondo_fronte": "dopo",
+   "difesa": "tutto",
+   "forza_per_un_altro_fronte": 1500,
+   "con_le_reclute": "in_forze",
+   "forza_con_le_reclute": 750
+  },
+  "campagna": {
+   "condotta": "aggira",
+   "entra": true,
+   "evita": true,
+   "guardie": 1,
+   "armate": 3,
+   "riprende": true,
+   "ritirata": null,
+   "riordina": true,
+   "esplora": true,
+   "imbosca": true,
+   "esitazione": 100,
+   "giornate_di_ordini": null,
+   "condotta_in_difesa": "difende"
+  },
+  "battaglia": {
+   "stile": "tattico",
+   "resa_alle_perdite": null
+  },
+  "errori": {
+   "gruppo_dimenticato": 0,
+   "casella_sbagliata": 0,
+   "avversario_non_visto": 0,
+   "occupazione_non_sentita": 0,
+   "notizie_non_ascoltate": 0,
+   "inverno_interrotto": 0
+  }
+ },
+ {
   "identificatore": "ordini_per_dodici_giornate",
   "regno": {
    "fronte": "rotazione",

@@ -265,6 +265,7 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
         .campagnaConclusa(fronte: "guado", modo: .presa, vincitore: .giocatore),
         .campagnaConclusa(fronte: "guado", modo: .presa, vincitore: .avversario),
         .campagnaConclusa(fronte: "guado", modo: .richiamo, vincitore: .avversario),
+        .campagnaConclusa(fronte: "guado", modo: .richiamo, vincitore: .giocatore),
         .invernoCominciato,
         .miglioramentoDato(Esemplari.migliorato),
         .primaveraCominciata(eccedenzaPerduta: false),

@@ -433,15 +433,21 @@ final class ViveriTest: XCTestCase {
         let sortita = try ordineDelloStratega(stato, try presidio(stato))
         XCTAssertEqual(sortita.compito, .sortita)
         if case .marcia(_, let meta, _) = sortita.comando { XCTAssertEqual(meta, accanto) } else { XCTFail("non marcia") }
-        // Con un'altra formazione armata vicina e SAZIA non esce: gli prenderebbe il quartier generale alle spalle.
-        var inDue = try guado(giocatore: [accanto, Cella(riga: 2, colonna: 5)], avversario: [suoQuartierGenerale])
+        // Con un'altra formazione armata vicina e SAZIA esce lo stesso (incarico 40): i due gruppi di chi assedia
+        // non hanno quasi mai fame insieme, e aspettando che l'avessero non usciva mai.
+        let sazie = [Cella(riga: 2, colonna: 5), Cella(riga: 1, colonna: 6)]
+        var inDue = try guado(giocatore: [accanto, sazie[0]], avversario: [suoQuartierGenerale])
         try affama(&inDue)
-        XCTAssertNotEqual(try ordineDelloStratega(inDue, try presidio(inDue)).compito, .sortita)
-        // Se anche quella è senza provviste, esce: nessuna formazione sazia gli resta vicino.
-        let altra = try XCTUnwrap(inDue.gruppi(di: .giocatore).first { $0.posizione == Cella(riga: 2, colonna: 5) })
-        inDue.gruppi[altra.id]!.viveri = 0
-        inDue.gruppi[altra.id]!.turniSenzaProvviste = 2
         XCTAssertEqual(try ordineDelloStratega(inDue, try presidio(inDue)).compito, .sortita)
+        // Con DUE minacce sazie no: una gli prenderebbe il quartier generale mentre l'altra gli sbarra il ritorno.
+        var inTre = try guado(giocatore: [accanto] + sazie, avversario: [suoQuartierGenerale])
+        try affama(&inTre)
+        XCTAssertNotEqual(try ordineDelloStratega(inTre, try presidio(inTre)).compito, .sortita)
+        // Se una delle due è anch'essa senza provviste, di nuovo sì.
+        let altra = try XCTUnwrap(inTre.gruppi(di: .giocatore).first { $0.posizione == sazie[0] })
+        inTre.gruppi[altra.id]!.viveri = 0
+        inTre.gruppi[altra.id]!.turniSenzaProvviste = 2
+        XCTAssertEqual(try ordineDelloStratega(inTre, try presidio(inTre)).compito, .sortita)
         // Chi presidia ed è lui stesso senza provviste non esce.
         var affamati = stato
         affamati.gruppi[try presidio(stato).id]!.turniSenzaProvviste = 1

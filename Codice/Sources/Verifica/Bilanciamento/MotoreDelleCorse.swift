@@ -185,6 +185,7 @@ struct ModalitaASciami: ModalitaDelleCorse {
         for variante in varianti {
             switch variante {
             case .aperturaInOrdineDElenco: scenario = CampagnaASciami.aperturaInOrdineDElenco(scenario)
+            case .regoleDellaBuild39: scenario = CampagnaASciami.conEdizione(3, scenario)
             case .regoleDiPrima, .recluteCheNonAprono: break
             }
         }
@@ -192,6 +193,7 @@ struct ModalitaASciami: ModalitaDelleCorse {
         // profilo dichiara per la difesa, se ne dichiara.
         var profilo = profilo
         if contrattacco, let guardie = profilo.campagna.guardieInDifesa { profilo.campagna.guardie = guardie }
+        if contrattacco, let condotta = profilo.campagna.condottaInDifesa { profilo.campagna.condotta = condotta }
         // Le giornate che restano all'anno, più una: il tetto oltre il quale la campagna si dichiara ferma.
         let partita = try CampagnaASciami.Partita(campagnaASciami, scenario: scenario, profilo: profilo, sorte: sorte,
                                                   anno: stato.anno,

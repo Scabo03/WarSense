@@ -661,7 +661,9 @@ public struct TraduttoreEventiRegno: Sendable {
             case .presa:
                 chiave = vincitore == .giocatore ? "registro_patria.campagna_presa_vinta"
                                                  : "registro_patria.campagna_presa_perduta"
-            case .richiamo: chiave = "registro_patria.campagna_richiamata"
+            case .richiamo:
+                chiave = vincitore == .giocatore ? "registro_patria.campagna_ritirata_avversaria"
+                                                 : "registro_patria.campagna_richiamata"
             }
             return testi.frase(chiave, voce.anno, stagione, self.fronte(fronte))
         case .invernoCominciato:
@@ -748,7 +750,7 @@ public struct TraduttoreEventiRegno: Sendable {
         case .presa:
             voci.append(testi.frase(esito.vinta ? "conclusione.presa_vittoria" : "conclusione.presa_sconfitta", nome).testo)
         case .richiamo:
-            voci.append(testi.frase("conclusione.richiamo", nome).testo)
+            voci.append(testi.frase(esito.vinta ? "conclusione.richiamo_avversario" : "conclusione.richiamo", nome).testo)
         }
         if let territorio { voci.append(sorte(territorio, di: esito.fronte)) }
         voci.append(testi.frase("conclusione.giornate", esito.giornate).testo)
@@ -836,7 +838,8 @@ public struct TraduttoreEventiRegno: Sendable {
         case .inverno: come = testi.frase("patria.campagna_interrotta", nome).testo
         case .annientamento, .presa:
             come = testi.frase(esito.vinta ? "patria.campagna_vinta" : "patria.campagna_perduta", nome).testo
-        case .richiamo: come = testi.frase("patria.campagna_richiamata", nome).testo
+        case .richiamo:
+            come = testi.frase(esito.vinta ? "patria.campagna_ritirata_avversaria" : "patria.campagna_richiamata", nome).testo
         }
         return inFila([come] + (sorte.map { [$0] } ?? []))
     }

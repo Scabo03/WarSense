@@ -496,7 +496,10 @@ public struct TraduttoreEventiCampagna: Sendable {
             return vincitore == parte ? "campagna.conclusa_vittoria" : "campagna.conclusa_sconfitta"
         case .presa:
             return vincitore == parte ? "campagna.conclusa_presa_vittoria" : "campagna.conclusa_presa_sconfitta"
-        case .richiamo: return "campagna.conclusa_richiamo"
+        // Chi si è ritirato ha perduto: se ha vinto chi ascolta, l'esercito richiamato è quello avversario
+        // (incarico 40).
+        case .richiamo:
+            return vincitore == parte ? "campagna.conclusa_richiamo_avversario" : "campagna.conclusa_richiamo"
         }
     }
 

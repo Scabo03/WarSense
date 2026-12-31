@@ -38,6 +38,10 @@ public struct StrategaDiFronte: Sendable {
         // Chi deve rifornirsi non ha altra azione (01 §5.2.2.4); gli esploratori esplorano (01 §5.4); le
         // formazioni non armate stanno dove sono (01 §5.2).
         if gruppo.deveRifornirsi { return .sostaConRaccolta(gruppo: gruppo.id) }
+        // CHI NON COMBATTE FA STRADA (incarico 40): dalla casella in cui è entrata una formazione armata del
+        // giocatore se ne va, perché finché vi sta nessun gruppo armato della sua parte può entrarvi a dare
+        // battaglia (01 §5.6.0.2: una formazione per parte).
+        if !gruppo.categoria.eArmata, let comando = Piano(vista: vista, s: stratega).faStrada(gruppo) { return comando }
         if gruppo.categoria.eRicognizione { return .esplorazione(gruppo: gruppo.id) }
         // CHI HA FINITO I VIVERI SI FERMA A RACCOGLIERNE (01 §5.6.5; incarico 39): oltre la portata della
         // propria catena, al primo giorno senza provviste, la sosta con raccolta dura una giornata e ridà i
@@ -58,6 +62,37 @@ public struct StrategaDiFronte: Sendable {
         guard gruppo.categoria.eArmata, !gruppo.deveRifornirsi, !(gruppo.privazione > 0 && gruppo.viveri != nil)
         else { return nil }
         return Piano(vista: vista, s: stratega).scelta(per: gruppo).compito
+    }
+
+    /// PERCHÉ CHI PRESIDIA NON ESCE contro chi gli sta accanto (incarico 40; progetto d'insieme §11): il primo
+    /// impedimento, in ordine fisso, oppure `nessuno` se la sortita si fa. È la stessa funzione che decide la
+    /// sortita, sicché la misura e la condotta non possono dire due cose diverse.
+    public enum EsitoDellaSortita: String, Sendable, CaseIterable {
+        case nessuno = "esce"
+        /// Nessun gruppo armato sta sul quartier generale.
+        case nessunPresidio = "nessun_presidio"
+        /// Accanto al quartier generale non osserva nessuna formazione armata: non c'è, oppure è appostata.
+        case nessunoInVista = "nessuno_in_vista"
+        /// Chi gli sta accanto ha di che vivere.
+        case tuttiSazi = "tutti_sazi"
+        /// Chi dovrebbe uscire è senza provviste, o deve rifornirsi.
+        case senzaProvviste = "presidio_senza_provviste"
+        /// Entro la soglia di difesa ci sono altre minacce, sazie o ricordate, più di quante l'ufficiale ne tolleri.
+        case altreMinacce = "altre_minacce"
+        /// La casella del bersaglio non è raggiungibile adesso: vi sta un'altra formazione della sua parte, o ne
+        /// è già la meta.
+        case casellaSbarrata = "casella_sbarrata"
+        /// L'andata o il ritorno durano più delle giornate della presa.
+        case troppoLontano = "troppo_lontano"
+        /// L'ufficiale non fa sortite del genere.
+        case nonAmmessa = "non_ammessa"
+    }
+
+    /// Che cosa decide della sortita, adesso, chi presidia il quartier generale: serve a chi misura.
+    public func esitoDellaSortita(vista: VistaAvversario, stratega: VistaAvversario.Stratega) -> EsitoDellaSortita {
+        let piano = Piano(vista: vista, s: stratega)
+        guard let presidio = piano.presidio else { return .nessunPresidio }
+        return piano.sortitaDelPresidio(presidio).esito
     }
 
     /// Il piano di una giornata: ciò che si ricava una volta dalla vista, e l'ordine di ciascun gruppo.
@@ -137,7 +172,18 @@ public struct StrategaDiFronte: Sendable {
         /// IL PASSO verso una meta, per la via più breve in giornate, senza attraversare le caselle da
         /// evitare. Si marcia soltanto se la casella scelta lascia meno giornate di quante ne restano da
         /// qui: chi non può avvicinarsi non si muove. `entrando` falso: la meta stessa non si varca.
-        func passo(_ gruppo: Gruppo, verso meta: Cella, evitando: Set<Cella> = [], entrando: Bool = true) -> ComandoCampagna? {
+        func passo(_ gruppo: Gruppo, verso meta: Cella, evitando: Set<Cella> = [], entrando: Bool = true,
+                   ripensando: Bool = false) -> ComandoCampagna? {
+            // NON SI RIPENSA DUE VOLTE (incarico 40; S37i): chi con l'ultima marcia era già tornato sui suoi passi
+            // non torna nella casella che ha appena lasciato, finché lo stratega se ne ricorda. Un ripensamento
+            // ha un motivo — il quartier generale trovato tenuto, una formazione venuta incontro —; il secondo è un
+            // andirivieni, e chi ascolta lo sentiva a ogni giornata. Resta libero chi torna a casa, chi soccorre e
+            // chi entra a dare battaglia (`ripensando`).
+            var evitando = evitando
+            if !ripensando, let passo = gruppo.ultimoPasso, passo.ripensamento, passo.lasciata != meta,
+               s.giorno - passo.giorno <= s.valori.memoriaGiornate {
+                evitando.insert(passo.lasciata)
+            }
             let campo = giornate(di: gruppo, verso: meta, evitando: evitando)
             guard let adesso = campo[gruppo.posizione] else { return nil }
             var migliore: (comando: ComandoCampagna, giornate: Int)?
@@ -148,6 +194,24 @@ public struct StrategaDiFronte: Sendable {
                       let comando = vista.comandoDiMarcia(di: gruppo, a: casella) else { continue }
                 let totale = vista.costoInGiorni(di: gruppo, a: casella) + resto
                 if migliore.map({ totale < $0.giornate }) ?? true { migliore = (comando, totale) }
+            }
+            return migliore?.comando
+        }
+
+        /// LA CASELLA IN CUI SI SPOSTA CHI NON COMBATTE, quando nella sua è entrata una formazione armata del
+        /// giocatore: fra le vicine in cui può marciare e in cui non sa di nessuno, quella che raggiunge prima;
+        /// a parità quella con meno minacce accanto, poi la più vicina al proprio quartier generale, poi
+        /// l'ordine di lettura. Nulla se nessuno gli è entrato in casa, o se non ha dove andare: allora resta.
+        func faStrada(_ gruppo: Gruppo) -> ComandoCampagna? {
+            guard viste.contains(gruppo.posizione) else { return nil }
+            typealias Conto = (giorni: Int, minacce: Int, lontananza: Int)
+            var migliore: (comando: ComandoCampagna, conto: Conto)?
+            for casella in griglia.vicini(di: gruppo.posizione).sorted()
+            where casella != qg && !minacce.contains(casella) && !vista.formazioniGiocatoreNote.contains(casella) {
+                guard let comando = vista.comandoDiMarcia(di: gruppo, a: casella) else { continue }
+                let conto: Conto = (vista.costoInGiorni(di: gruppo, a: casella),
+                                    minacce.filter { griglia.distanza($0, casella) == 1 }.count, griglia.distanza(casella, qg))
+                if migliore.map({ conto < $0.conto }) ?? true { migliore = (comando, conto) }
             }
             return migliore?.comando
         }
@@ -170,7 +234,7 @@ public struct StrategaDiFronte: Sendable {
                 if let scadenza = occupatoIlProprio, let mie = presa?.mancanoAllAvversario, mie >= scadenza,
                    armati.count == 1,
                    let ritorno = giornate(di: gruppo, verso: qg)[gruppo.posizione], ritorno <= scadenza,
-                   let comando = passo(gruppo, verso: qg, evitando: minacce) ?? passo(gruppo, verso: qg) {
+                   let comando = passo(gruppo, verso: qg, evitando: minacce, ripensando: true) ?? passo(gruppo, verso: qg, ripensando: true) {
                     return Scelta(compito: .soccorso, comando: comando)
                 }
                 return Scelta(compito: .tiene, comando: tieni(gruppo))
@@ -200,7 +264,7 @@ public struct StrategaDiFronte: Sendable {
                     }
                     return Scelta(compito: .tiene, comando: tieni(gruppo))
                 }
-                if let comando = passo(gruppo, verso: qg, evitando: minacce) ?? passo(gruppo, verso: qg) {
+                if let comando = passo(gruppo, verso: qg, evitando: minacce, ripensando: true) ?? passo(gruppo, verso: qg, ripensando: true) {
                     return Scelta(compito: .soccorso, comando: comando)
                 }
                 return Scelta(compito: .tiene, comando: tieni(gruppo))
@@ -218,7 +282,7 @@ public struct StrategaDiFronte: Sendable {
                 if let guardia = armati.min(by: { (vista.volumi[$0.id] ?? 0, $0.id) < (vista.volumi[$1.id] ?? 0, $1.id) }),
                    guardia.id == gruppo.id {
                     if gruppo.posizione == qg { return Scelta(compito: .presidio, comando: tieni(gruppo)) }
-                    if let comando = passo(gruppo, verso: qg, evitando: minacce) ?? passo(gruppo, verso: qg) {
+                    if let comando = passo(gruppo, verso: qg, evitando: minacce, ripensando: true) ?? passo(gruppo, verso: qg, ripensando: true) {
                         return Scelta(compito: .rientro, comando: comando)
                     }
                     return Scelta(compito: .tiene, comando: tieni(gruppo))
@@ -251,18 +315,38 @@ public struct StrategaDiFronte: Sendable {
                 }
                 // LA SORTITA CONTRO CHI È SENZA PROVVISTE (incarico 39): chi assedia lontano dai propri
                 // rifornimenti e ha finito i viveri combatte peggio (01 §5.7, §5.8), e chi presidia lo vede.
-                if grado.sortitaControChiESenzaProvviste == true, let bersaglio = bersaglioAffamato(gruppo),
-                   let comando = vista.comandoDiMarcia(di: gruppo, a: bersaglio) {
+                if let comando = sortitaDelPresidio(gruppo).comando {
                     return Scelta(compito: .sortita, comando: comando)
                 }
                 return Scelta(compito: .presidio, comando: tieni(gruppo))
             }
             // Nessuno sta sul quartier generale: chi arriva prima vi rientra.
             if designato == gruppo.id {
-                if let comando = passo(gruppo, verso: qg, evitando: minacce) ?? passo(gruppo, verso: qg) {
+                if let comando = passo(gruppo, verso: qg, evitando: minacce, ripensando: true) ?? passo(gruppo, verso: qg, ripensando: true) {
                     return Scelta(compito: .rientro, comando: comando)
                 }
                 return Scelta(compito: .tiene, comando: tieni(gruppo))
+            }
+
+            // 3 bis. CHI COPRE E L'ASSEDIANTE (incarico 40). Il quartier generale resta tenuto da chi presidia, e un
+            // altro gruppo armato va contro chi gli sta accanto quando è senza provviste: è la ragione della
+            // sortita di 5.3, senza il prezzo di lasciare il quartier generale. Finché l'assediante mangia gli si
+            // mette a contatto e vi RESTA: inseguirlo soltanto nel giorno in cui ha fame, e tornare indietro
+            // quando ha raccolto, sarebbe un passo avanti e uno indietro a ogni giro di viveri. L'ufficiale che
+            // riunisce tutto al presidio non va a cercare il contatto: colpisce chi ha già accanto, e poi riunisce.
+            if let assediante = assedianteVicino(gruppo) {
+                let affamato = s.senzaProvviste.contains(assediante)
+                if griglia.distanza(gruppo.posizione, assediante) == 1 {
+                    if affamato, let comando = vista.comandoDiMarcia(di: gruppo, a: assediante) {
+                        return Scelta(compito: .sortita, comando: comando)
+                    }
+                    if !grado.riunisceAlPresidio, grado.raggioSortita == 0 || affamato {
+                        return Scelta(compito: .tiene, comando: tieni(gruppo))
+                    }
+                } else if !grado.riunisceAlPresidio,
+                          let comando = passo(gruppo, verso: assediante, evitando: minacce.subtracting([assediante]), entrando: false) {
+                    return Scelta(compito: .copertura, comando: comando)
+                }
             }
 
             // 4. LA RIUNIONE AL PRESIDIO: l'ufficiale che vuole un solo gruppo, più forte, sul quartier generale
@@ -284,9 +368,14 @@ public struct StrategaDiFronte: Sendable {
 
             // 4 bis. LA SORTITA dei gruppi che non presidiano: contro la formazione armata nota più vicina entro
             // il raggio dell'ufficiale, quando non si vede in inferiorità.
-            if let bersaglio = bersaglioDellaSortita(gruppo),
-               let comando = passo(gruppo, verso: bersaglio, evitando: minacce.subtracting([bersaglio])) {
-                return Scelta(compito: .sortita, comando: comando)
+            // Chi non può avanzare verso il bersaglio lo TIENE D'OCCHIO dov'è (incarico 40): passando invece
+            // all'offensiva se ne allontanava, e il giorno dopo vi tornava — un passo avanti e uno indietro a ogni
+            // giornata, fino all'inverno (S37i).
+            if let bersaglio = bersaglioDellaSortita(gruppo) {
+                if let comando = passo(gruppo, verso: bersaglio, evitando: minacce.subtracting([bersaglio])) {
+                    return Scelta(compito: .sortita, comando: comando)
+                }
+                return Scelta(compito: .tiene, comando: tieni(gruppo))
             }
 
             // 5. L'OFFENSIVA: sul quartier generale del giocatore, con ciò che non serve al presidio.
@@ -340,25 +429,47 @@ public struct StrategaDiFronte: Sendable {
             return bersaglio
         }
 
-        /// Il bersaglio della sortita di chi presidia CONTRO CHI È SENZA PROVVISTE (incarico 39): una formazione
-        /// armata che osserva nella casella accanto, senza provviste o in sosta di rifornimento, quando OGNI
-        /// minaccia entro la soglia di difesa è nello stesso stato — nessuna formazione sazia può entrare nel
-        /// quartier generale mentre è fuori —, quando chi esce è rifornito, la raggiunge entro la giornata — se
-        /// la marcia durasse di più la troverebbe che ha già raccolto di che vivere — e può rientrare entro le
-        /// giornate della presa. Non guarda l'inferiorità: è la fame dell'altro a pareggiare il conto. Fra più
-        /// bersagli, il primo in ordine di lettura.
-        func bersaglioAffamato(_ gruppo: Gruppo) -> Cella? {
-            guard gruppo.privazione == 0 else { return nil }
+        /// LA SORTITA DI CHI PRESIDIA CONTRO CHI È SENZA PROVVISTE (incarico 39): una formazione armata che osserva
+        /// nella casella accanto, senza provviste o in sosta di rifornimento, quando OGNI minaccia entro la soglia
+        /// di difesa è nello stesso stato, quando chi esce è rifornito e può andare e tornare entro le giornate
+        /// della presa. Non guarda l'inferiorità: è la fame dell'altro a pareggiare il conto. Fra più bersagli, il
+        /// primo in ordine di lettura che si può raggiungere.
+        func sortitaDelPresidio(_ gruppo: Gruppo) -> (esito: EsitoDellaSortita, comando: ComandoCampagna?) {
+            guard grado.sortitaControChiESenzaProvviste == true else { return (.nonAmmessa, nil) }
+            let accanto = viste.filter { griglia.distanza($0, qg) == 1 }.sorted()
+            guard !accanto.isEmpty else { return (.nessunoInVista, nil) }
+            let affamati = accanto.filter(s.senzaProvviste.contains)
+            guard !affamati.isEmpty else { return (.tuttiSazi, nil) }
+            guard gruppo.privazione == 0, !gruppo.deveRifornirsi else { return (.senzaProvviste, nil) }
             let soglia = vista.condotta.sogliaDifesaQuartierGenerale
-            let vicine = minacce.filter { griglia.distanza($0, qg) <= soglia }
-            guard !vicine.isEmpty, vicine.allSatisfy({ viste.contains($0) && s.senzaProvviste.contains($0) }) else { return nil }
-            for bersaglio in vicine.sorted() where griglia.distanza(bersaglio, qg) == 1 {
+            let altre = minacce.filter { griglia.distanza($0, qg) <= soglia && !(viste.contains($0) && s.senzaProvviste.contains($0)) }
+            guard altre.count <= (grado.minacceSazieTollerate ?? 0) else { return (.altreMinacce, nil) }
+            var primo = EsitoDellaSortita.troppoLontano
+            for bersaglio in affamati {
                 let andata = vista.costoInGiorni(di: gruppo, a: bersaglio)
                 let ritorno = MotoreCampagna.costoInGiorni(da: bersaglio, a: qg, volumeColonna: vista.volumi[gruppo.id] ?? 0,
                                                            mappa: vista.mappa, marcia: vista.marcia)
-                if andata <= s.giornatePerLaPresa, ritorno <= s.giornatePerLaPresa { return bersaglio }
+                guard andata <= s.giornatePerLaPresa, ritorno <= s.giornatePerLaPresa else { continue }
+                if let comando = vista.comandoDiMarcia(di: gruppo, a: bersaglio) { return (.nessuno, comando) }
+                primo = .casellaSbarrata
             }
-            return nil
+            return (primo, nil)
+        }
+
+        /// L'ASSEDIANTE di cui si occupa chi non presidia: fra le formazioni armate che osserva accanto al proprio
+        /// quartier generale, quella che il gruppo raggiunge prima, entro le giornate della presa; a parità quella
+        /// senza provviste, poi la prima in ordine di lettura. Nulla se l'ufficiale non fa sortite contro gli
+        /// affamati, se il gruppo è lui stesso senza provviste, o se nessuno presidia il quartier generale.
+        func assedianteVicino(_ gruppo: Gruppo) -> Cella? {
+            guard grado.sortitaControChiESenzaProvviste == true, presidio != nil, gruppo.privazione == 0 else { return nil }
+            var migliore: (casella: Cella, giornate: Int, sazio: Int)?
+            for casella in viste.sorted() where griglia.distanza(casella, qg) == 1 {
+                guard let giornate = giornate(di: gruppo, verso: casella, evitando: minacce.subtracting([casella]))[gruppo.posizione],
+                      giornate <= s.giornatePerLaPresa else { continue }
+                let sazio = s.senzaProvviste.contains(casella) ? 0 : 1
+                if migliore.map({ (giornate, sazio) < ($0.giornate, $0.sazio) }) ?? true { migliore = (casella, giornate, sazio) }
+            }
+            return migliore?.casella
         }
 
         /// Il bersaglio di una sortita di chi NON presidia: fra le formazioni armate note o ricordate entro

@@ -156,12 +156,14 @@ final class BilanciamentoTest: XCTestCase {
                                 (.ritirata, "500"), (.riordina, "false"), (.stile, "manovriero"), (.resa, "0"),
                                 (.fronte, "rotazione"), (.secondoFronte, "insieme"), (.difesa, "mai"),
                                 (.chiamata, "subito"), (.difficolta, "difficile"), (.forzaPerUnAltroFronte, "2000"),
-                                (.guardieInDifesa, "2"), (.conLeReclute, "attende"), (.senzaViveri, "prosegue")] {
+                                (.guardieInDifesa, "2"), (.conLeReclute, "attende"), (.senzaViveri, "prosegue"),
+                                (.condottaInDifesa, "difende")] {
             let prima = p
             XCTAssertTrue(p.forza(punto, valore), "\(punto.rawValue)=\(valore) non è riconosciuto")
             XCTAssertNotEqual(p, prima, "\(punto.rawValue)=\(valore) non cambia il profilo")
         }
-        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 24, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 25, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertFalse(p.forza(.condottaInDifesa, "scappa"), "come si difende: una condotta di campagna (incarico 40)")
         XCTAssertFalse(p.forza(.senzaViveri, "digiuna"), "chi ha finito i viveri: raccoglie o prosegue (incarico 39)")
         XCTAssertFalse(p.forza(.conLeReclute, "forse"), "l'anno delle sole reclute: apre, in_forze, attende (incarico 39)")
         // Le scelte del mondo (incarico 38): un valore che il punto non conosce è rifiutato, e la forza per un
@@ -248,26 +250,33 @@ final class BilanciamentoTest: XCTestCase {
         XCTAssertEqual(nelGioco.violazioni, 0)
     }
 
-    /// Chi aspetta accanto al quartier generale avversario non combatte più (S32c): è il gioco di oggi, e il
-    /// sistema lo ritrova da solo. Un'ATTESA è una campagna in cui un gruppo armato del giocatore resta accanto
+    /// Chi aspetta accanto al quartier generale avversario non combatteva più (S32c): corretto nell'incarico 40, il
+    /// sistema lo ritrova sulla variante che lo rimette — le regole di prima — e non lo trova nel gioco. Un'ATTESA è una campagna in cui un gruppo armato del giocatore resta accanto
     /// al quartier generale avversario per almeno trenta chiusure di giornata; il difetto è che da quando
     /// l'attesa comincia non nasce più una battaglia, e la campagna finisce con l'inverno.
     func test_il_sistema_ritrova_chi_aspetta_accanto_al_quartier_generale_e_non_combatte() throws {
-        var campagne: [CampagnaDellaCorsa] = []
-        for seme in 0..<4 {
-            campagne += try banco.motore.corri(profilo: try profilo("attendista"), seme: UInt64(seme), anni: 6).flatMap(\.campagne)
+        func attese(_ varianti: [Variante]) throws -> (tutte: Int, senzaBattaglia: Int) {
+            var campagne: [CampagnaDellaCorsa] = []
+            for seme in 0..<4 {
+                campagne += try banco.motore.corri(profilo: try profilo("attendista"), seme: UInt64(seme), anni: 6,
+                                                   varianti: varianti).flatMap(\.campagne)
+            }
+            let attese = campagne.filter {
+                ($0.misure[MisureDellaCampagna.giornateAccantoAlQuartierGeneraleAvversario] ?? 0) >= 30
+            }
+            XCTAssertGreaterThan(attese.count, 0, "nessuna attesa in \(campagne.count) campagne: il profilo non aspetta")
+            let senzaBattaglia = attese.filter { campagna in
+                let dal = campagna.misure[MisureDellaCampagna.primaGiornataAccantoAlQuartierGeneraleAvversario] ?? 0
+                return campagna.conclusione == ConclusioneCampagna.Modo.inverno.rawValue
+                    && !campagna.battaglie.contains { $0.giorno > dal }
+            }
+            return (attese.count, senzaBattaglia.count)
         }
-        let attese = campagne.filter {
-            ($0.misure[MisureDellaCampagna.giornateAccantoAlQuartierGeneraleAvversario] ?? 0) >= 30
-        }
-        XCTAssertGreaterThan(attese.count, 0, "nessuna attesa in \(campagne.count) campagne: il profilo non aspetta")
-        let senzaBattaglia = attese.filter { campagna in
-            let dal = campagna.misure[MisureDellaCampagna.primaGiornataAccantoAlQuartierGeneraleAvversario] ?? 0
-            return campagna.conclusione == ConclusioneCampagna.Modo.inverno.rawValue
-                && !campagna.battaglie.contains { $0.giorno > dal }
-        }
-        XCTAssertGreaterThan(senzaBattaglia.count * 2, attese.count,
-                             "\(senzaBattaglia.count) attese su \(attese.count) senza una battaglia: il sistema non ritrova il difetto")
+        let prima = try attese([.regoleDiPrima]), nelGioco = try attese([])
+        XCTAssertGreaterThan(prima.senzaBattaglia * 2, prima.tutte,
+                             "\(prima.senzaBattaglia) attese su \(prima.tutte) senza una battaglia: il sistema non ritrova il difetto")
+        XCTAssertLessThan(nelGioco.senzaBattaglia * 2, nelGioco.tutte,
+                          "\(nelGioco.senzaBattaglia) attese su \(nelGioco.tutte) senza una battaglia: il difetto è tornato")
         // Chi entra invece di aspettare una decisione la ottiene: è ciò che distingue il difetto dalla mappa.
         var chiEntra = try profilo("attendista")
         XCTAssertTrue(chiEntra.forza(.entra, "true"))

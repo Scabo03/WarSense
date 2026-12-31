@@ -204,7 +204,9 @@ def misure(anni, territorio=None):
         sum(1 for a in anni if not any(not f.get("senza_difesa") for f in fronti_dell_anno(a))), len(anni))
     # Come finiscono le campagne.
     vinte = conta(campagne, vincitore=GIOCATORE)
-    richiami = conta(campagne, "richiamo")
+    # Il richiamo è del giocatore, che si ritira, oppure — dall'incarico 40 — del governo avversario che ritira un
+    # contrattacco battuto: quello è un fronte vinto da chi difende, e sta fra le vinte.
+    richiami = conta(campagne, "richiamo", AVVERSARIO)
     perse = conta(campagne, vincitore=AVVERSARIO) - richiami
     m["campagne_vinte_pct"] = quota(vinte, len(campagne))
     m["campagne_perse_pct"] = quota(perse, len(campagne))
@@ -213,12 +215,15 @@ def misure(anni, territorio=None):
     m["campagne_ferme"] = conta(campagne, "ferma")
     m["vinte_per_presa_pct"] = quota(conta(campagne, "presa", GIOCATORE), len(campagne))
     m["vinte_per_annientamento_pct"] = quota(conta(campagne, "annientamento", GIOCATORE), len(campagne))
+    m["vinte_per_ritirata_avversaria_pct"] = quota(conta(campagne, "richiamo", GIOCATORE), len(campagne))
     m["perse_per_presa_pct"] = quota(conta(campagne, "presa", AVVERSARIO), len(campagne))
     m["perse_per_annientamento_pct"] = quota(conta(campagne, "annientamento", AVVERSARIO), len(campagne))
     # Quanto durano.
     m["giornate_mediana"] = mediana([durata(f) for f in veri])
     m["giornate_mediana_delle_decise"] = mediana([durata(f) for f in veri
-                                                  if f["campagna"]["conclusione"] in ("presa", "annientamento")])
+                                                  if f["campagna"]["conclusione"] in ("presa", "annientamento")
+                                                  or (f["campagna"]["conclusione"] == "richiamo"
+                                                      and f["campagna"].get("vincitore") == GIOCATORE)])
     # Le battaglie.
     m["battaglie_per_anno"] = media([battaglie_dell_anno(a) for a in anni])
     m["anni_senza_battaglie_pct"] = quota(sum(1 for a in anni if not battaglie_dell_anno(a)), len(anni))
@@ -282,6 +287,18 @@ def misure(anni, territorio=None):
     m["attese_senza_battaglia"] = len(ferme)
     m["attese_senza_battaglia_pct"] = quota(len(ferme), len(attese))
     m["attese_finite_con_l_inverno_pct"] = quota(sum(1 for c in attese if c["conclusione"] == "inverno"), len(attese))
+    # PERCHÉ LA SORTITA NON SCATTA (incarico 40): che cosa ne decide chi presidia il quartier generale avversario in
+    # ogni giornata in cui un gruppo armato del giocatore gli sta accanto (`StrategaDiFronte.EsitoDellaSortita`).
+    prefisso = "sortita_"
+    motivi = sorted({k for c in campagne for k in c["misure"] if k.startswith(prefisso)})
+    giornate_d_assedio = sum(somma(k) for k in motivi)
+    m["giornate_d_assedio"] = giornate_d_assedio
+    m["sortita_per_motivo_pct"] = {k[len(prefisso):]: quota(somma(k), giornate_d_assedio) for k in motivi}
+    # L'ANDIRIVIENI dello stratega (S37i): delle marce compiute dai gruppi armati avversari, quelle che ripetono la
+    # marcia di due marce prima, senza una battaglia in mezzo; e quelle che disfano la precedente.
+    m["marce_avversarie"] = somma("marce_avversarie")
+    m["passi_disfatti_avversari_pct"] = quota(somma("passi_disfatti_avversari"), somma("marce_avversarie"))
+    m["andirivieni_avversari_pct"] = quota(somma("andirivieni_avversari"), somma("marce_avversarie"))
     m["giornate_senza_provviste_per_campagna"] = media([c["misure"].get("giornate_senza_provviste", 0) for c in campagne])
     # Chi gioca: quanto ordina, che cosa sbaglia.
     m["ordini_per_campagna"] = media([c["misure"].get("ordini", 0) for c in campagne])
@@ -324,6 +341,14 @@ def misure(anni, territorio=None):
     # IL MONDO (progetto d'insieme §4; incarico 38): i fronti dell'anno, i territori, la guerra che finisce.
     tutti = [f for a in anni for f in fronti_dell_anno(a)]
     difese = [f for f in veri if f["attaccante"] == AVVERSARIO]
+    # IL FRONTE DI DIFESA VUOTO (S37h): fra i contrattacchi in cui chi difende ha vinto almeno una battaglia, quelli
+    # rimasti aperti fino all'inverno; e quante giornate passano, in media, dall'ultima battaglia alla conclusione.
+    respinti = [f for f in difese if any(b.get("sconfitto") == AVVERSARIO for b in f["campagna"]["battaglie"])]
+    m["difese_con_una_battaglia_vinta"] = len(respinti)
+    m["difese_vinte_e_aperte_fino_all_inverno_pct"] = quota(
+        sum(1 for f in respinti if f["campagna"]["conclusione"] == "inverno"), len(respinti))
+    m["giornate_dopo_l_ultima_battaglia_in_difesa"] = media(
+        [f["campagna"]["giornate"] - max(b["giorno"] for b in f["campagna"]["battaglie"]) for f in respinti])
     m["fronti_per_anno"] = media([len(fronti_dell_anno(a)) for a in anni])
     m["anni_con_due_fronti_pct"] = quota(sum(1 for a in anni if len(fronti_dell_anno(a)) >= 2), len(anni))
     m["giornate_di_guerra_mediana"] = mediana(
@@ -480,7 +505,8 @@ def rapporto(m, specchio=None):
     r.append("")
     r.append("Una «campagna» è un fronte dell'anno che si è combattuto: quelli che il giocatore apre e quelli in cui "
              "difende un territorio preso. Le percentuali delle campagne sono sul loro numero; quelle delle battaglie "
-             "sulle battaglie concluse. «Decise» sono le campagne finite per presa o per annientamento; le giornate di "
+             "sulle battaglie concluse. «Decise» sono le campagne finite per presa, per annientamento o perché "
+             "l'avversario ha ritirato un contrattacco battuto; «richiamo» è la ritirata del giocatore. Le giornate di "
              "una campagna vanno da quella con cui il fronte si apre a quella in cui si conclude. Le forze sono in "
              "atomi delle formazioni armate, le unità sono le formazioni armate.")
     r.append("")
@@ -540,6 +566,24 @@ def rapporto(m, specchio=None):
     r.append(f"Un'«attesa» è una campagna in cui un gruppo armato del giocatore è rimasto accanto al quartier generale "
              f"avversario, senza entrarvi, per almeno {GIORNATE_D_ATTESA} chiusure di giornata. È «senza battaglia» se "
              "finisce con l'inverno e da quando l'attesa comincia non nasce più una battaglia.")
+    r.append("")
+    r.append("## Lo stratega avversario, per profilo")
+    r.append("")
+    chiavi = sorted({k for v in p.values() for k in v["sortita_per_motivo_pct"]})
+    r.append("Che cosa decide chi presidia il quartier generale avversario in ogni giornata in cui un gruppo armato del "
+             "giocatore gli sta accanto, in per cento di quelle giornate; quante marce avversarie disfano la precedente, e "
+             "quante ripetono quella di due marce prima (l'andirivieni); e i contrattacchi in cui chi difende ha vinto "
+             "almeno una battaglia: quanti restano aperti fino all'inverno, e quante giornate passano dall'ultima "
+             "battaglia alla conclusione.")
+    r.append("")
+    r.append(tabella(
+        ["profilo", "giornate d'assedio"] + [k.replace("_", " ") + " %" for k in chiavi]
+        + ["marce avversarie", "disfano la precedente %", "andirivieni %", "difese con una battaglia vinta",
+           "aperte fino all'inverno %", "giornate dopo l'ultima battaglia"],
+        [[n, v["giornate_d_assedio"]] + [v["sortita_per_motivo_pct"].get(k, 0) for k in chiavi]
+         + [v["marce_avversarie"], v["passi_disfatti_avversari_pct"], v["andirivieni_avversari_pct"],
+            v["difese_con_una_battaglia_vinta"], v["difese_vinte_e_aperte_fino_all_inverno_pct"],
+            v["giornate_dopo_l_ultima_battaglia_in_difesa"]] for n, v in p.items()]))
     r.append("")
     r.append("## I due regni dopo l'ultimo anno, per profilo")
     r.append("")

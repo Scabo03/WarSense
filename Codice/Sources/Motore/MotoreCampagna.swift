@@ -1158,6 +1158,8 @@ public struct MotoreCampagna: Sendable {
             eventi.append(contentsOf: risolviFineGiornata(&stato))
             // Preso l'ultimo quartier generale la campagna è conclusa (01 §5.18.3.4): nulla più si apre.
             if stato.conclusione != nil { break }
+            // Il contrattacco battuto si ritira (incarico 40): il governo avversario richiama ciò che ne resta.
+            if let richiamo = richiamaLAvversarioSeServe(&stato) { eventi.append(richiamo); break }
             stato.giorno += 1
             // L'INVERNO (01 §5.9, incarico 30): chiusa l'ultima giornata operativa dell'anno la
             // giornata nuova NON si apre — d'inverno non si conduce campagna. Il giorno oltre
@@ -1619,6 +1621,7 @@ public struct MotoreCampagna: Sendable {
                 stato.gruppi[id]!.marcia = nil
                 stato.gruppi[id]!.ordineImboscata = false
                 stato.gruppi[id]!.azioneSpesa = true
+                stato.gruppi[id]!.ultimoPasso = nil
             }
         }
         stato.battaglieInSospeso.removeAll { $0.identificatore == esito.identificatore }
@@ -1784,6 +1787,11 @@ public struct MotoreCampagna: Sendable {
                     eventi.append(.marciaCompiuta(gruppo: id, nome: nome, da: partenza, a: arrivo))
                 } else {
                     arriviAvversari.append((partenza, arrivo, gruppo.categoria.eArmata))
+                    // L'ultimo passo, per lo stratega (incarico 40): dove il gruppo stava, e se ora vi è tornato.
+                    if stato.quartaEdizione, gruppo.categoria.eArmata {
+                        stato.gruppi[id]!.ultimoPasso = Gruppo.UltimoPasso(
+                            lasciata: partenza, giorno: stato.giorno, ripensamento: gruppo.ultimoPasso?.lasciata == arrivo)
+                    }
                 }
             } else {
                 stato.gruppi[id]!.marcia = marcia
@@ -1810,6 +1818,8 @@ public struct MotoreCampagna: Sendable {
         // conoscenza già mostra. La formazione che il giocatore NON vedeva partire resta un avvistamento, com'era;
         // così la ricognizione e le formazioni non armate, il cui muoversi non dice nulla dell'ufficiale.
         let ufficiale = diceLeMosse ? ufficialeDelFronte(stato)?.identificatore : nil
+        let mappa = stato.mappa
+        let riguardaChiOsserva: ((Cella) -> Bool)? = stato.quartaEdizione ? { mappa.nellaMeta(di: .giocatore, $0) } : nil
         for mossa in arriviAvversari {
             let inVista = osservata(mossa.a, da: .giocatore, stato: stato)
             guard diceLeMosse, mossa.armata, vistePrima.contains(mossa.da) else {
@@ -1827,7 +1837,7 @@ public struct MotoreCampagna: Sendable {
             guard let senso = SensoDellaMossa.di(da: mossa.da, a: inVista ? mossa.a : nil,
                                                  proprio: stato.mappa.quartierGenerale(di: .avversario),
                                                  altrui: stato.mappa.quartierGenerale(di: .giocatore),
-                                                 griglia: stato.griglia) else {
+                                                 griglia: stato.griglia, riguardaChiOsserva: riguardaChiOsserva) else {
                 // Una mossa senza un senso da dire resta l'avvistamento di sempre.
                 eventi.append(.formazioneAvversariaAvvistata(casella: mossa.a))
                 annota(.formazioneAvversariaAvvistata(casella: mossa.a), in: &stato)

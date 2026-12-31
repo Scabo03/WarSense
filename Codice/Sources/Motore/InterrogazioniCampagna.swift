@@ -115,6 +115,12 @@ public struct VistaCampagna: Sendable {
                rifornimento.siDichiaraSullOccupante {
                 voci.append(.rifornimento(rifornimento))
             }
+            // La COMPOSIZIONE della propria formazione subito dopo di lei, e prima di chiunque altro stia nella
+            // casella (02 §3.8.1, versione 2.18; incarico 40): detta in coda alla formazione avversaria — «tuo
+            // Falco, formazione avversaria, in sosta di rifornimento, composta da 9 atomi…» — si prendeva per la
+            // sua (S37j). Riguarda solo le proprie truppe: dell'avversario non si dichiara il volume (02 §6.4.1).
+            // Resta un dettaglio, e il livello sintetico la tace.
+            voci.append(.composizionePropria(gruppo.composizione))
         }
         // La formazione avversaria si mostra SOLO dove la conoscenza del giocatore è
         // confermato, cioè dove una sua formazione la osserva (01 §5.6.11, §5.11.1): è
@@ -133,14 +139,6 @@ public struct VistaCampagna: Sendable {
                let rifornimento = motore.statoDiRifornimento(di: avversario, stato: stato), rifornimento.eDiPrivazione {
                 voci.append(.rifornimento(rifornimento))
             }
-        }
-        // La COMPOSIZIONE della propria formazione va DOPO tutte le voci di testa —
-        // la categoria propria e quella avversaria comprese (02 §3.8.1): è un dettaglio
-        // non nascosto ma di bassa priorità, e i tagli di verbosità la lasciano cadere per
-        // prima dalla coda. Riguarda solo le proprie truppe; dell'avversario non si dichiara
-        // il volume (02 §6.4.1), sicché nessuna composizione ne accompagna la categoria.
-        if let gruppo = occupanteProprio {
-            voci.append(.composizionePropria(gruppo.composizione))
         }
         if let parte = quartierGeneraleSu(casella) {
             voci.append(.quartierGenerale(parte))

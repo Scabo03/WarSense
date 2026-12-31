@@ -568,8 +568,11 @@ public struct SondaInvariantiRegno: Sendable {
                     v.append(.esitoIncoerente)
                 }
             case .richiamo:
-                // Il richiamo è del giocatore e conta come perduto (01 §5.18.2).
-                if esito.vincitore != .avversario || !(1...giornateOperative).contains(esito.giornate) {
+                // Il richiamo è di chi si ritira, e conta come perduto (01 §5.18.2): del giocatore, oppure — sul solo
+                // fronte che ha aperto lui — del governo avversario (incarico 40).
+                let contrattacco = prima.frontiDellAnno.contains { $0.territorio == esito.fronte && $0.attaccante == .avversario }
+                let chiPuoVincere: Set<Parte?> = contrattacco ? [.avversario, .giocatore] : [.avversario]
+                if !chiPuoVincere.contains(esito.vincitore) || !(1...giornateOperative).contains(esito.giornate) {
                     v.append(.esitoIncoerente)
                 }
             }

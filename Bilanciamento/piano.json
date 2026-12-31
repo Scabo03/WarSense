@@ -841,6 +841,34 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "come_si_difende",
+   "profili": [
+    "metodico",
+    "principiante"
+   ],
+   "semi": 100,
+   "rami": [
+    {
+     "identificatore": "va_al_campo",
+     "forzature": [
+      {
+       "punto": "condotta_in_difesa",
+       "valore": "aggira"
+      }
+     ]
+    },
+    {
+     "identificatore": "resta",
+     "forzature": [
+      {
+       "punto": "condotta_in_difesa",
+       "valore": "difende"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

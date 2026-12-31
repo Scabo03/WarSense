@@ -29,15 +29,16 @@
  },
  {
   "identificatore": "chi_aspetta_non_combatte_mai",
-  "stato": "presente",
-  "descrizione": "Il giocatore che arriva accanto al quartier generale avversario e aspetta non combatte più: il presidio non esce, e la campagna finisce con l'inverno (S32c). La grandezza: di tutte le attese — le campagne in cui un gruppo armato resta accanto al quartier generale avversario per almeno trenta chiusure di giornata — quante finiscono con l'inverno senza una battaglia da quando l'attesa comincia. È ancora il gioco di oggi. Lo stratega di fronte dell'incarico 37 non l'ha tolto, e per scelta: ogni uscita del presidio regalava il quartier generale (178 prese senza battaglia sul guado con la sortita accesa). Lo toglie il cantiere 3 del progetto d'insieme, che dà un costo all'attesa.",
+  "stato": "corretto",
+  "descrizione": "Il giocatore che arriva accanto al quartier generale avversario e aspetta non combatte più: il presidio non esce, e la campagna finisce con l'inverno (S32c). La grandezza: di tutte le attese — le campagne in cui un gruppo armato resta accanto al quartier generale avversario per almeno trenta chiusure di giornata — quante finiscono con l'inverno senza una battaglia da quando l'attesa comincia. Corretto nell'incarico 40 (RDA-230), dopo che i viveri dell'incarico 39 l'avevano dimezzato: la sortita non scattava perché l'altro gruppo di chi assedia era sazio, o perché nella casella dell'assediante stava una formazione non armata della parte che doveva uscire. La variante di laboratorio fa nascere le campagne con la prima edizione delle regole.",
   "profili": [
    "attendista"
   ],
   "anni": 10,
   "semi": 100,
   "grandezza": "attese_senza_battaglia_pct",
-  "soglia": 50
+  "soglia": 50,
+  "variante": "regole_di_prima"
  },
  {
   "identificatore": "ordini_per_dodici_giornate",
@@ -64,5 +65,32 @@
   "variante": "reclute_che_non_aprono",
   "grandezza": "anni_senza_fronti_pct",
   "soglia": 5
+ },
+ {
+  "identificatore": "lo_stratega_va_avanti_e_indietro",
+  "stato": "corretto",
+  "descrizione": "Una formazione avversaria faceva un passo avanti e uno indietro, a ogni giornata e fino all'inverno, e il gioco lo annunciava ogni volta (S37i; partita di attesa dell'incarico 39). Alla build 39 il 42 % delle marce avversarie contro l'attendista disfaceva la precedente. Corretto nell'incarico 40 (RDA-231): chi non può avanzare verso il bersaglio lo tiene d'occhio invece di passare all'offensiva, chi non combatte lascia la casella in cui è entrato l'assediante, e chi è già tornato sui suoi passi non li ripete. La variante fa nascere i fronti con la terza edizione delle regole, dove l'ultimo passo non si ricorda: rimette soltanto l'ultima delle tre cause.",
+  "profili": [
+   "metodico",
+   "manovriero"
+  ],
+  "anni": 10,
+  "semi": 100,
+  "variante": "regole_della_build_39",
+  "grandezza": "andirivieni_avversari_pct",
+  "soglia": 2
+ },
+ {
+  "identificatore": "il_fronte_di_difesa_vuoto",
+  "stato": "corretto",
+  "descrizione": "Respinto un contrattacco, a chi difende restando attorno al proprio quartier generale il fronte restava aperto fino all'inverno senza che accadesse più nulla: all'avversario restava la sola guardia del campo, che non attacca (S37h; settanta giornate vuote nella partita dell'incarico 39). Corretto nell'incarico 40 (RDA-232): il governo avversario richiama il contrattacco battuto, e il fronte è di chi ha difeso. La variante fa nascere i fronti con la terza edizione delle regole.",
+  "profili": [
+   "difende_fermo"
+  ],
+  "anni": 10,
+  "semi": 100,
+  "variante": "regole_della_build_39",
+  "grandezza": "difese_vinte_e_aperte_fino_all_inverno_pct",
+  "soglia": 20
  }
 ]

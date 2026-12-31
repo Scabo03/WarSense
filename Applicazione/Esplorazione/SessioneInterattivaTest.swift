@@ -517,6 +517,11 @@ final class SessioneInterattivaTest: XCTestCase {
     /// battaglia dichiarava coperti le tessere e «Fine del turno» — dalle celle della griglia scorse sotto di
     /// loro, e dalla barra di scorrimento che il sistema espone sopra i comandi —, sicché il tester non
     /// riusciva più a chiudere un turno. Un centro fuori dalla finestra si dichiara «fuori dalla finestra».
+    ///
+    /// La fascia in alto in cui il sistema prende i tocchi: il margine sicuro dell'iPhone Air (la mappa a riposo
+    /// comincia dodici punti sotto) e quello dell'iPad.
+    private static var fasciaDellaBarraDiStato: CGFloat { UIDevice.current.userInterfaceIdiom == .phone ? 68 : 32 }
+
     private func chiLoCopre(_ c: [String: Any]) -> String? {
         guard let radice = try? app.snapshot() else { return nil }
         let tipo = c["tipo"] as? String
@@ -549,6 +554,13 @@ final class SessioneInterattivaTest: XCTestCase {
         guard let b = bersaglio else { return nil }
         let punto = CGPoint(x: b.frame.midX, y: b.frame.midY)
         if let f = finestra, f.width > 0, !f.contains(punto) { return "fuori dalla finestra" }
+        // SOTTO LA BARRA DI STATO (incarico 40; S37k). Ciò che scorre comincia sotto la fascia della barra di stato:
+        // una casella scorsa in alto ha il centro in quella fascia, dove non c'è un pulsante che la copra e dove il
+        // doppio tocco, preso dal sistema, fa tornare la mappa in cima («page 1 of 2») invece di aprire il pannello.
+        // È accaduto quattordici volte nella partita di attesa dell'incarico 39, sempre sulla seconda riga della
+        // mappa di dieci righe dell'iPhone. Chi usa VoiceOver non ci cade: attiva ciò che ha il fuoco, dovunque
+        // tocchi, e il fuoco ha già portato la casella in vista.
+        if let f = finestra, f.width > 0, punto.y < f.minY + Self.fasciaDellaBarraDiStato { return "la barra di stato" }
         var chi: String?
         var passato = false  // vero da quando la visita ha lasciato il bersaglio e ciò che contiene
         func guarda(_ n: XCUIElementSnapshot) {

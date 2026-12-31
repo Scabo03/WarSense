@@ -30,8 +30,11 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
 
     /// L'edizione con cui nascono le campagne di oggi. La terza (incarico 39): i viveri oltre la portata della
     /// catena, la privazione che pesa in battaglia, chi si divide o si riunisce porta con sé la fame, e le
-    /// mosse dell'ufficiale dette col loro senso.
-    public static let edizioneCorrente = 3
+    /// mosse dell'ufficiale dette col loro senso. La quarta (incarico 40): il governo avversario richiama
+    /// l'esercito che ha contrattaccato ed è stato battuto, lo stratega ricorda l'ultimo passo dei suoi gruppi e
+    /// non ripensa due volte, le mosse dell'ufficiale dicono il verso soltanto quando riguarda chi ascolta, e le
+    /// scorte comprate in patria allungano l'autonomia.
+    public static let edizioneCorrente = 4
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
                 attaccante: Parte? = nil) {
@@ -51,6 +54,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// logora — i giorni di viveri, l'effetto delle provviste in battaglia (progetto d'insieme §6.3, §7.6) — e
     /// le mosse dell'ufficiale dette col loro senso (§5.4). Una campagna nata prima prosegue con le sue (00 §15).
     public var terzaEdizione: Bool { (edizione ?? 1) >= 3 }
+
+    /// Vero se la campagna è nata con le regole della QUARTA edizione, o successive (incarico 40).
+    public var quartaEdizione: Bool { (edizione ?? 1) >= 4 }
 }
 
 /// La definizione dichiarativa di una campagna: da qui nasce lo stato iniziale.

@@ -76,8 +76,9 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         // più la notizia d'inverno, col livello che non dichiara le formazioni e con quello che le dichiara
         // (incarico 33), più gli uomini rientrati, accolti da una formazione o rimasti una formazione a sé
         // (incarico 34), più i cinque del mondo: il territorio preso, quello perduto, quello preso senza difesa,
-        // il fronte che l'avversario apre e il regno avversario vinto (incarico 38).
-        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 26)
+        // il fronte che l'avversario apre e il regno avversario vinto (incarico 38), più il fronte vinto perché il
+        // governo avversario ha richiamato il suo contrattacco (incarico 40).
+        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 27)
         var frasi = Set<String>()
         for fatto in FattoDiPatria.casiDiRiferimento {
             for stagione in Stagione.allCases {

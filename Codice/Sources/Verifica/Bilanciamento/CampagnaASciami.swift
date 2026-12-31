@@ -100,6 +100,20 @@ struct CampagnaASciami: Sendable {
                                 arriviAvversari: scenario.arriviAvversari)
     }
 
+    /// Lo stesso fronte, nato con un'edizione precedente delle regole (`Variante.regoleDellaBuild39`). Una campagna
+    /// senza edizione, o nata con una ancora più vecchia, resta com'è.
+    static func conEdizione(_ edizione: Int, _ scenario: ScenarioCampagna) -> ScenarioCampagna {
+        guard let regole = scenario.regole, (regole.edizione ?? 1) > edizione else { return scenario }
+        return ScenarioCampagna(mappa: scenario.mappa, gruppiGiocatore: scenario.gruppiGiocatore,
+                                gruppiAvversario: scenario.gruppiAvversario, forzeNemiche: scenario.forzeNemiche,
+                                struttureDiRifornimento: scenario.struttureDiRifornimento,
+                                calendario: scenario.calendario, nomiRiservati: scenario.nomiRiservati,
+                                arrivi: scenario.arrivi,
+                                regole: RegoleDiCampagna(giornatePerLaPresa: regole.giornatePerLaPresa, edizione: edizione,
+                                                         ufficiale: regole.ufficiale, attaccante: regole.attaccante),
+                                fortezze: scenario.fortezze, arriviAvversari: scenario.arriviAvversari)
+    }
+
     enum FormazioneArmata { static let categoria = "armato" }
 
     // MARK: - La partita
@@ -157,6 +171,11 @@ struct CampagnaASciami: Sendable {
         private var giornoDeiRicordi: Int
         private var giornoDelRichiamoImpedito = Int.min
         private var giornoDelleMarce = Int.min
+        /// Dove ciascun gruppo armato avversario era prima della sua ultima marcia compiuta (incarico 40).
+        private var primaDellUltimaMarcia: [IdGruppo: Cella] = [:]
+        private var haDisfattoIlPasso = Set<IdGruppo>()
+        private var posizioniAvversarie: [IdGruppo: Cella] = [:]
+        private var giornoDellaSortita = Int.min
 
         init(_ gioco: CampagnaASciami, scenario: ScenarioCampagna, profilo: Profilo, sorte: Sorte, anno: Int,
              limiteGiornate: Int, conTraccia: Bool = false) throws {
@@ -173,6 +192,7 @@ struct CampagnaASciami: Sendable {
             precedente = stato
             giornoDelControllo = stato.giorno
             giornoDeiRicordi = stato.giorno
+            posizioniAvversarie = Self.armateAvversarie(stato)
             if conTraccia {
                 traccia.append((["apertura", scenario.mappa] + stato.gruppiOrdinati.map(CampagnaASciami.descritto)).joined(separator: "|"))
             }
@@ -212,11 +232,53 @@ struct CampagnaASciami: Sendable {
             violazioni.formUnion(viste.map(SondaInvariantiCampagna.codice(di:)))
         }
 
+        private static func armateAvversarie(_ stato: StatoCampagna) -> [IdGruppo: Cella] {
+            Dictionary(uniqueKeysWithValues: stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }.map { ($0.id, $0.posizione) })
+        }
+
+        /// I PASSI DISFATTI (S37i): una marcia che riporta un gruppo avversario nella casella che aveva lasciato con
+        /// la precedente. Una battaglia, che lo sposta per forza, fa ricominciare il conto; il ritorno sul proprio
+        /// quartier generale è un compito, non un ripensamento.
+        private mutating func contaIPassiDisfatti(dopoUnaBattaglia: Bool) {
+            let ora = Self.armateAvversarie(stato)
+            if dopoUnaBattaglia {
+                primaDellUltimaMarcia = [:]; haDisfattoIlPasso = []
+                posizioniAvversarie = ora
+                return
+            }
+            for (id, casella) in ora {
+                guard let prima = posizioniAvversarie[id], prima != casella else { continue }
+                conta(MisureDellaCampagna.marceAvversarie)
+                if primaDellUltimaMarcia[id] == casella {
+                    if casella != suo { conta(MisureDellaCampagna.passiDisfattiAvversari) }
+                    if !haDisfattoIlPasso.insert(id).inserted { conta(MisureDellaCampagna.andirivieniAvversari) }
+                } else {
+                    haDisfattoIlPasso.remove(id)
+                }
+                primaDellUltimaMarcia[id] = prima
+            }
+            posizioniAvversarie = ora
+        }
+
+        /// Che cosa decide della sortita chi presidia, in una giornata d'attesa: una volta per giornata, quando il
+        /// giocatore ha dato i suoi ordini e l'avversario sta per muovere.
+        private mutating func osservaLaSortita() {
+            guard giornoDellaSortita != stato.giorno else { return }
+            let mie = stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata }
+            guard mie.contains(where: { stato.griglia.distanza($0.posizione, suo) == 1 }),
+                  !mie.contains(where: { $0.posizione == suo }) else { return }
+            giornoDellaSortita = stato.giorno
+            let vista = gioco.motore.vistaAvversario(stato: stato)
+            guard let stratega = vista.stratega else { return }
+            conta(MisureDellaCampagna.sortita + StrategaDiFronte().esitoDellaSortita(vista: vista, stratega: stratega).rawValue)
+        }
+
         /// Ciò che si misura a ogni passo, dagli eventi che il Motore ne ha dato.
         private mutating func osserva(_ eventi: [EventoCampagna]) {
             for battaglia in stato.battaglieInSospeso where cercate[battaglia.identificatore] == nil {
                 cercate[battaglia.identificatore] = MisuraFrequenzaBattaglie.cercata(battaglia, eventi: eventi)
             }
+            contaIPassiDisfatti(dopoUnaBattaglia: eventi.contains { if case .battagliaConclusa = $0 { return true }; return false })
             var chiusa = false
             for evento in eventi {
                 switch evento {
@@ -454,6 +516,7 @@ struct CampagnaASciami: Sendable {
                   stato.conclusione == nil, !stato.eBloccato, !stato.gruppiInAttesa(di: .avversario).isEmpty,
                   stato.giorno == giornoDelTurno || !stato.gruppi(di: .giocatore).isEmpty {
                 passiAvversario += 1
+                osservaLaSortita()
                 if passiAvversario > CampagnaASciami.tettoPassiAvversario {
                     motivoFerma = ["avversario_oltre_il_tetto", String(stato.giorno)].joined(separator: ":"); return .finita
                 }
@@ -467,7 +530,7 @@ struct CampagnaASciami: Sendable {
                     }
                     comando = restare
                 }
-                annota(CampagnaASciami.descritto(comando, stato))
+                if conTraccia { annota(CampagnaASciami.descritto(comando, stato), gioco.compito(di: comando.gruppo, stato: stato)) }
                 let applicato = motore.applica(comando, parte: .avversario, stato: stato)
                 stato = applicato.0
                 sorveglia()
@@ -507,6 +570,13 @@ struct CampagnaASciami: Sendable {
             }
             return Giocata(stato: stato, campagna: campagna, violazioni: violazioni, traccia: traccia)
         }
+    }
+
+    /// Il compito che lo stratega dà a quel gruppo, per la traccia; vuoto dove non decide lo stratega.
+    func compito(di id: IdGruppo, stato: StatoCampagna) -> String {
+        let vista = motore.vistaAvversario(stato: stato)
+        guard let stratega = vista.stratega, let gruppo = stato.gruppi[id] else { return String() }
+        return StrategaDiFronte().compito(per: gruppo, vista: vista, stratega: stratega)?.rawValue ?? String()
     }
 
     static let ferma = "ferma"

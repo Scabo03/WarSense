@@ -3,7 +3,8 @@ import Dati
 
 // LA PRESA DEL QUARTIER GENERALE E IL RICHIAMO DELL'ESERCITO (01 §5.18.2, §5.18.3; incarico 32): le due
 // vie con cui una campagna si conclude che i documenti nominavano e che mancavano. Le regole valgono
-// identiche per le due parti; il richiamo è del solo giocatore, perché la campagna è sua.
+// identiche per le due parti; il richiamo era del solo giocatore, perché la campagna era sua, e
+// dall'incarico 40 è anche del governo avversario, sul fronte che ha aperto lui.
 
 /// Una FORTEZZA, che vale come secondo quartier generale di chi la possiede (01 §5.14.3, §5.14.3.2). Le
 /// opere non esistono ancora nel gioco: è un dato dello scenario, il minimo perché la regola dei due
@@ -202,11 +203,13 @@ extension MotoreCampagna {
     /// stessa casella di un gruppo avversario, di qualunque categoria, oppure in una battaglia in sospeso
     /// (decisione del titolare del 24 novembre 2026). Le formazioni di ricognizione non sono soggette al
     /// taglio (5.15). L'ordine è fisso: i gruppi si guardano in ordine di lettura.
-    public func impedimentoDelRichiamo(_ stato: StatoCampagna) -> ImpedimentoDelRichiamo? {
+    ///
+    /// Vale per le due parti (incarico 40): `parte` è quella che richiama, il giocatore quando non si dice.
+    public func impedimentoDelRichiamo(_ stato: StatoCampagna, di parte: Parte = .giocatore) -> ImpedimentoDelRichiamo? {
         guard stato.calendario != nil else { return .senzaPatria }
         guard stato.conclusione == nil else { return .campagnaConclusa }
         if let battaglia = stato.battaglieInSospeso.first { return .battagliaInSospeso(casella: battaglia.casella) }
-        let miei = stato.gruppi(di: .giocatore)
+        let miei = stato.gruppi(di: parte)
             .sorted { $0.posizione == $1.posizione ? $0.id < $1.id : $0.posizione < $1.posizione }
         // La geometria è una, a qualunque profondità (`nemicoAlleSpalle`): dentro la portata della catena è il
         // taglio dei rifornimenti; oltre, dove un gruppo vive dei suoi viveri, è il nemico alle spalle.
@@ -215,7 +218,7 @@ extension MotoreCampagna {
                 ? .nemicoAlleSpalle(gruppo: gruppo.nome, casella: gruppo.posizione)
                 : .rifornimentoTagliato(gruppo: gruppo.nome, casella: gruppo.posizione)
         }
-        for gruppo in miei where stato.occupante(di: gruppo.posizione, parte: .avversario) != nil {
+        for gruppo in miei where stato.occupante(di: gruppo.posizione, parte: parte.avversaria) != nil {
             return .aContatto(gruppo: gruppo.nome, casella: gruppo.posizione)
         }
         return nil
@@ -226,6 +229,24 @@ extension MotoreCampagna {
     public func richiama(_ stato: inout StatoCampagna) -> [EventoCampagna] {
         precondition(impedimentoDelRichiamo(stato) == nil, "richiamo.impedito")
         return [Self.concludi(&stato, modo: .richiamo, vincitore: .avversario, giorno: stato.giorno)]
+    }
+
+    /// IL RICHIAMO DELL'AVVERSARIO (progetto d'insieme §5.2; incarico 40; chiude S37h). Il governo che ha aperto un
+    /// contrattacco ed è stato battuto non lascia sul fronte la sola guardia del campo fino all'inverno: ne
+    /// richiama l'esercito, con la regola del richiamo che ha anche il giocatore (01 §5.18.2) — gli stessi
+    /// impedimenti, la stessa conclusione —, e il fronte è di chi ha difeso. Accade alla chiusura della giornata,
+    /// quando all'avversario resta UN gruppo armato, nessun altro ne è atteso dalla patria, e su quel fronte ha
+    /// perduto almeno una battaglia: il corpo che attaccava non c'è più, e la guardia non attacca (§5.3). Nullo se
+    /// non accade, e sempre nelle campagne nate prima della quarta edizione.
+    func richiamaLAvversarioSeServe(_ stato: inout StatoCampagna) -> EventoCampagna? {
+        guard stato.quartaEdizione, stato.attaccante == .avversario, stato.gruppiArmati(di: .avversario) == 1,
+              !(stato.arriviInAttesa ?? []).contains(where: { $0.diChi == .avversario && $0.categoria.eArmata }),
+              stato.registro.contains(where: {
+                  if case .battagliaConclusa(_, giocatoreSconfitto: false) = $0.fatto { return true }
+                  return false
+              }),
+              impedimentoDelRichiamo(stato, di: .avversario) == nil else { return nil }
+        return Self.concludi(&stato, modo: .richiamo, vincitore: .giocatore, giorno: stato.giorno)
     }
 
     // MARK: - Le strade in giornate

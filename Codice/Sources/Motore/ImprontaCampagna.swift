@@ -75,6 +75,12 @@ extension Gruppo: CodificabileCanonico {
         // I viveri (incarico 39): omessi quando il gruppo è rifornito — sempre, nelle campagne nate prima della
         // terza edizione —, così che gli stati scritti prima diano la stessa impronta al byte.
         if let viveri { c.testo("viveri"); c.intero(Int64(viveri)) }
+        // L'ultimo passo (incarico 40): omesso quando manca — sempre, nelle campagne nate prima della quarta
+        // edizione, e per i gruppi del giocatore.
+        if let ultimoPasso {
+            c.testo("ultimo_passo"); ultimoPasso.lasciata.codifica(in: &c)
+            c.intero(Int64(ultimoPasso.giorno)); c.vero(ultimoPasso.ripensamento)
+        }
     }
 }
 

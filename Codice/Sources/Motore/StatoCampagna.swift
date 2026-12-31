@@ -250,6 +250,22 @@ public struct Gruppo: Hashable, Codable, Sendable {
     /// a zero il gruppo è senza provviste (`turniSenzaProvviste`). Sempre nullo nelle campagne nate prima
     /// della terza edizione delle regole, che proseguono senza viveri (00 §15).
     public var viveri: Int?
+    /// L'ULTIMO PASSO del gruppo (incarico 40; progetto d'insieme §5.3): serve al solo stratega avversario, che
+    /// senza di esso poteva disfare ogni giorno la marcia del giorno prima (S37i). Lo portano i gruppi armati
+    /// avversari delle campagne della quarta edizione; nullo per tutti gli altri, e allora omesso dalla codifica e
+    /// dall'impronta. Una battaglia lo cancella.
+    public var ultimoPasso: UltimoPasso?
+
+    /// La casella lasciata con l'ultima marcia compiuta, la giornata in cui la marcia si è compiuta, e se quella
+    /// marcia aveva riportato il gruppo dove stava prima della precedente: un RIPENSAMENTO.
+    public struct UltimoPasso: Hashable, Codable, Sendable {
+        public let lasciata: Cella
+        public let giorno: Int
+        public let ripensamento: Bool
+        public init(lasciata: Cella, giorno: Int, ripensamento: Bool) {
+            self.lasciata = lasciata; self.giorno = giorno; self.ripensamento = ripensamento
+        }
+    }
 
     public init(id: IdGruppo, parte: Parte, nome: IdentificatoreDati,
                 posizione: Cella, composizione: [Reparto],
@@ -1267,6 +1283,8 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     public var secondaEdizione: Bool { regole?.secondaEdizione == true }
     /// Vero se la campagna è nata con le regole della terza edizione, o successive (incarico 39).
     public var terzaEdizione: Bool { regole?.terzaEdizione == true }
+    /// Vero se la campagna è nata con le regole della quarta edizione, o successive (incarico 40).
+    public var quartaEdizione: Bool { regole?.quartaEdizione == true }
 
     /// Quanti gruppi ARMATI ha una parte sul fronte: senza, non può più combattere (RDA-164).
     public func gruppiArmati(di parte: Parte) -> Int {

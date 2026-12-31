@@ -1195,6 +1195,13 @@ public struct SondaInvariantiCampagna: Sendable {
         if arrivo == suo { return .tornaAlQuartierGenerale }
         if partenza == suo { return .esceDalQuartierGenerale }
         let scarto = stato.griglia.distanza(arrivo, mio) - stato.griglia.distanza(partenza, mio)
+        // Dalla quarta edizione (incarico 40) il verso si dice soltanto quando riguarda chi gioca: chi si avvicina
+        // entrando o avanzando nella sua metà della mappa — le righe più vicine al suo quartier generale —, chi si
+        // allontana uscendone o arretrandovi. Le altre si muovono, e basta.
+        if (stato.regole?.edizione ?? 1) >= 4, scarto != 0 {
+            let riga = (scarto < 0 ? arrivo : partenza).riga
+            if abs(riga - mio.riga) >= abs(riga - suo.riga) { return .siMuove }
+        }
         // A distanza pari la mossa non ha un senso, e il registro non può darne uno.
         return scarto < 0 ? .marciaSulQuartierGenerale : (scarto > 0 ? .siAllontana : nil)
     }

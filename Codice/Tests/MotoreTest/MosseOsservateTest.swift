@@ -120,7 +120,31 @@ final class MosseOsservateTest: XCTestCase {
         }
         // Ogni senso ha la sua chiave, e chi esce dal quartier generale ne ha due.
         XCTAssertEqual(MossaOsservata.casiDiRiferimento.filter { $0.ufficiale == nil }.map(\.chiave),
-                       ["torna", "esce", "marcia_sul_tuo", "si_allontana", "esce_di_vista", "lascia_la_vista"])
+                       ["torna", "esce", "marcia_sul_tuo", "si_allontana", "si_muove", "esce_di_vista", "lascia_la_vista"])
+    }
+
+    /// Dalla quarta edizione delle regole (incarico 40; S37i) il verso si dice soltanto quando riguarda chi osserva:
+    /// chi si avvicina entrando o avanzando nella sua metà della mappa marcia sul suo quartier generale, chi ne esce
+    /// o vi arretra se ne allontana; nella metà di chi muove, «si muove». Uscire dal proprio quartier generale e
+    /// tornarvi restano ciò che sono.
+    func test_incarico_40_il_verso_si_dice_soltanto_nella_meta_di_chi_osserva() throws {
+        let stato = try crea([armato(8, 5)], [armato(1, 4)])
+        let griglia = stato.griglia
+        func senso(_ da: Cella, _ a: Cella?) -> SensoDellaMossa? {
+            SensoDellaMossa.di(da: da, a: a, proprio: suo, altrui: mio, griglia: griglia,
+                               riguardaChiOsserva: { stato.mappa.nellaMeta(di: .giocatore, $0) })
+        }
+        func casella(_ riga: Int) -> Cella { Cella(riga: riga, colonna: 5) }
+        XCTAssertEqual(senso(casella(2), casella(3)), .siMuove)
+        XCTAssertEqual(senso(casella(3), casella(2)), .siMuove)
+        XCTAssertEqual(senso(casella(3), casella(4)), .siMuove)
+        XCTAssertEqual(senso(casella(4), casella(5)), .marciaSulQuartierGenerale, "entra nella metà di chi osserva")
+        XCTAssertEqual(senso(casella(5), casella(6)), .marciaSulQuartierGenerale)
+        XCTAssertEqual(senso(casella(6), casella(5)), .siAllontana)
+        XCTAssertEqual(senso(casella(5), casella(4)), .siAllontana, "esce dalla metà di chi osserva")
+        XCTAssertEqual(senso(suo, Cella(riga: 2, colonna: 4)), .esceDalQuartierGenerale)
+        XCTAssertEqual(senso(Cella(riga: 2, colonna: 4), suo), .tornaAlQuartierGenerale)
+        XCTAssertEqual(senso(casella(3), nil), .lasciaLaVista)
     }
 
     // MARK: - Ciò che il giocatore vede muoversi

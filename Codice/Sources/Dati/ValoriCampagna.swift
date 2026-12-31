@@ -395,14 +395,19 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
         /// costare l'attesa a chi assedia lontano dai propri rifornimenti. Assente nei valori scritti prima:
         /// allora non esce.
         public let sortitaControChiESenzaProvviste: Bool?
+        /// Quante minacce SAZIE entro la soglia di difesa tollera chi presidia quando esce contro un assediante
+        /// senza provviste (incarico 40): mentre è fuori una di loro può entrare nel quartier generale, e al
+        /// ritorno la si deve scacciare entro le giornate della presa. Assente: nessuna.
+        public let minacceSazieTollerate: Int?
 
         public init(raggioSortita: Int, margineDiInferiorita: Int, prendeLOffensiva: Bool, assalta: Bool,
                     sortitaDelPresidio: Bool, riunisceAlPresidio: Bool,
-                    sortitaControChiESenzaProvviste: Bool? = nil) {
+                    sortitaControChiESenzaProvviste: Bool? = nil, minacceSazieTollerate: Int? = nil) {
             self.raggioSortita = raggioSortita; self.margineDiInferiorita = margineDiInferiorita
             self.prendeLOffensiva = prendeLOffensiva; self.assalta = assalta
             self.sortitaDelPresidio = sortitaDelPresidio; self.riunisceAlPresidio = riunisceAlPresidio
             self.sortitaControChiESenzaProvviste = sortitaControChiESenzaProvviste
+            self.minacceSazieTollerate = minacceSazieTollerate
         }
 
         enum CodingKeys: String, CodingKey {
@@ -413,6 +418,7 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
             case sortitaDelPresidio = "sortita_del_presidio"
             case riunisceAlPresidio = "riunisce_al_presidio"
             case sortitaControChiESenzaProvviste = "sortita_contro_chi_e_senza_provviste"
+            case minacceSazieTollerate = "minacce_sazie_tollerate"
         }
     }
 

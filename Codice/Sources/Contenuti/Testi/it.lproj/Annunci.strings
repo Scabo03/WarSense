@@ -199,6 +199,8 @@
 "campagna.mossa_marcia_sul_tuo.sintetico" = "Avversario verso il tuo quartier generale, in riga %1$d, casella %2$d";
 "campagna.mossa_si_allontana" = "Una formazione avversaria si allontana dal tuo quartier generale: è in riga %1$d, casella %2$d";
 "campagna.mossa_si_allontana.sintetico" = "Avversario più lontano dal tuo quartier generale, in riga %1$d, casella %2$d";
+"campagna.mossa_si_muove" = "Una formazione avversaria si muove: è in riga %1$d, casella %2$d";
+"campagna.mossa_si_muove.sintetico" = "Avversario in riga %1$d, casella %2$d";
 "campagna.mossa_esce_di_vista" = "Una formazione avversaria esce dal suo quartier generale in riga %1$d, casella %2$d: non è più in vista";
 "campagna.mossa_esce_di_vista.sintetico" = "Avversario fuori dal suo quartier generale in riga %1$d, casella %2$d, non più in vista";
 "campagna.mossa_lascia_la_vista" = "Una formazione avversaria lascia riga %1$d, casella %2$d: non è più in vista";
@@ -207,6 +209,7 @@
 "campagna.mossa_torna_ufficiale" = "%1$@ riporta una formazione al suo quartier generale, in riga %2$d, casella %3$d";
 "campagna.mossa_marcia_sul_tuo_ufficiale" = "%1$@ fa marciare una formazione sul tuo quartier generale: è in riga %2$d, casella %3$d";
 "campagna.mossa_si_allontana_ufficiale" = "%1$@ allontana una formazione dal tuo quartier generale: è in riga %2$d, casella %3$d";
+"campagna.mossa_si_muove_ufficiale" = "%1$@ muove una formazione: è in riga %2$d, casella %3$d";
 "campagna.mossa_esce_di_vista_ufficiale" = "%1$@ fa uscire una formazione dal suo quartier generale in riga %2$d, casella %3$d: non è più in vista";
 "campagna.mossa_lascia_la_vista_ufficiale" = "%1$@ muove una formazione da riga %2$d, casella %3$d: non è più in vista";
 "campagna.imboscata_scattata" = "Imboscata scattata in riga %1$d, casella %2$d";
@@ -255,12 +258,14 @@
 "registro.mossa_torna" = "Giorno %1$d: una formazione avversaria torna al suo quartier generale, in riga %2$d, casella %3$d";
 "registro.mossa_marcia_sul_tuo" = "Giorno %1$d: una formazione avversaria marcia sul tuo quartier generale, ed è in riga %2$d, casella %3$d";
 "registro.mossa_si_allontana" = "Giorno %1$d: una formazione avversaria si allontana dal tuo quartier generale, ed è in riga %2$d, casella %3$d";
+"registro.mossa_si_muove" = "Giorno %1$d: una formazione avversaria si muove, ed è in riga %2$d, casella %3$d";
 "registro.mossa_esce_di_vista" = "Giorno %1$d: una formazione avversaria esce dal suo quartier generale in riga %2$d, casella %3$d, e non è più in vista";
 "registro.mossa_lascia_la_vista" = "Giorno %1$d: una formazione avversaria lascia riga %2$d, casella %3$d, e non è più in vista";
 "registro.mossa_esce_ufficiale" = "Giorno %1$d: %2$@ fa uscire una formazione dal suo quartier generale, ed è in riga %3$d, casella %4$d";
 "registro.mossa_torna_ufficiale" = "Giorno %1$d: %2$@ riporta una formazione al suo quartier generale, in riga %3$d, casella %4$d";
 "registro.mossa_marcia_sul_tuo_ufficiale" = "Giorno %1$d: %2$@ fa marciare una formazione sul tuo quartier generale, ed è in riga %3$d, casella %4$d";
 "registro.mossa_si_allontana_ufficiale" = "Giorno %1$d: %2$@ allontana una formazione dal tuo quartier generale, ed è in riga %3$d, casella %4$d";
+"registro.mossa_si_muove_ufficiale" = "Giorno %1$d: %2$@ muove una formazione, ed è in riga %3$d, casella %4$d";
 "registro.mossa_esce_di_vista_ufficiale" = "Giorno %1$d: %2$@ fa uscire una formazione dal suo quartier generale in riga %3$d, casella %4$d, e non è più in vista";
 "registro.mossa_lascia_la_vista_ufficiale" = "Giorno %1$d: %2$@ muove una formazione da riga %3$d, casella %4$d, e non è più in vista";
 "registro.formazione_sabotata" = "Giorno %1$d: formazione avversaria sabotata in riga %2$d, casella %3$d";
@@ -820,6 +825,7 @@
    campagna che vi si conclude. Le frasi con le giornate che mancano stanno nel .stringsdict. */
 "campagna.conclusa_presa_vittoria" = "Fronte concluso: il quartier generale avversario è caduto. Hai vinto";
 "campagna.conclusa_presa_sconfitta" = "Fronte concluso: il tuo quartier generale è caduto. Hai perso";
+"campagna.conclusa_richiamo_avversario" = "Fronte concluso: l'avversario ha richiamato il suo esercito. Il fronte è tuo";
 "campagna.conclusa_richiamo" = "Fronte concluso: hai richiamato l'esercito in patria. Conta come perduto";
 "campagna.qg_proprio_liberato" = "L'avversario non occupa più il tuo quartier generale: il conteggio si azzera";
 "campagna.qg_proprio_liberato.sintetico" = "Tuo quartier generale non più occupato";
@@ -878,6 +884,7 @@
 "conclusione.inverno" = "L'inverno ha interrotto la guerra sul %@: nessun vincitore";
 "conclusione.presa_vittoria" = "Vittoria: il quartier generale avversario sul %@ è caduto";
 "conclusione.presa_sconfitta" = "Sconfitta: il tuo quartier generale sul %@ è caduto";
+"conclusione.richiamo_avversario" = "Vittoria: l'avversario ha richiamato il suo esercito dal %@";
 "conclusione.richiamo" = "Hai richiamato l'esercito dal %@: il fronte conta come perduto";
 "conclusione.battaglie" = "Battaglie vinte: %1$d. Battaglie perse: %2$d";
 "conclusione.nessun_rientro" = "Nessuna formazione rientra in patria";
@@ -894,6 +901,7 @@
 "patria.campagna_vinta" = "Vinto il %@";
 "patria.campagna_perduta" = "Perduto il %@";
 "patria.campagna_interrotta" = "Interrotto dall'inverno il %@, senza vincitore";
+"patria.campagna_ritirata_avversaria" = "Vinto il %@: l'avversario ha richiamato il suo esercito";
 "patria.campagna_richiamata" = "Perduto il %@: esercito richiamato in patria";
 "patria.nessuna_campagna_condotta" = "Quest'anno nessun fronte";
 /* L'informazione di stato del regno (02 §6.5): la data, poi la campagna dell'anno. */
@@ -994,6 +1002,7 @@
 "registro_patria.campagna_interrotta" = "Anno %1$d, %2$@: interrotto dall'inverno il %3$@";
 "registro_patria.campagna_presa_vinta" = "Anno %1$d, %2$@: vinto il %3$@, preso il quartier generale avversario";
 "registro_patria.campagna_presa_perduta" = "Anno %1$d, %2$@: perduto il %3$@, caduto il tuo quartier generale";
+"registro_patria.campagna_ritirata_avversaria" = "Anno %1$d, %2$@: vinto il %3$@, l'avversario ha richiamato il suo esercito";
 "registro_patria.campagna_richiamata" = "Anno %1$d, %2$@: perduto il %3$@, esercito richiamato in patria";
 "registro_patria.inverno_cominciato" = "Anno %1$d, %2$@: comincia l'inverno e arriva l'entrata dell'anno";
 "registro_patria.primavera" = "Anno %1$d, %2$@: comincia la primavera";

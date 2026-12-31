@@ -256,4 +256,14 @@ public enum MisureDellaCampagna {
     public static let giornateConMarce = "giornate_con_marce"
     /// Il richiamo dell'esercito voluto e impedito: le giornate in cui il profilo voleva ritirarsi e non poteva.
     public static let richiamiImpediti = "richiami_impediti"
+    /// PERCHÉ LA SORTITA NON SCATTA (incarico 40): le giornate dell'attesa — un proprio gruppo armato accanto al
+    /// quartier generale avversario, e nessuno sopra — contate secondo ciò che ne decide chi lo presidia
+    /// (`StrategaDiFronte.EsitoDellaSortita`). La chiave è questo prefisso più il motivo.
+    public static let sortita = "sortita_"
+    /// Le marce compiute dai gruppi armati avversari, e quelle che riportano il gruppo nella casella lasciata con
+    /// la marcia precedente, senza che ne sia nata una battaglia: un ripensamento. L'ANDIRIVIENI è il ripensamento
+    /// di un ripensamento — di nuovo la marcia di due marce prima —, cioè il passo avanti e indietro di S37i.
+    public static let marceAvversarie = "marce_avversarie"
+    public static let passiDisfattiAvversari = "passi_disfatti_avversari"
+    public static let andirivieniAvversari = "andirivieni_avversari"
 }
