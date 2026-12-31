@@ -97,17 +97,21 @@ def testi(valore):
 
 
 def andirivieni_sentito(righe):
-    """Le mosse sentite che portano una formazione avversaria in una casella dove una mossa sentita due giornate prima
-    la dava, con in mezzo una mossa altrove: A, B, A. È ciò che chi ascolta sente come un avanti e indietro (S37i)."""
-    per_giorno = []
+    """Quante volte una mossa sentita riporta una formazione avversaria dov'era due mosse prima — «marcia», «si
+    allontana», «marcia» —, qualunque sia il numero di giornate senza mosse in mezzo (S37i). Una battaglia e un fronte
+    nuovo fanno ricominciare il conto. Con più formazioni che si muovono insieme può contarne qualcuna di troppo."""
+    modello = r"(?:marciare una formazione|allontana una formazione|muove una formazione|marcia sul|si allontana|si muove)[^|]*?: è in riga (\d+), casella (\d+)"
+    ultime, mosse, ritorni = [], 0, 0
     for r in righe:
-        if r.get("tipo") == "giornata_chiusa":
-            mosse = re.findall(r"(?:marciare una formazione|allontana una formazione|muove una formazione|marcia sul|si allontana|si muove)[^|]*?: è in riga (\d+), casella (\d+)", str(r.get("sentito", "")))
-            per_giorno.append((r.get("anno"), r.get("giorno"), set(mosse)))
-    volte = sum(1 for a, b, c in zip(per_giorno, per_giorno[1:], per_giorno[2:])
-                if a[0] == b[0] == c[0] and any(x in c[2] and x not in b[2] and b[2] for x in a[2]))
-    mosse = sum(len(m) for _, _, m in per_giorno)
-    return f"mosse sentite nelle chiusure di giornata: {mosse}; tornate dov'erano due giornate prima: {volte}"
+        if r.get("tipo") in ("battaglia_aperta", "campagna_aperta", "entrato_nel_fronte"):
+            ultime = []
+        if r.get("tipo") != "giornata_chiusa":
+            continue
+        for dove in re.findall(modello, str(r.get("sentito", ""))):
+            mosse += 1
+            ritorni += len(ultime) >= 2 and ultime[-2] == dove and ultime[-1] != dove
+            ultime.append(dove)
+    return f"mosse sentite nelle chiusure di giornata: {mosse}; tornate dov'erano due mosse prima: {ritorni}"
 
 
 def novita(righe):

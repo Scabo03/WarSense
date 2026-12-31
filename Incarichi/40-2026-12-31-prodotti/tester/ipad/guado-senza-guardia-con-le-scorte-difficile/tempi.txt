@@ -1,0 +1,1 @@
+2026-12-31 16:11:35 tester «selva-senza-guardia-con-le-scorte-difficile» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=selva modo=senza_guardia scorte=si difficolta=difficile»: avvio 33 s, partita 6665 s, chiusura 24 s (date +%s); VoiceOver spento: sì

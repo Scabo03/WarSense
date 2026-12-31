@@ -95,7 +95,7 @@ ciò che le build 39 e 40 fanno sentire di nuovo, cercato in ogni testo del diar
      0 righe — ufficiale: muove una formazione che non è più in vista: NON SENTITO in questa partita
      0 righe — mossa senza ufficiale nominato: NON SENTITO in questa partita
      4 righe — VoiceOver offre il rotore «Fronti attivi» sulla mappa; la prima [13:14:24] anno 1, riga «ritorno_dalla_battaglia»: «Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
-  mosse sentite nelle chiusure di giornata: 12; tornate dov'erano due giornate prima: 1
+  mosse sentite nelle chiusure di giornata: 12; tornate dov'erano due mosse prima: 1
 
 battaglie combattute: 1 altre, 3 perse, 2 vinte
 ciò che le chiusure di giornata hanno fatto sentire, per specie:
