@@ -1,0 +1,1 @@
+2026-12-31 04:11:16 tester «senza-guardia-sull-istmo-difficile» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=istmo modo=senza_guardia secondo_fronte=dopo difficolta=difficile»: avvio 36 s, partita 3474 s, chiusura 28 s (date +%s); VoiceOver spento: sì

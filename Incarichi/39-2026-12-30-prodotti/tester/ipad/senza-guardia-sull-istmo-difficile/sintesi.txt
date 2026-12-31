@@ -1,0 +1,101 @@
+== ipad/senza-guardia-sull-istmo-difficile ==
+lancio: 2026-12-31 04:11:16 tester «senza-guardia-sull-istmo-difficile» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=istmo modo=senza_guardia secondo_fronte=dopo difficolta=difficile»: avvio 36 s, partita 3474 s, chiusura 28 s (date +%s); VoiceOver spento: sì
+diario: 171 righe, dalle 03:12:59 alle 04:10:48; partita finita dal tester: sì
+[03:12:59] «Nuovo regno» chiede la difficoltà; sentito: WarSense | Con quale difficoltà?
+      voce: Difficoltà facile: il regno avversario riceve 80 centesimi della rendita dei suoi territori
+      voce: Difficoltà media: il regno avversario riceve 100 centesimi della rendita dei suoi territori
+      voce: Difficoltà difficile: il regno avversario riceve 125 centesimi della rendita dei suoi territori
+      scelta: difficile
+[03:13:59] anno 1: la patria, letta per intero: Patria / Anno 1, primavera / Nessun fronte aperto quest'anno / Riserve / monete di bronzo: 20 / uomini: 2 / metalli: 3 / materiale da costruzione: 3 / animali: 1 / Forze / Corvo, gruppo armato: 6 atomi di fanteria leggera. Parte col prossimo fronte / Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col … / Falco, gruppo armato: 24 atomi di fanteria pesante, 12 atomi di cavalleria manovrata. Part… / Orso, formazione di ricognizione: 3 atomi di fanteria leggera. Parte col prossimo fronte …
+[03:14:08] anno 1: destinazione di Cervo: «Cervo resta in patria. | Ridimensiona WarSense In basso a destra Tocca due volte e tieni »; riga: Cervo, formazione non armata: 4 atomi di fanteria leggera. Resta in patria
+[03:15:13] anno 1: la schermata delle campagne; stato col tocco magico: «Campagna contro il regno avversario. Nessun fronte aperto»; letta per intero:
+      Campagne
+      Campagna contro il regno avversario. Nessun fronte aperto
+      Fronti dell'anno
+      Nessun fronte aperto
+      Apri un fronte
+      Territori
+      Il territorio del guado è dell'avversario, e lo comanda Ardan, intraprendente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio dell'istmo è dell'avversario, e lo comanda Velko, prudente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio della pianura lunga è dell'avversario, e lo comanda Tisa, irruente. Rendita: monete di bronzo 45, uomini 5, metalli 7, materiale da costruzione 7, animali 3. È di confine: lo attacchi dalla patria
+      Il territorio della selva è dell'avversario, e lo comanda Odran, intraprendente. Rendita: monete di bronzo 55, uomini 7, metalli 8, materiale da costruzione 8, animali 3. Non lo puoi ancora attaccare: prima va preso il territorio del guado, il territorio dell'istmo o il territorio della pianura lunga
+      Il territorio della capitale è dell'avversario, e lo comanda Sevra, prudente. Rendita: monete di bronzo 90, uomini 11, metalli 14, materiale da costruzione 14, animali 5. Non lo puoi ancora attaccare: prima va preso il territorio della selva
+      Torna in patria
+      Ridimensiona WarSense In basso a destra
+[03:15:21] anno 1: scelta del territorio (chiesto): istmo
+      voce: Il territorio del guado, mappa 8 per 8. Lo comanda Ardan, intraprendente
+      voce: Il territorio dell'istmo, mappa 6 per 6. Lo comanda Velko, prudente
+      voce: Il territorio della pianura lunga, mappa 10 per 10. Lo comanda Tisa, irruente
+[03:15:36] anno 1: fronte aperto, istmo: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l'avversario Velko, ufficiale prudente»
+[03:15:49] anno 1: stato all'apertura: «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l'avversario Velko, ufficiale prudente»
+[03:52:12] anno 1: il tester lascia la mappa di istmo: concluso, al giorno 13; fronti aperti {'istmo': 1}
+[03:52:34] anno 1: dichiarazione di conclusione, istmo:
+      Fronte concluso
+      Sconfitta: non hai più gruppi armati sul fronte dell'istmo
+      Il territorio dell'istmo resta all'avversario
+      Durata: 13 giornate
+      Battaglie vinte: 1. Battaglie perse: 3
+      Rientrano in patria: 1 formazione
+      Premi che si aggiungono alla rendita dell'anno: monete di bronzo 20, uomini 2, metalli 3, materiale da costruzione 3, animali 1
+      Torna alle campagne
+      Ridimensiona WarSense In basso a destra
+[03:52:41] anno 1: di nuovo alle campagne: Campagna contro il regno avversario. Nessun fronte aperto / Perduto il fronte dell'istmo. Il territorio dell'istmo resta all'avversario
+[03:52:47] anno 1: in patria: «Campagne Heading | Patria Heading | Campagne»; data: Anno 1, primavera; fronti: Nessun fronte aperto: uno concluso quest'anno
+[03:53:34] anno 1: l'inverno: «Anno 1, inverno, schermata 1 di 4 | Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 16 e 32. Sul fronte dell'istmo, per notizie incerte: fra 12 e 24. Sul fronte della pianura lunga, per voci corse: fra 16 e 32. Sul fronte della selva, per voci corse: fra 16 e 32. Sul fronte della capitale, per voci corse: fra 32 e 48. In riserva, per voci corse: fra 0 e 16. | Campagne Button | Comincia l'inverno dell'anno 1. Entrate: monete di bronzo 220, u»
+      territori in patria: ['Nessun territorio preso: hai la sola patria']; riserve: ['monete di bronzo: 233', 'uomini: 28', 'metalli: 36', 'materiale da costruzione: 36', 'animali: 14']
+[03:56:25] anno 2: la primavera: «Comincia la primavera dell'anno 2. Il riporto ha tolto: metalli 5, materiale da costruzione 33, animali 7. Reclute dell'inverno. Lince, 8 atomi di fanteria pesante, 12 atomi di fanteria leggera: al fronte in primavera. Aquila, 6 atomi di cavalleria manovrata: al fronte in estate. Orso ha ora 3 atomi di fanteria leggera con addestramento mirato. | Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3. Sul fronte dell'istmo, per notizie precise: fra 18 e 24; le formazioni armate sono 1 o 2. Sul fronte della pianura lunga, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3. Sul fronte della selva, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3. Sul fronte della capitale, per notizie attendibili: fra 32 e 40; le formazioni arma…»
+[03:56:39] anno 2: scelta del territorio (il più debole per le notizie: Il territorio dell'istmo, mappa 6 per 6. Lo comanda Velko, prudente. Sul fronte dell'istmo, per notizie precise: l'avversario ha fra 18 e 24 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2): istmo
+      voce: Il territorio del guado, mappa 8 per 8. Lo comanda Ardan, intraprendente. Sul fronte del guado, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+      voce: Il territorio dell'istmo, mappa 6 per 6. Lo comanda Velko, prudente. Sul fronte dell'istmo, per notizie precise: l'avversario ha fra 18 e 24 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2
+      voce: Il territorio della pianura lunga, mappa 10 per 10. Lo comanda Tisa, irruente. Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+[03:56:54] anno 2: fronte aperto, istmo: «Anno 2, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 2. Comanda l'avversario Velko, ufficiale prudente»
+[03:57:07] anno 2: stato all'apertura: «Anno 2, primavera, mancano 89 giornate all'inverno. Giorno 1. Nessun gruppo ha ancora agito, sono 2. Comanda l'avversario Velko, ufficiale prudente»
+[04:06:31] anno 2: il tester lascia la mappa di istmo: concluso, al giorno 8; fronti aperti {'istmo': 1}
+[04:06:47] anno 2: dichiarazione di conclusione, istmo:
+      Fronte concluso
+      Sconfitta: non hai più gruppi armati sul fronte dell'istmo
+      Il territorio dell'istmo resta all'avversario
+      Durata: 8 giornate
+      Battaglie vinte: 0. Battaglie perse: 1
+      Rientrano in patria: 1 formazione
+      Nessun premio: quest'inverno arriva la sola rendita
+      Torna alle campagne
+      Ridimensiona WarSense In basso a destra
+[04:06:55] anno 2: di nuovo alle campagne: Campagna contro il regno avversario. Nessun fronte aperto / Perduto il fronte dell'istmo. Il territorio dell'istmo resta all'avversario
+[04:07:01] anno 2: in patria: «Campagne Heading | Campagne»; data: Anno 2, primavera; fronti: Nessun fronte aperto: uno concluso quest'anno
+[04:07:47] anno 2: l'inverno: «Comincia l'inverno dell'anno 2. Entrate: monete di bronzo 200, uomini 24, metalli 30, materiale da costruzione 30, animali 12. Mantenimento dell'esercito: monete di bronzo 13. | Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per voci corse: fra 16 e 32. Sul fronte dell'istmo, per notizie incerte: fra 0 e 12. Sul fronte della pianura lunga, per voci corse: fra 16 e 32. Sul fronte della selva, per voci corse: fra 16 e 32. Sul fronte della capitale, per voci corse: fra 32 e 48. In riserva, per voci corse: fra 32 e 48. | Anno 2, inverno, schermata 1 di 4»
+      territori in patria: ['Nessun territorio preso: hai la sola patria']; riserve: ['monete di bronzo: 187', 'uomini: 26', 'metalli: 33', 'materiale da costruzione: 33', 'animali: 13']
+[04:10:48] anno 3: la primavera: «Comincia la primavera dell'anno 3. Il riporto ha tolto: uomini 4, metalli 5, materiale da costruzione 30, animali 6. Reclute dell'inverno. Volpe, 8 atomi di fanteria pesante, 6 atomi di fanteria leggera: al fronte in primavera. Ariete, 6 atomi di cavalleria manovrata: al fronte in estate. | Notizie sull'avversario: atomi in armi, comprese le leve per la primavera. Sul fronte del guado, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3. Sul fronte dell'istmo, per notizie precise: fra 6 e 12; le formazioni armate sono 1 o 2. Sul fronte della pianura lunga, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3. Sul fronte della selva, per notizie attendibili: fra 24 e 32; le formazioni armate sono fra 1 e 3. Sul fronte della capitale, per notizie attendibili: fra 32 e 40; le formazioni armate sono fra 1 e 3. In riserva, per notizie attendibili: fr…»
+
+ciò che la build 39 fa sentire di nuovo, cercato in ogni testo del diario:
+     4 righe — viveri: l'uscita dalla portata dei rifornimenti; la prima [03:18:15] anno 1, riga «giornata_chiusa»: «Lupo è oltre la portata dei rifornimenti in riga 3, casella 3. Giorni di viveri: 9»
+     0 righe — viveri: l'avviso dei pochi viveri: NON SENTITO in questa partita
+     0 righe — viveri: i viveri finiti: NON SENTITO in questa partita
+     0 righe — viveri: la raccolta: NON SENTITO in questa partita
+    12 righe — viveri: la casella di un proprio gruppo coi giorni di viveri; la prima [03:18:28] anno None, riga «marcia»: «riga 3, casella 3, tuo Lupo, in attesa, viveri per 9 giorni, composta da 18 atomi di fanteria leggera, 8 atomi di fanteria pesante, strada lastricata, strettoia, non adiacente»
+     0 righe — viveri: la casella di un proprio gruppo coi viveri finiti: NON SENTITO in questa partita
+     4 righe — viveri: la destinazione oltre i rifornimenti; la prima [03:17:20] anno None, riga «marcia»: «strada lastricata, strettoia, raggiungibile in 1 giorno, oltre i rifornimenti, viveri per 10 giorni»
+     0 righe — viveri: la destinazione di nuovo dentro i rifornimenti: NON SENTITO in questa partita
+     0 righe — privazione: un proprio gruppo senza provviste: NON SENTITO in questa partita
+     0 righe — privazione: una formazione avversaria osservata senza provviste: NON SENTITO in questa partita
+     0 righe — privazione in battaglia: i propri: NON SENTITO in questa partita
+     0 righe — privazione in battaglia: l'avversario: NON SENTITO in questa partita
+     5 righe — ufficiale: la presentazione prima della battaglia; la prima [03:21:51] anno 1, riga «battaglia_aperta»: «Comanda l'avversario Velko, ufficiale prudente. È la prima battaglia su questo fronte»
+     0 righe — ufficiale: fa uscire una formazione dal suo quartier generale: NON SENTITO in questa partita
+     1 righe — ufficiale: riporta una formazione al suo quartier generale; la prima [03:41:30] anno 1, riga «giornata_chiusa»: «Velko riporta una formazione al suo quartier generale, in riga 1, casella 4»
+     0 righe — ufficiale: fa marciare una formazione sul tuo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: allontana una formazione dal tuo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: muove una formazione che non è più in vista: NON SENTITO in questa partita
+     0 righe — mossa senza ufficiale nominato: NON SENTITO in questa partita
+     0 righe — VoiceOver offre il rotore «Fronti attivi» sulla mappa: NON SENTITO in questa partita
+
+battaglie combattute: 1 altre, 3 perse, 1 vinte
+ciò che le chiusure di giornata hanno fatto sentire, per specie:
+    19 × giornata conclusa, comincia il giorno seguente
+    10 × arrivi di notizie annunciati
+     9 × un proprio gruppo è arrivato
+     4 × un proprio gruppo esce dalla portata dei rifornimenti
+     4 × battaglia in sospeso
+     2 × formazione avversaria avvistata
+     1 × mossa: una formazione avversaria torna al suo quartier generale
+i conti del tester: {"addestramenti_ordinati": 1, "anni_cominciati": 2, "anni_finiti": 2, "arrivi_di_notizie": 10, "arrivi_sentiti": 7, "attacchi": 16, "attese_senza_una_via": 2, "attivazioni": 766, "attivazioni_rapide": 766, "avvistamenti_sentiti": 2, "battaglie": 5, "battaglie_vinte": 1, "campagne_perdute": 2, "comandi_al_pilota": 1705, "destinazioni": 1, "destinazioni_coi_rifornimenti_lette": 4, "esplorazioni": 19, "fronti_aperti": 2, "giornate": 19, "giornate_con_ordini": 19, "imboscate_sentite": 4, "leve_ordinate": 7, "mantenimenti_ordinati": 1, "marce": 24, "marce_confermate_a_voce": 1, "marce_sul_quartier_generale_avversario": 4, "mosse_dell_ufficiale_sentite": 1, "notizie_annunciate": 10, "ordini": 45, "riordini": 2, "schieramenti": 19, "secondi": 3474, "territori_non_presi": 2, "turni_di_battaglia": 68, "visite_alle_campagne": 2}

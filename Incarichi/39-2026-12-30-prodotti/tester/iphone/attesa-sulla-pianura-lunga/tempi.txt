@@ -1,0 +1,1 @@
+2026-12-31 04:38:25 tester «attesa-sulla-pianura-lunga» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=2 primo_fronte=pianura_lunga modo=attesa ordini_fino_a=26 difficolta=media»: avvio 43 s, partita 7436 s, chiusura 22 s (date +%s); VoiceOver spento: sì
