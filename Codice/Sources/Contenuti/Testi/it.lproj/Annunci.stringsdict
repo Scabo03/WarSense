@@ -1093,13 +1093,20 @@
   </dict>
   <key>regno.fronte_aperto_dall_avversario</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>L'avversario marcia sul %1$@: vi arriva fra %3$#@giornate@. Il %2$@ è aperto: per difenderlo chiama le formazioni dalla patria, che impiegano lo stesso tempo.</string>
+    <key>NSStringLocalizedFormatKey</key><string>L'avversario marcia sul %1$@: vi arriva fra %3$#@giornate@. Il %2$@ è aperto: per difenderlo chiama le formazioni dalla patria, che vi arrivano fra %4$#@nostre@.</string>
     <key>giornate</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
       <key>NSStringFormatValueTypeKey</key><string>d</string>
       <key>one</key><string>%3$d giornata</string>
       <key>other</key><string>%3$d giornate</string>
+    </dict>
+    <key>nostre</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%4$d giornata</string>
+      <key>other</key><string>%4$d giornate</string>
     </dict>
   </dict>
   <key>campagne.gruppi_da_muovere</key>

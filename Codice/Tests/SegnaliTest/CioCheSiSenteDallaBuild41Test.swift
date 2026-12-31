@@ -71,6 +71,16 @@ final class CioCheSiSenteDallaBuild41Test: XCTestCase {
         XCTAssertFalse(distinti.contains("12 atomi"), distinti)
     }
 
+    /// Con le staffette di uno dei due regni i due eserciti non impiegano più lo stesso tempo, e la frase dice quello di
+    /// ciascuno. Fino alla build 40 diceva «che impiegano lo stesso tempo»: l'ha smentita una partita del tester.
+    func test_l_avversario_che_marcia_e_chi_si_chiama_hanno_ciascuno_le_proprie_giornate() {
+        let traduttore = TraduttoreEventiRegno(testi: testi)
+        XCTAssertEqual(traduttore.annuncio(per: .fronteApertoDallAvversario(territorio: "istmo", giornateDiViaggio: 5, diChiSiChiama: 3),
+                                           fase: .arcaica)?.testo,
+                       "L'avversario marcia sul territorio dell'istmo: vi arriva fra 5 giornate. Il fronte dell'istmo è aperto: "
+                       + "per difenderlo chiama le formazioni dalla patria, che vi arrivano fra 3 giornate.")
+    }
+
     func test_le_acquisizioni_si_dicono_coi_numeri_dei_valori() throws {
         let traduttore = TraduttoreEventiRegno(testi: testi, acquisizioni: try XCTUnwrap(valoriRegno.acquisizioni).elenco)
         let attese = [

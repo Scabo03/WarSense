@@ -413,7 +413,7 @@ final class SessioneDelMondoTest: XCTestCase {
         var eventi: [EventoRegno] = []
         for _ in 1...MomentoDellAnno.stazioniInvernali { eventi = try await esegui(regno, .prosegui) }
         let viaggio = try XCTUnwrap(valoriRegno.giornateDiViaggio)
-        XCTAssertTrue(eventi.contains(.fronteApertoDallAvversario(territorio: "guado", giornateDiViaggio: viaggio)),
+        XCTAssertTrue(eventi.contains(.fronteApertoDallAvversario(territorio: "guado", giornateDiViaggio: viaggio, diChiSiChiama: viaggio)),
                       "con la primavera il governo avversario contrattacca il territorio perduto")
         stato = await regno.stato
         XCTAssertEqual(stato.territoriPresi, ["guado"])

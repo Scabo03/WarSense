@@ -396,10 +396,18 @@ final class MondoDelRegnoTest: XCTestCase {
         let totale = Int64(avversario.regno.forze.consistenzaInArmi.misura)
         XCTAssertGreaterThanOrEqual(riserva * Scalato.fattore, soglia.grezzo * totale, "coi valori di fabbrica la riserva basta")
         // La decisione è della primavera: la si guarda sullo stato che la primavera lascia.
+        let primaDellaPrimavera = stato
         let eventi = avanti(.prosegui, &stato)
         XCTAssertEqual(stato.momento, .operativo)
         let viaggio = try XCTUnwrap(valoriRegno.giornateDiViaggio)
-        XCTAssertTrue(eventi.contains(.fronteApertoDallAvversario(territorio: "guado", giornateDiViaggio: viaggio)))
+        XCTAssertTrue(eventi.contains(.fronteApertoDallAvversario(territorio: "guado", giornateDiViaggio: viaggio, diChiSiChiama: viaggio)))
+        // Con le staffette compiute in quella stessa primavera chi si chiama arriva prima, e il fatto lo porta (incarico 41).
+        var conLeStaffette = primaDellaPrimavera
+        conLeStaffette.riserve = Riserve(Dictionary(uniqueKeysWithValues: Risorsa.allCases.map { ($0.rawValue, 1000) }))
+        XCTAssertTrue(motore.valida(.ordina(voce: "stazioni_e_staffette", bersaglio: nil), stato: conLeStaffette).eValido)
+        conLeStaffette = motore.applica(.ordina(voce: "stazioni_e_staffette", bersaglio: nil), stato: conLeStaffette).0
+        XCTAssertTrue(motore.applica(.prosegui, stato: conLeStaffette).1.contains(
+            .fronteApertoDallAvversario(territorio: "guado", giornateDiViaggio: viaggio, diChiSiChiama: viaggio - 2)))
         XCTAssertEqual(stato.frontiAperti, [FronteDellAnno(territorio: "guado", attaccante: .avversario, giornoDiApertura: 1)])
         XCTAssertEqual(stato.regnoAvversario?.riservaSulFronte, "guado", "l'esercito che attacca è la riserva")
         XCTAssertTrue(stato.registro.contains { $0.fatto == .fronteApertoDallAvversario(territorio: "guado") })

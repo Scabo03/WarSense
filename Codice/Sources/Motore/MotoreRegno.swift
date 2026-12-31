@@ -902,7 +902,8 @@ public struct MotoreRegno: Sendable {
         stato.regnoAvversario = avversario
         stato.frontiDellAnno.append(fronte)
         annota(.fronteApertoDallAvversario(territorio: territorio), in: &stato)
-        return [.fronteApertoDallAvversario(territorio: territorio, giornateDiViaggio: valori.giornateDiViaggio(con: stato.regnoAvversario?.regno.acquisizioni) ?? 0)]
+        return [.fronteApertoDallAvversario(territorio: territorio, giornateDiViaggio: valori.giornateDiViaggio(con: stato.regnoAvversario?.regno.acquisizioni) ?? 0,
+                                            diChiSiChiama: valori.giornateDiViaggio(con: stato.acquisizioni) ?? 0)]
     }
 
     // MARK: - Le notizie d'inverno (01 §5.9.1.6, §5.9.1.7; decisione del titolare del 4 dicembre 2026)

@@ -633,8 +633,8 @@ public struct TraduttoreEventiRegno: Sendable {
             return TestoLocalizzato(testo: testo, lingua: testi.lingua)
         case .unitaChiamata(let unita, let fronte, let giornate):
             return testi.frase("regno.unita_chiamata", soggetto: testi.soggetto(.gruppo, unita), self.fronte(fronte), giornate)
-        case .fronteApertoDallAvversario(let territorio, let giornate):
-            return testi.frase("regno.fronte_aperto_dall_avversario", self.territorio(territorio), self.fronte(territorio), giornate)
+        case .fronteApertoDallAvversario(let territorio, let giornate, let nostre):
+            return testi.frase("regno.fronte_aperto_dall_avversario", self.territorio(territorio), self.fronte(territorio), giornate, nostre)
         case .territoriCambiati(let presi, let perduti, let regnoVinto):
             // Una frase per fatto, in fila: il regno vinto per primo, se lo è; poi ogni territorio preso e
             // ogni territorio perduto. Con il regno vinto i territori presi sono tutti i suoi, e li dice quella frase.

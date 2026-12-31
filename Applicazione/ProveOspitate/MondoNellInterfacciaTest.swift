@@ -410,7 +410,7 @@ final class MondoNellInterfacciaTest: XCTestCase {
 
         // LA PRIMAVERA: il governo avversario apre il suo fronte contro il territorio perduto, e il gioco lo dice.
         let annuncio = "L'avversario marcia sul territorio del guado: vi arriva fra \(viaggio) giornate. Il fronte del guado è "
-            + "aperto: per difenderlo chiama le formazioni dalla patria, che impiegano lo stesso tempo."
+            + "aperto: per difenderlo chiama le formazioni dalla patria, che vi arrivano fra \(viaggio) giornate."
         try await attendi("il contrattacco si annuncia") { ambiente.segnali.annunciPronunciati.contains { $0.testo.contains(annuncio) } }
         try await attendi("la patria dice la data del fronte") { self.lettura(schermata).contains("Anno 2, primavera, giorno 1 di 90") }
         let letta = lettura(schermata)
