@@ -290,6 +290,10 @@ public enum CaricatoreValori {
                 throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
             }
         }
+        // Il riparo toglie danni e non li annulla, e le mura riparano più di una postazione di campo (incarico 42).
+        if let riparo = combattimento.riparo, !riparo.coerenti {
+            throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
+        }
         // La stanchezza pesa meno della privazione, gradino per gradino (03 §4.3.1), e il secondo gradino toglie
         // più del doppio del primo: il logoramento cresce più che in proporzione (01 §5.6.4).
         if let stanchezza = combattimento.stanchezza {

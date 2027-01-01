@@ -70,7 +70,8 @@ public enum PonteCampagnaBattaglia {
             // LA PRIVAZIONE (01 §5.7, §5.8; incarico 39): quella che ciascun gruppo aveva quando la battaglia
             // si è innescata, fissata allora nella battaglia in sospeso.
             privazioneGiocatore: battaglia.privazioneGiocatore, privazioneAvversario: battaglia.privazioneAvversario,
-            stanchezzaGiocatore: battaglia.stanchezzaGiocatore, stanchezzaAvversario: battaglia.stanchezzaAvversario)
+            stanchezzaGiocatore: battaglia.stanchezzaGiocatore, stanchezzaAvversario: battaglia.stanchezzaAvversario,
+            riparoGiocatore: battaglia.riparoGiocatore, riparoAvversario: battaglia.riparoAvversario)
     }
 
     /// L'UFFICIALE AVVERSARIO di una battaglia nata in campagna (progetto d'insieme §5.4; incarico 37): quello

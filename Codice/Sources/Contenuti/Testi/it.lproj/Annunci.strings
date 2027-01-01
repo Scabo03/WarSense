@@ -351,6 +351,7 @@
 "pannello.marcia_forzata" = "Forza la marcia: arriva oggi dove servirebbero più giorni, e si stanca";
 "pannello.marcia_forzata_designazione_avviata" = "Scegli la casella in cui arrivare oggi. La stanchezza pesa in battaglia, e passa con una giornata di riposo";
 "pannello.riposo" = "Riposa: resta fermo, e la stanchezza passa";
+"pannello.rinforzo" = "Rinforza la postazione: da domani chi vi attacca qui fa meno danno, finché non ti sposti";
 "casella.disponibile_forzando" = "raggiungibile oggi, invece che in %d giorni";
 "pannello.presidio" = "Presidia: resta fermo in guardia";
 "pannello.sosta" = "Sosta con raccolta: resta fermo e raccogli provviste";
@@ -533,6 +534,10 @@
 "campagna.riposo.maschile_plurale" = "%1$@ riposano in riga %2$d, casella %3$d: la stanchezza passa";
 "campagna.marcia_forzata.femminile_plurale" = "%1$@ forzano la marcia e arrivano oggi in riga %2$d, casella %3$d: %4$@";
 "campagna.riposo.femminile_plurale" = "%1$@ riposano in riga %2$d, casella %3$d: la stanchezza passa";
+"campagna.rinforzo.maschile" = "%1$@ rinforza la postazione in riga %2$d, casella %3$d";
+"campagna.rinforzo.femminile" = "%1$@ rinforza la postazione in riga %2$d, casella %3$d";
+"campagna.rinforzo.maschile_plurale" = "%1$@ rinforzano la postazione in riga %2$d, casella %3$d";
+"campagna.rinforzo.femminile_plurale" = "%1$@ rinforzano la postazione in riga %2$d, casella %3$d";
 "campagna.presidio_ordinato.maschile" = "%@ presidia in riga %d, casella %d";
 "campagna.presidio_ordinato.femminile" = "%@ presidia in riga %d, casella %d";
 "campagna.presidio_ordinato.maschile_plurale" = "%@ presidiano in riga %d, casella %d";
@@ -588,6 +593,11 @@
 "battaglia.stanchezza.propria.grave" = "I tuoi combattono con stanchezza grave: colpiscono meno e reggono meno";
 "battaglia.stanchezza.avversaria.lieve" = "L'avversario combatte con stanchezza lieve: colpisce un poco meno e regge un poco meno";
 "battaglia.stanchezza.avversaria.grave" = "L'avversario combatte con stanchezza grave: colpisce meno e regge meno";
+/* Il riparo di chi difende (01 §5.14.1, §5.14.3; incarico 42). */
+"battaglia.riparo.proprio.campo" = "I tuoi combattono nella postazione che hanno rinforzato: subiscono meno danni";
+"battaglia.riparo.proprio.mura" = "I tuoi combattono dentro le mura: subiscono molti meno danni";
+"battaglia.riparo.avversario.campo" = "L'avversario combatte nella postazione che ha rinforzato: subisce meno danni";
+"battaglia.riparo.avversario.mura" = "L'avversario combatte dentro le mura: subisce molti meno danni";
 "battaglia.privazione.propria.primo" = "I tuoi combattono senza provviste, primo giorno: colpiscono meno e reggono meno";
 "battaglia.privazione.propria.secondo" = "I tuoi combattono senza provviste, secondo giorno: colpiscono molto meno e reggono molto meno";
 "battaglia.privazione.avversaria.primo" = "L'avversario combatte senza provviste, primo giorno: colpisce meno e regge meno";

@@ -759,6 +759,12 @@ public struct SondaInvariantiCampagna: Sendable {
         let giornoChiuso = eventi.contains { if case .giornataChiusa = $0 { return true } else { return false } }
 
         switch comando {
+        case .rinforzo(let id):
+            // Il rinforzo della postazione (01 §5.14.1; incarico 42): da fermi, e da oggi.
+            idAgente = id
+            if prima.gruppi[id]?.inMarcia == true {
+                violazioni.append(.gruppoInMarciaHaRicevutoOrdine(gruppo: id.numero))
+            }
         case .riposo(let id):
             // Il riposo (01 §5.6.4.4; incarico 41): da fermi, e la stanchezza passa tutta.
             idAgente = id

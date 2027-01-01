@@ -483,6 +483,14 @@ final class SchermataMappaCampagna: UIViewController {
                 }
             })
         }
+        // Il rinforzo della postazione (01 §5.14.1; incarico 42), accanto al presidio: sono i due modi di tenere una casella.
+        if partita.motore.valida(.rinforzo(gruppo: gruppo.id), parte: .giocatore, stato: costruttore.stato).eValido {
+            voci.append(VocePannello(titolo: testi.frase("pannello.rinforzo").testo, stile: .ordinaria) { [weak self] in
+                self?.chiudiPannello(casella: gruppo.posizione) {
+                    await self?.eseguiComando(.rinforzo(gruppo: gruppo.id))
+                }
+            })
+        }
         // La sosta con raccolta (01 §5.6.5, una delle sedici azioni di giornata di 01 §5.6.8.1)
         // mancava dal pannello: il Motore la accetta sempre per un gruppo che non ha agito
         // (invariante della giocabilità, incarico 25), ma l'interfaccia non la offriva. Un gruppo che

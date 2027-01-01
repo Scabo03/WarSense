@@ -288,6 +288,10 @@ struct CostruttoreAnnunci {
             guard marce > 0 else { continue }
             frasi.append(testi.frase(chiave + (marce >= 2 ? ".grave" : ".lieve")).testo)
         }
+        // Il riparo di chi difende una postazione preparata o una piazzaforte (incarico 42).
+        for (parte, chiave) in [(Parte.giocatore, "battaglia.riparo.proprio"), (Parte.avversario, "battaglia.riparo.avversario")] {
+            if let riparo = stato.riparo(di: parte) { frasi.append(testi.frase(chiave + "." + riparo.rawValue).testo) }
+        }
         return frasi
     }
 

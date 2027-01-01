@@ -1022,6 +1022,35 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "rinforzare",
+   "profili": [
+    "metodico",
+    "principiante",
+    "difende_fermo"
+   ],
+   "semi": 200,
+   "rami": [
+    {
+     "identificatore": "mai",
+     "forzature": [
+      {
+       "punto": "rinforza",
+       "valore": "false"
+      }
+     ]
+    },
+    {
+     "identificatore": "chi_resta",
+     "forzature": [
+      {
+       "punto": "rinforza",
+       "valore": "true"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

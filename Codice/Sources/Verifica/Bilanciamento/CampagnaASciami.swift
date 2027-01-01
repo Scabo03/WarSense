@@ -68,6 +68,7 @@ struct CampagnaASciami: Sendable {
         case .marciaForzata(_, let a, let giorni):
             return ["forzata", chi, String(a.riga) + virgola + String(a.colonna), String(giorni)].joined(separator: ":")
         case .riposo: return ["riposo", chi].joined(separator: ":")
+        case .rinforzo: return ["rinforzo", chi].joined(separator: ":")
         }
     }
 
@@ -645,6 +646,7 @@ struct CampagnaASciami: Sendable {
         func resta() -> Scelta {
             // Chi è stanco e non ha nessuno accanto riposa, se sa forzare la marcia (incarico 41).
             primo([forza != .mai && gruppo.turniMarciaForzata > 0 && !armataAccanto ? .riposo(gruppo: gruppo.id) : nil,
+                   c.rinforza == true ? .rinforzo(gruppo: gruppo.id) : nil, // vale una volta, e poi non è più valido
                    c.imbosca && armataAccanto ? .imboscata(gruppo: gruppo.id) : nil])
         }
 

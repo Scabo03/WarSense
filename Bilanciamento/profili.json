@@ -31,7 +31,8 @@
    "esplora": true,
    "imbosca": true,
    "esitazione": 100,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -155,7 +156,8 @@
    "esplora": true,
    "imbosca": true,
    "esitazione": 0,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -246,7 +248,8 @@
    "esplora": true,
    "imbosca": false,
    "esitazione": 100,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -293,7 +296,8 @@
    "esplora": true,
    "imbosca": true,
    "esitazione": 100,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true
   },
   "battaglia": {
    "stile": "manovriero",
@@ -378,7 +382,8 @@
    "esplora": true,
    "imbosca": true,
    "esitazione": 100,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -426,7 +431,8 @@
    "imbosca": true,
    "esitazione": 100,
    "giornate_di_ordini": null,
-   "condotta_in_difesa": "difende"
+   "condotta_in_difesa": "difende",
+   "rinforza": true
   },
   "battaglia": {
    "stile": "tattico",

@@ -34,6 +34,8 @@ public struct VistaAvversario: Sendable {
     public let stratega: Stratega?
     /// Vero dove si può FORZARE LA MARCIA (01 §5.6.4; incarico 41): nei fronti della quinta edizione delle regole.
     public let forzaLaMarcia: Bool
+    /// Vero se i suoi gruppi possono rinforzare la postazione in cui stanno (incarico 42): dalla sesta edizione.
+    public let rinforza: Bool
 
     /// L'ufficiale del fronte e ciò che lo stratega sa oltre le posizioni osservate ora (progetto d'insieme
     /// §5.3): è sempre e soltanto conoscenza dell'avversario.
@@ -93,8 +95,8 @@ public struct VistaAvversario: Sendable {
     public init(mappa: MappaCampagna, marcia: ValoriMarcia, condotta: ValoriCondotta,
                 gruppiPropri: [Gruppo], volumi: [IdGruppo: Int64],
                 formazioniGiocatoreNote: Set<Cella>, presa: Presa? = nil, stratega: Stratega? = nil,
-                forzaLaMarcia: Bool = false) {
-        self.forzaLaMarcia = forzaLaMarcia
+                forzaLaMarcia: Bool = false, rinforza: Bool = false) {
+        self.forzaLaMarcia = forzaLaMarcia; self.rinforza = rinforza
         self.mappa = mappa; self.marcia = marcia; self.condotta = condotta
         self.gruppiPropri = gruppiPropri; self.volumi = volumi
         self.formazioniGiocatoreNote = formazioniGiocatoreNote

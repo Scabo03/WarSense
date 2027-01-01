@@ -162,6 +162,13 @@ public struct StrategaDiFronte: Sendable {
             // (01 §5.6.4.4; incarico 41).
             if vista.forzaLaMarcia, gruppo.turniMarciaForzata > 0,
                !minacce.contains(where: { griglia.distanza($0, gruppo.posizione) <= 2 }) { return .riposo(gruppo: gruppo.id) }
+            // IL RINFORZO (01 §5.14.1; incarico 42; RDA-249): chi presidia il proprio quartier generale, quando SA di una
+            // formazione ACCANTO. Chi arriva e assalta il giorno dopo lo trova impreparato; chi si ferma davanti a
+            // guardare gli dà il tempo di lavorare. Rinforzando da lontano, o appena il fronte si apre, ogni assalto
+            // trovava il riparo, e attaccare costava fino a sei punti di campagne vinte. Chi occupa il quartier generale
+            // del giocatore non vi lavora: riprenderlo è già difficile.
+            if vista.rinforza, gruppo.rinforzatoDal == nil, gruppo.posizione == qg,
+               minacce.contains(where: { griglia.distanza($0, qg) == 1 }) { return .rinforzo(gruppo: gruppo.id) }
             // Chi è già in agguato vi resta anche se perde di vista chi aveva accanto, finché se ne ricorda: rialzarsi
             // appena l'altro si nasconde dava ogni giorno l'annuncio opposto (incarico 41; RDA-248). `nascostoDal`
             // esiste soltanto dalla quinta edizione delle regole: prima la scelta è quella di allora.

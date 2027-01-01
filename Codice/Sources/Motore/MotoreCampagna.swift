@@ -240,6 +240,14 @@ public struct MotoreCampagna: Sendable {
             guard presidio.eValido else { return presidio }
             guard stato.gruppi[idGruppo]!.turniMarciaForzata > 0 else { return .nonValido(.nonEStanco) }
             return .valido
+
+        case .rinforzo(let idGruppo):
+            let presidio = valida(.presidio(gruppo: idGruppo), parte: parte, stato: stato)
+            guard presidio.eValido else { return presidio }
+            guard stato.gruppi[idGruppo]!.categoria.eArmata else { return .nonValido(.categoriaNonAmmessa) }
+            guard stato.sestaEdizione, valori.combattimento.riparo != nil,
+                  stato.gruppi[idGruppo]!.rinforzatoDal == nil else { return .nonValido(.giaRinforzata) }
+            return .valido
         }
     }
 
@@ -734,7 +742,8 @@ public struct MotoreCampagna: Sendable {
                                gruppiPropri: propri, volumi: volumi,
                                formazioniGiocatoreNote: note, presa: presaNota(stato, armateNote: armateNote),
                                stratega: vistaDelloStratega(stato, notiPerId: notiPerId),
-                               forzaLaMarcia: tettoDelleMarceForzate(stato) != nil)
+                               forzaLaMarcia: tettoDelleMarceForzate(stato) != nil,
+                               rinforza: stato.sestaEdizione && valori.combattimento.riparo != nil)
     }
 
     /// L'UFFICIALE CHE COMANDA IL FRONTE AVVERSARIO, con la fama che gli viene dalla propensione all'attacco
@@ -830,7 +839,7 @@ public struct MotoreCampagna: Sendable {
                  .rifornimentoRipreso(let g, _, _), .viveri(let g, _, _, _, _),
                  .imboscataOrdinata(let g, _, _), .sabotaggioCompiuto(let g, _, _, _),
                  .studioCompiuto(let g, _, _), .assettiRiordinati(let g, _, _, _, _),
-                 .marciaForzataOrdinata(let g, _, _, _, _), .riposoOrdinato(let g, _, _):
+                 .marciaForzataOrdinata(let g, _, _, _, _), .riposoOrdinato(let g, _, _), .rinforzoOrdinato(let g, _, _):
                 return diGiocatore(g)
             case .superstitiRientrati:
                 // Il ritorno in patria dei superstiti segue una battaglia, di cui il giocatore è sempre parte
@@ -1217,6 +1226,12 @@ public struct MotoreCampagna: Sendable {
             nuovo.gruppi[idGruppo]!.azioneSpesa = true
             nuovo.gruppi[idGruppo]!.turniMarciaForzata = 0
             eventi.append(.riposoOrdinato(gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione))
+
+        case .rinforzo(let idGruppo):
+            let gruppo = nuovo.gruppi[idGruppo]!
+            nuovo.gruppi[idGruppo]!.azioneSpesa = true
+            nuovo.gruppi[idGruppo]!.rinforzatoDal = nuovo.giorno
+            eventi.append(.rinforzoOrdinato(gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione))
         }
 
         eventi.append(contentsOf: chiudiLaGiornataSeServe(&nuovo))
@@ -1725,7 +1740,14 @@ public struct MotoreCampagna: Sendable {
             privazioneGiocatore: privazione(g), privazioneAvversario: privazione(a),
             // La stanchezza delle marce forzate (01 §5.7; incarico 41), fissata adesso come la privazione.
             stanchezzaGiocatore: g.turniMarciaForzata > 0 ? g.turniMarciaForzata : nil,
-            stanchezzaAvversario: a.turniMarciaForzata > 0 ? a.turniMarciaForzata : nil))
+            stanchezzaAvversario: a.turniMarciaForzata > 0 ? a.turniMarciaForzata : nil,
+            riparoGiocatore: riparo(di: g, stato: stato), riparoAvversario: riparo(di: a, stato: stato)))
+    }
+
+    /// IL RIPARO di un gruppo nella casella in cui sta (incarico 42; RDA-249): la postazione che vi ha rinforzato in una
+    /// giornata precedente; nulla per chi è allo scoperto.
+    public func riparo(di gruppo: Gruppo, stato: StatoCampagna) -> Riparo? {
+        gruppo.rinforzatoDal.map { $0 < stato.giorno } == true ? .campo : nil
     }
 
     /// IL RITORNO IN CAMPAGNA (01 §15, incarico 24): piega sulla mappa l'esito di una battaglia
@@ -1769,6 +1791,7 @@ public struct MotoreCampagna: Sendable {
             } else if stato.gruppi[id] != nil {
                 stato.gruppi[id]!.composizione = composizione
                 if let posizione = esito.posizione(di: parte) {
+                    if posizione != stato.gruppi[id]!.posizione { stato.gruppi[id]!.rinforzatoDal = nil }
                     stato.gruppi[id]!.posizione = posizione
                 }
                 // IL GRUPPO CHE HA COMBATTUTO SPENDE LA GIORNATA COMBATTENDO (regola del titolare,
@@ -1964,6 +1987,7 @@ public struct MotoreCampagna: Sendable {
                 stato.gruppi[id]!.posizione = arrivo
                 stato.gruppi[id]!.marcia = nil
                 stato.gruppi[id]!.nascostoDal = nil
+                stato.gruppi[id]!.rinforzatoDal = nil
                 if gruppo.parte == .giocatore {
                     // L'ARRIVO si annuncia — l'evento e il richiamo tattile del completamento
                     // di marcia (02 §11.7.1) — ma NON entra più nel registro (seconda correzione

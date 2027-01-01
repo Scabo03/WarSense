@@ -265,6 +265,10 @@ public struct Gruppo: Hashable, Codable, Sendable {
     /// quel giorno l'altra parte, che decide su ciò che vedeva all'apertura, non sa ancora che esiste. Si perde
     /// con l'apertura seguente; nullo per ogni altro gruppo, e allora omesso.
     public var distaccatoIl: Int?
+    /// DA QUANDO LA POSTAZIONE È RINFORZATA (01 §5.14.1; incarico 42; RDA-249): la giornata in cui il gruppo vi ha
+    /// lavorato. Ripara dalla giornata DOPO, e finché il gruppo non si sposta: nessun altro ne trae vantaggio (01
+    /// §5.14.1.1). Nullo per chi non l'ha fatto e prima della sesta edizione, e allora omesso.
+    public var rinforzatoDal: Int?
 
     /// La casella lasciata con l'ultima marcia compiuta, la giornata in cui la marcia si è compiuta, e la giornata
     /// dell'ultimo RIPENSAMENTO: la marcia che riportò il gruppo dove stava prima della precedente. Il ripensamento
@@ -831,12 +835,17 @@ public struct BattagliaInSospeso: Hashable, Codable, Sendable {
     /// quando si è riposata, al momento dell'innesco. Nulla — e omessa — per chi non ne ha fatte.
     public let stanchezzaGiocatore: Int?
     public let stanchezzaAvversario: Int?
+    /// IL RIPARO dietro cui ciascuna parte combatte (incarico 42), al momento dell'innesco. Nullo, e omesso, allo scoperto.
+    public let riparoGiocatore: Riparo?
+    public let riparoAvversario: Riparo?
 
     public init(identificatore: String, casella: Cella, gruppoGiocatore: IdGruppo,
                 gruppoAvversario: IdGruppo, primoOccupante: Parte,
                 imboscante: Parte?, giorno: Int,
                 privazioneGiocatore: Int? = nil, privazioneAvversario: Int? = nil,
-                stanchezzaGiocatore: Int? = nil, stanchezzaAvversario: Int? = nil) {
+                stanchezzaGiocatore: Int? = nil, stanchezzaAvversario: Int? = nil,
+                riparoGiocatore: Riparo? = nil, riparoAvversario: Riparo? = nil) {
+        self.riparoGiocatore = riparoGiocatore; self.riparoAvversario = riparoAvversario
         self.stanchezzaGiocatore = stanchezzaGiocatore; self.stanchezzaAvversario = stanchezzaAvversario
         self.identificatore = identificatore; self.casella = casella
         self.gruppoGiocatore = gruppoGiocatore; self.gruppoAvversario = gruppoAvversario
@@ -1362,6 +1371,8 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     public var quartaEdizione: Bool { regole?.quartaEdizione == true }
     /// Vero se la campagna è nata con le regole della quinta edizione, o successive (incarico 41).
     public var quintaEdizione: Bool { regole?.quintaEdizione == true }
+    /// Vero se la campagna è nata con le regole della sesta edizione, o successive (incarico 42).
+    public var sestaEdizione: Bool { regole?.sestaEdizione == true }
 
     /// Quanti gruppi ARMATI ha una parte sul fronte: senza, non può più combattere (RDA-164).
     public func gruppiArmati(di parte: Parte) -> Int {

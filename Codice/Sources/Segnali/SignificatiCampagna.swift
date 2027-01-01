@@ -197,7 +197,7 @@ public struct TraduttoreEventiCampagna: Sendable {
         // significato (02 §11.5).
         case .gruppoDiviso, .gruppiRiuniti: return .conferma
         // Il riordino degli assetti (incarico 33) è un ordine del giocatore come gli altri: conferma.
-        case .assettiRiordinati, .marciaForzataOrdinata, .riposoOrdinato: return .conferma
+        case .assettiRiordinati, .marciaForzataOrdinata, .riposoOrdinato, .rinforzoOrdinato: return .conferma
         // Il compimento di una marcia lunga è un fatto non deciso dal giocatore e ha
         // il proprio significato tattile già assegnato: `marcia_completata`, famiglia
         // della navigazione (02 §11.7.1). Non è una conferma di un ordine.
@@ -322,6 +322,9 @@ public struct TraduttoreEventiCampagna: Sendable {
                                testi.termine(Self.chiave(dellaStanchezza: stanchezza)).testo)
         case .riposoOrdinato(_, let chiave, let casella):
             return testi.frase("campagna.riposo", soggetto: soggetto(chiave), verbosita: verbosita,
+                               casella.riga, casella.colonna)
+        case .rinforzoOrdinato(_, let chiave, let casella):
+            return testi.frase("campagna.rinforzo", soggetto: soggetto(chiave), verbosita: verbosita,
                                casella.riga, casella.colonna)
         case .assettiRiordinati(_, let chiave, _, let sciami, let resti):
             // L'annuncio dice ciò che il riordino ha dato: quanti sciami scenderanno in battaglia e

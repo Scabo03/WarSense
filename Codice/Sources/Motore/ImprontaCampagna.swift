@@ -84,6 +84,7 @@ extension Gruppo: CodificabileCanonico {
         // Da quando è nascosto (incarico 41): omesso per chi non lo è, e prima della quinta edizione.
         if let nascostoDal { c.testo("nascosto_dal"); c.intero(Int64(nascostoDal)) }
         if let distaccatoIl { c.testo("distaccato_il"); c.intero(Int64(distaccatoIl)) }
+        if let rinforzatoDal { c.testo("rinforzato_dal"); c.intero(Int64(rinforzatoDal)) }
     }
 }
 
@@ -264,6 +265,8 @@ extension StatoCampagna {
                 if let giorni = b.privazioneAvversario { c.testo("privazione_avversario"); c.intero(Int64(giorni)) }
                 if let marce = b.stanchezzaGiocatore { c.testo("stanchezza_giocatore"); c.intero(Int64(marce)) }
                 if let marce = b.stanchezzaAvversario { c.testo("stanchezza_avversario"); c.intero(Int64(marce)) }
+                if let riparo = b.riparoGiocatore { c.testo("riparo_giocatore"); c.testo(riparo.rawValue) }
+                if let riparo = b.riparoAvversario { c.testo("riparo_avversario"); c.testo(riparo.rawValue) }
             }
         }
         // Il calendario e la conclusione (incarico 30): due campagne con calendari diversi, o una

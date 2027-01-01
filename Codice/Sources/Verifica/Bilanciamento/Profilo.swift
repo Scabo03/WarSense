@@ -212,6 +212,8 @@ public struct Profilo: Codable, Sendable, Hashable {
         public enum Forza: String, Codable, Sendable, CaseIterable {
             case mai, perRiprendere = "per_riprendere", sempre
         }
+        /// Chi resta fermo RINFORZA LA POSTAZIONE, la prima volta che può (01 §5.14.1; incarico 42). Nullo: no.
+        public var rinforza: Bool? = nil
     }
 
     // MARK: La battaglia
@@ -301,6 +303,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .acquisisce:
             // «nessuna», oppure gli identificatori nell'ordine in cui le vuole, separati da una virgola.
             regno.acquisisce = valore == Self.nessunaAcquisizione ? [] : valore.split(separator: ",").map(String.init)
+        case .rinforza:
+            guard let scelta = Bool(valore) else { return false }
+            campagna.rinforza = scelta
         case .forza:
             guard let scelta = Campagna.Forza(rawValue: valore) else { return false }
             campagna.forza = scelta
@@ -365,7 +370,7 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case conLeReclute = "con_le_reclute"
         case senzaViveri = "senza_viveri"
         case condottaInDifesa = "condotta_in_difesa"
-        case scorte, forza, acquisisce
+        case scorte, forza, acquisisce, rinforza
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"

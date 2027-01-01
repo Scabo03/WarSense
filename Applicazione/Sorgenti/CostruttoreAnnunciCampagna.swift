@@ -135,7 +135,7 @@ struct CostruttoreAnnunciCampagna {
         for voce in voci {
             let eTesta: Bool
             switch voce {
-            case .conoscenza, .occupante, .occupanteAvversario, .rifornimento, .stanchezza: eTesta = true
+            case .conoscenza, .occupante, .occupanteAvversario, .rifornimento, .stanchezza, .postazioneRinforzata: eTesta = true
             default: eTesta = false
             }
             if !eTesta, verbosita == .sintetico { continue }
@@ -188,6 +188,7 @@ struct CostruttoreAnnunciCampagna {
             return testi.termine(rifornimento.chiaveTesto).testo
         case .stanchezza(let marce):
             return testi.termine(TraduttoreEventiCampagna.chiave(dellaStanchezza: marce)).testo
+        case .postazioneRinforzata: return testi.termine("postazione.rinforzata").testo
         case .composizionePropria(let reparti):
             // I reparti e gli atomi della propria formazione (incarico 22), con la STESSA
             // frase della divisione — «N atomi di <archetipo>» — sicché non si conia alcun
@@ -262,6 +263,8 @@ struct CostruttoreAnnunciCampagna {
             }
         // La stanchezza (incarico 41): chi guarda legge quante marce forzate ha fatto chi ascolta sente lieve o grave.
         case .stanchezza(let marce): return "z" + String(marce)
+        // La postazione rinforzata (incarico 42): il segno di un parapetto.
+        case .postazioneRinforzata: return "⊓"
         case .composizionePropria:
             // La composizione è un DETTAGLIO parlato dell'occupante proprio, non una categoria:
             // il segno di CATEGORIA sta già sulla voce dell'occupante (incarico 19), e l'identità

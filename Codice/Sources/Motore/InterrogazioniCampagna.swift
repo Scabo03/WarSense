@@ -87,6 +87,9 @@ public struct VistaCampagna: Sendable {
         case composizionePropria([Reparto])
         /// La stanchezza della propria formazione (01 §5.7; incarico 41): le marce forzate dall'ultimo riposo.
         case stanchezza(Int)
+        /// La postazione che l'occupante, proprio o avversario osservato, ha rinforzato (01 §5.14.1; incarico 42): chi
+        /// guarda la vede, e chi ascolta deve saperla prima di assalire.
+        case postazioneRinforzata
         case quartierGenerale(Parte)
         /// L'OCCUPAZIONE in corso del quartier generale che sta nella casella (01 §5.18.3, incarico 32):
         /// le giornate che mancano perché sia preso. Segue il quartier generale, e non compare finché
@@ -120,6 +123,7 @@ public struct VistaCampagna: Sendable {
             // La stanchezza delle marce forzate, accanto al rifornimento: sono le due cose che pesano in battaglia
             // (incarico 41). Chi è riposato non la nomina (02 §8.7).
             if gruppo.turniMarciaForzata > 0 { voci.append(.stanchezza(gruppo.turniMarciaForzata)) }
+            if gruppo.rinforzatoDal != nil { voci.append(.postazioneRinforzata) }
             // La COMPOSIZIONE della propria formazione subito dopo di lei, e prima di chiunque altro stia nella
             // casella (02 §3.8.1, versione 2.18; incarico 40): detta in coda alla formazione avversaria — «tuo
             // Falco, formazione avversaria, in sosta di rifornimento, composta da 9 atomi…» — si prendeva per la
@@ -144,6 +148,7 @@ public struct VistaCampagna: Sendable {
                let rifornimento = motore.statoDiRifornimento(di: avversario, stato: stato), rifornimento.eDiPrivazione {
                 voci.append(.rifornimento(rifornimento))
             }
+            if avversario.rinforzatoDal != nil { voci.append(.postazioneRinforzata) }
         }
         if let parte = quartierGeneraleSu(casella) {
             voci.append(.quartierGenerale(parte))
