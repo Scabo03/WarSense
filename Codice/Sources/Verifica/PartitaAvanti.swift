@@ -12,6 +12,15 @@ public enum PartitaAvanti {
         case assedio
         /// L'autunno dell'anno in cui la capitale del primo regno è caduta: con l'inverno confina il secondo.
         case secondoRegno = "secondo_regno"
+        /// La primavera in cui un avversario marcia sulla patria (incarico 43).
+        case patria
+        /// L'autunno dell'anno in cui è caduta la capitale di Moldar: con l'inverno confina il regno lontano, e con la
+        /// primavera marcia sulla patria.
+        case regnoLontano = "regno_lontano"
+        /// La primavera in cui l'esercito che parte ha tiratori e macchine da tiro, e c'è un territorio da attaccare.
+        case macchine
+        /// L'autunno dell'anno in cui è caduta la capitale dell'ultimo regno: con l'inverno la partita è compiuta.
+        case partitaCompiuta = "partita_compiuta"
     }
 
     /// Scrive lo slot nella cartella e dice che cosa contiene. Il seme è il primo, da quello dato, in cui il profilo arriva
@@ -24,7 +33,8 @@ public enum PartitaAvanti {
         }
         for seme in daSeme..<(daSeme + 200) {
             var trovato: StatoRegno?
-            _ = try banco.motore.corriConTraccia(profilo: profilo, seme: seme, anni: anni, conTraccia: false, regni: 1) { momento, stato in
+            _ = try banco.motore.corriConTraccia(profilo: profilo, seme: seme, anni: anni, conTraccia: false,
+                                                   regni: banco.valoriRegno.quantiRegni) { momento, stato in
                 guard trovato == nil else { return }
                 switch (situazione, momento) {
                 case (.assedio, .primavera):
@@ -33,6 +43,17 @@ public enum PartitaAvanti {
                 case (.secondoRegno, .primaDellInverno):
                     let capitale = banco.valoriRegno.fronti.first(where: \.eLaCapitale)?.identificatore
                     if stato.frontiDellAnno.contains(where: { $0.territorio == capitale && $0.territorioPassaA == .giocatore }) { trovato = stato }
+                case (.patria, .primavera):
+                    if stato.frontiAperti.contains(where: \.eSullaPatria) { trovato = stato }
+                case (.regnoLontano, .primaDellInverno), (.partitaCompiuta, .primaDellInverno):
+                    let vinti = situazione == .regnoLontano ? 1 : 2
+                    let capitale = banco.valoriRegno.frontiDelRegno(dopo: vinti).first(where: \.eLaCapitale)?.identificatore
+                    if (stato.regniVinti ?? 0) == vinti, stato.frontiDellAnno.contains(where: { $0.territorio == capitale && $0.territorioPassaA == .giocatore }) { trovato = stato }
+                case (.macchine, .primavera):
+                    let pronti = stato.forze.formazioni.filter { !$0.inPatria && ($0.arrivo == nil || $0.arrivo == .primavera) }.flatMap(\.composizione)
+                    func quanti(_ archetipo: IdentificatoreDati) -> Int { pronti.filter { $0.archetipo == archetipo }.reduce(0) { $0 + $1.atomi } }
+                    if quanti(Self.tiratori) >= 6, quanti(Self.macchine) >= 2, stato.frontiAperti.isEmpty,
+                       !banco.motore.motoreRegno.territoriAttaccabili(stato).isEmpty { trovato = stato }
                 default: break
                 }
             }
@@ -50,6 +71,9 @@ public enum PartitaAvanti {
         }
         throw Errore.situazioneMaiRaggiunta(situazione.rawValue)
     }
+
+    static let tiratori: IdentificatoreDati = "tiratori"
+    static let macchine: IdentificatoreDati = "macchina_tiro"
 
     public enum Errore: Error { case situazioneMaiRaggiunta(String) }
 }

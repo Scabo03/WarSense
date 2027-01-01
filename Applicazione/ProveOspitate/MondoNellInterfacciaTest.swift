@@ -595,6 +595,69 @@ final class MondoNellInterfacciaTest: XCTestCase {
         XCTAssertTrue(lettura(altra).contains { $0.contains("2 atomi di macchina da tiro") }, "\(lettura(altra))")
     }
 
+    // MARK: - Incarico 43: la patria attaccata, il regno lontano, la partita compiuta (RDA-261, RDA-262)
+
+    /// Chi non ha preso nulla si vede arrivare l'avversario in casa, al terzo anno: si sente che cosa c'è in gioco, il fronte
+    /// sta fra gli altri, chi si chiama arriva il giorno dopo, e l'esercito non si può richiamare.
+    func test_l_avversario_marcia_sulla_patria_e_la_si_difende() async throws {
+        let (schermata, ambiente) = try await patria(con: { stato in
+            stato.anno = 2
+            stato.regnoAvversario!.regno.anno = 2
+        })
+        func detti() -> [String] { ambiente.segnali.annunciPronunciati.map(\.testo) }
+        await schermata.eseguiPerProva(.attendiInverno)
+        for _ in 0..<4 { await schermata.eseguiPerProva(.prosegui) }
+        try await attendi("la primavera") { detti().contains { $0.hasPrefix("L'avversario marcia sulla tua patria: vi arriva fra 5 giornate.") } }
+        XCTAssertTrue(detti().contains { $0.hasSuffix("chi chiami a difenderla è già a casa, e arriva al quartier generale fra 1 giornata. Se cade, perdi il territorio che hai preso per ultimo.") })
+        let campagne = try await FlussoDelMondo.campagne(da: schermata)
+        let riga = try XCTUnwrap(lettura(campagne).first { $0.hasPrefix("Aperto il fronte della patria: ") }, "\(lettura(campagne))")
+        XCTAssertTrue(riga.contains("Lo ha aperto l'avversario"), riga)
+        XCTAssertFalse(lettura(campagne).contains { $0.hasPrefix("Il territorio della patria") }, "la patria non è un territorio")
+        ambiente.segnali.azzeraAnnunciPronunciati()
+        await campagne.chiamaPerProva("falco", sul: "patria")
+        try await attendi("la chiamata") { detti().contains("Falco è chiamato sul fronte della patria: arriva al quartier generale fra 1 giornata.") }
+        let mappa = try await FlussoDelMondo.entra(dalle: campagne, nel: "patria")
+        try await attendi("l'apertura") { detti().contains { $0.hasPrefix("Mappa Patria, 8 righe per 8 caselle.") } }
+        XCTAssertEqual(mappa.statoPerProva?.regole?.inPatria, true)
+        XCTAssertTrue(lettura(mappa).contains { $0.hasSuffix("è già in patria, e questo fronte va difeso") }, "\(lettura(mappa))")
+        try await chiudi(mappa, finoA: 2)
+        XCTAssertEqual(mappa.statoPerProva?.gruppiOrdinati.filter { $0.parte == .giocatore }.map(\.nome), ["falco"])
+    }
+
+    /// Caduta l'ultima capitale il riquadro si legge dall'alto, e l'inverno aspetta che lo si chiuda; il regno continua.
+    func test_la_partita_compiuta_ha_il_suo_riquadro_e_il_regno_continua() async throws {
+        let (schermata, ambiente) = try await patria(con: { stato in
+            let valori = try! Ambiente().valoriRegno
+            stato.anno = 20
+            stato.regniVinti = 2
+            stato.notoDelLontano = .certa
+            stato.specializzazione = .economiaMilitare
+            stato.territoriPresi = valori.tuttiIFronti.map(\.identificatore).filter { $0 != "rocca" }
+            stato.regnoAvversario!.identificatore = "vereth"
+            stato.regnoAvversario!.presidi = [:]
+            stato.frontiDellAnno = [FronteDellAnno(territorio: "rocca", attaccante: .giocatore, giornoDiApertura: 1, esito: EsitoCampagna(
+                fronte: "rocca", anno: 20, modo: .presa, vincitore: .giocatore, giornate: 40, battaglieVinte: 2, battagliePerse: 0, superstiti: stato.forze))]
+        })
+        func detti() -> [String] { ambiente.segnali.annunciPronunciati.map(\.testo) }
+        ambiente.segnali.azzeraAnnunciPronunciati()
+        try premi("Attendi l'inverno", in: schermata)
+        try await attendi("il riquadro") { schermata.presentedViewController is SchermataResoconto }
+        let riquadro = try XCTUnwrap(schermata.presentedViewController as? SchermataResoconto)
+        XCTAssertEqual(lettura(riquadro), [
+            "La partita è compiuta",
+            "Anno 20: è caduta la capitale dell'ultimo regno che ti stava contro.",
+            "Hai vinto 3 regni, e i loro territori sono tuoi.",
+            "Il tuo regno continua: puoi restare a governarlo, oppure cominciarne un altro.",
+            "Prosegui"])
+        XCTAssertFalse(detti().contains { $0.contains("La capitale è caduta") }, "l'inverno aspetta: \(detti())")
+        riquadro.chiudiTuttoPerProva()
+        try await attendi("l'inverno, a riquadro chiuso") { detti().contains { $0.contains("La capitale è caduta: il regno avversario è vinto") } }
+        try await attendi("la prima schermata") { self.lettura(schermata).contains("Anno 20, inverno, schermata 1 di 4") }
+        for _ in 0..<4 { await schermata.eseguiPerProva(.prosegui) }
+        XCTAssertNil(schermata.presentedViewController, "il riquadro non torna")
+        XCTAssertTrue(lettura(schermata).contains { $0.hasPrefix("Anno 21, primavera") }, "\(lettura(schermata))")
+    }
+
     func test_presa_la_capitale_si_sente_chi_confina_si_fortifica_e_in_primavera_arriva_l_attacco() async throws {
         let (schermata, ambiente) = try await patriaAllaCadutaDellaCapitale()
         func detti() -> [String] { ambiente.segnali.annunciPronunciati.map(\.testo) }

@@ -123,7 +123,7 @@ while let argomento = argomenti.first {
         argomenti.removeFirst()
         mappaDellaTracciaASpecchio = valore
     case "--partita-avanti":
-        // --partita-avanti <assedio|secondo_regno> [--traccia <profilo>] [--seme n] [--anni n] --profili <file> --uscita <cartella>:
+        // --partita-avanti <assedio|secondo_regno|patria|regno_lontano|macchine|partita_compiuta> [--traccia <profilo>] [--seme n] [--anni n] --profili <file> --uscita <cartella>:
         // uno slot del regno già avanti, giocato dal motore (incarico 42).
         guard let valore = argomenti.first.flatMap(PartitaAvanti.Situazione.init(rawValue:)) else { break }
         argomenti.removeFirst()

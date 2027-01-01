@@ -127,7 +127,10 @@ TERRITORI = {"guado": "del guado", "istmo": "dell'istmo", "pianura_lunga": "dell
              "selva": "della selva", "capitale": "della capitale",
              # Il secondo regno (incarico 42).
              "colline": "delle colline", "delta": "del delta", "altopiano": "dell'altopiano", "valico": "del valico",
-             "citta_alta": "della città alta"}
+             "citta_alta": "della città alta",
+             # Il regno lontano, e la patria su cui l'avversario marcia (incarico 43).
+             "steppa": "della steppa", "laguna": "della laguna", "miniere": "delle miniere", "gole": "delle gole",
+             "rocca": "della rocca", "patria": "della patria"}
 FRONTI = {t: "fronte " + nome for t, nome in TERRITORI.items()}
 CAMPAGNE = "Campagne"
 APRI_UN_FRONTE = "Apri un fronte"
@@ -898,6 +901,7 @@ def battaglia(anno, giorno):
         # soltanto se nel turno non si è ancora speso nulla (incarico 34).
         a_cavallo = {c for c in propri for n in nomi if n.startswith(c + ",") and "cavalleria" in n}
         propri.sort(key=lambda c: 0 if c in a_cavallo else 1)
+        propri_detti = nomi
         for cella in propri[:8]:
             attiva(contiene=cella + ",", ascolto=0.6)
             voci = etichette()
@@ -905,8 +909,13 @@ def battaglia(anno, giorno):
                 break
             scelta = next((v for v in voci if v.startswith("Ingaggia") or v.startswith("Tira su")), None)
             if scelta:
-                attiva(etichetta=scelta, tipo="pulsante", ascolto=1.5)
+                e = attiva(etichetta=scelta, tipo="pulsante", ascolto=3.0 if scelta.startswith("Tira su") else 1.5)
                 CONTI["attacchi"] += 1
+                if scelta.startswith("Tira su"):
+                    # Il tiro dei tiratori e delle macchine (incarico 43): che cosa offre il pannello, e che cosa se ne sente.
+                    CONTI["tiri"] += 1
+                    chi = next((n for n in propri_detti if n.startswith(cella + ",")), cella)
+                    diario("tiro", anno=anno, giorno=giorno, turno=turno, chi=chi, voce=scelta, sentito=sentito(e))
             elif "Scegli la destinazione sulla griglia" in voci:
                 attiva(etichetta="Scegli la destinazione sulla griglia", tipo="pulsante", ascolto=1.0)
                 ora = etichette()
@@ -1054,7 +1063,7 @@ def torna_in_patria(anno):
 def preferito(offerti):
     """Fra i territori che la scelta offre: la capitale, poi l'interno, poi il confine che le notizie danno più
     debole — la voce di ciascuno porta la sua notizia, quando c'è."""
-    for territorio in ("capitale", "citta_alta", "selva", "valico"):
+    for territorio in ("capitale", "citta_alta", "rocca", "selva", "valico", "gole"):
         if territorio in offerti:
             return territorio, "il più avanti verso la capitale"
 
@@ -1285,7 +1294,8 @@ def dichiarazione(anno, fronte):
     CONTI["campagne_vinte" if vinto else "campagne_perdute" if "Sconfitta" in testo else "campagne_senza_vincitore"] += 1
     for parola, conto in (("è tuo dall'inverno", "territori_presi"), ("senza combattere", "territori_presi_senza_difesa"),
                           ("resta tuo", "territori_difesi"), ("torna all'avversario", "territori_perduti"),
-                          ("resta all'avversario", "territori_non_presi")):
+                          ("resta all'avversario", "territori_non_presi"), ("La patria è salva", "patrie_salve"),
+                          ("La patria è caduta", "patrie_cadute")):
         if parola in testo:
             CONTI[conto] += 1
     e = attiva(etichetta=TORNA_ALLE_CAMPAGNE, tipo="pulsante", ascolto=4.0, intere=True)
@@ -1490,14 +1500,29 @@ def inverno(anno):
     # La quiete si misura sulle pronunce nuove: l'annuncio dell'inverno dura quattordici secondi a voce normale, e di
     # più se dice gli scioglimenti; con meno quiete l'ascolto si chiudeva prima delle notizie che lo seguono.
     e = attiva(etichetta="Attendi l'inverno", tipo="pulsante", ascolto=90, quiete=30, intere=True)
-    ascolta_le_notizie(anno, "schermata 1", e)
+    compiuta = next((n for n in etichette() if n == "La partita è compiuta"), None)
+    if compiuta:
+        # L'ultima capitale è caduta (incarico 43): il riquadro si legge tutto, si chiude, e si ascolta l'inverno che aspettava.
+        cmd({"azione": "schermata", "nome": f"partita-compiuta-anno-{anno}", "ascolto": 0.2})
+        letto, prima = letta_per_intero(), sentito(e)
+        e = attiva(etichetta="Prosegui", tipo="pulsante", ascolto=90, quiete=30, intere=True)
+        diario("partita_compiuta", anno=anno, sentito_all_apertura=prima, letto=letto, sentito_dopo=sentito(e))
+        CONTI["partite_compiute"] += 1
+        if not notizie_in_patria():
+            diario("nessuna_notizia", anno=anno, perche="non resta alcun regno avversario")
+        else:
+            ascolta_le_notizie(anno, "schermata 1", e)
+    else:
+        ascolta_le_notizie(anno, "schermata 1", e)
     nomi = etichette()
     diario("inverno", anno=anno, sentito=sentito(e), riserve=[n for n in nomi if RISERVA.match(n)],
            mantenimento=[n for n in nomi if n.startswith("Mantenimento dell'esercito") or "sciolt" in n],
            territori=[n for n in nomi if n.startswith(("Territori presi", "Nessun territorio", "Il regno avversario è vinto"))],
            forze=[f["riga"] for f in forze_in_patria()])
     for parola, conto in (("è tuo.", "territori_annunciati_propri"), ("torna all'avversario.", "territori_annunciati_perduti"),
-                          ("il regno avversario è vinto", "regni_vinti"), ("Ora confini col", "regni_confinanti_sentiti")):
+                          ("il regno avversario è vinto", "regni_vinti"), ("Ora confini col", "regni_confinanti_sentiti"),
+                          ("se ne sa soltanto il nome", "regno_lontano_nominato"), ("si dice che la sua forza", "regno_lontano_per_voci"),
+                          ("La forza del regno", "regno_lontano_certo")):
         if parola in sentito(e):
             CONTI[conto] += 1
     if anno == 1 and CAMBIA_DIFFICOLTA:
