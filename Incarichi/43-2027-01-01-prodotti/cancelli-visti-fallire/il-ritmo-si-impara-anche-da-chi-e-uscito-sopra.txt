@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Segnali/CodaAnnunci.swift:
+  tolto: if riuscito, !caduto, !sovrapposto,
+  messo: if riuscito, !caduto,
+prove: swift test --filter 'CodaAnnunciTest'
+uscita: 1
+
+Tests/SegnaliTest/CodaAnnunciTest.swift:151: error: -[SegnaliTest.CodaAnnunciTest test_05_11_6_2_il_ritmo_si_impara_soltanto_da_chi_arriva_in_fondo] : XCTAssertEqualWithAccuracy failed: ("17.8") is not equal to ("6.7") +/- ("0.01")
+
+Executed 30 tests, with 1 failure (0 unexpected) in 0.090 (0.091) seconds

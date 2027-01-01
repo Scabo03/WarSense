@@ -1,0 +1,12 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: <= stato.fase }
+        let riserva
+  messo: <= .antica }
+        let riserva
+prove: swift test --filter 'RegnoLontanoTest'
+uscita: 1
+
+Tests/MotoreTest/RegnoLontanoTest.swift:98: error: -[MotoreTest.RegnoLontanoTest test_nella_fase_arcaica_non_ha_le_macchine] : XCTAssertEqual failed: ("Optional(["cavalleria_montata", "macchina_da_tiro"])") is not equal to ("Optional(["cavalleria_montata"])")
+Tests/MotoreTest/RegnoLontanoTest.swift:99: error: -[MotoreTest.RegnoLontanoTest test_nella_fase_arcaica_non_ha_le_macchine] : XCTAssertFalse failed
+
+Executed 6 tests, with 2 failures (0 unexpected) in 0.283 (0.284) seconds

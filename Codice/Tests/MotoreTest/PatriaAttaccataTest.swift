@@ -127,7 +127,7 @@ final class PatriaAttaccataTest: XCTestCase {
         XCTAssertEqual(arrivi.count, 2)
         XCTAssertEqual(Set(arrivi.map(\.nome)).count, 2)
         XCTAssertEqual(arrivi.reduce(0) { $0 + $1.composizione.reduce(0) { $0 + $1.atomi } }, sola.atomiTotali, "nessuno in più, nessuno in meno")
-        XCTAssertEqual(arrivi[1].composizione.map(\.atomi), [try XCTUnwrap(sola.composizione.map(\.atomi).min())])
+        XCTAssertEqual(try XCTUnwrap(arrivi.dropFirst().first).composizione.map(\.atomi), [try XCTUnwrap(sola.composizione.map(\.atomi).min())])
         // Altrove la stessa formazione sola non contrattacca: la regola di prima non è cambiata.
         var altrove = stato
         altrove.frontiDellAnno = []; altrove.regnoAvversario?.riservaSulFronte = nil; altrove.regnoAvversario?.riservaPartita = nil

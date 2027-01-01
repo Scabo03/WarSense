@@ -1,0 +1,26 @@
+mutazione in Codice/Sources/Segnali/CodaAnnunci.swift:
+  tolto:     mutating func lasciaIndietro() {
+        inAttesa.removeAll()
+  messo:     mutating func lasciaIndietro() {
+prove: swift test --filter 'CodaAnnunciTest'
+uscita: 1
+
+Tests/SegnaliTest/CodaAnnunciTest.swift:88: error: -[SegnaliTest.CodaAnnunciTest test_02_2_7_4_chi_lascia_una_battaglia_si_lascia_dietro_la_sua_voce] : XCTAssertTrue failed
+Tests/SegnaliTest/CodaAnnunciTest.swift:89: error: -[SegnaliTest.CodaAnnunciTest test_02_2_7_4_chi_lascia_una_battaglia_si_lascia_dietro_la_sua_voce] : XCTAssertEqual failed: ("Optional("si sposta")") is not equal to ("Optional("Hai vinto la battaglia")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:91: error: -[SegnaliTest.CodaAnnunciTest test_02_2_7_4_chi_lascia_una_battaglia_si_lascia_dietro_la_sua_voce] : XCTAssertEqual failed: ("Optional("si sposta")") is not equal to ("Optional("Hai vinto la battaglia")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:32: error: -[SegnaliTest.CodaAnnunciTest test_05_10_7_l_esito_chiesto_dal_giocatore_supera_cio_che_attende] : XCTAssertEqual failed: ("Optional("altro fatto di ieri")") is not equal to ("Optional("giornata chiusa")") - l'interrompente si pronuncia subito
+Tests/SegnaliTest/CodaAnnunciTest.swift:34: error: -[SegnaliTest.CodaAnnunciTest test_05_10_7_l_esito_chiesto_dal_giocatore_supera_cio_che_attende] : XCTAssertTrue failed - ciò che attendeva è superato: resta nel registro (00 §6.4)
+Tests/SegnaliTest/CodaAnnunciTest.swift:35: error: -[SegnaliTest.CodaAnnunciTest test_05_10_7_l_esito_chiesto_dal_giocatore_supera_cio_che_attende] : XCTAssertEqual failed: ("Optional("altro fatto di ieri")") is not equal to ("Optional("giornata chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:37: error: -[SegnaliTest.CodaAnnunciTest test_05_10_7_l_esito_chiesto_dal_giocatore_supera_cio_che_attende] : XCTAssertEqual failed: ("["comincia il giorno 12", "giornata chiusa", "fatto di oggi"]") is not equal to ("["fatto di oggi"]")
+Tests/SegnaliTest/CodaAnnunciTest.swift:166: error: -[SegnaliTest.CodaAnnunciTest test_chiusure_ripetute_non_lasciano_indietro_la_coda] : XCTAssertEqual failed: ("Optional("fatto del giorno 1")") is not equal to ("Optional("giornata 2 chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:166: error: -[SegnaliTest.CodaAnnunciTest test_chiusure_ripetute_non_lasciano_indietro_la_coda] : XCTAssertEqual failed: ("Optional("comincia il giorno 2")") is not equal to ("Optional("giornata 3 chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:166: error: -[SegnaliTest.CodaAnnunciTest test_chiusure_ripetute_non_lasciano_indietro_la_coda] : XCTAssertEqual failed: ("Optional("giornata 2 chiusa")") is not equal to ("Optional("giornata 4 chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:166: error: -[SegnaliTest.CodaAnnunciTest test_chiusure_ripetute_non_lasciano_indietro_la_coda] : XCTAssertEqual failed: ("Optional("fatto del giorno 2")") is not equal to ("Optional("giornata 5 chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:166: error: -[SegnaliTest.CodaAnnunciTest test_chiusure_ripetute_non_lasciano_indietro_la_coda] : XCTAssertEqual failed: ("Optional("comincia il giorno 3")") is not equal to ("Optional("giornata 6 chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:166: error: -[SegnaliTest.CodaAnnunciTest test_chiusure_ripetute_non_lasciano_indietro_la_coda] : XCTAssertEqual failed: ("Optional("giornata 3 chiusa")") is not equal to ("Optional("giornata 7 chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:166: error: -[SegnaliTest.CodaAnnunciTest test_chiusure_ripetute_non_lasciano_indietro_la_coda] : XCTAssertEqual failed: ("Optional("fatto del giorno 3")") is not equal to ("Optional("giornata 8 chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:166: error: -[SegnaliTest.CodaAnnunciTest test_chiusure_ripetute_non_lasciano_indietro_la_coda] : XCTAssertEqual failed: ("Optional("comincia il giorno 4")") is not equal to ("Optional("giornata 9 chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:166: error: -[SegnaliTest.CodaAnnunciTest test_chiusure_ripetute_non_lasciano_indietro_la_coda] : XCTAssertEqual failed: ("Optional("giornata 4 chiusa")") is not equal to ("Optional("giornata 10 chiusa")")
+Tests/SegnaliTest/CodaAnnunciTest.sw
+
+Executed 30 tests, with 38 failures (0 unexpected) in 0.095 (0.097) seconds

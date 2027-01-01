@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Dati/ValoriDegliAltriRegni.swift:
+  tolto: fronte == FronteDellaPatria.identificatore ? patria?.giornateDiViaggio : giornateDiViaggio(con: acquisite)
+  messo: giornateDiViaggio(con: acquisite)
+prove: swift test --filter 'PatriaAttaccataTest'
+uscita: 1
+
+Tests/MotoreTest/PatriaAttaccataTest.swift:61: error: -[MotoreTest.PatriaAttaccataTest test_chi_non_attacca_mai_si_vede_arrivare_l_avversario_in_casa] : XCTAssertTrue failed
+Tests/MotoreTest/PatriaAttaccataTest.swift:109: error: -[MotoreTest.PatriaAttaccataTest test_lo_scenario_della_patria] : XCTAssertEqual failed: ("8") is not equal to ("4")
+Tests/MotoreTest/PatriaAttaccataTest.swift:110: error: -[MotoreTest.PatriaAttaccataTest test_lo_scenario_della_patria] : XCTAssertEqual failed: ("Optional(3)") is not equal to ("Optional(1)") - le staffette non tolgono nulla a chi è a casa
+
+Executed 8 tests, with 3 failures (0 unexpected) in 0.349 (0.350) seconds

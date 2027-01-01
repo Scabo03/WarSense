@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Segnali/CodaAnnunci.swift:
+  tolto: guard sovrapposto, let ritmo = ritmi.max()
+  messo: guard false, let ritmo = ritmi.max()
+prove: swift test --filter 'CodaAnnunciTest'
+uscita: 1
+
+Tests/SegnaliTest/CodaAnnunciTest.swift:118: error: -[SegnaliTest.CodaAnnunciTest test_05_11_6_2_di_chi_esce_sopra_un_altro_si_stima_la_fine] : XCTAssertEqualWithAccuracy failed: ("19.25") is not equal to ("5.25") +/- ("0.01")
+Tests/SegnaliTest/CodaAnnunciTest.swift:151: error: -[SegnaliTest.CodaAnnunciTest test_05_11_6_2_il_ritmo_si_impara_soltanto_da_chi_arriva_in_fondo] : XCTAssertEqualWithAccuracy failed: ("19.25") is not equal to ("6.7") +/- ("0.01")
+Tests/SegnaliTest/CodaAnnunciTest.swift:159: error: -[SegnaliTest.CodaAnnunciTest test_05_11_6_2_il_ritmo_si_impara_soltanto_da_chi_arriva_in_fondo] : XCTAssertEqualWithAccuracy failed: ("19.25") is not equal to ("2.1399999999999997") +/- ("0.01") - la voce è stata resa più rapida
+
+Executed 30 tests, with 3 failures (0 unexpected) in 0.096 (0.097) seconds

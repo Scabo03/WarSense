@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Segnali/CodaAnnunci.swift:
+  tolto: inAttesa.removeAll(where: \.istruzione)
+  messo: (nulla)
+prove: swift test --filter 'CodaAnnunciTest'
+uscita: 1
+
+Tests/SegnaliTest/CodaAnnunciTest.swift:67: error: -[SegnaliTest.CodaAnnunciTest test_02_2_7_4_l_istruzione_eseguita_esce_dalla_coda] : XCTAssertEqual failed: ("["Scegli la casella", "Corvo marcia", "Giornata conclusa"]") is not equal to ("["Corvo marcia", "Giornata conclusa"]")
+
+Executed 30 tests, with 1 failure (0 unexpected) in 0.106 (0.108) seconds

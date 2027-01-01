@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Verifica/BancoRegno.swift:
+  tolto: if let fissata = prima.specializzazione, dopo.specializzazione != fissata { v.append(.lontanoFuoriRegola) }
+  messo: (nulla)
+prove: swift test --filter 'RegnoLontanoNellaSondaTest'
+uscita: 1
+
+Tests/VerificaTest/RegnoLontanoNellaSondaTest.swift:46: error: -[VerificaTest.RegnoLontanoNellaSondaTest test_la_primavera_vera_non_ha_violazioni_e_ogni_guasto_e_riferito] : XCTAssertTrue failed - fissata, non cambia (01 §14.6.3)
+
+Executed 2 tests, with 1 failure (0 unexpected) in 0.180 (0.181) seconds

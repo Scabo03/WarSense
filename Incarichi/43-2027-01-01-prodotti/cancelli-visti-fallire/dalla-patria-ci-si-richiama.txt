@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/PresaDelQuartierGenerale.swift:
+  tolto: if parte == .giocatore, stato.regole?.inPatria == true { return .inPatria }
+  messo: (nulla)
+prove: swift test --filter 'PatriaAttaccataTest'
+uscita: 1
+
+Tests/MotoreTest/PatriaAttaccataTest.swift:114: error: -[MotoreTest.PatriaAttaccataTest test_lo_scenario_della_patria] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.ImpedimentoDelRichiamo.inPatria)")
+
+Executed 8 tests, with 1 failure (0 unexpected) in 0.351 (0.352) seconds

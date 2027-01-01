@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Dati/ValoriDegliAltriRegni.swift:
+  tolto: ?? -1) + 1
+  messo: ?? -1) * 0
+prove: swift test --filter 'CaricamentoRegnoTest|RegnoLontanoNellaSondaTest'
+uscita: 1
+
+Tests/VerificaTest/RegnoLontanoNellaSondaTest.swift:40: error: -[VerificaTest.RegnoLontanoNellaSondaTest test_la_primavera_vera_non_ha_violazioni_e_ogni_guasto_e_riferito] : XCTAssertEqual failed: ("Optional(Dati.AmbitoDiAvanzamento.logisticaEVie)") is not equal to ("Optional(Dati.AmbitoDiAvanzamento.economiaMilitare)")
+Tests/VerificaTest/RegnoLontanoNellaSondaTest.swift:46: error: -[VerificaTest.RegnoLontanoNellaSondaTest test_la_primavera_vera_non_ha_violazioni_e_ogni_guasto_e_riferito] : XCTAssertTrue failed - fissata, non cambia (01 §14.6.3)
+Tests/DatiTest/CaricamentoRegnoTest.swift:407: error: -[DatiTest.CaricamentoRegnoTest test_il_regno_lontano_e_la_patria_si_caricano_e_i_guasti_sono_respinti] : XCTAssertEqual failed: ("Optional(Dati.AmbitoDiAvanzamento.logisticaEVie)") is not equal to ("Optional(Dati.AmbitoDiAvanzamento.economiaMilitare)") - ["ferro_ordinario", "cavalleria_montata", "stazioni_e_staffette"]
+
+Executed 30 tests, with 1 failure (0 unexpected) in 1.190 (1.192) seconds

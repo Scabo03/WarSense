@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: guard prossimo.specializzazione == nil || stato.haIlRegnoLontano else { return ([], []) }
+  messo: (nulla)
+prove: swift test --filter 'SalvataggiBuild42Test|RegnoLontanoTest'
+uscita: 1
+
+Sources/Sessione/SessioneRegno.swift:385: error: -[SessioneTest.SalvataggiBuild42Test test_chi_aveva_vinto_i_due_regni_si_riapre_com_era_e_confina_col_lontano_al_prossimo_inverno] : failed: caught error: "giornaleCorrotto(riga: 7)"
+
+Executed 4 tests, with 1 failure (1 unexpected) in 0.272 (0.273) seconds

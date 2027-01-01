@@ -1,0 +1,12 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: if stato.frontiDellAnno.contains(where: \.laPatriaECaduta),
+  messo: if false,
+prove: swift test --filter 'PatriaAttaccataTest|RegnoLontanoNellaSondaTest'
+uscita: 1
+
+Tests/VerificaTest/RegnoLontanoNellaSondaTest.swift:78: error: -[VerificaTest.RegnoLontanoNellaSondaTest test_la_sonda_riconta_il_territorio_perduto_con_la_patria] : XCTAssertEqual failed: ("["territori_fuori_regola"]") is not equal to ("[]")
+Tests/MotoreTest/PatriaAttaccataTest.swift:151: error: -[MotoreTest.PatriaAttaccataTest test_perduta_la_patria_passa_il_territorio_preso_per_ultimo_e_la_rendita_resta] : XCTAssertEqual failed: ("Optional(["istmo", "guado"])") is not equal to ("Optional(["istmo"])")
+Tests/MotoreTest/PatriaAttaccataTest.swift:152: error: -[MotoreTest.PatriaAttaccataTest test_perduta_la_patria_passa_il_territorio_preso_per_ultimo_e_la_rendita_resta] : XCTAssertTrue failed
+Tests/MotoreTest/PatriaAttaccataTest.swift:153: error: -[MotoreTest.PatriaAttaccataTest test_perduta_la_patria_passa_il_territorio_preso_per_ultimo_e_la_rendita_resta] : XCTAssertEqual failed: ("Riserve(saldi: ["animali": 18, "uomini": 34, "metalli": 44, "denaro": 290, "materiale": 44])") is not equal to ("Riserve(saldi: ["metalli": 37, "materiale": 37, "denaro": 245, "animali": 15, "uomini": 29])")
+
+Executed 8 tests, with 3 failures (0 unexpected) in 0.351 (0.352) seconds

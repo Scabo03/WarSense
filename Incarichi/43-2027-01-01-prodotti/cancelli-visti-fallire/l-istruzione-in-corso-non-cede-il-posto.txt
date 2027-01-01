@@ -1,0 +1,15 @@
+mutazione in Codice/Sources/Segnali/CodaAnnunci.swift:
+  tolto: guard eIstruzione else { return nil }
+  messo: guard false else { return nil }
+prove: swift test --filter 'CodaAnnunciTest'
+uscita: 1
+
+Tests/SegnaliTest/CodaAnnunciTest.swift:75: error: -[SegnaliTest.CodaAnnunciTest test_02_2_7_4_l_istruzione_che_la_voce_sta_dicendo_cede_il_posto] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Corvo marcia")") - la conferma dell'ordine esce subito
+Tests/SegnaliTest/CodaAnnunciTest.swift:76: error: -[SegnaliTest.CodaAnnunciTest test_02_2_7_4_l_istruzione_che_la_voce_sta_dicendo_cede_il_posto] : XCTAssertNil failed: "Corvo marcia" - la conclusione tardiva dell'istruzione non conta
+Tests/SegnaliTest/CodaAnnunciTest.swift:114: error: -[SegnaliTest.CodaAnnunciTest test_05_11_6_2_di_chi_esce_sopra_un_altro_si_stima_la_fine] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Corvo marcia verso riga 6, casella 3, 1 giorno al termine")")
+Tests/SegnaliTest/CodaAnnunciTest.swift:115: error: -[SegnaliTest.CodaAnnunciTest test_05_11_6_2_di_chi_esce_sopra_un_altro_si_stima_la_fine] : XCTAssertTrue failed
+Tests/SegnaliTest/CodaAnnunciTest.swift:117: error: -[SegnaliTest.CodaAnnunciTest test_05_11_6_2_di_chi_esce_sopra_un_altro_si_stima_la_fine] : XCTAssertNil failed: "Uscita(annuncio: "Scegli la casella", dopo: 0.5)" - è quella dell'interrotto
+Tests/SegnaliTest/CodaAnnunciTest.swift:118: error: -[SegnaliTest.CodaAnnunciTest test_05_11_6_2_di_chi_esce_sopra_un_altro_si_stima_la_fine] : XCTAssertEqualWithAccuracy failed: ("9.25") is not equal to ("5.25") +/- ("0.01")
+Tests/SegnaliTest/CodaAnnunciTest.swift:119: error: -[SegnaliTest.CodaAnnunciTest test_05_11_6_2_di_chi_esce_sopra_un_altro_si_stima_la_fine] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Giornata conclusa")")
+
+Executed 30 tests, with 7 failures (0 unexpected) in 0.092 (0.094) seconds

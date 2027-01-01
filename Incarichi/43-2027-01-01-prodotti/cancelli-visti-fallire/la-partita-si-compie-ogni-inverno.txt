@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: valori.regnoLontano != nil, prima.regnoAvversario?.eVinto != true,
+  messo: valori.regnoLontano != nil,
+prove: swift test --filter 'RegnoLontanoTest'
+uscita: 1
+
+Tests/MotoreTest/RegnoLontanoTest.swift:114: error: -[MotoreTest.RegnoLontanoTest test_presa_la_sua_capitale_la_partita_e_compiuta_una_volta_sola] : XCTAssertFalse failed
+
+Executed 6 tests, with 1 failure (0 unexpected) in 0.279 (0.280) seconds

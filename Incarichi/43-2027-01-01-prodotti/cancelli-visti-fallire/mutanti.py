@@ -31,7 +31,7 @@ for nome, f, a, b, prova in M:
     p = C/f; s = p.read_text(); assert s.count(a) == 1, (nome, s.count(a), a)
     p.write_text(s.replace(a, b))
     try:
-        r = subprocess.run(['swift', 'test', '-j', '4', '--filter', prova], cwd=C, capture_output=True, text=True); t = r.stdout + r.stderr
+        r = subprocess.run(['swift', 'test', '-j', '3', '--filter', prova], cwd=C, capture_output=True, text=True); t = r.stdout + r.stderr
     finally:
         p.write_text(s)
     err = [re.sub(r'\x1b\[[0-9;]*m', '', l).replace(str(C)+'/', '') for l in t.split('\n') if re.search(r'\.swift:\d+: error|: error: -\[|error:', l)]

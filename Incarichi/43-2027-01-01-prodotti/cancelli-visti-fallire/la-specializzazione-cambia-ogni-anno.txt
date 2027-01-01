@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: if nuovo.haIlRegnoLontano, nuovo.specializzazione == nil, let lontano
+  messo: if nuovo.haIlRegnoLontano, let lontano
+prove: swift test --filter 'RegnoLontanoTest|RegnoLontanoNellaSondaTest'
+uscita: 1
+
+Tests/MotoreTest/RegnoLontanoTest.swift:76: error: -[MotoreTest.RegnoLontanoTest test_con_moldar_si_sa_il_nome_e_poi_le_voci] : XCTAssertEqual failed: ("Optional(Dati.AmbitoDiAvanzamento.comandoETrasmissione)") is not equal to ("Optional(Dati.AmbitoDiAvanzamento.logisticaEVie)")
+
+Executed 6 tests, with 1 failure (0 unexpected) in 0.281 (0.282) seconds
