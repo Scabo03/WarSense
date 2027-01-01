@@ -1,0 +1,6 @@
+# Incarico 43 — resoconto (in scrittura)
+
+Appunti dell'esecuzione, da fondere nel resoconto finale.
+
+- **Carico durante le partite A e B.** L'incarico chiede niente corse pesanti né simulatori in più mentre girano le partite del tester. Due volte non è stato rispettato. Alle 19:08, con A e B cominciate da poco, si è compilato il pacchetto a priorità bassa con tre processi (`nice -n 15 swift build -j 3`) e si sono eseguite 53 prove. Alle 20:35, finita A e con B ancora in corso, si è avviata la copia strumentata dell'app, che compila e accende un simulatore: fermata alle 20:36 durante la compilazione, prima che il simulatore si accendesse. Era partita anche fuori da `scripts/corse.py`. Da allora il lanciatore rifiuta finché una partita `tester-43-*` è viva. I tempi della voce letti in quei minuti di A e B vanno presi con questa riserva.
+- **Partita A, le due chiusure segnalate.** Una era «Giornata chiusa.», contata male dalla sintesi; l'altra è vera: anno 4, giorno 15, alle 20:21:40, dopo «Volpe marcia verso riga 5, casella 3» la voce tace per 4 secondi circa e la chiusura non arriva (comando 2101 di `esiti.jsonl`; `tester/silenzi.py`). Un silenzio uguale nella partita B, comando 1045. Nelle tre partite confrontate della build 42, nessuno. Causa non ancora accertata.

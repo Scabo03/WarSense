@@ -1,0 +1,1 @@
+2027-01-01 20:33:22 tester «la-patria-attaccata» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «riprendi=si anni=2 modo=assalto secondo_fronte=dopo rinforza=si costruisce=si»: avvio 61 s, partita 5263 s, chiusura 31 s (date +%s); VoiceOver spento: sì
