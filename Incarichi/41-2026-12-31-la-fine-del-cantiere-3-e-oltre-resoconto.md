@@ -20,26 +20,30 @@ Tutto come l'incarico dichiara: `principale` e `origin/principale` a `a02a0e7`, 
 - `7ae4cf4`, `5aa02bc` — le acquisizioni (RDA-245): `Codice/Sources/Dati/ValoriAcquisizioni.swift`, `Codice/Sources/Motore/{MotoreRegno,StatoRegno,PonteRegnoCampagna}.swift`, `regno.json`, `Applicazione/Sorgenti/SchermataPatria.swift`, `Codice/Tests/VerificaTest/AcquisizioniTest.swift`, `Codice/Tests/SegnaliTest/CioCheSiSenteDallaBuild41Test.swift`, `Bilanciamento/{piano,profili}.json`.
 - `fae525a` — `Applicazione/ProveOspitate/NovitaDellaBuild41InterfacciaTest.swift`, `scripts/tester.py` (`forza`, `agguato`, `acquisisce`), `Incarichi/41-2026-12-31-prodotti/cancelli-visti-fallire/mutanti.py`.
 - `b79fa52` — il livello difficile (RDA-246), `Bilanciamento/traguardi.json`, `Fondamenta/{01,02,03,05}`, registro RDA-239–245, S38 e S39, `valori-provvisori.md`.
-- `662495f` — la linea di base che vale, `scripts/bilanciamento.py` (dati grezzi snelliti), `Fondamenta/progetto-d-insieme.md` alla 1.6, `Bilanciamento/LEGGIMI.md`, le note della build.
+- `662495f` — `scripts/bilanciamento.py` (dati grezzi snelliti), `Fondamenta/progetto-d-insieme.md` alla 1.6, `Bilanciamento/LEGGIMI.md`, le note della build.
 - `40fad18` — le giornate di viaggio di ciascuno nella frase del contrattacco: `MotoreRegno.swift`, `StatoRegno.swift`, `SignificatiRegno.swift`, `Annunci.stringsdict`.
 - `e077e4e`, `a7192d4` — la coda che non resta ferma (RDA-247): `CodaAnnunci.swift`, `PuntoSegnali.swift`, `Codice/Tests/SegnaliTest/CodaAnnunciTest.swift`; `Incarichi/41-2026-12-31-prodotti/annunci-caduti/`.
 - `c1615bc` — la frase dei feriti accolti: `Annunci.strings`.
+- `cda2ad0` — il pilota non più sordo: `Applicazione/Esplorazione/SessioneInterattivaTest.swift`; le note riviste.
+- `a3f4e62` — chi è in agguato vi resta (RDA-248): `Codice/Sources/Motore/StrategaDiFronte.swift`, `QuintaEdizioneTest.swift`.
+- `774db0e` — le partite C e D; il commit seguente, la linea di base che vale, presa su di esso.
 - Gli altri commit: prodotti, attese di prove, documenti@@ALTRI@@.
 
 ## 3. Che cosa è successo durante l'esecuzione
 
 **Il giorno 30: era il gioco.** Riprodotto con la copia strumentata dell'app (lo strumento dell'incarico 34) e una partita con stagioni di quattro giornate. VoiceOver scarta l'annuncio che riceve mentre comincia a leggere l'elemento appena messo a fuoco, e lo dichiara concluso dopo 0,03–0,16 s. Prima della correzione 11 annunci caduti con la copia da tastiera, fra cui tre «Giornata conclusa» su undici; dopo, nessuna chiusura perduta (`annunci-caduti/conta.py`, `esito.txt`).
 
-**Un secondo difetto della stessa famiglia, trovato dal tester.** Nella partita B quattro chiusure su 48 risultavano non sentite, tutte seguite da un cambio del tempo. Cercandone la causa con la copia strumentata è emerso altro: 54 secondi in cui l'app non pubblicava niente, perché la coda aspettava la fine di un annuncio tagliato dalla lettura di una casella, e VoiceOver la notifica soltanto quando ne arriva uno nuovo. C'era già nei registri raccolti per il giorno 30 (29 e 34 s), e non l'avevo visto: guardavo gli annunci caduti, non quelli mai finiti. Dopo la correzione: 133 annunci, nessuno appeso, undici chiusure su undici dette intere (`annunci-caduti/ferme.py`, `coda-ferma.txt`). Le quattro della partita B invece erano dette: il pilota era occupato a copiare una frase lunga per sei secondi, e la sequenza identica nella partita strumentata le mostra a 4 secondi (`finestra-del-pilota.txt`; S39e). Perché la copia duri a volte sei secondi invece di uno e mezzo non è accertato.
+**Un secondo difetto della stessa famiglia, trovato dal tester.** Nella partita B quattro chiusure su 48 risultavano non sentite, tutte seguite da un cambio del tempo. Cercandone la causa con la copia strumentata è emerso altro: 54 secondi in cui l'app non pubblicava niente, perché la coda aspettava la fine di un annuncio tagliato dalla lettura di una casella, e VoiceOver la notifica soltanto quando ne arriva uno nuovo. C'era già nei registri raccolti per il giorno 30 (29 e 34 s), e non l'avevo visto: guardavo gli annunci caduti, non quelli mai finiti. Dopo la correzione: 133 annunci, nessuno appeso, undici chiusure su undici dette intere (`annunci-caduti/ferme.py`, `coda-ferma.txt`). Le quattro della partita B invece erano dette: il pilota era occupato a copiare una frase lunga per sei secondi, e la sequenza identica nella partita strumentata le mostra a 4 secondi (`finestra-del-pilota.txt`; S39e). Il pilota ora legge dall'albero dell'accessibilità le etichette che prima copiava: nella partita di prova, dodici chiusure su dodici sentite, e 32 copie in tutto invece di oltre millecinquecento.
 
 **Il cancello dei traguardi ha rifiutato la prima linea di base** in quattro punti: due traguardi raggiunti e dichiarati ancora da raggiungere, e due usciti dalla fascia di mezzo punto e di un decimo (il livello difficile; le scorte del principiante). Il secondo era il campione: con 300 semi lo scarto è 4,0, non 2,9. Il primo no: l'entrata avversaria del livello difficile è passata da 1,25 a 1,45.
 
 | linea di base | corse | righe | violazioni | secondi | |
 |---|---|---|---|---|---|
 | su `fae525a` | 25 500 | 203 514 | 0 | 844,2 | rifiutata dal cancello |
-| su `b79fa52` | 27 900 | 224 400 | 0 | 644,2 | quella che vale |
+| su `b79fa52` | 27 900 | 224 400 | 0 | 644,2 | superata da RDA-248 |
+| `774db0e` | 27 900 | 224 127 | 0 | 368,3 | quella che vale |
 
-La seconda porta scritto `b79fa52+modifiche`: mentre girava ho cambiato testi, prove ospitate e la voce delle acquisizioni, nessuna regola e nessun valore. Dopo di essa sono cambiati soltanto segnali e testi.
+La terza è stata presa ad albero pulito, a partite finite, su tutte le regole e i valori della build.
 
 **Le acquisizioni hanno chiesto più giri.** Coi primi costi (70–100 monete) chi le comprava tutte vinceva meno di chi non ne comprava (62,9 contro 68,2 %, `prova.py`, 100 semi). Dimezzati, il metodico perdeva fino al 28,1 % (300 semi), fuori dalla sua fascia: ho cambiato la riserva del governo (da 30 a 80), l'ordine in cui compra e la quota dei feriti, provando dodici configurazioni (`bilanciamento/prove-di-valori.txt`). Ho anche cambiato il profilo: il metodico ne compra tre e non cinque.
 
@@ -49,11 +53,11 @@ La seconda porta scritto `b79fa52+modifiche`: mentre girava ho cambiato testi, p
 
 **Il carico della macchina.** Durante le partite A e B altri progetti hanno portato il carico medio fino a 176; non li ho toccati. Mentre giravano ho compilato due volte con tre processori e priorità bassa, e acceso una terza partita strumentata.
 
-**I cancelli visti fallire**: tredici guasti di proposito, tutti rifiutati, con l'uscita in `Incarichi/41-2026-12-31-prodotti/cancelli-visti-fallire/`.
+**I cancelli visti fallire**: quattordici guasti di proposito, tutti rifiutati, con l'uscita in `Incarichi/41-2026-12-31-prodotti/cancelli-visti-fallire/`.
 
 ## 4. Il tester con VoiceOver
 
-Partite di due anni attraverso il pilota (istanze 2; `scripts/sessione-da-tester.sh tester`). Diari, sintesi e schermate in `Incarichi/41-2026-12-31-prodotti/tester/`. A e B girano sul codice `098affe`; C e D sul `12692d9`, quello della build. Nessun blocco del tester nelle prime due.
+Partite di due anni attraverso il pilota (istanze 2; `scripts/sessione-da-tester.sh tester`). Diari, sintesi e schermate in `Incarichi/41-2026-12-31-prodotti/tester/`. A e B girano sul codice `098affe`; C e D sul `12692d9`, che contiene le correzioni nate dalle prime due. Nessun blocco del tester in nessuna.
 
 **A — iPhone, guado e poi istmo, a marce forzate, media** (`iphone/guado-a-marce-forzate`; partita 7 396 s). 74 giornate, 7 battaglie, 15 marce forzate e 13 riposi.
 
@@ -72,7 +76,17 @@ Partite di due anni attraverso il pilota (istanze 2; `scripts/sessione-da-tester
 - Una stonatura che lascio, e dichiaro: «Corvo, distrutto sul fronte, si ricompone con chi ne torna: 1 atomo di fanteria leggera». Un gruppo di un uomo solo è nella regola, ma chi gioca lo deve comandare ogni giornata. È scritta in S39f.
 - **Che cosa ha fatto correggere**: la coda ferma (RDA-247), punto 3.
 
-@@CD@@
+**C — iPad, pianura lunga e guado insieme, senza guardia, a marce forzate, difficile** (`ipad/pianura-lunga-e-un-altro-fronte-difficile`; partita 9 526 s). 214 giornate su quattro fronti, 25 marce forzate e 23 riposi.
+
+- Due fronti nello stesso anno, due anni di fila: la pianura lunga vinta in 17 giornate, la selva in 19; il guado, tenuto da un gruppo solo, finisce ogni volta con l'inverno («L'inverno ha interrotto la guerra sul fronte del guado: nessun vincitore»). Il blocco si sente: «Bloccato: è avanti di 14 giornate sul fronte della pianura lunga, che è rimasto indietro».
+- «Il regno avversario ha un'acquisizione nuova: Corpo permanente», già alla prima primavera: al livello difficile il governo ha di che comprare un anno prima.
+- Nel diario 49 chiusure su 214 risultano non sentite: è la finestra sorda del pilota (punto 3), che ho tolto mentre questa partita girava. Ogni volta manca l'annuncio detto fra il secondo 1 e il 7.
+
+**D — iPhone, istmo, in ATTESA e in agguato, con le scorte, media** (`iphone/istmo-in-attesa-e-in-agguato`; partita 13 320 s). 180 giornate, 7 battaglie, 365 ordini d'agguato.
+
+- Chi aspetta finisce i viveri, e il presidio esce: sconfitta al giorno 18, poi tre volte «Vittoria: l'avversario si è ritirato», al 25, al 35 e al 40. I due anni finiscono con l'inverno, senza vincitore.
+- Undici volte «La formazione avversaria […] si è nascosta: non la vedi più».
+- **Che cosa ha fatto correggere**: il presidio si nascondeva e ricompariva a giorni alterni, tredici annunci in tredici giornate (RDA-248, `a3f4e62`). Nessuna partita è girata dopo questa correzione: la sorveglia `QuintaEdizioneTest.test_chi_si_e_appostato_vi_resta_finche_si_ricorda_chi_aveva_accanto`, che rifà la sequenza nel Motore; riascoltata non è.
 
 **In sintesi, rispetto alla build 40, per ciò che si è sentito.** Lo stato della mappa dice il tempo e la previsione. Un gruppo può arrivare oggi dove servivano giorni, e lo paga. Chi si nasconde resta nascosto, e si sente quando si nasconde l'altro. Alla fine di un fronte tornano dei feriti, e un gruppo distrutto ricompare più piccolo. D'inverno c'è qualcosa da comprare che resta. Due reparti uguali si sentono come uno. E gli annunci non restano più fermi dietro uno stato lasciato a metà.
 
@@ -86,16 +100,16 @@ Valutazione in RDA-242: valori da 0.23.0 a 0.24.0, con la 0.23.0 fra le compatib
 
 ## 7. Le decisioni prese da soli
 
-RDA-239 le due parti sulla stessa situazione; RDA-240 e RDA-247 gli annunci; RDA-241 il meteo, con un fenomeno solo; RDA-242 le versioni; RDA-243 i feriti, che portano il traguardo del principiante dal cantiere 9 al 3; RDA-244 la marcia forzata, senza il secondo scatto di 01 §5.6.4; RDA-245 le acquisizioni, e perché il passaggio di fase aspetta; RDA-246 il livello difficile e i traguardi.
+RDA-239 le due parti sulla stessa situazione; RDA-240 e RDA-247 gli annunci; RDA-241 il meteo, con un fenomeno solo; RDA-242 le versioni; RDA-243 i feriti, che portano il traguardo del principiante dal cantiere 9 al 3; RDA-244 la marcia forzata, senza il secondo scatto di 01 §5.6.4; RDA-245 le acquisizioni, e perché il passaggio di fase aspetta; RDA-246 il livello difficile e i traguardi; RDA-248 chi è in agguato vi resta.
 
 ## 8. Le misure: raggiunto, non raggiunto, peggiorato
 
 Traguardi: 42 letti, 35 raggiunti, 7 da raggiungere, 0 rifiuti (`scripts/bilanciamento.py traguardi`). I sette difetti noti ritrovati (`ritrova`). Il confronto intero con la build 40 è in `Incarichi/41-2026-12-31-prodotti/bilanciamento/confronto-con-la-linea-di-base-della-build-40.md`.
 
-- **Raggiunti**: le sconfitte del principiante dal 55,3 al 45,0 %; le giornate di guerra da 39 a 45, il minimo della fascia; nessuna corsa ferma col caso acceso, né sulla linea di base né su mille semi del metodico a parte (`prova.py`, 35 s).
-- **Cambiato molto**: le battaglie del metodico che nascono perché entra in un agguato avversario, da 1 330 su 5 162 a 110 su 5 475 (contate su `da_imboscata` nei dati grezzi delle due linee di base). Prima l'avversario appostava chi il giocatore aveva appena visto.
+- **Raggiunti**: le sconfitte del principiante dal 55,3 al 45,0 %; le giornate di guerra da 39 a 46 (minimo 45); nessuna corsa ferma col caso acceso, né sulla linea di base né su mille semi del metodico a parte (`prova.py`, 35 s).
+- **Cambiato molto**: le battaglie del metodico che nascono perché entra in un agguato avversario, da 1 330 su 5 162 a 232 su 5 460 (contate su `da_imboscata` nei dati grezzi delle due linee di base). Prima l'avversario appostava chi il giocatore aveva appena visto.
 - **Peggiorato, e lo dichiaro**: il diretto, che attacca a testa bassa, perde il 60,4 % delle campagne (era 47,4) e vince il regno in 77,5 corse su cento (erano 93). La causa non è misurata; l'ipotesi è che i feriti tornano anche all'avversario.
-- **Le acquisizioni valgono poco per chi gioca bene** (il metodico vince il 63,8 % senza nessuna e il 64,1 con tutte) e quattro punti per il principiante: la partita finisce prima che si ripaghino.
+- **Le acquisizioni valgono poco per chi gioca bene** (il metodico vince il 63,8 % senza nessuna e il 64,4 con tutte) e quattro punti per il principiante: la partita finisce prima che si ripaghino.
 - **Sul filo**: cinque grandezze stanno a meno di un punto e mezzo dal limite della loro fascia. Sono elencate in §11.
 
 ## 9. In coda

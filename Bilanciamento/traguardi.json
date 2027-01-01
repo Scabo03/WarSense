@@ -246,7 +246,7 @@
   {
    "identificatore": "giornate_di_guerra",
    "cantiere": 3,
-   "descrizione": "Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 39,0. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9. Con l'incarico 41 45: chi perde una battaglia ha più uomini per il fronte dopo. RAGGIUNTO, sul filo.",
+   "descrizione": "Le giornate dell'anno in cui almeno un fronte è aperto sono più di 45 (mediana) per il metodico: valgono 41 (40 col mondo). Il secondo fronte e il contrattacco le hanno portate da 15 a 40; l'anno resta corto perché ogni fronte si decide presto (traguardo «l_anno_non_finisce_presto»). Prossima sessione del cantiere 3. Con l'incarico 40 39,0. Il contrattacco battuto ora si chiude quando è battuto, e non all'inverno. A decidere presto i fronti è l'annientamento: chi perde una battaglia perde quasi sempre il gruppo intero (RDA-235). Cantiere 9. Con l'incarico 41 46: chi perde una battaglia ha più uomini per il fronte dopo. RAGGIUNTO, sul filo.",
    "grandezza": "profili/metodico/giornate_di_guerra_mediana",
    "minimo": 45,
    "stato": "raggiunto"
@@ -266,7 +266,7 @@
   {
    "identificatore": "la_difficolta_ordina_chi_gioca_bene_in_alto",
    "cantiere": 2,
-   "descrizione": "Bivio «difficolta», metodico: dalla media alla difficile almeno cinque punti di campagne vinte (63,8 e 49,7). Con l'incarico 41 lo scarto era sceso a 4,5: il livello difficile dà al regno avversario il 145 % dell'entrata (era il 125), e con 300 semi lo scarto è 7,9.",
+   "descrizione": "Bivio «difficolta», metodico: dalla media alla difficile almeno cinque punti di campagne vinte (63,8 e 49,7). Con l'incarico 41 lo scarto era sceso a 4,5: il livello difficile dà al regno avversario il 145 % dell'entrata (era il 125), e con 300 semi lo scarto è 8,2.",
    "grandezza": [
     "bivi/difficolta/metodico/media/campagne_vinte_pct",
     "bivi/difficolta/metodico/difficile/campagne_vinte_pct"

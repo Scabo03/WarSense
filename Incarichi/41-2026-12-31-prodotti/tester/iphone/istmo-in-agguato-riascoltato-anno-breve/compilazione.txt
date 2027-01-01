@@ -1,0 +1,10 @@
+commit 774db0e, ramo incarico-41, righe di «git status --short»: 6, compilato in 6 s (date +%s) il 2027-01-01 03:01:56
+«git status --short» al momento della copia:
+ M Bilanciamento/linea-di-base/corsa/corse.jsonl.gz
+ M Bilanciamento/linea-di-base/corsa/specchio.jsonl.gz
+ M Bilanciamento/linea-di-base/metriche.json
+ M Bilanciamento/linea-di-base/rapporto.md
+ M Bilanciamento/linea-di-base/traguardi.md
+ M Incarichi/41-2026-12-31-la-fine-del-cantiere-3-e-oltre-resoconto.md
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): f3b2fe428a20ebfc5710e3299a9a501e5824c0c0e0cfbc5d9c5e38083bf8a54f
+Xcode 27.3 Build version 27C47 
