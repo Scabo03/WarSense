@@ -274,6 +274,25 @@ final class FortezzaTest: XCTestCase {
         XCTAssertEqual(motore.vistaAvversario(stato: stato).obiettivo, mio)
     }
 
+    /// Chi non presidia il quartier generale torna alla propria fortezza occupata, se arriva prima della presa; chi lo
+    /// presidia resta. Con la guarnigione ancora viva, o con la fortezza già presa, non c'è nulla da riprendere.
+    func test_l_avversario_riprende_la_sua_fortezza_occupata() throws {
+        let vicino = Cella(riga: 4, colonna: 5)
+        var stato = try guado([gruppo(accanto, [6])], [gruppo(suo, [12]), gruppo(vicino, [18])], atomi: nil)
+        let io = try id(stato, accanto, .giocatore), loro = try id(stato, vicino, .avversario), presidio = try id(stato, suo, .avversario)
+        XCTAssertNil(motore.vistaAvversario(stato: stato).fortezze?.propriaOccupata)
+        _ = applica(.marcia(gruppo: io, a: rocca, giorni: motore.costoInGiorni(da: accanto, a: rocca, parte: .giocatore, stato: stato)), .giocatore, &stato)
+        while stato.gruppi[io]?.posizione != rocca { giornata([], &stato) }
+        XCTAssertEqual(motore.vistaAvversario(stato: stato).fortezze?.propriaOccupata?.casella, rocca)
+        let vista = motore.vistaAvversario(stato: stato), ufficiale = try XCTUnwrap(vista.stratega), stratega = StrategaDiFronte()
+        guard case .marcia(_, let meta, _) = stratega.comando(per: stato.gruppi[loro]!, vista: vista, stratega: ufficiale) else {
+            return XCTFail("chi è accanto non torna alla fortezza")
+        }
+        XCTAssertEqual(meta, rocca)
+        XCTAssertEqual(stratega.compito(per: stato.gruppi[loro]!, vista: vista, stratega: ufficiale), .soccorso)
+        XCTAssertEqual(stratega.compito(per: stato.gruppi[presidio]!, vista: vista, stratega: ufficiale), .presidio)
+    }
+
     /// Un fronte nato prima della sesta edizione non ha nulla di tutto questo, nemmeno con una fortezza nello scenario.
     func test_prima_della_sesta_edizione_la_fortezza_e_soltanto_un_secondo_quartier_generale() throws {
         let stato = try guado([gruppo(accanto)], [gruppo(suo)], edizione: 5)

@@ -69,6 +69,41 @@ final class CaricamentoTest: XCTestCase {
         }
     }
 
+    /// La fortezza (incarico 42; RDA-250): senza guarnigione, senza giornate, o con una sortita prima della seconda non si carica.
+    func test_la_fortezza_incoerente_e_respinta() throws {
+        XCTAssertNotNil(try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica).fortezza)
+        let guasti: [(String, (inout [String: Any]) -> Void)] = [
+            ("nessuna guarnigione", { $0["guarnigione"] = [Any]() }),
+            ("una guarnigione vuota", { $0["guarnigione"] = [["archetipo": "fanteria_leggera", "atomi": 0] as [String: Any]] }),
+            ("una presa senza giornate", { $0["giornate_per_la_presa"] = 0 }),
+            ("un blocco senza giornate", { $0["blocco_al_malus"] = 0 }),
+            ("una sortita il primo giorno", { $0["sortita"] = ["prudente": 8, "intraprendente": 6, "irruente": 1] }),
+            ("una fama senza sortita", { $0["sortita"] = ["prudente": 8, "intraprendente": 6] }),
+        ]
+        for (nome, guasto) in guasti {
+            try rifiuta("fortezza-campagna.json", guasto, chiave: "errore.dati.fortezza_incoerente", nome)
+        }
+    }
+
+    /// Il sito della fortezza sta verso il centro: non nelle due righe di un quartier generale, e non fuori dalla mappa.
+    func test_il_sito_della_fortezza_fuori_dal_centro_e_respinto() throws {
+        for (riga, colonna) in [(2, 4), (7, 4), (5, 9), (0, 4)] {
+            try rifiuta("Mappe/fronte-guado.json", { $0["piazzaforte"] = ["riga": riga, "colonna": colonna] },
+                        chiave: "errore.dati.piazzaforte_incoerente", "riga \(riga), casella \(colonna)")
+        }
+    }
+
+    private func rifiuta(_ file: String, _ guasto: (inout [String: Any]) -> Void, chiave: String, _ nome: String) throws {
+        let copia = try copiaDiLavoro()
+        let url = copia.appendingPathComponent(file)
+        var dati = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        guasto(&dati)
+        try JSONSerialization.data(withJSONObject: dati).write(to: url)
+        XCTAssertThrowsError(try CaricatoreCampagna.carica(da: copia), nome) { errore in
+            XCTAssertEqual((errore as? ErroreDati)?.chiave, chiave, nome)
+        }
+    }
+
     /// Un terreno dà un campo solo, e il terreno aperto nessuno (incarico 42; RDA-252).
     func test_due_campi_per_lo_stesso_terreno_sono_respinti() throws {
         for terreni in ["[\"bosco\"]", "[\"aperto\"]"] {
