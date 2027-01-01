@@ -171,3 +171,7 @@ La cache dei Bundle dei testi e le altre questioni di codice stanno in `registro
 - **La linea di base**: 25 500 corse, quattordici minuti con sette processori; i dati grezzi pesano 40 MB circa.
 - **La finestra sorda del pilota.** Su iPad il gesto che copia una frase dura sei secondi, e mentre copia il pilota non ascolta. Dall'incarico 41 l'etichetta di un elemento si legge dall'albero, e il gesto resta per gli annunci oltre i 64 caratteri: un annuncio breve che ne segue uno lungo può ancora mancare nel diario pur essendo stato detto. Prima di dare la colpa al gioco si confronta con la copia strumentata (`Incarichi/34-2026-12-06-prodotti/annunci/strumenta.sh`, `Incarichi/41-2026-12-31-prodotti/annunci-caduti/ferme.py`).
 - **Un albero di laboratorio non si toglie finché una partita gira da lì**: il pilota resta orfano e VoiceOver acceso. Rimedio: un'altra partita sullo stesso simulatore, che all'uscita lo spegne.
+
+## Il bilanciamento e il tester dopo l'incarico 43
+
+- **I dati grezzi della linea di base stanno a colonne** (28 MB, erano 73) e si leggono a flusso: rifare metriche, rapporto e traguardi chiede circa un gigabyte. Uno script che li legge importa `righe_delle_corse`, `blocchi` e `anni_del_blocco` da `scripts/bilanciamento.py`: una riga del file compresso è un blocco, e non più un anno.

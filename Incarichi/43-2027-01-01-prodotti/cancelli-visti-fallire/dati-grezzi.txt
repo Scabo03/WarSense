@@ -1,0 +1,9 @@
+# I dati grezzi a 73 MB rimessi al posto di quelli a colonne: il cancello dei traguardi
+traguardi: 51 letti su pesante, 44 raggiunti, 7 da raggiungere, 1 rifiuti
+traguardi: RIFIUTO — corse.jsonl.gz pesa 76.4 MB, al più 50
+scritto <scratch>/pesante/traguardi.md
+uscita 1
+
+# Una metrica della linea di base cambiata a mano: la rilettura
+rileggi: RIFIUTO — le metriche rifatte dai dati grezzi versionati non sono quelle della corsa
+uscita 1
