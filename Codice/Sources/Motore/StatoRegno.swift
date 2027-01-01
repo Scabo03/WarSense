@@ -516,6 +516,12 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// sono state compiute: ciascuna è di chi possiede il suo territorio. Nulle — e allora omesse — finché non ce ne sono.
     public var opere: [OperaCostruita]?
 
+    /// L'EDIZIONE DELLE REGOLE DEL REGNO (incarico 42; RDA-253): la seconda ha i regni che vengono uno dopo l'altro. Nulla —
+    /// e allora omessa — nei regni nati prima, finché la ripresa non la scrive nel loro giornale (`edizioneDelRegno`).
+    public var edizione: Int?
+    public static let edizioneCorrente = 2
+    var haIRegniInFila: Bool { (edizione ?? 1) >= 2 }
+
     /// QUANTI REGNI il giocatore ha vinto prima di quello con cui confina adesso (incarico 42; RDA-253): il mondo che
     /// conosce sono i loro territori e i suoi. Nullo — e allora omesso — finché confina col primo.
     public var regniVinti: Int?
@@ -579,7 +585,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// (incarico 38). Fino allo schema 4 lo stato portava la sola `campagna` dell'anno.
     private enum Chiavi: String, CodingKey {
         case anno, momento, fase, riserve, entrataDellAnno, forze, campagna, frontiDellAnno, territoriPresi
-        case difficolta, scorteComprate, acquisizioni, opere, regniVinti, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
+        case difficolta, scorteComprate, acquisizioni, opere, regniVinti, edizione, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
     }
 
     /// La campagna dell'anno nella forma di prima, se i fronti dell'anno si possono dire così senza perdere
@@ -604,6 +610,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         acquisizioni = try c.decodeIfPresent([IdentificatoreDati].self, forKey: .acquisizioni)
         opere = try c.decodeIfPresent([OperaCostruita].self, forKey: .opere)
         regniVinti = try c.decodeIfPresent(Int.self, forKey: .regniVinti)
+        edizione = try c.decodeIfPresent(Int.self, forKey: .edizione)
         lavori = try c.decode([LavoroOrdinato].self, forKey: .lavori)
         registro = try c.decode([VoceRegistroPatria].self, forKey: .registro)
         prossimoNumeroVoce = try c.decode(Int.self, forKey: .prossimoNumeroVoce)
@@ -648,6 +655,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
         try c.encodeIfPresent(opere, forKey: .opere)
         try c.encodeIfPresent(regniVinti, forKey: .regniVinti)
+        try c.encodeIfPresent(edizione, forKey: .edizione)
         try c.encode(lavori, forKey: .lavori)
         try c.encode(registro, forKey: .registro)
         try c.encode(prossimoNumeroVoce, forKey: .prossimoNumeroVoce)

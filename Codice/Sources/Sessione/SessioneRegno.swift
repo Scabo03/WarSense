@@ -91,13 +91,24 @@ public actor SessioneRegno {
 
     // MARK: - Esecuzione (05 §1.7)
 
+    /// Iscrive un comando nel giornale. Un regno nato con regole precedenti passa a quelle di oggi col primo comando che
+    /// riceve (incarico 42; RDA-253): la riga che lo precede dice da dove, e ciò che ha già giocato resta com'era. La ripresa
+    /// da sola non scrive nulla.
+    private func iscrivi(_ comando: ComandoRegno) throws {
+        if motore.haIlMondo, (stato.edizione ?? 1) < StatoRegno.edizioneCorrente {
+            try giornale.appendi(.edizioneDelRegno(edizione: StatoRegno.edizioneCorrente))
+            stato.edizione = StatoRegno.edizioneCorrente
+        }
+        try giornale.appendi(.comandoRegno(comando: comando))
+    }
+
     /// Valida, appende al giornale con conferma di scrittura, applica, consegna gli eventi. Un
     /// comando non valido non viene applicato né registrato.
     public func esegui(_ comando: ComandoRegno)
         throws -> (esito: EsitoValidazioneRegno, eventi: [EventoRegno]) {
         let esito = motore.valida(comando, stato: stato)
         guard esito.eValido else { return (esito, []) }
-        do { try giornale.appendi(.comandoRegno(comando: comando)) }
+        do { try iscrivi(comando) }
         catch { throw ErroreSessione.scritturaFallita }
         let (nuovo, eventi) = motore.applica(comando, stato: stato)
         stato = nuovo
@@ -174,7 +185,7 @@ public actor SessioneRegno {
                                            cartellaDelRegno: cartellaDelRegno, seme: seme,
                                            identificatore: identificatore, giorno: giorno)
         }
-        do { try giornale.appendi(.comandoRegno(comando: comando)) }
+        do { try iscrivi(comando) }
         catch { throw ErroreSessione.scritturaFallita }
         let (nuovo, eventi) = motore.applica(comando, stato: stato)
         stato = nuovo
@@ -240,7 +251,7 @@ public actor SessioneRegno {
     private func registraLaChiamata(_ comando: ComandoRegno) throws -> (esito: EsitoValidazioneRegno, eventi: [EventoRegno]) {
         let esito = motore.valida(comando, stato: stato)
         guard esito.eValido else { return (esito, []) }
-        do { try giornale.appendi(.comandoRegno(comando: comando)) }
+        do { try iscrivi(comando) }
         catch { throw ErroreSessione.scritturaFallita }
         let (nuovo, eventi) = motore.applica(comando, stato: stato)
         stato = nuovo
@@ -385,6 +396,8 @@ public actor SessioneRegno {
                     throw ErroreSessione.giornaleCorrotto(riga: riga.numero)
                 }
                 motore.applica(ordine, in: &stato)
+            case .edizioneDelRegno(let edizione):
+                stato.edizione = edizione
             default:
                 throw ErroreSessione.giornaleCorrotto(riga: riga.numero)
             }

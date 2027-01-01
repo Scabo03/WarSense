@@ -274,6 +274,11 @@ public enum VoceGiornale: Codable, Sendable {
     /// Un dato che il regno dà al fronte, come il limite del calendario. Aggiunto in coda: i casi preesistenti si
     /// ricodificano identici (`CompatibilitaGiornaleTest`).
     case scorteDallaPatria(giorni: Int?)
+    /// DA QUI IL REGNO SEGUE QUESTA EDIZIONE DELLE REGOLE (incarico 42; RDA-253). Un regno nato con una build precedente si
+    /// riapre rigiocando il giornale con le regole di allora; la prima ripresa con una build che ne ha di nuove scrive questa
+    /// riga, e da lì valgono quelle. Così il regno seguente confina con chi aveva già vinto, e non in un inverno che ha già
+    /// giocato. Aggiunto in coda: i casi preesistenti si ricodificano identici (`CompatibilitaGiornaleTest`).
+    case edizioneDelRegno(edizione: Int)
 }
 
 /// Una riga del giornale, numerata progressivamente.

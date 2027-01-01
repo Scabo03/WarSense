@@ -55,3 +55,4 @@
 {"numero":55,"voce":{"comandoCampagna":{"comando":{"marciaForzata":{"a":{"colonna":1,"riga":1},"giorni":3,"gruppo":{"numero":1}}},"parte":"giocatore"}}}
 {"numero":56,"voce":{"comandoCampagna":{"comando":{"riposo":{"gruppo":{"numero":1}}},"parte":"giocatore"}}}
 {"numero":57,"voce":{"comandoCampagna":{"comando":{"rinforzo":{"gruppo":{"numero":1}}},"parte":"giocatore"}}}
+{"numero":58,"voce":{"edizioneDelRegno":{"edizione":2}}}

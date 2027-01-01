@@ -70,6 +70,7 @@ public struct MotoreRegno: Sendable {
                                forze: try ForzeDelRegno.iniziali(valori.forzeIniziali, nomi: valori.nomiDelleUnita),
                                territoriPresi: haIlMondo ? [] : nil,
                                difficolta: valori.livello(difficolta)?.identificatore ?? valori.difficoltaDiRiferimento)
+        if haIlMondo { stato.edizione = StatoRegno.edizioneCorrente }
         // IL REGNO AVVERSARIO (01 §5.9.1.8; piano del regno, tappa 3; incarico 33): uno, con la stessa
         // dotazione del giocatore. LE SUE FORZE LE DICHIARANO I VALORI DEL REGNO (RDA-163; incarico 36):
         // ogni formazione col fronte che presidia, nell'ordine in cui il suo regno le conserva. Soltanto
@@ -992,7 +993,7 @@ public struct MotoreRegno: Sendable {
     /// cassa — e vive il primo inverno come gli altri. Vale anche per un regno vinto prima che ce ne fosse un altro.
     private func confinaColProssimo(_ stato: inout StatoRegno) -> (eventi: [EventoRegno], fatti: [FattoDiPatria]) {
         let vinti = (stato.regniVinti ?? 0) + 1
-        guard haIlMondo, stato.regnoAvversario?.eVinto == true, vinti < valori.quantiRegni else { return ([], []) }
+        guard haIlMondo, stato.haIRegniInFila, stato.regnoAvversario?.eVinto == true, vinti < valori.quantiRegni else { return ([], []) }
         let prossimo = valori.altriRegni[vinti - 1]
         guard let iniziale = try? PonteRegnoCampagna.avversarioIniziale(dichiarato: prossimo.avversari.forzeIniziali,
                                                                         riserva: prossimo.avversari.riservaIniziale,

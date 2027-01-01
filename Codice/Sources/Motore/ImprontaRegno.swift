@@ -220,6 +220,7 @@ extension StatoRegno {
             c.testo("acquisizioni"); c.intero(Int64(acquisizioni.count))
             for acquisizione in acquisizioni { c.testo(acquisizione) }
         }
+        if let edizione { c.testo("edizione"); c.intero(Int64(edizione)) }
         if let regniVinti { c.testo("regni_vinti"); c.intero(Int64(regniVinti)) }
         if let opere {
             c.testo("opere"); c.intero(Int64(opere.count))

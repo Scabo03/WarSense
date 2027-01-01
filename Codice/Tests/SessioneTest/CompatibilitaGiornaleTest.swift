@@ -60,6 +60,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case limiteDelCalendario, chiamataDallaPatria
         /// Incarico 40: le scorte che il regno compra a fronte aperto. Un caso AGGIUNTO.
         case scorteDallaPatria
+        /// Incarico 42: l'edizione delle regole del regno. Un caso AGGIUNTO.
+        case edizioneDelRegno
     }
 
     /// Specchio di `ComandoRegno` (incarico 30): il giornale del regno è anch'esso formato di
@@ -113,6 +115,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .limiteDelCalendario: return .limiteDelCalendario
         case .chiamataDallaPatria: return .chiamataDallaPatria
         case .scorteDallaPatria: return .scorteDallaPatria
+        case .edizioneDelRegno: return .edizioneDelRegno
         }
     }
 
@@ -140,6 +143,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .limiteDelCalendario: return .limiteDelCalendario(giorno: 15)
         case .chiamataDallaPatria: return .chiamataDallaPatria(chiamata: Self.chiamataDiProva)
         case .scorteDallaPatria: return .scorteDallaPatria(giorni: 5)
+        case .edizioneDelRegno: return .edizioneDelRegno(edizione: 2)
         }
     }
 
