@@ -252,6 +252,9 @@ struct MotoreDelleCorse: Sendable {
     }
 
     static let forzato = "forzato"
+    /// I momenti dell'anno in cui chi lo chiede vede lo stato del regno (`PartitaAvanti`).
+    enum MomentoOsservato { case primavera, primaDellInverno }
+
     static let senzaNotizie = "senza_notizie"
     static let tipoAnno = "anno"
 
@@ -334,7 +337,8 @@ struct MotoreDelleCorse: Sendable {
     /// La stessa corsa, con la traccia di ogni campagna se la si chiede: una riga per ordine e per fatto.
     func corriConTraccia(profilo base: Profilo, seme: UInt64, anni: Int, forzature: [Forzatura] = [],
                          bivio: String? = nil, ramo: String? = nil, varianti: [Variante] = [],
-                         conTraccia: Bool, regni: Int = 1) throws -> (anni: [AnnoDellaCorsa], traccia: [String]) {
+                         conTraccia: Bool, regni: Int = 1,
+                         osserva: ((MomentoOsservato, StatoRegno) -> Void)? = nil) throws -> (anni: [AnnoDellaCorsa], traccia: [String]) {
         var traccia: [String] = []
         let sorte = Sorte(seme: seme)
         // Il livello di difficoltà è del regno dalla nascita: lo dà il profilo, o una forzatura che vale per
@@ -368,6 +372,7 @@ struct MotoreDelleCorse: Sendable {
             var violazioni = Set<String>()
             var notizie: [NotiziaDellaCorsa] = []
             var ordiniDelGoverno = 0
+            osserva?(.primavera, stato)
 
             func sorveglia(_ prima: StatoRegno, _ passo: SondaInvariantiRegno.Passo) {
                 violazioni.formUnion(sonda.controlla(prima: prima, dopo: stato, passo: passo,
@@ -774,6 +779,7 @@ struct MotoreDelleCorse: Sendable {
             // 3. L'INVERNO: i territori, l'entrata e il mantenimento; poi, schermata per schermata, le voci.
             var prima = stato
             var entrata = Riserve()
+            osserva?(.primaDellInverno, stato)
             for evento in applica(.attendiInverno) {
                 if case .invernoCominciato(_, let e, let m, let sciolti) = evento {
                     entrata = e

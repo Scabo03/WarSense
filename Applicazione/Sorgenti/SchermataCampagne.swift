@@ -199,7 +199,8 @@ final class SchermataCampagne: UIViewController {
     /// L'INFORMAZIONE DI STATO COMPLESSIVA (01 §5.6.10.1): quanti fronti sono aperti, e di ciascuno la riga —
     /// la data, i gruppi da muovere, lo scarto, il blocco.
     private func statoComplessivo() -> String {
-        var testo = testi.frase("campagne.contro").testo
+        var testo = stato?.regnoAvversario?.identificatore.map { testi.frase("campagne.contro_regno", traduttore.regno($0)).testo }
+            ?? testi.frase("campagne.contro").testo
         guard !aperti.isEmpty else {
             return testi.frase("campagne.stato", testo, testi.frase("campagne.nessun_fronte").testo).testo
         }

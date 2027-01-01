@@ -497,4 +497,80 @@ final class MondoNellInterfacciaTest: XCTestCase {
         let ripreso = await (try PartitaRegno(riprendi: ambiente)).stato
         XCTAssertEqual(ripreso.difficolta, "difficile")
     }
+
+    // MARK: - Incarico 42: la fortezza in patria e il secondo regno (01 §5.14.2, §14.6.1; RDA-250, RDA-253, RDA-254)
+
+    /// Un regno salvato con la capitale del primo appena presa: lo slot del gioco, con lo stato che il motore ammette.
+    private func patriaAllaCadutaDellaCapitale() async throws -> (SchermataPatria, Ambiente) {
+        let ambiente = try Ambiente()
+        let motore = MotoreRegno.delGioco(valori: ambiente.valoriRegno)
+        var stato = try motore.statoIniziale()
+        stato.territoriPresi = ["guado", "istmo", "pianura_lunga", "selva"]
+        for territorio in stato.territoriPresi ?? [] {
+            for nome in stato.regnoAvversario!.unita(sul: territorio) { stato.regnoAvversario!.presidi[nome] = nil }
+        }
+        let fronte = FronteDellAnno(territorio: "capitale", attaccante: .giocatore, giornoDiApertura: 1, esito: EsitoCampagna(
+            fronte: "capitale", anno: 1, modo: .presa, vincitore: .giocatore, giornate: 40, battaglieVinte: 2, battagliePerse: 0,
+            superstiti: stato.forze))
+        stato.frontiDellAnno = [fronte]
+        stato.regnoAvversario!.regno.frontiDellAnno = [fronte]
+        stato.riserve = Riserve(["denaro": 400, "uomini": 60, "metalli": 60, "materiale": 90, "animali": 20])
+        try? FileManager.default.removeItem(at: PartitaRegno.cartellaRegno)
+        try FileManager.default.createDirectory(at: PartitaRegno.cartellaRegno, withIntermediateDirectories: true)
+        _ = try Giornale.nuovo(a: PartitaRegno.cartellaRegno.appendingPathComponent(SessioneRegno.nomeGiornale), fondazione: FondazioneRegno(
+            versioneSchema: FondazioneRegno.schemaCorrente, versioneValori: ambiente.valori.versioneEffettiva,
+            versioneTesti: ambiente.testi.versione, seme: 42, identificatore: "capitale-caduta", modalita: FondazioneRegno.modalitaASciami,
+            statoIniziale: stato))
+        let schermata = SchermataPatria(partita: try await PartitaRegno(riprendi: ambiente))
+        monta(schermata)
+        try await attendi("la patria si carica") { self.lettura(schermata).contains("Riserve") }
+        return (schermata, ambiente)
+    }
+
+    func test_presa_la_capitale_si_sente_chi_confina_si_fortifica_e_in_primavera_arriva_l_attacco() async throws {
+        let (schermata, ambiente) = try await patriaAllaCadutaDellaCapitale()
+        func detti() -> [String] { ambiente.segnali.annunciPronunciati.map(\.testo) }
+        ambiente.segnali.azzeraAnnunciPronunciati()
+        try premi("Attendi l'inverno", in: schermata)
+        try await attendi("l'inverno col regno di Moldar") { detti().contains { $0.hasPrefix("Ora confini col regno di Moldar") } }
+        let frasi = detti()
+        let vinto = try XCTUnwrap(frasi.firstIndex { $0.contains("il regno avversario è vinto") }, "\(frasi)")
+        let confina = try XCTUnwrap(frasi.firstIndex { $0.hasPrefix("Ora confini col regno di Moldar") })
+        XCTAssertLessThan(vinto, confina, "prima si vince, poi si sa chi viene dopo")
+        try await attendi("le notizie dei suoi territori") { self.lettura(schermata).contains { $0.contains("colline") && $0.contains("Dorva") } }
+        XCTAssertFalse(lettura(schermata).contains("Il regno avversario è vinto: non resta nessuno contro cui aprire un fronte"))
+
+        // LA FORTEZZA: la voce dice il costo, si sceglie il territorio, il lavoro è ordinato.
+        let etichetta = try XCTUnwrap(lettura(schermata).first { $0.hasPrefix("Fortezza. ") })
+        XCTAssertTrue(etichetta.hasPrefix("Fortezza. Si sceglie il territorio. Costa: monete di bronzo 30 su "), etichetta)
+        try premi(etichetta, in: schermata)
+        try await attendi("si apre la scelta") { schermata.sceltaPerProva != nil }
+        let scelta = try XCTUnwrap(schermata.sceltaPerProva)
+        let voci = lettura(scelta)
+        XCTAssertTrue(voci.contains("Su quale territorio?"), "\(voci)")
+        let posto = try XCTUnwrap(ambiente.valoriRegno.fronti.firstIndex { $0.identificatore == "selva" })
+        XCTAssertTrue(voci.contains { $0.hasPrefix("Il territorio della selva. Rendita: ") }, "\(voci)")
+        ambiente.segnali.azzeraAnnunciPronunciati()
+        scelta.scegliPerProva(posto)
+        try await attendi("l'ordine si annuncia") { detti().contains("Fortezza ordinata per il territorio della selva: pronta in primavera.") }
+        try await attendi("il lavoro è in elenco") { self.lettura(schermata).contains("Fortezza per il territorio della selva, pronta in primavera") }
+
+        for _ in 0..<4 {
+            ambiente.segnali.azzeraAnnunciPronunciati()
+            await schermata.eseguiPerProva(.prosegui)
+        }
+        try await attendi("la fortezza è compiuta") { detti().contains("La fortezza nel territorio della selva è compiuta") }
+        // Il suo governo attacca già adesso, e non la selva, che ora ha una fortezza.
+        let stato = await schermata.partitaPerProva.stato
+        XCTAssertEqual(stato.frontiAperti.map(\.territorio), ["pianura_lunga"])
+        let campagne = try await FlussoDelMondo.campagne(da: schermata)
+        let righe = lettura(campagne)
+        let suoi = try XCTUnwrap(righe.firstIndex(of: "Territori del regno di Moldar"), "\(righe)")
+        let vinti = try XCTUnwrap(righe.firstIndex(of: "Territori dei regni vinti"))
+        let colline = try XCTUnwrap(righe.firstIndex { $0.contains("territorio delle colline") && $0.contains("Dorva") })
+        let selva = try XCTUnwrap(righe.firstIndex { $0.hasPrefix("Il territorio della selva è tuo") })
+        XCTAssertTrue(suoi < colline && colline < vinti && vinti < selva, "\(righe)")
+        XCTAssertTrue(righe[selva].contains("Vi hai una fortezza"), righe[selva])
+        print("SECONDO-REGNO campagne: " + righe.joined(separator: " | "))
+    }
 }

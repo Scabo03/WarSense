@@ -533,8 +533,9 @@ public struct MotoreRegno: Sendable {
             let cambio = cambiaITerritori(&nuovo)
             eventi.append(contentsOf: cambio.eventi)
             let confine = confinaColProssimo(&nuovo)
-            eventi.append(contentsOf: confine.eventi)
             eventi.append(contentsOf: apriLInverno(&nuovo, rendita: rendita(di: nuovo), fatti: cambio.fatti + confine.fatti))
+            // Chi confina si dice dopo l'annuncio dell'inverno, che ha in testa la vittoria, e prima delle notizie.
+            eventi.append(contentsOf: confine.eventi)
             // L'INVERNO VALE ANCHE PER L'AVVERSARIO (01 §14.7): l'entrata — con la quota della
             // difficoltà — e il mantenimento, con le regole del giocatore. Poi arrivano le notizie
             // della prima schermata: il fondo che arriva a chiunque (01 §5.9.1.7).

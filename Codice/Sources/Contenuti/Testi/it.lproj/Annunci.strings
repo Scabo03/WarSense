@@ -1280,6 +1280,7 @@
 "patria.notizia_con_ufficiale" = "%1$@. Lo comanda %2$@, %3$@";
 "campagne.titolo" = "Campagne";
 "campagne.contro" = "Campagna contro il regno avversario";
+"campagne.contro_regno" = "Campagna contro il %@";
 "campagne.nessun_fronte" = "Nessun fronte aperto";
 "campagne.fronte_aperto" = "Aperto il %1$@: %2$@, giorno %3$d di %4$d";
 "campagne.attaccato" = "Lo ha aperto l'avversario: difendi il %@";
