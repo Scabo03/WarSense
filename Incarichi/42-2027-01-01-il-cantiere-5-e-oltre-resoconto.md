@@ -50,7 +50,7 @@ L'incarico 41 era chiuso: build 41 (treno 1.1.0, da `a8cbc61`, codice al `a3f4e6
 
 ## 4. Il tester con VoiceOver
 
-Partite attraverso il pilota (`scripts/sessione-da-tester.sh tester`). Diari, sintesi e schermate in `Incarichi/42-2027-01-01-prodotti/tester/`. A, B e D cominciano da un regno già avanti, giocato dal motore (`StrumentoVerifica --partita-avanti`, slot in `tester/partenze/`): un tester non può giocare otto anni per incontrare il secondo regno. A e B girano sul codice `8ef8943`; C e D sul `17319c3`; E sul `634bb25`, che è quello della build. Nessun blocco del tester.
+Partite attraverso il pilota (`scripts/sessione-da-tester.sh tester`). Diari, sintesi e schermate in `Incarichi/42-2027-01-01-prodotti/tester/`. A, B e D cominciano da un regno già avanti, giocato dal motore (`StrumentoVerifica --partita-avanti`, slot in `tester/partenze/`): un tester non può giocare otto anni per incontrare il secondo regno. A e B girano sul codice `8ef8943`; C e D sul `17319c3`; E sul `634bb25`, che ha lo stesso codice della build. Nessun blocco del tester.
 
 **A — iPhone, due anni dal terzo, all'assalto delle fortezze** (`iphone/assedio-della-selva`; 7 036 s). 69 giornate, 12 battaglie.
 
@@ -74,7 +74,11 @@ Partite attraverso il pilota (`scripts/sessione-da-tester.sh tester`). Diari, si
 - Il secondo anno la capitale cade, e confina Moldar.
 - Il rifiuto nuovo: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere». Quattro gruppi così in un regno solo: S40i.
 
-RIASCOLTO
+**E — la B riascoltata sul codice della build**, iPad, due inverni e un anno (`ipad/il-secondo-regno-riascoltato`; 8 065 s). 89 giornate, 4 battaglie, tutte le chiusure sentite.
+
+- Stavolta Moldar combatte. I gruppi troppo piccoli non partono più, e con tre soli in difesa Brannek non si vede in inferiorità: gira attorno al quartier generale dal giorno 16 al 27, poi entra. Due battaglie perdute, «L'avversario combatte senza provviste, primo giorno: colpisce meno e regge meno», la terza vinta: «Fronte concluso: l'avversario ha richiamato il suo esercito. Il fronte è tuo». È il richiamo dell'esercito battuto, quello di RDA-232.
+- Nello stesso anno si apre un fronte contro le colline, che sono di Moldar: 57 giornate, una battaglia perduta, e l'inverno.
+- **Il richiamo dell'esercito che non osa, RDA-259, in una partita non si è sentito.** Lo provano `EsercitoCheNonOsaTest`, con i gruppi e le caselle della partita B, e le corse (nessuna difesa fino all'inverno su 9 500, 500 semi). Nella partita B sarebbe caduto attorno al giorno 32 o 34: al 25 l'esercito aveva un gruppo alle spalle, e il richiamo aspetta che ne esca.
 
 **In sintesi, rispetto alla build 41, per ciò che si è sentito.** Sulla mappa c'è un luogo in più che conta, e si può prendere in due modi. D'inverno c'è qualcosa da costruire. L'apertura di una battaglia dice dove si combatte e dietro che cosa. Vinto il primo regno la partita continua, con un avversario che viene a cercarti. Un'epoca nuova comincia, e si sente una volta sola.
 

@@ -52,6 +52,26 @@ final class EsercitoCheNonOsaTest: XCTestCase {
         XCTAssertEqual(fine.giorno, quante)
     }
 
+    /// Le caselle della partita del tester (incarico 42): otto gruppi fermi attorno al quartier generale, e l'esercito di Brannek
+    /// nelle caselle in cui il diario lo vede dopo il giorno 25. Da quelle il governo lo richiama; da 8,6, dove ha un gruppo
+    /// avversario alle spalle, no: ci si ritira finché si può (01 §5.18.2), e aspetta di esserne uscito.
+    func test_dalle_caselle_della_partita_del_tester_il_governo_lo_richiama() throws {
+        let fermi = [(8, 5, 2), (9, 4, 3), (9, 5, 20), (10, 3, 11), (10, 4, 30), (10, 5, 30), (10, 6, 16), (10, 7, 3)]
+        for (riga, colonna, libero) in [(7, 4, true), (7, 5, true), (7, 6, true), (8, 6, false)] {
+            var stato = try FabbricaCampagna.crea(
+                scenario: ScenarioCampagna(mappa: "fronte_pianura_lunga", gruppiGiocatore: fermi.map { gruppo($0.0, $0.1, $0.2) },
+                                           gruppiAvversario: [gruppo(1, 5, 18), gruppo(riga, colonna, 42)],
+                                           calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: 30),
+                                           regole: RegoleDiCampagna(giornatePerLaPresa: 3, edizione: RegoleDiCampagna.edizioneCorrente,
+                                                                    ufficiale: "brannek", attaccante: .avversario)),
+                valori: campagna, archetipiNoti: Set(valori.archetipi.keys))
+            XCTAssertEqual(motore.impedimentoDelRichiamo(stato, di: .avversario) == nil, libero, "riga \(riga), casella \(colonna)")
+            aspetta(&stato, finoA: quante + 5)
+            XCTAssertEqual(stato.conclusione?.modo, libero ? .richiamo : nil, "riga \(riga), casella \(colonna)")
+            if libero { XCTAssertEqual(stato.conclusione?.giorno, quante) }
+        }
+    }
+
     /// Una battaglia fa ricominciare il conto.
     func test_il_conto_riparte_dall_ultima_battaglia() throws {
         var stato = try fronte()

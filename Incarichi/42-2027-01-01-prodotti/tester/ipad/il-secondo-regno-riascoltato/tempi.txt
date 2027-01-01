@@ -1,0 +1,1 @@
+2027-01-01 16:27:14 tester «il-secondo-regno-riascoltato» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «riprendi=si comincia=inverno anni=2 modo=assalto costruisce=si rinforza=si acquisisce_tutte=si acquisisce=Ferro come materiale ordinario,Cavalleria montata»: avvio 64 s, partita 8065 s, chiusura 30 s (date +%s); VoiceOver spento: sì
