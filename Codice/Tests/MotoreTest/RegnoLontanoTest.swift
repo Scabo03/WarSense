@@ -58,7 +58,7 @@ final class RegnoLontanoTest: XCTestCase {
         XCTAssertNil(stato.specializzazione)
         finoAllaPrimavera(&stato)
         stato.frontiDellAnno = []
-        // Con tre acquisizioni si fissa, in silenzio, con la primavera: dove ne ha meno; a parità, il primo dell'elenco.
+        // Con tre acquisizioni si fissa, in silenzio, con la primavera: dove ne ha meno; a parità, il primo dopo l'ultima acquisizione.
         stato.acquisizioni = ["cavalleria_montata", "ferro_ordinario", "corpo_permanente"]
         XCTAssertEqual(lontano(avanti(.attendiInverno, &stato)), [], "nulla di nuovo: di Moldar non ha preso nulla")
         finoAllaPrimavera(&stato)

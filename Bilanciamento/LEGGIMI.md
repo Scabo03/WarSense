@@ -90,3 +90,12 @@ Opzioni: `--piano <file>`, `--profili <file>`, `--uscita <cartella>`, `--senza-c
 - **Le grandezze nuove**: le difese con e senza fortezza, gli assedi, il secondo regno (quanti lo vincono, quando, quanto dura, quante volte attacca), il passaggio di fase (quanti, in che anno, a che punto della partita).
 - **Le invarianti nuove della sonda**: `fortezza_incoerente`, `opera_fuori_regola`, `fase_fuori_regola`.
 - **Una partita già avanti.** `StrumentoVerifica --partita-avanti <assedio|secondo_regno> --profili <file> --uscita <cartella> [--traccia <profilo>] [--seme n]` scrive uno slot del regno giocato dal motore fino a quella situazione. Il gioco lo riprende da «Riprendi il regno»: serve al tester, che non può giocare otto anni per incontrare il secondo regno.
+
+## Il regno lontano e la patria nel bilanciamento (incarico 43)
+
+- **I dati grezzi a flusso.** Lo strumento legge a blocchi di corse intere e tiene in memoria le sole somme (`Raccolta`, `Raccolte`). Una grandezza nuova è una riga in `Raccolta` (che cosa si conta) e una in `misure` (che cosa se ne ricava); una mediana chiede i valori coi loro conti (`valori`), una quota due conti (`quanti`).
+- **La partita intera**: il bivio `partita_lunga` gioca fino a quarantacinque anni contro tre regni, e `regno_lontano` la rigioca con le acquisizioni che fanno nascere Vereth forte in ciascuno dei cinque ambiti.
+- **Le grandezze nuove**: il terzo regno (quanti lo vincono, quando, quanto dura, quante volte attacca) e gli attacchi alla patria (quanti, respinti, senza difensori). Gli attacchi alla patria non stanno fra i contrattacchi, che restano confrontabili con le linee di base di prima.
+- **Le invarianti nuove della sonda**: `lontano_fuori_regola`; il fronte della patria e il territorio perduto con lei stanno in `fronte_fuori_regola` e `territori_fuori_regola`.
+- **Le partite già avanti nuove**: `--partita-avanti <patria|regno_lontano|macchine|partita_compiuta>`.
+- **Provare in fretta**: `Incarichi/43-2027-01-01-prodotti/bilanciamento/prova.py`, con `--regni 3 --anni 45` per le partite intere.

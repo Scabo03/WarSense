@@ -683,7 +683,7 @@ Lo stato del cantiere 3 è in `Fondamenta/progetto-d-insieme.md` (P) §11; le de
 
 **S40d — La fortezza sta nella linguetta della sua durata**, i lavori di media durata, e non nella prima (01 §5.14.2). La prima è dei lavori che passano l'inverno; la fortezza lo riempie.
 
-**S40e — I regni vengono in fila** (P §4.5, §4.6 corretti; RDA-253). Manca il terzo, il regno lontano con la sua specializzazione (01 §14.6): è del cantiere 6.
+**S40e — I regni vengono in fila** (P §4.5, §4.6 corretti; RDA-253). Mancava il terzo, il regno lontano con la sua specializzazione (01 §14.6). CHIUSO con l'incarico 43 (RDA-262).
 
 **S40f — La fase antica non cambia il tema musicale né l'ambiente sonoro** (01 §2.6.3.1): il gioco non ne ha ancora. Il passaggio si sente dal riquadro e dal nome delle monete.
 
@@ -691,4 +691,4 @@ Lo stato del cantiere 3 è in `Fondamenta/progetto-d-insieme.md` (P) §11; le de
 
 **S40i — I gruppi che non formano più uno sciame restano in patria, e si riascoltano.** Non partono e non si chiamano (RDA-256), ma ciascuno è una riga in più: in una partita del tester un regno al sesto anno ne aveva quattro. Ho provato a riunirli d'inverno al gruppo più numeroso, al più piccolo, e a congedarli fra gli uomini del regno: in tutti e tre i casi il metodico perde da due a tre campagne su cento in più (`prova.py`, mille semi: 26,3, 26,9 e 26,7 contro 24,8). L'ipotesi, non verificata, è il tetto delle formazioni: finché quei gruppi lo riempiono le reclute confluiscono in quelli che ci sono, e fanno gruppi più forti. Cantiere 9, con la taratura.
 
-**S40g — Chi confina non attacca la patria.** Un giocatore che non prende mai un territorio non è mai attaccato, neppure da Moldar, che non incontrerà: il traguardo `chi_difende_viene_attaccato` resta da raggiungere. Chiede una mappa della patria e una regola per quando cade.
+**S40g — Chi confina non attacca la patria. CHIUSO con l'incarico 43 (RDA-261).** Un giocatore che non prende mai un territorio non è mai attaccato, neppure da Moldar, che non incontrerà: il traguardo `chi_difende_viene_attaccato` resta da raggiungere. Chiede una mappa della patria e una regola per quando cade.

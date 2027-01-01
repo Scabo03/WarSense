@@ -1,25 +1,17 @@
-Questa build porta gli assedi, un secondo regno e un'epoca nuova.
+Questa build porta un terzo regno, la fine della partita, e un avversario che viene a cercarti in casa.
 
-LA FORTEZZA. D'inverno, nella prima schermata, puoi costruire una fortezza su un territorio che hai preso. Su quella mappa, verso il centro, avrai un secondo quartier generale, con sei uomini di guarnigione: chi ti attacca deve prenderli tutti e due. Chi chiami dalla patria arriva lì. La costruisce anche l'avversario, nell'interno e nella capitale: entrando sul fronte lo senti.
+L'ATTACCO ALLA PATRIA. Un avversario può marciare sulla tua patria. Lo senti in primavera, con le giornate che mancano al suo arrivo. Il fronte della patria sta nella schermata delle campagne, fra gli altri fronti aperti: chi chiami a difenderla è già a casa, e arriva il giorno dopo. La patria non cambia mai padrone e la sua rendita resta tua; ma se cade, con l'inverno perdi il territorio che hai preso per ultimo. Il primo regno vi marcia dal terzo anno, se non gli hai preso nulla.
 
-L'ASSEDIO. Una fortezza avversaria si può assaltare: dentro le mura chi difende subisce meno danno. Oppure si blocca, fermando un gruppo nella casella accanto: dopo qualche giornata chi è dentro si stanca, e poi esce a combattere fuori dalle mura. La casella dice se la sortita è lontana, vicina o imminente. Presa, la fortezza non serve più a nessuno fino all'inverno. Il rotore dei quartieri generali ora porta anche alle fortezze.
+IL REGNO LONTANO. Vinto Moldar confini col regno di Vereth, con cinque territori e sei ufficiali nuovi. È forte in ciò in cui tu sei più debole, e te ne accorgi un poco per volta: prima ne senti il nome, poi le voci, poi la certezza. Può avere i tiratori, le macchine da tiro, le riserve che arrivano prima, i viveri per molti giorni, oppure più uomini. Alla prima primavera marcia sulla tua patria.
 
-RINFORZA LA POSTAZIONE. È una voce nuova nel pannello di un gruppo armato: dal giorno dopo, e finché non lo sposti, chi lo attacca lì gli fa meno danno.
+LA PARTITA COMPIUTA. Presa anche la capitale di Vereth, un riquadro ti dice che la partita è compiuta. Il regno continua: puoi restare a governarlo.
 
-IL CAMPO DI BATTAGLIA viene dalla casella in cui combatti. Nel bosco e nell'acqua muoversi costa di più, e all'apertura della battaglia lo senti.
+LA VOCE NON RESTA PIÙ INDIETRO. Se davi gli ordini in fretta, la voce continuava a leggere istruzioni che avevi già eseguito, e la fine della giornata arrivava tardi. Ora, scelta la casella, «Scegli la casella di destinazione» non si legge più e senti subito la conferma. E quando esci da una battaglia non senti più i turni che non avevi ascoltato: sono nel resoconto.
 
-IL SECONDO REGNO. Presa la capitale, con l'inverno confini col regno di Moldar: cinque territori nuovi, altri ufficiali, e un governo che attacca anche i territori che avevi preso al primo.
+LA PIANURA LUNGA è tenuta da qualche uomo in meno, e dalle battaglie tornano guariti un po' meno feriti di prima, per te e per l'avversario.
 
-LA FASE ANTICA. Quando hai tutte e cinque le acquisizioni del regno comincia un'epoca nuova, e un riquadro te lo dice. Ci sono cinque acquisizioni in più; due ti danno reparti che non c'erano, i tiratori e le macchine da tiro.
+LE PARTITE SALVATE si riaprono. Un fronte già aperto prosegue con le regole con cui è nato. Se avevi già vinto Moldar, Vereth arriva col prossimo inverno.
 
-I GRUPPI TROPPO PICCOLI. Meno di sei feriti entrano in un'altra formazione, se ne torna una. E un gruppo che non basta a formare uno sciame non si può più mandare al fronte: prima perdeva la battaglia al primo turno.
+LIMITI NOTI. Le macchine da tiro non si guastano. Dalla patria non puoi richiamare l'esercito: quel fronte si difende. I gruppi troppo piccoli per combattere restano in patria, e si leggono ancora.
 
-CHI TI ATTACCA E NON COMBATTE. Se un esercito avversario resta venticinque giornate su un tuo territorio senza una battaglia, il suo governo lo richiama, e il territorio resta tuo.
-
-LE CAMPAGNE. I territori stanno sotto il nome del loro regno.
-
-LE PARTITE SALVATE si riaprono. Un fronte già aperto prosegue con le regole con cui è nato. Se avevi già vinto il primo regno, Moldar arriva col prossimo inverno.
-
-LIMITI NOTI. Di opere c'è soltanto la fortezza. La tua guarnigione non esce da sola: per rompere un blocco manda un gruppo. Vinto anche Moldar non c'è un terzo regno. I gruppi troppo piccoli per combattere restano in patria, e si leggono ancora.
-
-COSA PROVARE. Attacca la selva o la capitale dopo qualche anno, quando l'avversario vi ha costruito: si capisce che cosa ti chiede la fortezza? Prova a bloccarla, e dicci se senti arrivare la sortita. Costruiscine una tua. E se arrivi alla fase antica, metti in campo i tiratori.
+COSA PROVARE. Comincia un regno e non attaccare nessuno per tre anni: capisci da dove arriva l'avversario, e che cosa rischi? Dai ordini in fretta a tutti i gruppi: la voce ti sta dietro? E se hai una partita avanti, arriva a Vereth: avevi capito in che cosa è forte prima di incontrarlo?

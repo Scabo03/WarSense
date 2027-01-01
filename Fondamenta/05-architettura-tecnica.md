@@ -1,6 +1,8 @@
 # Documento di architettura tecnica
 
-Documento 05 di 05 — versione 1.18
+Documento 05 di 05 — versione 1.19
+
+Novità della versione 1.19 (2027-01-01, incarico 43). Le istruzioni nella coda degli annunci (nuovo 11.6.3), la terza edizione delle regole del regno (6.3.2), i dati grezzi a colonne e letti a flusso (12.13.5).
 
 Novità della versione 1.18 (2027-01-01, incarico 42). La sesta edizione delle regole di campagna (nuovo 3.3.8) e l'edizione delle regole del REGNO, che il giornale porta (nuovo 6.3.1).
 
@@ -230,6 +232,8 @@ Novità della versione 1.1, in conseguenza del limite dei bersagli simultanei di
 
 6.3.1 L'edizione delle regole del regno (versione 1.18; RDA-253). Un regno si riapre rigiocando il giornale, e una regola nuova non deve cambiare gli inverni già giocati. Lo stato del regno porta la propria edizione; un regno nato prima riceve, avanti al primo comando nuovo, la riga `edizioneDelRegno`, e da lì valgono le regole nuove.
 
+6.3.2 La terza edizione (versione 1.19; RDA-261–263). Ha il regno lontano e l'attacco alla patria. Lo stato del regno porta due campi nuovi, facoltativi: `specializzazione`, che si scrive una volta, e `notoDelLontano`, l'ultimo gradino detto. La patria è un fronte dell'anno col proprio identificatore (`FronteDellaPatria.identificatore`): `FronteDellAnno.territorioPassaA` non la dà a nessuno, e `laPatriaECaduta` dice se l'avversario ha deciso il fronte. Alla campagna lo dice `RegoleDiCampagna.inPatria`, che impedisce il richiamo. La sonda ha un codice in più, `lontano_fuori_regola`, e riconta il territorio perduto con la patria.
+
 6.4 Annullamento e azzeramento. L'annullamento dell'ultima operazione ritira l'ultimo comando del giocatore dal giornale e ricostruisce lo stato dall'istantanea precedente riapplicando il resto. L'azzeramento ritira tutti i comandi del giocatore fino al marcatore competente del contesto: in battaglia, i piazzamenti e i movimenti dal marcatore di inizio turno (01 §8.10); nelle schermate di spesa, le spese dal punto di conferma di apertura; sulla mappa di campagna, gli ordini della giornata dal marcatore di apertura giornata, finché l'avversario non ha agito (00 §13.8 vale su ogni budget che si consuma). Il ritiro è una riscrittura atomica del giornale, con la stessa disciplina delle istantanee (A §6.8). Annullamento e azzeramento sono operazioni del giornale e non comandi, così che il giornale contenga soltanto le scelte effettive: la rigiocatura e la partita fra dispositivi vedono le mosse, non i ripensamenti (RDA-05). Entrambe le operazioni producono un annuncio dedicato di conferma, senza spostare il fuoco.
 
 6.5 Punti di conferma. L'annullamento non retrocede mai oltre il più recente punto di conferma: fine del proprio turno di battaglia, chiusura della giornata di campagna, conferma di una spesa multipla, inizio delle azioni avversarie. I punti di conferma sono voci-marcatore del giornale (A §6.1).
@@ -358,6 +362,8 @@ Novità della versione 1.1, in conseguenza del limite dei bersagli simultanei di
 
 11.6.2 La coda che non resta ferma (versione 1.17; 02 §2.7.3; RDA-247). `PuntoSegnali` osserva `UIAccessibility.elementFocusedNotification` e lo dice alla coda (`CodaAnnunci.fuocoArrivato(dopo:chiestoDalGioco:)`); se l'annuncio in corso è di quelli che la lettura taglia, dopo `notificaDelTaglio` chiede `maiConcluso(turno:)`, che lo mette fra gli interrotti e fa uscire il seguente. La stessa funzione è la rete di sicurezza, dopo `attesaMassima(_:)`.
 
+11.6.3 Le istruzioni, e ciò che si lascia (versione 1.19; 02 §2.7.4; RDA-260). Un annuncio accodato con `istruzione` è revocabile: `CodaAnnunci.istruzioneCompiuta()` toglie quelli che attendono e interrompe quello in corso, che finisce fra gli interrotti come chi è superato da un esito. Le due schermate lo chiamano da un solo punto, il cambio della designazione (`didSet`), sicché vale per l'ordine dato, per la rinuncia e per la fine del turno. `lasciaIndietro()` svuota l'attesa quando si apre una battaglia e quando se ne esce.
+
 ---
 
 ## 12. Il programma di verifica
@@ -454,7 +460,7 @@ Novità della versione 1.1, in conseguenza del limite dei bersagli simultanei di
 
 12.13.4 Lo specchio. `SpecchioDaRigaDiComando` gioca una campagna a forze pari in cui anche la parte del giocatore decide con `CondottaAvversaria`, su una vista scambiata (`vistaASpecchio`). È il cancello delle mappe dei fronti.
 
-12.13.5 I dati grezzi e lo strumento. `StrumentoVerifica --corse --profili <file> --piano <file>` scrive una riga JSON per anno di ogni corsa (`AnnoDellaCorsa`, formato 1: il regno prima e dopo, le notizie, la campagna con le sue battaglie e una mappa aperta di misure), in lotti e in un ordine che non dipende dai processori; `--specchio` e `--traccia` gli altri due comandi. `scripts/bilanciamento.py` compila lo strumento in una cartella propria (`Codice/.build/bilanciamento`), lo lancia, e dai dati grezzi ricava `metriche.json`, `rapporto.md`, il confronto con `Bilanciamento/linea-di-base/` e la prova dei difetti noti. Le grandezze stanno tutte nello script: una grandezza nuova non chiede di rigiocare.
+12.13.5 I dati grezzi e lo strumento. `StrumentoVerifica --corse --profili <file> --piano <file>` scrive una riga JSON per anno di ogni corsa (`AnnoDellaCorsa`, formato 1: il regno prima e dopo, le notizie, la campagna con le sue battaglie e una mappa aperta di misure), in lotti e in un ordine che non dipende dai processori; `--specchio` e `--traccia` gli altri due comandi. `scripts/bilanciamento.py` compila lo strumento in una cartella propria (`Codice/.build/bilanciamento`), lo lancia, e dai dati grezzi ricava `metriche.json`, `rapporto.md`, il confronto con `Bilanciamento/linea-di-base/` e la prova dei difetti noti. Le grandezze stanno tutte nello script: una grandezza nuova non chiede di rigiocare. Dalla versione 1.19 il file compresso che si versiona porta le stesse righe a colonne, a blocchi di corse intere (`in_colonne` in `scripts/bilanciamento.py`), e lo strumento lo legge a flusso: ogni blocco lo lavora un processo, che ne ricava somme unibili (`Raccolta`); rifare metriche e rapporto chiede circa un gigabyte. `traguardi` rifiuta un file sopra i 50 MB, e `base` rilegge ciò che ha scritto e rifiuta se le metriche rifatte non sono le stesse.
 
 12.13.6 Il tester con VoiceOver. `scripts/tester.py` gioca attraverso il pilota (`Applicazione/Esplorazione/SessioneInterattivaTest.swift`) partite intere del regno, e `scripts/sessione-da-tester.sh` gli accende un simulatore di WarSense dal secondo in su, compilando app e pilota da una copia dell'albero di lavoro. Il pilota ha un'attivazione rapida: trova il bersaglio dall'istantanea dell'applicazione e vi fa cadere il doppio tocco, senza il tocco che lo precede, che con VoiceOver acceso costa cinque secondi (RDA-205). Il diario del tester (`diario.jsonl`) porta ogni giornata, ciò che si è sentito a ogni chiusura, ogni battaglia fino al resoconto, l'inverno, e i blocchi.
 

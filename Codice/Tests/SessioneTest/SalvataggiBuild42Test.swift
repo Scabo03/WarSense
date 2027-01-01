@@ -133,8 +133,8 @@ final class SalvataggiBuild42Test: XCTestCase {
         XCTAssertNil(stato.specializzazione)
         let (_, eventi) = try await regno.esegui(.attendiInverno)
         XCTAssertTrue(eventi.contains(.regnoConfinante(regno: "vereth")))
-        XCTAssertTrue(eventi.contains(.regnoLontano(regno: "vereth", noto: .certa, ambito: .logisticaEVie)),
-                      "aveva il ferro, la cavalleria e le staffette: gli mancavano logistica ed economia")
+        XCTAssertTrue(eventi.contains(.regnoLontano(regno: "vereth", noto: .certa, ambito: .economiaMilitare)),
+                      "aveva il ferro, la cavalleria e per ultime le staffette: gli mancavano logistica ed economia")
         XCTAssertFalse(eventi.contains { if case .partitaCompiuta = $0 { return true } else { return false } }, "i regni di allora li aveva vinti allora")
         for _ in 0..<4 { _ = try await regno.esegui(.prosegui) }
         stato = await regno.stato

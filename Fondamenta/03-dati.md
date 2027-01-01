@@ -1,6 +1,8 @@
 # Documento dei dati
 
-Documento 03 di 05 — versione 2.18
+Documento 03 di 05 — versione 2.19
+
+Novità della versione 2.19 (2027-01-01, incarico 43). La patria e il regno lontano nei dati (nuovo 4.22), la quota dei feriti e il presidio della pianura lunga (4.19.1, 4.15.4). Versione dei valori 0.26.0, con la 0.25.0 fra le compatibili (9.2.1.13).
 
 Novità della versione 2.18 (2027-01-01, incarico 42). La fortezza, l'assedio e il riparo (nuovo 4.20), gli altri regni (nuovo 4.21), la soglia di fase e le acquisizioni della fase antica (nuovo 4.17.1), il minimo di uomini per rifare un gruppo (4.19.1). Versione dei valori 0.25.0, con la 0.24.0 fra le compatibili (9.2.1.12).
 
@@ -228,13 +230,15 @@ Le voci sono divise per provenienza del valore: quelle che derivano dalla docume
 
 4.19 I feriti (aggiunto nella versione 2.17; documento 01, punto 15.2.5.1; RDA-243). In `feriti-campagna.json`, `quota_dei_perduti` (0,2), PROVVISORIA.
 
-4.19.1 `uomini_per_rifare_un_gruppo` (6), in `regno.json`: sotto questo numero i feriti di un gruppo distrutto vanno a un'altra formazione (documento 01, 15.2.5.2; RDA-256). La quota dei feriti è 0,19 dalla versione 2.18 (era 0,2; RDA-257).
+4.19.1 `uomini_per_rifare_un_gruppo` (6), in `regno.json`: sotto questo numero i feriti di un gruppo distrutto vanno a un'altra formazione (documento 01, 15.2.5.2; RDA-256). La quota dei feriti è 0,15 dalla versione 2.19 (era 0,2, poi 0,19; RDA-264).
 
 4.20 La fortezza e l'assedio (aggiunto nella versione 2.18; documento 01, 5.14.1.3, 5.14.3.7, 8b.8; RDA-249–251). PROVVISORI. In `combattimento.json`, `riparo`: il coefficiente del danno per chi difende una postazione rinforzata (`campo` 0,92) e dentro le mura (`mura` 0,65). In `regno.json`, la voce `fortezza` fra i lavori; `opere`, con `denaro_per_le_leve` (80), quanto deve restare al governo avversario perché costruisca, e i generi di territorio che fortifica. Nelle mappe, `piazzaforte`, il sito della fortezza. In `fortezza-campagna.json`, la guarnigione (6), le giornate per la presa (1), quelle dopo cui il blocco stanca (3) e la soglia della sortita per grado della fama (8, 6, 4). Il caricatore rifiuta una fortezza senza guarnigione, un blocco di meno di una giornata, una sortita prima della seconda, e un sito fuori dal centro della mappa.
 
 4.20.1 In `stratega-campagna.json`, `giornate_senza_battaglia` (25): dopo quante il governo richiama l'esercito che attacca e non combatte (documento 01, 5.18.2.4; RDA-259). PROVVISORIO.
 
 4.21 Gli altri regni (aggiunto nella versione 2.18; documento 01, 5.9.1.9.8; RDA-253). In `regno.json`, `altri_regni`: per ciascuno l'identificatore, i territori, gli ufficiali, le forze iniziali, la quota della rendita che incassa (Moldar 1,25) e i territori del giocatore che attacca. PROVVISORI.
+
+4.22 La patria e il regno lontano (aggiunto nella versione 2.19; documento 01, 5.9.1.9.9, 14.6.6; RDA-261, RDA-262). PROVVISORI. In `regno.json`, `patria`: la mappa (`fronte_patria`), `giornate_di_viaggio` di chi il giocatore vi chiama (1), `dall_anno` da cui vi marcia il primo regno (3), `soglia`, la parte delle forze avversarie che la riserva deve valere (0,15, contro 0,25 del contrattacco). `attacca`, in `altri_regni`, può nominare `patria`. Del regno lontano, `vereth`, anche `specializzazione`: `dopo_acquisizioni` (3) e `ambiti`, i cinque, ciascuno con le `acquisizioni` e la `riserva` con cui il regno comincia; l'ordine dell'elenco è quello in cui si sceglie a parità. Il caricatore rifiuta (`patria`, `vereth`) una mappa già usata, un viaggio o un anno impossibili, un ambito che manca, un'acquisizione di un altro ambito, una riserva incoerente. Entrata del regno lontano 1,5. Il presidio della pianura lunga ha 18 fanti leggeri e 4 pesanti (erano 8; RDA-264).
 
 4.14.3 Il formato «otto»: otto righe per otto caselle, in `formati-mappa.json` accanto ai tre di prima (documento 01, punto 5.1).
 
@@ -395,6 +399,8 @@ Sezione aggiunta nella versione 2.0. La struttura è definita dal documento di a
 9.2.1.11 La regola applicata alla quinta edizione delle regole di campagna e alle acquisizioni (versione 2.17; RDA-242). Un regno in corso proseguirebbe diversamente: i fronti che apre da qui nascono con la quinta edizione, e d'inverno trova le acquisizioni, che compra anche il suo avversario. I valori salgono a 0.24.0. La 0.23.0 resta fra le compatibili: ciò che la build 40 ha salvato si riapre e prosegue con le regole con cui è nato.
 
 9.2.1.12 La regola applicata alla sesta edizione delle regole di campagna e al secondo regno (versione 2.18; RDA-255). Un regno in corso proseguirebbe diversamente: nuove opere, un regno che confina, una fase che cambia, feriti che si ricompongono altrove. La versione dei valori sale a 0.25.0 e la 0.24.0 resta fra le compatibili: i fronti aperti continuano con la loro edizione, e il regno passa alla nuova dal primo comando (documento 05, 6.3.1). Gli schemi restano 2, 9 e 5.
+
+9.2.1.13 La regola applicata al regno lontano e all'attacco alla patria (versione 2.19; RDA-263). Un regno in corso proseguirebbe diversamente: un regno che confina dopo Moldar, un avversario che marcia sulla patria, meno feriti che guariscono. La versione dei valori sale a 0.26.0 e la 0.25.0 resta fra le compatibili. L'edizione delle regole del regno passa alla terza, dal primo comando (documento 05, 6.3.1); quella delle regole di campagna resta la sesta. Gli schemi restano 2, 9 e 5: i campi nuovi sono facoltativi e omessi quando nulli. La prova è `SalvataggiBuild42Test`, sulle fixture scritte dal codice della build 42.
 
 9.3 Forma delle voci. Ogni grandezza è una base di fase, un coefficiente riferito alla base, oppure un intervallo con regola di variazione, cioè l'elenco delle cause dichiarate che spostano il valore e del passo di ciascuna. Le tabelle a doppia entrata sono vietate e la validazione le respinge. Fonte: carta, principio 13.
 

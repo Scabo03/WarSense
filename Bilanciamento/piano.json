@@ -1155,8 +1155,8 @@
     "difende_fermo"
    ],
    "semi": 100,
-   "anni": 30,
-   "regni": 2,
+   "anni": 45,
+   "regni": 3,
    "rami": [
     {
      "identificatore": "media",
@@ -1213,6 +1213,62 @@
       {
        "punto": "acquisisce",
        "valore": "stazioni_e_staffette,carico_animale,corpo_permanente,ferro_ordinario,cavalleria_montata"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "regno_lontano",
+   "profili": [
+    "metodico"
+   ],
+   "semi": 100,
+   "anni": 45,
+   "regni": 3,
+   "rami": [
+    {
+     "identificatore": "macchine",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette,carico_animale,corpo_permanente"
+      }
+     ]
+    },
+    {
+     "identificatore": "tiratori",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "carico_animale,stazioni_e_staffette,cavalleria_montata"
+      }
+     ]
+    },
+    {
+     "identificatore": "carico",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "corpo_permanente,cavalleria_montata,ferro_ordinario"
+      }
+     ]
+    },
+    {
+     "identificatore": "staffette",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "cavalleria_montata,ferro_ordinario,carico_animale"
+      }
+     ]
+    },
+    {
+     "identificatore": "uomini",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "ferro_ordinario,cavalleria_montata,stazioni_e_staffette"
       }
      ]
     }

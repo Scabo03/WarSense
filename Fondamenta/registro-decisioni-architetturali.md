@@ -2481,3 +2481,40 @@ Due acquisizioni danno una leva: sei tiratori, che colpiscono a sei celle finch�
 **La scelta.** Dopo venticinque giornate senza una battaglia, contate dall'apertura o dall'ultima, il governo lo richiama, e il fronte è di chi ha difeso. Sono cinque giornate di viaggio, e venti per marciare e decidersi. È la regola di RDA-232 con una ragione in più: stessa conclusione, stessi impedimenti, stessa frase. Vale dalla sesta edizione.
 
 **La misura** (500 semi, sei profili). Nessuna difesa arriva più all'inverno. Le fasce non si muovono: il metodico a 64,9 e 25,0 con mille semi, com'era.
+
+### RDA-260 — Ciò che non serve più non si dice (incide sui segnali; 02 §2.7.4; 05 §11.6.3; RDA-172, RDA-183; incarico 43)
+
+**Il problema.** Nella partita A dell'incarico 42 quattro chiusure di giornata su 69 risultavano non sentite, e si sospettava il carico della macchina. I registri grezzi del pilota dicono altro: in quaranta secondi d'ascolto la voce stava ancora dicendo ciò che era in coda da prima. Tre volte davanti alla chiusura c'erano le istruzioni della marcia, già eseguite, nove secondi l'una; la quarta, dodici fatti della battaglia finita, letti sulla mappa. Chi dà gli ordini più in fretta della voce se la trova indietro: è del gioco.
+
+**La scelta.** Un'istruzione esce dalla coda quando chi gioca l'ha eseguita o vi ha rinunciato, e se la voce la sta dicendo cede il posto. Chi apre o lascia una battaglia si lascia dietro ciò che la coda non ha detto dell'altra schermata: resta nel registro (00 §6.4). Le conferme degli ordini, gli arrivi e i fatti della giornata si dicono tutti, com'era.
+
+**Scartato.** Togliere dalla coda anche le conferme degli ordini già superati da altri ordini: sono ciò da cui chi ascolta sa che l'ordine è stato capito.
+
+### RDA-261 — L'attacco alla patria (P §5.2; 01 §5.9.1.9.9, §5.18.2.5; chiude S40g; incarico 43)
+
+**Il problema.** Chi non prende mai un territorio non veniva mai attaccato: chi difende stando fermo passava senza una battaglia l'80 per cento degli anni.
+
+**La scelta.** Un governo avversario può marciare sulla patria. La decisione del titolare del 23 novembre — la rendita arriva comunque sia andata, e chi perde non paga nulla in più — vuol dire che la patria non si perde: non è un territorio, non cambia padrone, e l'inverno c'è sempre. Una conseguenza però ci vuole, o difenderla sarebbe inutile: se cade, con l'inverno passa all'avversario il territorio preso per ultimo. È la stessa moneta di ogni altro fronte perduto. Chi non ha territori perde soltanto gli uomini.
+
+**Chi vi marcia.** Il primo regno, dal terzo anno, se non ha nulla da riprendere: è la risposta a chi aspetta. Il regno lontano, alla prima primavera: viene a cercare il giocatore in casa, ed è ciò che lo distingue da Moldar. Chi si chiama arriva il giorno dopo, perché è già a casa: tenere una formazione in patria finalmente serve.
+
+**La soglia e la guardia.** La regola del contrattacco vuole due formazioni, perché una resti al campo. La riserva battuta torna riunita in una, e con quella regola chi difende si vedeva in casa una volta ogni cinque o sei anni. Sulla patria marcia anche una formazione sola, che lascia al campo il reparto minore, e basta il 15 per cento delle forze invece del 25. Nessuna delle due cose vale per i territori: lì le fasce sono tarate sulla regola di prima.
+
+**Provato e scartato.** Il secondo anno invece del terzo: il prudente, che manda via tutti, perdeva la patria otto volte su dieci senza nessuno a difenderla.
+
+### RDA-262 — Il regno lontano (01 §14.6.1–§14.6.7; P §4.5, §4.6; chiude S40e; incarico 43)
+
+**La scelta.** Vereth è il terzo della fila: cinque territori con cinque mappe, sei ufficiali, metà entrata in più, e una specializzazione nell'ambito in cui il giocatore era più debole. Essere forte in un ambito vuol dire averne le acquisizioni dal principio e una riserva fatta di ciò che ne viene. Nessuna regola che il giocatore non abbia.
+
+**Quando si fissa.** Alla primavera in cui il giocatore ha tre acquisizioni, in silenzio. A parità vale il primo ambito, in giro, dopo quello dell'ultima acquisizione. La prima stesura prendeva il primo di un elenco fisso: con tre acquisizioni su cinque l'economia non usciva mai, e le macchine quasi sempre.
+
+**Che cosa se ne sa.** Tre gradini: il nome, le voci, la certezza. Si dice che cosa ci si troverà davanti — le macchine dalle quali le mura non riparano —, non il nome dell'ambito: è un'informazione su cui si può agire, costruendo altro o comprando ciò che manca.
+
+**La partita compiuta.** Cade l'ultima capitale e un riquadro lo dice. Il regno continua: nessuno toglie a chi gioca ciò che ha costruito.
+
+**La torre** non si costruisce nemmeno adesso (01 §5.14.9): sarebbe una voce in più a ogni inverno per ciò che i segnali codificati danno già.
+
+### RDA-263 — Valori 0.26.0, schemi fermi, terza edizione delle regole del regno (00 §15; incarico 43)
+
+I valori salgono alla 0.26.0, con la 0.25.0 fra le compatibili: cambiano regole che incidono su una partita in corso. Gli schemi restano 2, 9 e 5, e i testi 0.1.1. L'edizione delle regole di campagna resta la sesta. Quella del regno passa alla terza, e un regno nato prima vi passa dal primo comando: chi aveva già vinto i due regni con la build 42 avrebbe trovato Vereth in un inverno già giocato. `SalvataggiBuild42Test` lo prova su due salvataggi scritti dal codice di allora (commit `6078f4b`).
+

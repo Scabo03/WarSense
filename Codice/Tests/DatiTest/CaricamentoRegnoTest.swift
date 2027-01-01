@@ -394,9 +394,17 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertEqual(fabbrica.fronte("patria")?.mappa, "fronte_patria")
         XCTAssertEqual(fabbrica.tuttiICampi.count, 16)
         XCTAssertFalse(fabbrica.tuttiIFronti.contains { $0.identificatore == "patria" }, "la patria non è un territorio")
-        // Chi è più debole dove: a parità il primo dell'elenco, e chi non ha comprato nulla anche.
+        // Chi è più debole dove: a parità il primo dopo l'ultima acquisizione, in giro; il primo dell'elenco per chi non ne ha.
         XCTAssertEqual(fabbrica.ambitoPiuDebole(con: nil), .montatureEMacchine)
         XCTAssertEqual(fabbrica.ambitoPiuDebole(con: ["cavalleria_montata"]), .armiEProtezioni)
+        // Ciascuno dei cinque può toccare, con tre acquisizioni.
+        let casi: [([IdentificatoreDati], AmbitoDiAvanzamento)] = [
+            (["stazioni_e_staffette", "carico_animale", "corpo_permanente"], .montatureEMacchine),
+            (["carico_animale", "stazioni_e_staffette", "cavalleria_montata"], .armiEProtezioni),
+            (["corpo_permanente", "cavalleria_montata", "ferro_ordinario"], .logisticaEVie),
+            (["cavalleria_montata", "ferro_ordinario", "carico_animale"], .comandoETrasmissione),
+            (["ferro_ordinario", "cavalleria_montata", "stazioni_e_staffette"], .economiaMilitare)]
+        for (prese, atteso) in casi { XCTAssertEqual(fabbrica.ambitoPiuDebole(con: prese), atteso, "\(prese)") }
         XCTAssertEqual(fabbrica.ambitoPiuDebole(con: ["cavalleria_montata", "ferro_ordinario", "carico_animale", "stazioni_e_staffette"]), .economiaMilitare)
         func specializzazione(_ cambia: @escaping (inout [[String: Any]]) -> Void) -> (inout [String: Any]) -> Void {
             { copia in

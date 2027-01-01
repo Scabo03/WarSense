@@ -37,12 +37,12 @@ final class RegnoLontanoNellaSondaTest: XCTestCase {
     func test_la_primavera_vera_non_ha_violazioni_e_ogni_guasto_e_riferito() throws {
         let (prima, dopo) = try laPrimavera()
         XCTAssertEqual(dopo.frontiAperti.map(\.territorio), ["patria"])
-        XCTAssertEqual(dopo.specializzazione, .logisticaEVie)
+        XCTAssertEqual(dopo.specializzazione, .economiaMilitare)
         XCTAssertEqual(riferite(prima, dopo), [])
         let codice = "lontano_fuori_regola"
         var guasto = dopo; guasto.specializzazione = .armiEProtezioni
         XCTAssertTrue(riferite(prima, guasto).contains(codice), "non è l'ambito in cui il giocatore ne ha meno")
-        var fissata = prima; fissata.specializzazione = .economiaMilitare
+        var fissata = prima; fissata.specializzazione = .logisticaEVie
         XCTAssertTrue(riferite(fissata, dopo).contains(codice), "fissata, non cambia (01 §14.6.3)")
         var nota = prima; nota.notoDelLontano = .certa
         XCTAssertTrue(riferite(nota, dopo).contains(codice), "ciò che si sa non si dimentica")

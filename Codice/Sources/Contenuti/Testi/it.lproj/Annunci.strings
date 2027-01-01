@@ -1435,6 +1435,7 @@
 "fronte.patria" = "fronte della patria";
 "territorio.patria" = "territorio della patria";
 "mappa.fronte_patria" = "Patria";
+"campagne.patria_attaccata" = "Lo ha aperto l'avversario: difendi la patria";
 "conclusione.patria_salva" = "La patria è salva";
 "conclusione.patria_caduta" = "La patria è caduta: con l'inverno passa all'avversario il territorio che avevi preso per ultimo, se ne hai. La rendita della patria resta tua";
 "registro_patria.patria_attaccata" = "Anno %1$d, %2$@: l'avversario marcia sulla patria";

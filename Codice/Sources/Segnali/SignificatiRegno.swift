@@ -978,7 +978,11 @@ public struct TraduttoreEventiRegno: Sendable {
         } else {
             frasi.append(testi.frase("patria.campagna_aperta", nome).testo)
         }
-        if attaccante == .avversario { frasi.append(testi.frase("campagne.attaccato", self.territorio(territorio)).testo) }
+        if territorio == FronteDellaPatria.identificatore {
+            frasi.append(testi.frase("campagne.patria_attaccata").testo) // non è un territorio (incarico 43; RDA-261)
+        } else if attaccante == .avversario {
+            frasi.append(testi.frase("campagne.attaccato", self.territorio(territorio)).testo)
+        }
         if situazione.sulFronte.isEmpty {
             frasi.append(testi.frase("campagne.nessuno_sul_fronte").testo)
         } else if situazione.daMuovere > 0 {

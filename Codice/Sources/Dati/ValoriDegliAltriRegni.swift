@@ -26,7 +26,8 @@ public struct ValoriDellAltroRegno: Codable, Hashable, Sendable {
 
 /// IN CHE COSA PUÒ ESSERE FORTE IL REGNO LONTANO (01 §14.6.1–§14.6.4; incarico 43; RDA-262). Si fissa una volta sola, con la
 /// primavera in cui il giocatore ha quelle acquisizioni — o quando il regno confina, se non le ha avute prima —, sull'ambito
-/// in cui ne ha meno; a parità, il primo di questo elenco. Da allora non cambia.
+/// in cui ne ha meno; a parità, il primo che in questo elenco, letto in giro, segue quello della sua ultima acquisizione: così
+/// ciascuno dei cinque può toccare, e dipende da ciò che il giocatore ha fatto. Da allora non cambia.
 public struct SpecializzazioneDelRegno: Codable, Hashable, Sendable {
     public struct Ambito: Codable, Hashable, Sendable {
         public let ambito: AmbitoDiAvanzamento
@@ -99,13 +100,17 @@ extension ValoriRegno {
     }
 
     /// L'AMBITO IN CUI UN REGNO CON QUELLE ACQUISIZIONI È PIÙ DEBOLE (01 §14.6.1): quello in cui ne ha meno; a parità, il primo
-    /// nell'ordine che il regno lontano dichiara. Nullo senza regno lontano.
+    /// dopo quello dell'ultima acquisizione, nell'ordine che il regno lontano dichiara e in giro; il primo dell'elenco, per chi non
+    /// ne ha. Nullo senza regno lontano.
     public func ambitoPiuDebole(con acquisite: [IdentificatoreDati]?) -> AmbitoDiAvanzamento? {
         guard let specializzazione = regnoLontano?.specializzazione else { return nil }
         func quante(_ ambito: AmbitoDiAvanzamento) -> Int {
             (acquisite ?? []).filter { acquisizione($0)?.ambito == ambito }.count
         }
-        return specializzazione.ambiti.map(\.ambito).enumerated().min { (quante($0.element), $0.offset) < (quante($1.element), $1.offset) }?.element
+        let ambiti = specializzazione.ambiti.map(\.ambito)
+        let dopo = (acquisite?.last.flatMap { acquisizione($0)?.ambito }.flatMap(ambiti.firstIndex) ?? -1) + 1
+        let inGiro = ambiti.indices.map { ambiti[($0 + dopo) % ambiti.count] }
+        return inGiro.enumerated().min { (quante($0.element), $0.offset) < (quante($1.element), $1.offset) }?.element
     }
 
     /// Le giornate che impiega chi il GIOCATORE chiama su quel fronte: quelle del viaggio, o quelle della patria.

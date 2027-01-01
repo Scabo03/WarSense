@@ -139,10 +139,10 @@
   {
    "identificatore": "chi_difende_viene_attaccato",
    "cantiere": 6,
-   "descrizione": "Il difensore combatte almeno in un anno su due (anni senza battaglie al più il 50 %). Col mondo vale l'80 %: il contrattacco cade soltanto sui territori presi, e chi non ne prende non è mai attaccato. Lo dà un governo che attacca la patria: le dottrine dei governi del cantiere 6. Con l'incarico 42 il governo di Moldar attacca anche ciò che non è mai stato suo, ma chi non prende territori non lo incontra (S40g): serve un attacco alla patria.",
+   "descrizione": "Il difensore combatte almeno in un anno su due (anni senza battaglie al più il 50 %). Col mondo vale l'80 %: il contrattacco cade soltanto sui territori presi, e chi non ne prende non è mai attaccato. Lo dà un governo che attacca la patria: le dottrine dei governi del cantiere 6. Con l'incarico 42 il governo di Moldar attacca anche ciò che non è mai stato suo, ma chi non prende territori non lo incontra (S40g): serve un attacco alla patria. Con l'incarico 43 l'avversario marcia sulla patria (RDA-261), e sulla pianura lunga esce contro chi sta fermo: RAGGIUNTO.",
    "grandezza": "profili/difensore/anni_senza_battaglie_pct",
    "massimo": 50,
-   "stato": "da_raggiungere"
+   "stato": "raggiunto"
   },
   {
    "identificatore": "la_guardia_paga",
@@ -538,6 +538,63 @@
    "descrizione": "Partita lunga, metodico: il governo di Moldar attacca almeno un anno su tre (RDA-254).",
    "grandezza": "bivi/partita_lunga/metodico/media/attacchi_del_secondo_regno_per_cento_anni",
    "minimo": 33,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "la_partita_intera",
+   "cantiere": 6,
+   "descrizione": "Partita lunga, difficoltà media: dalla nascita alla capitale del regno lontano il metodico impiega fra i 18 e i 30 anni (P §9). Il piano ne voleva fra 25 e 45: la durata non dipende dalla forza dei regni — con il triplo dell'entrata Vereth aggiunge un anno — ma dai passi che servono a prendere una capitale, sei o sette anni per regno (RDA-262).",
+   "grandezza": "bivi/partita_lunga/metodico/media/anno_del_terzo_regno_vinto_mediana",
+   "minimo": 18,
+   "massimo": 30,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "il_regno_lontano_si_vince",
+   "cantiere": 6,
+   "descrizione": "Partita lunga, quarantacinque anni: il metodico vince anche il regno lontano in almeno tre corse su quattro (RDA-262).",
+   "grandezza": "bivi/partita_lunga/metodico/media/terzi_regni_vinti_pct",
+   "minimo": 75,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "chi_gioca_male_non_finisce_sempre_la_partita",
+   "cantiere": 6,
+   "descrizione": "Partita lunga: il principiante compie la partita in meno di tre corse su cinque.",
+   "grandezza": "bivi/partita_lunga/principiante/media/terzi_regni_vinti_pct",
+   "massimo": 60,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "il_regno_lontano_attacca",
+   "cantiere": 6,
+   "descrizione": "Partita lunga, metodico: il governo del regno lontano attacca almeno un anno su due, sulla patria o sui territori (RDA-261, RDA-262).",
+   "grandezza": "bivi/partita_lunga/metodico/media/attacchi_del_terzo_regno_per_cento_anni",
+   "minimo": 50,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "la_patria_si_difende",
+   "cantiere": 6,
+   "descrizione": "Partita lunga, metodico: chi gioca bene tiene la patria almeno due volte su tre, e non sempre (RDA-261).",
+   "grandezza": "bivi/partita_lunga/metodico/media/attacchi_alla_patria_respinti_pct",
+   "minimo": 66.7,
+   "massimo": 97,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "nessuna_specializzazione_decide",
+   "cantiere": 6,
+   "descrizione": "Bivio «regno_lontano», metodico: fra le cinque specializzazioni del regno lontano le campagne vinte nella partita intera differiscono di meno di cinque punti. È forte in cose diverse, non più o meno forte (RDA-262).",
+   "grandezza": [
+    "bivi/regno_lontano/metodico/macchine/campagne_vinte_pct",
+    "bivi/regno_lontano/metodico/tiratori/campagne_vinte_pct",
+    "bivi/regno_lontano/metodico/carico/campagne_vinte_pct",
+    "bivi/regno_lontano/metodico/staffette/campagne_vinte_pct",
+    "bivi/regno_lontano/metodico/uomini/campagne_vinte_pct"
+   ],
+   "misura": "scarto",
+   "massimo": 5,
    "stato": "raggiunto"
   },
   {

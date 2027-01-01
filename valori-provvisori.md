@@ -374,7 +374,7 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 
 ## La fortezza, il secondo regno, la fase antica (incarico 42; RDA-249–258) — PROVVISORI
 
-- **`feriti-campagna.json`, `quota_dei_perduti`** 0,19 (era 0,2; provati di nuovo 0,18, 0,19, 0,195 e 0,2 con mille semi).
+- **`feriti-campagna.json`, `quota_dei_perduti`** 0,15 dall'incarico 43 (erano 0,2 e poi 0,19; provati 0,12, 0,14, 0,15, 0,16, 0,17, 0,19, 0,2 e 0,21).
 - **`combattimento.json`, `riparo`**: `campo` 0,92 (provati 0,75, 0,85, 0,88, 0,9 e 0,92), `mura` 0,65.
 - **`fortezza-campagna.json`**: guarnigione 6 (provata 12), presa in 1 giornata (provate 3), blocco che stanca dopo 3, sortita a 8, 6 e 4 giornate.
 - **`regno.json`**: `fortezza` 20 monete (provate 10, 20, 25 e 30) e 30 di materiale, durata 4; `opere.denaro_per_le_leve` 80 (provate 60, 70, 75, 80 e 100); `uomini_per_rifare_un_gruppo` 6.
@@ -382,3 +382,10 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 - **`regno.json`, `acquisizioni`**: `soglia` 5 in 5 ambiti (provata 4 in 4); costi della fase antica fra 40 e 50 monete più i materiali; segnali codificati 2 punti, macinatura 2 giorni, moneta coniata 0,5; leva di tiratori 6 atomi, leva di macchine da tiro 2.
 - **`stratega-campagna.json`, `giornate_senza_battaglia`** 25: cinque di viaggio, e venti per marciare e decidersi.
 - **Le mappe dei dieci territori**: il sito della fortezza (`piazzaforte`).
+
+## Valori dell'incarico 43 (RDA-261, RDA-262, RDA-264)
+
+- **`regno.json`, `patria`**: `giornate_di_viaggio` 1; `dall_anno` 3 (provato 2: il prudente perdeva in casa otto volte su dieci senza nessuno a difenderla); `soglia` 0,15 (provate 0,08, 0,1 e 0,25).
+- **`regno.json`, `altri_regni`, Vereth**: `quota_entrata` 1,5 (provate 2 e 3: la partita si allunga di un anno, e chi gioca male non la finisce); le riserve delle cinque specializzazioni, fra 72 e 110 uomini; `dopo_acquisizioni` 3.
+- **`regno.json`, presidio della pianura lunga**: 18 e 4 (era 18 e 8).
+- **Le mappe dei cinque territori del regno lontano e della patria**: disegnate a mano, misurate con lo specchio.
