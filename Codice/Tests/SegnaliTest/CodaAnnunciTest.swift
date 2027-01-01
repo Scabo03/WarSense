@@ -93,56 +93,70 @@ final class CodaAnnunciTest: XCTestCase {
 
     // MARK: - Chi interrompe non sa quando ha finito (incarico 43; RDA-265)
 
+    private let marcia = "Corvo marcia verso riga 6, casella 3, 1 giorno al termine"
+
+    /// Una coda che ha già sentito la voce arrivare in fondo a una frase: 57 caratteri in 4,25 secondi (misurato).
+    private func codaColRitmo() -> CodaAnnunci<String> {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, marcia); coda.consegnato()
+        _ = coda.concluso(testo: marcia, durata: 4.25, riuscito: true)
+        return coda
+    }
+
     /// La sequenza misurata con la copia strumentata, al secondo giorno dell'andirivieni: la conferma della marcia esce mentre
-    /// la voce dice l'istruzione, e la sua conclusione non arriva più. Con la chiusura dietro, sedici secondi di silenzio.
-    func test_05_11_6_2_chi_supera_un_annuncio_non_concluso_prima_lo_fa_tacere() {
-        var coda = CodaAnnunci<String>()
+    /// la voce dice l'istruzione, e la sua conclusione non arriva più. Con la chiusura dietro erano diciannove secondi.
+    func test_05_11_6_2_di_chi_esce_sopra_un_altro_si_stima_la_fine() {
+        var coda = codaColRitmo()
         _ = coda.accoda("Scegli la casella", testo: "Scegli la casella", interrompente: false, istruzione: true); coda.consegnato(protetto: true)
-        XCTAssertFalse(coda.daZittire, "nessuno parlava: esce subito")
+        XCTAssertFalse(coda.sovrapposto, "nessuno parlava")
+        XCTAssertEqual(coda.attesaDellaFine(), CodaAnnunci<String>.attesaMassima("Scegli la casella"))
         XCTAssertNil(coda.istruzioneCompiuta())
-        XCTAssertEqual(accoda(&coda, "Corvo marcia"), "Corvo marcia")
-        XCTAssertTrue(coda.daZittire)
+        XCTAssertEqual(accoda(&coda, marcia), marcia); coda.consegnato()
+        XCTAssertTrue(coda.sovrapposto)
         XCTAssertNil(accoda(&coda, "Giornata conclusa"))
-        coda.zittito()
-        XCTAssertTrue(coda.aspettaDiUscire)
-        // Ora arrivano le conclusioni dell'interrotto e del silenzio: nessuna delle due è di chi deve ancora uscire.
-        XCTAssertNil(coda.concluso(testo: "Scegli la casella", durata: 2.3, riuscito: false))
-        XCTAssertNil(coda.concluso(testo: CodaAnnunci<String>.testoDelSilenzio, durata: 2.4, riuscito: true))
-        XCTAssertEqual(coda.inCorso, "Corvo marcia")
-        coda.consegnato()
-        XCTAssertFalse(coda.daZittire)
-        XCTAssertNil(coda.concluso(testo: CodaAnnunci<String>.testoDelSilenzio, durata: 0.01, riuscito: true), "la conclusione del silenzio non conta nemmeno tardi")
-        XCTAssertEqual(coda.concluso(testo: "Corvo marcia", durata: 4, riuscito: true)?.annuncio, "Giornata conclusa")
-        XCTAssertFalse(coda.daZittire, "chi è arrivato in fondo non va zittito")
+        XCTAssertNil(coda.concluso(testo: "Scegli la casella", durata: 0.03, riuscito: false), "è quella dell'interrotto")
+        XCTAssertEqual(coda.attesaDellaFine(), 4.25 + CodaAnnunci<String>.margine, accuracy: 0.01)
+        XCTAssertEqual(coda.maiConcluso(turno: coda.turno)?.annuncio, "Giornata conclusa")
     }
 
-    /// Lo stato chiesto due volte: la conclusione del primo arriva mentre il secondo aspetta il silenzio, e ha lo stesso testo.
-    func test_05_11_6_2_lo_stesso_testo_non_si_perde_mentre_aspetta_il_silenzio() {
-        var coda = CodaAnnunci<String>()
-        _ = accoda(&coda, "Giorno 1", interrompente: true); coda.consegnato()
-        XCTAssertEqual(accoda(&coda, "Giorno 1", interrompente: true), "Giorno 1")
-        XCTAssertTrue(coda.daZittire)
-        coda.zittito()
-        XCTAssertNil(coda.concluso(testo: "Giorno 1", durata: 3, riuscito: false))
-        XCTAssertEqual(coda.inCorso, "Giorno 1")
-        coda.consegnato()
-        XCTAssertNil(coda.concluso(testo: "Giorno 1", durata: 4, riuscito: true))
-        XCTAssertNil(coda.inCorso)
+    /// Se la notifica arriva lo stesso vale lei, e il controllo che scade dopo non tocca chi è venuto dopo.
+    func test_05_11_6_2_se_la_conclusione_arriva_la_stima_non_serve() {
+        var coda = codaColRitmo()
+        _ = accoda(&coda, "stato"); coda.consegnato()
+        XCTAssertEqual(accoda(&coda, marcia, interrompente: true), marcia); coda.consegnato()
+        let turno = coda.turno
+        _ = accoda(&coda, "Giornata conclusa")
+        XCTAssertEqual(coda.concluso(testo: marcia, durata: 4.2, riuscito: true)?.annuncio, "Giornata conclusa"); coda.consegnato()
+        XCTAssertFalse(coda.sovrapposto, "chi lo precedeva è arrivato in fondo")
+        XCTAssertNil(coda.maiConcluso(turno: turno))
+        XCTAssertEqual(coda.inCorso, "Giornata conclusa")
     }
 
-    /// Chi si dà per finito senza notifica può star ancora parlando; chi ha finito da sé prima che arrivi il seguente, no.
-    func test_05_11_6_2_si_zittisce_soltanto_chi_puo_star_parlando() {
+    /// Il ritmo è quello della voce di chi gioca, il più lento degli ultimi; senza ritmo si aspetta come prima; e di chi è
+    /// uscito sopra un altro la durata non insegna nulla, perché la sua conclusione arriva quando capita.
+    func test_05_11_6_2_il_ritmo_si_impara_soltanto_da_chi_arriva_in_fondo() {
         var coda = CodaAnnunci<String>()
         _ = accoda(&coda, "stato"); coda.consegnato()
-        _ = accoda(&coda, "Corvo presidia")
-        XCTAssertEqual(coda.maiConcluso(turno: coda.turno)?.annuncio, "Corvo presidia")
-        XCTAssertTrue(coda.daZittire)
-        coda.zittito(); coda.consegnato()
-        coda.lasciaIndietro()
-        XCTAssertTrue(coda.daZittire)
-        XCTAssertNil(coda.concluso(testo: "Corvo presidia", durata: 2, riuscito: true))
-        XCTAssertFalse(coda.daZittire)
-        XCTAssertEqual(accoda(&coda, "Hai vinto la battaglia"), "Hai vinto la battaglia")
+        _ = accoda(&coda, marcia, interrompente: true); coda.consegnato()
+        XCTAssertEqual(coda.attesaDellaFine(), CodaAnnunci<String>.attesaMassima(marcia), "il ritmo non si conosce ancora")
+        _ = coda.concluso(testo: marcia, durata: 16.8, riuscito: true)
+        _ = accoda(&coda, marcia); coda.consegnato()
+        _ = coda.concluso(testo: marcia, durata: 2, riuscito: false)
+        for durata in [5.7, 4.25] {
+            _ = accoda(&coda, marcia); coda.consegnato()
+            _ = coda.concluso(testo: marcia, durata: durata, riuscito: true)
+        }
+        _ = accoda(&coda, "stato"); coda.consegnato()
+        _ = accoda(&coda, marcia, interrompente: true); coda.consegnato()
+        XCTAssertEqual(coda.attesaDellaFine(), 5.7 + CodaAnnunci<String>.margine, accuracy: 0.01)
+        _ = coda.concluso(testo: marcia, durata: 4, riuscito: true)
+        for _ in 0..<CodaAnnunci<String>.annunciDelRitmo {
+            _ = accoda(&coda, marcia); coda.consegnato()
+            _ = coda.concluso(testo: marcia, durata: 1.14, riuscito: true)
+        }
+        _ = accoda(&coda, "stato"); coda.consegnato()
+        _ = accoda(&coda, marcia, interrompente: true); coda.consegnato()
+        XCTAssertEqual(coda.attesaDellaFine(), 1.14 + CodaAnnunci<String>.margine, accuracy: 0.01, "la voce è stata resa più rapida")
     }
 
     func test_chiusure_ripetute_non_lasciano_indietro_la_coda() {
