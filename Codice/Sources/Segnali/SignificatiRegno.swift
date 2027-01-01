@@ -26,7 +26,7 @@ public struct TraduttoreEventiRegno: Sendable {
     public static func cambiaSchermata(_ evento: EventoRegno) -> Bool {
         switch evento {
         case .campagnaAperta, .campagnaConclusa, .invernoCominciato, .primaveraCominciata: return true
-        case .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
+        case .faseCominciata, .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
              .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return false
         }
     }
@@ -41,7 +41,7 @@ public struct TraduttoreEventiRegno: Sendable {
     public static func supera(_ evento: EventoRegno) -> Bool {
         switch evento {
         case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
-        case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
+        case .faseCominciata, .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
              .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return false
         }
     }
@@ -446,7 +446,21 @@ public struct TraduttoreEventiRegno: Sendable {
         case .viaggioPiuBreve(let giornate): return testi.frase("acquisizione.effetto.viaggio_piu_breve", giornate).testo
         case .viveriInPiu(let giorni): return testi.frase("acquisizione.effetto.viveri_in_piu", giorni).testo
         case .mantenimento(let quota): return testi.frase("acquisizione.effetto.mantenimento", meno(quota)).testo
+        case .levaNuova(let voce): return testi.frase("acquisizione.effetto." + voce).testo
+        case .notiziePiuPrecise: return testi.frase("acquisizione.effetto.notizie_piu_precise").testo
+        case .riporto(let risorsa, let quota):
+            return testi.frase("acquisizione.effetto.riporto." + risorsa.rawValue, Int(quota.applicato(a: 100))).testo
         }
+    }
+
+    /// IL RIQUADRO DEL PASSAGGIO DI FASE (01 §2.6.3, §2.6.3.1; incarico 42; RDA-257): che cosa è successo, gli ambiti che
+    /// riaprono, gli avversari, le truppe che restano quelle che sono. Si legge una volta, e si chiude con una conferma.
+    public func riquadro(dellaFase fase: Fase) -> [String] {
+        let ambiti = AmbitoDiAvanzamento.allCases.filter { ambito in acquisizioni.contains { $0.fase == fase && $0.ambito == ambito } }
+        return [testi.frase("fase.riquadro.che_cosa").testo,
+                testi.frase("fase.riquadro.ambiti", ambiti.map { testi.termine("ambito." + $0.rawValue).testo }.joined(separator: ", ")).testo,
+                testi.frase("fase.riquadro.avversari").testo,
+                testi.frase("fase.riquadro.truppe").testo]
     }
 
     /// La riga della patria che dice che cosa il regno ha acquisito, nell'ordine in cui è arrivato, e che cosa cambia;
@@ -609,7 +623,7 @@ public struct TraduttoreEventiRegno: Sendable {
         // Così il fronte che l'avversario apre e i territori che cambiano padrone: fatti del calendario.
         case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata,
              .notizieArrivate, .fronteApertoDallAvversario, .territoriCambiati, .riservaAvversariaChiamata,
-             .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return nil
+             .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .faseCominciata: return nil
         }
     }
 
@@ -697,6 +711,8 @@ public struct TraduttoreEventiRegno: Sendable {
                                   : testi.frase("regno.fortezza_compiuta", self.territorio(territorio))
         case .regnoConfinante(let regno):
             return testi.frase("regno.regno_confinante", self.regno(regno))
+        case .faseCominciata:
+            return nil // la dice il suo riquadro (01 §2.6.3.1): `riquadro(dellaFase:)`
         case .scorteComprate(let costo, let giorni):
             return testi.frase("regno.scorte_comprate", giorni, elenco(costo, fase: fase))
         case .riservaAvversariaChiamata:
@@ -828,6 +844,8 @@ public struct TraduttoreEventiRegno: Sendable {
                                self.territorio(territorio))
         case .regnoAvversarioVinto:
             return testi.frase("registro_patria.regno_vinto", voce.anno, stagione)
+        case .faseCominciata(let nuova):
+            return testi.frase("registro_patria.fase_cominciata", voce.anno, stagione, testi.termine("fase." + nuova.rawValue).testo)
         case .regnoConfinante(let regno):
             return testi.frase("registro_patria.regno_confinante", voce.anno, stagione, self.regno(regno))
         case .territorioSenzaDifesa(let territorio):

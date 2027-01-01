@@ -1177,6 +1177,46 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "passaggio",
+   "profili": [
+    "metodico",
+    "principiante",
+    "difende_fermo"
+   ],
+   "semi": 200,
+   "anni": 30,
+   "regni": 2,
+   "rami": [
+    {
+     "identificatore": "rinvia",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette,carico_animale,corpo_permanente"
+      }
+     ]
+    },
+    {
+     "identificatore": "passa",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette,carico_animale,corpo_permanente,ferro_ordinario,cavalleria_montata,fionda_di_piombo,moneta_coniata,macinatura_in_marcia,macchina_da_tiro,segnali_codificati"
+      }
+     ]
+    },
+    {
+     "identificatore": "passa_e_si_ferma",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette,carico_animale,corpo_permanente,ferro_ordinario,cavalleria_montata"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

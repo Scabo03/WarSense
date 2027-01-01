@@ -259,6 +259,7 @@
    prende il nome della moneta della fase storica (01 §5.5.1.3, 02 §4.4.1.4): nella frase sta sempre
    nella stessa posizione, e a cambiare con la fase è questa sola voce. */
 "risorsa.denaro.arcaica" = "monete di bronzo";
+"risorsa.denaro.antica" = "monete di elettro";
 "risorsa.uomini" = "uomini";
 "risorsa.metalli" = "metalli";
 "risorsa.materiale" = "materiale da costruzione";
@@ -306,6 +307,21 @@
 "regno.voce.stazioni_e_staffette" = "Rete di stazioni e staffette";
 "regno.voce.carico_animale" = "Carico animale migliorato";
 "regno.voce.corpo_permanente" = "Corpo permanente";
+/* La fase antica (01 §2.8.2.1; incarico 42): le sue acquisizioni e le leve che danno, i nomi delle fasi e degli ambiti. */
+"regno.voce.fionda_di_piombo" = "Fionda con proiettile di piombo";
+"regno.voce.macchina_da_tiro" = "Macchina da tiro";
+"regno.voce.segnali_codificati" = "Segnali codificati";
+"regno.voce.macinatura_in_marcia" = "Macinatura in marcia";
+"regno.voce.moneta_coniata" = "Moneta coniata";
+"regno.voce.leva_tiratori" = "Leva di tiratori";
+"regno.voce.leva_macchina_tiro" = "Leva di macchine da tiro";
+"fase.arcaica" = "arcaica";
+"fase.antica" = "antica";
+"ambito.armi_e_protezioni" = "armi e protezioni";
+"ambito.montature_e_macchine" = "montature e macchine";
+"ambito.comando_e_trasmissione" = "comando e trasmissione";
+"ambito.logistica_e_vie" = "logistica e vie";
+"ambito.economia_militare" = "economia militare";
 "risorsa.nelle_leve.denaro" = "monete";
 "risorsa.nelle_leve.uomini" = "uomini";
 "risorsa.nelle_leve.metalli" = "metalli";
@@ -323,6 +339,13 @@
 "genere.regno.voce.stazioni_e_staffette" = "femminile";
 "genere.regno.voce.carico_animale" = "maschile";
 "genere.regno.voce.corpo_permanente" = "maschile";
+"genere.regno.voce.fionda_di_piombo" = "femminile";
+"genere.regno.voce.macchina_da_tiro" = "femminile";
+"genere.regno.voce.segnali_codificati" = "maschile_plurale";
+"genere.regno.voce.macinatura_in_marcia" = "femminile";
+"genere.regno.voce.moneta_coniata" = "femminile";
+"genere.regno.voce.leva_tiratori" = "femminile";
+"genere.regno.voce.leva_macchina_tiro" = "femminile";
 "genere.regno.voce.leva_fanteria_leggera" = "femminile";
 "genere.regno.voce.leva_fanteria_pesante" = "femminile";
 "genere.regno.voce.leva_cavalleria_manovrata" = "femminile";

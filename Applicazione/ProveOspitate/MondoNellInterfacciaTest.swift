@@ -502,29 +502,97 @@ final class MondoNellInterfacciaTest: XCTestCase {
 
     /// Un regno salvato con la capitale del primo appena presa: lo slot del gioco, con lo stato che il motore ammette.
     private func patriaAllaCadutaDellaCapitale() async throws -> (SchermataPatria, Ambiente) {
+        try await patria(con: { stato in
+            stato.territoriPresi = ["guado", "istmo", "pianura_lunga", "selva"]
+            for territorio in stato.territoriPresi ?? [] {
+                for nome in stato.regnoAvversario!.unita(sul: territorio) { stato.regnoAvversario!.presidi[nome] = nil }
+            }
+            let fronte = FronteDellAnno(territorio: "capitale", attaccante: .giocatore, giornoDiApertura: 1, esito: EsitoCampagna(
+                fronte: "capitale", anno: 1, modo: .presa, vincitore: .giocatore, giornate: 40, battaglieVinte: 2, battagliePerse: 0,
+                superstiti: stato.forze))
+            stato.frontiDellAnno = [fronte]
+            stato.regnoAvversario!.regno.frontiDellAnno = [fronte]
+            stato.riserve = Riserve(["denaro": 400, "uomini": 60, "metalli": 60, "materiale": 90, "animali": 20])
+        })
+    }
+
+    /// La patria di un regno salvato, con lo stato iniziale del gioco cambiato così.
+    private func patria(con modifica: (inout StatoRegno) -> Void) async throws -> (SchermataPatria, Ambiente) {
         let ambiente = try Ambiente()
-        let motore = MotoreRegno.delGioco(valori: ambiente.valoriRegno)
-        var stato = try motore.statoIniziale()
-        stato.territoriPresi = ["guado", "istmo", "pianura_lunga", "selva"]
-        for territorio in stato.territoriPresi ?? [] {
-            for nome in stato.regnoAvversario!.unita(sul: territorio) { stato.regnoAvversario!.presidi[nome] = nil }
-        }
-        let fronte = FronteDellAnno(territorio: "capitale", attaccante: .giocatore, giornoDiApertura: 1, esito: EsitoCampagna(
-            fronte: "capitale", anno: 1, modo: .presa, vincitore: .giocatore, giornate: 40, battaglieVinte: 2, battagliePerse: 0,
-            superstiti: stato.forze))
-        stato.frontiDellAnno = [fronte]
-        stato.regnoAvversario!.regno.frontiDellAnno = [fronte]
-        stato.riserve = Riserve(["denaro": 400, "uomini": 60, "metalli": 60, "materiale": 90, "animali": 20])
+        var stato = try MotoreRegno.delGioco(valori: ambiente.valoriRegno).statoIniziale()
+        modifica(&stato)
         try? FileManager.default.removeItem(at: PartitaRegno.cartellaRegno)
         try FileManager.default.createDirectory(at: PartitaRegno.cartellaRegno, withIntermediateDirectories: true)
         _ = try Giornale.nuovo(a: PartitaRegno.cartellaRegno.appendingPathComponent(SessioneRegno.nomeGiornale), fondazione: FondazioneRegno(
             versioneSchema: FondazioneRegno.schemaCorrente, versioneValori: ambiente.valori.versioneEffettiva,
-            versioneTesti: ambiente.testi.versione, seme: 42, identificatore: "capitale-caduta", modalita: FondazioneRegno.modalitaASciami,
+            versioneTesti: ambiente.testi.versione, seme: 42, identificatore: "regno-avanzato", modalita: FondazioneRegno.modalitaASciami,
             statoIniziale: stato))
         let schermata = SchermataPatria(partita: try await PartitaRegno(riprendi: ambiente))
         monta(schermata)
         try await attendi("la patria si carica") { self.lettura(schermata).contains("Riserve") }
         return (schermata, ambiente)
+    }
+
+    // MARK: - Incarico 42: il passaggio alla fase antica (01 §2.6.3, §2.8.2.4; RDA-257, RDA-258)
+
+    func test_il_passaggio_di_fase_ha_il_suo_riquadro_e_poi_si_ordinano_i_tiratori() async throws {
+        let (schermata, ambiente) = try await patria(con: { stato in
+            stato.acquisizioni = ["ferro_ordinario", "cavalleria_montata", "stazioni_e_staffette", "carico_animale"]
+            stato.riserve = Riserve(["denaro": 600, "uomini": 90, "metalli": 90, "materiale": 90, "animali": 60])
+        })
+        func detti() -> [String] { ambiente.segnali.annunciPronunciati.map(\.testo) }
+        // Nella fase arcaica d'inverno non si legge nulla di ciò che verrà (01 §2.6.2.2).
+        try premi("Attendi l'inverno", in: schermata)
+        try await attendi("l'inverno") { self.lettura(schermata).contains("Anno 1, inverno, schermata 1 di 4") }
+        for voce in ["Fionda con proiettile di piombo", "Macchina da tiro", "Leva di tiratori", "Leva di macchine da tiro", "Moneta coniata"] {
+            XCTAssertFalse(lettura(schermata).contains { $0.hasPrefix(voce) }, voce)
+        }
+        try premi(try XCTUnwrap(lettura(schermata).first { $0.hasPrefix("Corpo permanente. ") }), in: schermata)
+        try await attendi("ordinato") { self.lettura(schermata).contains { $0.hasPrefix("Corpo permanente. Già ordinato") } }
+        ambiente.segnali.azzeraAnnunciPronunciati()
+        for _ in 0..<4 { await schermata.eseguiPerProva(.prosegui) }
+
+        // IL RIQUADRO: si legge dall'alto, e la primavera aspetta che lo si chiuda.
+        try await attendi("il riquadro") { schermata.presentedViewController is SchermataResoconto }
+        let riquadro = try XCTUnwrap(schermata.presentedViewController as? SchermataResoconto)
+        XCTAssertEqual(lettura(riquadro), [
+            "Comincia la fase antica",
+            "Il tuo regno è arrivato in fondo a ciò che sapeva fare, e comincia a fare cose diverse.",
+            "D'inverno trovi acquisizioni nuove in questi ambiti: armi e protezioni, montature e macchine, comando e trasmissione, logistica e vie, economia militare.",
+            "Anche i regni avversari possono avere capacità che prima non avevano.",
+            "Le tue truppe restano quelle che sono. Cambia il metallo delle monete, non il loro numero.",
+            "Prosegui"])
+        XCTAssertFalse(detti().contains { $0.contains("Acquisizione compiuta") }, "si sentirebbe insieme al riquadro: \(detti())")
+        riquadro.chiudiTuttoPerProva()
+        try await attendi("la primavera, a riquadro chiuso") { detti().contains { $0.contains("Acquisizione compiuta: Corpo permanente") } }
+        try await attendi("le monete della fase nuova") { self.lettura(schermata).contains { $0.hasPrefix("monete di elettro: ") } }
+        let fase = await schermata.partitaPerProva.stato.fase
+        XCTAssertEqual(fase, .antica)
+        await schermata.eseguiPerProva(.attendiInverno)
+        XCTAssertNil(schermata.presentedViewController, "il riquadro non torna")
+        let etichetta = try XCTUnwrap(lettura(schermata).first { $0.hasPrefix("Fionda con proiettile di piombo. ") })
+        XCTAssertTrue(etichetta.contains("D'inverno puoi ordinare leve di tiratori, che colpiscono da lontano finché hanno munizioni. Vale dalla primavera e per sempre."), etichetta)
+        XCTAssertFalse(lettura(schermata).contains { $0.hasPrefix("Leva di tiratori") })
+        for _ in 0..<4 { await schermata.eseguiPerProva(.prosegui) }
+
+        // La ripresa dal giornale ritrova la fase, senza rifare il riquadro; con la fionda si ordinano i tiratori.
+        let ripresa = await (try PartitaRegno(riprendi: ambiente)).stato
+        XCTAssertEqual(ripresa.fase, .antica)
+        let (altra, suo) = try await patria(con: { stato in
+            stato.fase = .antica
+            stato.acquisizioni = ["fionda_di_piombo", "macchina_da_tiro"]
+            stato.riserve = Riserve(["denaro": 600, "uomini": 90, "metalli": 90, "materiale": 90, "animali": 60])
+        })
+        try premi("Attendi l'inverno", in: altra)
+        try await attendi("l'inverno") { self.lettura(altra).contains("Anno 1, inverno, schermata 1 di 4") }
+        suo.segnali.azzeraAnnunciPronunciati()
+        try premi(try XCTUnwrap(lettura(altra).first { $0.hasPrefix("Leva di tiratori. ") }), in: altra)
+        try await attendi("la leva") { self.lettura(altra).contains { $0.hasPrefix("Leva di tiratori, ") } }
+        try premi(try XCTUnwrap(lettura(altra).first { $0.hasPrefix("Leva di macchine da tiro. ") }), in: altra)
+        try await attendi("la leva") { self.lettura(altra).contains { $0.hasPrefix("Leva di macchine da tiro, ") } }
+        for _ in 0..<4 { await altra.eseguiPerProva(.prosegui) }
+        try await attendi("le reclute") { self.lettura(altra).contains { $0.contains("6 atomi di tiratori") } }
+        XCTAssertTrue(lettura(altra).contains { $0.contains("2 atomi di macchina da tiro") }, "\(lettura(altra))")
     }
 
     func test_presa_la_capitale_si_sente_chi_confina_si_fortifica_e_in_primavera_arriva_l_attacco() async throws {

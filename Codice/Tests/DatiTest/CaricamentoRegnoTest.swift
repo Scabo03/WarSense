@@ -173,8 +173,11 @@ final class CaricamentoRegnoTest: XCTestCase {
                        ["leva_fanteria_leggera", "leva_fanteria_pesante", "leva_cavalleria_manovrata",
                         "addestramento_mirato", "mantenimento_addestramento",
                         "ferro_ordinario", "cavalleria_montata", "stazioni_e_staffette",
-                        "carico_animale", "corpo_permanente", "fortezza"])
-        XCTAssertEqual(valori.voci.map(\.durata), [2, 4, 6, 1, 1, 1, 1, 1, 1, 1, 4])
+                        "carico_animale", "corpo_permanente",
+                        // La fase antica (incarico 42): cinque acquisizioni, e le due leve che danno.
+                        "fionda_di_piombo", "macchina_da_tiro", "segnali_codificati", "macinatura_in_marcia", "moneta_coniata",
+                        "leva_tiratori", "leva_macchina_tiro", "fortezza"])
+        XCTAssertEqual(valori.voci.map(\.durata), [2, 4, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 5, 4])
         XCTAssertEqual(valori.voce("addestramento_mirato")?.effetto,
                        .miglioraReparto(miglioramento: "addestramento_mirato"))
         XCTAssertEqual(valori.voce("mantenimento_addestramento")?.effetto,
@@ -225,11 +228,12 @@ final class CaricamentoRegnoTest: XCTestCase {
         let valori = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
                                                 miglioramentiNoti: miglioramenti, assetti: assetti)
         let perLinguetta = valori.linguette.map { valori.voci(in: $0).map(\.identificatore) }
-        XCTAssertEqual(perLinguetta, [["leva_cavalleria_manovrata"],
-                                      ["leva_fanteria_pesante", "fortezza"],
+        XCTAssertEqual(perLinguetta, [["leva_cavalleria_manovrata", "leva_macchina_tiro"],
+                                      ["leva_fanteria_pesante", "fortezza", "leva_tiratori"],
                                       ["leva_fanteria_leggera", "addestramento_mirato", "mantenimento_addestramento",
                         "ferro_ordinario", "cavalleria_montata", "stazioni_e_staffette",
-                        "carico_animale", "corpo_permanente"]])
+                        "carico_animale", "corpo_permanente",
+                        "fionda_di_piombo", "macchina_da_tiro", "segnali_codificati", "macinatura_in_marcia", "moneta_coniata"]])
         XCTAssertEqual(perLinguetta.flatMap { $0 }.sorted(), valori.voci.map(\.identificatore).sorted(),
                        "ogni voce cade in una linguetta, e in una sola")
         for (indice, linguetta) in valori.linguette.enumerated() {
@@ -257,10 +261,11 @@ final class CaricamentoRegnoTest: XCTestCase {
                                ["identificatore": "brevi", "durata_minima": 1]]
         }
         XCTAssertEqual(disordinate.linguette.map { disordinate.voci(in: $0).map(\.identificatore) },
-                       [["leva_fanteria_pesante", "fortezza", "leva_cavalleria_manovrata"],
+                       [["leva_fanteria_pesante", "leva_macchina_tiro", "fortezza", "leva_cavalleria_manovrata", "leva_tiratori"],
                         ["leva_fanteria_leggera", "addestramento_mirato", "mantenimento_addestramento",
                         "ferro_ordinario", "cavalleria_montata", "stazioni_e_staffette",
-                        "carico_animale", "corpo_permanente"]])
+                        "carico_animale", "corpo_permanente",
+                        "fionda_di_piombo", "macchina_da_tiro", "segnali_codificati", "macinatura_in_marcia", "moneta_coniata"]])
     }
 
     /// REGOLA G: una voce con durata zero, negativa od oltre la massima è respinta. La massima è

@@ -359,6 +359,8 @@ final class SchermataPatria: UIViewController {
                 // Le acquisizioni già compiute, e quelle di una fase che non è arrivata, non si offrono: né un elenco di ciò
                 // che verrà (01 §2.6.2.2), né una voce che non si può più ordinare (02 §9.5).
                 let voci = partita.valori.voci(in: linguetta).filter { voce in
+                    // Né una leva che viene da un'acquisizione che non si ha (01 §2.7.1; incarico 42).
+                    if let chiesta = partita.valori.acquisizioneChiesta(da: voce.identificatore) { return stato.ha(chiesta) }
                     guard case .acquisisci(let quale) = voce.effetto else { return true }
                     return !stato.ha(quale) && (partita.valori.acquisizione(quale).map { $0.fase <= stato.fase } ?? false)
                 }
@@ -546,7 +548,22 @@ final class SchermataPatria: UIViewController {
                      significato: conRisorse ? .risorsaInsufficiente : nil)
             return
         }
-        if await aggiorna() { portaIlFuocoInTesta() }
+        let cambiato = await aggiorna()
+        if let fase = partita.faseDaDire { return mostraIlRiquadro(dellaFase: fase) }
+        if cambiato { portaIlFuocoInTesta() }
+    }
+
+    /// IL PASSAGGIO DI FASE (01 §2.6.3.1; incarico 42; RDA-257): un riquadro che resta finché non lo si conferma; chiuso, il
+    /// fuoco va in testa alla patria e si sente la primavera.
+    private func mostraIlRiquadro(dellaFase fase: Fase) {
+        let schermata = SchermataResoconto(voci: traduttore.riquadro(dellaFase: fase), testi: testi,
+                                           chiaveTitolo: "fase.riquadro.titolo." + fase.rawValue, chiaveCongedo: "fase.riquadro.congedo")
+        schermata.modalPresentationStyle = .fullScreen
+        schermata.alTermine = { [weak self] in
+            self?.portaIlFuocoInTesta()
+            Task { await self?.partita.riquadroChiuso() }
+        }
+        present(schermata, animated: false)
     }
 
     @objc private func compraScorte() { Task { await esegui(.compraScorte) } }

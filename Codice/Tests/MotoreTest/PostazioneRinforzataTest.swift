@@ -138,6 +138,21 @@ final class PostazioneRinforzataTest: XCTestCase {
             XCTAssertEqual(colpo(su: parte, nata), quote.campo.applicato(a: colpo(su: parte, scoperta)))
             XCTAssertEqual(colpo(su: parte.avversaria, nata), colpo(su: parte.avversaria, scoperta))
             XCTAssertNotEqual(nata.impronta(), scoperta.impronta(), "due battaglie con ripari diversi non sono lo stesso stato")
+
+            // Le mura riparano dalla fanteria e dai tiratori, e non dalla macchina da tiro; la postazione di campo da tutti
+            // (RDA-258).
+            var murata = nata
+            if parte == .giocatore { murata.riparoGiocatore = .mura } else { murata.riparoAvversario = .mura }
+            func tiro(di quale: IdentificatoreDati, _ s: StatoBattaglia) throws -> Int64 {
+                let chi = try XCTUnwrap(valori.archetipi[quale])
+                let tiratore = Sciame(id: IdSciame(3), parte: parte.avversaria, archetipo: quale, protezione: .antiSaturazione, lettera: 2,
+                                      atomiIniziali: 2, serbatoio: 2 * chi.puntiVitaPerAtomo, munizioni: 1,
+                                      posizione: Cella(riga: 1, colonna: 2), azioneSpesa: false, rinforzo: false)
+                return motoreB.danno(da: tiratore, offesa: try XCTUnwrap(chi.offesaTiro), a: sciame(parte), coefficiente: .uno, stato: s)
+            }
+            XCTAssertEqual(try tiro(di: "macchina_tiro", murata), try tiro(di: "macchina_tiro", scoperta))
+            XCTAssertLessThan(try tiro(di: "macchina_tiro", nata), try tiro(di: "macchina_tiro", scoperta))
+            XCTAssertEqual(try tiro(di: "tiratori", murata), quote.mura.applicato(a: try tiro(di: "tiratori", scoperta)))
         }
     }
 

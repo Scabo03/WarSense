@@ -93,6 +93,8 @@ public struct DefinizioneArchetipo: Codable, Hashable, Sendable {
     public let proiettile: TipoOffesa?
     /// L'offesa da tiro del proiettile fisso; assente per chi non tira.
     public let offesaTiro: ProfiloOffesa?
+    /// Vero se le mura di una fortezza non riparano dai suoi colpi (01 §7.5.1, §8 bis; incarico 42; RDA-258).
+    public let batteLeMura: Bool?
 
     enum CodingKeys: String, CodingKey {
         case identificatore
@@ -108,6 +110,7 @@ public struct DefinizioneArchetipo: Codable, Hashable, Sendable {
         case offesaMischia = "offesa_mischia"
         case proiettile
         case offesaTiro = "offesa_tiro"
+        case batteLeMura = "batte_le_mura"
     }
 }
 

@@ -1089,6 +1089,18 @@
 "acquisizione.effetto.costo_delle_leve" = "Ogni leva costa il %2$d per cento di %1$@ in meno";
 "acquisizione.effetto.costo_della_leva_a_cavallo" = "La leva di cavalleria costa il %d per cento in meno";
 "acquisizione.effetto.mantenimento" = "Il mantenimento delle forze costa il %d per cento in meno";
+"acquisizione.effetto.leva_tiratori" = "D'inverno puoi ordinare leve di tiratori, che colpiscono da lontano finché hanno munizioni";
+"acquisizione.effetto.leva_macchina_tiro" = "D'inverno puoi ordinare leve di macchine da tiro: lente, colpiscono più lontano dei tiratori, e le mura di una fortezza non riparano dai loro colpi";
+"acquisizione.effetto.notizie_piu_precise" = "Le notizie d'inverno sul regno avversario arrivano più precise";
+"acquisizione.effetto.riporto.denaro" = "Delle monete che non spendi resta a primavera fino al %d per cento dell'entrata dell'anno";
+/* Il riquadro del passaggio di fase (01 §2.6.3.1; incarico 42): si legge una volta, e si chiude con una conferma. */
+"fase.riquadro.titolo.antica" = "Comincia la fase antica";
+"fase.riquadro.che_cosa" = "Il tuo regno è arrivato in fondo a ciò che sapeva fare, e comincia a fare cose diverse.";
+"fase.riquadro.ambiti" = "D'inverno trovi acquisizioni nuove in questi ambiti: %@.";
+"fase.riquadro.avversari" = "Anche i regni avversari possono avere capacità che prima non avevano.";
+"fase.riquadro.truppe" = "Le tue truppe restano quelle che sono. Cambia il metallo delle monete, non il loro numero.";
+"fase.riquadro.congedo" = "Prosegui";
+"registro_patria.fase_cominciata" = "Anno %1$d, %2$@: comincia la fase %3$@";
 "regno.voce_acquisizione" = "%@. Vale dalla primavera e per sempre.";
 "patria.acquisizioni" = "Acquisizioni del regno. %@";
 "patria.acquisizione.maschile" = "%1$@: %2$@.";

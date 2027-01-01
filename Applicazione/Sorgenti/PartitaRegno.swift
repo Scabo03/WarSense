@@ -89,8 +89,28 @@ final class PartitaRegno {
     func esegui(_ comando: ComandoRegno) async throws -> EsitoValidazioneRegno {
         let (esito, eventi) = try await sessione.esegui(comando)
         guard esito.eValido else { return esito }
-        await segnala(eventi)
+        // La fase che comincia ha il suo riquadro (01 §2.6.3.1; incarico 42): gli annunci della primavera aspettano che
+        // chi gioca l'abbia chiuso, o si sentirebbero insieme.
+        let nuova = eventi.compactMap { evento -> Fase? in if case .faseCominciata(let fase) = evento { return fase } else { return nil } }.last
+        if let nuova {
+            faseDaDire = nuova
+            annunciInAttesa = eventi
+        } else {
+            await segnala(eventi)
+        }
         return esito
+    }
+
+    /// La fase appena cominciata, finché il suo riquadro non è stato chiuso.
+    private(set) var faseDaDire: Fase?
+    private var annunciInAttesa: [EventoRegno] = []
+
+    /// Il riquadro è chiuso: si sente ciò che aspettava.
+    func riquadroChiuso() async {
+        let eventi = annunciInAttesa
+        faseDaDire = nil
+        annunciInAttesa = []
+        if !eventi.isEmpty { await segnala(eventi) }
     }
 
     private func segnala(_ eventi: [EventoRegno]) async {

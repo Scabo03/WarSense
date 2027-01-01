@@ -395,7 +395,11 @@ final class BancoRegnoTest: XCTestCase {
             XCTAssertEqual(stato.momento.stazione, stazione)
             stato.riserve = Riserve(["denaro": 10_000, "uomini": 1_000, "metalli": 1_000, "materiale": 1_000,
                                      "animali": 1_000])
+            stato.fase = .antica // le acquisizioni di tutte e due le fasi, e le leve che danno (incarico 42)
             for voce in valoriRegno.voci {
+                if case .acquisisce = voce.effetto.specie { stato.acquisizioni = nil } else {
+                    stato.acquisizioni = valoriRegno.voci.compactMap { valoriRegno.acquisizioneChiesta(da: $0.identificatore) }
+                }
                 let bersaglio = voce.effetto.richiedeBersaglio ? motore.bersagli(di: voce, stato: stato).first : nil
                 let comando = ComandoRegno.ordina(voce: voce.identificatore, bersaglio: bersaglio)
                 // L'opera chiede tutto l'inverno: dalla seconda schermata è respinta, e per quel motivo (incarico 42).
@@ -710,6 +714,8 @@ final class BancoRegnoTest: XCTestCase {
         // Le acquisizioni (incarico 41): i mutanti stanno in `AcquisizioniTest`.
         case acquisizioneFuoriRegola
         case operaFuoriRegola
+        // La fase storica (incarico 42): i mutanti stanno in `FaseAnticaTest`.
+        case faseFuoriRegola
     }
 
     private func specie(di violazione: SondaInvariantiRegno.Violazione) -> SpecieDiViolazione {
@@ -752,6 +758,7 @@ final class BancoRegnoTest: XCTestCase {
         case .scorteFuoriRegola: return .scorteFuoriRegola
         case .acquisizioneFuoriRegola: return .acquisizioneFuoriRegola
         case .operaFuoriRegola: return .operaFuoriRegola
+        case .faseFuoriRegola: return .faseFuoriRegola
         }
     }
 
@@ -795,6 +802,7 @@ final class BancoRegnoTest: XCTestCase {
         case .scorteFuoriRegola: return .scorteFuoriRegola
         case .acquisizioneFuoriRegola: return .acquisizioneFuoriRegola
         case .operaFuoriRegola: return .operaFuoriRegola
+        case .faseFuoriRegola: return .faseFuoriRegola
         }
     }
 
@@ -814,6 +822,9 @@ final class BancoRegnoTest: XCTestCase {
     static let invariantiDelleAcquisizioni: Set<String> = ["acquisizione_fuori_regola"]
     /// L'invariante delle opere (incarico 42; RDA-250): i suoi mutanti sono qui sotto.
     static let invariantiDelleOpere: Set<String> = ["opera_fuori_regola"]
+    /// L'invariante della fase (incarico 42; RDA-257): i suoi mutanti sono in
+    /// `FaseAnticaTest.test_la_sonda_riferisce_la_fase_fuori_regola`.
+    static let invariantiDellaFase: Set<String> = ["fase_fuori_regola"]
 
     /// Un'opera comparsa da sé, una ordinata e non arrivata, una sparita, una doppia, una costruita sul territorio altrui.
     func test_la_sonda_riferisce_le_opere_fuori_regola() throws {
@@ -1080,14 +1091,14 @@ final class BancoRegnoTest: XCTestCase {
         }
         let codici = SpecieDiViolazione.allCases.map { SondaInvariantiRegno.codice(di: esemplare(di: $0)) }
         XCTAssertEqual(Set(codici).count, codici.count, "due violazioni hanno lo stesso codice")
-        XCTAssertEqual(codici.count, 38, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura, le cinque del mondo, quella delle scorte, quella delle acquisizioni e quella delle opere")
+        XCTAssertEqual(codici.count, 39, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura, le cinque del mondo, quella delle scorte, quella delle acquisizioni, quella delle opere e quella della fase")
         XCTAssertTrue(Self.invariantiDellaPrimaTappa.isDisjoint(with: Self.invariantiDellaSecondaTappa))
         XCTAssertTrue(Self.invariantiDellaTerzaTappa.isDisjoint(with: Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)))
         XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)
                         .union(Self.invariantiDellaTerzaTappa).union(Self.invariantiDeiSuperstitiRientrati)
                         .union(Self.invariantiDellApertura).union(Self.invariantiDelMondo)
                         .union(Self.invariantiDelleScorte).union(Self.invariantiDelleAcquisizioni)
-                        .union(Self.invariantiDelleOpere),
+                        .union(Self.invariantiDelleOpere).union(Self.invariantiDellaFase),
                        "una violazione della sonda è priva di mutante, oppure un mutante attende un codice che non esiste")
     }
 }

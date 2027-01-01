@@ -234,6 +234,8 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     /// Un'OPERA PERMANENTE è compiuta (01 §5.14.2, §5.17.1; incarico 42), e su quale territorio. Quella dell'avversario si
     /// viene a sapere (01 §5.14.3.3): chi attacca deve poterla mettere in conto.
     case operaCompiuta(opera: OperaPermanente, territorio: IdentificatoreDati, dellAvversario: Bool)
+    /// È cominciata una FASE STORICA nuova (01 §2.6.3; incarico 42; RDA-257): il regno ha superato il limite di quella in cui era.
+    case faseCominciata(fase: Fase)
     /// È cominciata la primavera; `eccedenzaPerduta` dice se il riporto ha tolto qualcosa (01 §5.5.1.4).
     case primaveraCominciata(eccedenzaPerduta: Bool)
     /// Il gioco ha prelevato da sé la quota annua di mantenimento delle forze (01 §4.14.1.1).
@@ -280,6 +282,7 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
         .acquisizioneCompiuta(acquisizione: "stazioni_e_staffette", dellAvversario: true),
         .operaCompiuta(opera: .fortezza, territorio: "guado", dellAvversario: false),
         .operaCompiuta(opera: .fortezza, territorio: "guado", dellAvversario: true),
+        .faseCominciata(fase: .antica),
         .primaveraCominciata(eccedenzaPerduta: false),
         .primaveraCominciata(eccedenzaPerduta: true),
         .mantenimentoPrelevato(quota: Riserve(["denaro": 30])),
@@ -941,6 +944,8 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     case operaCompiuta(opera: OperaPermanente, territorio: IdentificatoreDati, dellAvversario: Bool)
     /// Vinto un regno, il giocatore confina col successivo (incarico 42; RDA-253).
     case regnoConfinante(regno: IdentificatoreDati)
+    /// Il regno entra in una fase storica nuova (01 §2.6.3; incarico 42): si dice una volta sola, con un riquadro.
+    case faseCominciata(fase: Fase)
     /// Il governo avversario ha chiamato la riserva su un fronte già aperto (progetto d'insieme §5.2): è
     /// tornata da un fronte che si è concluso, e accorre a quello. Il giocatore non lo sa: è un fatto per
     /// chi tiene i fronti, che fa arrivare la riserva su quello dopo le giornate di viaggio.

@@ -218,6 +218,8 @@ public struct AnnoDellaCorsa: Codable, Sendable {
     public var regniVintiDopo: Int? = nil
     /// Le opere ordinate nell'inverno (incarico 42). Nullo: nessuna.
     public var opereOrdinate: Int? = nil
+    /// Vero se con la primavera che segue il regno è nella fase antica (incarico 42). Nullo: no.
+    public var faseAntica: Bool? = nil
     public var acquisizioni: Int? = nil
     public var acquisizioniAvversarie: Int? = nil
 }

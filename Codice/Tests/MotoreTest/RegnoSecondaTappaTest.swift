@@ -757,6 +757,13 @@ final class RegnoSecondaTappaTest: XCTestCase {
             ("stazioni_e_staffette", [.primavera, .primavera, .primavera, .primavera]),
             ("carico_animale", [.primavera, .primavera, .primavera, .primavera]),
             ("corpo_permanente", [.primavera, .primavera, .primavera, .primavera]),
+            ("fionda_di_piombo", [.primavera, .primavera, .primavera, .primavera]),
+            ("macchina_da_tiro", [.primavera, .primavera, .primavera, .primavera]),
+            ("segnali_codificati", [.primavera, .primavera, .primavera, .primavera]),
+            ("macinatura_in_marcia", [.primavera, .primavera, .primavera, .primavera]),
+            ("moneta_coniata", [.primavera, .primavera, .primavera, .primavera]),
+            ("leva_tiratori", [.primavera, .primavera, .estate, .estate]),
+            ("leva_macchina_tiro", [.estate, .estate, .estate, .estate]),
             // La fortezza (incarico 42) chiede tutto l'inverno: dalla seconda schermata non si può più ordinare.
             ("fortezza", [.primavera, .estate, .estate, .estate]),
         ]

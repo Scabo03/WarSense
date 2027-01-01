@@ -881,6 +881,7 @@ struct MotoreDelleCorse: Sendable {
             riga.ordiniDelGoverno = ordiniDelGoverno
             riga.forzeProprieDopo = modalita.misura(stato.forze)
             riga.acquisizioni = stato.acquisizioni?.count ?? 0
+            riga.faseAntica = stato.fase > .arcaica ? true : nil
             riga.acquisizioniAvversarie = stato.regnoAvversario?.regno.acquisizioni?.count ?? 0
             if let avversario = stato.regnoAvversario {
                 riga.forzeAvversarieDopo = modalita.misura(avversario.regno.forze)

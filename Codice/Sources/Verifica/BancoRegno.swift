@@ -28,6 +28,9 @@ public struct SondaInvariantiRegno: Sendable {
         case forzeCambiateFuoriTempo
         /// Un'acquisizione compiuta senza che il regno l'avesse ordinata, perduta, o avuta due volte (incarico 41).
         case acquisizioneFuoriRegola
+        /// Una fase storica cambiata fuori dalla primavera, senza la soglia, o non cambiata con la soglia raggiunta; o una leva
+        /// ordinata senza l'acquisizione che la dà (incarico 42; RDA-257).
+        case faseFuoriRegola
         /// Un'opera permanente (incarico 42) è comparsa senza essere stata ordinata, o su un territorio che non era di chi
         /// l'ha ordinata, o due volte; oppure una è sparita.
         case operaFuoriRegola
@@ -125,6 +128,7 @@ public struct SondaInvariantiRegno: Sendable {
         case .stazioneFuoriPasso: return "stazione_fuori_passo"
         case .forzeCambiateFuoriTempo: return "forze_cambiate_fuori_tempo"
         case .acquisizioneFuoriRegola: return "acquisizione_fuori_regola"
+        case .faseFuoriRegola: return "fase_fuori_regola"
         case .operaFuoriRegola: return "opera_fuori_regola"
         case .rientroMaggioreDellaPartenza: return "rientro_maggiore_della_partenza"
         case .recluteNonArrivate: return "reclute_non_arrivate"
@@ -490,6 +494,7 @@ public struct SondaInvariantiRegno: Sendable {
         // LE ACQUISIZIONI (01 §2.6; incarico 41) si compiono soltanto con la primavera, e sono quelle di prima più quelle
         // ordinate in questo inverno: nessuna si perde, nessuna arriva senza essere stata pagata, nessuna due volte.
         // Il regno che ha preso il posto di uno vinto comincia con le sue (incarico 42): non si confronta con quello di prima.
+        let inFila = (dopo.edizione ?? 1) >= 2
         let loStesso = prima.regnoAvversario?.identificatore == dopo.regnoAvversario?.identificatore
         for (prima, dopo) in [(prima, dopo)] + zip([loStesso ? prima.regnoAvversario?.regno : nil].compactMap { $0 },
                                                    [loStesso ? dopo.regnoAvversario?.regno : nil].compactMap { $0 }) {
@@ -498,6 +503,20 @@ public struct SondaInvariantiRegno: Sendable {
                 attese += prima.lavori.compactMap { if case .acquisisce(let quale) = $0.effetto.specie { return quale } else { return nil } }
             }
             if (dopo.acquisizioni ?? []) != attese || Set(attese).count != attese.count { v.append(.acquisizioneFuoriRegola) }
+            // LA FASE (01 §2.6.2, §2.6.3; incarico 42): la soglia si ricontra qui, sulle acquisizioni della fase di prima.
+            var fase = prima.fase
+            if case .primavera = passo, inFila, let soglia = valori?.acquisizioni?.soglia {
+                let sue = (valori?.acquisizioni?.elenco ?? []).filter { attese.contains($0.identificatore) && $0.fase == prima.fase }
+                var ambiti = Set<AmbitoDiAvanzamento>()
+                for acquisizione in sue { ambiti.insert(acquisizione.ambito) }
+                if prima.fase == .arcaica, sue.count >= soglia.acquisizioni, ambiti.count >= soglia.ambiti { fase = .antica }
+            }
+            if dopo.fase != fase { v.append(.faseFuoriRegola) }
+            for lavoro in dopo.lavori {
+                guard lavoro.effetto.specie == .recluta, let voce = valori?.voci.first(where: { $0.effetto == lavoro.effetto }),
+                      let data = valori?.acquisizioni?.elenco.first(where: { $0.effetto == .levaNuova(voce: voce.identificatore) }) else { continue }
+                if !(dopo.acquisizioni ?? []).contains(data.identificatore) { v.append(.faseFuoriRegola) }
+            }
         }
         // LE OPERE (01 §5.14.2; incarico 42) sono del mondo: si compiono con la primavera, quelle del giocatore sui territori
         // che possiede e quelle dell'avversario sugli altri, una per territorio, e nessuna sparisce.
@@ -756,7 +775,12 @@ public struct SondaInvariantiRegno: Sendable {
             for risorsa in Risorsa.allCases {
                 // La quota dell'entrata, ricalcolata qui con la sola aritmetica dei documenti:
                 // troncamento per difetto (00 §13.5).
-                let tetto = Int(quotaRiporto.applicato(a: Int64(entrata[risorsa])))
+                // Un'acquisizione può lasciarne di più, di una risorsa (incarico 42): quella che il regno aveva già.
+                var quota = quotaRiporto
+                for acquisizione in valori?.acquisizioni?.elenco ?? [] where (prima.acquisizioni ?? []).contains(acquisizione.identificatore) {
+                    if case .riporto(let quale, let parte) = acquisizione.effetto, quale == risorsa, parte > quota { quota = parte }
+                }
+                let tetto = Int(quota.applicato(a: Int64(entrata[risorsa])))
                 if dopo.riserve[risorsa] > tetto { v.append(.riportoOltreLaQuota(risorsa)) }
                 if dopo.riserve[risorsa] > prima.riserve[risorsa] { v.append(.riportoCheAggiunge(risorsa)) }
             }
@@ -1094,7 +1118,7 @@ public struct BancoRegno: Sendable {
                 let fronti = tenuti
                 var giocate: [Notizia] = []
                 for fronte in fronti {
-                    let giocata = motoreRegno.notizia(su: avversario, fronte: fronte, arrivo: arrivo, territori: tenuti)
+                    let giocata = motoreRegno.notizia(su: avversario, fronte: fronte, arrivo: arrivo, territori: tenuti, acquisite: stato.acquisizioni)
                     giocate.append(giocata)
                     misurate.append(misurata(giocata, "giocata"))
                     for configurazione in Self.configurazioniDelleNotizie {
@@ -1103,7 +1127,7 @@ public struct BancoRegno: Sendable {
                         conoscenza.ricognizione = fronte == fronteDellAnno ? configurazione.ricognizione : 0
                         conoscenza.torri = configurazione.torri
                         ipotetico.conoscenza[fronte] = conoscenza
-                        misurate.append(misurata(motoreRegno.notizia(su: ipotetico, fronte: fronte, arrivo: arrivo, territori: tenuti),
+                        misurate.append(misurata(motoreRegno.notizia(su: ipotetico, fronte: fronte, arrivo: arrivo, territori: tenuti, acquisite: stato.acquisizioni),
                                                  configurazione.nome))
                     }
                 }

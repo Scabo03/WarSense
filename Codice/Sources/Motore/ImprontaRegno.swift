@@ -165,6 +165,8 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo("territorio_perduto"); c.testo(territorio)
         case .fronteApertoDallAvversario(let territorio):
             c.testo("fronte_aperto_dall_avversario"); c.testo(territorio)
+        case .faseCominciata(let fase):
+            c.testo("fase_cominciata"); c.testo(fase.rawValue)
         case .regnoConfinante(let regno):
             c.testo("regno_confinante"); c.testo(regno)
         case .regnoAvversarioVinto:

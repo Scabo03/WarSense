@@ -263,10 +263,12 @@ public struct MotoreRegno: Sendable {
     /// massimo la quota, calcolata sull'entrata dell'anno e non su ciò che era già stato riportato
     /// — come il riporto di volume, che si calcola sul budget di base e non genera a sua volta
     /// riporto (RDA-14).
-    public func tettoDelRiporto(entrata: Riserve) -> Riserve {
+    ///
+    /// Un'acquisizione può lasciarne di più, di una risorsa (incarico 42).
+    public func tettoDelRiporto(entrata: Riserve, acquisite: [IdentificatoreDati]? = nil) -> Riserve {
         var tetto = Riserve()
         for risorsa in Risorsa.allCases {
-            tetto[risorsa] = Int(valori.quotaRiporto.applicato(a: Int64(entrata[risorsa])))
+            tetto[risorsa] = Int(valori.quotaDiRiporto(di: risorsa, con: acquisite).applicato(a: Int64(entrata[risorsa])))
         }
         return tetto
     }
@@ -408,6 +410,8 @@ public struct MotoreRegno: Sendable {
                     return .nonValido(.acquisizioneGiaPresa)
                 }
             }
+            // Una leva che viene da un'acquisizione non c'è finché non la si ha (01 §2.7.1; incarico 42).
+            if let chiesta = valori.acquisizioneChiesta(da: voce.identificatore), !stato.ha(chiesta) { return .nonValido(.voceIgnota) }
             guard let costo = costo(di: voce, bersaglio: bersaglio, stato: stato) else {
                 return .nonValido(.bersaglioMancante)
             }
@@ -583,6 +587,9 @@ public struct MotoreRegno: Sendable {
                     opereAvversarie = Self.opereOrdinate(avversario.regno.lavori)
                     _ = apriLaPrimavera(&avversario.regno, nomi: nomiAvversari)
                     dellAvversario = (avversario.regno.acquisizioni ?? []).filter { !aveva.contains($0) }
+                    if nuovo.haIRegniInFila, let fase = valori.faseCheSiApre(da: avversario.regno.fase, con: avversario.regno.acquisizioni) {
+                        avversario.regno.fase = fase
+                    }
                     avversario.regno.registro = []
                     avversario.regno.prossimoNumeroVoce = 0
                     avversario.conoscenza = [:]
@@ -592,6 +599,13 @@ public struct MotoreRegno: Sendable {
                     nuovo.regnoAvversario = avversario
                 }
                 eventi.append(contentsOf: apriLaPrimavera(&nuovo))
+                // IL PASSAGGIO DI FASE (01 §2.6.3; incarico 42; RDA-257): con le acquisizioni dell'inverno il regno può avere
+                // superato il limite della sua fase. Non in un regno nato con le regole di prima: lo rigiocherebbe diverso.
+                if nuovo.haIRegniInFila, let fase = valori.faseCheSiApre(da: nuovo.fase, con: nuovo.acquisizioni) {
+                    nuovo.fase = fase
+                    annota(.faseCominciata(fase: fase), in: &nuovo)
+                    eventi.append(.faseCominciata(fase: fase))
+                }
                 // Nel registro vengono dopo la primavera, di cui sono le notizie.
                 for notizia in nuovo.notizie where !notizie.isEmpty { annota(.notiziaArrivata(notizia), in: &nuovo) }
                 eventi.append(contentsOf: notizie)
@@ -657,7 +671,7 @@ public struct MotoreRegno: Sendable {
     /// è, e il miglioramento che nessuno ha mantenuto si perde —; l'anno avanza e la campagna
     /// dell'anno nuovo è da aprire.
     private func apriLaPrimavera(_ stato: inout StatoRegno, nomi: [IdentificatoreDati]? = nil) -> [EventoRegno] {
-        let tetto = tettoDelRiporto(entrata: stato.entrataDellAnno)
+        let tetto = tettoDelRiporto(entrata: stato.entrataDellAnno, acquisite: stato.acquisizioni)
         var perduto = Riserve()
         for risorsa in Risorsa.allCases where stato.riserve[risorsa] > tetto[risorsa] {
             perduto[risorsa] = stato.riserve[risorsa] - tetto[risorsa]
@@ -1024,9 +1038,9 @@ public struct MotoreRegno: Sendable {
     /// I PUNTI di una notizia: l'inverno che avanza, e — più in fretta — ciò che la campagna dell'anno
     /// ha fatto sapere di quel regno: la penetrazione del fronte, la conquista, la ricognizione, le
     /// torri di osservazione. Tutti i pesi vengono dai dati.
-    public func punti(arrivo: Int, conoscenza: ConoscenzaDelFronte) -> Int {
+    public func punti(arrivo: Int, conoscenza: ConoscenzaDelFronte, acquisite: [IdentificatoreDati]? = nil) -> Int {
         let n = valori.notizie
-        return max(0, arrivo - 1) * n.puntiPerArrivo
+        return valori.puntiDelleNotizie(con: acquisite) + max(0, arrivo - 1) * n.puntiPerArrivo
             + n.puntiPerPenetrazione * min(100, max(0, conoscenza.penetrazione)) / 100
             + (conoscenza.conquista ? n.puntiPerConquista : 0)
             + n.puntiPerRicognizione * min(n.massimoRicognizione, max(0, conoscenza.ricognizione))
@@ -1054,8 +1068,8 @@ public struct MotoreRegno: Sendable {
     /// primavera mostrerà. Non
     /// dichiara mai l'addestramento (01 §5.9.1.6): conta gli uomini, non ciò che sanno fare.
     public func notizia(su avversario: RegnoAvversario, fronte: IdentificatoreDati, arrivo: Int,
-                        territori: [IdentificatoreDati]? = nil) -> Notizia {
-        let punti = punti(arrivo: arrivo, conoscenza: avversario.conoscenza(del: fronte))
+                        territori: [IdentificatoreDati]? = nil, acquisite: [IdentificatoreDati]? = nil) -> Notizia {
+        let punti = punti(arrivo: arrivo, conoscenza: avversario.conoscenza(del: fronte), acquisite: acquisite)
         let livello = valori.notizie.livello(per: punti)
         let passi = valori.notizie.livelli[livello - 1]
         let attesa = consistenzaNota(di: avversario, sul: fronte, territori: territori)
@@ -1069,8 +1083,8 @@ public struct MotoreRegno: Sendable {
     /// precisa soltanto con l'avanzare dell'inverno: nessuna campagna la fa conoscere meglio, perché non sta
     /// su alcun fronte.
     public func notiziaDellaRiserva(su avversario: RegnoAvversario, arrivo: Int,
-                                    territori: [IdentificatoreDati]? = nil) -> Notizia {
-        let punti = punti(arrivo: arrivo, conoscenza: .nessuna)
+                                    territori: [IdentificatoreDati]? = nil, acquisite: [IdentificatoreDati]? = nil) -> Notizia {
+        let punti = punti(arrivo: arrivo, conoscenza: .nessuna, acquisite: acquisite)
         let livello = valori.notizie.livello(per: punti)
         let passi = valori.notizie.livelli[livello - 1]
         let attesa = inPrimavera(avversario, territori: territori).riserva.consistenzaInArmi
@@ -1184,11 +1198,11 @@ public struct MotoreRegno: Sendable {
         // ha perduto non c'è più un presidio di cui dire.
         let territori = haIlMondo ? territoriAvversari(stato).map(\.identificatore) : nil
         stato.notizie = (territori ?? valori.fronti.map(\.identificatore).filter { fronti[$0] != nil })
-            .map { notizia(su: avversario, fronte: $0, arrivo: arrivo, territori: territori) }
+            .map { notizia(su: avversario, fronte: $0, arrivo: arrivo, territori: territori, acquisite: stato.acquisizioni) }
         // La riserva ha la sua notizia, dopo quelle dei fronti (progetto d'insieme §5.2; incarico 37): chi
         // sceglie un fronte deve poter sapere che cosa vi accorrerà.
         if governo(stato).quotaRiserva != nil {
-            stato.notizie.append(notiziaDellaRiserva(su: avversario, arrivo: arrivo, territori: territori))
+            stato.notizie.append(notiziaDellaRiserva(su: avversario, arrivo: arrivo, territori: territori, acquisite: stato.acquisizioni))
         }
         if annotando { for notizia in stato.notizie { annota(.notiziaArrivata(notizia), in: &stato) } }
         return [.notizieArrivate(arrivo: arrivo, notizie: stato.notizie)]

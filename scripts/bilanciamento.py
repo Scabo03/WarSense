@@ -399,6 +399,17 @@ def misure(anni, territorio=None):
     m["anni_contro_il_secondo_regno_mediana"] = mediana([secondo[c] - primo[c] for c in secondo if c in primo])
     col_secondo = [a for a in anni if a["anno"] > primo.get(chiave_della_corsa(a), a["anno"])]
     m["anni_col_secondo_regno"] = len(col_secondo)
+    # IL PASSAGGIO ALLA FASE ANTICA (01 §2.6.3; RDA-257): quante corse vi arrivano, in che anno, e a che punto della
+    # partita, contata fino all'ultimo anno giocato.
+    passaggio = {}
+    for a in anni:
+        if a.get("fase_antica"):
+            c = chiave_della_corsa(a)
+            passaggio[c] = min(a["anno"], passaggio.get(c, a["anno"]))
+    fine = {chiave_della_corsa(a): a["anno"] for a in ultimi}
+    m["passaggi_di_fase_pct"] = quota(len(passaggio), len(corse))
+    m["anno_del_passaggio_mediana"] = mediana(list(passaggio.values()))
+    m["passaggio_a_quale_punto_pct_mediana"] = mediana([round(100 * passaggio[c] / fine[c]) for c in passaggio])
     m["attacchi_del_secondo_regno_per_cento_anni"] = quota(
         sum(1 for a in col_secondo for f in fronti_dell_anno(a) if f["attaccante"] == AVVERSARIO), len(col_secondo))
     # LE FORTEZZE (01 §5.14.3, §8 bis; RDA-250, RDA-251): i territori difesi che ne hanno una, e quelli da prendere.

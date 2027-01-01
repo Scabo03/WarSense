@@ -89,6 +89,29 @@ final class CioCheSiSenteDallaBuild42Test: XCTestCase {
                        "Il regno avversario ha costruito una fortezza nel territorio della capitale")
     }
 
+    /// La fase antica (01 §2.6.3, §2.8.2.4): il riquadro, la riga del registro, e ciò che ciascuna acquisizione cambia.
+    func test_la_fase_antica() throws {
+        let acquisizioni = try XCTUnwrap(valoriRegno.acquisizioni).elenco
+        let traduttore = TraduttoreEventiRegno(testi: testi, acquisizioni: acquisizioni)
+        XCTAssertNil(traduttore.annuncio(per: .faseCominciata(fase: .antica), fase: .antica), "la dice il riquadro")
+        XCTAssertEqual(traduttore.voceDiRegistro(VoceRegistroPatria(numero: 0, anno: 6, stagione: .primavera, fatto: .faseCominciata(fase: .antica)),
+                                                 fase: .antica).testo, "Anno 6, primavera: comincia la fase antica")
+        XCTAssertEqual(traduttore.riquadro(dellaFase: .antica).count, 4)
+        XCTAssertTrue(testi.esiste("fase.riquadro.titolo.antica", tavola: "Annunci"))
+        let attese: [IdentificatoreDati: String] = [
+            "fionda_di_piombo": "D'inverno puoi ordinare leve di tiratori, che colpiscono da lontano finché hanno munizioni",
+            "macchina_da_tiro": "D'inverno puoi ordinare leve di macchine da tiro: lente, colpiscono più lontano dei tiratori, e le mura di una fortezza non riparano dai loro colpi",
+            "segnali_codificati": "Le notizie d'inverno sul regno avversario arrivano più precise",
+            "macinatura_in_marcia": "Chi lascia i propri rifornimenti porta 2 giorni di viveri in più",
+            "moneta_coniata": "Delle monete che non spendi resta a primavera fino al 50 per cento dell'entrata dell'anno",
+        ]
+        XCTAssertEqual(Set(acquisizioni.filter { $0.fase == .antica }.map(\.identificatore)), Set(attese.keys))
+        for (quale, frase) in attese { XCTAssertEqual(traduttore.cheCosaCambia(quale), frase, quale) }
+        for risorsa in Risorsa.allCases {
+            XCTAssertTrue(testi.esiste(TraduttoreEventiRegno.chiave(di: risorsa, fase: .antica), tavola: "Vocabolario"), risorsa.rawValue)
+        }
+    }
+
     /// Il secondo regno (01 §14.6.1): chi confina, le frasi del registro, i nomi dei suoi territori e dei suoi ufficiali.
     func test_il_secondo_regno() throws {
         let traduttore = TraduttoreEventiRegno(testi: testi)
