@@ -401,6 +401,7 @@
 "rotore.gruppi_in_attesa" = "Gruppi da muovere";
 "rotore.gruppi_senza_rifornimento" = "Gruppi senza rifornimento";
 "rotore.formazioni_avversarie_note" = "Formazioni avversarie note";
+"rotore.piazzeforti" = "Quartieri generali e fortezze";
 "rotore.caselle_esplorabili" = "Caselle da cui esplorare";
 "rotore.ricognizione_scadute" = "Informazioni di ricognizione scadute";
 /* Il rotore dei fronti attivi (02 §6.7, §7.3; incarico 39, chiude S36g): sulla mappa di un fronte del regno, porta

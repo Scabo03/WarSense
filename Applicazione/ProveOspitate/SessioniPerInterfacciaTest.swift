@@ -131,7 +131,7 @@ final class SessioniPerInterfacciaTest: XCTestCase {
                               "il dito non ordina la marcia verso \(meta)")
             case .revocaMarcia, .divisione, .riunione, .sostaConRaccolta,
                  .esplorazione, .imboscata, .sabotaggio, .studioApprofondito, .riordino,
-                 .marciaForzata, .riposo:
+                 .marciaForzata, .riposo, .rinforzo:
                 // La condotta delle sessioni complete non revoca, non divide, non
                 // riunisce e non sosta: le sue campagne non hanno forze nemiche (il
                 // rifornimento non si taglia mai), sicché la sosta non si presenta. Né

@@ -468,7 +468,12 @@ final class SchermataPatria: UIViewController {
         for (voce, pulsante) in pulsantiVoci {
             let pronta = partita.prontoIn(voce, stato: stato)
             let testo: String
-            if voce.effetto.richiedeBersaglio {
+            if case .costruisci = voce.effetto {
+                // L'opera permanente (incarico 42): il costo non dipende dal territorio, e si dice subito.
+                testo = traduttore.etichetta(dellOpera: voce, territori: partita.bersagli(di: voce, stato: stato).count,
+                                             inTempo: pronta == .primavera, costo: partita.costo(di: voce, stato: stato) ?? .vuote,
+                                             riserve: stato.riserve, fase: stato.fase, verbosita: Impostazioni.verbosita)
+            } else if voce.effetto.richiedeBersaglio {
                 testo = traduttore.etichetta(dellaVoceConBersaglio: voce,
                                              bersagli: partita.bersagli(di: voce, stato: stato).count,
                                              pronta: pronta, verbosita: Impostazioni.verbosita)
@@ -565,18 +570,31 @@ final class SchermataPatria: UIViewController {
     private func scegliIlBersaglio(di voce: VoceDelRegno, da origine: UIView?) {
         guard let stato else { return }
         let bersagli = partita.bersagli(di: voce, stato: stato)
+        let costruisce: Bool
+        if case .costruisci = voce.effetto { costruisce = true } else { costruisce = false }
+        // Un'opera che non si può ordinare adesso lo dice subito, prima di far scegliere un territorio (incarico 42).
+        if costruisce, let primo = bersagli.first, let motivo = partita.motore.valida(
+            .ordina(voce: voce.identificatore, bersaglio: primo), stato: stato).motivo {
+            let perRisorse: Bool
+            if case .risorseInsufficienti = motivo { perRisorse = true } else { perRisorse = false }
+            annuncia(traduttore.motivo(motivo, fase: stato.fase).testo, significato: perRisorse ? .risorsaInsufficiente : nil)
+            return
+        }
         guard !bersagli.isEmpty else {
-            annuncia(testi.frase("patria.nessun_bersaglio").testo)
+            annuncia(testi.frase(costruisce ? "regno.voce_senza_territori" : "patria.nessun_bersaglio").testo)
             return
         }
         let voci = bersagli.map { bersaglio in
-            traduttore.etichetta(delBersaglio: bersaglio, forze: stato.forze,
-                                 costo: partita.costo(di: voce, bersaglio: bersaglio, stato: stato) ?? .vuote,
-                                 riserve: stato.riserve, fase: stato.fase)
+            if costruisce, let fronte = partita.valori.fronte(bersaglio.unita) {
+                return traduttore.etichetta(delTerritorio: fronte, fase: stato.fase)
+            }
+            return traduttore.etichetta(delBersaglio: bersaglio, forze: stato.forze,
+                                        costo: partita.costo(di: voce, bersaglio: bersaglio, stato: stato) ?? .vuote,
+                                        riserve: stato.riserve, fase: stato.fase)
         }
         let schermata = SchermataScelta(
             titolo: testi.frase("regno.voce_nome", soggetto: traduttore.voce(voce.identificatore)).testo,
-            domanda: testi.frase("patria.scegli_bersaglio").testo, voci: voci,
+            domanda: testi.frase(costruisce ? "patria.scegli_territorio" : "patria.scegli_bersaglio").testo, voci: voci,
             congedo: testi.frase("pannello.chiudi").testo)
         schermata.modalPresentationStyle = .fullScreen
         schermata.allaScelta = { [weak self] indice in

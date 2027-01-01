@@ -100,9 +100,9 @@ final class GestiUnLivelloSottoTest: XCTestCase {
                                                stato: stato, verbosita: Impostazioni.verbosita).vista
         let attesi: [[Cella]] = [vista.casellePropriFormazioni, vista.caselleGruppiInAttesa,
                                  vista.caselleGruppiSenzaRifornimento, vista.caselleFormazioniAvversarieNote,
-                                 vista.caselleEsplorabili, vista.caselleRicognizioneScadute]
+                                 vista.casellePiazzeforti, vista.caselleEsplorabili, vista.caselleRicognizioneScadute]
         let rotori = schermata.view.accessibilityCustomRotors ?? []
-        XCTAssertEqual(rotori.count, 6)
+        XCTAssertEqual(rotori.count, 7)
         var percorsi: [String] = []
         for (rotore, insieme) in zip(rotori, attesi) {
             let raggiunte = percorsoDelRotore(rotore).compactMap { ($0 as? ElementoCasella)?.casella }

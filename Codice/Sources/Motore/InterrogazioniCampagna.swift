@@ -512,6 +512,12 @@ public struct VistaCampagna: Sendable {
     public var casellePropriFormazioni: [Cella] { stato.gruppi(di: parte).map(\.posizione).sorted() }
     public var caselleGruppiInAttesa: [Cella] { stato.gruppiInAttesa(di: parte).map(\.posizione).sorted() }
 
+    /// Il rotore delle PIAZZEFORTI (02 §7.3; incarico 42): i quartieri generali e le fortezze delle due parti, cioè ciò che
+    /// si prende e ciò che si difende, nell'ordine di lettura.
+    public var casellePiazzeforti: [Cella] {
+        (Parte.allCases.map(stato.mappa.quartierGenerale(di:)) + (stato.sestaEdizione ? stato.fortezze ?? [] : []).map(\.casella)).sorted()
+    }
+
     /// Il rotore delle FORMAZIONI AVVERSARIE NOTE (02 §7.3): le caselle in cui una
     /// formazione avversaria è osservata ORA, cioè dove la conoscenza è confermato
     /// (01 §5.6.11, incarico 18). È il salto diretto a ciò che il giocatore vede del

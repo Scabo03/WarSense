@@ -98,9 +98,9 @@ final class RotoreDeiFrontiAttiviTest: XCTestCase {
         let campagneAncora = try XCTUnwrap(schermata.presentedViewController as? SchermataCampagne)
         try await Task.sleep(nanoseconds: 400_000_000) // la mappa legge lo scarto entrando
 
-        // LA MAPPA DI UN FRONTE DEL REGNO HA IL ROTORE, in coda agli altri sei (02 §7.3).
+        // LA MAPPA DI UN FRONTE DEL REGNO HA IL ROTORE, in coda agli altri sette (02 §7.3).
         let nomi = (istmo.view.accessibilityCustomRotors ?? []).map(\.name)
-        XCTAssertEqual(nomi.count, 7, "\(nomi)")
+        XCTAssertEqual(nomi.count, 8, "\(nomi)")
         XCTAssertEqual(nomi.last, "Fronti attivi")
 
         // DALL'ISTMO AL GUADO, direttamente: la mappa dell'istmo si congeda, quella del guado compare, prende il
@@ -177,7 +177,7 @@ final class RotoreDeiFrontiAttiviTest: XCTestCase {
         monta(prova)
         try await attendi("la mappa di prova si carica") { !prova.elementiPerProva.isEmpty }
         let nomi = (prova.view.accessibilityCustomRotors ?? []).map(\.name)
-        XCTAssertEqual(nomi.count, 6, "\(nomi)")
+        XCTAssertEqual(nomi.count, 7, "\(nomi)")
         XCTAssertFalse(nomi.contains("Fronti attivi"))
     }
 }

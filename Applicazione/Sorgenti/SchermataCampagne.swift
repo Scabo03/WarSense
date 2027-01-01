@@ -174,7 +174,8 @@ final class SchermataCampagne: UIViewController {
                 let tuo = stato.possiede(voce.identificatore)
                 corpo.addArrangedSubview(riga(
                     traduttore.territorio(voce, tuo: tuo, ufficiale: tuo ? nil : partita.ufficiale(del: voce.identificatore),
-                                          raggiungibile: partita.motore.raggiungibile(voce, stato: stato), fase: stato.fase),
+                                          raggiungibile: partita.motore.raggiungibile(voce, stato: stato),
+                                          fortificato: stato.ce(.fortezza, su: voce.identificatore), fase: stato.fase),
                     identificatore: "campagne.territorio." + voce.identificatore))
             }
         }
@@ -236,7 +237,8 @@ final class SchermataCampagne: UIViewController {
             let formato = partita.mappa(delFronte: voce.identificatore)
             let titolo = traduttore.territorioDaAttaccare(voce.identificatore, righe: formato?.righe, colonne: formato?.colonne,
                                                           ufficiale: partita.ufficiale(del: voce.identificatore),
-                                                          notizia: stato.notizia(di: voce.identificatore))
+                                                          notizia: stato.notizia(di: voce.identificatore),
+                                                          fortificato: stato.ce(.fortezza, su: voce.identificatore))
             voci.append(VocePannello(titolo: titolo, stile: .ordinaria) { [weak self] in
                 // Il pannello si chiude e la schermata cambia: gli annunci dell'apertura li accompagnano.
                 Fuoco.staPerSpostarsi()

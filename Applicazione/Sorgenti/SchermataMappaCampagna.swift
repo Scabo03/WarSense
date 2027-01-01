@@ -1156,6 +1156,9 @@ final class SchermataMappaCampagna: UIViewController {
             // diretto a ciò che il giocatore osserva del nemico. Vuoto finché non ne osserva.
             rotore("rotore.formazioni_avversarie_note") { [weak self] in
                 self?.costruttore?.vista.caselleFormazioniAvversarieNote ?? [] },
+            // Le piazzeforti (02 §7.3; incarico 42): i quartieri generali e le fortezze, ciò che si prende e si difende.
+            rotore("rotore.piazzeforti") { [weak self] in
+                self?.costruttore?.vista.casellePiazzeforti ?? [] },
             // I due rotori di 02 §7.3 realizzati da questa unità (incarico 19): le caselle da
             // cui è possibile ESPLORARE — i propri esploratori pronti — e le informazioni di
             // ricognizione SCADUTE, cioè le caselle avvistate o presunte, che converrebbe
