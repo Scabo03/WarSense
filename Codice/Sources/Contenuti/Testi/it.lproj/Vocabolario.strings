@@ -290,6 +290,7 @@
 "regno.non_valido.giorno_arretrato" = "il fronte non si apre a una giornata già passata";
 "regno.non_valido.fronte_non_aperto" = "su quel territorio non c'è un fronte aperto";
 "regno.non_valido.unita_non_in_patria" = "la formazione non è in patria";
+"regno.non_valido.troppo_pochi" = "i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere";
 "regno.non_valido.chiamata_non_prevista" = "non si possono chiamare formazioni dalla patria";
 "regno.non_valido.livello_ignoto" = "livello di difficoltà non disponibile";
 "regno.non_valido.scorte_gia_comprate" = "scorte già comprate quante volte si può in un anno";

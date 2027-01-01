@@ -687,4 +687,6 @@ Lo stato del cantiere 3 è in `Fondamenta/progetto-d-insieme.md` (P) §11; le de
 
 **S40f — La fase antica non cambia il tema musicale né l'ambiente sonoro** (01 §2.6.3.1): il gioco non ne ha ancora. Il passaggio si sente dal riquadro e dal nome delle monete.
 
+**S40h — L'avversario tiene ancora fronti con uno o cinque uomini.** Non formano uno sciame, e chi li attacca vince al primo turno senza un colpo: 4 battaglie su cento del metodico. Toglierli dà all'avversario un fronte vuoto, che riceve per primo le leve e la riserva, e chi gioca bene perde 28,9 campagne su cento invece di 24 (RDA-256). Va col cantiere 9, che può ritarare il resto insieme.
+
 **S40g — Chi confina non attacca la patria.** Un giocatore che non prende mai un territorio non è mai attaccato, neppure da Moldar, che non incontrerà: il traguardo `chi_difende_viene_attaccato` resta da raggiungere. Chiede una mappa della patria e una regola per quando cade.

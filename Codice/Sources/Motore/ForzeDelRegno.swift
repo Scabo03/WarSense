@@ -220,6 +220,13 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         formazioni.contains { $0.nome == unita && ($0.arrivo == nil || $0.arrivo == .primavera) && $0.fronte == nil }
     }
 
+    /// Vero se l'unità ha di che combattere: almeno una specie coi suoi uomini arriva a uno sciame (incarico 42; RDA-256).
+    /// Chi non è armato non ne ha bisogno. Contano gli uomini, e non gli assetti scelti, che si riordinano.
+    public func haDiCheCombattere(_ unita: IdentificatoreDati, assetti: Assetti) -> Bool {
+        guard let formazione = formazione(unita), formazione.categoria.eArmata else { return true }
+        return formazione.composizione.contains { $0.atomi >= assetti.tagliaMinima(di: $0.archetipo) ?? 1 }
+    }
+
     /// Il fronte su cui è l'unità con quel nome; nullo se è in patria, o se non esiste.
     public func fronte(di unita: IdentificatoreDati) -> IdentificatoreDati? {
         formazioni.first { $0.nome == unita }?.fronte
@@ -481,10 +488,10 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
                     formazioni[indice].composizione.filter { $0.specie == reparto.specie }.reduce(0) { $0 + $1.atomi }
                 }
                 guard var scelta = candidate.first(where: { dellaSpecie($0) > 0 }) else {
-                    // I FERITI CHE NESSUNO DELLA LORO SPECIE ACCOGLIE (incarico 42; chiude S39f) vanno con la formazione
-                    // armata più numerosa, a parte nella sua composizione: un gruppo di uno o due uomini, in più da
-                    // ascoltare e da comandare, non serve a niente. Soli restano soltanto se non c'è nessuno.
-                    if perRifareUnGruppo != nil, gruppo.feriti == true,
+                    // CHI NESSUNO DELLA SUA SPECIE ACCOGLIE, feriti e superstiti (incarico 42; chiude S39f), va con la
+                    // formazione armata più numerosa, a parte nella sua composizione: un gruppo che non forma uno sciame,
+                    // in più da ascoltare e da comandare, non serve a niente. Solo resta soltanto se non c'è nessuno.
+                    if perRifareUnGruppo != nil,
                        let numerosa = candidate.max(by: { a, b in
                            let x = formazioni[a].atomiTotali, y = formazioni[b].atomiTotali
                            return x == y ? a > b : x < y }) {

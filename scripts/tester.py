@@ -1446,7 +1446,9 @@ def destina(anno, nome, al_fronte):
     ora = next((r for r in forze_in_patria() if r["nome"] == nome), {})
     diario("destinazione", anno=anno, nome=nome, al_fronte=al_fronte, sentito=sentito(e), riga=ora.get("riga"))
     CONTI["destinazioni"] += 1
-    if ora.get("dove", "").startswith("Part") != al_fronte:
+    if "non bastano a formare uno sciame" in sentito(e):
+        CONTI["gruppi_troppo_piccoli_tenuti"] += 1  # il gioco lo rifiuta, e dice perché (incarico 42)
+    elif ora.get("dove", "").startswith("Part") != al_fronte:
         blocco("destinazione non cambiata", anno=anno, nome=nome, riga=ora.get("riga"))
 
 

@@ -98,7 +98,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
     func test_incarico_31_ogni_motivo_del_regno_ha_la_propria_frase_risolta() {
         // Tredici fino alla build 37, più i dieci del mondo (incarico 38): i fronti che non si aprono, le
         // chiamate che non si fanno, il livello di difficoltà che non c'è.
-        XCTAssertEqual(MotivoNonValidoRegno.casiDiRiferimento.count, 28, "coi due dell'opera (incarico 42)")
+        XCTAssertEqual(MotivoNonValidoRegno.casiDiRiferimento.count, 29, "coi due dell'opera e quello del gruppo troppo piccolo (incarico 42)")
         var frasi = Set<String>()
         for motivo in MotivoNonValidoRegno.casiDiRiferimento {
             XCTAssertTrue(testi.esiste(motivo.chiaveTesto, tavola: "Vocabolario"), "manca il termine \(motivo.chiaveTesto)")

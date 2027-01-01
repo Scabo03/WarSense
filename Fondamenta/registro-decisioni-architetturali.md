@@ -2456,6 +2456,8 @@ I valori salgono alla 0.25.0, con la 0.24.0 fra le compatibili: cambiano regole 
 
 **I feriti.** Sotto i sei uomini, quanti ne dà la leva più piccola, i feriti di un gruppo distrutto vanno a un'altra formazione armata, della loro specie o la più numerosa. Nelle fasce non cambia nulla (300 semi, 6 contro 3). E la divisione non stacca più chi non può combattere.
 
+**Chi non forma uno sciame non va al fronte.** L'ha trovato il tester: un gruppo di due cavalieri e due fanti pesanti entrava in battaglia e la perdeva al primo turno, «0 punti su 0 impegnati». Ora non si può mandare né chiamare, e il gioco dice perché; e i superstiti che nessuno della loro specie accoglie vanno col gruppo più numeroso, come i feriti. **Provato e scartato**: riunirli tutti d'inverno a un'altra formazione. Per il giocatore portava le sconfitte del metodico da 24,3 a 26,3 (mille semi), e per le due parti a 28,9 (300 semi). La causa non è misurata.
+
 ### RDA-257 — Il passaggio alla fase antica (01 §2.6.2–§2.6.4, §2.8.2.4; P §6.7; incarico 42)
 
 **La scelta.** Si passa con le acquisizioni arcaiche di tutti e cinque gli ambiti, alla primavera in cui si compie l'ultima. Un riquadro lo dice una volta; finché non lo si chiude gli annunci della primavera aspettano. La fase antica ha un'acquisizione per ambito, cinque e non le dieci di 01 §2.8.2.1: ogni voce in più si ascolta a ogni inverno. Passa anche il regno avversario, con la stessa soglia, e chi confina dopo nasce nella fase del giocatore.

@@ -351,6 +351,7 @@ public struct MotoreRegno: Sendable {
             guard stato.fronteAperto(su: fronte) != nil else { return .nonValido(.fronteNonAperto) }
             guard stato.forze.conosce(unita: unita) else { return .nonValido(.unitaIgnota) }
             guard stato.forze.siPuoChiamare(unita) else { return .nonValido(.unitaNonInPatria) }
+            guard !troppoPochi(unita, stato) else { return .nonValido(.troppoPochiPerCombattere) }
             return .valido(costo: .vuote)
 
         case .scegliDifficolta(let livello):
@@ -419,7 +420,7 @@ public struct MotoreRegno: Sendable {
             guard mancanti.isEmpty else { return .nonValido(.risorseInsufficienti(mancanti)) }
             return .valido(costo: costo)
 
-        case .destina(let unita, _):
+        case .destina(let unita, let alFronte):
             // Chi parte si sceglie prima di aprire la campagna dell'anno: d'inverno le forze sono
             // in patria, a campagna aperta sono sul fronte, e a campagna condotta la scelta non
             // avrebbe più oggetto fino alla primavera.
@@ -436,12 +437,20 @@ public struct MotoreRegno: Sendable {
             }
             guard stato.forze.conosce(unita: unita) else { return .nonValido(.unitaIgnota) }
             guard stato.forze.fronte(di: unita) == nil else { return .nonValido(.unitaNonInPatria) }
+            if alFronte, troppoPochi(unita, stato) { return .nonValido(.troppoPochiPerCombattere) }
             return .valido(costo: .vuote)
 
         case .prosegui:
             guard stato.momento.eInverno else { return .nonValido(.nonEInverno) }
             return .valido(costo: .vuote)
         }
+    }
+
+    /// Un gruppo che non forma uno sciame non si manda al fronte (incarico 42; RDA-256): la sua battaglia finiva al primo
+    /// turno, perduta senza un colpo. Non in un regno nato prima, che lo ha già fatto e lo rigioca.
+    private func troppoPochi(_ unita: IdentificatoreDati, _ stato: StatoRegno) -> Bool {
+        guard stato.haIRegniInFila, let assetti = valori.assetti else { return false }
+        return !stato.forze.haDiCheCombattere(unita, assetti: assetti)
     }
 
     /// LA VALIDAZIONE DELL'APERTURA DI UN FRONTE (01 §5.6.9; progetto d'insieme §4.3.1). Senza il mondo l'anno

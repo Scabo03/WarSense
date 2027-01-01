@@ -834,6 +834,8 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     case fronteNonAperto
     /// L'unità non è in patria: è su un fronte, o è una recluta che deve ancora arrivare.
     case unitaNonInPatria
+    /// Gli uomini dell'unità non bastano a formare uno sciame: sul fronte non potrebbe combattere (incarico 42).
+    case troppoPochiPerCombattere
     /// Nessuno può essere chiamato: i valori non dichiarano le giornate di viaggio.
     case chiamataNonPrevista
     /// Il livello di difficoltà non è fra quelli dei valori.
@@ -871,6 +873,7 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         case .giornoArretrato: return "regno.non_valido.giorno_arretrato"
         case .fronteNonAperto: return "regno.non_valido.fronte_non_aperto"
         case .unitaNonInPatria: return "regno.non_valido.unita_non_in_patria"
+        case .troppoPochiPerCombattere: return "regno.non_valido.troppo_pochi"
         case .chiamataNonPrevista: return "regno.non_valido.chiamata_non_prevista"
         case .livelloIgnoto: return "regno.non_valido.livello_ignoto"
         case .scorteGiaComprate: return "regno.non_valido.scorte_gia_comprate"
@@ -884,7 +887,7 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         .campagnaGiaCondotta, .nessunaForza, .risorseInsufficienti([.uomini]),
         .unitaIgnota, .bersaglioMancante, .bersaglioNonAmmesso, .giaOrdinato, .acquisizioneGiaPresa, .operaGiaPresente, .invernoNonBasta,
         .troppiFrontiAperti, .fronteGiaCombattuto, .territorioProprio, .territorioNonRaggiungibile,
-        .nonRestanoGiornate, .giornoArretrato, .fronteNonAperto, .unitaNonInPatria, .chiamataNonPrevista,
+        .nonRestanoGiornate, .giornoArretrato, .fronteNonAperto, .unitaNonInPatria, .troppoPochiPerCombattere, .chiamataNonPrevista,
         .livelloIgnoto, .scorteGiaComprate, .scorteNonPreviste,
     ]
 }
