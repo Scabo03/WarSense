@@ -1,0 +1,13 @@
+mutazione in Codice/Sources/Motore/StrategaDiFronte.swift:
+  tolto: || (gruppo.nascostoDal != nil && s.ricordate
+  messo: || (false && s.ricordate
+prove: swift test --filter 'QuintaEdizioneTest'
+uscita: 1
+
+Tests/MotoreTest/QuintaEdizioneTest.swift:168: error: -[MotoreTest.QuintaEdizioneTest test_chi_si_e_appostato_vi_resta_finche_si_ricorda_chi_aveva_accanto] : XCTAssertEqual failed: ("presidio(gruppo: gruppo-2)") is not equal to ("imboscata(gruppo: gruppo-2)") - giornata 2
+Tests/MotoreTest/QuintaEdizioneTest.swift:168: error: -[MotoreTest.QuintaEdizioneTest test_chi_si_e_appostato_vi_resta_finche_si_ricorda_chi_aveva_accanto] : XCTAssertEqual failed: ("presidio(gruppo: gruppo-2)") is not equal to ("imboscata(gruppo: gruppo-2)") - giornata 4
+Tests/MotoreTest/QuintaEdizioneTest.swift:168: error: -[MotoreTest.QuintaEdizioneTest test_chi_si_e_appostato_vi_resta_finche_si_ricorda_chi_aveva_accanto] : XCTAssertEqual failed: ("presidio(gruppo: gruppo-2)") is not equal to ("imboscata(gruppo: gruppo-2)") - giornata 6
+Tests/MotoreTest/QuintaEdizioneTest.swift:171: error: -[MotoreTest.QuintaEdizioneTest test_chi_si_e_appostato_vi_resta_finche_si_ricorda_chi_aveva_accanto] : XCTAssertEqual failed: ("3") is not equal to ("1") - si è nascosto una volta
+Tests/MotoreTest/QuintaEdizioneTest.swift:172: error: -[MotoreTest.QuintaEdizioneTest test_chi_si_e_appostato_vi_resta_finche_si_ricorda_chi_aveva_accanto] : XCTAssertFalse failed - e non è più ricomparso
+
+Executed 8 tests, with 5 failures (0 unexpected) in 0.255 (0.257) seconds

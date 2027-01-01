@@ -33,7 +33,7 @@ for nome, f, a, b, prova in M:
         p.write_text(s)
     err = [re.sub(r'\x1b\[[0-9;]*m', '', l).replace(str(C)+'/', '') for l in t.split('\n') if re.search(r'\.swift:\d+: error|: error: -\[|error:', l)]
     fin = [l.strip() for l in t.split('\n') if re.search(r'Executed \d+ tests?, with', l)]
-    # Ogni modulo di prova stampa la sua riga: conta quella che ne ha eseguite di più.
-    fin.sort(key=lambda l: int(re.search(r'Executed (\d+)', l).group(1)))
+    # Ogni modulo di prova stampa la sua riga: conta quella con dei fallimenti, e fra quelle la più grande.
+    fin.sort(key=lambda l: (' with 0 failures' not in l, int(re.search(r'Executed (\d+)', l).group(1))))
     (U/(nome+'.txt')).write_text(f"mutazione in Codice/{f}:\n  tolto: {a}\n  messo: {b or '(nulla)'}\nprove: swift test --filter '{prova}'\nuscita: {r.returncode}\n\n" + '\n'.join(dict.fromkeys(err))[:4000] + '\n\n' + (fin[-1] if fin else 'nessuna prova eseguita') + '\n')
     print(nome, 'uscita', r.returncode, 'errori', len(set(err)), fin[-1] if fin else t[-300:], flush=True)

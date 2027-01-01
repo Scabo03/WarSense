@@ -8,7 +8,7 @@ Che cosa cambia per chi gioca.
 
 **Si può forzare la marcia**, e arrivare oggi dove servirebbero più giorni. Chi lo fa si stanca, combatte peggio, e deve riposare.
 
-**L'agguato funziona per tutti e due.** Chi si nasconde non è più visto dal giorno dopo, finché resta fermo in agguato.
+**L'agguato funziona per tutti e due.** Chi si nasconde non è più visto dal giorno dopo, finché resta in agguato; e quando si nasconde l'avversario, si sente.
 
 **I feriti guariscono.** Un quinto degli uomini perduti in battaglia torna in patria alla fine del fronte. Chi perde una battaglia non ricomincia più da zero.
 

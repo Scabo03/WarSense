@@ -6,4 +6,4 @@ uscita: 1
 
 Tests/MotoreTest/FeritiTest.swift:74: error: -[MotoreTest.FeritiTest test_nelle_campagne_nate_prima_chi_cade_e_perduto] : XCTAssertNil failed: "[Motore.RientroInPatria(parte: Dati.Parte.giocatore, nome: "falco", categoria: Motore.CategoriaFormazione.armato, composizione: [Motore.Reparto(archetipo: "fanteria_pesante", atomi: 3, miglioramento: nil, leva: nil, ripartizione: nil), Motore.Reparto(archetipo: "cavalleria_manovrata", atomi: 2, miglioramento: nil, leva: nil, ripartizione: nil)], feriti: Optional(true)), Motore.RientroInPatria(parte: Dati.Parte.avversario, nome: "muflone", categoria: Motore.CategoriaFormazione.armato, composizione: [Motore.Reparto(archetipo: "fanteria_leggera", atomi: 4, miglioramento: nil, leva: nil, ripartizione: nil)], feriti: Optional(true))]"
 
-Executed 5 tests, with 0 failures (0 unexpected) in 0.156 (0.157) seconds
+Executed 4 tests, with 1 failure (0 unexpected) in 0.095 (0.096) seconds

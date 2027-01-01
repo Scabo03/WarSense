@@ -8,7 +8,7 @@ IL METEO. Lo stato della mappa dice se domani può piovere, con possibilità bas
 
 LA MARCIA FORZATA. Nel pannello di un gruppo c'è una voce nuova: arriva oggi dove servirebbero più giorni. Il gruppo si stanca, e chi è stanco combatte peggio: poco la prima volta, molto la seconda. Poi deve riposare: una giornata fermo, con la voce Riposa, e la stanchezza passa. Anche l'avversario lo fa, quando deve soccorrere il suo quartier generale.
 
-L'AGGUATO. Chi si mette in agguato non è più visto dal giorno dopo, finché rinnovi l'ordine; la casella dice ancora in agguato. Vale anche per l'avversario: quando una sua formazione che vedevi si nasconde, lo senti. L'avversario non sa più che cosa hai ordinato nella giornata in corso.
+L'AGGUATO. Chi si mette in agguato non è più visto dal giorno dopo, finché rinnovi l'ordine; la casella dice ancora in agguato. Vale anche per l'avversario: quando una sua formazione che vedevi si nasconde, lo senti, e resta nascosta finché si ricorda che le stavi accanto. L'avversario non sa più che cosa hai ordinato nella giornata in corso.
 
 I FERITI. Un quinto degli uomini perduti in battaglia guarisce e torna in patria quando il fronte finisce, per te e per l'avversario. Un gruppo distrutto può ricomporsi col suo nome, più piccolo.
 

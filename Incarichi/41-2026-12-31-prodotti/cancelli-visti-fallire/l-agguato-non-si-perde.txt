@@ -6,7 +6,7 @@ uscita: 1
 
 Tests/MotoreTest/QuintaEdizioneTest.swift:121: error: -[MotoreTest.QuintaEdizioneTest test_chi_si_apposta_e_nascosto_dalla_giornata_dopo_e_finche_rinnova_l_ordine] : XCTAssertTrue failed - e lo rivela dalla giornata seguente
 Tests/MotoreTest/QuintaEdizioneTest.swift:122: error: -[MotoreTest.QuintaEdizioneTest test_chi_si_apposta_e_nascosto_dalla_giornata_dopo_e_finche_rinnova_l_ordine] : XCTAssertNil failed: "1"
-Tests/MotoreTest/QuintaEdizioneTest.swift:189: error: -[MotoreTest.QuintaEdizioneTest test_gli_esploratori_scoprono_l_agguato_e_la_scoperta_resta] : XCTAssertNil failed: "[Motore.Cella(riga: 4, colonna: 4)]"
+Tests/MotoreTest/QuintaEdizioneTest.swift:215: error: -[MotoreTest.QuintaEdizioneTest test_gli_esploratori_scoprono_l_agguato_e_la_scoperta_resta] : XCTAssertNil failed: "[Motore.Cella(riga: 4, colonna: 4)]"
 Tests/MotoreTest/QuintaEdizioneTest.swift:140: error: -[MotoreTest.QuintaEdizioneTest test_la_formazione_avversaria_che_si_nasconde_e_quella_che_ricompare_si_dicono] : XCTAssertEqual failed: ("avvistato(turni: 2)") is not equal to ("confermato")
 
-Executed 41 tests, with 0 failures (0 unexpected) in 6.065 (6.068) seconds
+Executed 8 tests, with 4 failures (0 unexpected) in 0.216 (0.218) seconds
