@@ -48,7 +48,7 @@ Uso:
                             [assedio=assalta|blocca] [riprendi=si|no] [comincia=primavera|inverno]
 `rinforza=si`, `costruisce=si`, `assedio=blocca` (incarico 42): chi resta fermo rinforza la postazione; alla prima schermata
 dell'inverno si ordina una fortezza sul primo territorio che la scelta offre; davanti a una fortezza che ha la guarnigione
-si aspetta la sortita invece di assaltarla. `riprendi=si` riprende il regno salvato, messo nel simulatore da
+si aspetta la sortita invece di assaltarla. `acquisisce_tutte=si` ordina in un inverno tutte quelle dell'elenco che può pagare. `riprendi=si` riprende il regno salvato, messo nel simulatore da
 `TESTER_PREPARA`; `comincia=inverno` non apre fronti nel primo anno giocato.
 `scorte=si`: in primavera, prima di aprire i fronti, compra scorte e derrate dal comando della patria (incarico 40).
 `cambia_difficolta=L`: nel primo inverno cambia la difficoltà del regno al livello L, dal comando della patria.
@@ -101,6 +101,7 @@ RIPRENDI = OPZIONI.get("riprendi", "no") == "si"
 COMINCIA = OPZIONI.get("comincia", "primavera")
 if ASSEDIO not in ("assalta", "blocca") or COMINCIA not in ("primavera", "inverno"):
     sys.exit("tester: assedio vale assalta o blocca, comincia primavera o inverno")
+ACQUISISCE_TUTTE = OPZIONI.get("acquisisce_tutte", "no") == "si"
 ACQUISISCE = [x for x in OPZIONI.get("acquisisce", "").split(",") if x]
 # Con `fino_al_blocco=si` la partita finisce al primo blocco del calendario: serve a riascoltare, in pochi minuti,
 # l'avviso e il blocco di due fronti aperti insieme.
@@ -1555,7 +1556,8 @@ def inverno(anno):
         diario("acquisizione", anno=anno, voce=voce, sentito=sentito(e), dopo=dopo)
         if dopo and "Già ordinat" in dopo:
             CONTI["acquisizioni_ordinate"] += 1
-        break
+        if not ACQUISISCE_TUTTE:
+            break
 
     def ordina_le_leve(tutte):
         """Le leve che la schermata dice di poter ordinare: una per voce, e nell'ultima schermata finché ce n'è.
@@ -1602,6 +1604,15 @@ def inverno(anno):
     # (misurato nell'incarico 36): in quel tempo nessuna pronuncia NUOVA comincia. Con 16 e poi con 30 secondi
     # di quiete l'ascolto si chiudeva prima delle notizie; con più reclute l'annuncio è più lungo ancora.
     e = attiva(etichetta="Prosegui alla primavera", tipo="pulsante", ascolto=240, quiete=75, intere=True)
+    riquadro = next((n for n in etichette() if n.startswith("Comincia la fase ")), None)
+    if riquadro:
+        # Il passaggio di fase (incarico 42): lo si legge tutto, lo si chiude, e si ascolta la primavera che aspettava.
+        cmd({"azione": "schermata", "nome": f"fase-anno-{anno + 1}", "ascolto": 0.2})
+        letto = letta_per_intero()
+        prima = sentito(e)
+        e = attiva(etichetta="Prosegui", tipo="pulsante", ascolto=240, quiete=75, intere=True)
+        diario("passaggio_di_fase", anno=anno + 1, sentito_all_apertura=prima, letto=letto, sentito_dopo=sentito(e))
+        CONTI["passaggi_di_fase"] += 1
     if not any(n.startswith(f"Anno {anno + 1}, primavera") for n in etichette()):
         blocco("la primavera non arriva", anno=anno, errore=e.get("errore"), sentito=sentito(e),
                data=[n for n in voci_nuove() if n.startswith("Anno ")])
