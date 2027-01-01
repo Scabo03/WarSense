@@ -12,7 +12,9 @@ IL SECONDO REGNO. Presa la capitale, con l'inverno confini col regno di Moldar: 
 
 LA FASE ANTICA. Quando hai tutte e cinque le acquisizioni del regno comincia un'epoca nuova, e un riquadro te lo dice. Ci sono cinque acquisizioni in più; due ti danno reparti che non c'erano, i tiratori e le macchine da tiro.
 
-I FERITI. Meno di sei feriti non rifanno più un gruppo da soli: entrano in un'altra formazione.
+I GRUPPI TROPPO PICCOLI. Meno di sei feriti entrano in un'altra formazione, se ne torna una. E un gruppo che non basta a formare uno sciame non si può più mandare al fronte: prima perdeva la battaglia al primo turno.
+
+CHI TI ATTACCA E NON COMBATTE. Se un esercito avversario resta venticinque giornate su un tuo territorio senza una battaglia, il suo governo lo richiama, e il territorio resta tuo.
 
 LE CAMPAGNE. I territori stanno sotto il nome del loro regno.
 

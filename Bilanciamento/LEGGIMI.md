@@ -8,7 +8,7 @@ Qui sta la base del bilanciamento del gioco (incarico 36): i giocatori simulati,
 python3 scripts/bilanciamento.py confronta
 ```
 
-Compila lo strumento, fa correre il piano sul codice com'è adesso, e scrive che cosa è cambiato rispetto alla linea di base: `Bilanciamento/ultima-corsa/confronto.md` (e `confronto.json`), accanto alle metriche e al rapporto della corsa. Dura circa cinque minuti su sei processori (14 100 corse, 120 899 anni di gioco, dall'incarico 38: una corsa finisce quando il regno avversario è vinto). `WARSENSE_PROCESSORI=n` limita i processori che la corsa usa, per non togliere la macchina alle altre sessioni. Un incarico che tocca regole o valori riporta nel resoconto quel confronto; se il cambiamento è voluto, fa della corsa la linea di base nuova con `base` e lo dichiara.
+Compila lo strumento, fa correre il piano sul codice com'è adesso, e scrive che cosa è cambiato rispetto alla linea di base: `Bilanciamento/ultima-corsa/confronto.md` (e `confronto.json`), accanto alle metriche e al rapporto della corsa. Dura circa quindici minuti dall'incarico 42 (erano cinque), coi mille semi del tronco su sei processori (14 100 corse, 120 899 anni di gioco, dall'incarico 38: una corsa finisce quando il regno avversario è vinto). `WARSENSE_PROCESSORI=n` limita i processori che la corsa usa, per non togliere la macchina alle altre sessioni. Un incarico che tocca regole o valori riporta nel resoconto quel confronto; se il cambiamento è voluto, fa della corsa la linea di base nuova con `base` e lo dichiara.
 
 ## Gli altri comandi
 
