@@ -1,0 +1,6 @@
+== 1/2 Sessioni complete di CAMPAGNA per l'interfaccia (144) ==
+  campagna per l'interfaccia (144): VERDE (durata prova 2536.9s)
+== 2/2 Sessioni complete HEADLESS: campagna e 32 di BATTAGLIA (Motore) ==
+  headless (campagna + 32 battaglia): VERDE
+  esito scritto in esiti-sessioni-complete/esito.json: successo
+== Corsa separata: SUCCESSO ==
