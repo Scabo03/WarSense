@@ -2,7 +2,7 @@
 
 Documento 05 di 05 — versione 1.19
 
-Novità della versione 1.19 (2027-01-01, incarico 43). Le istruzioni nella coda degli annunci (nuovo 11.6.3), la terza edizione delle regole del regno (6.3.2), i dati grezzi a colonne e letti a flusso (12.13.5).
+Novità della versione 1.19 (2027-01-01, incarico 43). Le istruzioni nella coda degli annunci (nuovo 11.6.3), la fine stimata di chi esce sopra un altro annuncio (nuovo 11.6.4), la terza edizione delle regole del regno (6.3.2), i dati grezzi a colonne e letti a flusso (12.13.5).
 
 Novità della versione 1.18 (2027-01-01, incarico 42). La sesta edizione delle regole di campagna (nuovo 3.3.8) e l'edizione delle regole del REGNO, che il giornale porta (nuovo 6.3.1).
 
@@ -363,6 +363,8 @@ Novità della versione 1.1, in conseguenza del limite dei bersagli simultanei di
 11.6.2 La coda che non resta ferma (versione 1.17; 02 §2.7.3; RDA-247). `PuntoSegnali` osserva `UIAccessibility.elementFocusedNotification` e lo dice alla coda (`CodaAnnunci.fuocoArrivato(dopo:chiestoDalGioco:)`); se l'annuncio in corso è di quelli che la lettura taglia, dopo `notificaDelTaglio` chiede `maiConcluso(turno:)`, che lo mette fra gli interrotti e fa uscire il seguente. La stessa funzione è la rete di sicurezza, dopo `attesaMassima(_:)`.
 
 11.6.3 Le istruzioni, e ciò che si lascia (versione 1.19; 02 §2.7.4; RDA-260). Un annuncio accodato con `istruzione` è revocabile: `CodaAnnunci.istruzioneCompiuta()` toglie quelli che attendono e interrompe quello in corso, che finisce fra gli interrotti come chi è superato da un esito. Le due schermate lo chiamano da un solo punto, il cambio della designazione (`didSet`), sicché vale per l'ordine dato, per la rinuncia e per la fine del turno. `lasciaIndietro()` svuota l'attesa quando si apre una battaglia e quando se ne esce.
+
+11.6.4 La fine stimata (versione 1.19; 02 §2.7.5; RDA-265). `CodaAnnunci` tiene gli ultimi `annunciDelRitmo` rapporti fra durata e caratteri degli annunci conclusi con successo, non sovrapposti e lunghi almeno `lunghezzaDelRitmo`. All'atto della consegna un annuncio è `sovrapposto` se di quello prima la conclusione non è arrivata. `attesaDellaFine()`, che `PuntoSegnali` usa per il controllo di 11.6.2, dà allora la durata stimata col ritmo più lento, più `margine`; negli altri casi, e finché il ritmo non si conosce, `attesaMassima(_:)`.
 
 ---
 

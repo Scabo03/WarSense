@@ -1,0 +1,17 @@
+build 43, com'era al commit a2c91a8 — iphone-2-la-patria-attaccata
+  comando 2101: 4.1 s dopo «Volpe marcia verso riga 5, casella 3, 1 giorno al termine», poi più nulla in questo ascolto
+iphone-2-la-patria-attaccata: 53 ascolti lunghi con un ordine, 1 silenzi di almeno 2.5 s
+iphone-2-la-patria-attaccata: ascolti di fine giornata 39, con la chiusura sentita 37, dopo 4.1 s di mediana e 24.7 al più
+build 43, com'era al commit a2c91a8 — ipad-2-il-regno-lontano
+  comando 1045: 3.9 s dopo «Lince marcia verso riga 9, casella 8, 1 giorno al termine», poi più nulla in questo ascolto
+ipad-2-il-regno-lontano: 42 ascolti lunghi con un ordine, 1 silenzi di almeno 2.5 s
+ipad-2-il-regno-lontano: ascolti di fine giornata 25, con la chiusura sentita 1, dopo 9.9 s di mediana e 9.9 al più
+build 42 — iphone-2-assedio-della-selva
+iphone-2-assedio-della-selva: 67 ascolti lunghi con un ordine, 0 silenzi di almeno 2.5 s
+iphone-2-assedio-della-selva: ascolti di fine giornata 51, con la chiusura sentita 48, dopo 13.4 s di mediana e 28.9 al più
+build 42 — ipad-2-il-secondo-regno-riascoltato
+ipad-2-il-secondo-regno-riascoltato: 82 ascolti lunghi con un ordine, 0 silenzi di almeno 2.5 s
+ipad-2-il-secondo-regno-riascoltato: ascolti di fine giornata 85, con la chiusura sentita 85, dopo 8.2 s di mediana e 33.4 al più
+build 42 — ipad-2-il-secondo-regno-e-la-fase-antica
+ipad-2-il-secondo-regno-e-la-fase-antica: 172 ascolti lunghi con un ordine, 0 silenzi di almeno 2.5 s
+ipad-2-il-secondo-regno-e-la-fase-antica: ascolti di fine giornata 178, con la chiusura sentita 177, dopo 8.8 s di mediana e 18.6 al più

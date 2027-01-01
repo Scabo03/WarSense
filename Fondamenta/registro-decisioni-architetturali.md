@@ -2518,3 +2518,13 @@ Due acquisizioni danno una leva: sei tiratori, che colpiscono a sei celle finch�
 
 I valori salgono alla 0.26.0, con la 0.25.0 fra le compatibili: cambiano regole che incidono su una partita in corso. Gli schemi restano 2, 9 e 5, e i testi 0.1.1. L'edizione delle regole di campagna resta la sesta. Quella del regno passa alla terza, e un regno nato prima vi passa dal primo comando: chi aveva già vinto i due regni con la build 42 avrebbe trovato Vereth in un inverno già giocato. `SalvataggiBuild42Test` lo prova su due salvataggi scritti dal codice di allora (commit `6078f4b`).
 
+### RDA-265 — Di chi esce sopra un altro annuncio si stima la fine (incide sui segnali; 02 §2.7.5; 05 §11.6.4; RDA-240, RDA-247, RDA-260; incarico 43)
+
+**Il problema.** Nella partita del regno lontano, sull'iPad, 24 chiusure di giornata su 45 non si sono sentite; negli ascolti di fine giornata la chiusura c'è una volta su 25, e nelle due partite sull'iPad della build 42 262 volte su 263 (`tester/silenzi.txt`). La copia strumentata dell'app ne mostra il motivo: di un annuncio consegnato mentre VoiceOver ne dice un altro il sistema notifica, due centesimi dopo, la conclusione dell'interrotto, e la sua soltanto quando il fuoco si muove o arriva un altro annuncio. La coda aspettava l'attesa massima di RDA-247: diciannove secondi per la conferma di una marcia, otto per «non adiacente». Il difetto c'era già; RDA-260, che fa uscire la conferma sopra l'istruzione, lo ha reso di ogni giornata.
+
+**La scelta.** La coda impara quanti secondi a carattere dura la voce, dagli ultimi annunci arrivati in fondo, e di chi è uscito sopra un altro dà la fine per avvenuta un secondo dopo quella stimata. Vale il ritmo più lento fra gli ultimi, perché a sbagliare per difetto si taglierebbe una frase. La durata di chi è uscito sopra un altro non insegna nulla: la sua conclusione arriva quando capita.
+
+**Provato e scartato.** Far tacere l'interrotto con un testo vuoto, e consegnare il nuovo un istante dopo: per VoiceOver anche il testo vuoto resta in corso finché non ne arriva un altro, e si è da capo (`annunci/via-scartata-silenzio/`). Abbassare l'attesa massima per tutti: taglierebbe chi ascolta a voce lenta.
+
+**La misura** (copia strumentata, un gruppo solo, ogni ordine chiude la giornata; `annunci/prima/`, `annunci/dopo/`). Con la marcia, sull'iPhone: prima la chiusura si sente dopo il proprio ordine una volta su 14, e le altre col gesto seguente o non nell'ascolto; dopo, 24 su 24, a 9,3 secondi, che sono la conferma, l'arrivo e la chiusura detti in fila. Col gruppo fermo, sull'iPad: da 8,5 secondi a 3,9. Nessuna frase tagliata: le chiusure che VoiceOver dà per «non riuscite» hanno avuto 4,1 secondi, e la frase ne dura al più 3,1.
+

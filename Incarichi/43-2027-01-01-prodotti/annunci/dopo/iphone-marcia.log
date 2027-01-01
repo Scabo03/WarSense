@@ -1,0 +1,320 @@
+1798833186.49 AVVIO VoiceOver=false
+1798833186.59 ATTIVA
+1798833187.88 VOICEOVER cambia
+1798833191.19 FUOCO «WarSense»
+1798833193.49 FUOCO CHIESTO «Con quale difficoltà?» finestra=true y=334-354
+1798833194.26 FUOCO «Con quale difficoltà?»
+1798833197.33 FUOCO CHIESTO «Patria» finestra=true y=84-124
+1798833198.10 FUOCO «Patria»
+1798833202.20 FUOCO CHIESTO «Campagne» finestra=true y=84-124
+1798833202.98 FUOCO «Campagne»
+1798833207.99 FUOCO CHIESTO «Contro quale territorio?» finestra=true y=334-354
+1798833208.75 FUOCO «Contro quale territorio?»
+1798833211.27 PUBBLICA alta (27) «Aperto il fronte dell'istmo»
+1798833211.80 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833212.57 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833213.22 CONCLUSO riuscito=true «Aperto il fronte dell'istmo»
+1798833213.22 PUBBLICA alta (83) «Mappa Istmo, 6 righe per 6 caselle. Il tuo quartier generale è in riga 6, casella 3»
+1798833218.95 CONCLUSO riuscito=true «Mappa Istmo, 6 righe per 6 caselle. Il tuo quartier generale è in riga 6, casella 3»
+1798833218.95 PUBBLICA alta (144) «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Il solo gruppo non ha ancora agito. Comanda l'avversario Velko, ufficiale prudente»
+1798833225.01 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=211-231
+1798833225.77 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833227.25 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833228.02 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833229.21 CONCLUSO riuscito=true «Anno 1, primavera, mancano 89 giornate all'inverno. Giorno 1. Il solo gruppo non ha ancora agito. Comanda l'avversario Velko, ufficiale prudente»
+1798833229.21 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833229.47 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833229.51 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833234.69 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833234.69 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833238.55 PUBBLICA ordinaria (39) «Giornata conclusa: comincia il giorno 2»
+1798833238.55 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833241.31 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 2»
+1798833245.26 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=211-231
+1798833246.02 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833247.59 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833247.59 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833248.36 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833249.82 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833249.85 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833255.05 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833255.06 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833258.92 PUBBLICA ordinaria (39) «Giornata conclusa: comincia il giorno 3»
+1798833258.92 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833261.67 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 3»
+1798833265.67 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=211-231
+1798833266.43 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833267.98 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833267.98 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833268.75 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833270.22 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833270.25 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833275.45 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833275.46 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833279.32 PUBBLICA ordinaria (39) «Giornata conclusa: comincia il giorno 4»
+1798833279.32 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833282.41 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 4»
+1798833286.17 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=211-231
+1798833286.94 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833288.39 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833288.39 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833289.16 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833290.61 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833290.64 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833295.83 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833295.83 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833299.69 PUBBLICA ordinaria (39) «Giornata conclusa: comincia il giorno 5»
+1798833299.69 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833302.76 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 5»
+1798833302.76 PUBBLICA ordinaria (94) «Comincia a piovere: chi si mette in marcia fuori dalle strade battute impiega un giorno in più»
+1798833306.48 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=178-198
+1798833306.49 CONCLUSO riuscito=true «Comincia a piovere: chi si mette in marcia fuori dalle strade battute impiega un giorno in più»
+1798833307.25 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833308.72 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833308.72 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833309.48 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833310.93 PUBBLICA ordinaria (57) «Corvo marcia verso riga 5, casella 3, 1 giorno al termine»
+1798833310.95 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833316.17 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 5, casella 3»
+1798833316.17 CONCLUSO riuscito=false «Corvo marcia verso riga 5, casella 3, 1 giorno al termine»
+1798833320.02 PUBBLICA ordinaria (39) «Giornata conclusa: comincia il giorno 6»
+1798833320.02 CONCLUSO riuscito=false «Corvo è arrivato in riga 5, casella 3»
+1798833322.88 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 6»
+1798833322.88 PUBBLICA ordinaria (20) «Ha smesso di piovere»
+1798833324.22 CONCLUSO riuscito=true «Ha smesso di piovere»
+1798833326.77 FUOCO CHIESTO «Azioni per Corvo in riga 5, casella 3» finestra=true y=211-231
+1798833327.54 FUOCO «Azioni per Corvo in riga 5, casella 3»
+1798833328.98 FUOCO CHIESTO «riga 5, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=336-396
+1798833328.98 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833329.74 FUOCO «riga 5, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833331.27 PUBBLICA ordinaria (57) «Corvo marcia verso riga 5, casella 2, 1 giorno al termine»
+1798833331.30 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833336.51 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 5, casella 2»
+1798833336.51 CONCLUSO riuscito=false «Corvo marcia verso riga 5, casella 2, 1 giorno al termine»
+1798833340.36 PUBBLICA ordinaria (39) «Giornata conclusa: comincia il giorno 7»
+1798833340.36 CONCLUSO riuscito=false «Corvo è arrivato in riga 5, casella 2»
+1798833343.41 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 7»
+1798833347.11 FUOCO CHIESTO «Azioni per Corvo in riga 5, casella 2» finestra=true y=178-198
+1798833347.88 FUOCO «Azioni per Corvo in riga 5, casella 2»
+1798833349.35 FUOCO CHIESTO «riga 5, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=336-396
+1798833349.35 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833350.12 FUOCO «riga 5, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833351.52 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833351.55 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833356.75 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833356.75 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833360.61 PUBBLICA ordinaria (39) «Giornata conclusa: comincia il giorno 8»
+1798833360.62 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833363.51 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 8»
+1798833367.72 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=211-231
+1798833368.49 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833369.92 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833369.93 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833370.70 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833372.23 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833372.27 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833377.47 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833377.47 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833381.33 PUBBLICA ordinaria (39) «Giornata conclusa: comincia il giorno 9»
+1798833381.33 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833384.19 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 9»
+1798833388.12 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=211-231
+1798833388.89 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833390.32 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833390.32 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833391.10 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833392.52 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833392.56 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833397.76 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833397.76 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833401.62 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 10»
+1798833401.62 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833404.64 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 10»
+1798833408.40 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=211-231
+1798833409.17 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833410.60 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833410.60 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833411.37 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833412.79 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833412.82 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833418.03 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833418.03 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833421.89 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 11»
+1798833421.89 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833424.92 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 11»
+1798833428.75 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=211-231
+1798833429.52 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833430.96 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833430.96 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833431.74 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833433.28 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833433.31 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833438.51 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833438.51 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833442.37 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 12»
+1798833442.38 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833445.45 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 12»
+1798833449.11 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=211-231
+1798833449.87 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833451.52 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833451.52 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833452.30 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833453.75 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833453.78 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833458.98 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833458.98 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833462.83 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 13»
+1798833462.83 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833465.95 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 13»
+1798833469.70 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=211-231
+1798833470.46 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833471.90 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833471.90 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833472.68 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833474.11 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833474.15 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833479.35 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833479.35 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833483.21 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 14»
+1798833483.21 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833486.54 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 14»
+1798833489.99 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=211-231
+1798833490.76 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833492.22 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833492.22 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833493.00 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833494.53 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833494.57 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833499.76 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833499.76 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833503.62 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 15»
+1798833503.62 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833506.82 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 15»
+1798833510.42 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=211-231
+1798833511.19 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833512.65 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833512.65 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833513.42 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833514.94 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833514.98 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833520.17 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833520.17 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833524.02 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 16»
+1798833524.02 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833527.11 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 16»
+1798833527.11 PUBBLICA ordinaria (94) «Comincia a piovere: chi si mette in marcia fuori dalle strade battute impiega un giorno in più»
+1798833530.85 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=178-198
+1798833530.85 CONCLUSO riuscito=true «Comincia a piovere: chi si mette in marcia fuori dalle strade battute impiega un giorno in più»
+1798833531.61 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833533.06 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833533.06 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833533.84 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833535.28 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833535.31 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833540.52 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833540.52 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833544.37 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 17»
+1798833544.37 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833547.69 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 17»
+1798833547.69 PUBBLICA ordinaria (20) «Ha smesso di piovere»
+1798833549.02 CONCLUSO riuscito=true «Ha smesso di piovere»
+1798833551.14 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=211-231
+1798833551.90 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833553.36 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833553.36 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833554.14 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833555.58 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833555.61 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833560.81 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833560.81 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833564.65 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 18»
+1798833564.65 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833567.80 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 18»
+1798833571.49 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=211-231
+1798833572.26 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833573.74 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833573.74 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833574.52 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833575.94 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833575.98 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833581.17 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833581.18 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833585.03 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 19»
+1798833585.03 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833588.22 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 19»
+1798833591.80 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=211-231
+1798833592.57 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833594.03 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833594.04 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833594.81 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833596.28 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833596.31 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833601.51 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833601.51 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833605.36 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 20»
+1798833605.36 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833608.32 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 20»
+1798833612.20 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=211-231
+1798833612.97 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833614.46 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833614.46 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833615.23 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833616.69 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833616.73 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833621.94 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833621.94 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833625.79 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 21»
+1798833625.80 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833628.82 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 21»
+1798833628.82 PUBBLICA ordinaria (94) «Comincia a piovere: chi si mette in marcia fuori dalle strade battute impiega un giorno in più»
+1798833632.59 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=178-198
+1798833632.59 CONCLUSO riuscito=true «Comincia a piovere: chi si mette in marcia fuori dalle strade battute impiega un giorno in più»
+1798833633.35 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833634.81 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833634.81 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833635.58 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833637.17 PUBBLICA ordinaria (57) «Corvo marcia verso riga 5, casella 3, 1 giorno al termine»
+1798833637.21 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833642.39 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 5, casella 3»
+1798833642.39 CONCLUSO riuscito=false «Corvo marcia verso riga 5, casella 3, 1 giorno al termine»
+1798833646.24 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 22»
+1798833646.24 CONCLUSO riuscito=false «Corvo è arrivato in riga 5, casella 3»
+1798833649.26 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 22»
+1798833652.99 FUOCO CHIESTO «Azioni per Corvo in riga 5, casella 3» finestra=true y=178-198
+1798833653.75 FUOCO «Azioni per Corvo in riga 5, casella 3»
+1798833655.24 FUOCO CHIESTO «riga 5, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=336-396
+1798833655.24 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833656.02 FUOCO «riga 5, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833657.49 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833657.53 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833662.73 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833662.74 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833666.59 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 23»
+1798833666.59 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833669.63 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 23»
+1798833669.63 PUBBLICA ordinaria (20) «Ha smesso di piovere»
+1798833670.95 CONCLUSO riuscito=true «Ha smesso di piovere»
+1798833673.46 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 3» finestra=true y=211-231
+1798833674.22 FUOCO «Azioni per Corvo in riga 6, casella 3»
+1798833675.70 FUOCO CHIESTO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833675.70 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833676.47 FUOCO «riga 6, casella 3, tuo Corvo, in attesa, composta da 18 atom»
+1798833677.94 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833677.98 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833683.15 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 2»
+1798833683.16 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 2, 1 giorno al termine»
+1798833686.96 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 24»
+1798833686.96 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 2»
+1798833690.31 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 24»
+1798833693.66 FUOCO CHIESTO «Azioni per Corvo in riga 6, casella 2» finestra=true y=211-231
+1798833694.42 FUOCO «Azioni per Corvo in riga 6, casella 2»
+1798833695.89 FUOCO CHIESTO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom» finestra=false y=400-460
+1798833695.89 PUBBLICA alta (163) «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833696.67 FUOCO «riga 6, casella 2, tuo Corvo, in attesa, composta da 18 atom»
+1798833698.13 PUBBLICA ordinaria (57) «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833698.16 CONCLUSO riuscito=false «Scegli la casella di destinazione e attivala per dare l'ordine di marcia. Il gruppo resterà fermo fino all'arrivo e non potrà sfilarsi senza perdere i giorni spesi»
+1798833703.37 PUBBLICA ordinaria (37) «Corvo è arrivato in riga 6, casella 3»
+1798833703.37 CONCLUSO riuscito=false «Corvo marcia verso riga 6, casella 3, 1 giorno al termine»
+1798833707.19 PUBBLICA ordinaria (40) «Giornata conclusa: comincia il giorno 25»
+1798833707.19 CONCLUSO riuscito=false «Corvo è arrivato in riga 6, casella 3»
+1798833710.53 CONCLUSO riuscito=true «Giornata conclusa: comincia il giorno 25»

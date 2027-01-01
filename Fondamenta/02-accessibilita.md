@@ -2,7 +2,7 @@
 
 Documento 02 di 05 — versione 2.21
 
-Novità della versione 2.21 (2027-01-01, incarico 43). Ciò che non serve più non si dice: l'istruzione eseguita esce dalla coda, e chi apre o lascia una battaglia si lascia dietro ciò che non è ancora stato detto (nuovo 2.7.4). L'attacco alla patria, il regno lontano, la partita compiuta (nuovo 6.5.14).
+Novità della versione 2.21 (2027-01-01, incarico 43). Ciò che non serve più non si dice: l'istruzione eseguita esce dalla coda, e chi apre o lascia una battaglia si lascia dietro ciò che non è ancora stato detto (nuovo 2.7.4). L'annuncio uscito sopra un altro, di cui non si sa la fine (nuovo 2.7.5). L'attacco alla patria, il regno lontano, la partita compiuta (nuovo 6.5.14).
 
 Novità della versione 2.20 (2027-01-01, incarico 42). La fortezza, il blocco e la sortita, la postazione rinforzata, il campo di battaglia, il regno che confina: dove si dicono e con quali parole (nuovo 6.5.12). Il riquadro del passaggio di fase (nuovo 6.5.13). La schermata delle campagne è articolata per regno (nuovo 6.5.4.10; chiude S36e). Il rotore dei quartieri generali comprende le fortezze (nuovo 6.5.12.2).
 
@@ -87,6 +87,8 @@ I requisiti sono numerati. I punti contrassegnati come proposta sono suggeriment
 2.7.3 L'annuncio di cui non si sa la fine (versione 2.19; RDA-247). Quando la lettura di un elemento taglia un annuncio, VoiceOver a volte ne notifica la conclusione soltanto all'annuncio seguente. La coda non lo aspetta: un secondo dopo che il fuoco è arrivato dà quell'annuncio per finito e va avanti. L'annuncio che accompagna uno spostamento del fuoco chiesto dal gioco esce a priorità alta, e lo taglia soltanto un gesto di chi gioca. Se di un annuncio non si sa nulla per molto più di quanto dura alla voce più lenta, la coda va avanti comunque: nessun annuncio la ferma.
 
 2.7.4 Ciò che non serve più non si dice (versione 2.21; RDA-260). Chi dà gli ordini più in fretta della voce se la trova indietro: in una partita col tester la chiusura della giornata arrivava dopo più di quaranta secondi, dietro tre istruzioni già eseguite, e una volta dietro dodici fatti di una battaglia finita. Un'istruzione — «Scegli la casella di destinazione…» — esce dalla coda quando chi gioca l'ha eseguita o vi ha rinunciato, e se la voce la sta dicendo cede il posto alla conferma dell'ordine. Chi apre una battaglia, o la lascia, si lascia dietro ciò che la coda non ha ancora detto dell'altra schermata. I fatti restano nel registro. Le conferme degli ordini e gli arrivi si dicono tutti.
+
+2.7.5 L'annuncio che ne supera un altro (versione 2.21; RDA-265). Di un annuncio uscito mentre la voce ne dice ancora un altro — la conferma di un ordine sopra l'istruzione, lo stato chiesto col tocco magico — VoiceOver spesso non dice quando ha finito. La coda impara il ritmo della voce di chi gioca dagli annunci arrivati in fondo, e di quelli stima la fine: un secondo dopo va avanti. Vale a ogni velocità della voce, perché il ritmo è quello che si è appena sentito.
 
 2.8 L'ordine di lettura è definito esplicitamente dal gioco, elemento per elemento, e mai lasciato dedurre al sistema dalla disposizione sullo schermo. Con righe sfalsate l'ordinamento automatico produce percorsi imprevedibili. L'ordine stabilito è: le celle della griglia da ovest a est e dall'alto in basso, poi il deck, poi i comandi di annullamento e di azzeramento.
 
