@@ -1,0 +1,1 @@
+2027-01-01 01:50:23 tester «pianura-lunga-e-un-altro-fronte-difficile» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «anni=2 primo_fronte=pianura_lunga modo=senza_guardia secondo_fronte=insieme forza=si acquisisce=Ferro come materiale ordinario,Cavalleria montata difficolta=difficile»: avvio 25 s, partita 9526 s, chiusura 30 s (date +%s); VoiceOver spento: sì
