@@ -1,6 +1,6 @@
 # Incarico 41 — resoconto
 
-La fine del cantiere 3 e la prima parte del 4. @@BUILD@@ Ramo `incarico-41`, fuso su `principale`. Sessione dal 31 dicembre 2026, 17:49, @@FINE@@, eseguita da Claude Opus 5.6.
+La fine del cantiere 3 e la prima parte del 4. LA BUILD 41 È USCITA: treno 1.1.0, dal commit `a8cbc61` (codice al `a3f4e62`), valida su App Store Connect e in prova nel gruppo interno. Ramo `incarico-41`, fuso su `principale`. Sessione dal 31 dicembre 2026, 17:49, alle 04:05 circa del 1° gennaio 2027, senza interruzioni, eseguita da Claude Opus 5.6.
 
 Il cantiere 3 è chiuso: le decisioni sulla stessa situazione, il meteo, la marcia forzata, e il traguardo delle sconfitte di chi gioca male (45,0 %, fascia fino a 50; era 55,3). Del cantiere 4 ci sono le cinque acquisizioni della fase arcaica, per le due parti. I due annunci che non si sentivano erano del gioco. L'ordine di ripresa è in `Fondamenta/progetto-d-insieme.md` §11.
 
@@ -27,7 +27,7 @@ Tutto come l'incarico dichiara: `principale` e `origin/principale` a `a02a0e7`, 
 - `cda2ad0` — il pilota non più sordo: `Applicazione/Esplorazione/SessioneInterattivaTest.swift`; le note riviste.
 - `a3f4e62` — chi è in agguato vi resta (RDA-248): `Codice/Sources/Motore/StrategaDiFronte.swift`, `QuintaEdizioneTest.swift`.
 - `774db0e` — le partite C e D; il commit seguente, la linea di base che vale, presa su di esso.
-- Gli altri commit: prodotti, attese di prove, documenti@@ALTRI@@.
+- Gli altri commit: prodotti, attese di prove, documenti (`098affe`, `12692d9`, `f181c88`, `a8cbc61`).
 
 ## 3. Che cosa è successo durante l'esecuzione
 
@@ -94,7 +94,9 @@ Partite di due anni attraverso il pilota (istanze 2; `scripts/sessione-da-tester
 
 ## 5. Lo stato su App Store Connect
 
-@@ASC@@
+`./scripts/carica-testflight.sh` da `principale` a `a8cbc61`, al primo colpo: «massimo: 40 -> nuovo: 41»; note, registro e sessioni complete freschi; il collaudo completo rifatto dallo script e verde (sul simulatore 208 prove eseguite, 208 passate: `scripts/conta-prove.sh`); archivio, esportazione firmata coi certificati esistenti, `UPLOAD SUCCEEDED with no errors`. Uscita ridotta in `Incarichi/41-2026-12-31-prodotti/collaudo/caricamento-e-collaudo-completo.txt`. Prima, le sessioni complete (`scripts/esegui-sessioni-complete.sh`): verdi al `12692d9` e, dopo RDA-248, di nuovo al `f181c88`.
+
+Verifica dall'esterno, dopo (`scripts/asc_api.py`): build 41 `VALID`, non scaduta, caricata il 2026-12-31T19:01:23-08:00, treno 1.1.0, il più alto dei tre; nota in italiano di 3 053 caratteri; gruppo «WarLab» interno con accesso a tutte le build; stato interno `IN_BETA_TESTING`. `scripts/controlla-build.py`: «registro e App Store Connect concordano: 41 build, la più alta è la 41». L'integrazione continua sul commit finale non l'ho aspettata.
 
 ## 6. Versioni
 
@@ -120,4 +122,4 @@ Traguardi: 42 letti, 35 raggiunti, 7 da raggiungere, 0 rifiuti (`scripts/bilanci
 
 **Chiesto e non fatto.** L'autonomia per volume, che la sezione 11 elencava ancora fra le voci del cantiere 3, passa al 9 (S39b). Del cantiere 4 restano la fase antica, il passaggio, gli archetipi e le macchine (S39c). I sette traguardi mancanti, con chi li ha in carico, sono in §11.
 
-@@TEMPI@@
+**I tempi.** Linea di base: tre corse, 844, 644 e 368 s. Collaudo completo: quattro giri verdi da 9 a 17 minuti, compreso quello del caricamento, e uno rifiutato. Sessioni complete: due corse, circa 25 minuti l'una. Tester: A 7 396 s, B 6 956, C 9 526, D 13 320, E 1 075, due alla volta (`tempi.txt` di ciascuna); le partite strumentate e la prova del pilota, altre cinque brevi. Le prove di valori: 37, da 25 s a tre minuti. Caricamento: dalle 03:46 alle 04:02, collaudo compreso.
