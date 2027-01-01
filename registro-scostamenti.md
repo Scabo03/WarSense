@@ -695,9 +695,11 @@ Lo stato del cantiere 3 è in `Fondamenta/progetto-d-insieme.md` (P) §11; le de
 
 ## S41 — Il regno lontano, l'attacco alla patria, la partita compiuta: ciò che resta (incarico 43)
 
-**S41a — L'attacco alla patria può passare senza una battaglia.** Nella partita B del tester Fedrak marcia sulla patria, non osa contro quattro gruppi fermi, e dopo venticinque giornate il suo governo lo richiama (RDA-259): chi ascolta chiude ventiquattro giornate in cui non succede nulla. Nella partita A, contro tre gruppi e poi contro uno, Karsa combatte tutte e due le volte. Quante difese della patria passino così non è ancora misurato.
+**S41a — L'attacco alla patria può passare senza una battaglia.** Nella partita B del tester Fedrak marcia sulla patria, non osa contro quattro gruppi fermi, e dopo venticinque giornate il suo governo lo richiama (RDA-259): chi ascolta chiude ventiquattro giornate in cui non succede nulla. Nella partita A, contro tre gruppi e poi contro uno, Karsa combatte tutte e due le volte. È raro: nelle partite intere a livello medio due difese su 139 del manovriero, tre su 565 del principiante, nessuna su 120 del metodico (linea di base, bivio `partita_lunga`).
 
 **S41b — A partita compiuta non c'è più nulla da conquistare.** Il riquadro lo dice, e il regno si governa: leve, lavori, primavere. Nessuno attacca più, e non arrivano notizie (partita D).
 
 **S41c — Nel tester la stessa partita non dà due volte lo stesso diario.** I comandi e le frasi raccolte sono uguali, ma da una a sette righe su trentasei mettono una frase nella riga accanto: il pilota campiona la voce ogni quarto di secondo circa. Misurato su cinque partite uguali (`Incarichi/43-2027-01-01-prodotti/muto/confronto-partita-d.txt`). Chi confronta due diari guarda le azioni, l'insieme delle frasi e le chiusure, non l'uguaglianza delle righe.
+
+**S41d — Chi esce a cercare il campo avversario perde la casa.** A livello facile, nelle partite intere, il metodico perde la patria 82 volte su 124 con più del doppio degli uomini (mediana 162 contro 66): assalta il quartier generale avversario un gruppo per volta, perde, e il suo resta scoperto. Chi tiene i gruppi fermi la salva 75 volte su 112. A livello medio il metodico la perde dieci volte su 120. È una debolezza del profilo che simula chi gioca bene, e forse un'indicazione per chi gioca: non è misurato se un giocatore ci caschi. Cantiere 9, con l'assalto al quartier generale.
 

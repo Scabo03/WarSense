@@ -2520,15 +2520,15 @@ I valori salgono alla 0.26.0, con la 0.25.0 fra le compatibili: cambiano regole 
 
 ### RDA-264 — La taratura con la patria e il regno lontano (incide sui valori; 03 §4.9.1.1, §4.19; P §9; incarico 43)
 
-**Sul filo.** Il piano chiedeva di guardare per prime le sconfitte del metodico, al limite di 25 (24,8 e 25,0 secondo i semi). Con l'attacco alla patria scendono a 23,9: il primo regno spende in casa del giocatore, nei primi anni, la riserva con cui contrattaccava altrove.
+**Sul filo.** Il piano chiedeva di guardare per prime le sconfitte del metodico, al limite di 25 (24,8 e 25,0 secondo i semi). Con l'attacco alla patria e i valori qui sotto sono 23,9, sugli stessi mille semi. Quale delle due cose le abbia fatte scendere non è misurato a parte.
 
-**Il presidio della pianura lunga** passa da 18 e 8 atomi a 18 e 4. Con 8 chi difende stando fermo passava senza battaglie il 37,5 per cento degli anni, perché il governo teneva lì gli uomini che ora mandano qualcuno sulla patria; con 4, l'8 per cento.
+**Il presidio della pianura lunga** passa da 18 e 8 atomi a 18 e 4. Con 8 chi difende stando fermo passava senza battaglie il 37,5 per cento degli anni; con 4, l'8 per cento.
 
 **La quota dei feriti** passa da 0,19 a 0,14. Il principiante vince e perde quasi la metà delle campagne, perché l'inverno ne interrompe due su cento: le due fasce, ciascuna al più 50, gli lasciano due punti. A 0,15 vinceva il 50,3 per cento, a 0,14 il 49,5 perdendone il 48,7. A 0,13 il metodico perde il 25,7: non si può scendere.
 
 **La stanchezza** pesa un poco di più: 0,92 e 1,08 al primo grado, 0,76 e 1,24 al secondo. Coi valori di prima il manovriero che forzava ogni marcia vinceva quanto chi non la forzava mai, o un punto di più (70,0 contro 69,2, 1 200 semi): la marcia forzata dev'essere un'emergenza (RDA-244). Ora ne vince 3,4 in meno, e gli altri profili non si muovono. Resta la regola del caricatore: il secondo grado toglie più del doppio del primo.
 
-**Due bivi con più semi.** `scorte` passa da 300 a 1 000 semi e `marcia_forzata` da 200 a 600. Con quelli di prima la linea di base li dava fuori fascia, e la misura lunga ha dato torto al primo: le scorte tolgono al principiante quattro punti di sconfitte, non due e mezzo. Una differenza di due o tre punti non si decide con trecento semi.
+**Tre bivi con più semi.** `scorte` passa da 300 a 1 000, `marcia_forzata` da 200 a 600, `difesa_di_un_territorio` da 100 a 800. Con quelli di prima una linea di base dava le scorte fuori fascia, e quella dopo dava per raggiunto che difendere un territorio paghi. La misura lunga ha dato torto a tutte e due: le scorte tolgono al principiante quattro punti di sconfitte, non due e mezzo; e chi difende con tutto vince il regno 93,1 volte su cento contro 94,4 di chi non difende, sicché quel traguardo resta da raggiungere. Una differenza di due o tre punti non si decide con trecento semi.
 
 **L'ipotesi delle fortezze** (S40, §11): il diretto perdeva per le fortezze avversarie? Sì: senza, vince il regno 80,4 volte su cento contro 46,8. L'aggiratore solo in parte, 74,8 contro 70,0.
 
