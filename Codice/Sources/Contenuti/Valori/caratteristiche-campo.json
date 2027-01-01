@@ -1,4 +1,5 @@
 [
   {"identificatore":"campo_aperto","modificatori":{}},
-  {"identificatore":"terreno_rotto","modificatori":{"coefficiente_costo_movimento":1.3}}
+  {"identificatore":"terreno_rotto","modificatori":{"coefficiente_costo_movimento":1.3},"terreni":["bosco"]},
+  {"identificatore":"guado","modificatori":{"coefficiente_costo_movimento":1.5},"terreni":["acqua"]}
 ]

@@ -101,6 +101,11 @@ public enum CaricatoreValori {
         for f in formatiElenco { formati[f.identificatore] = f }
         var caratteristiche: [IdentificatoreDati: CaratteristicaCampo] = [:]
         for c in caratteristicheElenco { caratteristiche[c.identificatore] = c }
+        // Un terreno dà un campo solo, e il terreno aperto nessuno: è la condizione ordinaria (incarico 42).
+        let dati = caratteristicheElenco.flatMap { $0.terreni ?? [] }
+        guard Set(dati).count == dati.count, !dati.contains(.aperto) else {
+            throw ErroreDati(chiave: "errore.dati.identificatore_duplicato", file: "caratteristiche-campo.json", voce: "terreni")
+        }
         var ufficiali: [IdentificatoreDati: DefinizioneUfficiale] = [:]
         for u in ufficialiElenco { ufficiali[u.identificatore] = u }
         guard !ufficiali.isEmpty else {

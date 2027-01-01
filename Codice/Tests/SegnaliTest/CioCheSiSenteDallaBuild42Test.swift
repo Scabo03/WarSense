@@ -35,6 +35,15 @@ final class CioCheSiSenteDallaBuild42Test: XCTestCase {
                        "L'avversario combatte nella postazione che ha rinforzato: subisce meno danni")
     }
 
+    func test_il_campo_dalla_casella() throws {
+        XCTAssertEqual(testi.frase("battaglia.campo.terreno_rotto").testo, "Si combatte nel bosco: schierarsi e muoversi costa di più, per tutti")
+        XCTAssertEqual(testi.frase("battaglia.campo.guado").testo, "Si combatte nell'acqua: schierarsi e muoversi costa molto di più, per tutti")
+        XCTAssertFalse(testi.esiste("battaglia.campo.campo_aperto", tavola: "Annunci"), "la condizione ordinaria non si dice")
+        for campo in try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica).caratteristiche.keys {
+            XCTAssertTrue(testi.esiste("caratteristica." + campo, tavola: "Vocabolario"), campo)
+        }
+    }
+
     /// Le frasi dell'assedio, di chi attacca e di chi difende (01 §5.14.3, §8 bis).
     func test_la_fortezza_e_il_suo_assedio() {
         let rocca = Cella(riga: 5, colonna: 5)

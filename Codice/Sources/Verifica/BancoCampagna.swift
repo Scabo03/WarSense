@@ -95,7 +95,8 @@ public struct BancoCampagna: Sendable {
     var modelloScontro: PonteCampagnaBattaglia.Modello {
         PonteCampagnaBattaglia.Modello(formato: "cento", caratteristica: "campo_aperto",
             protezione: .antiSaturazione, fase: nil,
-            ufficialeAvversario: motore.valori.ufficiali.keys.sorted().first)
+            ufficialeAvversario: motore.valori.ufficiali.keys.sorted().first,
+            daiTerreni: motore.valori.caratteristicheDaiTerreni)
     }
 
     /// Vero se per un gruppo esiste ALMENO UN comando di campagna valido (incarico 25): presidio,

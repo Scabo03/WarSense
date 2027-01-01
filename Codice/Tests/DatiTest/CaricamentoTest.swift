@@ -69,6 +69,17 @@ final class CaricamentoTest: XCTestCase {
         }
     }
 
+    /// Un terreno dà un campo solo, e il terreno aperto nessuno (incarico 42; RDA-252).
+    func test_due_campi_per_lo_stesso_terreno_sono_respinti() throws {
+        for terreni in ["[\"bosco\"]", "[\"aperto\"]"] {
+            let copia = try copiaDiLavoro()
+            let url = copia.appendingPathComponent("caratteristiche-campo.json")
+            let testo = try String(contentsOf: url, encoding: .utf8).replacingOccurrences(of: "[\"acqua\"]", with: terreni)
+            try testo.write(to: url, atomically: true, encoding: .utf8)
+            XCTAssertThrowsError(try CaricatoreValori.carica(da: copia)) { XCTAssertEqual(($0 as? ErroreDati)?.voce, "terreni") }
+        }
+    }
+
     func test_modifica_locale_produce_versione_derivata() throws {
         let copia = try copiaDiLavoro()
         let url = copia.appendingPathComponent("combattimento.json")

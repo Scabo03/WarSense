@@ -159,4 +159,23 @@ final class PostazioneRinforzataTest: XCTestCase {
         if case .rinforzo = try ordine(Cella(riga: 5, colonna: 5), scava) { XCTFail("da lontano non vi lavora") }
         if case .imboscata = try ordine(accanto, "velko") {} else { XCTFail("Velko si apposta") }
     }
+
+    // MARK: - Il campo dalla casella (01 §5.9.4, §7.4; RDA-252)
+
+    /// Nel bosco si combatte sul terreno rotto, nell'acqua sul guado, all'aperto sul campo del modello; un fronte di prima
+    /// combatte dove combatteva.
+    func test_il_campo_di_battaglia_lo_da_il_terreno_della_casella() throws {
+        let daiTerreni = valori.caratteristicheDaiTerreni
+        XCTAssertEqual(daiTerreni, [.bosco: "terreno_rotto", .acqua: "guado"])
+        let modello = PonteCampagnaBattaglia.Modello(formato: "cento", caratteristica: "campo_aperto", protezione: .antiSaturazione, daiTerreni: daiTerreni)
+        let stato = try guado([gruppo(mio)], [gruppo(suo)]), diPrima = try guado([gruppo(mio)], [gruppo(suo)], edizione: 5)
+        for (casella, attesa) in [(Cella(riga: 3, colonna: 2), "terreno_rotto"), (Cella(riga: 4, colonna: 4), "guado"), (mio, "campo_aperto")] {
+            XCTAssertEqual(PonteCampagnaBattaglia.caratteristica(di: casella, stato: stato, modello: modello), IdentificatoreDati(attesa))
+            XCTAssertEqual(PonteCampagnaBattaglia.caratteristica(di: casella, stato: diPrima, modello: modello), "campo_aperto")
+        }
+        // Costa di più muoversi, e nell'acqua più che nel bosco.
+        let costo = { (c: IdentificatoreDati) in self.valori.caratteristiche[c]?.modificatori[.coefficienteCostoMovimento] ?? .uno }
+        XCTAssertLessThan(costo("campo_aperto"), costo("terreno_rotto"))
+        XCTAssertLessThan(costo("terreno_rotto"), costo("guado"))
+    }
 }

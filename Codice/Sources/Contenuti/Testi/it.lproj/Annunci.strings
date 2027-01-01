@@ -1361,3 +1361,7 @@
 "campagna.apertura_fortezza_avversaria" = ". L'avversario ha una fortezza in riga %1$d, casella %2$d: vanno presi lei e il quartier generale";
 "errore.dati.fortezza_incoerente" = "I valori della fortezza sono incoerenti: serve una guarnigione, un blocco di almeno una giornata, e per ogni fama una sortita dopo almeno due";
 "errore.dati.piazzaforte_incoerente" = "Il sito della fortezza è fuori dal centro della mappa in %@ alla voce %@";
+
+/* Il campo che il terreno della casella dà alla battaglia (01 §5.9.4, §7.4; incarico 42). */
+"battaglia.campo.terreno_rotto" = "Si combatte nel bosco: schierarsi e muoversi costa di più, per tutti";
+"battaglia.campo.guado" = "Si combatte nell'acqua: schierarsi e muoversi costa molto di più, per tutti";

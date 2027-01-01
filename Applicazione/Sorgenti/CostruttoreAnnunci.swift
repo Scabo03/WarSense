@@ -275,6 +275,10 @@ struct CostruttoreAnnunci {
     /// ciascuna parte che combatte senza provviste, la propria per prima; nulla se tutte e due sono rifornite.
     func annunciDellaPrivazione() -> [String] {
         var frasi: [String] = []
+        // Il campo che il terreno della casella ha dato, e che cosa comporta (01 §5.9.4; incarico 42): per primo, perché
+        // vale per tutte e due le parti. Il campo aperto è la condizione ordinaria, e non si dice (02 §8.7.1).
+        let campo = "battaglia.campo." + stato.caratteristica
+        if testi.esiste(campo, tavola: "Annunci") { frasi.append(testi.frase(campo).testo) }
         for (parte, chiave) in [(Parte.giocatore, "battaglia.privazione.propria"),
                                 (Parte.avversario, "battaglia.privazione.avversaria")] {
             let giorni = stato.privazione(di: parte)

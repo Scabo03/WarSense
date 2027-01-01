@@ -44,7 +44,8 @@ struct BancoDelleCorse: Sendable {
         let modello = PonteCampagnaBattaglia.Modello(
             formato: prova.formato, caratteristica: prova.caratteristica,
             protezione: prova.deckGiocatore.first?.protezione ?? .antiSaturazione,
-            fase: prova.fase, ufficialeAvversario: prova.ufficialeAvversario)
+            fase: prova.fase, ufficialeAvversario: prova.ufficialeAvversario,
+            daiTerreni: valori.caratteristicheDaiTerreni)
         campagna = CampagnaASciami(motore: MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna),
                                    valoriCampagna: valoriCampagna, modello: modello)
         modalita = ModalitaASciami(valoriRegno: valoriRegno, valoriCampagna: valoriCampagna, campagnaASciami: campagna)

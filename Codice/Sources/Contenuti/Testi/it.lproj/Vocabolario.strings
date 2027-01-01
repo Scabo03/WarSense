@@ -74,6 +74,7 @@
 "comando.non_valido.battaglia_conclusa" = "battaglia conclusa";
 "caratteristica.campo_aperto" = "campo aperto";
 "caratteristica.terreno_rotto" = "terreno rotto";
+"caratteristica.guado" = "guado";
 
 /* Lettere dei reparti (01 §9.4.3, 02 §4.4.5): assegnate per ordine di piazzamento, mai riusate. */
 "lettera.1" = "A";

@@ -161,6 +161,9 @@ public struct CaratteristicaCampo: Codable, Hashable, Sendable {
     }
     public let identificatore: IdentificatoreDati
     public let modificatori: [Gancio: Scalato]
+    /// I TERRENI della mappa di campagna che la danno (01 §5.9.4, §7.4; incarico 42; RDA-252): chi combatte in una casella
+    /// di quel terreno combatte su questo campo. Nulla per quella ordinaria e per quelle dei soli scontri.
+    public let terreni: [TerrenoCasella]?
 }
 
 /// Minimi obbligatori (00 §13.6, 03 §8): dove il troncamento può dare zero, il minimo è dichiarato.
@@ -371,6 +374,12 @@ public struct ValoriDiGioco: Sendable {
     public let protezioni: [TipoProtezione: ProfiloProtezione]
     public let formati: [IdentificatoreDati: FormatoBattaglia]
     public let caratteristiche: [IdentificatoreDati: CaratteristicaCampo]
+    /// Il campo che ciascun terreno della mappa dà (`CaratteristicaCampo.terreni`).
+    public var caratteristicheDaiTerreni: [TerrenoCasella: IdentificatoreDati] {
+        var esito: [TerrenoCasella: IdentificatoreDati] = [:]
+        for caratteristica in caratteristiche.values { for terreno in caratteristica.terreni ?? [] { esito[terreno] = caratteristica.identificatore } }
+        return esito
+    }
     public let minimi: Minimi
     public let combattimento: ParametriCombattimento
     public let ufficiali: [IdentificatoreDati: DefinizioneUfficiale]
