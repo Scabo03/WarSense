@@ -172,6 +172,20 @@ public final class PuntoSegnali {
         if let significato { emetti(significato: significato) }
     }
 
+    /// Un'ISTRUZIONE: dice che cosa fare adesso — scegliere una casella —, e non un fatto. Si dice finché serve: chi la
+    /// esegue o vi rinuncia chiama `istruzioneCompiuta` (incarico 43; RDA-260).
+    public func istruisci(_ testo: TestoLocalizzato) { accoda(testo, interrompente: false, istruzione: true) }
+
+    /// Chi gioca ha eseguito l'istruzione in corso, o vi ha rinunciato. Va detto PRIMA dell'ordine che ne segue, perché la
+    /// sua conferma esca subito.
+    public func istruzioneCompiuta() {
+        if let daDire = coda.istruzioneCompiuta() { pubblica(daDire) }
+    }
+
+    /// Chi gioca apre una battaglia, o la lascia: ciò che la coda non ha ancora detto dell'altra schermata resta nel
+    /// registro, e la voce segue chi gioca (incarico 43; RDA-260).
+    public func lasciaIndietro() { coda.lasciaIndietro() }
+
     // MARK: - Canali
 
     private func emetti(significato: SignificatoSegnale) {
@@ -184,7 +198,7 @@ public final class PuntoSegnali {
 
     // MARK: - Coda degli annunci (05 §11.6)
 
-    private func accoda(_ testo: TestoLocalizzato, interrompente: Bool) {
+    private func accoda(_ testo: TestoLocalizzato, interrompente: Bool, istruzione: Bool = false) {
         annunciPronunciati.append(testo)
         if annunciPronunciati.count > Self.tettoDegliAnnunciConservati {
             annunciPronunciati.removeFirst(
@@ -195,7 +209,7 @@ public final class PuntoSegnali {
         ])
         let annuncio = AnnuncioInCoda(testo: attribuito,
                                       apertaAllIngresso: Self.finestra.eAperta(a: ProcessInfo.processInfo.systemUptime))
-        if let daDire = coda.accoda(annuncio, testo: testo.testo, interrompente: interrompente) {
+        if let daDire = coda.accoda(annuncio, testo: testo.testo, interrompente: interrompente, istruzione: istruzione) {
             pubblica(daDire)
         }
     }

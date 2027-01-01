@@ -26,14 +26,23 @@ import Foundation
 /// chiusura della giornata ferma in coda. Perciò chi pronuncia dice alla coda quando il fuoco arriva su un elemento, e
 /// se l'annuncio in corso è di quelli che quella lettura taglia la coda lo dà per finito da sé dopo un poco; e un
 /// annuncio di cui non si è saputo nulla per molto più di quanto dura a dirlo si dà per finito comunque.
+///
+/// CIÒ CHE NON SERVE PIÙ NON SI DICE (incarico 43; RDA-260). Chi dà gli ordini più in fretta della voce se la trova
+/// indietro: la chiusura della giornata arrivava dopo quaranta secondi, dietro tre istruzioni già eseguite — «Scegli la
+/// casella di destinazione», nove secondi l'una — o dietro dodici fatti di una battaglia già lasciata. Due regole:
+/// un'ISTRUZIONE esce dalla coda quando chi gioca l'ha eseguita o vi ha rinunciato, anche se la voce la sta dicendo; e chi
+/// apre o lascia una battaglia si lascia dietro ciò che la coda non ha ancora detto dell'altra schermata. I fatti restano
+/// nel registro (00 §6.4).
 struct CodaAnnunci<Annuncio> {
 
     /// Gli annunci non ancora pronunciati, dal primo che uscirà.
-    private(set) var inAttesa: [(testo: String, annuncio: Annuncio)] = []
+    private(set) var inAttesa: [(testo: String, annuncio: Annuncio, istruzione: Bool)] = []
     /// Il testo dell'annuncio che si sta pronunciando, se ce n'è uno.
     private(set) var inCorso: String?
     /// L'annuncio in corso, per dirlo di nuovo se cade.
     private var annuncioInCorso: Annuncio?
+    /// Vero se l'annuncio in corso è un'istruzione che chi gioca non ha ancora eseguito.
+    private var eIstruzione = false
     /// Quante volte l'annuncio in corso è già caduto.
     private var cadute = 0
     /// Vero se l'annuncio in corso è uscito a priorità alta.
@@ -71,19 +80,36 @@ struct CodaAnnunci<Annuncio> {
 
     /// Accoda un annuncio. Restituisce quello da pronunciare SUBITO, se ce n'è uno: l'annuncio stesso
     /// quando nulla è in corso o quando interrompe, nulla quando deve attendere il proprio turno.
-    mutating func accoda(_ annuncio: Annuncio, testo: String, interrompente: Bool) -> Annuncio? {
-        if interrompente {
-            if let interrotto = inCorso, !aspettaDiUscire {
-                interrotti.append(interrotto)
-                if interrotti.count > Self.tettoDegliInterrotti {
-                    interrotti.removeFirst(interrotti.count - Self.tettoDegliInterrotti)
-                }
-            }
-            inAttesa.removeAll()
-            libera()
-        }
-        inAttesa.append((testo: testo, annuncio: annuncio))
+    mutating func accoda(_ annuncio: Annuncio, testo: String, interrompente: Bool, istruzione: Bool = false) -> Annuncio? {
+        if interrompente { lasciaIndietro() }
+        inAttesa.append((testo: testo, annuncio: annuncio, istruzione: istruzione))
         return prossimo()
+    }
+
+    /// Chi gioca ha eseguito l'istruzione, o vi ha rinunciato: se attende non si dice più, e se la voce la sta dicendo
+    /// cede il posto a ciò che viene dopo. Restituisce ciò che esce adesso, se qualcosa attendeva.
+    mutating func istruzioneCompiuta() -> Annuncio? {
+        inAttesa.removeAll(where: \.istruzione)
+        guard eIstruzione else { return nil }
+        interrompi()
+        return prossimo()
+    }
+
+    /// Ciò che attende è di una schermata che si è lasciata, o lo supera un esito: resta nel registro, e non si dice più.
+    mutating func lasciaIndietro() {
+        inAttesa.removeAll()
+        interrompi()
+    }
+
+    /// L'annuncio in corso cede il posto: la sua conclusione arriverà più tardi, e non conterà.
+    private mutating func interrompi() {
+        if let interrotto = inCorso, !aspettaDiUscire {
+            interrotti.append(interrotto)
+            if interrotti.count > Self.tettoDegliInterrotti {
+                interrotti.removeFirst(interrotti.count - Self.tettoDegliInterrotti)
+            }
+        }
+        libera()
     }
 
     /// Ciò che esce dalla coda quando un annuncio si conclude, e quanto aspettare prima di consegnarlo.
@@ -170,6 +196,7 @@ struct CodaAnnunci<Annuncio> {
     private mutating func libera() {
         inCorso = nil
         annuncioInCorso = nil
+        eIstruzione = false
         cadute = 0
         tagliatoDopo = nil
         aspettaDiUscire = false
@@ -181,6 +208,7 @@ struct CodaAnnunci<Annuncio> {
         let primo = inAttesa.removeFirst()
         inCorso = primo.testo
         annuncioInCorso = primo.annuncio
+        eIstruzione = primo.istruzione
         cadute = 0
         turno += 1
         return primo.annuncio

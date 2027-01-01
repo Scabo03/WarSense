@@ -21,7 +21,10 @@ final class SchermataMappaCampagna: UIViewController {
     private var statoCorrente: StatoCampagna?
     private var elementi: [Cella: ElementoCasella] = [:]
     private var ordineCaselle: [Cella] = []
-    private var designazione: CostruttoreAnnunciCampagna.Designazione = .nessuna
+    /// Finita la designazione — con l'ordine, o rinunciando — l'istruzione che l'accompagna non serve più (RDA-260).
+    private var designazione: CostruttoreAnnunciCampagna.Designazione = .nessuna {
+        didSet { if oldValue != .nessuna, designazione == .nessuna { partita.ambiente.segnali.istruzioneCompiuta() } }
+    }
     private var ultimaRigaDelFuoco: Int?
     var alTermine: (() -> Void)?
     /// Chiamato UNA volta quando la campagna si conclude (incarico 30, RDA-164): chi ha aperto la
@@ -449,7 +452,7 @@ final class SchermataMappaCampagna: UIViewController {
                 self.designazione = .marcia(gruppo: gruppo.id)
                 if let stato = self.statoCorrente { self.aggiorna(con: stato) }
                 self.chiudiPannello(casella: gruppo.posizione, poi: nil,
-                                    annunciando: self.testi.frase("pannello.marcia_designazione_avviata"))
+                                    istruendo: self.testi.frase("pannello.marcia_designazione_avviata"))
             })
         }
         // La MARCIA FORZATA (01 §5.6.4; incarico 41): subito dopo la marcia, e soltanto se c'è una casella a cui il
@@ -461,7 +464,7 @@ final class SchermataMappaCampagna: UIViewController {
                 self.designazione = .marciaForzata(gruppo: gruppo.id)
                 if let stato = self.statoCorrente { self.aggiorna(con: stato) }
                 self.chiudiPannello(casella: gruppo.posizione, poi: nil,
-                                    annunciando: self.testi.frase("pannello.marcia_forzata_designazione_avviata"))
+                                    istruendo: self.testi.frase("pannello.marcia_forzata_designazione_avviata"))
             })
         }
         // Il RIPOSO (01 §5.6.4.4): si offre a chi è stanco.
@@ -692,12 +695,12 @@ final class SchermataMappaCampagna: UIViewController {
     /// conclude la campagna il fuoco va alla dichiarazione di conclusione. Che il fuoco si sposterà lo si
     /// dichiara prima del comando, sicché i suoi annunci lo accompagnano a priorità alta.
     private func chiudiPannello(casella: Cella, poi azione: (() async -> Void)?,
-                                annunciando testo: TestoLocalizzato? = nil) {
+                                istruendo testo: TestoLocalizzato? = nil) {
         let ripristina: () -> Void = { [weak self] in
             guard let self else { return }
             guard let azione else {
                 Fuoco.sposta(a: self.elementi[casella], perche: .richiesto)
-                if let testo { self.partita.ambiente.segnali.annuncia(testo) }
+                if let testo { self.partita.ambiente.segnali.istruisci(testo) }
                 return
             }
             Fuoco.staPerSpostarsi()
@@ -743,7 +746,10 @@ final class SchermataMappaCampagna: UIViewController {
             let partitaBattaglia = try await partita.apriBattaglia(battaglia)
             let schermata = SchermataBattaglia(partita: partitaBattaglia)
             schermata.modalPresentationStyle = .fullScreen
+            // Ciò che la mappa non ha ancora detto resta nel registro: da qui parla la battaglia (RDA-260).
+            partita.ambiente.segnali.lasciaIndietro()
             schermata.alTermine = { [weak self] in
+                self?.partita.ambiente.segnali.lasciaIndietro()
                 self?.dismiss(animated: false) {
                     Task { await self?.concludiLaBattaglia(battaglia, partitaBattaglia: partitaBattaglia) }
                 }

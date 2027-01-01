@@ -53,6 +53,44 @@ final class CodaAnnunciTest: XCTestCase {
         XCTAssertTrue(coda.interrotti.isEmpty)
     }
 
+    // MARK: - Ciò che non serve più non si dice (incarico 43; RDA-260)
+
+    /// La partita A dell'incarico 42, chiusura delle 08:33: tre istruzioni da nove secondi e le conferme delle marce
+    /// davanti a «Giornata conclusa», che il tester non ha sentito in quaranta secondi.
+    func test_02_2_7_4_l_istruzione_eseguita_esce_dalla_coda() {
+        var coda = CodaAnnunci<String>()
+        _ = accoda(&coda, "Aquila marcia")
+        XCTAssertNil(coda.accoda("Scegli la casella", testo: "Scegli la casella", interrompente: false, istruzione: true))
+        XCTAssertNil(coda.istruzioneCompiuta(), "la voce sta dicendo altro, e continua")
+        XCTAssertNil(accoda(&coda, "Corvo marcia"))
+        XCTAssertNil(accoda(&coda, "Giornata conclusa"))
+        XCTAssertEqual(coda.inAttesa.map(\.testo), ["Corvo marcia", "Giornata conclusa"])
+        XCTAssertEqual(coda.inCorso, "Aquila marcia")
+    }
+
+    func test_02_2_7_4_l_istruzione_che_la_voce_sta_dicendo_cede_il_posto() {
+        var coda = CodaAnnunci<String>()
+        XCTAssertEqual(coda.accoda("Scegli la casella", testo: "Scegli la casella", interrompente: false, istruzione: true), "Scegli la casella")
+        XCTAssertNil(coda.istruzioneCompiuta(), "nulla attendeva")
+        XCTAssertEqual(accoda(&coda, "Corvo marcia"), "Corvo marcia", "la conferma dell'ordine esce subito")
+        XCTAssertNil(coda.concluso(testo: "Scegli la casella"), "la conclusione tardiva dell'istruzione non conta")
+        XCTAssertEqual(coda.inCorso, "Corvo marcia")
+        // Un fatto non è un'istruzione: chi finisce una designazione non lo taglia.
+        XCTAssertNil(coda.istruzioneCompiuta())
+        XCTAssertEqual(coda.inCorso, "Corvo marcia")
+    }
+
+    /// La quarta chiusura della partita A, 09:30: dodici fatti della battaglia letti sulla mappa.
+    func test_02_2_7_4_chi_lascia_una_battaglia_si_lascia_dietro_la_sua_voce() {
+        var coda = CodaAnnunci<String>()
+        for fatto in ["Turno 9", "si sposta", "Turno 10"] { _ = accoda(&coda, fatto) }
+        coda.lasciaIndietro()
+        XCTAssertTrue(coda.inAttesa.isEmpty)
+        XCTAssertEqual(accoda(&coda, "Hai vinto la battaglia"), "Hai vinto la battaglia")
+        XCTAssertNil(coda.concluso(testo: "Turno 9"))
+        XCTAssertEqual(coda.inCorso, "Hai vinto la battaglia")
+    }
+
     func test_chiusure_ripetute_non_lasciano_indietro_la_coda() {
         var coda = CodaAnnunci<String>()
         // Trenta chiusure di fila, ciascuna con due fatti di fondo, senza che nulla finisca di essere detto.

@@ -13,7 +13,10 @@ final class SchermataBattaglia: UIViewController {
     private var statoCorrente: StatoBattaglia?
     private var elementi: [Cella: ElementoCella] = [:]
     private var ordineCelle: [Cella] = []
-    private var designazione: CostruttoreAnnunci.Designazione = .nessuna
+    /// Finita la designazione l'istruzione che l'accompagna non serve più (RDA-260).
+    private var designazione: CostruttoreAnnunci.Designazione = .nessuna {
+        didSet { if oldValue != .nessuna, designazione == .nessuna { partita.ambiente.segnali.istruzioneCompiuta() } }
+    }
     private var ultimaRigaDelFuoco: Int?
     var alTermine: (() -> Void)?
 
@@ -398,7 +401,7 @@ final class SchermataBattaglia: UIViewController {
                 // Il testo lo compone il costruttore degli annunci, che chiede al Motore se un passo del
                 // reparto spende tutto il turno (01 §9.5.0.4): la schermata non calcola dati di gioco.
                 self.chiudiPannello(cella: sciame.posizione, poi: nil,
-                                    annunciando: self.costruttore?.annuncioDesignazioneMovimento(per: sciame.id)
+                                    istruendo: self.costruttore?.annuncioDesignazioneMovimento(per: sciame.id)
                                         ?? self.testi.frase("pannello.designazione_avviata"))
             })
         }
@@ -441,12 +444,12 @@ final class SchermataBattaglia: UIViewController {
     /// qualunque. Che il fuoco si sposterà lo si dichiara prima del comando, sicché i suoi annunci lo
     /// accompagnano a priorità alta.
     private func chiudiPannello(cella: Cella, poi azione: (() async -> Void)?,
-                                annunciando testo: TestoLocalizzato? = nil) {
+                                istruendo testo: TestoLocalizzato? = nil) {
         let ripristina: () -> Void = { [weak self] in
             guard let self else { return }
             guard let azione else {
                 Fuoco.sposta(a: self.elementi[cella], perche: .richiesto)
-                if let testo { self.partita.ambiente.segnali.annuncia(testo) }
+                if let testo { self.partita.ambiente.segnali.istruisci(testo) }
                 return
             }
             Fuoco.staPerSpostarsi()
