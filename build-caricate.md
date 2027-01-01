@@ -60,6 +60,7 @@ come tale. Dalla 14 in poi la riga è scritta dallo script al momento stesso.
 | 39 | 2026-12-31 04:31:37 | 1.1.0 | `687a52f` | scritta dallo script al caricamento |
 | 40 | 2026-12-31 15:51:10 | 1.1.0 | `342f9ba` | scritta dallo script al caricamento |
 | 41 | 2027-01-01 03:01:23 | 1.1.0 | `a8cbc61` | scritta dallo script al caricamento |
+| 42 | 2027-01-01 16:45:50 | 1.1.0 | `6078f4b` | scritta dallo script al caricamento |
 
 ## La build 13, accertata
 

@@ -1,6 +1,6 @@
 # Incarico 42 — resoconto
 
-ESITO
+LA BUILD 42 È USCITA: treno 1.1.0, dal commit `6078f4b` (codice al `c686766`), valida su App Store Connect e in prova nel gruppo interno. Ramo `incarico-42`, fuso su `principale`. Sessione del 1° gennaio 2027, dalle 04:03 alle 17:55 circa, eseguita da Claude Opus 5.6.
 
 Il cantiere 5 è chiuso: la fortezza, l'assedio, la postazione rinforzata, il campo di battaglia dalla casella. Del cantiere 6 c'è il secondo regno. Del cantiere 4 c'è tutto, salvo i guasti delle macchine: il passaggio alla fase antica, cinque acquisizioni, i tiratori e le macchine da tiro. L'ordine di ripresa è in `Fondamenta/progetto-d-insieme.md` §11.
 
@@ -30,7 +30,8 @@ L'incarico 41 era chiuso: build 41 (treno 1.1.0, da `a8cbc61`, codice al `a3f4e6
 - `14ba79d` — `Incarichi/42-2027-01-01-prodotti/cancelli-visti-fallire/`, `tester/sintesi.py`.
 - `5d6325f` — l'esercito che non osa, richiamato (RDA-259): `Codice/Sources/Motore/PresaDelQuartierGenerale.swift`, `stratega-campagna.json`, `EsercitoCheNonOsaTest`.
 - `634bb25` — la linea di base che vale; `Bilanciamento/traguardi.json`, piano, registro.
-- Gli altri commit: scostamenti S40h e S40i (`f55ec72`), diari, note.
+- `c686766` — il separatore degli ambiti dai testi: `Codice/Sources/Segnali/SignificatiRegno.swift`.
+- Gli altri commit: scostamenti S40h e S40i (`f55ec72`), le prove del richiamo (`fe4e8aa`, `f1f65ae`), diari, note, esiti.
 
 ## 3. Che cosa è successo durante l'esecuzione
 
@@ -84,7 +85,11 @@ Partite attraverso il pilota (`scripts/sessione-da-tester.sh tester`). Diari, si
 
 ## 5. Lo stato su App Store Connect
 
-ASC
+`./scripts/carica-testflight.sh` da `principale` a `6078f4b`, al primo colpo: note, registro e sessioni complete freschi; il collaudo completo rifatto dallo script e verde (sul simulatore 213 prove eseguite, 213 passate: `scripts/conta-prove.sh`); archivio, esportazione firmata coi certificati esistenti, «UPLOAD SUCCEEDED with no errors». Uscite ridotte in `Incarichi/42-2027-01-01-prodotti/collaudo/`.
+
+Prima del caricamento: un collaudo completo rifiutato da `ConfiniTest` (una virgola scritta nel codice invece che nei testi), e uno verde sul `c686766`; le sessioni complete verdi sullo stesso commit (144 di campagna dall'interfaccia, e 32 di battaglia nel motore).
+
+Verifica dall'esterno, dopo (`scripts/asc_api.py`): build 42 `VALID`, non scaduta, caricata il 2027-01-01T08:45:50-08:00, treno 1.1.0, il più alto dei tre; nota in italiano di 2 757 caratteri; gruppo «WarLab» interno con accesso a tutte le build; stato interno `IN_BETA_TESTING`. `scripts/controlla-build.py`: «registro e App Store Connect concordano: 42 build, la più alta è la 42». L'integrazione continua sul commit finale non l'ho aspettata.
 
 ## 6. Versioni
 
@@ -92,7 +97,7 @@ Valutazione in RDA-255: valori da 0.24.0 a 0.25.0, con la 0.24.0 fra le compatib
 
 ## 7. Le decisioni prese da soli
 
-RDA-249 la postazione; RDA-250 la fortezza; RDA-251 le mura, il blocco, la sortita; RDA-252 il campo; RDA-253 i regni uno dopo l'altro, invece dei due insieme che voleva il piano; RDA-254 il governo che attacca; RDA-255 le versioni; RDA-256 le altre opere che non si costruiscono, e i gruppi troppo piccoli; RDA-257 il passaggio di fase, col suo traguardo corretto e i feriti a 0,19; RDA-258 i tiratori e le macchine da tiro.
+RDA-249 la postazione; RDA-250 la fortezza; RDA-251 le mura, il blocco, la sortita; RDA-252 il campo; RDA-253 i regni uno dopo l'altro, invece dei due insieme che voleva il piano; RDA-254 il governo che attacca; RDA-255 le versioni; RDA-256 le altre opere che non si costruiscono, e i gruppi troppo piccoli; RDA-257 il passaggio di fase, col suo traguardo corretto e i feriti a 0,19; RDA-258 i tiratori e le macchine da tiro; RDA-259 il richiamo dell'esercito che non osa.
 
 ## 8. Le misure: raggiunto, non raggiunto, peggiorato
 
@@ -107,4 +112,10 @@ Traguardi: 51 letti, 44 raggiunti, 7 da raggiungere, 0 rifiuti (`scripts/bilanci
 
 ## 9. In coda
 
-CODA
+**Fatto senza che fosse chiesto.** `StrumentoVerifica --partita-avanti`, che scrive un regno salvato già avanti. Il tronco della linea di base a mille semi, e lo specchio a seicento campagne. Il traguardo delle prese senza battaglia letto per duemila campagne. Il tester che riprende un regno salvato, costruisce, blocca, rinforza.
+
+**Chiesto e non fatto.** Del cantiere 6 mancano il regno lontano, la specializzazione, gli ufficiali che cadono; del cantiere 4 i guasti delle macchine. Mi sono fermato dopo una parte completa. Non ho un dato che dica esaurita la capacità della sessione: è una scelta, perché il regno lontano chiede altre cinque mappe, sei ufficiali e una taratura sua, cioè un altro giro intero di misure e di partite, e la build c'era. L'ordine di ripresa è in §11 del piano. Il richiamo dell'esercito che non osa non si è sentito in una partita (§4, E). Le macchine da tiro e i tiratori si sono ordinati dall'interfaccia, e non si sono portati in battaglia in una partita del tester: li provano le corse (un metodico che acquisisce tutto ne ha nell'esercito dall'ottavo anno: `--partita-avanti`, semi 30 e 150) e `PostazioneRinforzataTest`.
+
+**Un peso da guardare.** I dati grezzi della linea di base sono 73 MB (erano 34), sopra i 50 che GitHub consiglia per un file, e sotto i 100 che rifiuta. Il prossimo giro deve snellirli prima di aggiungere bivi.
+
+**I tempi.** Linea di base: quattro corse intere, 526, 838, 902 e 1 369 s (l'ultima a bassa priorità), e una fermata. Collaudo completo: uno rifiutato dopo 10 minuti; uno verde insieme alle sessioni; quello del caricamento, 17 minuti. Sessioni complete 43 minuti, col collaudo accanto (da sole ne prendono circa 25). Tester: A 7 036 s, B 19 802, C 7 242, D 10 916, E 8 065, fino a quattro insieme (`tempi.txt` di ciascuna). Caricamento, collaudo compreso, 22 minuti. Guasti di proposito: quattordici in 9 minuti.

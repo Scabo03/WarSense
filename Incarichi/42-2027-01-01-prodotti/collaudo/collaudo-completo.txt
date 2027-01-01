@@ -1,4 +1,4 @@
-Collaudo completo sul commit c686766 (1 gennaio 2027, 16:41-…; scripts/collaudo-completo.sh, simulatore WarSense iPhone Air · 3). Uscita ridotta alle righe d'esito.
+Collaudo completo sul commit c686766 (1 gennaio 2027, 16:41–17:23, insieme alle sessioni complete; scripts/collaudo-completo.sh, simulatore WarSense iPhone Air · 3). Uscita ridotta alle righe d'esito.
 == 0/3 Cancello dei simboli d'archetipo (biiezione archetipi <-> simboli, RDA-97) ==
 == 0b/3 Cancello delle impronte dei Contenuti (RDA-105) ==
 == 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfaccia (incarico 30) ==
