@@ -27,7 +27,10 @@ L'incarico 41 era chiuso: build 41 (treno 1.1.0, da `a8cbc61`, codice al `a3f4e6
 - `3b76db5` — la fortezza a venti monete, il riparo a 0,92; `Fondamenta/{01,02,03,05}`, piano 1.7.
 - `8ef8943` — registro RDA-249–258, scostamenti S40, `Bilanciamento/LEGGIMI.md`, le note.
 - `17319c3` — chi non forma uno sciame non va al fronte (RDA-256): `MotoreRegno.swift`, `GruppiTroppoPiccoliTest`.
-ALTRI_COMMIT
+- `14ba79d` — `Incarichi/42-2027-01-01-prodotti/cancelli-visti-fallire/`, `tester/sintesi.py`.
+- `5d6325f` — l'esercito che non osa, richiamato (RDA-259): `Codice/Sources/Motore/PresaDelQuartierGenerale.swift`, `stratega-campagna.json`, `EsercitoCheNonOsaTest`.
+- `634bb25` — la linea di base che vale; `Bilanciamento/traguardi.json`, piano, registro.
+- Gli altri commit: scostamenti S40h e S40i (`f55ec72`), diari, note.
 
 ## 3. Che cosa è successo durante l'esecuzione
 
@@ -43,11 +46,37 @@ ALTRI_COMMIT
 
 **I cancelli visti fallire**: quattordici guasti di proposito, tutti rifiutati, con l'uscita in `Incarichi/42-2027-01-01-prodotti/cancelli-visti-fallire/`.
 
-**Errori miei.** ERRORI
+**Errori miei.** Una corsa della linea di base fermata a metà, e una buttata: avevo trovato un difetto del gioco dopo averla lanciata. Cinque in tutto, dove ne bastavano tre. Il costo della fortezza a trenta monete, scritto come buono nel registro e poi smentito. Nel registro avevo scritto che Moldar, con la rendita alla pari, «cadeva troppo presto»: le prove dicono un'altra cosa (attaccava meno del primo regno), e l'ho corretto prima del commit finale. Ho acceso altri due simulatori mentre girava la partita A, e lì quattro chiusure di giornata su 69 risultano non sentite; due cadono proprio in quei minuti. Una delle altre è nel registro del pilota poco dopo. Nelle altre tre partite nessuna su 383. La causa non è accertata.
 
 ## 4. Il tester con VoiceOver
 
-TESTER
+Partite attraverso il pilota (`scripts/sessione-da-tester.sh tester`). Diari, sintesi e schermate in `Incarichi/42-2027-01-01-prodotti/tester/`. A, B e D cominciano da un regno già avanti, giocato dal motore (`StrumentoVerifica --partita-avanti`, slot in `tester/partenze/`): un tester non può giocare otto anni per incontrare il secondo regno. A e B girano sul codice `8ef8943`; C e D sul `17319c3`; E sul `634bb25`, che è quello della build. Nessun blocco del tester.
+
+**A — iPhone, due anni dal terzo, all'assalto delle fortezze** (`iphone/assedio-della-selva`; 7 036 s). 69 giornate, 12 battaglie.
+
+- «Mappa Selva, 8 righe per 8 caselle. Il tuo quartier generale è in riga 8, casella 3. L'avversario ha una fortezza in riga 5, casella 4: vanno presi lei e il quartier generale». La casella: «fortezza avversaria, con la guarnigione, bloccata, sortita lontana, bosco, strada battuta».
+- All'assalto: «Il campo è terreno rotto», «L'avversario combatte dentro le mura: subisce molti meno danni» (questa dal registro del pilota: il tester ascoltava l'apertura per due secondi e mezzo, ora quattordici). Poi «Sei dentro la fortezza avversaria, in riga 5, casella 4: se la tieni sarà presa fra 1 giornata» e «è presa, e fino all'inverno non serve più a nessuno: resta il quartier generale».
+- La selva vinta in 28 giornate, l'istmo perduto; l'anno dopo la fortezza della capitale presa, e il fronte perduto. Due fortezze proprie ordinate e compiute.
+- **Che cosa ha fatto correggere**: Falco, due cavalieri e due fanti pesanti, entra nella fortezza e la battaglia finisce in un turno: «Sconfitta: le tue forze sono state annientate […] 0 punti su 0 impegnati». Chi non forma uno sciame ora non parte (`17319c3`).
+
+**B — iPad, tre inverni dal nono anno, il secondo regno e la fase antica** (`ipad/il-secondo-regno-e-la-fase-antica`; 19 802 s). 180 giornate, nessuna battaglia.
+
+- D'inverno: «La capitale è caduta: il regno avversario è vinto», poi «Ora confini col regno di Moldar: ha i suoi territori e i suoi ufficiali, e il suo governo attacca anche ciò che non è mai stato suo».
+- In primavera il riquadro, letto per intero: «Comincia la fase antica», «Il tuo regno è arrivato in fondo a ciò che sapeva fare, e comincia a fare cose diverse», gli ambiti, gli avversari, le truppe, «Prosegui». Soltanto dopo averlo chiuso si sente la primavera, e «L'avversario marcia sul territorio della pianura lunga: vi arriva fra 5 giornate». Le riserve dicono «monete di elettro».
+- Negli inverni dopo: la fionda e la macchina da tiro comprate, «Leva di tiratori ordinata: pronta in primavera», «Leva di macchine da tiro ordinata: pronta in estate».
+- **Che cosa ha fatto correggere**: Moldar attacca la pianura lunga, il tester chiama otto gruppi e li tiene fermi, e l'esercito avversario gli gira attorno per 90 giornate; l'anno dopo altre 90. Ora il governo lo richiama (RDA-259).
+
+**C — iPhone, un regno da zero, facile** (`iphone/da-zero-con-la-fortezza`; 7 242 s). 73 giornate, 6 battaglie. Guado e istmo vinti il primo anno, in 11 giornate ciascuno; «Fortezza ordinata per il territorio del guado: pronta in primavera», e in primavera «La fortezza nel territorio del guado è compiuta». Il secondo anno la selva perduta dopo 51 giornate: «Feriti di Lince guariti: 1 atomo di fanteria pesante, 2 atomi di fanteria leggera, e Corvo li accoglie».
+
+**D — iPad, due anni dal sesto, col blocco** (`ipad/il-blocco-della-capitale`; 10 916 s). 130 giornate, 8 battaglie.
+
+- Il blocco intero: «Blocchi la fortezza avversaria in riga 6, casella 5: chi le sta attorno non riceve più rifornimenti, e se resti la guarnigione finirà per uscire»; sei giornate dopo «Sortita imminente: alla prossima chiusura la guarnigione della fortezza avversaria esce contro chi la blocca»; poi «è uscita contro di te, in riga 6, casella 6: combatte fuori dalle mura». Battaglia vinta, fortezza presa due giornate dopo.
+- Il secondo anno la capitale cade, e confina Moldar.
+- Il rifiuto nuovo: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere». Quattro gruppi così in un regno solo: S40i.
+
+RIASCOLTO
+
+**In sintesi, rispetto alla build 41, per ciò che si è sentito.** Sulla mappa c'è un luogo in più che conta, e si può prendere in due modi. D'inverno c'è qualcosa da costruire. L'apertura di una battaglia dice dove si combatte e dietro che cosa. Vinto il primo regno la partita continua, con un avversario che viene a cercarti. Un'epoca nuova comincia, e si sente una volta sola.
 
 ## 5. Lo stato su App Store Connect
 
@@ -55,7 +84,7 @@ ASC
 
 ## 6. Versioni
 
-Valutazione in RDA-255: valori da 0.24.0 a 0.25.0, con la 0.24.0 fra le compatibili, perché cambiano regole che incidono su una partita in corso; testi fermi a 0.1.1, con le impronte rigenerate; schemi fermi a 2, 9 e 5, coi campi nuovi facoltativi; sesta edizione delle regole di campagna e seconda di quelle del regno, scritta nel giornale. Versione di marketing non toccata. MACCHINA
+Valutazione in RDA-255: valori da 0.24.0 a 0.25.0, con la 0.24.0 fra le compatibili, perché cambiano regole che incidono su una partita in corso; testi fermi a 0.1.1, con le impronte rigenerate; schemi fermi a 2, 9 e 5, coi campi nuovi facoltativi; sesta edizione delle regole di campagna e seconda di quelle del regno, scritta nel giornale. Versione di marketing non toccata. Macchina: macOS 27.0.1 (26A434), Xcode 27.3 (27C47), Swift 6.4.4, simulatori su iOS 27.2 (24B8117).
 
 ## 7. Le decisioni prese da soli
 
@@ -63,7 +92,14 @@ RDA-249 la postazione; RDA-250 la fortezza; RDA-251 le mura, il blocco, la sorti
 
 ## 8. Le misure: raggiunto, non raggiunto, peggiorato
 
-MISURE
+Traguardi: 51 letti, 44 raggiunti, 7 da raggiungere, 0 rifiuti (`scripts/bilanciamento.py traguardi`). I sette difetti noti ritrovati (`ritrova`). Linea di base al commit `5d6325f`: 49 100 corse, 440 467 anni, nessuna violazione, nessuna corsa ferma. Il confronto con la build 41, profilo per profilo, è in `Incarichi/42-2027-01-01-prodotti/bilanciamento/confronto-con-la-build-41.md`.
+
+- **Cantiere 5, raggiunti**: un territorio con un gruppo dentro la fortezza si tiene 87 volte su cento (minimo due su tre); costruire conviene a chi difende; assaltare e bloccare valgono uguale.
+- **Cantiere 4, raggiunti**: il passaggio cade al 38 % della partita di chi gioca bene; rinviarlo non conviene; la fase antica non rende più forti di colpo.
+- **Cantiere 6**: il secondo regno si vince, dura sette anni e attacca. NON raggiunti il peso delle notizie (3,1 punti, minimo 10), la condotta pari, il difensore attaccato, e la partita fra i 25 e i 45 anni: coi due regni finisce al quattordicesimo.
+- **Non raggiunti, passati al cantiere 9**: la guardia che paga, il quartier generale che si riprende.
+- **Peggiorati, e li dichiaro**: il diretto vince il regno in 42,8 corse su cento (erano 77,5), l'aggiratore in 75,1 (erano 84,0). L'ipotesi è la fortezza dell'interno e della capitale; non è misurata da un bivio a parte.
+- **Le grandezze sul filo della sezione 11**, com'erano e come sono: giornate di guerra 46 → 49; vittorie del principiante 50,0 → 48,6; sconfitte del metodico 24,6 → 25,0, adesso sul limite; forze del prudente 134,5 → 130; scarto fra i due capi 32,0 → 12,3, misurato con il doppio delle campagne.
 
 ## 9. In coda
 
