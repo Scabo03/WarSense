@@ -1,10 +1,26 @@
-# Incarico 43 — resoconto (in scrittura)
+# Incarico 43 — resoconto (in scrittura: mancano linea di base, collaudo, sessioni complete, build)
 
-Appunti dell'esecuzione, da fondere nel resoconto finale.
+## Che cosa si è sentito nelle quattro partite
 
-- **Carico durante le partite A e B.** L'incarico chiede niente corse pesanti né simulatori in più mentre girano le partite del tester. Due volte non è stato rispettato. Alle 19:08, con A e B cominciate da poco, si è compilato il pacchetto a priorità bassa con tre processi (`nice -n 15 swift build -j 3`) e si sono eseguite 53 prove. Alle 20:35, finita A e con B ancora in corso, si è avviata la copia strumentata dell'app, che compila e accende un simulatore: fermata alle 20:36 durante la compilazione, prima che il simulatore si accendesse. Era partita anche fuori da `scripts/corse.py`. Da allora il lanciatore rifiuta finché una partita `tester-43-*` è viva. I tempi della voce letti in quei minuti di A e B vanno presi con questa riserva.
-- **Partita A, le due chiusure segnalate.** Una era «Giornata chiusa.», contata male dalla sintesi; l'altra è vera: anno 4, giorno 15, alle 20:21:40, dopo «Volpe marcia verso riga 5, casella 3» la voce tace per 4 secondi circa e la chiusura non arriva (comando 2101 di `esiti.jsonl`; `tester/silenzi.py`). Un silenzio uguale nella partita B, comando 1045. Nelle tre partite confrontate della build 42, nessuno. Accertata poi con la copia strumentata, e corretta: RDA-265. La stessa causa ha tolto 24 chiusure su 45 alla partita B.
-- **La frase che mancava.** Nella partita B la voce delle scorte diceva «Non si può ordinare: ‼️»: nella fase antica mancava «mancano monete di elettro». C'era già nella build 42. Corretta, con una prova che passa ogni fase e ogni risorsa; il tester ora segnala da sé quel segno.
+Con VoiceOver, da `scripts/tester.py`; diari, sintesi e schermate in `tester/`. Le prime due girano sul codice di `a2c91a8`, le altre due su `b58297a`.
+
+- **A, iPhone, `la-patria-attaccata`** (due anni, patria senza territori). L'attacco si annuncia in primavera con le cinque giornate che mancano; chi è chiamato arriva il giorno dopo. Due primavere di fila, due difese vinte, «La patria è salva». Poi due attacchi perduti, alla pianura lunga e all'istmo. Una chiusura non sentita su 59.
+- **B, iPad, `il-regno-lontano`** (dal dodicesimo anno). D'inverno «Ora confini col regno di Vereth» e «La forza del regno di Vereth sta nel carico»; in primavera Vereth marcia sulla patria, non attacca quattro gruppi fermi e dopo venticinque giornate è richiamato (S41a). Presa la steppa, con 25 tiri dei tiratori e 4 delle macchine: bersaglio, efficacia e perdite si sentono. 24 chiusure su 45 non sentite: RDA-265.
+- **C, iPhone, `i-tiratori-e-le-macchine`** (rocca, quindicesimo anno). Battaglia vinta contro chi sta dentro le mura, poi il quartier generale cade: la capitale resta a Vereth. Tre batterie e tre sciami di tiratori in campo e nessun tiro: il tester comanda otto sciami per turno e loro erano in fondo. Corretto nel tester dopo la partita. 15 chiusure su 15 sentite.
+- **D, iPad, `la-partita-compiuta`** (dall'inverno della caduta). Il riquadro «La partita è compiuta», i regni vinti, il regno che continua; l'inverno e la primavera seguenti senza più notizie di nessuno.
+
+**Che cosa fa di diverso dalla build 42.** L'avversario viene in casa; dopo Moldar c'è Vereth, di cui si sa un poco per volta; la partita ha una fine. L'istruzione eseguita non si legge più, e dopo una battaglia non si sentono i suoi fatti arretrati.
+
+**Difetti trovati ascoltando, tutti corretti.** «Difendi il territorio della patria», che territorio non è. Le chiusure mute di B (RDA-265), che RDA-260 aveva reso frequenti. «Non si può ordinare: ‼️»: nella fase antica mancava «mancano monete di elettro», già nella build 42. Cinque frasi uguali di fila per gli addestramenti perduti di una formazione, ora un totale solo.
+
+**Le quattro chiusure della partita A dell'incarico 42.** Erano del gioco, non della macchina: RDA-260.
+
+## Che cosa è andato storto
+
+- **Carico durante le partite A e B.** L'incarico vieta corse pesanti e simulatori in più mentre il tester gioca. Due volte non è stato rispettato: alle 19:08 una compilazione a priorità bassa con 53 prove, a partite cominciate da poco; alle 20:35, con B in corso, la copia strumentata dell'app, fermata entro un minuto circa, prima che accendesse il simulatore. Era partita anche fuori da `scripts/corse.py`. I tempi della voce di quei minuti valgono con questa riserva.
+- **RDA-265, prima via.** Zittire l'interrotto con un testo vuoto: misurata, non funziona, scartata (`annunci/via-scartata-silenzio/`).
+- **Il volume dei simulatori.** La prima versione credeva allo zero che si legge all'accensione, e la prima ripetizione muta è rimasta a 60 fino a prima del diario.
+- **Turni con altre due sessioni** sulla stessa macchina, concordati per messaggio su invito del titolare: il blocco pesante ha aspettato le loro finestre. Una compilazione altrui di 17 secondi è caduta su due rilevazioni, tolte dai tempi.
 
 ## Simulatori muti con VoiceOver acceso: la ricetta, per passarla ad altri progetti
 
