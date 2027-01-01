@@ -2473,3 +2473,11 @@ I valori salgono alla 0.25.0, con la 0.24.0 fra le compatibili: cambiano regole 
 ### RDA-258 — I tiratori e le macchine da tiro (01 §3.2.3, §3.4, §7.5.1, §8b.3; P §6.7; incarico 42)
 
 Due acquisizioni danno una leva: sei tiratori, che colpiscono a sei celle finché hanno munizioni, e due macchine da tiro, che colpiscono a otto e sono lente. La battaglia le conosceva già, dallo scontro di prova. Dai colpi di una macchina le mura non riparano (`archetipi.json`, `batte_le_mura`): è il contrappeso che 01 §7.5.1 chiede alle mura, e chiude S40a per metà. I guasti (01 §5.7.1) non sono costruiti: due macchine per leva sono poche perché un guasto sia una scelta e non una sfortuna (S40b).
+
+### RDA-259 — Il governo richiama l'esercito che non osa (incide sulle regole di campagna; 01 §5.18.2.4; P §5.2; completa RDA-232; incarico 42)
+
+**Il problema.** L'ha trovato il tester. Moldar attacca la pianura lunga; chi gioca chiama otto gruppi e li tiene fermi. L'esercito avversario è in inferiorità, non assalta, e gli gira attorno: 90 giornate senza una battaglia, e l'anno dopo altre 90. Il fronte finisce con l'inverno, e nello stesso anno non se ne può aprire un altro. I profili lo nascondevano, perché in difesa escono quasi tutti: soltanto a chi difende stando fermo succedeva, in 266 difese su 3 845 (bivio `passaggio`).
+
+**La scelta.** Dopo venticinque giornate senza una battaglia, contate dall'apertura o dall'ultima, il governo lo richiama, e il fronte è di chi ha difeso. Sono cinque giornate di viaggio, e venti per marciare e decidersi. È la regola di RDA-232 con una ragione in più: stessa conclusione, stessi impedimenti, stessa frase. Vale dalla sesta edizione.
+
+**La misura** (500 semi, sei profili). Nessuna difesa arriva più all'inverno. Le fasce non si muovono: il metodico a 64,9 e 25,0 con mille semi, com'era.

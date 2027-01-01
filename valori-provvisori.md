@@ -380,4 +380,5 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 - **`regno.json`**: `fortezza` 20 monete (provate 10, 20, 25 e 30) e 30 di materiale, durata 4; `opere.denaro_per_le_leve` 80 (provate 60, 70, 75, 80 e 100); `uomini_per_rifare_un_gruppo` 6.
 - **`regno.json`, `altri_regni`**: forze, rendite dei territori, `quota_entrata` 1,25.
 - **`regno.json`, `acquisizioni`**: `soglia` 5 in 5 ambiti (provata 4 in 4); costi della fase antica fra 40 e 50 monete più i materiali; segnali codificati 2 punti, macinatura 2 giorni, moneta coniata 0,5; leva di tiratori 6 atomi, leva di macchine da tiro 2.
+- **`stratega-campagna.json`, `giornate_senza_battaglia`** 25: cinque di viaggio, e venti per marciare e decidersi.
 - **Le mappe dei dieci territori**: il sito della fortezza (`piazzaforte`).

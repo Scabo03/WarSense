@@ -232,6 +232,8 @@ Le voci sono divise per provenienza del valore: quelle che derivano dalla docume
 
 4.20 La fortezza e l'assedio (aggiunto nella versione 2.18; documento 01, 5.14.1.3, 5.14.3.7, 8b.8; RDA-249–251). PROVVISORI. In `combattimento.json`, `riparo`: il coefficiente del danno per chi difende una postazione rinforzata (`campo` 0,92) e dentro le mura (`mura` 0,65). In `regno.json`, la voce `fortezza` fra i lavori; `opere`, con `denaro_per_le_leve` (80), quanto deve restare al governo avversario perché costruisca, e i generi di territorio che fortifica. Nelle mappe, `piazzaforte`, il sito della fortezza. In `fortezza-campagna.json`, la guarnigione (6), le giornate per la presa (1), quelle dopo cui il blocco stanca (3) e la soglia della sortita per grado della fama (8, 6, 4). Il caricatore rifiuta una fortezza senza guarnigione, un blocco di meno di una giornata, una sortita prima della seconda, e un sito fuori dal centro della mappa.
 
+4.20.1 In `stratega-campagna.json`, `giornate_senza_battaglia` (25): dopo quante il governo richiama l'esercito che attacca e non combatte (documento 01, 5.18.2.4; RDA-259). PROVVISORIO.
+
 4.21 Gli altri regni (aggiunto nella versione 2.18; documento 01, 5.9.1.9.8; RDA-253). In `regno.json`, `altri_regni`: per ciascuno l'identificatore, i territori, gli ufficiali, le forze iniziali, la quota della rendita che incassa (Moldar 1,25) e i territori del giocatore che attacca. PROVVISORI.
 
 4.14.3 Il formato «otto»: otto righe per otto caselle, in `formati-mappa.json` accanto ai tre di prima (documento 01, punto 5.1).

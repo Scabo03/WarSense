@@ -8,5 +8,6 @@
  "soglia_imboscata": 0.5,
  "raggio_di_copertura": 1,
  "corpo_minimo_sulla_guardia": 2,
- "giornate_fra_due_ripensamenti": 12
+ "giornate_fra_due_ripensamenti": 12,
+ "giornate_senza_battaglia": 25
 }

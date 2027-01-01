@@ -237,8 +237,13 @@ extension MotoreCampagna {
     /// condizione un corpo ridotto a un pugno di uomini riassaltava il quartier generale a ogni giornata: accadeva
     /// in una difesa su sei a chi difende stando fermo. Conta i propri uomini, che il governo conosce. Nullo se non
     /// accade, e sempre nelle campagne nate prima della quarta edizione.
+    ///
+    /// Dalla sesta (incarico 42; RDA-259) richiama anche l'esercito che NON OSA: chi si vede in inferiorità non assalta, e a
+    /// chi difende stando fermo girava attorno fino all'inverno. Accade dopo le giornate dei valori senza una battaglia,
+    /// contate dall'apertura o dall'ultima, se non è dentro un quartier generale o una fortezza di chi difende.
     func richiamaLAvversarioSeServe(_ stato: inout StatoCampagna) -> EventoCampagna? {
         let armati = stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }.map(\.atomiTotali)
+        if nonOsa(stato) { return Self.concludi(&stato, modo: .richiamo, vincitore: .giocatore, giorno: stato.giorno) }
         guard stato.quartaEdizione, stato.attaccante == .avversario, let minore = armati.min(), let maggiore = armati.max(),
               armati.count == 1 || valoriCampagna.stratega?.corpoMinimoSullaGuardia.map({ maggiore < $0 * minore }) ?? false,
               !(stato.arriviInAttesa ?? []).contains(where: { $0.diChi == .avversario && $0.categoria.eArmata }),
@@ -248,6 +253,15 @@ extension MotoreCampagna {
               }),
               impedimentoDelRichiamo(stato, di: .avversario) == nil else { return nil }
         return Self.concludi(&stato, modo: .richiamo, vincitore: .giocatore, giorno: stato.giorno)
+    }
+
+    /// Vero se l'esercito che attacca è sul fronte da troppo senza combattere.
+    private func nonOsa(_ stato: StatoCampagna) -> Bool {
+        guard stato.sestaEdizione, stato.attaccante == .avversario, let quante = valoriCampagna.stratega?.giornateSenzaBattaglia,
+              impedimentoDelRichiamo(stato, di: .avversario) == nil,
+              (stato.occupazioni ?? []).allSatisfy({ $0.occupante != .avversario }) else { return false }
+        let ultima = stato.registro.last(where: { if case .battagliaConclusa = $0.fatto { return true } else { return false } })?.giorno ?? 0
+        return stato.giorno - ultima >= quante
     }
 
     // MARK: - Le strade in giornate

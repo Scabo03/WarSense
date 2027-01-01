@@ -461,10 +461,15 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
     /// Per quante giornate chi è tornato sui suoi passi non vi torna di nuovo (incarico 40; RDA-231). Assente nei
     /// valori scritti prima: allora non se ne tiene conto.
     public let giornateFraDueRipensamenti: Int?
+    /// Dopo quante giornate senza una battaglia il governo richiama l'esercito che ha mandato ad attaccare (incarico 42;
+    /// RDA-259): chi è in inferiorità non assalta, e resterebbe fino all'inverno. Assente nei valori scritti prima.
+    public let giornateSenzaBattaglia: Int?
 
     public init(memoriaGiornate: Int, sogliaIntraprendente: Scalato, sogliaIrruente: Scalato, prudente: Grado,
                 intraprendente: Grado, irruente: Grado, sogliaImboscata: Scalato, raggioDiCopertura: Int,
-                corpoMinimoSullaGuardia: Int? = nil, giornateFraDueRipensamenti: Int? = nil) {
+                corpoMinimoSullaGuardia: Int? = nil, giornateFraDueRipensamenti: Int? = nil,
+                giornateSenzaBattaglia: Int? = nil) {
+        self.giornateSenzaBattaglia = giornateSenzaBattaglia
         self.giornateFraDueRipensamenti = giornateFraDueRipensamenti
         self.corpoMinimoSullaGuardia = corpoMinimoSullaGuardia
         self.memoriaGiornate = memoriaGiornate
@@ -482,6 +487,7 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
         case raggioDiCopertura = "raggio_di_copertura"
         case corpoMinimoSullaGuardia = "corpo_minimo_sulla_guardia"
         case giornateFraDueRipensamenti = "giornate_fra_due_ripensamenti"
+        case giornateSenzaBattaglia = "giornate_senza_battaglia"
     }
 
     /// La fama che discende da una propensione all'attacco.
