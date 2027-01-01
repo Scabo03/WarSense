@@ -130,7 +130,9 @@ accendi() {  # $1 udid
 # e poco dopo si rimette da sé al volume predefinito; e si rilegge dopo. Chi non è muto non gioca.
 accendi_la_voce() {  # $1 udid, $2 cartella
   local chiesto="${TESTER_VOLUME:-0}"
-  "$RADICE/scripts/volume-warsense.sh" "$1" "$chiesto" || return 1
+  # Acceso da mezzo minuto, lo zero che si legge qui è quello vero: se c'è già non si riscrive.
+  [ "$("$RADICE/scripts/volume-warsense.sh" "$1" leggi)" = "$chiesto" ] \
+    || "$RADICE/scripts/volume-warsense.sh" "$1" "$chiesto" || return 1
   python3 "$RADICE/scripts/interattivo.py" "$2" '{"azione": "vo_accendi", "ascolto": 1}' 120 >/dev/null
   local letto="$("$RADICE/scripts/volume-warsense.sh" "$1" leggi)"
   [ "$letto" = "$chiesto" ] && return 0

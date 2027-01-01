@@ -907,7 +907,10 @@ def battaglia(anno, giorno):
         # Per prima la cavalleria: lo sciame da nove del riordino fa il passo che costa tutto il volume del turno
         # soltanto se nel turno non si è ancora speso nulla (incarico 34).
         a_cavallo = {c for c in propri for n in nomi if n.startswith(c + ",") and "cavalleria" in n}
-        propri.sort(key=lambda c: 0 if c in a_cavallo else 1)
+        # Poi chi tira (incarico 43): se ne comandano otto per turno, e chi sta in fondo non arrivava mai al suo ordine — nella
+        # partita C tre batterie e tre sciami di tiratori, con l'avversario a tiro, per tredici turni.
+        che_tirano = {c for c in propri for n in nomi if n.startswith(c + ",") and re.search(r"tirator|macchin[ae] da tiro", n)}
+        propri.sort(key=lambda c: 0 if c in a_cavallo else 1 if c in che_tirano else 2)
         propri_detti = nomi
         for cella in propri[:8]:
             attiva(contiene=cella + ",", ascolto=0.6)

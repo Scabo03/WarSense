@@ -410,6 +410,18 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
             + "Corvo ha 6 atomi di fanteria leggera senza più addestramento mirato, per mancato mantenimento.")
     }
 
+    /// La partita D dell'incarico 43: cinque reparti della stessa formazione, cinque frasi uguali. Si dicono per totali (S38g).
+    func test_s38g_i_miglioramenti_perduti_di_una_formazione_si_dicono_una_volta() {
+        func perduto(_ unita: String, _ atomi: Int) -> ElementoDelleForze { ElementoDelleForze(unita: unita, reparto: leggera(atomi, migliorata: true)) }
+        XCTAssertEqual(traduttore.annuncio(
+            per: .primaveraCominciata(anno: 3, perduto: .vuote, ingressi: [], migliorati: [],
+                                      miglioramentiPerduti: [perduto("corvo", 6), perduto("lince", 1), perduto("corvo", 1), perduto("corvo", 2)]),
+            fase: .arcaica)?.testo,
+            "Comincia la primavera dell'anno 3. "
+            + "Corvo ha 9 atomi di fanteria leggera senza più addestramento mirato, per mancato mantenimento. "
+            + "Lince ha 1 atomo di fanteria leggera senza più addestramento mirato, per mancato mantenimento.")
+    }
+
     func test_incarico_31_l_ordine_su_un_reparto_e_la_scelta_di_chi_parte_si_annunciano_e_portano_la_conferma() throws {
         let pesanteDiLupo = BersaglioMilitare(unita: "lupo", elemento: 1)
         let leggeraDiCorvo = BersaglioMilitare(unita: "corvo", elemento: 0)

@@ -1,0 +1,15 @@
+righe: {'60': 36, 'zero-1': 36, 'zero-2': 36, 'uno-1': 36, 'uno-2': 36} | confrontate 36
+  riga 6, mantenimento_dell_addestramento: 60 = zero-2 = uno-1 = uno-2  |  zero-1
+  riga 9, mantenimento_dell_addestramento: 60  |  zero-1 = zero-2 = uno-1 = uno-2
+  riga 10, mantenimento_dell_addestramento: 60 = zero-1 = zero-2 = uno-2  |  uno-1
+  riga 13, fortezza_ordinata: 60 = uno-1  |  zero-1 = zero-2 = uno-2
+  riga 23, leva: 60 = zero-1 = zero-2  |  uno-1 = uno-2
+  riga 29, leva: 60 = uno-1  |  zero-1 = zero-2 = uno-2
+  riga 34, BLOCCO: 60 = uno-2  |  zero-1 = zero-2  |  uno-1
+  riga 36, primavera: 60 = uno-2  |  zero-1 = zero-2  |  uno-1
+righe uguali in tutte: 28 su 36
+  zero-1 contro 60: comandi 124 e 124, stesso ordine True; pronunce raccolte solo da una delle due: []
+  zero-2 contro 60: comandi 124 e 124, stesso ordine True; pronunce raccolte solo da una delle due: []
+  uno-1 contro 60: comandi 124 e 124, stesso ordine True; pronunce raccolte solo da una delle due: []
+  uno-2 contro 60: comandi 124 e 124, stesso ordine True; pronunce raccolte solo da una delle due: []
+righe diverse a due a due, su 36: 60/zero-1 6, 60/zero-2 5, 60/uno-1 5, 60/uno-2 4, zero-1/zero-2 1, zero-1/uno-1 7, zero-1/uno-2 4, zero-2/uno-1 6, zero-2/uno-2 3, uno-1/uno-2 5

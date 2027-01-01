@@ -1,0 +1,1 @@
+2027-01-01 21:57:44 tester «la-partita-compiuta-muta-2» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «riprendi=si comincia=inverno anni=1 modo=assalto assedio=blocca rinforza=si costruisce=si»: avvio 43 s, partita 640 s, chiusura 29 s (date +%s); VoiceOver spento: sì; volume alla fine: 0

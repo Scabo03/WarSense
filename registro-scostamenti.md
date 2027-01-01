@@ -692,3 +692,12 @@ Lo stato del cantiere 3 è in `Fondamenta/progetto-d-insieme.md` (P) §11; le de
 **S40i — I gruppi che non formano più uno sciame restano in patria, e si riascoltano.** Non partono e non si chiamano (RDA-256), ma ciascuno è una riga in più: in una partita del tester un regno al sesto anno ne aveva quattro. Ho provato a riunirli d'inverno al gruppo più numeroso, al più piccolo, e a congedarli fra gli uomini del regno: in tutti e tre i casi il metodico perde da due a tre campagne su cento in più (`prova.py`, mille semi: 26,3, 26,9 e 26,7 contro 24,8). L'ipotesi, non verificata, è il tetto delle formazioni: finché quei gruppi lo riempiono le reclute confluiscono in quelli che ci sono, e fanno gruppi più forti. Cantiere 9, con la taratura.
 
 **S40g — Chi confina non attacca la patria. CHIUSO con l'incarico 43 (RDA-261).** Un giocatore che non prende mai un territorio non è mai attaccato, neppure da Moldar, che non incontrerà: il traguardo `chi_difende_viene_attaccato` resta da raggiungere. Chiede una mappa della patria e una regola per quando cade.
+
+## S41 — Il regno lontano, l'attacco alla patria, la partita compiuta: ciò che resta (incarico 43)
+
+**S41a — L'attacco alla patria può passare senza una battaglia.** Nella partita B del tester Fedrak marcia sulla patria, non osa contro quattro gruppi fermi, e dopo venticinque giornate il suo governo lo richiama (RDA-259): chi ascolta chiude ventiquattro giornate in cui non succede nulla. Nella partita A, contro tre gruppi e poi contro uno, Karsa combatte tutte e due le volte. Quante difese della patria passino così non è ancora misurato.
+
+**S41b — A partita compiuta non c'è più nulla da conquistare.** Il riquadro lo dice, e il regno si governa: leve, lavori, primavere. Nessuno attacca più, e non arrivano notizie (partita D).
+
+**S41c — Nel tester la stessa partita non dà due volte lo stesso diario.** I comandi e le frasi raccolte sono uguali, ma da una a sette righe su trentasei mettono una frase nella riga accanto: il pilota campiona la voce ogni quarto di secondo circa. Misurato su cinque partite uguali (`Incarichi/43-2027-01-01-prodotti/muto/confronto-partita-d.txt`). Chi confronta due diari guarda le azioni, l'insieme delle frasi e le chiusure, non l'uguaglianza delle righe.
+

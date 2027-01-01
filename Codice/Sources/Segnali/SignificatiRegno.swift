@@ -180,6 +180,12 @@ public struct TraduttoreEventiRegno: Sendable {
         Self.perTotali(reparti.map { ($0, "") }).map { reparto($0.reparto) }.joined(separator: separatoreDiElenco)
     }
 
+    /// Lo stesso per i reparti di più formazioni (incarico 43): ciascuna formazione ha i suoi totali. La primavera dell'anno
+    /// 19 diceva quattro volte di fila «Aquila ha 1 atomo di cavalleria manovrata senza più addestramento mirato».
+    static func perTotali(_ elementi: [ElementoDelleForze]) -> [ElementoDelleForze] {
+        perTotali(elementi.map { ($0.reparto, $0.unita) }).map { ElementoDelleForze(unita: elementi[$0.primo].unita, reparto: $0.reparto) }
+    }
+
     /// I reparti che si dicono allo stesso modo, sommati: stesso archetipo, stesso miglioramento e stesso `stato`,
     /// nell'ordine in cui compaiono. `primo` è il posto del primo fra quelli sommati.
     static func perTotali(_ reparti: [(reparto: Reparto, stato: String)]) -> [(reparto: Reparto, primo: Int)] {
@@ -675,8 +681,8 @@ public struct TraduttoreEventiRegno: Sendable {
             }
             if !ingressi.isEmpty { testo += testi.frase("regno.reclute_intestazione").testo }
             for ingresso in ingressi { testo += testi.frase("regno.frase_in_fila", ingressoInFila(ingresso)).testo }
-            for elemento in migliorati { testo += testi.frase("regno.frase_in_fila", migliorato(elemento)).testo }
-            for elemento in perduti { testo += testi.frase("regno.frase_in_fila", miglioramentoPerduto(elemento)).testo }
+            for elemento in Self.perTotali(migliorati) { testo += testi.frase("regno.frase_in_fila", migliorato(elemento)).testo }
+            for elemento in Self.perTotali(perduti) { testo += testi.frase("regno.frase_in_fila", miglioramentoPerduto(elemento)).testo }
             return TestoLocalizzato(testo: testo, lingua: testi.lingua)
         case .unitaDestinata(let unita, let alFronte):
             // Due chiamate con la chiave scritta per esteso, non una con la chiave scelta: il

@@ -1,0 +1,7 @@
+riferimento 48 righe, ripetizione 49; confrontate le prime 48
+righe uguali 45; con un'azione diversa 0; con la sola voce diversa 3
+  riga 8, campagna_aperta / campagna_aperta, «sentito»: solo nel riferimento ['riga 9, casella 5, tuo Bisonte, in attesa, composta da 18 atomi di cavalleria manovrata, 15 atomi di fanteria leggera, 24 atomi di fanteria pesante, 6 atomi di macchina da tiro, 18 atomi di tiratori, strada lastricata']; solo nella ripetizione []
+  riga 19, marcia / marcia, «sentito»: solo nel riferimento ['riga 10, casella 5, tua Lince, in attesa, composta da 4 atomi di cavalleria manovrata con addestramento mirato, 20 atomi di cavalleria manovrata, 17 atomi di fanteria leggera, 34 atomi di fanteria pesante, 9 atomi di macchina da tiro, 37 atomi di tiratori, tuo quartier generale, strada lastricata, non adiacente Button Actions available Us']; solo nella ripetizione ["Scegli la casella di destinazione e attivala per dare l'ordine d"]
+  riga 41, turno / turno, «sentito»: solo nel riferimento []; solo nella ripetizione ['riga 9, cella 1, tuoi tiratori H Button Actions available Use the rotor to access Tuoi reparti, Tuoi reparti da muovere, Reparti avversari, Celle valide, Rinforzi del turno, Ostacoli']
+chiusure di giornata, riferimento: 8, sentite 8
+chiusure di giornata, ripetizione: 8, sentite 8

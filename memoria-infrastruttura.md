@@ -86,6 +86,16 @@ Le corse lunghe in sottofondo — collaudo, sessioni sul simulatore, banchi — 
 
 Device Hub (in Xcode 27.2, al posto dell'applicazione Simulator) è un canale di lettura e di gesti a un dito per l'app sul simulatore (`scripts/devicehub.swift`, prove in `Incarichi/28-2026-11-21-prodotti/device-hub/`). Si usa con due condizioni: soltanto sulle finestre degli apparecchi di WarSense, e soltanto quando non girano prove d'interfaccia macOS di altri progetti, perché gli eventi di sistema vanno all'applicazione in primo piano. Lo strumento rifiuta le finestre che non mostrano un apparecchio di WarSense. CHIUDERE Device Hub spegne tutti i simulatori accesi e fa cadere le prove che vi girano (incarico 28): si chiude soltanto con `scripts/chiudi-device-hub.sh`, che rifiuta se è acceso un simulatore che non è di WarSense.
 
+## I simulatori di WarSense sono muti (richiesta del titolare del 2027-01-01, incarico 43)
+
+LA REGOLA. Un simulatore di WarSense che si accende si mette a volume zero, a ogni accensione; VoiceOver resta acceso e parla, e il pilota lo raccoglie. Lo fa `scripts/volume-warsense.sh <UDID>`, che gli script del tester, del collaudo, delle sessioni complete e dell'esplorazione chiamano da sé. Chi accende VoiceOver a mano lo chiama prima, e dopo rilegge con `volume-warsense.sh <UDID> leggi`. Il tester non comincia se a voce accesa il volume non è quello chiesto (`TESTER_VOLUME`, predefinito 0).
+
+Come: `xcrun devicectl device settings audio --device <UDID> --volume 0`, un apparecchio per volta. Non tocca l'audio del Mac né gli altri simulatori. Non si usa il menu di Device Hub, che chiudendosi spegne tutti i simulatori accesi. Lo script rifiuta un apparecchio che non si chiama «WarSense …».
+
+Le trappole, misurate con Xcode 27.3 e iOS 27.2: appena acceso un simulatore legge 0 per circa sette secondi, accetta la scrittura e poi torna da sé a 60; lo zero non sopravvive allo spegnimento; `devicectl` legge l'ingresso standard, e dentro un ciclo che legge un elenco gli si dà `</dev/null`.
+
+La verifica, e perché è zero e non un volume basso: la stessa partita giocata cinque volte, una a 60, due a 0 e due a 1, dà gli stessi 124 comandi e le stesse frasi; due partite allo stesso volume mettono qualche frase nella riga accanto quanto due a volumi diversi (registro-scostamenti S41c). Le chiusure di giornata: 8 su 8 nella partita ripetuta, 24 su 24 e 16 su 16 nelle due misure coi tempi, uguali a quelle di volume 60 entro due centesimi di secondo nelle mediane (`Incarichi/43-2027-01-01-prodotti/muto/`). Non c'è una coppia di partite a volume 60, e il suono che esce dal Mac non è stato misurato: si è riletto il volume dell'apparecchio.
+
 ## Il bilanciamento e il tester con VoiceOver (incarico 36)
 
 **Il bilanciamento** si misura con un comando: `python3 scripts/bilanciamento.py confronta` compila lo strumento in `Codice/.build/bilanciamento` (una cartella propria, perché non contenda la compilazione al collaudo), fa correre il piano — 9 900 corse, circa tre minuti su quindici processori — e scrive il confronto con la linea di base in `Bilanciamento/ultima-corsa/`, che git ignora. `base` fa della corsa la linea di base nuova; `ritrova` è la prova dei difetti noti. Tutto in `Bilanciamento/LEGGIMI.md`.

@@ -1,0 +1,20 @@
+I RIFIUTI DEL VOLUME, VISTI UNA VOLTA DI PROPOSITO (richiesta del titolare del 2027-01-01)
+
+1. Un simulatore di un altro progetto:
+RIFIUTATO: C3A972FD-19B0-4FD0-9E81-487B54FD5150 non è un simulatore di WarSense (    iPad Pro 11-inch (M5) (C3A972FD-19B0-4FD0-9E81-487B54FD5150) (Shutdown) ): non lo tocco
+   esce con 2
+
+2. Un volume fuori scala:
+RIFIUTATO: volume «101», va da 0 a 100
+   esce con 1
+
+3. La voce accesa e il volume rialzato di nascosto a 30 (copia guasta di sessione-da-tester.sh): la partita non comincia:
+== compilazione già fatta per questo codice: commit 648f092, ramo , righe di «git status --short»: 3, compilato in 4 s (date +%s) il 2027-01-01 20:52:34
+== tester «volume-guasto» su ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE): anni=1 ==
+  volume del simulatore 8FF74025-23BE-4FB5-861B-83FB72937CAE: 60 → 0
+pilota pronto
+  volume del simulatore 8FF74025-23BE-4FB5-861B-83FB72937CAE: 0 → 0
+RIFIUTATO: accesa la voce, il volume del simulatore è «30» e non 0
+  VoiceOver spento sul simulatore 8FF74025-23BE-4FB5-861B-83FB72937CAE
+  simulatore 8FF74025-23BE-4FB5-861B-83FB72937CAE spento
+   esce con 1
