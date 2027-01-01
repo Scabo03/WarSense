@@ -36,6 +36,7 @@ corsa() {  # $1 apparecchio, $2 orientamento, $3 testo, $4 istanza, $5 ampiezza
   local udid=$("$RADICE/scripts/simulatore-warsense.sh" "$1" "$4")
   # Ogni corsa parte da un'installazione nuova: nessuna partita salvata da corse precedenti.
   xcrun simctl boot "$udid" >/dev/null 2>&1; xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1
+  "$RADICE/scripts/volume-warsense.sh" "$udid" || echo "  il simulatore resta col volume che ha"
   xcrun simctl uninstall "$udid" com.scabo.warsense >/dev/null 2>&1
   local classe="WarSenseEsplorazione/EsplorazioneInterfacciaTest"
   local prove="${ESPLORA_PROVE:--only-testing:$classe}"

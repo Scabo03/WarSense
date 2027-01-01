@@ -35,6 +35,8 @@ echo "== 0c/3 Cancello: VoiceOver spento sul simulatore delle prove d'interfacci
 # sembrerebbe un difetto dell'app. Il simulatore è quello RISERVATO a WarSense (incarico 27).
 UDID=$("$RADICE/scripts/simulatore-warsense.sh" iphone)
 "$RADICE/scripts/controlla-voiceover-spento.sh" "$UDID"
+# I suoni del gioco non escono dagli altoparlanti del Mac. Non riuscirci non ferma il collaudo: non prova nulla del gioco.
+"$RADICE/scripts/volume-warsense.sh" "$UDID" || echo "  il simulatore resta col volume che ha"
 
 echo "== 0d/3 Cancello delle deleghe: nessun documento che prescrive lascia una scelta al titolare (incarico 36) =="
 # La regola «Chi decide» di CLAUDE.md: ciò che il titolare non ha fissato lo decide la sessione, e lo

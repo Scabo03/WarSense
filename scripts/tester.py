@@ -1452,6 +1452,8 @@ def ascolta_le_notizie(anno, quando, e):
     CONTI["arrivi_di_notizie"] += 1
     if dette:
         CONTI["notizie_annunciate"] += 1
+    elif CONTI["partite_compiute"] and not righe:
+        pass  # vinti tutti i regni non c'è più nessuno di cui avere notizie (incarico 43)
     else:
         blocco("notizie non annunciate", anno=anno, quando=quando, sentito=sentito(e))
     diario("notizie", anno=anno, quando=quando, annunciate=dette, in_patria=[r[2] for r in righe.values()])

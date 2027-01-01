@@ -1,0 +1,90 @@
+== ipad/la-partita-compiuta ==
+lancio: 2027-01-01 21:14:45 tester «la-partita-compiuta» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «riprendi=si comincia=inverno anni=1 modo=assalto assedio=blocca rinforza=si costruisce=si»: avvio 42 s, partita 637 s, chiusura 30 s (date +%s); VoiceOver spento: sì
+diario: 39 righe, dalle 21:05:36 alle 21:14:15; partita finita dal tester: sì
+[21:07:14] anno 18: l'inverno: «Ridimensiona WarSense In basso a destra Tocca due volte e tieni  | La capitale è caduta: il regno avversario è vinto, e i suoi terr | Anno 18, inverno, schermata 1 di 4»
+      territori in patria: ['Il regno avversario è vinto: non resta nessuno contro cui aprire un fronte']; riserve: ['uomini: 141', 'metalli: 182', 'materiale da costruzione: 182', 'animali: 71']
+[21:09:35] anno 18: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "schermata 2", "sentito": "Inverno, schermata 2 di 4"}
+[21:10:46] anno 18: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "schermata 3", "sentito": "Inverno, schermata 3 di 4"}
+[21:11:50] anno 18: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "schermata 4", "sentito": "Inverno, schermata 4 di 4"}
+[21:14:13] anno 19: BLOCCO del tester — {"dove": "notizie non annunciate", "quando": "primavera", "sentito": "Comincia la primavera dell'anno 19. Il riporto ha tolto: uomini 50, metalli 122, materiale da costruzione 136, animali 41. Reclute dell'inverno. Donnola, 8 atomi di fanteria pesante, 12 atomi di tiratori, 12 atomi di fanteria leggera: al fronte in primavera. Poiana, 18 atomi di cavalleria manovrata, 6 atomi di macchina da tiro, 16 atomi di fanteria pesante: al fronte in estate. Martora ha 1 atomo di cavalleria manovrata senza più addestramento mirato, per mancato mantenimento. Aquila ha 18 atomi di cavalleria manovrata senza più addestramento mirato, per mancato mantenimento. Aquila ha 1 atomo di cavalleria manovrata senza…
+[21:14:15] anno 19: la primavera: «Comincia la primavera dell'anno 19. Il riporto ha tolto: uomini 50, metalli 122, materiale da costruzione 136, animali 41. Reclute dell'inverno. Donnola, 8 atomi di fanteria pesante, 12 atomi di tiratori, 12 atomi di fanteria leggera: al fronte in primavera. Poiana, 18 atomi di cavalleria manovrata, 6 atomi di macchina da tiro, 16 atomi di fanteria pesante: al fronte in estate. Martora ha 1 atomo di cavalleria manovrata senza più addestramento mirato, per mancato mantenimento. Aquila ha 18 atomi di cavalleria manovrata senza più addestramento mirato, per mancato mantenimento. Aquila ha 1 atomo di cavalleria manovrata senza più addestramento mirato, per mancato mantenimento. Aquila ha 1 atomo di cavalleria manovrata senza più addestramento mirato, per mancato mantenimento. Aquila ha 2 atomi di cavalleria manovrata senza più addestramento mirato, per mancato mantenimento. Aquila ha 2 atomi…»
+
+ciò che le build da 39 a 43 fanno sentire di nuovo, cercato in ogni testo del diario:
+     0 righe — la patria: l'attacco che si annuncia: NON SENTITO in questa partita
+     0 righe — la patria: chi è chiamato arriva il giorno dopo: NON SENTITO in questa partita
+     0 righe — la patria: salva: NON SENTITO in questa partita
+     0 righe — la patria: caduta: NON SENTITO in questa partita
+     0 righe — il regno lontano: il nome: NON SENTITO in questa partita
+     0 righe — il regno lontano: le voci: NON SENTITO in questa partita
+     0 righe — il regno lontano: la certezza: NON SENTITO in questa partita
+     0 righe — il regno lontano: confina: NON SENTITO in questa partita
+     1 righe — la partita compiuta; la prima [21:07:12] anno 18, riga «partita_compiuta»: «La partita è compiuta»
+     0 righe — fortezza: l'apertura del fronte: NON SENTITO in questa partita
+     0 righe — fortezza: la casella: NON SENTITO in questa partita
+     0 righe — fortezza: il blocco: NON SENTITO in questa partita
+     0 righe — fortezza: la sortita che si avvicina: NON SENTITO in questa partita
+     0 righe — fortezza: la sortita: NON SENTITO in questa partita
+     0 righe — fortezza: dentro: NON SENTITO in questa partita
+     0 righe — fortezza: presa, o caduta: NON SENTITO in questa partita
+     2 righe — fortezza: la voce dell'inverno; la prima [21:08:37] anno 18, riga «voce_della_fortezza»: «Fortezza. Si sceglie il territorio. Costa: monete di elettro 20 su 676, materiale da costruzione 30 su 182. Sul fronte di quel territorio avrai un secondo quartier generale verso il centro della mappa, con una sua guarnigione dentro le mura: chi ti attacca deve prenderli tutti e due. Pronta in primavera, resta per sempre al territorio.»
+     3 righe — fortezza: l'ordine, il compimento, quella dell'avversario; la prima [21:08:52] anno 18, riga «fortezza_ordinata»: «Fortezza ordinata per il territorio del guado: pronta in primave»
+     4 righe — le mura in battaglia; la prima [21:05:36] anno None, riga «regno_ripreso»: «Acquisizioni del regno. Ferro come materiale ordinario: Ogni leva costa il 50 per cento di metalli in meno. Cavalleria montata: La leva di cavalleria costa il 25 per cento in meno. Rete di stazioni e staffette: Chi chiami dalla patria arriva 2 giornate prima. Carico animale migliorato: Chi lascia i propri rifornimenti porta 3 giorni di viveri in più. Corpo permanente: Il mantenimento delle forze costa il 20 per cento…»
+     0 righe — postazione rinforzata: NON SENTITO in questa partita
+     0 righe — il campo di battaglia: NON SENTITO in questa partita
+     0 righe — il secondo regno: NON SENTITO in questa partita
+     0 righe — l'attacco dell'avversario: NON SENTITO in questa partita
+     0 righe — la fase antica: NON SENTITO in questa partita
+     9 righe — i tiratori e le macchine da tiro; la prima [21:05:36] anno None, riga «regno_ripreso»: «Aquila, gruppo armato: 46 atomi di cavalleria manovrata con addestramento mirato, 61 atomi di fanteria leggera, 93 atomi di fanteria pesante, 26 atomi di macchina da tiro, 64 atomi di tiratori, 2 atomi di fanteria leggera con addestramento mirato, 30 atomi di cavalleria manovrata. Parte col prossimo fronte»
+     0 righe — un gruppo troppo piccolo: NON SENTITO in questa partita
+     0 righe — meteo: la previsione: NON SENTITO in questa partita
+     0 righe — meteo: comincia a piovere: NON SENTITO in questa partita
+     0 righe — meteo: smette: NON SENTITO in questa partita
+     0 righe — marcia forzata: la destinazione: NON SENTITO in questa partita
+     0 righe — marcia forzata: l'ordine: NON SENTITO in questa partita
+     0 righe — stanchezza: la casella: NON SENTITO in questa partita
+     0 righe — stanchezza: all'apertura della battaglia: NON SENTITO in questa partita
+     0 righe — riposo: NON SENTITO in questa partita
+     0 righe — agguato: ancora in agguato: NON SENTITO in questa partita
+     0 righe — agguato: una formazione avversaria si è nascosta: NON SENTITO in questa partita
+     0 righe — feriti: ritrovati dal proprio gruppo: NON SENTITO in questa partita
+     0 righe — feriti: accolti da un'altra formazione: NON SENTITO in questa partita
+     0 righe — feriti: un gruppo distrutto si ricompone: NON SENTITO in questa partita
+     0 righe — acquisizioni: la voce dell'inverno: NON SENTITO in questa partita
+     0 righe — acquisizioni: compiuta: NON SENTITO in questa partita
+     2 righe — acquisizioni: la riga della patria; la prima [21:05:36] anno None, riga «regno_ripreso»: «Acquisizioni del regno. Ferro come materiale ordinario: Ogni leva costa il 50 per cento di metalli in meno. Cavalleria montata: La leva di cavalleria costa il 25 per cento in meno. Rete di stazioni e staffette: Chi chiami dalla patria arriva 2 giornate prima. Carico animale migliorato: Chi lascia i propri rifornimenti porta 3 giorni di viveri in più. Corpo permanente: Il mantenimento delle forze costa il 20 per cento…»
+     0 righe — acquisizioni: dell'avversario: NON SENTITO in questa partita
+     0 righe — scorte: il comando della patria: NON SENTITO in questa partita
+     0 righe — scorte: l'acquisto: NON SENTITO in questa partita
+     1 righe — scorte: il comando dopo l'acquisto; la prima [21:05:36] anno None, riga «regno_ripreso»: «Compra scorte e derrate. Non si può ordinare: mancano monete di elettro. Costa: monete di elettro 79 su 17. Fino all'inverno chi lascia i propri rifornimenti porta 5 giorni di viveri in più.»
+     0 righe — ufficiale: muove una formazione, e il verso non riguarda chi ascolta: NON SENTITO in questa partita
+     0 righe — il richiamo dell'avversario: NON SENTITO in questa partita
+     0 righe — l'avversario si ritira dalla battaglia: NON SENTITO in questa partita
+     0 righe — la casella contesa: la composizione propria prima della formazione avversaria: NON SENTITO in questa partita
+     0 righe — la casella contesa: la composizione propria DOPO la formazione avversaria (com'era): NON SENTITO in questa partita
+     0 righe — viveri: l'uscita dalla portata dei rifornimenti: NON SENTITO in questa partita
+     0 righe — viveri: l'avviso dei pochi viveri: NON SENTITO in questa partita
+     0 righe — viveri: i viveri finiti: NON SENTITO in questa partita
+     0 righe — viveri: la raccolta: NON SENTITO in questa partita
+     0 righe — viveri: la casella di un proprio gruppo coi giorni di viveri: NON SENTITO in questa partita
+     0 righe — viveri: la casella di un proprio gruppo coi viveri finiti: NON SENTITO in questa partita
+     0 righe — viveri: la destinazione oltre i rifornimenti: NON SENTITO in questa partita
+     0 righe — viveri: la destinazione di nuovo dentro i rifornimenti: NON SENTITO in questa partita
+     0 righe — privazione: un proprio gruppo senza provviste: NON SENTITO in questa partita
+     0 righe — privazione: una formazione avversaria osservata senza provviste: NON SENTITO in questa partita
+     0 righe — privazione in battaglia: i propri: NON SENTITO in questa partita
+     0 righe — privazione in battaglia: l'avversario: NON SENTITO in questa partita
+     0 righe — ufficiale: la presentazione prima della battaglia: NON SENTITO in questa partita
+     0 righe — ufficiale: fa uscire una formazione dal suo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: riporta una formazione al suo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: fa marciare una formazione sul tuo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: allontana una formazione dal tuo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: muove una formazione che non è più in vista: NON SENTITO in questa partita
+     0 righe — mossa senza ufficiale nominato: NON SENTITO in questa partita
+     0 righe — VoiceOver offre il rotore «Fronti attivi» sulla mappa: NON SENTITO in questa partita
+  mosse sentite nelle chiusure di giornata: 0; tornate dov'erano due mosse prima: 0
+  chiusure di giornata 0, non sentite 0
+
+battaglie combattute: nessuna
+ciò che le chiusure di giornata hanno fatto sentire, per specie:
+     4 × arrivi di notizie NON annunciati
+i conti del tester: {"anni_cominciati": 1, "anni_finiti": 1, "arrivi_di_notizie": 4, "attivazioni": 34, "attivazioni_rapide": 34, "blocchi": 4, "comandi_al_pilota": 115, "fortezze_compiute_sentite": 1, "fortezze_ordinate": 1, "leve_ordinate": 13, "mantenimenti_ordinati": 6, "partite_compiute": 1, "regni_vinti": 1, "secondi": 636}

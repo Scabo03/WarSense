@@ -45,6 +45,7 @@ echo "== 1/2 Sessioni complete di CAMPAGNA per l'interfaccia (144) =="
 # `WARSENSE_SIMULATORE` permette ancora di imporne uno.
 UDID=$("$RADICE/scripts/simulatore-warsense.sh" iphone)
 DEST="id=$UDID"
+"$RADICE/scripts/volume-warsense.sh" "$UDID" || echo "  il simulatore resta col volume che ha"
 ( cd "$RADICE/Applicazione" && xcodegen generate )
 # Solo test_00_3_9 (le 144 complete). La selezione è per NOME: xcodebuild non
 # propaga l'ambiente della shell al processo di prova sul simulatore, sicché una

@@ -21,6 +21,7 @@
 #   TESTER_LAVORO     la cartella di lavoro (predefinita Applicazione/build-interattivo/pilota)
 #   TESTER_PROCESSI   quanti processi dare alla compilazione (incarico 38): una compilazione a pieno carico,
 #                     mentre un'altra partita gira, le toglie il simulatore — e il tester non sente più
+#   TESTER_VOLUME     il volume del simulatore, da 0 a 100 (predefinito 0: muto). Serve soltanto a confrontare
 #   TESTER_PREPARA    uno script Python che riceve la cartella dei valori dell'app (Documenti/Valori) e li cambia
 #                     prima che la partita cominci (incarico 39): per far nascere una situazione rara
 #
@@ -121,6 +122,19 @@ accendi() {  # $1 udid
     xcrun simctl boot "$1" && echo "$1" >> "$LAVORO/accesi-da-me.txt"
   fi
   xcrun simctl bootstatus "$1" -b >/dev/null 2>&1
+  "$RADICE/scripts/volume-warsense.sh" "$1" "${TESTER_VOLUME:-0}"
+}
+
+# MUTO (richiesta del titolare del 2027-01-01): VoiceOver parla e il pilota lo raccoglie, ma dagli altoparlanti del Mac non
+# esce nulla. Si fa quando il pilota è pronto, subito prima di accendere VoiceOver, perché un simulatore appena acceso legge 0
+# e poco dopo si rimette da sé al volume predefinito; e si rilegge dopo. Chi non è muto non gioca.
+accendi_la_voce() {  # $1 udid, $2 cartella
+  local chiesto="${TESTER_VOLUME:-0}"
+  "$RADICE/scripts/volume-warsense.sh" "$1" "$chiesto" || return 1
+  python3 "$RADICE/scripts/interattivo.py" "$2" '{"azione": "vo_accendi", "ascolto": 1}' 120 >/dev/null
+  local letto="$("$RADICE/scripts/volume-warsense.sh" "$1" leggi)"
+  [ "$letto" = "$chiesto" ] && return 0
+  echo "RIFIUTATO: accesa la voce, il volume del simulatore è «$letto» e non $chiesto"; return 1
 }
 
 spegni() {  # $1 udid: soltanto se l'ha acceso questo script
@@ -227,15 +241,16 @@ case "${1:-}" in
       echo "== partita preparata con $TESTER_PREPARA: $(cat "$prodotti/preparazione.txt")"
       python3 "$RADICE/scripts/interattivo.py" "$cartella" '{"azione": "avvia", "ascolto": 2}' 120 >/dev/null
     fi
-    python3 "$RADICE/scripts/interattivo.py" "$cartella" '{"azione": "vo_accendi", "ascolto": 1}' 120 >/dev/null
+    accendi_la_voce "$udid" "$cartella" || { chiudi_pilota "$udid" "$cartella"; spegni "$udid"; exit 1; }
     cp "$LAVORO/compilazione.txt" "$prodotti/compilazione.txt"
     t1=$(ora)
     TESTER_UDID="$udid" TESTER_DIARIO="$prodotti/diario.jsonl" python3 "$RADICE/scripts/tester.py" "$cartella" "$@" 2>&1 | tee "$prodotti/tester.log"
     t2=$(ora)
+    volume="$("$RADICE/scripts/volume-warsense.sh" "$udid" leggi)"
     chiudi_pilota "$udid" "$cartella"; vo=$?
     spegni "$udid"
     consegna "$cartella" "$prodotti"
-    echo "$(date '+%Y-%m-%d %H:%M:%S') tester «$nome» $tipo $istanza ($udid), argomenti «$*»: avvio $(( t1 - t0 )) s, partita $(( t2 - t1 )) s, chiusura $(( $(ora) - t2 )) s (date +%s); VoiceOver spento: $([ $vo -eq 0 ] && echo sì || echo NO)" \
+    echo "$(date '+%Y-%m-%d %H:%M:%S') tester «$nome» $tipo $istanza ($udid), argomenti «$*»: avvio $(( t1 - t0 )) s, partita $(( t2 - t1 )) s, chiusura $(( $(ora) - t2 )) s (date +%s); VoiceOver spento: $([ $vo -eq 0 ] && echo sì || echo NO); volume alla fine: ${volume:-non letto}" \
       | tee -a "$prodotti/tempi.txt"
     ;;
 
