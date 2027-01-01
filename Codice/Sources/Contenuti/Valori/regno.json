@@ -125,7 +125,7 @@
  "uomini_per_rifare_un_gruppo": 6,
  "opere": {
   "base_costo": { "denaro": 10, "materiale": 1 },
-  "denaro_per_le_leve": 60,
+  "denaro_per_le_leve": 80,
   "generi_del_governo": ["interno", "capitale"]
  },
  "acquisizioni": {
@@ -251,7 +251,7 @@
   },
   {
    "identificatore": "fortezza",
-   "pesi": {"denaro": 3, "materiale": 30},
+   "pesi": {"denaro": 2, "materiale": 30},
    "durata": 4,
    "effetto": { "gancio": "costruisci", "opera": "fortezza" }
   }

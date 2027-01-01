@@ -25,15 +25,15 @@
   {
    "identificatore": "prese_senza_battaglia",
    "cantiere": 1,
-   "descrizione": "Il quartier generale avversario non si prende senza combattere: per ogni profilo che cerca la battaglia, meno di 50 prese senza una battaglia su 2 000 campagne (erano da 303 a 553). Lo ottiene il presidio che non lascia il quartier generale. Col mondo (incarico 38) la stessa grandezza conta anche il campo dell'esercito che contrattacca: lasciato vuoto si prendeva da 30 a 88 volte per profilo, finché il governo ha contrattaccato con una sola unità e la guardia è uscita dopo la distruzione del corpo; oggi fra 0 e 2. Con l'incarico 39 fra 0 e 11: il presidio esce contro chi gli sta accanto senza provviste, e in qualche caso un altro gruppo entra nel quartier generale lasciato; la sortita di chi presidia contro chiunque, misurata nell'incarico 37, ne regalava 178 su un fronte solo.",
+   "descrizione": "Il quartier generale avversario non si prende senza combattere: per ogni profilo che cerca la battaglia, meno di 50 prese senza una battaglia su 2 000 campagne (erano da 303 a 553). Lo ottiene il presidio che non lascia il quartier generale. Col mondo (incarico 38) la stessa grandezza conta anche il campo dell'esercito che contrattacca: lasciato vuoto si prendeva da 30 a 88 volte per profilo, finché il governo ha contrattaccato con una sola unità e la guardia è uscita dopo la distruzione del corpo; oggi fra 0 e 2. Con l'incarico 39 fra 0 e 11: il presidio esce contro chi gli sta accanto senza provviste, e in qualche caso un altro gruppo entra nel quartier generale lasciato; la sortita di chi presidia contro chiunque, misurata nell'incarico 37, ne regalava 178 su un fronte solo. Dall'incarico 42 si legge per duemila campagne, com'è scritto: il tronco ha mille semi, e il conto assoluto cresceva con loro.",
    "grandezza": [
-    "profili/metodico/prese_senza_battaglia",
-    "profili/manovriero/prese_senza_battaglia",
-    "profili/aggiratore/prese_senza_battaglia",
-    "profili/diretto/prese_senza_battaglia",
-    "profili/prudente/prese_senza_battaglia",
-    "profili/principiante/prese_senza_battaglia",
-    "profili/distratto/prese_senza_battaglia"
+    "profili/metodico/prese_senza_battaglia_per_duemila_campagne",
+    "profili/manovriero/prese_senza_battaglia_per_duemila_campagne",
+    "profili/aggiratore/prese_senza_battaglia_per_duemila_campagne",
+    "profili/diretto/prese_senza_battaglia_per_duemila_campagne",
+    "profili/prudente/prese_senza_battaglia_per_duemila_campagne",
+    "profili/principiante/prese_senza_battaglia_per_duemila_campagne",
+    "profili/distratto/prese_senza_battaglia_per_duemila_campagne"
    ],
    "misura": "massimo",
    "massimo": 49,
@@ -93,7 +93,7 @@
   {
    "identificatore": "le_notizie_contano",
    "cantiere": 6,
-   "descrizione": "Bivio «notizie», metodico: aprire il fronte che le notizie dicono più debole vale almeno dieci punti di campagne vinte più del non ascoltarle. Col cantiere 1 valeva 26,8 punti; col mondo 5,7. Con le reclute che aprono il fronte e coi viveri (incarico 39) ne vale 10,5 (62,5 contro 52,0; contro chi sceglie il più forte, 15,8): chi apre senza guardare perde di più, perché il fronte forte lo trattiene oltre i propri rifornimenti. È raggiunto di mezzo punto: resta in carico al cantiere 6, che con il secondo regno ridà la scelta della via, e che lo deve tenere. Con l'incarico 40 7,7 punti: sta sulla soglia, dentro il rumore del bivio (100 semi, circa tre punti). Il secondo regno del cantiere 6 dà alle notizie più territori fra cui scegliere.",
+   "descrizione": "Bivio «notizie», metodico: aprire il fronte che le notizie dicono più debole vale almeno dieci punti di campagne vinte più del non ascoltarle. Col cantiere 1 valeva 26,8 punti; col mondo 5,7. Con le reclute che aprono il fronte e coi viveri (incarico 39) ne vale 10,5 (62,5 contro 52,0; contro chi sceglie il più forte, 15,8): chi apre senza guardare perde di più, perché il fronte forte lo trattiene oltre i propri rifornimenti. È raggiunto di mezzo punto: resta in carico al cantiere 6, che con il secondo regno ridà la scelta della via, e che lo deve tenere. Con l'incarico 40 7,7 punti: sta sulla soglia, dentro il rumore del bivio (100 semi, circa tre punti). Il secondo regno del cantiere 6 dà alle notizie più territori fra cui scegliere. Con l'incarico 42 quattro punti: il bivio si gioca contro il primo regno, e il secondo non vi entra.",
    "grandezza": [
     "bivi/notizie/metodico/sceglie_il_piu_debole/campagne_vinte_pct",
     "bivi/notizie/metodico/non_le_ascolta/campagne_vinte_pct"
@@ -139,15 +139,15 @@
   {
    "identificatore": "chi_difende_viene_attaccato",
    "cantiere": 6,
-   "descrizione": "Il difensore combatte almeno in un anno su due (anni senza battaglie al più il 50 %). Col mondo vale l'80 %: il contrattacco cade soltanto sui territori presi, e chi non ne prende non è mai attaccato. Lo dà un governo che attacca la patria: le dottrine dei governi del cantiere 6.",
+   "descrizione": "Il difensore combatte almeno in un anno su due (anni senza battaglie al più il 50 %). Col mondo vale l'80 %: il contrattacco cade soltanto sui territori presi, e chi non ne prende non è mai attaccato. Lo dà un governo che attacca la patria: le dottrine dei governi del cantiere 6. Con l'incarico 42 il governo di Moldar attacca anche ciò che non è mai stato suo, ma chi non prende territori non lo incontra (S40g): serve un attacco alla patria.",
    "grandezza": "profili/difensore/anni_senza_battaglie_pct",
    "massimo": 50,
    "stato": "da_raggiungere"
   },
   {
    "identificatore": "la_guardia_paga",
-   "cantiere": 5,
-   "descrizione": "Bivio «guardia», metodico: tenere una guardia sul proprio quartier generale non fa vincere meno campagne che non tenerla (erano 77,0 e 88,7; dopo il cantiere 1, 83,7 e 87,9; col mondo 63,8 e 70,8; con l'incarico 39, 62,5 e 70,6). Sul fronte che si apre per attaccare l'incursione resta rara, e la guardia toglie un gruppo all'attacco; in difesa, misurata a parte (bivio «guardia_in_difesa»), non aiuta. I viveri non l'hanno cambiata: la presa dura tre giornate, e i viveri di chi marcia sul quartier generale del giocatore dieci. Prossima sessione del cantiere 3. Con l'incarico 40 64,6 contro 77,5. I viveri e la sortita non l'hanno cambiata: la guardia è la formazione più piccola, e da sola non tiene un quartier generale. La può far pagare un luogo che si difende meglio: la caratteristica del campo e le opere del cantiere 5.",
+   "cantiere": 9,
+   "descrizione": "Bivio «guardia», metodico: tenere una guardia sul proprio quartier generale non fa vincere meno campagne che non tenerla (erano 77,0 e 88,7; dopo il cantiere 1, 83,7 e 87,9; col mondo 63,8 e 70,8; con l'incarico 39, 62,5 e 70,6). Sul fronte che si apre per attaccare l'incursione resta rara, e la guardia toglie un gruppo all'attacco; in difesa, misurata a parte (bivio «guardia_in_difesa»), non aiuta. I viveri non l'hanno cambiata: la presa dura tre giornate, e i viveri di chi marcia sul quartier generale del giocatore dieci. Prossima sessione del cantiere 3. Con l'incarico 40 64,6 contro 77,5. I viveri e la sortita non l'hanno cambiata: la guardia è la formazione più piccola, e da sola non tiene un quartier generale. La può far pagare un luogo che si difende meglio: la caratteristica del campo e le opere del cantiere 5. Con l'incarico 42 quasi pari: chi lascia una guardia vince due punti di campagne in meno e ne perde da tre a sei in meno. È già una scelta; il traguardo la vuole conveniente anche nelle vittorie, e resta al cantiere 9.",
    "grandezza": [
     "bivi/guardia_al_quartier_generale/metodico/una/campagne_vinte_pct",
     "bivi/guardia_al_quartier_generale/metodico/nessuna/campagne_vinte_pct"
@@ -209,8 +209,8 @@
   },
   {
    "identificatore": "il_quartier_generale_si_riprende",
-   "cantiere": 5,
-   "descrizione": "Delle occupazioni del proprio quartier generale almeno una su cinque è respinta, per il diretto che non lascia guardia (con l'incarico 39 ancora nessuna). Chi lo occupa è la riserva avversaria riunita, e per riprenderlo bisogna vincerla entrando: la presa dura tre giornate, e i viveri di chi occupa dieci. Lo cambia un logoramento più rapido di chi occupa lontano da casa: prossima sessione del cantiere 3. Con l'incarico 40 la grandezza si legge sull'aggiratore: il diretto per definizione non torna mai a riprendere il suo (`riprende` è falso), e valeva zero per costruzione. L'aggiratore, che non lascia guardie e torna, ne respinge lo 0,0 %; il manovriero, con una guardia, l'7,5. Chi riprende entra contro la riserva riunita, che agisce per prima: cantiere 5, con la caratteristica del campo.",
+   "cantiere": 9,
+   "descrizione": "Delle occupazioni del proprio quartier generale almeno una su cinque è respinta, per il diretto che non lascia guardia (con l'incarico 39 ancora nessuna). Chi lo occupa è la riserva avversaria riunita, e per riprenderlo bisogna vincerla entrando: la presa dura tre giornate, e i viveri di chi occupa dieci. Lo cambia un logoramento più rapido di chi occupa lontano da casa: prossima sessione del cantiere 3. Con l'incarico 40 la grandezza si legge sull'aggiratore: il diretto per definizione non torna mai a riprendere il suo (`riprende` è falso), e valeva zero per costruzione. L'aggiratore, che non lascia guardie e torna, ne respinge lo 0,0 %; il manovriero, con una guardia, l'7,5. Chi riprende entra contro la riserva riunita, che agisce per prima: cantiere 5, con la caratteristica del campo. Con l'incarico 42 il 2 %: la fortezza dà un secondo luogo da tenere, non un modo di riprendere il primo. Le occupazioni sono sette ogni cento campagne, e di solito vengono dopo che l'esercito è stato battuto: non resta chi riprende. Passa al cantiere 9, con la battaglia.",
    "grandezza": "profili/aggiratore/occupazioni_respinte_pct",
    "minimo": 20,
    "stato": "da_raggiungere"
@@ -218,7 +218,7 @@
   {
    "identificatore": "a_condotta_pari_qualcosa_si_decide",
    "cantiere": 6,
-   "descrizione": "Allo specchio a forze e condotta pari almeno una campagna su cinque si decide su ogni fronte: a parità chi entra è svantaggiato e aspettare non costava. Col mondo finivano con l'inverno il 94,7 % delle campagne sul guado, l'89,3 sull'istmo e l'86,3 sulla pianura lunga. Con l'incarico 39 il 90,3, il 90,3 e il 75,3 (87,7 sulla selva e 84,3 sulla capitale, che il traguardo non misura). Prossima sessione del cantiere 3. Con l'incarico 40 80,7, 88,0 e 79,0. Che aspettare costi lo misurano ormai le attese e l'inverno dell'attendista; questa misura oppone un avversario a sé stesso, e due ufficiali che riuniscono e coprono si aspettano perché la loro dottrina lo vuole. Passa alle dottrine dei governi, cantiere 6.",
+   "descrizione": "Allo specchio a forze e condotta pari almeno una campagna su cinque si decide su ogni fronte: a parità chi entra è svantaggiato e aspettare non costava. Col mondo finivano con l'inverno il 94,7 % delle campagne sul guado, l'89,3 sull'istmo e l'86,3 sulla pianura lunga. Con l'incarico 39 il 90,3, il 90,3 e il 75,3 (87,7 sulla selva e 84,3 sulla capitale, che il traguardo non misura). Prossima sessione del cantiere 3. Con l'incarico 40 80,7, 88,0 e 79,0. Che aspettare costi lo misurano ormai le attese e l'inverno dell'attendista; questa misura oppone un avversario a sé stesso, e due ufficiali che riuniscono e coprono si aspettano perché la loro dottrina lo vuole. Passa alle dottrine dei governi, cantiere 6. Con l'incarico 42 l'87 %.",
    "grandezza": [
     "specchio/fronte_guado/condotta_pari/inverno_pct",
     "specchio/fronte_istmo/condotta_pari/inverno_pct",
@@ -324,7 +324,7 @@
   {
    "identificatore": "difendere_un_territorio_paga",
    "cantiere": 5,
-   "descrizione": "Bivio «difesa_di_un_territorio», metodico: chi difende con tutto un territorio contrattaccato vince il regno almeno nella stessa quota di corse di chi non lo difende. Col mondo no: 87 % contro 93, e un anno dopo. Con l'incarico 39 a un punto: 91 % contro 92, nello stesso anno (il settimo); chi contrattacca arriva oltre i propri rifornimenti, e chi difende respinge due contrattacchi su tre (67,8 %, erano il 54,3). Lo decide ciò che un territorio perduto toglie — la rendita, e le scorte della prossima sessione del cantiere 3. Con l'incarico 40 93,0 contro 97,0, benché chi difende vinca più campagne (64,6 contro 56,9): l'esercito che difende non attacca, e il territorio perduto si riprende. Cantiere 5, dove un territorio si difende con le opere e non con l'esercito.",
+   "descrizione": "Bivio «difesa_di_un_territorio», metodico: chi difende con tutto un territorio contrattaccato vince il regno almeno nella stessa quota di corse di chi non lo difende. Col mondo no: 87 % contro 93, e un anno dopo. Con l'incarico 39 a un punto: 91 % contro 92, nello stesso anno (il settimo); chi contrattacca arriva oltre i propri rifornimenti, e chi difende respinge due contrattacchi su tre (67,8 %, erano il 54,3). Lo decide ciò che un territorio perduto toglie — la rendita, e le scorte della prossima sessione del cantiere 3. Con l'incarico 40 93,0 contro 97,0, benché chi difende vinca più campagne (64,6 contro 56,9): l'esercito che difende non attacca, e il territorio perduto si riprende. Cantiere 5, dove un territorio si difende con le opere e non con l'esercito. Con l'incarico 42 a un punto (bivio a cento semi, quattro di errore). Chi vuole difendere ha adesso la fortezza, che un gruppo dentro tiene quasi nove volte su dieci (`la_fortezza_presidiata_tiene`).",
    "grandezza": [
     "bivi/difesa_di_un_territorio/metodico/con_tutto/regni_vinti_pct",
     "bivi/difesa_di_un_territorio/metodico/non_difende/regni_vinti_pct"
@@ -495,13 +495,13 @@
   {
    "identificatore": "costruire_non_e_una_trappola",
    "cantiere": 5,
-   "descrizione": "Bivio «fortificare», chi difende stando fermo: una fortezza per inverno non gli fa perdere più campagne di chi non ne costruisce (RDA-250).",
+   "descrizione": "Bivio «fortificare», 600 semi, chi difende stando fermo: una fortezza per inverno gli fa vincere almeno un punto di campagne in più di chi non ne costruisce (RDA-250). A 30 monete era una trappola che 200 semi non mostravano; a 20 vale quasi quattro punti.",
    "grandezza": [
-    "bivi/fortificare/difende_fermo/mai/campagne_perse_pct",
-    "bivi/fortificare/difende_fermo/una_per_inverno/campagne_perse_pct"
+    "bivi/fortificare/difende_fermo/una_per_inverno/campagne_vinte_pct",
+    "bivi/fortificare/difende_fermo/mai/campagne_vinte_pct"
    ],
    "misura": "differenza",
-   "minimo": 0,
+   "minimo": 1,
    "stato": "raggiunto"
   },
   {
@@ -538,6 +538,39 @@
    "descrizione": "Partita lunga, metodico: il governo di Moldar attacca almeno un anno su tre (RDA-254).",
    "grandezza": "bivi/partita_lunga/metodico/media/attacchi_del_secondo_regno_per_cento_anni",
    "minimo": 33,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "il_passaggio_cade_nel_mezzo",
+   "cantiere": 4,
+   "descrizione": "Bivio «passaggio», metodico che acquisisce ogni inverno: il passaggio alla fase antica cade fra un quarto e due terzi della partita (RDA-257). Il piano lo voleva fra il decimo e il ventesimo anno, per una partita lunga il doppio di quella di oggi.",
+   "grandezza": "bivi/passaggio/metodico/passa/passaggio_a_quale_punto_pct_mediana",
+   "minimo": 25,
+   "massimo": 66.7,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "rinviare_il_passaggio_non_conviene",
+   "cantiere": 4,
+   "descrizione": "Bivio «passaggio»: chi rinvia non vince più campagne di chi passa e acquisisce ancora (01 §2.8.1.2; P §9, cantiere 4), per chi difende stando fermo.",
+   "grandezza": [
+    "bivi/passaggio/difende_fermo/passa/campagne_vinte_pct",
+    "bivi/passaggio/difende_fermo/rinvia/campagne_vinte_pct"
+   ],
+   "misura": "differenza",
+   "minimo": 0,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "la_fase_antica_non_domina",
+   "cantiere": 4,
+   "descrizione": "Bivio «passaggio», metodico: la fase antica intera non vale più di dieci punti di campagne vinte (01 §2.5.1: non si diventa più forti).",
+   "grandezza": [
+    "bivi/passaggio/metodico/passa/campagne_vinte_pct",
+    "bivi/passaggio/metodico/rinvia/campagne_vinte_pct"
+   ],
+   "misura": "differenza",
+   "massimo": 10,
    "stato": "raggiunto"
   }
  ]

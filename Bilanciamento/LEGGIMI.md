@@ -79,3 +79,13 @@ Opzioni: `--piano <file>`, `--profili <file>`, `--uscita <cartella>`, `--senza-c
 - **Le invarianti nuove della sonda**: `meteo_fuori_regola` (la sonda rifà le estrazioni) e `acquisizione_fuori_regola` (nessun regno ha ciò che non ha ordinato, per tutti e due).
 - **Quanti semi.** Con cento l'errore tipo di uno scarto fra due rami è di due punti: un traguardo che vuole tre o cinque punti ne chiede trecento. Lo hanno i bivi `difficolta` e `scorte`.
 - **I dati grezzi della linea di base** non portano più le notizie nelle righe dei bivi, dove nessuna grandezza le legge: da 58 a 34 MB, con le stesse metriche.
+
+## La fortezza, il secondo regno e la fase antica nel bilanciamento (incarico 42)
+
+- **Il tronco ha mille semi** (erano duecento). Con duecento la mediana delle forze del prudente andava da 124 a 145 secondo i semi, e il traguardo che la legge ne dipendeva. Con mille l'errore tipo di una quota di campagne è di mezzo punto. I bivi restano coi loro.
+- **Lo specchio ha seicento campagne** per mappa e per verso: con trecento la selva oscillava attorno al cancello.
+- **Le scelte dei profili**: sotto `campagna`, `rinforza` (chi resta fermo scava), `blocca` (davanti a una fortezza aspetta la sortita), `presidia_la_fortezza`; sotto `regno`, `costruisce` (una fortezza per inverno). Ciascuna ha il suo punto di forzatura e il suo bivio: `rinforzare`, `assediare`, `presidiare_la_fortezza`, `fortificare`.
+- **Un bivio può durare di più del tronco**: `anni` e `regni` nel piano. `partita_lunga` e `passaggio` giocano fino a trenta anni contro due regni.
+- **Le grandezze nuove**: le difese con e senza fortezza, gli assedi, il secondo regno (quanti lo vincono, quando, quanto dura, quante volte attacca), il passaggio di fase (quanti, in che anno, a che punto della partita).
+- **Le invarianti nuove della sonda**: `fortezza_incoerente`, `opera_fuori_regola`, `fase_fuori_regola`.
+- **Una partita già avanti.** `StrumentoVerifica --partita-avanti <assedio|secondo_regno> --profili <file> --uscita <cartella> [--traccia <profilo>] [--seme n]` scrive uno slot del regno giocato dal motore fino a quella situazione. Il gioco lo riprende da «Riprendi il regno»: serve al tester, che non può giocare otto anni per incontrare il secondo regno.

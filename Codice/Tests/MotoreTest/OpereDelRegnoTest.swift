@@ -40,7 +40,7 @@ final class OpereDelRegnoTest: XCTestCase {
         XCTAssertEqual(motore.valida(comando("selva"), stato: stato).motivo, .bersaglioNonAmmesso, "non è suo")
         let (ordinato, eventi) = motore.applica(comando("guado"), stato: stato)
         guard case .lavoroOrdinato("fortezza", let costo, .primavera, .some(.territorio("guado"))) = eventi.first else { return XCTFail("\(eventi)") }
-        XCTAssertEqual([costo[.denaro], costo[.materiale], costo[.uomini]], [30, 30, 0])
+        XCTAssertEqual([costo[.denaro], costo[.materiale], costo[.uomini]], [20, 30, 0])
         XCTAssertEqual(motore.valida(comando("guado"), stato: ordinato).motivo, .operaGiaPresente)
         stato = motore.applica(.prosegui, stato: ordinato).0
         XCTAssertEqual(motore.valida(comando("istmo"), stato: stato).motivo, .invernoNonBasta, "chiede tutto l'inverno")

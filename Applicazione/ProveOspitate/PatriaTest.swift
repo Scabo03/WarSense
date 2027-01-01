@@ -178,7 +178,7 @@ final class PatriaTest: XCTestCase {
             "Lavori di media durata",
             "Leva di fanteria pesante. Costa: monete di bronzo 64 su 145, uomini 8 su 26, metalli 16 su 33. 8 atomi, pronta in primavera.",
             // La fortezza (01 §5.14.3.7; incarico 42): senza un territorio preso dice perché non si può.
-            "Fortezza. Non hai territori da fortificare: se ne prendono combattendo. Costa: monete di bronzo 30 su 145, materiale da costruzione 30 su 33. Sul fronte di quel territorio avrai un secondo quartier generale verso il centro della mappa, con una sua guarnigione dentro le mura: chi ti attacca deve prenderli tutti e due. Pronta in primavera, resta per sempre al territorio.",
+            "Fortezza. Non hai territori da fortificare: se ne prendono combattendo. Costa: monete di bronzo 20 su 145, materiale da costruzione 30 su 33. Sul fronte di quel territorio avrai un secondo quartier generale verso il centro della mappa, con una sua guarnigione dentro le mura: chi ti attacca deve prenderli tutti e due. Pronta in primavera, resta per sempre al territorio.",
             "Lavori brevi",
             "Leva di fanteria leggera. Costa: monete di bronzo 30 su 145, uomini 6 su 26, metalli 3 su 33. 6 atomi, pronta in primavera.",
             "Addestramento mirato. Si sceglie il reparto. Accresce la capacità offensiva del reparto, pronto in primavera.",

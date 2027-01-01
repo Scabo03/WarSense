@@ -1,6 +1,8 @@
 # Documento dei dati
 
-Documento 03 di 05 — versione 2.17
+Documento 03 di 05 — versione 2.18
+
+Novità della versione 2.18 (2027-01-01, incarico 42). La fortezza, l'assedio e il riparo (nuovo 4.20), gli altri regni (nuovo 4.21), la soglia di fase e le acquisizioni della fase antica (nuovo 4.17.1), il minimo di uomini per rifare un gruppo (4.19.1). Versione dei valori 0.25.0, con la 0.24.0 fra le compatibili (9.2.1.12).
 
 Novità della versione 2.17 (2026-12-31, incarico 41). Le acquisizioni in `regno.json` (nuovo 4.17); due file nuovi, `meteo-campagna.json` (4.18) e `feriti-campagna.json` (4.19); in `marcia-campagna.json` le marce forzate prima del riposo e in `combattimento.json` la voce `stanchezza` (4.9.1.1). Versione dei valori 0.24.0, con la 0.23.0 fra le compatibili (9.2.1.11).
 
@@ -220,9 +222,17 @@ Le voci sono divise per provenienza del valore: quelle che derivano dalla docume
 
 4.17 Le acquisizioni (aggiunto nella versione 2.17; documento 01, punto 2.8.2.3; RDA-245). In `regno.json`, voce `acquisizioni`, PROVVISORI: `elenco`, ciascuna con `identificatore`, `ambito`, `fase` ed `effetto`; `ordine_del_governo`, in quale ordine le compra il governo avversario; `denaro_per_le_leve` (80), quanto gli deve restare per comprarne una. I costi stanno nelle `voci` che le ordinano. Il caricatore rifiuta un effetto che non cambia nulla o che toglie tutto, una voce senza la sua acquisizione e un'acquisizione senza la sua voce.
 
+4.17.1 La fase antica (aggiunto nella versione 2.18; documento 01, 2.8.2.4; RDA-257). Nella stessa voce, `soglia`: `acquisizioni` (5) e `ambiti` (5) della fase in corso che aprono la seguente. Tre ganci nuovi: `leva_nuova` (la voce che l'acquisizione dà), `notizie_piu_precise` (i punti in più di ogni notizia, 2), `riporto` (la quota dell'entrata che può avanzare, 0,5, soltanto per il denaro). In `archetipi.json`, `batte_le_mura`: chi lo ha non sente il riparo delle mura. PROVVISORI. Il caricatore rifiuta una soglia che la fase arcaica non può raggiungere, una leva data da due acquisizioni, un gancio che nomina una voce che non è una leva.
+
 4.18 Il meteo (aggiunto nella versione 2.17; documento 01, punto 12.2.1.1; RDA-241). In `meteo-campagna.json`, PROVVISORI: per ogni stagione la probabilità che la previsione dica possibilità bassa o alta; la probabilità che piova davvero dopo l'una e dopo l'altra; i giorni in più della marcia.
 
 4.19 I feriti (aggiunto nella versione 2.17; documento 01, punto 15.2.5.1; RDA-243). In `feriti-campagna.json`, `quota_dei_perduti` (0,2), PROVVISORIA.
+
+4.19.1 `uomini_per_rifare_un_gruppo` (6), in `regno.json`: sotto questo numero i feriti di un gruppo distrutto vanno a un'altra formazione (documento 01, 15.2.5.2; RDA-256). La quota dei feriti è 0,19 dalla versione 2.18 (era 0,2; RDA-257).
+
+4.20 La fortezza e l'assedio (aggiunto nella versione 2.18; documento 01, 5.14.1.3, 5.14.3.7, 8b.8; RDA-249–251). PROVVISORI. In `combattimento.json`, `riparo`: il coefficiente del danno per chi difende una postazione rinforzata (`campo` 0,92) e dentro le mura (`mura` 0,65). In `regno.json`, la voce `fortezza` fra i lavori; `opere`, con `denaro_per_le_leve` (80), quanto deve restare al governo avversario perché costruisca, e i generi di territorio che fortifica. Nelle mappe, `piazzaforte`, il sito della fortezza. In `fortezza-campagna.json`, la guarnigione (6), le giornate per la presa (1), quelle dopo cui il blocco stanca (3) e la soglia della sortita per grado della fama (8, 6, 4). Il caricatore rifiuta una fortezza senza guarnigione, un blocco di meno di una giornata, una sortita prima della seconda, e un sito fuori dal centro della mappa.
+
+4.21 Gli altri regni (aggiunto nella versione 2.18; documento 01, 5.9.1.9.8; RDA-253). In `regno.json`, `altri_regni`: per ciascuno l'identificatore, i territori, gli ufficiali, le forze iniziali, la quota della rendita che incassa (Moldar 1,25) e i territori del giocatore che attacca. PROVVISORI.
 
 4.14.3 Il formato «otto»: otto righe per otto caselle, in `formati-mappa.json` accanto ai tre di prima (documento 01, punto 5.1).
 
@@ -381,6 +391,8 @@ Sezione aggiunta nella versione 2.0. La struttura è definita dal documento di a
 9.2.1.10 La regola applicata alla quarta edizione delle regole di campagna, alle scorte e alla ritirata degli ufficiali (versione 2.16; RDA-237). Un regno in corso proseguirebbe diversamente: può comprare scorte, e i fronti che apre da qui nascono con la quarta edizione; e una battaglia che nasce su qualunque fronte vede l'avversario ritirarsi prima. I valori salgono a 0.23.0. La 0.22.0 resta fra le compatibili: un regno e un fronte salvati con la build 39 si riaprono com'erano, e il fronte prosegue con le regole con cui è nato. Gli schemi dei tre giornali restano 2, 9 e 5: i campi nuovi dello stato sono facoltativi e omessi quando nulli, la riga nuova del giornale di un fronte e il comando nuovo di quello del regno si aggiungono in coda. La prova è `SalvataggiBuild39Test`, sulla fixture scritta dal codice della build 39.
 
 9.2.1.11 La regola applicata alla quinta edizione delle regole di campagna e alle acquisizioni (versione 2.17; RDA-242). Un regno in corso proseguirebbe diversamente: i fronti che apre da qui nascono con la quinta edizione, e d'inverno trova le acquisizioni, che compra anche il suo avversario. I valori salgono a 0.24.0. La 0.23.0 resta fra le compatibili: ciò che la build 40 ha salvato si riapre e prosegue con le regole con cui è nato.
+
+9.2.1.12 La regola applicata alla sesta edizione delle regole di campagna e al secondo regno (versione 2.18; RDA-255). Un regno in corso proseguirebbe diversamente: nuove opere, un regno che confina, una fase che cambia, feriti che si ricompongono altrove. La versione dei valori sale a 0.25.0 e la 0.24.0 resta fra le compatibili: i fronti aperti continuano con la loro edizione, e il regno passa alla nuova dal primo comando (documento 05, 6.3.1). Gli schemi restano 2, 9 e 5.
 
 9.3 Forma delle voci. Ogni grandezza è una base di fase, un coefficiente riferito alla base, oppure un intervallo con regola di variazione, cioè l'elenco delle cause dichiarate che spostano il valore e del passo di ciascuna. Le tabelle a doppia entrata sono vietate e la validazione le respinge. Fonte: carta, principio 13.
 

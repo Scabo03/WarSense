@@ -276,6 +276,8 @@ def misure(anni, territorio=None):
     m["aperture_col_quartier_generale_avversario_scoperto"] = somma("apertura_scoperta")
     m["aperture_col_proprio_quartier_generale_scoperto"] = somma("apertura_scoperta_propria")
     m["prese_senza_battaglia"] = somma("presa_senza_battaglia")
+    # Il traguardo è scritto per duemila campagne: il conto assoluto cresce coi semi del tronco (incarico 42).
+    m["prese_senza_battaglia_per_duemila_campagne"] = round(2000 * m["prese_senza_battaglia"] / len(campagne), 1) if campagne else None
     m["occupazioni_del_proprio_quartier_generale_per_cento_campagne"] = quota(
         somma("occupazioni_del_proprio_quartier_generale"), len(campagne))
     m["occupazioni_respinte_pct"] = quota(somma("occupazioni_respinte"), somma("occupazioni_del_proprio_quartier_generale"))

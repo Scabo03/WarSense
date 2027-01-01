@@ -1030,7 +1030,7 @@
     "principiante",
     "difende_fermo"
    ],
-   "semi": 200,
+   "semi": 600,
    "rami": [
     {
      "identificatore": "mai",
@@ -1059,7 +1059,7 @@
     "prudente",
     "difende_fermo"
    ],
-   "semi": 200,
+   "semi": 600,
    "rami": [
     {
      "identificatore": "mai",

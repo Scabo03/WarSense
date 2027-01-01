@@ -610,7 +610,7 @@ final class MondoNellInterfacciaTest: XCTestCase {
 
         // LA FORTEZZA: la voce dice il costo, si sceglie il territorio, il lavoro è ordinato.
         let etichetta = try XCTUnwrap(lettura(schermata).first { $0.hasPrefix("Fortezza. ") })
-        XCTAssertTrue(etichetta.hasPrefix("Fortezza. Si sceglie il territorio. Costa: monete di bronzo 30 su "), etichetta)
+        XCTAssertTrue(etichetta.hasPrefix("Fortezza. Si sceglie il territorio. Costa: monete di bronzo 20 su "), etichetta)
         try premi(etichetta, in: schermata)
         try await attendi("si apre la scelta") { schermata.sceltaPerProva != nil }
         let scelta = try XCTUnwrap(schermata.sceltaPerProva)

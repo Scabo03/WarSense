@@ -371,3 +371,13 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 - **`combattimento.json`, `stanchezza`**: 0,94 e 1,06, poi 0,8 e 1,2. Un solo valore provato, scelto fra zero e la privazione.
 - **`regno.json`, `acquisizioni`**: `denaro_per_le_leve` 80 (provati 30, 60, 80, 100 e 140); costi fra 35 e 45 monete più i materiali (provati al doppio, a tre quarti e alla metà); effetti provati in un solo valore, tranne le staffette, provate a una giornata.
 
+
+## La fortezza, il secondo regno, la fase antica (incarico 42; RDA-249–258) — PROVVISORI
+
+- **`feriti-campagna.json`, `quota_dei_perduti`** 0,19 (era 0,2; provati di nuovo 0,18, 0,19, 0,195 e 0,2 con mille semi).
+- **`combattimento.json`, `riparo`**: `campo` 0,92 (provati 0,75, 0,85, 0,88, 0,9 e 0,92), `mura` 0,65.
+- **`fortezza-campagna.json`**: guarnigione 6 (provata 12), presa in 1 giornata (provate 3), blocco che stanca dopo 3, sortita a 8, 6 e 4 giornate.
+- **`regno.json`**: `fortezza` 20 monete (provate 10, 20, 25 e 30) e 30 di materiale, durata 4; `opere.denaro_per_le_leve` 80 (provate 60, 70, 75, 80 e 100); `uomini_per_rifare_un_gruppo` 6.
+- **`regno.json`, `altri_regni`**: forze, rendite dei territori, `quota_entrata` 1,25.
+- **`regno.json`, `acquisizioni`**: `soglia` 5 in 5 ambiti (provata 4 in 4); costi della fase antica fra 40 e 50 monete più i materiali; segnali codificati 2 punti, macinatura 2 giorni, moneta coniata 0,5; leva di tiratori 6 atomi, leva di macchine da tiro 2.
+- **Le mappe dei dieci territori**: il sito della fortezza (`piazzaforte`).
