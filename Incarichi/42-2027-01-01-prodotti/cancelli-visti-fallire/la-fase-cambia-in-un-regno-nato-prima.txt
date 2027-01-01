@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: if nuovo.haIRegniInFila, let fase = valori.faseCheSiApre(da: nuovo.fase
+  messo: if let fase = valori.faseCheSiApre(da: nuovo.fase
+prove: swift test --filter 'FaseAnticaTest'
+uscita: 1
+
+Tests/VerificaTest/FaseAnticaTest.swift:129: error: -[VerificaTest.FaseAnticaTest test_un_regno_nato_prima_non_cambia_fase] : XCTAssertEqual failed: ("antica") is not equal to ("arcaica")
+
+Executed 8 tests, with 1 failure (0 unexpected) in 0.269 (0.271) seconds

@@ -1,0 +1,11 @@
+mutazione in Codice/Sources/Motore/ForzeDelRegno.swift:
+  tolto: insieme.reduce(0, { $0 + $1.atomi }) >= perRifareUnGruppo ?? 1
+  messo: true
+prove: swift test --filter 'FeritiTest'
+uscita: 1
+
+Tests/MotoreTest/FeritiTest.swift:120: error: -[MotoreTest.FeritiTest test_S39f_pochi_feriti_non_rifanno_un_gruppo] : XCTAssertEqual failed: ("["falco", "orso", "lupo"]") is not equal to ("["falco", "orso"]")
+Tests/MotoreTest/FeritiTest.swift:121: error: -[MotoreTest.FeritiTest test_S39f_pochi_feriti_non_rifanno_un_gruppo] : XCTAssertEqual failed: ("[Motore.Reparto(archetipo: "cavalleria_manovrata", atomi: 12, miglioramento: nil, leva: nil, ripartizione: nil)]") is not equal to ("[Motore.Reparto(archetipo: "cavalleria_manovrata", atomi: 12, miglioramento: nil, leva: nil, ripartizione: nil), Motore.Reparto(archetipo: "fanteria_leggera", atomi: 5, miglioramento: nil, leva: nil, ripartizione: nil)]")
+Tests/MotoreTest/FeritiTest.swift:122: error: -[MotoreTest.FeritiTest test_S39f_pochi_feriti_non_rifanno_un_gruppo] : XCTAssertEqual failed: ("[nil]") is not equal to ("[Optional("orso")]")
+
+Executed 5 tests, with 3 failures (0 unexpected) in 0.223 (0.224) seconds

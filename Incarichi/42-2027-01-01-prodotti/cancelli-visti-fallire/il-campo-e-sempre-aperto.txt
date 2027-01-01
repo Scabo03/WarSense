@@ -1,0 +1,10 @@
+mutazione in Codice/Sources/Motore/PonteCampagnaBattaglia.swift:
+  tolto: return modello.daiTerreni[stato.mappa.terreno(di: casella)] ?? modello.caratteristica
+  messo: return modello.caratteristica
+prove: swift test --filter 'PostazioneRinforzataTest'
+uscita: 1
+
+Tests/MotoreTest/PostazioneRinforzataTest.swift:200: error: -[MotoreTest.PostazioneRinforzataTest test_il_campo_di_battaglia_lo_da_il_terreno_della_casella] : XCTAssertEqual failed: ("campo_aperto") is not equal to ("terreno_rotto")
+Tests/MotoreTest/PostazioneRinforzataTest.swift:200: error: -[MotoreTest.PostazioneRinforzataTest test_il_campo_di_battaglia_lo_da_il_terreno_della_casella] : XCTAssertEqual failed: ("campo_aperto") is not equal to ("guado")
+
+Executed 6 tests, with 2 failures (0 unexpected) in 0.225 (0.226) seconds

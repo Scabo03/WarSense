@@ -1,0 +1,10 @@
+mutazione in Codice/Sources/Verifica/BancoRegno.swift:
+  tolto: if dopo.fase != fase { v.append(.faseFuoriRegola) }
+  messo: (nulla)
+prove: swift test --filter 'FaseAnticaTest'
+uscita: 1
+
+Tests/VerificaTest/FaseAnticaTest.swift:160: error: -[VerificaTest.FaseAnticaTest test_la_sonda_riferisce_la_fase_fuori_regola] : XCTAssertTrue failed - la soglia c'è e la fase non è cambiata
+Tests/VerificaTest/FaseAnticaTest.swift:161: error: -[VerificaTest.FaseAnticaTest test_la_sonda_riferisce_la_fase_fuori_regola] : XCTAssertTrue failed - l'avversario è passato senza averla
+
+Executed 8 tests, with 2 failures (0 unexpected) in 0.273 (0.274) seconds

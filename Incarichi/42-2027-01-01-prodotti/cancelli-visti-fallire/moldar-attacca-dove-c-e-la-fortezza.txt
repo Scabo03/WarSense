@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: return confinano.first { !stato.ce(.fortezza, su: $0) } ?? confinano.first
+  messo: return confinano.first
+prove: swift test --filter 'SecondoRegnoTest'
+uscita: 1
+
+Tests/MotoreTest/SecondoRegnoTest.swift:122: error: -[MotoreTest.SecondoRegnoTest test_il_suo_governo_attacca_cio_che_non_e_mai_stato_suo_e_scansa_le_fortezze] : XCTAssertEqual failed: ("Optional("selva")") is not equal to ("Optional("pianura_lunga")")
+
+Executed 6 tests, with 1 failure (0 unexpected) in 0.251 (0.252) seconds

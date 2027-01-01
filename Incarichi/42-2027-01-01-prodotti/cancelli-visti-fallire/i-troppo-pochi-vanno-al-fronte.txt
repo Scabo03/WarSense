@@ -1,0 +1,10 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: return !stato.forze.haDiCheCombattere(unita, assetti: assetti)
+  messo: return false && !stato.forze.haDiCheCombattere(unita, assetti: assetti)
+prove: swift test --filter 'GruppiTroppoPiccoliTest'
+uscita: 1
+
+Tests/VerificaTest/GruppiTroppoPiccoliTest.swift:33: error: -[VerificaTest.GruppiTroppoPiccoliTest test_chi_non_forma_uno_sciame_non_si_manda_e_non_si_chiama] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoRegno.troppoPochiPerCombattere)")
+Tests/VerificaTest/GruppiTroppoPiccoliTest.swift:37: error: -[VerificaTest.GruppiTroppoPiccoliTest test_chi_non_forma_uno_sciame_non_si_manda_e_non_si_chiama] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoRegno.troppoPochiPerCombattere)")
+
+Executed 3 tests, with 2 failures (0 unexpected) in 0.174 (0.175) seconds

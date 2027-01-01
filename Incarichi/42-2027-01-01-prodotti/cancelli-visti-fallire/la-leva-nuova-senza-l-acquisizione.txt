@@ -1,0 +1,12 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: if let chiesta = valori.acquisizioneChiesta(da: voce.identificatore), !stato.ha(chiesta) { return .nonValido(.voceIgnota) }
+  messo: (nulla)
+prove: swift test --filter 'FaseAnticaTest'
+uscita: 1
+
+Tests/VerificaTest/FaseAnticaTest.swift:92: error: -[VerificaTest.FaseAnticaTest test_la_fase_antica_riapre_gli_ambiti_e_da_leve_che_non_c_erano] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoRegno.voceIgnota)") - leva_tiratori
+Tests/VerificaTest/FaseAnticaTest.swift:92: error: -[VerificaTest.FaseAnticaTest test_la_fase_antica_riapre_gli_ambiti_e_da_leve_che_non_c_erano] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoRegno.voceIgnota)") - leva_macchina_tiro
+Tests/VerificaTest/FaseAnticaTest.swift:96: error: -[VerificaTest.FaseAnticaTest test_la_fase_antica_riapre_gli_ambiti_e_da_leve_che_non_c_erano] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoRegno.voceIgnota)")
+Tests/VerificaTest/FaseAnticaTest.swift:99: error: -[VerificaTest.FaseAnticaTest test_la_fase_antica_riapre_gli_ambiti_e_da_leve_che_non_c_erano] : XCTAssertFalse failed - dalla primavera
+
+Executed 8 tests, with 4 failures (0 unexpected) in 0.296 (0.297) seconds

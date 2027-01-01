@@ -876,7 +876,8 @@ def schiera():
 def battaglia(anno, giorno):
     """La battaglia combattuta fino alla fine: schieramento, ingaggi e tiri, avanzate; nessuna resa finché il
     tetto dei turni non dice che la battaglia non finisce — e allora la resa è un blocco, e lo si dichiara."""
-    e = cmd({"azione": "parla", "ascolto": 2.5, "intere": "ogni"})
+    # Dopo la presentazione dell'ufficiale vengono il campo, le provviste, il riparo: con 2,5 secondi non si sentivano (incarico 42).
+    e = cmd({"azione": "parla", "ascolto": 14, "intere": "ogni"})
     diario("battaglia_aperta", anno=anno, giorno=giorno, sentito=sentito(e),
            tessere=[r for r in albero_con_valori() if "esemplar" in r and "=" in r][:12])
     CONTI["battaglie"] += 1

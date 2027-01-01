@@ -1,0 +1,8 @@
+commit 17319c3, ramo incarico-42, righe di «git status --short»: 4, compilato in 18 s (date +%s) il 2027-01-01 09:05:18
+«git status --short» al momento della copia:
+?? Incarichi/42-2027-01-01-prodotti/cancelli-visti-fallire/
+?? Incarichi/42-2027-01-01-prodotti/tester/ipad/
+?? Incarichi/42-2027-01-01-prodotti/tester/iphone/
+?? Incarichi/42-2027-01-01-prodotti/tester/partenze/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): e27926afe81a19fafb1166eb6da0f0e2f36ce9e620d2eb4f091ffa98337ed616
+Xcode 27.3 Build version 27C47 
