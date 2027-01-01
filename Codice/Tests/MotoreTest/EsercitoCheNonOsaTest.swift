@@ -36,7 +36,10 @@ final class EsercitoCheNonOsaTest: XCTestCase {
     private func aspetta(_ stato: inout StatoCampagna, finoA giorno: Int) {
         while stato.conclusione == nil, stato.giorno < giorno {
             for g in stato.gruppiOrdinati where stato.conclusione == nil && stato.gruppi[g.id]?.haConclusoLaGiornata == false {
-                stato = motore.applica(.presidio(gruppo: g.id), parte: g.parte, stato: stato).0
+                // Chi è rimasto senza viveri deve sostare: il presidio non gli è più permesso.
+                let fermo = ComandoCampagna.presidio(gruppo: g.id)
+                let comando = motore.valida(fermo, parte: g.parte, stato: stato).motivo == nil ? fermo : .sostaConRaccolta(gruppo: g.id)
+                stato = motore.applica(comando, parte: g.parte, stato: stato).0
             }
         }
     }
