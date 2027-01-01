@@ -52,6 +52,23 @@ final class CaricamentoTest: XCTestCase {
         }
     }
 
+    /// Il riparo (incarico 42): toglie danni e non li annulla, e le mura riparano più di una postazione di campo.
+    func test_il_riparo_incoerente_e_respinto() throws {
+        let fabbrica = try XCTUnwrap(CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica).combattimento.riparo)
+        XCTAssertLessThan(fabbrica.mura, fabbrica.campo)
+        for guasto in ["\"campo\":1,\"mura\":0.65", "\"campo\":0.6,\"mura\":0.65", "\"campo\":0.9,\"mura\":0"] {
+            let copia = try copiaDiLavoro()
+            let url = copia.appendingPathComponent("combattimento.json")
+            var testo = try String(contentsOf: url, encoding: .utf8)
+            testo = testo.replacingOccurrences(of: "\"riparo\":\\{[^}]*\\}", with: "\"riparo\":{\(guasto)}", options: .regularExpression)
+            XCTAssertTrue(testo.contains(guasto))
+            try testo.write(to: url, atomically: true, encoding: .utf8)
+            XCTAssertThrowsError(try CaricatoreValori.carica(da: copia), guasto) { errore in
+                XCTAssertEqual((errore as? ErroreDati)?.chiave, "errore.dati.soglia_fuori_intervallo")
+            }
+        }
+    }
+
     func test_modifica_locale_produce_versione_derivata() throws {
         let copia = try copiaDiLavoro()
         let url = copia.appendingPathComponent("combattimento.json")

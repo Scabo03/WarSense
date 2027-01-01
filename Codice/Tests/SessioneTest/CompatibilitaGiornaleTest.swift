@@ -86,6 +86,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         /// Incarico 33: il riordino degli assetti. Un caso AGGIUNTO: nessun giornale scritto prima lo
         /// contiene, e la codifica degli altri non si sposta.
         case riordino, marciaForzata, riposo
+        /// Incarico 42: la postazione rinforzata. Un caso AGGIUNTO.
+        case rinforzo
     }
 
     // MARK: - I due lati della catena: dal tipo vero allo specchio e ritorno
@@ -222,6 +224,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .riordino: return .riordino
         case .marciaForzata: return .marciaForzata
         case .riposo: return .riposo
+        case .rinforzo: return .rinforzo
         }
     }
 
@@ -244,6 +247,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .riordino: return .riordino(gruppo: IdGruppo(1), ripartizioni: [[12, 8, 4], [6]])
         case .marciaForzata: return .marciaForzata(gruppo: IdGruppo(1), a: Cella(riga: 1, colonna: 1), giorni: 3)
         case .riposo: return .riposo(gruppo: IdGruppo(1))
+        case .rinforzo: return .rinforzo(gruppo: IdGruppo(1))
         }
     }
 

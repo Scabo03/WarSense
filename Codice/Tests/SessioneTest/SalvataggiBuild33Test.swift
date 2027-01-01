@@ -85,7 +85,7 @@ final class SalvataggiBuild33Test: XCTestCase {
         XCTAssertTrue(valori.versioniCompatibili.contains("0.22.0"), "la 0.22.0 della build 39 è fra le compatibili")
         XCTAssertEqual(valori.versioneEffettiva, valori.versione, "la fabbrica coincide con le proprie impronte")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.21.0"), "la 0.21.0 della build 38 è fra le compatibili")
-        XCTAssertEqual(RegoleDiCampagna.edizioneCorrente, 5, "i fronti nuovi nascono con la quinta edizione delle regole")
+        XCTAssertEqual(RegoleDiCampagna.edizioneCorrente, 6, "i fronti nuovi nascono con la sesta edizione delle regole")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.20.0"), "la 0.20.0 della build 37 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.19.0"), "la 0.19.0 della build 36 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.18.0"), "la 0.18.0 della build 35 è fra le compatibili")
