@@ -1050,6 +1050,7 @@
 "regno.costo_voce" = "%1$@ %2$d su %3$d";
 "regno.non_ordinabile" = "Non si può ordinare: %@.";
 "regno.manca.denaro.arcaica" = "mancano monete di bronzo";
+"regno.manca.denaro.antica" = "mancano monete di elettro";
 "regno.manca.uomini" = "mancano uomini";
 "regno.manca.metalli" = "mancano metalli";
 "regno.manca.materiale" = "manca materiale da costruzione";

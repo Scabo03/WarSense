@@ -24,6 +24,19 @@ final class CioCheSiSenteDallaBuild43Test: XCTestCase {
         traduttore.voceDiRegistro(VoceRegistroPatria(numero: 0, anno: 9, stagione: .inverno, fatto: fatto), fase: .antica).testo
     }
 
+    /// Nella fase antica mancava «mancano monete di elettro», e VoiceOver leggeva il segno della chiave irrisolta: l'ha trovato
+    /// il tester (partita B). La chiave si compone con la fase, e il collaudo delle chiavi letterali non la vede.
+    func test_in_ogni_fase_ogni_risorsa_ha_il_suo_nome_e_la_sua_mancanza() {
+        for fase in Fase.allCases {
+            for risorsa in Risorsa.allCases {
+                XCTAssertFalse(traduttore.impedimento([risorsa], fase: fase).contains(Testi.segnaposto), "\(fase) \(risorsa)")
+                XCTAssertFalse(traduttore.termine(risorsa, fase: fase).contains(Testi.segnaposto), "\(fase) \(risorsa)")
+            }
+            XCTAssertTrue(testi.esiste("fase." + fase.rawValue, tavola: "Vocabolario"), fase.rawValue)
+        }
+        XCTAssertEqual(traduttore.impedimento([.denaro], fase: .antica), "Non si può ordinare: mancano monete di elettro.")
+    }
+
     func test_del_regno_lontano_si_sa_un_poco_per_volta() {
         XCTAssertEqual(detto(.regnoLontano(regno: "vereth", noto: .nome, ambito: nil)),
                        "Più lontano, oltre il regno con cui confini, c'è il regno di Vereth: per ora se ne sa soltanto il nome.")

@@ -1,0 +1,1 @@
+2027-01-01 20:41:17 tester «il-regno-lontano» ipad 2 (8FF74025-23BE-4FB5-861B-83FB72937CAE), argomenti «riprendi=si comincia=inverno anni=2 modo=assalto assedio=assalta rinforza=si costruisce=si»: avvio 60 s, partita 5740 s, chiusura 28 s (date +%s); VoiceOver spento: sì

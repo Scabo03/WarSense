@@ -217,9 +217,16 @@ def cmd(c, attesa=240):
     return CANALE.manda(c, attesa)
 
 
+SEGNAPOSTO = "‼️"   # `Testi.segnaposto`: una frase che manca dai testi
+
+
 def diario(tipo, **dati):
+    riga = json.dumps(dict(tipo=tipo, ora=time.strftime("%H:%M:%S"), **dati), ensure_ascii=False)
     with DIARIO.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(dict(tipo=tipo, ora=time.strftime("%H:%M:%S"), **dati), ensure_ascii=False) + "\n")
+        f.write(riga + "\n")
+    if SEGNAPOSTO in riga and tipo != "BLOCCO":  # incarico 43: letto sull'iPad, e nessuno lo cercava
+        i = riga.index(SEGNAPOSTO)
+        blocco("si legge il segno di una frase che manca dai testi", attorno=riga[max(0, i - 80):i + 60])
 
 
 def blocco(dove, **dati):
