@@ -64,9 +64,11 @@ struct CampagnaGiocata: Sendable {
 final class FronteASciami: FronteDelleCorse {
     var partita: CampagnaASciami.Partita
     let assetti: Assetti?
+    let perRifareUnGruppo: Int?
     var violazioni: Set<String>
 
-    init(partita: CampagnaASciami.Partita, assetti: Assetti?, violazioni: Set<String>) {
+    init(partita: CampagnaASciami.Partita, assetti: Assetti?, perRifareUnGruppo: Int?, violazioni: Set<String>) {
+        self.perRifareUnGruppo = perRifareUnGruppo
         self.partita = partita; self.assetti = assetti; self.violazioni = violazioni
     }
 
@@ -83,7 +85,7 @@ final class FronteASciami: FronteDelleCorse {
     func giocata(fronte: IdentificatoreDati) -> CampagnaGiocata {
         let giocata = partita.giocata()
         let esito = giocata.campagna.motivoFerma == nil
-            ? PonteRegnoCampagna.esito(da: giocata.stato, fronte: fronte, assetti: assetti) : nil
+            ? PonteRegnoCampagna.esito(da: giocata.stato, fronte: fronte, assetti: assetti, perRifareUnGruppo: perRifareUnGruppo) : nil
         return CampagnaGiocata(esito: esito, campagna: giocata.campagna, violazioni: violazioni.union(giocata.violazioni),
                                riservato: giocata.stato, traccia: giocata.traccia)
     }
@@ -203,7 +205,8 @@ struct ModalitaASciami: ModalitaDelleCorse {
                                                   anno: stato.anno,
                                                   limiteGiornate: valoriRegno.giornateOperative + 2 - giorno,
                                                   conTraccia: conTraccia)
-        return (FronteASciami(partita: partita, assetti: valoriRegno.assetti, violazioni: violazioni), violazioni)
+        return (FronteASciami(partita: partita, assetti: valoriRegno.assetti,
+                              perRifareUnGruppo: valoriRegno.uominiPerRifareUnGruppo, violazioni: violazioni), violazioni)
     }
 
     func chiama(_ unita: IdentificatoreDati, stato: StatoRegno, sul fronte: any FronteDelleCorse) -> Bool {

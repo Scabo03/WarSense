@@ -135,6 +135,12 @@ public struct MotoreCampagna: Sendable {
                   indici.allSatisfy({ $0 >= 0 && $0 < gruppo.composizione.count }) else {
                 return .nonValido(.divisioneImpropria)
             }
+            // Ciascuna delle due parti deve poter combattere (incarico 42): un gruppo armato che non forma uno sciame
+            // darebbe battaglie senza un colpo (S31j).
+            if stato.sestaEdizione, gruppo.categoria.eArmata {
+                let parti = Dictionary(grouping: gruppo.composizione.indices) { indici.contains($0) }.values.map { $0.map { gruppo.composizione[$0] } }
+                guard parti.allSatisfy({ regoleDegliAssetti.schierabili($0) > 0 }) else { return .nonValido(.divisioneImpropria) }
+            }
             // Il distaccamento ha bisogno di un nome dalla lista chiusa (01 §5.6.0.4).
             // Esaurita la lista, la divisione è rifiutata (S16).
             guard prossimoNomeLibero(stato) != nil else {

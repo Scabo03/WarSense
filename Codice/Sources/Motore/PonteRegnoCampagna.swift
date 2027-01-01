@@ -551,14 +551,14 @@ public enum PonteRegnoCampagna {
     /// chi li ha accolti. Le battaglie vinte e perse si
     /// contano sul registro, che le annota tutte (01 §5.17.1).
     public static func esito(da stato: StatoCampagna, fronte: IdentificatoreDati,
-                             assetti: Assetti? = nil) -> EsitoCampagna? {
+                             assetti: Assetti? = nil, perRifareUnGruppo: Int? = nil) -> EsitoCampagna? {
         guard let conclusione = stato.conclusione, let calendario = stato.calendario else { return nil }
         let rientrati = stato.rientratiInPatria ?? []
         let (tornati, rientri) = ForzeDelRegno.coiRientrati(
             stato.gruppiOrdinati
                 .filter { $0.parte == .giocatore && $0.dellaFortezza == nil }
                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
-            rientrati: rientrati.filter { $0.parte == .giocatore }, assetti: assetti)
+            rientrati: rientrati.filter { $0.parte == .giocatore }, assetti: assetti, perRifareUnGruppo: perRifareUnGruppo)
         var superstiti = tornati
         for arrivo in stato.arriviInAttesa ?? [] where arrivo.diChi == .giocatore {
             // Chi era stato chiamato dalla patria e non è arrivato in tempo torna com'era (incarico 38); la
@@ -586,7 +586,7 @@ public enum PonteRegnoCampagna {
                 .filter { $0.parte == .avversario && $0.dellaFortezza == nil && !dellaRiserva.contains($0.nome) }
                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
             rientrati: rientrati.filter { $0.parte == .avversario && !dellaRiserva.contains($0.nome) },
-            assetti: assetti).formazioni
+            assetti: assetti, perRifareUnGruppo: perRifareUnGruppo).formazioni
         var riserva: [FormazioneDelRegno] = stato.gruppiOrdinati
             .filter { $0.parte == .avversario && dellaRiserva.contains($0.nome) }
             .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione, inPatria: true) }

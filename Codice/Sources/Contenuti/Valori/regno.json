@@ -75,6 +75,7 @@
   { "identificatore": "medi", "durata_minima": 3 },
   { "identificatore": "brevi", "durata_minima": 1 }
  ],
+ "uomini_per_rifare_un_gruppo": 6,
  "opere": {
   "base_costo": { "denaro": 10, "materiale": 1 },
   "denaro_per_le_leve": 60,

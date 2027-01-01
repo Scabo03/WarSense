@@ -285,7 +285,8 @@ public actor SessioneRegno {
     /// per ultimo: è il solo, in un regno con un fronte per anno.
     public func riceviEsito(dalla campagna: StatoCampagna, fronte indicato: IdentificatoreDati? = nil) throws -> [EventoRegno]? {
         guard let fronte = indicato ?? stato.campagna.fronteAperto, stato.fronteAperto(su: fronte) != nil,
-              let esito = PonteRegnoCampagna.esito(da: campagna, fronte: fronte, assetti: motore.valori.assetti)
+              let esito = PonteRegnoCampagna.esito(da: campagna, fronte: fronte, assetti: motore.valori.assetti,
+                                                         perRifareUnGruppo: motore.valori.uominiPerRifareUnGruppo)
         else { return nil }
         return try concludiCampagna(esito)
     }

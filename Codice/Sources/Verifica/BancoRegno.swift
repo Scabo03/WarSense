@@ -1212,7 +1212,8 @@ public struct BancoRegno: Sendable {
                 respinte = partita.proposteAvversarieRespinte ?? 0
                 primaRespinta = partita.primaPropostaRespinta
                 guard let esito = PonteRegnoCampagna.esito(da: statoCampagna, fronte: fronte.identificatore,
-                                                           assetti: motoreRegno.valori.assetti) else {
+                                                           assetti: motoreRegno.valori.assetti,
+                                                           perRifareUnGruppo: motoreRegno.valori.uominiPerRifareUnGruppo) else {
                     // La campagna non si è conclusa al banco (una battaglia oltre i tetti: difetto noto
                     // dell'incarico 29): l'anno si registra fermo e la partita finisce qui.
                     var fermo = Anno(
@@ -1280,7 +1281,8 @@ public struct BancoRegno: Sendable {
                     seme: seme &+ UInt64(stato.anno) &* 2_000_003, limiteGiornate: giornateOperative + 1)
                 violazioni.formUnion(partita.violazioni)
                 guard let esito = PonteRegnoCampagna.esito(da: statoCampagna, fronte: contrattacco.territorio,
-                                                           assetti: motoreRegno.valori.assetti) else {
+                                                           assetti: motoreRegno.valori.assetti,
+                                                           perRifareUnGruppo: motoreRegno.valori.uominiPerRifareUnGruppo) else {
                     violazioni.insert(Self.contrattaccoFermo)
                     continue
                 }

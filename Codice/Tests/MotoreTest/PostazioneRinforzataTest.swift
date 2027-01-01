@@ -160,6 +160,18 @@ final class PostazioneRinforzataTest: XCTestCase {
         if case .imboscata = try ordine(accanto, "velko") {} else { XCTFail("Velko si apposta") }
     }
 
+    /// Chi si divide lascia da tutte e due le parti chi può combattere (incarico 42; S31j): un uomo solo non è un gruppo.
+    func test_la_divisione_non_stacca_chi_non_forma_uno_sciame() throws {
+        let verso = Cella(riga: 7, colonna: 5)
+        for (atomi, edizione, valida) in [([12, 1], 6, false), ([12, 3], 6, true), ([12, 1], 5, true)] {
+            let stato = try guado([gruppo(mio, atomi)], [gruppo(suo)], edizione: edizione)
+            for staccato in 0...1 {
+                let comando = ComandoCampagna.divisione(gruppo: try id(stato, mio, .giocatore), repartiStaccati: [staccato], a: verso)
+                XCTAssertEqual(motore.valida(comando, parte: .giocatore, stato: stato).motivo, valida ? nil : .divisioneImpropria)
+            }
+        }
+    }
+
     // MARK: - Il campo dalla casella (01 §5.9.4, §7.4; RDA-252)
 
     /// Nel bosco si combatte sul terreno rotto, nell'acqua sul guado, all'aperto sul campo del modello; un fronte di prima

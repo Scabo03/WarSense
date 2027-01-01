@@ -442,7 +442,7 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
     /// il gruppo non esiste più e il suo nome torna libero, come quello di ogni formazione che cessa (RDA-178).
     /// Senza gli assetti — i valori costruiti a mano dalle prove — il reparto entra nella formazione a sé.
     public static func coiRientrati(_ superstiti: [FormazioneDelRegno], rientrati: [RientroInPatria],
-                                    assetti: Assetti? = nil)
+                                    assetti: Assetti? = nil, perRifareUnGruppo: Int? = nil)
         -> (formazioni: [FormazioneDelRegno], rientri: [RientroNelleForze]) {
         var formazioni = superstiti
         var rientri: [RientroNelleForze] = []
@@ -464,7 +464,8 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
                     formazioni[suo].composizione = nelTotale(reparto, di: formazioni[suo].composizione, assetti: assetti)
                 }
                 rientri.append(RientroNelleForze(unita: primo.nome, composizione: insieme, accoltaDa: primo.nome, feriti: true))
-            } else if let assetti, insieme.contains(where: { !RegoleDegliAssetti(assetti).effettiva($0).isEmpty }) {
+            } else if let assetti, insieme.contains(where: { !RegoleDegliAssetti(assetti).effettiva($0).isEmpty }),
+                      candidate.isEmpty || insieme.reduce(0, { $0 + $1.atomi }) >= perRifareUnGruppo ?? 1 {
                 formazioni.append(FormazioneDelRegno(nome: primo.nome, categoria: primo.categoria, composizione: insieme))
                 rientri.append(RientroNelleForze(unita: primo.nome, composizione: insieme, accoltaDa: nil, feriti: true))
             } else {
@@ -480,7 +481,18 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
                     formazioni[indice].composizione.filter { $0.specie == reparto.specie }.reduce(0) { $0 + $1.atomi }
                 }
                 guard var scelta = candidate.first(where: { dellaSpecie($0) > 0 }) else {
-                    soli.append(reparto.con(ripartizione: nil))
+                    // I FERITI CHE NESSUNO DELLA LORO SPECIE ACCOGLIE (incarico 42; chiude S39f) vanno con la formazione
+                    // armata più numerosa, a parte nella sua composizione: un gruppo di uno o due uomini, in più da
+                    // ascoltare e da comandare, non serve a niente. Soli restano soltanto se non c'è nessuno.
+                    if perRifareUnGruppo != nil, gruppo.feriti == true,
+                       let numerosa = candidate.max(by: { a, b in
+                           let x = formazioni[a].atomiTotali, y = formazioni[b].atomiTotali
+                           return x == y ? a > b : x < y }) {
+                        if let posto = accolti.firstIndex(where: { $0.indice == numerosa }) { accolti[posto].reparti.append(reparto) }
+                        else { accolti.append((numerosa, [reparto])) }
+                    } else {
+                        soli.append(reparto.con(ripartizione: nil))
+                    }
                     continue
                 }
                 for indice in candidate where dellaSpecie(indice) > dellaSpecie(scelta) { scelta = indice }

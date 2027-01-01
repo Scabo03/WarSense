@@ -580,6 +580,9 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// LE SCORTE che si comprano fuori dall'inverno (incarico 40). Nulle nei valori che non le dichiarano: allora
     /// non se ne comprano.
     public var scorte: ValoriScorte? = nil
+    /// Gli uomini che servono ai feriti di un gruppo distrutto perché il gruppo si rifaccia (01 §15.2.5.1; incarico 42; chiude
+    /// S39f): sotto, li accoglie un'altra formazione armata. Nullo: basta che formino uno sciame, com'era.
+    public var uominiPerRifareUnGruppo: Int? = nil
     /// LE ACQUISIZIONI (01 §2.8.2; incarico 41). Nulle nei valori che non le dichiarano: allora non se ne comprano.
     public var acquisizioni: ValoriAcquisizioni? = nil
     /// Le opere permanenti (incarico 42). Nulle nei valori che non le dichiarano: allora non se ne costruiscono.
@@ -649,6 +652,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case giornateDiViaggio = "giornate_di_viaggio"
         case nomiPerLAvversario = "nomi_per_l_avversario"
         case mondo, difficolta, scorte, acquisizioni, opere
+        case uominiPerRifareUnGruppo = "uomini_per_rifare_un_gruppo"
         case difficoltaDiRiferimento = "difficolta_di_riferimento"
     }
 
@@ -675,6 +679,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         nomiPerLAvversario = try c.decodeIfPresent(Int.self, forKey: .nomiPerLAvversario)
         mondo = try c.decodeIfPresent(ValoriDelMondo.self, forKey: .mondo)
         scorte = try c.decodeIfPresent(ValoriScorte.self, forKey: .scorte)
+        uominiPerRifareUnGruppo = try c.decodeIfPresent(Int.self, forKey: .uominiPerRifareUnGruppo)
         acquisizioni = try c.decodeIfPresent(ValoriAcquisizioni.self, forKey: .acquisizioni)
         opere = try c.decodeIfPresent(ValoriOpere.self, forKey: .opere)
         difficolta = try c.decodeIfPresent([LivelloDiDifficolta].self, forKey: .difficolta) ?? []
@@ -704,6 +709,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         try c.encodeIfPresent(nomiPerLAvversario, forKey: .nomiPerLAvversario)
         try c.encodeIfPresent(mondo, forKey: .mondo)
         try c.encodeIfPresent(scorte, forKey: .scorte)
+        try c.encodeIfPresent(uominiPerRifareUnGruppo, forKey: .uominiPerRifareUnGruppo)
         try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
         try c.encodeIfPresent(opere, forKey: .opere)
         // Omessi quando vuoti: i valori che non li dichiarano si ricodificano com'erano.
@@ -826,6 +832,7 @@ public enum CaricatoreRegno {
         guard valori.premioBattagliaVinta >= .zero, valori.premioCampagnaVinta >= .zero else {
             throw rifiuto("premi")
         }
+        guard (valori.uominiPerRifareUnGruppo ?? 1) >= 1 else { throw rifiuto("uomini_per_rifare_un_gruppo") }
         // Il minimo del costo è almeno uno (00 §13.6): sotto, una voce potrebbe non costare nulla.
         guard valori.costoMinimo >= 1 else { throw rifiuto("costo_minimo") }
         // Le voci: identificatori unici; pesi su risorse note e non negativi; almeno un costo vero,
