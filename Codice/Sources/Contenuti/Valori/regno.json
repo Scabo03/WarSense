@@ -75,6 +75,11 @@
   { "identificatore": "medi", "durata_minima": 3 },
   { "identificatore": "brevi", "durata_minima": 1 }
  ],
+ "opere": {
+  "base_costo": { "denaro": 10, "materiale": 1 },
+  "denaro_per_le_leve": 60,
+  "generi_del_governo": ["interno", "capitale"]
+ },
  "acquisizioni": {
   "base_costo": { "denaro": 10, "uomini": 1, "metalli": 1, "materiale": 1, "animali": 1 },
   "elenco": [
@@ -147,6 +152,12 @@
    "pesi": {"denaro": 4.5},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "corpo_permanente" }
+  },
+  {
+   "identificatore": "fortezza",
+   "pesi": {"denaro": 3, "materiale": 30},
+   "durata": 4,
+   "effetto": { "gancio": "costruisci", "opera": "fortezza" }
   }
  ],
  "fronti": [

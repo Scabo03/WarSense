@@ -70,6 +70,12 @@ public struct BersaglioMilitare: Hashable, Codable, Sendable {
     public init(unita: IdentificatoreDati, elemento: Int) {
         self.unita = unita; self.elemento = elemento
     }
+
+    /// Il TERRITORIO su cui si ordina un'opera permanente (01 §5.14.2; incarico 42): la voce che costruisce non agisce
+    /// sulle forze, e il suo bersaglio è un territorio, detto col suo nome. La forma dell'ordine nel giornale non cambia.
+    public static func territorio(_ territorio: IdentificatoreDati) -> BersaglioMilitare {
+        BersaglioMilitare(unita: territorio, elemento: 0)
+    }
 }
 
 /// Ciò che è entrato nelle forze con la primavera (01 §4.12; incarico 31): la formazione che le
@@ -558,7 +564,7 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
             for (indice, reparto) in formazione.composizione.enumerated() {
                 let ammesso: Bool
                 switch effetto {
-                case .reclutaReparto, .acquisisci: ammesso = false
+                case .reclutaReparto, .acquisisci, .costruisci: ammesso = false
                 case .miglioraReparto: ammesso = reparto.miglioramento == nil
                 case .mantieniMiglioramento(let miglioramento): ammesso = reparto.miglioramento == miglioramento
                 }

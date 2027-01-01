@@ -810,6 +810,7 @@ struct MotoreDelleCorse: Sendable {
                 case .migliora: riga.miglioramentiOrdinati += 1
                 case .mantiene: riga.mantenimentiOrdinati += 1
                 case .acquisisce(let quale): riga.acquisizioneOrdinata = quale
+                case .costruisce: riga.opereOrdinate = (riga.opereOrdinate ?? 0) + 1
                 }
                 return true
             }
@@ -837,6 +838,11 @@ struct MotoreDelleCorse: Sendable {
                     // L'acquisizione dell'inverno (incarico 41): la prima che vuole e non ha, se gli resta di che reclutare.
                     if let quale = (profilo.regno.acquisisce ?? []).first(where: { !stato.ha(IdentificatoreDati($0)) }),
                        let voce = valori.voce(IdentificatoreDati(quale)),
+                       let costo = motoreRegno.costo(di: voce, bersaglio: nil, stato: stato),
+                       stato.riserve[.denaro] - costo[.denaro] >= profilo.regno.denaroPerLeLeve ?? 60 { _ = ordina(voce) }
+                    // L'opera dell'inverno (incarico 42): una, dopo l'acquisizione, se gli resta di che reclutare.
+                    if profilo.regno.costruisce == true,
+                       let voce = valori.voci.first(where: { if case .costruisci = $0.effetto { return true } else { return false } }),
                        let costo = motoreRegno.costo(di: voce, bersaglio: nil, stato: stato),
                        stato.riserve[.denaro] - costo[.denaro] >= profilo.regno.denaroPerLeLeve ?? 60 { _ = ordina(voce) }
                 }

@@ -211,6 +211,8 @@ public enum MotivoNonValidoCampagna: String, Codable, Hashable, Sendable, CaseIt
     case nonEStanco = "comando.non_valido.non_e_stanco"
     /// La postazione è già rinforzata, o su questo fronte non si può (incarico 42).
     case giaRinforzata = "comando.non_valido.gia_rinforzata"
+    /// La fortezza nemica ha ancora la sua guarnigione (incarico 42): vi entra soltanto un gruppo armato, marciando.
+    case fortezzaChiusa = "comando.non_valido.fortezza_chiusa"
 }
 
 /// L'esito DETERMINISTICO di un'esplorazione (01 §5.4): la riuscita discende dalla
@@ -385,4 +387,7 @@ public enum EventoCampagna: Hashable, Codable, Sendable {
     /// Un quartier generale è CADUTO e a chi lo possedeva ne resta un altro (01 §5.14.3.2): se era
     /// l'ultimo lo dice la conclusione della campagna. Sempre consegnato.
     case quartierGeneralePreso(casella: Cella, occupante: Parte)
+    /// Ciò che accade a una fortezza (01 §5.14.3, §8 bis; incarico 42): occupata, presa, bloccata, la sortita che si
+    /// avvicina e quella che accade. Sempre consegnato: una fortezza è nota alle due parti, e chi vi combatte lo sa.
+    case fortezza(FattoDellaFortezza)
 }

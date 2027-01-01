@@ -109,6 +109,7 @@ public struct MotoreRegno: Sendable {
         var costo = Riserve()
         var basi = valori.baseLeva
         if case .acquisisci = voce.effetto { basi = valori.acquisizioni?.baseCosto ?? [:] }
+        if case .costruisci = voce.effetto { basi = valori.opere?.baseCosto ?? [:] }
         for risorsa in Risorsa.allCases {
             let peso = voce.peso(su: risorsa)
             let base = basi[risorsa.rawValue] ?? 0
@@ -281,8 +282,25 @@ public struct MotoreRegno: Sendable {
     /// questo inverno agisce già — un elemento in addestramento non si addestra due volte, un
     /// miglioramento mantenuto non si mantiene due volte.
     public func bersagli(di voce: VoceDelRegno, stato: StatoRegno) -> [BersaglioMilitare] {
-        stato.forze.bersagli(di: voce.effetto).filter { bersaglio in
+        if case .costruisci(let opera) = voce.effetto {
+            return costruibili(opera, da: .giocatore, stato: stato).map(BersaglioMilitare.territorio)
+        }
+        return         stato.forze.bersagli(di: voce.effetto).filter { bersaglio in
             !stato.lavori.contains { $0.bersaglio == bersaglio }
+        }
+    }
+
+    /// I TERRITORI su cui una parte può ancora costruire quell'opera (01 §5.14.2; incarico 42), nell'ordine dei valori: i
+    /// suoi, meno quelli che l'hanno già e quelli su cui vi si lavora in questo inverno. La patria non è una mappa, e non
+    /// si fortifica.
+    public func costruibili(_ opera: OperaPermanente, da parte: Parte, stato: StatoRegno) -> [IdentificatoreDati] {
+        guard valori.opere != nil else { return [] }
+        let suoi = parte == .avversario ? territoriAvversari(stato).map(\.identificatore)
+            : valori.fronti.map(\.identificatore).filter(stato.possiede)
+        let lavori = parte == .avversario ? stato.regnoAvversario?.regno.lavori ?? [] : stato.lavori
+        return suoi.filter { territorio in
+            !stato.ce(opera, su: territorio)
+                && !lavori.contains { $0.effetto == .costruisci(opera: opera) && $0.bersaglio == .territorio(territorio) }
         }
     }
 
@@ -291,6 +309,13 @@ public struct MotoreRegno: Sendable {
     /// Nessuna mutazione: dice se il comando è ammissibile, con il costo che verrebbe pagato, oppure
     /// perché non lo è. Un solo percorso produce il controllo e l'annuncio (05 §3.2).
     public func valida(_ comando: ComandoRegno, stato: StatoRegno) -> EsitoValidazioneRegno {
+        valida(comando, stato: stato, costruibili: { costruibili($0, da: .giocatore, stato: stato) })
+    }
+
+    /// La stessa validazione per le due parti: dove si può costruire lo sa il mondo e non il regno che ordina, sicché chi
+    /// valida per il governo avversario lo dice.
+    private func valida(_ comando: ComandoRegno, stato: StatoRegno,
+                        costruibili: (OperaPermanente) -> [IdentificatoreDati]) -> EsitoValidazioneRegno {
         switch comando {
         case .apriCampagna(let fronte):
             return validaLApertura(di: fronte, giorno: nil, stato: stato)
@@ -334,7 +359,16 @@ public struct MotoreRegno: Sendable {
         case .ordina(let identificatore, let bersaglio):
             guard stato.momento.eInverno else { return .nonValido(.nonEInverno) }
             guard let voce = valori.voce(identificatore) else { return .nonValido(.voceIgnota) }
-            if voce.effetto.richiedeBersaglio {
+            if case .costruisci(let opera) = voce.effetto {
+                guard let bersaglio, valori.fronte(bersaglio.unita) != nil, bersaglio == .territorio(bersaglio.unita) else {
+                    return .nonValido(.bersaglioMancante)
+                }
+                guard prontoIn(voce: voce, stato: stato) == .primavera else { return .nonValido(.invernoNonBasta) }
+                guard costruibili(opera).contains(bersaglio.unita) else {
+                    let giaLa = stato.ce(opera, su: bersaglio.unita) || stato.lavori.contains { $0.bersaglio == bersaglio }
+                    return .nonValido(giaLa ? .operaGiaPresente : .bersaglioNonAmmesso)
+                }
+            } else if voce.effetto.richiedeBersaglio {
                 // La voce agisce su un elemento che esiste: lo si indica, deve esistere, non deve
                 // già ricevere un lavoro in questo inverno, e deve poter ricevere questo.
                 guard let bersaglio, stato.forze.esiste(bersaglio) else { return .nonValido(.bersaglioMancante) }
@@ -445,7 +479,10 @@ public struct MotoreRegno: Sendable {
     /// Applica un comando VALIDO: la validazione è rieseguita, e un comando non valido è un errore
     /// di programmazione, non un caso d'uso (05 §3.1).
     public func applica(_ comando: ComandoRegno, stato: StatoRegno) -> (StatoRegno, [EventoRegno]) {
-        let esito = valida(comando, stato: stato)
+        applica(comando, stato: stato, esito: valida(comando, stato: stato))
+    }
+
+    private func applica(_ comando: ComandoRegno, stato: StatoRegno, esito: EsitoValidazioneRegno) -> (StatoRegno, [EventoRegno]) {
         precondition(esito.eValido, "comando.del.regno.non.valido")
         var nuovo = stato
         var eventi: [EventoRegno] = []
@@ -517,9 +554,12 @@ public struct MotoreRegno: Sendable {
                 // regno avversario ha alla fine dell'inverno, prima che la primavera lo metta in campo.
                 let notizie = arrivanoLeNotizie(Notizia.arrivoDiPrimavera, in: &nuovo, annotando: false)
                 var dellAvversario: [IdentificatoreDati] = []
+                var opereAvversarie: [OperaCostruita] = []
+                let opereProprie = Self.opereOrdinate(nuovo.lavori)
                 if var avversario = nuovo.regnoAvversario, !avversario.eVinto {
                     // Le capacità nuove dell'avversario (incarico 41): si vedono, e si dicono con la primavera.
                     let aveva = Set(avversario.regno.acquisizioni ?? [])
+                    opereAvversarie = Self.opereOrdinate(avversario.regno.lavori)
                     _ = apriLaPrimavera(&avversario.regno, nomi: nomiAvversari)
                     dellAvversario = (avversario.regno.acquisizioni ?? []).filter { !aveva.contains($0) }
                     avversario.regno.registro = []
@@ -537,6 +577,10 @@ public struct MotoreRegno: Sendable {
                 for quale in dellAvversario {
                     annota(.acquisizioneCompiuta(acquisizione: quale, dellAvversario: true), in: &nuovo)
                     eventi.append(.acquisizioneCompiuta(acquisizione: quale, dellAvversario: true))
+                }
+                // LE OPERE ordinate nell'inverno sono compiute (01 §5.14.2; incarico 42): le proprie, e quelle dell'avversario.
+                for (opere, dellAvversario) in [(opereProprie, false), (opereAvversarie, true)] {
+                    eventi.append(contentsOf: compi(opere, dellAvversario: dellAvversario, in: &nuovo))
                 }
                 // IL CONTRATTACCO (progetto d'insieme §5.2; incarico 38): all'aprirsi della primavera il governo
                 // che ha perduto dei territori può aprire un fronte contro uno di essi. Il giocatore lo sa
@@ -614,6 +658,8 @@ public struct MotoreRegno: Sendable {
                 if let bersaglio = lavoro.bersaglio { mantenuti.insert(bersaglio) }
             case .acquisisce(let quale):
                 if !stato.ha(quale) { acquisite.append(quale) }
+            case .costruisce:
+                break // le opere sono del mondo e non di un regno: le compie la primavera (`compi`)
             }
         }
         // Il tetto vale per il regno del giocatore, che prende i nomi dalla lista chiusa: l'avversario ha i
@@ -642,6 +688,23 @@ public struct MotoreRegno: Sendable {
         return [.primaveraCominciata(anno: stato.anno, perduto: perduto, ingressi: primavera.ingressi,
                                      migliorati: primavera.migliorati, miglioramentiPerduti: primavera.perduti)]
             + acquisite.map { .acquisizioneCompiuta(acquisizione: $0, dellAvversario: false) }
+    }
+
+    private static func opereOrdinate(_ lavori: [LavoroOrdinato]) -> [OperaCostruita] {
+        lavori.compactMap { lavoro in
+            guard case .costruisci(let opera) = lavoro.effetto, let bersaglio = lavoro.bersaglio else { return nil }
+            return OperaCostruita(opera: opera, territorio: bersaglio.unita)
+        }
+    }
+
+    /// Le opere compiute entrano nel mondo, e il fatto nel registro della patria: un'opera in patria compiuta è un fatto
+    /// che il giocatore non ha deciso adesso (01 §5.17.1), e quella dell'avversario la si viene a sapere.
+    private func compi(_ opere: [OperaCostruita], dellAvversario: Bool, in stato: inout StatoRegno) -> [EventoRegno] {
+        opere.filter { !stato.ce($0.opera, su: $0.territorio) }.map { costruita in
+            stato.opere = (stato.opere ?? []) + [costruita]
+            annota(.operaCompiuta(opera: costruita.opera, territorio: costruita.territorio, dellAvversario: dellAvversario), in: &stato)
+            return .operaCompiuta(opera: costruita.opera, territorio: costruita.territorio, dellAvversario: dellAvversario)
+        }
     }
 
     // MARK: - L'esito della campagna (RDA-162)
@@ -1094,6 +1157,25 @@ public struct MotoreRegno: Sendable {
         else { return [] }
         var ordini: [OrdineDelGoverno] = []
         var regno = avversario.regno
+        // L'OPERA DELL'ANNO (01 §5.14; incarico 42): una per inverno, alla prima schermata, sul territorio più interno che
+        // non ne ha — è quello che il regno deve tenere per ultimo —, e soltanto se dopo gli resta di che reclutare.
+        // Viene dopo i mantenimenti e l'acquisizione dell'anno: conta il denaro che resta.
+        func costruisce() {
+            guard let opere = valori.opere else { return }
+            for voce in valori.voci {
+                guard case .costruisci(let opera) = voce.effetto,
+                      let territorio = costruibili(opera, da: .avversario, stato: stato)
+                        .last(where: { valori.fronte($0).map { opere.generiDelGoverno.contains($0.genere ?? .confine) } ?? false }),
+                      let costo = costo(di: voce, bersaglio: .territorio(territorio), stato: regno),
+                      regno.riserve[.denaro] - costo[.denaro] >= opere.denaroPerLeLeve else { continue }
+                let ordine = OrdineDelGoverno(voce: voce.identificatore, bersaglio: .territorio(territorio))
+                guard let esito = validaPerIlGoverno(ordine.comando, stato: stato), case .valido = esito,
+                      regno.riserve.mancanti(per: costo).isEmpty else { continue }
+                regno = applica(ordine.comando, stato: regno, esito: esito).0
+                ordini.append(ordine)
+                return
+            }
+        }
         /// Ordina la voce se si può, sul primo bersaglio che la ammette quando ne chiede uno.
         func ordina(_ voce: VoceDelRegno) -> Bool {
             let bersaglio = voce.effetto.richiedeBersaglio ? bersagli(di: voce, stato: regno).first : nil
@@ -1118,7 +1200,13 @@ public struct MotoreRegno: Sendable {
            regno.riserve[.denaro] - costo[.denaro] >= acquisizioni.denaroPerLeLeve {
             _ = ordina(voce)
         }
-        let voci = valori.voci.filter { if case .acquisisce = $0.effetto.specie { return false } else { return true } }
+        if stazione == 1 { costruisce() }
+        let voci = valori.voci.filter {
+            switch $0.effetto.specie {
+            case .acquisisce, .costruisce: return false
+            case .recluta, .migliora, .mantiene: return true
+            }
+        }
         if stazione < MomentoDellAnno.stazioniInvernali {
             for voce in voci { _ = ordina(voce) }
         } else {
@@ -1133,16 +1221,20 @@ public struct MotoreRegno: Sendable {
 
     /// Vero se l'ordine è valido per il governo avversario, adesso.
     public func valida(_ ordine: OrdineDelGoverno, stato: StatoRegno) -> Bool {
-        guard let avversario = stato.regnoAvversario else { return false }
-        return valida(ordine.comando, stato: avversario.regno).eValido
+        validaPerIlGoverno(ordine.comando, stato: stato)?.eValido ?? false
+    }
+
+    private func validaPerIlGoverno(_ comando: ComandoRegno, stato: StatoRegno) -> EsitoValidazioneRegno? {
+        guard let avversario = stato.regnoAvversario else { return nil }
+        return valida(comando, stato: avversario.regno, costruibili: { costruibili($0, da: .avversario, stato: stato) })
     }
 
     /// Applica l'ordine del governo al suo regno. Precondizione: l'ordine è valido.
     public func applica(_ ordine: OrdineDelGoverno, in stato: inout StatoRegno) {
-        guard let avversario = stato.regnoAvversario else {
+        guard let avversario = stato.regnoAvversario, let esito = validaPerIlGoverno(ordine.comando, stato: stato) else {
             preconditionFailure("ordine.di.un.governo.senza.regno")
         }
-        stato.regnoAvversario?.regno = applica(ordine.comando, stato: avversario.regno).0
+        stato.regnoAvversario?.regno = applica(ordine.comando, stato: avversario.regno, esito: esito).0
     }
 
     /// Vero se il comando apre una schermata dell'inverno: è dopo di esso che il governo ordina.

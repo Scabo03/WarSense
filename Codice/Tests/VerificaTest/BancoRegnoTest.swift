@@ -380,6 +380,7 @@ final class BancoRegnoTest: XCTestCase {
         var dichiarate: [IdentificatoreDati: [Stagione]] = [:]
         for stazione in 1...MomentoDellAnno.stazioniInvernali {
             var stato = try motore.statoIniziale()
+            stato.territoriPresi = ["guado"] // una fortezza vuole un territorio (incarico 42)
             stato.forze = conFormazioni(stato.forze) { formazioni in
                 formazioni.map { formazione in
                     guard formazione.nome == Self.bersaglioDiLupo.unita else { return formazione }
@@ -397,6 +398,11 @@ final class BancoRegnoTest: XCTestCase {
             for voce in valoriRegno.voci {
                 let bersaglio = voce.effetto.richiedeBersaglio ? motore.bersagli(di: voce, stato: stato).first : nil
                 let comando = ComandoRegno.ordina(voce: voce.identificatore, bersaglio: bersaglio)
+                // L'opera chiede tutto l'inverno: dalla seconda schermata è respinta, e per quel motivo (incarico 42).
+                if case .costruisce = voce.effetto.specie, stazione > 1 {
+                    XCTAssertEqual(motore.valida(comando, stato: stato).motivo, .invernoNonBasta)
+                    continue
+                }
                 XCTAssertTrue(motore.valida(comando, stato: stato).eValido,
                               "\(voce.identificatore) alla stazione \(stazione): \(String(describing: motore.valida(comando, stato: stato).motivo))")
                 guard motore.valida(comando, stato: stato).eValido else { continue }
@@ -417,8 +423,9 @@ final class BancoRegnoTest: XCTestCase {
                 controllate += 1
             }
         }
-        XCTAssertEqual(controllate, valoriRegno.voci.count * MomentoDellAnno.stazioniInvernali,
-                       "ogni voce di fabbrica a ciascuna stazione")
+        let opere = valoriRegno.voci.filter { if case .costruisce = $0.effetto.specie { return true } else { return false } }.count
+        XCTAssertEqual(controllate, valoriRegno.voci.count * MomentoDellAnno.stazioniInvernali - opere * (MomentoDellAnno.stazioniInvernali - 1),
+                       "ogni voce di fabbrica a ciascuna stazione, e le opere alla prima")
         // Le transizioni coprono tre stagioni diverse: la sonda non tace perché tutto matura in primavera.
         XCTAssertEqual(Set(dichiarate.values.flatMap { $0 }), [.primavera, .estate, .autunno])
     }
@@ -702,6 +709,7 @@ final class BancoRegnoTest: XCTestCase {
         case scorteFuoriRegola
         // Le acquisizioni (incarico 41): i mutanti stanno in `AcquisizioniTest`.
         case acquisizioneFuoriRegola
+        case operaFuoriRegola
     }
 
     private func specie(di violazione: SondaInvariantiRegno.Violazione) -> SpecieDiViolazione {
@@ -743,6 +751,7 @@ final class BancoRegnoTest: XCTestCase {
         case .formazioneSuUnFronteChiuso: return .formazioneSuUnFronteChiuso
         case .scorteFuoriRegola: return .scorteFuoriRegola
         case .acquisizioneFuoriRegola: return .acquisizioneFuoriRegola
+        case .operaFuoriRegola: return .operaFuoriRegola
         }
     }
 
@@ -785,6 +794,7 @@ final class BancoRegnoTest: XCTestCase {
         case .formazioneSuUnFronteChiuso: return .formazioneSuUnFronteChiuso
         case .scorteFuoriRegola: return .scorteFuoriRegola
         case .acquisizioneFuoriRegola: return .acquisizioneFuoriRegola
+        case .operaFuoriRegola: return .operaFuoriRegola
         }
     }
 
@@ -802,6 +812,32 @@ final class BancoRegnoTest: XCTestCase {
     /// L'invariante delle acquisizioni (incarico 41; RDA-245): i suoi mutanti sono in
     /// `AcquisizioniTest.test_la_sonda_riferisce_le_acquisizioni_fuori_regola`.
     static let invariantiDelleAcquisizioni: Set<String> = ["acquisizione_fuori_regola"]
+    /// L'invariante delle opere (incarico 42; RDA-250): i suoi mutanti sono qui sotto.
+    static let invariantiDelleOpere: Set<String> = ["opera_fuori_regola"]
+
+    /// Un'opera comparsa da sé, una ordinata e non arrivata, una sparita, una doppia, una costruita sul territorio altrui.
+    func test_la_sonda_riferisce_le_opere_fuori_regola() throws {
+        let rocca = OperaCostruita(opera: .fortezza, territorio: "guado")
+        let ordine = LavoroOrdinato(voce: "fortezza", costo: .vuote, stazione: 1, effetto: .costruisci(opera: .fortezza),
+                                    pronto: .primavera, bersaglio: .territorio("guado"))
+        var prima = try motore.statoIniziale()
+        prima.territoriPresi = ["guado"]
+        (prima, _) = motore.applica(.attendiInverno, stato: prima)
+        for _ in 1..<MomentoDellAnno.stazioniInvernali { (prima, _) = motore.applica(.prosegui, stato: prima) }
+        func codici(_ prepara: (inout StatoRegno) -> Void, _ guasta: (inout StatoRegno) -> Void) -> Bool {
+            var p = prima; prepara(&p)
+            var d = motore.applica(.prosegui, stato: p).0; guasta(&d)
+            return sonda.controlla(prima: p, dopo: d, passo: .primavera(quotaRiporto: valoriRegno.quotaRiporto, entrata: p.entrataDellAnno),
+                                   giornateOperative: valoriRegno.giornateOperative, valori: valoriRegno)
+                .map(SondaInvariantiRegno.codice(di:)).contains("opera_fuori_regola")
+        }
+        XCTAssertFalse(codici({ $0.lavori = [ordine] }, { _ in }), "ordinata e compiuta")
+        XCTAssertTrue(codici({ _ in }, { $0.opere = [rocca] }), "comparsa da sé")
+        XCTAssertTrue(codici({ $0.lavori = [ordine] }, { $0.opere = nil }), "ordinata e non arrivata")
+        XCTAssertTrue(codici({ $0.opere = [rocca] }, { $0.opere = nil }), "sparita")
+        XCTAssertTrue(codici({ $0.opere = [rocca] }, { $0.opere = [rocca, rocca] }), "doppia")
+        XCTAssertTrue(codici({ $0.lavori = [ordine]; $0.territoriPresi = [] }, { _ in }), "sul territorio altrui")
+    }
 
     /// L'invariante dell'apertura (incarico 36; S32a): il suo mutante è lo scenario con l'apertura com'era fino
     /// alla build 35, in `BilanciamentoTest.test_la_sonda_dell_apertura_rifiuta_il_quartier_generale_senza_la_formazione_piu_numerosa`.
@@ -1044,13 +1080,14 @@ final class BancoRegnoTest: XCTestCase {
         }
         let codici = SpecieDiViolazione.allCases.map { SondaInvariantiRegno.codice(di: esemplare(di: $0)) }
         XCTAssertEqual(Set(codici).count, codici.count, "due violazioni hanno lo stesso codice")
-        XCTAssertEqual(codici.count, 37, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura, le cinque del mondo, quella delle scorte e quella delle acquisizioni")
+        XCTAssertEqual(codici.count, 38, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura, le cinque del mondo, quella delle scorte, quella delle acquisizioni e quella delle opere")
         XCTAssertTrue(Self.invariantiDellaPrimaTappa.isDisjoint(with: Self.invariantiDellaSecondaTappa))
         XCTAssertTrue(Self.invariantiDellaTerzaTappa.isDisjoint(with: Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)))
         XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)
                         .union(Self.invariantiDellaTerzaTappa).union(Self.invariantiDeiSuperstitiRientrati)
                         .union(Self.invariantiDellApertura).union(Self.invariantiDelMondo)
-                        .union(Self.invariantiDelleScorte).union(Self.invariantiDelleAcquisizioni),
+                        .union(Self.invariantiDelleScorte).union(Self.invariantiDelleAcquisizioni)
+                        .union(Self.invariantiDelleOpere),
                        "una violazione della sonda è priva di mutante, oppure un mutante attende un codice che non esiste")
     }
 }

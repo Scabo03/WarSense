@@ -46,6 +46,16 @@ public struct VistaCampagna: Sendable {
     public func eStrettoia(_ casella: Cella) -> Bool { stato.mappa.strettoia == casella }
     public func quartierGeneraleSu(_ casella: Cella) -> Parte? { stato.mappa.quartierGeneraleSu(casella) }
 
+    /// CIÒ CHE UNA FORTEZZA DICHIARA nella sua casella (incarico 42): di chi è, se è presa e quindi fuori uso, se ha la
+    /// guarnigione, se è bloccata, e quanto è vicina la sortita. È nota alle due parti: non dipende da chi la osserva.
+    public struct FortezzaDichiarata: Hashable, Sendable {
+        public let parte: Parte
+        public let presa: Bool
+        public let guarnigione: Bool
+        public let bloccata: Bool
+        public let sortita: MotoreCampagna.ImminenzaDellaSortita?
+    }
+
     /// Ciò che una casella dichiara, in UN SOLO elenco ordinato e in un solo punto
     /// del programma (02 §3.8.1, principio 7).
     ///
@@ -91,6 +101,8 @@ public struct VistaCampagna: Sendable {
         /// guarda la vede, e chi ascolta deve saperla prima di assalire.
         case postazioneRinforzata
         case quartierGenerale(Parte)
+        /// La fortezza costruita nella casella (incarico 42).
+        case fortezza(FortezzaDichiarata)
         /// L'OCCUPAZIONE in corso del quartier generale che sta nella casella (01 §5.18.3, incarico 32):
         /// le giornate che mancano perché sia preso. Segue il quartier generale, e non compare finché
         /// nessuno lo occupa. La riceve chi lo occupa e chi ne è occupato, cioè sempre il giocatore.
@@ -156,6 +168,15 @@ public struct VistaCampagna: Sendable {
                 voci.append(.occupazione(mancano: mancano))
             }
         }
+        // LA FORTEZZA (01 §5.14.3, §8 bis; incarico 42), dove starebbe il quartier generale: ne è un secondo.
+        if stato.sestaEdizione, let fortezza = stato.fortezza(su: casella) {
+            voci.append(.fortezza(FortezzaDichiarata(
+                parte: fortezza.parte, presa: stato.ePresa(fortezza), guarnigione: stato.haLaGuarnigione(fortezza),
+                bloccata: fortezza.blocco != nil, sortita: motore.imminenzaDellaSortita(fortezza, stato: stato))))
+            if let occupazione = stato.occupazione(di: casella), let mancano = stato.giornateMancanti(occupazione) {
+                voci.append(.occupazione(mancano: mancano))
+            }
+        }
         let terreno = terreno(di: casella)
         if terreno != .aperto { voci.append(.terreno(terreno)) }
         let strada = strada(di: casella)
@@ -164,7 +185,7 @@ public struct VistaCampagna: Sendable {
         // Nota di zona in coda: la casella è in una zona di rifornimento, che vi sia o
         // no un occupante (una zona vuota resta una zona). È l'ultima voce, e i tagli
         // di verbosità partono da qui (02 §3.8.1).
-        if motore.inZonaDiRifornimento(casella, stato: stato) { voci.append(.zonaDiRifornimento) }
+        if motore.inZonaDiRifornimento(casella, stato: stato) || motore.inZonaDellaFortezza(casella, di: parte, stato: stato) { voci.append(.zonaDiRifornimento) }
         return voci
     }
 

@@ -103,6 +103,8 @@ public struct StrategaDiFronte: Sendable {
         let armati: [Gruppo]
         let qg: Cella
         let qgNemico: Cella
+        /// Vero se ciò che va preso ha una guarnigione dentro le mura: chi vi entra combatte (01 §8b.2).
+        let presidiatoIlSuo: Bool
         /// Le caselle delle formazioni ARMATE del giocatore che l'avversario osserva ora.
         let viste: Set<Cella>
         /// Le formazioni armate su cui ragiona: quelle che vede e quelle che ricorda.
@@ -118,7 +120,9 @@ public struct StrategaDiFronte: Sendable {
             grado = s.valori.grado(s.valori.fama(per: s.ufficiale.propensioneAttacco))
             armati = vista.gruppiPropri.filter { $0.categoria.eArmata }.sorted { $0.id < $1.id }
             qg = vista.qgProprio
-            qgNemico = vista.qgGiocatore
+            // Ciò che va preso adesso: la fortezza del giocatore, se ne ha una, e poi il quartier generale (incarico 42).
+            qgNemico = vista.obiettivo
+            presidiatoIlSuo = vista.fortezze.map { $0.delGiocatore != nil && $0.presidiata } ?? false
             let armateViste = vista.presa?.armateNote ?? vista.formazioniGiocatoreNote
             viste = armateViste
             minacce = armateViste.union(s.ricordate.keys)
@@ -305,7 +309,7 @@ public struct StrategaDiFronte: Sendable {
                     }
                     return Scelta(compito: .tiene, comando: tieni(gruppo))
                 }
-                let tenuto = minacce.contains(qgNemico)
+                let tenuto = presidiatoIlSuo || minacce.contains(qgNemico)
                 if griglia.distanza(gruppo.posizione, qgNemico) == 1 {
                     if !tenuto, let comando = vista.comandoDiMarcia(di: gruppo, a: qgNemico) {
                         return Scelta(compito: .offensiva, comando: comando)
@@ -344,6 +348,15 @@ public struct StrategaDiFronte: Sendable {
                     return Scelta(compito: .rientro, comando: comando)
                 }
                 return Scelta(compito: .tiene, comando: tieni(gruppo))
+            }
+
+            // 3 ter. LA PROPRIA FORTEZZA OCCUPATA (01 §5.14.3; incarico 42): ogni gruppo che non presidia il quartier
+            // generale vi torna ed entra, se può arrivarvi prima della presa. È il secondo quartier generale: perduto
+            // quello, ne resta uno.
+            if let occupata = vista.fortezze?.propriaOccupata, grado.assalta || nonInInferiorita,
+               let giorni = giornate(di: gruppo, verso: occupata.casella)[gruppo.posizione], giorni <= occupata.mancano,
+               let comando = passo(gruppo, verso: occupata.casella, evitando: minacce.subtracting([occupata.casella]), ripensando: true) {
+                return Scelta(compito: .soccorso, comando: vista.forzato(comando, di: gruppo))
             }
 
             // 3 bis. CHI COPRE E L'ASSEDIANTE (incarico 40). Il quartier generale resta tenuto da chi presidia, e un
@@ -401,7 +414,7 @@ public struct StrategaDiFronte: Sendable {
             let minacciaInCasa = minacce.contains { griglia.distanza($0, qg) <= soglia }
             if grado.prendeLOffensiva, armati.count >= 2, !(minacciaInCasa && !nonInInferiorita) {
                 if griglia.distanza(gruppo.posizione, qgNemico) == 1 {
-                    let tenuto = minacce.contains(qgNemico)
+                    let tenuto = presidiatoIlSuo || minacce.contains(qgNemico)
                     if !tenuto, let comando = vista.comandoDiMarcia(di: gruppo, a: qgNemico) {
                         return Scelta(compito: .offensiva, comando: comando)
                     }
@@ -413,7 +426,7 @@ public struct StrategaDiFronte: Sendable {
                 // Il quartier generale del giocatore è tenuto, per ciò che ne sa, e l'ufficiale non lo assalta:
                 // l'incursione non ha più oggetto, e il gruppo torna a coprire il proprio. Finché lo sa libero,
                 // o non ne sa nulla, vi marcia.
-                let loSaTenuto = minacce.contains(qgNemico)
+                let loSaTenuto = presidiatoIlSuo || minacce.contains(qgNemico)
                 if !loSaTenuto || (grado.assalta && nonInInferiorita) {
                     if let comando = passo(gruppo, verso: qgNemico, evitando: minacce.subtracting([qgNemico])) {
                         return Scelta(compito: .offensiva, comando: comando)

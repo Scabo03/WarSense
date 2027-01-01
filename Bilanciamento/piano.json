@@ -1051,6 +1051,99 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "fortificare",
+   "profili": [
+    "metodico",
+    "prudente",
+    "difende_fermo"
+   ],
+   "semi": 200,
+   "rami": [
+    {
+     "identificatore": "mai",
+     "forzature": [
+      {
+       "punto": "costruisce",
+       "valore": "false"
+      }
+     ]
+    },
+    {
+     "identificatore": "una_per_inverno",
+     "forzature": [
+      {
+       "punto": "costruisce",
+       "valore": "true"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "presidiare_la_fortezza",
+   "profili": [
+    "difende_fermo"
+   ],
+   "semi": 200,
+   "rami": [
+    {
+     "identificatore": "la_sola_guarnigione",
+     "forzature": [
+      {
+       "punto": "costruisce",
+       "valore": "true"
+      },
+      {
+       "punto": "presidia_la_fortezza",
+       "valore": "false"
+      }
+     ]
+    },
+    {
+     "identificatore": "un_gruppo_dentro",
+     "forzature": [
+      {
+       "punto": "costruisce",
+       "valore": "true"
+      },
+      {
+       "punto": "presidia_la_fortezza",
+       "valore": "true"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "assediare",
+   "profili": [
+    "metodico",
+    "principiante",
+    "manovriero"
+   ],
+   "semi": 200,
+   "rami": [
+    {
+     "identificatore": "assalta",
+     "forzature": [
+      {
+       "punto": "blocca",
+       "valore": "false"
+      }
+     ]
+    },
+    {
+     "identificatore": "blocca",
+     "forzature": [
+      {
+       "punto": "blocca",
+       "valore": "true"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

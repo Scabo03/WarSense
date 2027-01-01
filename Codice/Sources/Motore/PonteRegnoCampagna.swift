@@ -105,7 +105,8 @@ public enum PonteRegnoCampagna {
                                 giornateDiViaggio: Int? = nil,
                                 nomiPerLAvversario: Int? = nil,
                                 territorio: IdentificatoreDati? = nil,
-                                scorte: Int? = nil, viveriAvversari: Int? = nil) throws -> ScenarioCampagna {
+                                scorte: Int? = nil, viveriAvversari: Int? = nil,
+                                fortezza: Fortezza? = nil) throws -> ScenarioCampagna {
         guard case .sciami(let tutte, _) = forze else { throw Errore.forzeDiAltraModalita }
         var nemiche: [FormazioneDelRegno]? = avversarie.map { $0.sulFronteInPrimavera }
         if let nemiche, !nemiche.contains(where: { $0.categoria.eArmata }) {
@@ -226,7 +227,8 @@ public enum PonteRegnoCampagna {
         func caselleDisponibili(di parte: Parte, dichiarate: [Cella], occupate: Set<Cella> = []) -> [Cella] {
             var esito: [Cella] = []
             for casella in dichiarate + mappa.caselleDallaPatria(di: parte).filter({ mappa.nellaMeta(di: parte, $0) })
-            where !occupate.contains(casella) && !esito.contains(casella) {
+            where !occupate.contains(casella) && !esito.contains(casella)
+                && casella != fortezza?.casella {
                 esito.append(casella)
             }
             return esito
@@ -317,6 +319,7 @@ public enum PonteRegnoCampagna {
                                 regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione,
                                                          edizione: edizione, ufficiale: secondaEdizione ? ufficiale : nil,
                                                          scorte: scorte, viveriAvversari: viveriAvversari),
+                                fortezze: fortezza.map { [$0] } ?? [],
                                 arriviAvversari: arriviAvversari)
     }
 
@@ -361,7 +364,19 @@ public enum PonteRegnoCampagna {
             nomiPerLAvversario: valoriRegno.nomiPerLAvversario,
             territorio: fronte,
             scorte: MotoreRegno.giorniDiViveriInPiu(stato, valori: valoriRegno),
-            viveriAvversari: valoriRegno.viveriInPiu(con: avversario?.regno.acquisizioni))
+            viveriAvversari: valoriRegno.viveriInPiu(con: avversario?.regno.acquisizioni),
+            fortezza: fortezza(su: fronte, base: base, regno: stato, valori: valori))
+    }
+
+    /// LA FORTEZZA DI UN FRONTE (01 §5.14.3; incarico 42; RDA-250): quella che il territorio ha, nel sito della sua mappa,
+    /// di chi possiede il territorio, con la guarnigione minima dei valori. Nulla se il territorio non ne ha una.
+    public static func fortezza(su fronte: IdentificatoreDati, base: ScenarioCampagna, regno stato: StatoRegno,
+                                valori: ValoriCampagna) -> Fortezza? {
+        guard stato.ce(.fortezza, su: fronte), let dati = valori.fortezza,
+              let sito = valori.mappe[base.mappa]?.piazzaforte else { return nil }
+        return Fortezza(riga: sito.riga, colonna: sito.colonna, parte: stato.possiede(fronte) ? .giocatore : .avversario,
+                        guarnigione: dati.guarnigione.map { Reparto(archetipo: $0.archetipo, atomi: $0.atomi) },
+                        giornatePerLaPresa: dati.giornatePerLaPresa)
     }
 
     /// LO SCENARIO DEL CONTRATTACCO (progetto d'insieme §4.4.2, §5.2; incarico 38): il fronte che l'avversario
@@ -442,6 +457,7 @@ public enum PonteRegnoCampagna {
                                                          scorte: MotoreRegno.giorniDiViveriInPiu(stato, valori: valoriRegno),
                                                          viveriAvversari: valoriRegno.viveriInPiu(
                                                             con: stato.regnoAvversario?.regno.acquisizioni)),
+                                fortezze: fortezza(su: fronte, base: base, regno: stato, valori: valori).map { [$0] } ?? [],
                                 arriviAvversari: arriviAvversari)
     }
 
@@ -540,7 +556,7 @@ public enum PonteRegnoCampagna {
         let rientrati = stato.rientratiInPatria ?? []
         let (tornati, rientri) = ForzeDelRegno.coiRientrati(
             stato.gruppiOrdinati
-                .filter { $0.parte == .giocatore }
+                .filter { $0.parte == .giocatore && $0.dellaFortezza == nil }
                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
             rientrati: rientrati.filter { $0.parte == .giocatore }, assetti: assetti)
         var superstiti = tornati
@@ -567,7 +583,7 @@ public enum PonteRegnoCampagna {
         let dellaRiserva = Set(stato.riservaAvversaria ?? [])
         var avversari = ForzeDelRegno.coiRientrati(
             stato.gruppiOrdinati
-                .filter { $0.parte == .avversario && !dellaRiserva.contains($0.nome) }
+                .filter { $0.parte == .avversario && $0.dellaFortezza == nil && !dellaRiserva.contains($0.nome) }
                 .map { FormazioneDelRegno(nome: $0.nome, categoria: $0.categoria, composizione: $0.composizione) },
             rientrati: rientrati.filter { $0.parte == .avversario && !dellaRiserva.contains($0.nome) },
             assetti: assetti).formazioni

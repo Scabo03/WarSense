@@ -1,0 +1,8 @@
+{
+ "guarnigione": [
+  { "archetipo": "fanteria_leggera", "atomi": 6 }
+ ],
+ "giornate_per_la_presa": 1,
+ "blocco_al_malus": 3,
+ "sortita": { "prudente": 8, "intraprendente": 6, "irruente": 4 }
+}

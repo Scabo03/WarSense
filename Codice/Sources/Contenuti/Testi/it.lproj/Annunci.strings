@@ -1318,3 +1318,45 @@
 "campagna.stato_seguito" = ". %@";
 "campagna.fronte_sbloccato" = "Il fronte non è più bloccato";
 "avvio.scegli_difficolta" = "Con quale difficoltà?";
+
+/* La fortezza in patria (01 §5.14.2, §5.14.3; incarico 42). */
+"opera.effetto.fortezza" = "Sul fronte di quel territorio avrai un secondo quartier generale verso il centro della mappa, con una sua guarnigione dentro le mura: chi ti attacca deve prenderli tutti e due";
+"regno.voce_opera" = "%@. Pronta in primavera, resta per sempre al territorio.";
+"regno.voce_con_territorio" = "Si sceglie il territorio.";
+"regno.voce_senza_territori" = "Non hai territori da fortificare: se ne prendono combattendo.";
+"regno.voce_fuori_tempo" = "Non si può ordinare: chiede tutto l'inverno, e si ordina nella prima schermata.";
+"patria.scegli_territorio" = "Su quale territorio?";
+"patria.territorio_da_fortificare" = "Il %1$@. Rendita: %2$@";
+"regno.fortezza_compiuta" = "La fortezza nel %1$@ è compiuta";
+"regno.fortezza_avversaria" = "Il regno avversario ha costruito una fortezza nel %1$@";
+"campagne.fortezza_tua" = "Vi hai una fortezza";
+"campagne.fortezza_avversaria" = "Vi ha una fortezza: per prenderlo vanno presi la fortezza e il quartier generale";
+
+/* La fortezza sul fronte e il suo assedio (01 §5.14.3, §8 bis; incarico 42). */
+"campagna.fortezza.avversaria.liberata" = "Non sei più nella fortezza avversaria: il conteggio si azzera";
+"campagna.fortezza.avversaria.liberata.sintetico" = "Fortezza avversaria non più occupata";
+"campagna.fortezza.avversaria.presa" = "La fortezza avversaria in riga %1$d, casella %2$d è presa, e fino all'inverno non serve più a nessuno: resta il quartier generale";
+"campagna.fortezza.avversaria.presa.sintetico" = "Fortezza avversaria presa";
+"campagna.fortezza.avversaria.bloccata" = "Blocchi la fortezza avversaria in riga %1$d, casella %2$d: chi le sta attorno non riceve più rifornimenti, e se resti la guarnigione finirà per uscire";
+"campagna.fortezza.avversaria.bloccata.sintetico" = "Fortezza avversaria bloccata";
+"campagna.fortezza.avversaria.sortita_imminente" = "Sortita imminente: alla prossima chiusura la guarnigione della fortezza avversaria esce contro chi la blocca";
+"campagna.fortezza.avversaria.sortita_imminente.sintetico" = "Sortita imminente dalla fortezza avversaria";
+"campagna.fortezza.avversaria.sortita" = "La guarnigione della fortezza avversaria è uscita contro di te, in riga %1$d, casella %2$d: combatte fuori dalle mura";
+"campagna.fortezza.avversaria.sortita.sintetico" = "Sortita della guarnigione in riga %1$d, casella %2$d";
+"campagna.fortezza.propria.liberata" = "L'avversario non è più nella tua fortezza: il conteggio si azzera";
+"campagna.fortezza.propria.liberata.sintetico" = "Tua fortezza non più occupata";
+"campagna.fortezza.propria.presa" = "La tua fortezza in riga %1$d, casella %2$d è caduta, e fino all'inverno non serve più a nessuno: ti resta il quartier generale";
+"campagna.fortezza.propria.presa.sintetico" = "Tua fortezza caduta";
+"campagna.fortezza.propria.bloccata" = "L'avversario blocca la tua fortezza in riga %1$d, casella %2$d: chi le sta attorno non riceve più rifornimenti";
+"campagna.fortezza.propria.bloccata.sintetico" = "Tua fortezza bloccata";
+"registro.fortezza.propria.occupata" = "Giorno %1$d: l'avversario è dentro la tua fortezza in riga %2$d, casella %3$d";
+"registro.fortezza.propria.liberata" = "Giorno %1$d: l'avversario non è più nella tua fortezza in riga %2$d, casella %3$d";
+"registro.fortezza.propria.presa" = "Giorno %1$d: la tua fortezza in riga %2$d, casella %3$d è caduta";
+"registro.fortezza.propria.bloccata" = "Giorno %1$d: l'avversario blocca la tua fortezza in riga %2$d, casella %3$d";
+"registro.fortezza.avversaria.presa" = "Giorno %1$d: presa la fortezza avversaria in riga %2$d, casella %3$d";
+"registro.fortezza.avversaria.sortita_imminente" = "Giorno %1$d: sortita imminente dalla fortezza avversaria in riga %2$d, casella %3$d";
+"registro.fortezza.avversaria.sortita" = "Giorno %1$d: la guarnigione è uscita dalla fortezza avversaria in riga %2$d, casella %3$d";
+"campagna.apertura_fortezza_tua" = ". Hai una fortezza in riga %1$d, casella %2$d";
+"campagna.apertura_fortezza_avversaria" = ". L'avversario ha una fortezza in riga %1$d, casella %2$d: vanno presi lei e il quartier generale";
+"errore.dati.fortezza_incoerente" = "I valori della fortezza sono incoerenti: serve una guarnigione, un blocco di almeno una giornata, e per ogni fama una sortita dopo almeno due";
+"errore.dati.piazzaforte_incoerente" = "Il sito della fortezza è fuori dal centro della mappa in %@ alla voce %@";

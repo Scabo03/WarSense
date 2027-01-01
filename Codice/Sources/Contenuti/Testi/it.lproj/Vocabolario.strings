@@ -228,6 +228,7 @@
 /* I generi dei nomi dei gruppi (01 §5.6.0.4): il genere del nome. */
 "genere.gruppo.nome.corvo" = "maschile";
 "genere.gruppo.nome.lupo" = "maschile";
+"genere.gruppo.nome.guarnigione" = "femminile";
 "genere.gruppo.nome.falco" = "maschile";
 "genere.gruppo.nome.orso" = "maschile";
 "genere.gruppo.nome.cervo" = "maschile";
@@ -275,6 +276,8 @@
 "regno.non_valido.bersaglio_mancante" = "va scelto il reparto";
 "regno.non_valido.bersaglio_non_ammesso" = "il reparto non può ricevere questo lavoro";
 "regno.non_valido.acquisizione_gia_presa" = "acquisizione già ordinata: si compra una volta sola";
+"regno.non_valido.opera_gia_presente" = "in quel territorio c'è già una fortezza, o vi si lavora";
+"regno.non_valido.inverno_non_basta" = "una fortezza chiede tutto l'inverno, e si ordina nella prima schermata";
 "regno.non_valido.gia_ordinato" = "per questo reparto c'è già un lavoro ordinato in questo inverno";
 /* I motivi del mondo (progetto d'insieme §4.3.1, §5.2, §5.5; incarico 38). */
 "regno.non_valido.troppi_fronti_aperti" = "hai già aperti tutti i fronti che puoi tenere insieme";
@@ -312,6 +315,8 @@
 "regno.voce.leva_cavalleria_manovrata" = "Leva di cavalleria manovrata";
 "regno.voce.addestramento_mirato" = "Addestramento mirato";
 "regno.voce.mantenimento_addestramento" = "Mantenimento dell'addestramento mirato";
+"regno.voce.fortezza" = "Fortezza";
+"genere.regno.voce.fortezza" = "femminile";
 "genere.regno.voce.ferro_ordinario" = "maschile";
 "genere.regno.voce.cavalleria_montata" = "femminile";
 "genere.regno.voce.stazioni_e_staffette" = "femminile";
@@ -333,3 +338,14 @@
 "ufficiale.fama.prudente" = "prudente";
 "ufficiale.fama.intraprendente" = "intraprendente";
 "ufficiale.fama.irruente" = "irruente";
+
+/* Le opere permanenti (01 §5.14.2; incarico 42). */
+"opera.fortezza" = "fortezza";
+"casella.fortezza_tua" = "tua fortezza";
+"casella.fortezza_avversaria" = "fortezza avversaria";
+"casella.fortezza_con_guarnigione" = "con la guarnigione";
+"casella.fortezza_senza_guarnigione" = "senza guarnigione";
+"casella.fortezza_bloccata" = "bloccata";
+"casella.fortezza_presa" = "presa, fuori uso";
+"comando.non_valido.fortezza_chiusa" = "nella fortezza avversaria si entra soltanto marciando con un gruppo armato";
+"gruppo.nome.guarnigione" = "Guarnigione";

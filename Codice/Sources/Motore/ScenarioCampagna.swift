@@ -547,6 +547,13 @@ public enum FabbricaCampagna {
             }
         }
 
+        // La guarnigione di una fortezza è fatta di reparti noti (incarico 42).
+        for fortezza in scenario.fortezze {
+            for reparto in fortezza.guarnigione ?? [] where !archetipiNoti.contains(reparto.archetipo) {
+                throw ErroreScenario.archetipoIgnoto(reparto.archetipo)
+            }
+        }
+
         // Il registro nasce vuoto e la schermata lo dichiara: l'apertura di una
         // giornata non è un fatto da annotare, perché il giorno è una proprietà di
         // ciascuna voce (02 §6.6) e un elemento che dichiarasse soltanto l'inizio

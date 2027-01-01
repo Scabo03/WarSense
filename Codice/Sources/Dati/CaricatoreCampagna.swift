@@ -17,6 +17,8 @@ public enum CaricatoreCampagna {
     public static let fileDelMeteo = "meteo-campagna.json"
     /// I feriti (incarico 41).
     public static let fileDeiFeriti = "feriti-campagna.json"
+    /// La fortezza (incarico 42).
+    public static let fileDellaFortezza = "fortezza-campagna.json"
 
     public static func carica(da cartella: URL) throws -> ValoriCampagna {
         let decoder = JSONDecoder()
@@ -215,10 +217,20 @@ public enum CaricatoreCampagna {
             feriti = letti
         }
 
+        // La fortezza (incarico 42). Può mancare; se c'è, ha una guarnigione, e il blocco si sente prima della sortita.
+        var fortezza: ValoriFortezza?
+        if FileManager.default.fileExists(atPath: cartella.appendingPathComponent(fileDellaFortezza).path) {
+            let letta = try leggi(ValoriFortezza.self, fileDellaFortezza)
+            guard letta.coerenti else {
+                throw ErroreDati(chiave: "errore.dati.fortezza_incoerente", file: fileDellaFortezza)
+            }
+            fortezza = letta
+        }
+
         return ValoriCampagna(formatiMappa: formati, mappe: mappe,
                               nomiGruppi: nomi.chiavi, marcia: marcia, conoscenza: conoscenza,
                               condotta: condotta, ricognizione: ricognizione, presa: presa, stratega: stratega,
-                              viveri: viveri, meteo: meteo, feriti: feriti)
+                              viveri: viveri, meteo: meteo, feriti: feriti, fortezza: fortezza)
     }
 
     /// Coerenza di una mappa (05 §7.8): formato noto, caselle dentro i confini e
@@ -251,6 +263,14 @@ public enum CaricatoreCampagna {
                              voce: mappa.identificatore)
         }
         let qg = mappa.quartierGenerali
+        // La piazzaforte (incarico 42) sta dentro la mappa e verso il centro: fuori dalle due righe più vicine a ciascun
+        // quartier generale, o dalla prima nei formati piccoli.
+        if let sito = mappa.piazzaforte {
+            let margine = formato.righe > 6 ? 2 : 1
+            guard dentro(sito), sito.riga > margine, sito.riga <= formato.righe - margine else {
+                throw ErroreDati(chiave: "errore.dati.piazzaforte_incoerente", file: nomeFile, voce: mappa.identificatore)
+            }
+        }
         guard dentro(qg.giocatore), dentro(qg.avversario), qg.giocatore != qg.avversario else {
             throw ErroreDati(chiave: "errore.dati.quartier_generale_incoerente", file: nomeFile,
                              voce: mappa.identificatore)

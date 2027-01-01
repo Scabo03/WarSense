@@ -40,6 +40,7 @@
   { "riga": 8, "colonna": 6, "terreno": "bosco" }
  ],
  "strettoia": null,
+ "piazzaforte": { "riga": 5, "colonna": 4 },
  "quartier_generali": {
   "giocatore": { "riga": 8, "colonna": 3 },
   "avversario": { "riga": 1, "colonna": 6 }

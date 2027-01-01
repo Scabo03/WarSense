@@ -85,6 +85,7 @@ extension Gruppo: CodificabileCanonico {
         if let nascostoDal { c.testo("nascosto_dal"); c.intero(Int64(nascostoDal)) }
         if let distaccatoIl { c.testo("distaccato_il"); c.intero(Int64(distaccatoIl)) }
         if let rinforzatoDal { c.testo("rinforzato_dal"); c.intero(Int64(rinforzatoDal)) }
+        if let dellaFortezza { c.testo("della_fortezza"); dellaFortezza.codifica(in: &c) }
     }
 }
 
@@ -134,6 +135,13 @@ extension FattoRegistrato: CodificabileCanonico {
         case .quartierGeneraleOccupato(let casella), .quartierGeneraleLiberato(let casella),
              .quartierGeneralePreso(let casella, _): // la chiave del testo dice già chi l'ha preso
             casella.codifica(in: &c)
+        case .fortezza(let fatto): // la chiave del testo dice già di chi è e che cosa è accaduto
+            fatto.casella.codifica(in: &c)
+            switch fatto.che {
+            case .occupata(let mancano), .tenuta(let mancano): c.intero(Int64(mancano))
+            case .sortita(let contro): contro.codifica(in: &c)
+            case .liberata, .presa, .bloccata, .sortitaImminente: break
+            }
         }
     }
 }
@@ -315,7 +323,15 @@ extension StatoCampagna {
         if let fortezze, !fortezze.isEmpty {
             c.testo("fortezze")
             c.intero(Int64(fortezze.count))
-            for f in fortezze { f.casella.codifica(in: &c); c.testo(f.parte.rawValue) }
+            for f in fortezze {
+                f.casella.codifica(in: &c); c.testo(f.parte.rawValue)
+                if let guarnigione = f.guarnigione {
+                    c.testo("guarnigione"); c.intero(Int64(guarnigione.count))
+                    for reparto in guarnigione { reparto.codifica(in: &c) }
+                }
+                if let giornate = f.giornatePerLaPresa { c.testo("presa_in"); c.intero(Int64(giornate)) }
+                if let blocco = f.blocco { c.testo("blocco"); c.intero(Int64(blocco)) }
+            }
         }
         // I nomi riservati e gli arrivi dalla patria (incarico 31): due campagne che differiscono
         // per i nomi che possono ancora assegnare, o per ciò che deve ancora arrivare, non sono lo

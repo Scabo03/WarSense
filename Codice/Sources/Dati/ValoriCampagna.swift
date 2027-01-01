@@ -75,9 +75,12 @@ public struct DefinizioneMappa: Codable, Hashable, Sendable {
     /// I quartier generali, uno per parte, ciascuno in ultima riga dalla propria
     /// parte (01 §5.2.1, §5.14.3.2).
     public let quartierGenerali: QuartierGenerali
+    /// Dove su questa mappa si costruisce la fortezza (01 §5.14.3: verso il centro; incarico 42). Nulla nelle mappe che non
+    /// ne ammettono una.
+    public let piazzaforte: PosizioneMappa?
 
     enum CodingKeys: String, CodingKey {
-        case identificatore, formato, caselle, strettoia
+        case identificatore, formato, caselle, strettoia, piazzaforte
         case quartierGenerali = "quartier_generali"
     }
 }
@@ -522,14 +525,17 @@ public struct ValoriCampagna: Sendable {
     public let marciaSottoLaPioggia: ValoriMarcia
     /// I feriti (incarico 41). Nulli nei valori che non li dichiarano: allora chi cade è perduto, com'era.
     public let feriti: ValoriFeriti?
+    /// La fortezza sul fronte (incarico 42). Nulla nei valori che non la dichiarano: allora nessun fronte ne ha una.
+    public let fortezza: ValoriFortezza?
 
     public init(formatiMappa: [IdentificatoreDati: FormatoMappa],
                 mappe: [IdentificatoreDati: DefinizioneMappa],
                 nomiGruppi: [IdentificatoreDati], marcia: ValoriMarcia,
                 conoscenza: ValoriConoscenza, condotta: ValoriCondotta,
                 ricognizione: ValoriRicognizione, presa: ValoriPresa, stratega: ValoriStratega? = nil,
-                viveri: ValoriViveri?, meteo: ValoriMeteo?, feriti: ValoriFeriti?) {
+                viveri: ValoriViveri?, meteo: ValoriMeteo?, feriti: ValoriFeriti?, fortezza: ValoriFortezza?) {
         self.feriti = feriti
+        self.fortezza = fortezza
         self.meteo = meteo
         marciaSottoLaPioggia = meteo.map { marcia.sottoLaPioggia($0.pioggia) } ?? marcia
         self.stratega = stratega

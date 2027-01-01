@@ -28,6 +28,9 @@ public struct SondaInvariantiRegno: Sendable {
         case forzeCambiateFuoriTempo
         /// Un'acquisizione compiuta senza che il regno l'avesse ordinata, perduta, o avuta due volte (incarico 41).
         case acquisizioneFuoriRegola
+        /// Un'opera permanente (incarico 42) è comparsa senza essere stata ordinata, o su un territorio che non era di chi
+        /// l'ha ordinata, o due volte; oppure una è sparita.
+        case operaFuoriRegola
         /// Dal fronte è rientrato più di quanto era partito: non esiste reintegro sul campo (01 §4.12).
         case rientroMaggioreDellaPartenza
         /// In primavera le unità non sono quelle di prima più una formazione di reclute, quando un
@@ -122,6 +125,7 @@ public struct SondaInvariantiRegno: Sendable {
         case .stazioneFuoriPasso: return "stazione_fuori_passo"
         case .forzeCambiateFuoriTempo: return "forze_cambiate_fuori_tempo"
         case .acquisizioneFuoriRegola: return "acquisizione_fuori_regola"
+        case .operaFuoriRegola: return "opera_fuori_regola"
         case .rientroMaggioreDellaPartenza: return "rientro_maggiore_della_partenza"
         case .recluteNonArrivate: return "reclute_non_arrivate"
         case .lavoriFuoriTempo: return "lavori_fuori_tempo"
@@ -192,7 +196,7 @@ public struct SondaInvariantiRegno: Sendable {
     public func controllaGliUominiRientrati(esito: EsitoCampagna, dopo: StatoRegno, campagna: StatoCampagna) -> [Violazione] {
         func atomi(_ reparti: [Reparto]) -> Int { reparti.reduce(0) { $0 + $1.atomi } }
         let rientrati = (campagna.rientratiInPatria ?? []).filter { $0.parte == .giocatore }.reduce(0) { $0 + $1.atomi }
-        let sulFronte = campagna.gruppiOrdinati.filter { $0.parte == .giocatore }.reduce(0) { $0 + atomi($1.composizione) }
+        let sulFronte = campagna.gruppiOrdinati.filter { $0.parte == .giocatore && $0.dellaFortezza == nil }.reduce(0) { $0 + atomi($1.composizione) }
         let inArrivo = (campagna.arriviInAttesa ?? []).filter { $0.diChi == .giocatore }.reduce(0) { $0 + atomi($1.composizione) }
         guard Self.atomi(esito.superstiti) == sulFronte + inArrivo + rientrati,
               (esito.rientratiInPatria ?? []).reduce(0, { $0 + atomi($1.composizione) }) == rientrati
@@ -493,6 +497,22 @@ public struct SondaInvariantiRegno: Sendable {
             }
             if (dopo.acquisizioni ?? []) != attese || Set(attese).count != attese.count { v.append(.acquisizioneFuoriRegola) }
         }
+        // LE OPERE (01 §5.14.2; incarico 42) sono del mondo: si compiono con la primavera, quelle del giocatore sui territori
+        // che possiede e quelle dell'avversario sugli altri, una per territorio, e nessuna sparisce.
+        var opere = prima.opere ?? []
+        if case .primavera = passo {
+            func ordinate(_ regno: StatoRegno?) -> [OperaCostruita] {
+                (regno?.lavori ?? []).compactMap {
+                    guard case .costruisce(let opera) = $0.effetto.specie, let bersaglio = $0.bersaglio else { return nil }
+                    return OperaCostruita(opera: opera, territorio: bersaglio.unita)
+                }
+            }
+            let mie = ordinate(prima), sue = ordinate(prima.regnoAvversario?.regno)
+            let miei = Set(prima.territoriPresi ?? [])
+            if !mie.allSatisfy({ miei.contains($0.territorio) }) || sue.contains(where: { miei.contains($0.territorio) }) { v.append(.operaFuoriRegola) }
+            opere += mie + sue
+        }
+        if (dopo.opere ?? []) != opere || Set(opere).count != opere.count { v.append(.operaFuoriRegola) }
 
         switch passo {
         case .aperturaDellaCampagna, .aperturaDelFronte:
@@ -752,7 +772,7 @@ public struct SondaInvariantiRegno: Sendable {
                     switch lavoro?.effetto.specie {
                     case .migliora(let chiave): atteso = reparto.miglioramento ?? chiave
                     case .mantiene: atteso = reparto.miglioramento
-                    case .recluta, .acquisisce, nil: atteso = nil
+                    case .recluta, .acquisisce, .costruisce, nil: atteso = nil
                     }
                     if nuova.composizione[r].miglioramento != atteso { v.append(.miglioramentoFuoriRegola) }
                 }
@@ -1325,7 +1345,7 @@ public struct BancoRegno: Sendable {
                     atomiReclutati += voce.effetto.misuraPropria ?? 0
                 case .migliora: miglioramenti += 1
                 case .mantiene: mantenimenti += 1
-                case .acquisisce: break
+                case .acquisisce, .costruisce: break
                 }
                 return true
             }

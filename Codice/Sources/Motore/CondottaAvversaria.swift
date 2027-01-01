@@ -92,10 +92,34 @@ public struct VistaAvversario: Sendable {
         }
     }
 
+    /// LE FORTEZZE come l'avversario le conosce (01 §5.14.3; incarico 42): sono note alle due parti, e chi ne ha di fronte
+    /// una sa se vi è rimasta una guarnigione. Nullo nelle campagne senza fortezze.
+    public struct Fortezze: Hashable, Sendable {
+        /// La fortezza del giocatore che va presa prima del suo quartier generale; nulla se non ne ha, o se è già presa.
+        public let delGiocatore: Cella?
+        /// Vero se chi vi entra trova una guarnigione.
+        public let presidiata: Bool
+        /// La propria fortezza, finché è in funzione.
+        public let propria: Cella?
+        /// La propria fortezza con dentro un gruppo armato del giocatore, e le chiusure che mancano alla presa.
+        public let propriaOccupata: Occupata?
+        public struct Occupata: Hashable, Sendable {
+            public let casella: Cella
+            public let mancano: Int
+            public init(casella: Cella, mancano: Int) { self.casella = casella; self.mancano = mancano }
+        }
+        public init(delGiocatore: Cella?, presidiata: Bool, propria: Cella?, propriaOccupata: Occupata?) {
+            self.delGiocatore = delGiocatore; self.presidiata = presidiata
+            self.propria = propria; self.propriaOccupata = propriaOccupata
+        }
+    }
+    public let fortezze: Fortezze?
+
     public init(mappa: MappaCampagna, marcia: ValoriMarcia, condotta: ValoriCondotta,
                 gruppiPropri: [Gruppo], volumi: [IdGruppo: Int64],
                 formazioniGiocatoreNote: Set<Cella>, presa: Presa? = nil, stratega: Stratega? = nil,
-                forzaLaMarcia: Bool = false, rinforza: Bool = false) {
+                forzaLaMarcia: Bool = false, rinforza: Bool = false, fortezze: Fortezze? = nil) {
+        self.fortezze = fortezze
         self.forzaLaMarcia = forzaLaMarcia; self.rinforza = rinforza
         self.mappa = mappa; self.marcia = marcia; self.condotta = condotta
         self.gruppiPropri = gruppiPropri; self.volumi = volumi
@@ -106,6 +130,9 @@ public struct VistaAvversario: Sendable {
 
     public var qgProprio: Cella { mappa.quartierGenerale(di: .avversario) }
     public var qgGiocatore: Cella { mappa.quartierGenerale(di: .giocatore) }
+    /// Ciò che l'offensiva deve prendere adesso (01 §5.14.3.3): la fortezza del giocatore se ne ha una ancora sua, che sta
+    /// più avanti e vale un quartier generale; altrimenti il quartier generale.
+    public var obiettivo: Cella { fortezze?.delGiocatore ?? qgGiocatore }
     public var griglia: GrigliaCampagna { mappa.griglia }
 
     /// I propri gruppi che attendono una decisione, in ordine di id: è l'ordine interno

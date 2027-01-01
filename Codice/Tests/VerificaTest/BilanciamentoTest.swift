@@ -158,12 +158,13 @@ final class BilanciamentoTest: XCTestCase {
                                 (.chiamata, "subito"), (.difficolta, "difficile"), (.forzaPerUnAltroFronte, "2000"),
                                 (.guardieInDifesa, "2"), (.conLeReclute, "attende"), (.senzaViveri, "prosegue"),
                                 (.condottaInDifesa, "difende"), (.scorte, "1"), (.forza, "sempre"),
-                                (.acquisisce, "ferro_ordinario"), (.rinforza, "true")] {
+                                (.acquisisce, "ferro_ordinario"), (.rinforza, "false"), (.costruisce, "true"),
+                                (.presidiaLaFortezza, "true"), (.blocca, "false")] {
             let prima = p
             XCTAssertTrue(p.forza(punto, valore), "\(punto.rawValue)=\(valore) non è riconosciuto")
             XCTAssertNotEqual(p, prima, "\(punto.rawValue)=\(valore) non cambia il profilo")
         }
-        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 29, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 32, "un punto nuovo va aggiunto a questa prova")
         XCTAssertFalse(p.forza(.forza, "volentieri"), "la marcia forzata: mai, per_riprendere, sempre (incarico 41)")
         XCTAssertThrowsError(try banco.motore.corri(profilo: try profilo("metodico"), seme: 1, anni: 1,
                                                     forzature: [Forzatura(punto: .acquisisce, valore: "polvere_nera")])) {
@@ -243,7 +244,7 @@ final class BilanciamentoTest: XCTestCase {
     func test_il_sistema_ritrova_il_quartier_generale_avversario_scoperto_sulla_variante_e_non_sul_gioco() throws {
         func scoperte(_ varianti: [Variante]) throws -> (aperture: Int, violazioni: Int) {
             var aperture = 0, violazioni = 0
-            for seme in 0..<8 {
+            for seme in 0..<24 {
                 let anni = try banco.motore.corri(profilo: try profilo("diretto"), seme: UInt64(seme), anni: 8, varianti: varianti)
                 aperture += anni.flatMap(\.campagne).reduce(0) { $0 + ($1.misure[MisureDellaCampagna.aperturaScoperta] ?? 0) }
                 violazioni += anni.filter { !$0.violazioni.isEmpty }.count
@@ -393,7 +394,7 @@ final class BilanciamentoTest: XCTestCase {
         return BancoDelleCorse(banco, valoriCampagna: ValoriCampagna(
             formatiMappa: v.formatiMappa, mappe: mappe, nomiGruppi: v.nomiGruppi, marcia: v.marcia,
             conoscenza: v.conoscenza, condotta: v.condotta, ricognizione: v.ricognizione, presa: v.presa,
-            stratega: v.stratega, viveri: v.viveri, meteo: v.meteo, feriti: v.feriti))
+            stratega: v.stratega, viveri: v.viveri, meteo: v.meteo, feriti: v.feriti, fortezza: v.fortezza))
     }
 
     /// IL CANCELLO VISTO RIFIUTARE: la pianura lunga con l'acqua, entro due caselle, attorno al solo quartier

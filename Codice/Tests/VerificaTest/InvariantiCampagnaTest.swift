@@ -1136,6 +1136,16 @@ final class InvariantiCampagnaTest: XCTestCase {
                 sonda.controlla(stato: occupato { $0.occupazioni = []
                                                    $0.quartieriGeneraliPresi = [$0.mappa.quartierGeneraleAvversario] })
             }),
+            ("fortezza_incoerente", {
+                // La guarnigione in campo senza una battaglia, e ancora dentro (incarico 42).
+                sonda.controlla(stato: occupato {
+                    let rocca = Cella(riga: 5, colonna: 5), id = IdGruppo(90)
+                    $0.fortezze = [Fortezza(riga: 5, colonna: 5, parte: .avversario, guarnigione: [Reparto(archetipo: "fanteria_leggera", atomi: 6)])]
+                    $0.gruppi[id] = Gruppo(id: id, parte: .avversario, nome: MotoreCampagna.nomeDellaGuarnigione, posizione: rocca,
+                                           composizione: [Reparto(archetipo: "fanteria_leggera", atomi: 6)], azioneSpesa: true)
+                    $0.gruppi[id]!.dellaFortezza = rocca
+                })
+            }),
             ("occupazione_contata_troppo", {
                 // Due giornate contate in una chiusura sola.
                 sonda.controllaConteggioDellOccupazione(prima: occupato { _ in },

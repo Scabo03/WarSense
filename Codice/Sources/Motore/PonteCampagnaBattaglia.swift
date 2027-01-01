@@ -217,6 +217,7 @@ public enum PonteCampagnaBattaglia {
                 stato.griglia.distanza(c, qg) < distanzaAttuale     // un passo verso casa, mai avanti
                     && stato.occupante(di: c, parte: parte) == nil  // libera da un proprio gruppo
                     && !prenotate.contains(c)                       // e non meta di una marcia propria
+                    && stato.fortezza(su: c).map { $0.parte == parte || !stato.haLaGuarnigione($0) } ?? true // né fra mura nemiche
             }
             .sorted { $0.riga == $1.riga ? $0.colonna < $1.colonna : $0.riga < $1.riga }
     }

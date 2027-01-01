@@ -359,7 +359,9 @@ final class CompatibilitaGiornaleTest: XCTestCase {
                                     effetto: .mantieniMiglioramento(miglioramento: "addestramento_mirato"),
                                     pronto: .primavera, bersaglio: BersaglioMilitare(unita: "corvo", elemento: 1)),
                      LavoroOrdinato(voce: "corpo_permanente", costo: Riserve(["denaro": 100]), stazione: 2,
-                                    effetto: .acquisisci(acquisizione: "corpo_permanente"), pronto: .primavera)],
+                                    effetto: .acquisisci(acquisizione: "corpo_permanente"), pronto: .primavera),
+                     LavoroOrdinato(voce: "fortezza", costo: Riserve(["denaro": 30, "materiale": 30]), stazione: 1,
+                                    effetto: .costruisci(opera: .fortezza), pronto: .primavera, bersaglio: .territorio("guado"))],
             // Un esemplare per ciascun fatto della patria: il campione ne fissa la codifica, e la
             // prova pretende che nessun caso di `FattoDiPatria` ne resti fuori.
             registro: fattiDelCampione.enumerated().map { indice, fatto in
@@ -368,6 +370,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
             prossimoNumeroVoce: fattiDelCampione.count,
             mantenimento: mantenimentoDiProva, sciolti: [Esemplari.sciolto],
             territoriPresi: ["guado"], difficolta: "media")
+        stato.opere = [OperaCostruita(opera: .fortezza, territorio: "capitale")]
         stato.frontiDellAnno.append(FronteDellAnno(territorio: "istmo", attaccante: .avversario, giornoDiApertura: 24))
         return stato
     }()
@@ -529,9 +532,9 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         })
         XCTAssertEqual(fattiNelCampione, Set(try FattoDiPatria.casiDiRiferimento.map { try chiaveDelCaso($0) }),
                        "un fatto della patria è privo di campione")
-        XCTAssertEqual(fattiNelCampione.count, 16, "gli otto fatti della patria della seconda tappa, la notizia d'inverno (incarico 33), gli uomini rientrati (incarico 34), i cinque del mondo (incarico 38) e l'acquisizione compiuta (incarico 41)")
+        XCTAssertEqual(fattiNelCampione.count, 17, "gli otto fatti della patria della seconda tappa, la notizia d'inverno (incarico 33), gli uomini rientrati (incarico 34), i cinque del mondo (incarico 38) l'acquisizione compiuta (incarico 41) e l'opera compiuta (incarico 42)")
         XCTAssertEqual(Set((fondazioniDelRegno.first?.statoIniziale.lavori ?? []).map(\.effetto.gancio)),
-                       ["recluta_reparto", "migliora_reparto", "mantieni_miglioramento", "acquisisci"],
+                       ["recluta_reparto", "migliora_reparto", "mantieni_miglioramento", "acquisisci", "costruisci"],
                        "un gancio d'effetto è privo di campione")
     }
 

@@ -214,6 +214,8 @@ public struct AnnoDellaCorsa: Codable, Sendable {
     public var scorteComprate: Int?
     /// L'acquisizione ordinata nell'inverno (incarico 41), e quante il regno e l'avversario ne hanno alla primavera.
     public var acquisizioneOrdinata: String? = nil
+    /// Le opere ordinate nell'inverno (incarico 42). Nullo: nessuna.
+    public var opereOrdinate: Int? = nil
     public var acquisizioni: Int? = nil
     public var acquisizioniAvversarie: Int? = nil
 }
@@ -254,6 +256,12 @@ public enum MisureDellaCampagna {
     public static let marceRevocate = "marce_revocate"
     /// La campagna si è chiusa con la presa del PROPRIO quartier generale, su cui non si è mai combattuto.
     public static let presaSubitaSenzaBattaglia = "presa_subita_senza_battaglia"
+    /// Le fortezze (incarico 42): di chi è quella del fronte, se è stata presa o perduta, le sortite della guarnigione.
+    public static let fortezzaPropria = "fortezza_propria"
+    public static let fortezzaAvversaria = "fortezza_avversaria"
+    public static let fortezzaPresa = "fortezza_presa"
+    public static let fortezzaPerduta = "fortezza_perduta"
+    public static let sortiteDellaGuarnigione = "sortite_della_guarnigione"
     /// Le riunioni di due gruppi armati volute dal giocatore.
     public static let riunioni = "riunioni"
     /// Le proposte della condotta avversaria che il Motore ha respinto.

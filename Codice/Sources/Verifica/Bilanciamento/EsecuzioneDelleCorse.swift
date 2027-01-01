@@ -330,6 +330,7 @@ public enum SpecchioDaRigaDiComando {
         campi[chiaveIdentificatore] = mappa.identificatore + suffissoDellaCapovolta
         campi[chiaveCaselle] = (campi[chiaveCaselle] as? [Any] ?? []).map { rovescia($0) as Any }
         if let strettoia = campi[chiaveStrettoia], !(strettoia is NSNull) { campi[chiaveStrettoia] = rovescia(strettoia) }
+        if let sito = campi[chiavePiazzaforte], !(sito is NSNull) { campi[chiavePiazzaforte] = rovescia(sito) }
         if var qg = campi[chiaveQuartieriGenerali] as? [String: Any] {
             let giocatore = rovescia(qg[Parte.avversario.rawValue]), avversario = rovescia(qg[Parte.giocatore.rawValue])
             qg[Parte.giocatore.rawValue] = giocatore
@@ -342,6 +343,7 @@ public enum SpecchioDaRigaDiComando {
     static let chiaveIdentificatore = "identificatore"
     static let chiaveCaselle = "caselle"
     static let chiaveStrettoia = "strettoia"
+    static let chiavePiazzaforte = "piazzaforte"
     static let chiaveQuartieriGenerali = "quartier_generali"
 
     /// Il banco con, accanto a ogni mappa, la sua capovolta.
@@ -356,7 +358,7 @@ public enum SpecchioDaRigaDiComando {
         return BancoDelleCorse(banco, valoriCampagna: ValoriCampagna(
             formatiMappa: v.formatiMappa, mappe: tutte, nomiGruppi: v.nomiGruppi, marcia: v.marcia,
             conoscenza: v.conoscenza, condotta: v.condotta, ricognizione: v.ricognizione, presa: v.presa,
-            stratega: v.stratega, viveri: v.viveri, meteo: v.meteo, feriti: v.feriti))
+            stratega: v.stratega, viveri: v.viveri, meteo: v.meteo, feriti: v.feriti, fortezza: v.fortezza))
     }
 
     /// IL PROFILO DI CHI ATTACCA, per lo specchio dai due capi: riunisce l'esercito in un gruppo, marcia

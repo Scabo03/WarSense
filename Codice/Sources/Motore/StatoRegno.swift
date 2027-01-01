@@ -231,6 +231,9 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     /// Un'ACQUISIZIONE è compiuta (01 §2.6; incarico 41): il lavoro dell'inverno è finito, e vale da questa primavera.
     /// `dellAvversario` vero: è il regno avversario ad averla — una capacità nuova si vede, e arriva a chiunque.
     case acquisizioneCompiuta(acquisizione: IdentificatoreDati, dellAvversario: Bool)
+    /// Un'OPERA PERMANENTE è compiuta (01 §5.14.2, §5.17.1; incarico 42), e su quale territorio. Quella dell'avversario si
+    /// viene a sapere (01 §5.14.3.3): chi attacca deve poterla mettere in conto.
+    case operaCompiuta(opera: OperaPermanente, territorio: IdentificatoreDati, dellAvversario: Bool)
     /// È cominciata la primavera; `eccedenzaPerduta` dice se il riporto ha tolto qualcosa (01 §5.5.1.4).
     case primaveraCominciata(eccedenzaPerduta: Bool)
     /// Il gioco ha prelevato da sé la quota annua di mantenimento delle forze (01 §4.14.1.1).
@@ -273,6 +276,8 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
         .miglioramentoDato(Esemplari.migliorato),
         .acquisizioneCompiuta(acquisizione: "stazioni_e_staffette", dellAvversario: false),
         .acquisizioneCompiuta(acquisizione: "stazioni_e_staffette", dellAvversario: true),
+        .operaCompiuta(opera: .fortezza, territorio: "guado", dellAvversario: false),
+        .operaCompiuta(opera: .fortezza, territorio: "guado", dellAvversario: true),
         .primaveraCominciata(eccedenzaPerduta: false),
         .primaveraCominciata(eccedenzaPerduta: true),
         .mantenimentoPrelevato(quota: Riserve(["denaro": 30])),
@@ -500,6 +505,15 @@ public struct StatoRegno: Hashable, Codable, Sendable {
 
     /// Vero se il regno ha quell'acquisizione.
     public func ha(_ acquisizione: IdentificatoreDati) -> Bool { acquisizioni?.contains(acquisizione) ?? false }
+
+    /// LE OPERE PERMANENTI che esistono nel mondo (01 §5.14.2; incarico 42; RDA-250), delle due parti, nell'ordine in cui
+    /// sono state compiute: ciascuna è di chi possiede il suo territorio. Nulle — e allora omesse — finché non ce ne sono.
+    public var opere: [OperaCostruita]?
+
+    /// Vero se su quel territorio c'è quell'opera.
+    public func ce(_ opera: OperaPermanente, su territorio: IdentificatoreDati) -> Bool {
+        opere?.contains(OperaCostruita(opera: opera, territorio: territorio)) ?? false
+    }
     /// I lavori ordinati in questo inverno, nell'ordine in cui sono stati ordinati.
     public var lavori: [LavoroOrdinato]
     /// Il registro della patria, in ordine di accadimento (01 §5.17).
@@ -555,7 +569,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// (incarico 38). Fino allo schema 4 lo stato portava la sola `campagna` dell'anno.
     private enum Chiavi: String, CodingKey {
         case anno, momento, fase, riserve, entrataDellAnno, forze, campagna, frontiDellAnno, territoriPresi
-        case difficolta, scorteComprate, acquisizioni, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
+        case difficolta, scorteComprate, acquisizioni, opere, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
     }
 
     /// La campagna dell'anno nella forma di prima, se i fronti dell'anno si possono dire così senza perdere
@@ -578,6 +592,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         difficolta = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .difficolta)
         scorteComprate = try c.decodeIfPresent(Int.self, forKey: .scorteComprate)
         acquisizioni = try c.decodeIfPresent([IdentificatoreDati].self, forKey: .acquisizioni)
+        opere = try c.decodeIfPresent([OperaCostruita].self, forKey: .opere)
         lavori = try c.decode([LavoroOrdinato].self, forKey: .lavori)
         registro = try c.decode([VoceRegistroPatria].self, forKey: .registro)
         prossimoNumeroVoce = try c.decode(Int.self, forKey: .prossimoNumeroVoce)
@@ -620,6 +635,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         try c.encodeIfPresent(difficolta, forKey: .difficolta)
         try c.encodeIfPresent(scorteComprate, forKey: .scorteComprate)
         try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
+        try c.encodeIfPresent(opere, forKey: .opere)
         try c.encode(lavori, forKey: .lavori)
         try c.encode(registro, forKey: .registro)
         try c.encode(prossimoNumeroVoce, forKey: .prossimoNumeroVoce)
@@ -775,6 +791,10 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     case giaOrdinato
     /// L'acquisizione è già ordinata in questo inverno, o già compiuta (incarico 41): si compra una volta sola.
     case acquisizioneGiaPresa
+    /// L'opera c'è già, o vi si lavora già (incarico 42): una per territorio.
+    case operaGiaPresente
+    /// Un'opera permanente chiede tutto l'inverno (incarico 42): si ordina alla prima schermata.
+    case invernoNonBasta
     /// I fronti aperti sono già quanti il regno ne può tenere insieme (01 §5.6.9; incarico 38).
     case troppiFrontiAperti
     /// Su quel territorio si è già combattuto quest'anno: un fronte per territorio per anno.
@@ -818,6 +838,8 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         case .bersaglioNonAmmesso: return "regno.non_valido.bersaglio_non_ammesso"
         case .giaOrdinato: return "regno.non_valido.gia_ordinato"
         case .acquisizioneGiaPresa: return "regno.non_valido.acquisizione_gia_presa"
+        case .operaGiaPresente: return "regno.non_valido.opera_gia_presente"
+        case .invernoNonBasta: return "regno.non_valido.inverno_non_basta"
         case .troppiFrontiAperti: return "regno.non_valido.troppi_fronti_aperti"
         case .fronteGiaCombattuto: return "regno.non_valido.fronte_gia_combattuto"
         case .territorioProprio: return "regno.non_valido.territorio_proprio"
@@ -837,7 +859,7 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     public static let casiDiRiferimento: [MotivoNonValidoRegno] = [
         .fronteIgnoto, .fronteSenzaAvversario, .voceIgnota, .eInverno, .nonEInverno, .campagnaAperta,
         .campagnaGiaCondotta, .nessunaForza, .risorseInsufficienti([.uomini]),
-        .unitaIgnota, .bersaglioMancante, .bersaglioNonAmmesso, .giaOrdinato, .acquisizioneGiaPresa,
+        .unitaIgnota, .bersaglioMancante, .bersaglioNonAmmesso, .giaOrdinato, .acquisizioneGiaPresa, .operaGiaPresente, .invernoNonBasta,
         .troppiFrontiAperti, .fronteGiaCombattuto, .territorioProprio, .territorioNonRaggiungibile,
         .nonRestanoGiornate, .giornoArretrato, .fronteNonAperto, .unitaNonInPatria, .chiamataNonPrevista,
         .livelloIgnoto, .scorteGiaComprate, .scorteNonPreviste,
@@ -895,6 +917,8 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     case scorteComprate(costo: Riserve, giorni: Int)
     /// Un'ACQUISIZIONE è compiuta con la primavera (01 §2.6; incarico 41), del regno o dell'avversario.
     case acquisizioneCompiuta(acquisizione: IdentificatoreDati, dellAvversario: Bool)
+    /// Un'opera permanente è compiuta (incarico 42): su quale territorio, e di chi.
+    case operaCompiuta(opera: OperaPermanente, territorio: IdentificatoreDati, dellAvversario: Bool)
     /// Il governo avversario ha chiamato la riserva su un fronte già aperto (progetto d'insieme §5.2): è
     /// tornata da un fronte che si è concluso, e accorre a quello. Il giocatore non lo sa: è un fatto per
     /// chi tiene i fronti, che fa arrivare la riserva su quello dopo le giornate di viaggio.

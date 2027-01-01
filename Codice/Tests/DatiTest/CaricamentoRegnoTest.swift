@@ -173,8 +173,8 @@ final class CaricamentoRegnoTest: XCTestCase {
                        ["leva_fanteria_leggera", "leva_fanteria_pesante", "leva_cavalleria_manovrata",
                         "addestramento_mirato", "mantenimento_addestramento",
                         "ferro_ordinario", "cavalleria_montata", "stazioni_e_staffette",
-                        "carico_animale", "corpo_permanente"])
-        XCTAssertEqual(valori.voci.map(\.durata), [2, 4, 6, 1, 1, 1, 1, 1, 1, 1])
+                        "carico_animale", "corpo_permanente", "fortezza"])
+        XCTAssertEqual(valori.voci.map(\.durata), [2, 4, 6, 1, 1, 1, 1, 1, 1, 1, 4])
         XCTAssertEqual(valori.voce("addestramento_mirato")?.effetto,
                        .miglioraReparto(miglioramento: "addestramento_mirato"))
         XCTAssertEqual(valori.voce("mantenimento_addestramento")?.effetto,
@@ -226,7 +226,7 @@ final class CaricamentoRegnoTest: XCTestCase {
                                                 miglioramentiNoti: miglioramenti, assetti: assetti)
         let perLinguetta = valori.linguette.map { valori.voci(in: $0).map(\.identificatore) }
         XCTAssertEqual(perLinguetta, [["leva_cavalleria_manovrata"],
-                                      ["leva_fanteria_pesante"],
+                                      ["leva_fanteria_pesante", "fortezza"],
                                       ["leva_fanteria_leggera", "addestramento_mirato", "mantenimento_addestramento",
                         "ferro_ordinario", "cavalleria_montata", "stazioni_e_staffette",
                         "carico_animale", "corpo_permanente"]])
@@ -257,7 +257,7 @@ final class CaricamentoRegnoTest: XCTestCase {
                                ["identificatore": "brevi", "durata_minima": 1]]
         }
         XCTAssertEqual(disordinate.linguette.map { disordinate.voci(in: $0).map(\.identificatore) },
-                       [["leva_fanteria_pesante", "leva_cavalleria_manovrata"],
+                       [["leva_fanteria_pesante", "fortezza", "leva_cavalleria_manovrata"],
                         ["leva_fanteria_leggera", "addestramento_mirato", "mantenimento_addestramento",
                         "ferro_ordinario", "cavalleria_montata", "stazioni_e_staffette",
                         "carico_animale", "corpo_permanente"]])
@@ -342,8 +342,33 @@ final class CaricamentoRegnoTest: XCTestCase {
             let voci = $0["voci"] as! [[String: Any]]
             $0["voci"] = Array(voci.prefix(3))
             $0["acquisizioni"] = nil // e le acquisizioni vanno con le loro voci (incarico 41)
+            $0["opere"] = nil // come le opere (incarico 42)
         }
         XCTAssertEqual(soloLeve.voci.count, 3)
+    }
+
+    /// LE OPERE (incarico 42): una voce per opera, col suo nome; chi costruisce lo fa in un inverno intero; né voci senza i
+    /// valori delle opere, né valori senza voci.
+    func test_le_opere_incoerenti_sono_respinte() throws {
+        let fabbrica = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
+                                                  miglioramentiNoti: miglioramenti, assetti: assetti)
+        XCTAssertEqual(fabbrica.voce("fortezza")?.effetto, .costruisci(opera: .fortezza))
+        XCTAssertEqual(fabbrica.opere?.generiDelGoverno, [.interno, .capitale], "il confine resta campo aperto (RDA-250)")
+        func voce(_ cambia: @escaping (inout [String: Any]) -> Void) -> (inout [String: Any]) -> Void {
+            { dati in
+                var voci = dati["voci"] as! [[String: Any]]
+                let posto = voci.firstIndex { ($0["identificatore"] as? String) == "fortezza" }!
+                cambia(&voci[posto])
+                dati["voci"] = voci
+            }
+        }
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fortezza", voce { $0["durata"] = 3 })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "rocca", voce { $0["identificatore"] = "rocca"; $0["durata"] = 1 })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "opere", voce { $0["identificatore"] = "rocca" })
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "opere") {
+            $0["voci"] = ($0["voci"] as! [[String: Any]]).filter { ($0["identificatore"] as? String) != "fortezza" }
+        }
+        attendiRifiuto(chiave: "errore.dati.regno_incoerente", voce: "fortezza") { $0["opere"] = nil }
     }
 
     /// REGOLA G: le linguette vuote, non decrescenti, o senza la soglia uno in coda sono respinte.
@@ -690,7 +715,7 @@ final class CaricamentoRegnoTest: XCTestCase {
         for voce in regno.voci {
             switch voce.effetto.specie {
             case .migliora(let chiave), .mantiene(let chiave): XCTAssertNotNil(valori.miglioramenti[chiave])
-            case .recluta, .acquisisce: break
+            case .recluta, .acquisisce, .costruisce: break
             }
         }
     }
