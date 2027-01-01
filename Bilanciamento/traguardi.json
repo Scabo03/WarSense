@@ -483,6 +483,62 @@
    "misura": "scarto",
    "massimo": 10,
    "stato": "raggiunto"
+  },
+  {
+   "identificatore": "la_fortezza_presidiata_tiene",
+   "cantiere": 5,
+   "descrizione": "Chi difende stando fermo e tiene un gruppo dentro la fortezza conserva il territorio almeno due volte su tre (P §9, cantiere 5; RDA-250).",
+   "grandezza": "profili/difende_fermo/difese_con_la_fortezza_tenute_pct",
+   "minimo": 66.7,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "costruire_non_e_una_trappola",
+   "cantiere": 5,
+   "descrizione": "Bivio «fortificare», chi difende stando fermo: una fortezza per inverno non gli fa perdere più campagne di chi non ne costruisce (RDA-250).",
+   "grandezza": [
+    "bivi/fortificare/difende_fermo/mai/campagne_perse_pct",
+    "bivi/fortificare/difende_fermo/una_per_inverno/campagne_perse_pct"
+   ],
+   "misura": "differenza",
+   "minimo": 0,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "bloccare_o_assaltare_e_una_scelta",
+   "cantiere": 5,
+   "descrizione": "Bivio «assediare», metodico: fra assaltare le mura e bloccare aspettando la sortita meno di cinque punti di campagne vinte. Nessuna delle due è la sola risposta (RDA-251).",
+   "grandezza": [
+    "bivi/assediare/metodico/assalta/campagne_vinte_pct",
+    "bivi/assediare/metodico/blocca/campagne_vinte_pct"
+   ],
+   "misura": "scarto",
+   "massimo": 5,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "il_secondo_regno_si_vince",
+   "cantiere": 6,
+   "descrizione": "Partita lunga, trent'anni, difficoltà media: il metodico vince anche il secondo regno in almeno tre corse su quattro (RDA-253).",
+   "grandezza": "bivi/partita_lunga/metodico/media/secondi_regni_vinti_pct",
+   "minimo": 75,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "il_secondo_regno_non_cade_subito",
+   "cantiere": 6,
+   "descrizione": "Partita lunga, metodico: la guerra contro il secondo regno dura almeno cinque anni di mediana.",
+   "grandezza": "bivi/partita_lunga/metodico/media/anni_contro_il_secondo_regno_mediana",
+   "minimo": 5,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "il_secondo_regno_attacca",
+   "cantiere": 6,
+   "descrizione": "Partita lunga, metodico: il governo di Moldar attacca almeno un anno su tre (RDA-254).",
+   "grandezza": "bivi/partita_lunga/metodico/media/attacchi_del_secondo_regno_per_cento_anni",
+   "minimo": 33,
+   "stato": "raggiunto"
   }
  ]
 }
