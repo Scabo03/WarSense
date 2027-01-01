@@ -1,0 +1,1 @@
+2027-01-01 03:20:56 tester «istmo-in-agguato-riascoltato-anno-breve» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «anni=1 primo_fronte=istmo modo=attesa forza=si agguato=si scorte=si difficolta=media»: avvio 44 s, partita 1075 s, chiusura 27 s (date +%s); VoiceOver spento: sì

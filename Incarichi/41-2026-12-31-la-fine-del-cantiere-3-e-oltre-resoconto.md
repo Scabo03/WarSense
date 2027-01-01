@@ -86,7 +86,9 @@ Partite di due anni attraverso il pilota (istanze 2; `scripts/sessione-da-tester
 
 - Chi aspetta finisce i viveri, e il presidio esce: sconfitta al giorno 18, poi tre volte «Vittoria: l'avversario si è ritirato», al 25, al 35 e al 40. I due anni finiscono con l'inverno, senza vincitore.
 - Undici volte «La formazione avversaria […] si è nascosta: non la vedi più».
-- **Che cosa ha fatto correggere**: il presidio si nascondeva e ricompariva a giorni alterni, tredici annunci in tredici giornate (RDA-248, `a3f4e62`). Nessuna partita è girata dopo questa correzione: la sorveglia `QuintaEdizioneTest.test_chi_si_e_appostato_vi_resta_finche_si_ricorda_chi_aveva_accanto`, che rifà la sequenza nel Motore; riascoltata non è.
+- **Che cosa ha fatto correggere**: il presidio si nascondeva e ricompariva a giorni alterni, tredici annunci in tredici giornate (RDA-248, `a3f4e62`). La sorveglia `QuintaEdizioneTest.test_chi_si_e_appostato_vi_resta_finche_si_ricorda_chi_aveva_accanto`.
+
+**E — la D riascoltata sul codice della build**, iPhone, un anno di dodici giornate (`iphone/istmo-in-agguato-riascoltato-anno-breve`; partita 1 075 s). Il presidio si nasconde al giorno 6, come nella D, e fino all'inverno non si sente più; nella D ricompariva al 7 e si nascondeva di nuovo all'8. È la sola girata sul codice della build, ed è breve.
 
 **In sintesi, rispetto alla build 40, per ciò che si è sentito.** Lo stato della mappa dice il tempo e la previsione. Un gruppo può arrivare oggi dove servivano giorni, e lo paga. Chi si nasconde resta nascosto, e si sente quando si nasconde l'altro. Alla fine di un fronte tornano dei feriti, e un gruppo distrutto ricompare più piccolo. D'inverno c'è qualcosa da comprare che resta. Due reparti uguali si sentono come uno. E gli annunci non restano più fermi dietro uno stato lasciato a metà.
 
