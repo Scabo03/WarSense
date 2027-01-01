@@ -716,6 +716,8 @@ final class BancoRegnoTest: XCTestCase {
         case operaFuoriRegola
         // La fase storica (incarico 42): i mutanti stanno in `FaseAnticaTest`.
         case faseFuoriRegola
+        // Il regno lontano (incarico 43): i mutanti stanno in `RegnoLontanoTest`.
+        case lontanoFuoriRegola
     }
 
     private func specie(di violazione: SondaInvariantiRegno.Violazione) -> SpecieDiViolazione {
@@ -759,6 +761,7 @@ final class BancoRegnoTest: XCTestCase {
         case .acquisizioneFuoriRegola: return .acquisizioneFuoriRegola
         case .operaFuoriRegola: return .operaFuoriRegola
         case .faseFuoriRegola: return .faseFuoriRegola
+        case .lontanoFuoriRegola: return .lontanoFuoriRegola
         }
     }
 
@@ -802,6 +805,7 @@ final class BancoRegnoTest: XCTestCase {
         case .scorteFuoriRegola: return .scorteFuoriRegola
         case .acquisizioneFuoriRegola: return .acquisizioneFuoriRegola
         case .operaFuoriRegola: return .operaFuoriRegola
+        case .lontanoFuoriRegola: return .lontanoFuoriRegola
         case .faseFuoriRegola: return .faseFuoriRegola
         }
     }
@@ -825,6 +829,8 @@ final class BancoRegnoTest: XCTestCase {
     /// L'invariante della fase (incarico 42; RDA-257): i suoi mutanti sono in
     /// `FaseAnticaTest.test_la_sonda_riferisce_la_fase_fuori_regola`.
     static let invariantiDellaFase: Set<String> = ["fase_fuori_regola"]
+    /// Il regno lontano (incarico 43): i mutanti stanno in `RegnoLontanoTest`.
+    static let invariantiDelLontano: Set<String> = [SondaInvariantiRegno.codice(di: .lontanoFuoriRegola)]
 
     /// Un'opera comparsa da sé, una ordinata e non arrivata, una sparita, una doppia, una costruita sul territorio altrui.
     func test_la_sonda_riferisce_le_opere_fuori_regola() throws {
@@ -902,7 +908,7 @@ final class BancoRegnoTest: XCTestCase {
                                                        quotaRiserva: valoriRegno.avversari.quotaRiserva)), ["notizia_certa"],
                        "ventisei: il numero vero, detto come un numero solo, non è falso ma è certo")
         // La notizia della riserva: ciò che è tenuto in patria in armi e la leva che vi andrà. Detta senza
-        // la leva è falsa; e senza dire alla sonda che il regno tiene una riserva, la leva andrebbe al guado.
+        // la leva è falsa; e senza dire alla sonda che il regno tiene una riserva, la leva andrebbe al fronte più debole.
         let dellaRiserva = Notizia(fronte: Notizia.riserva, arrivo: 2, punti: 0, livello: 4,
                                    misura: IntervalloDiNotizia(minimo: 36 + 6, massimo: 36 + 6 + 8), unita: nil)
         XCTAssertEqual(sonda.controllaLeNotizie([dellaRiserva], avversario: avversario, fronti: fronti,
@@ -911,8 +917,11 @@ final class BancoRegnoTest: XCTestCase {
                                   misura: IntervalloDiNotizia(minimo: 30, massimo: 40), unita: nil)
         XCTAssertEqual(codici(sonda.controllaLeNotizie([senzaLaLeva], avversario: avversario, fronti: fronti,
                                                        quotaRiserva: valoriRegno.avversari.quotaRiserva)), ["notizia_falsa"])
-        XCTAssertEqual(codici(sonda.controllaLeNotizie([certa], avversario: avversario, fronti: fronti)), ["notizia_falsa", "notizia_certa"],
-                       "senza la regola della riserva la leva andrebbe al guado: ventisei non sarebbe più il vero")
+        // Il fronte più debole è la pianura lunga, coi suoi ventidue (incarico 43).
+        let delPiuDebole = Notizia(fronte: "pianura_lunga", arrivo: 2, punti: vera.punti, livello: vera.livello,
+                                   misura: IntervalloDiNotizia(minimo: 22, massimo: 22), unita: nil)
+        XCTAssertEqual(codici(sonda.controllaLeNotizie([delPiuDebole], avversario: avversario, fronti: fronti)), ["notizia_falsa", "notizia_certa"],
+                       "senza la regola della riserva la leva andrebbe alla pianura lunga: ventidue non sarebbe più il vero")
         // La stessa notizia, detta di un altro fronte, è falsa: le leve non vanno lì.
         let altrove = Notizia(fronte: "pianura_lunga", arrivo: 2, punti: 0, livello: 4,
                               misura: IntervalloDiNotizia(minimo: 40, massimo: 48), unita: nil)
@@ -1091,14 +1100,15 @@ final class BancoRegnoTest: XCTestCase {
         }
         let codici = SpecieDiViolazione.allCases.map { SondaInvariantiRegno.codice(di: esemplare(di: $0)) }
         XCTAssertEqual(Set(codici).count, codici.count, "due violazioni hanno lo stesso codice")
-        XCTAssertEqual(codici.count, 39, "le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura, le cinque del mondo, quella delle scorte, quella delle acquisizioni, quella delle opere e quella della fase")
+        XCTAssertEqual(codici.count, 40, "quella del regno lontano, le tredici della prima tappa, le dieci della seconda, le cinque della terza, quella dei superstiti rientrati, quella dell'apertura, le cinque del mondo, quella delle scorte, quella delle acquisizioni, quella delle opere e quella della fase")
         XCTAssertTrue(Self.invariantiDellaPrimaTappa.isDisjoint(with: Self.invariantiDellaSecondaTappa))
         XCTAssertTrue(Self.invariantiDellaTerzaTappa.isDisjoint(with: Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)))
         XCTAssertEqual(Set(codici), Self.invariantiDellaPrimaTappa.union(Self.invariantiDellaSecondaTappa)
                         .union(Self.invariantiDellaTerzaTappa).union(Self.invariantiDeiSuperstitiRientrati)
                         .union(Self.invariantiDellApertura).union(Self.invariantiDelMondo)
                         .union(Self.invariantiDelleScorte).union(Self.invariantiDelleAcquisizioni)
-                        .union(Self.invariantiDelleOpere).union(Self.invariantiDellaFase),
+                        .union(Self.invariantiDelleOpere).union(Self.invariantiDellaFase)
+                        .union(Self.invariantiDelLontano),
                        "una violazione della sonda è priva di mutante, oppure un mutante attende un codice che non esiste")
     }
 }

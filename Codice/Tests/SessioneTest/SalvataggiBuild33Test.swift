@@ -81,8 +81,11 @@ final class SalvataggiBuild33Test: XCTestCase {
     /// (`SalvataggiBuild40Test`).
     /// Dalla build 42 (incarico 42; RDA-255) i valori sono alla 0.25.0: la postazione rinforzata, la fortezza e il suo assedio,
     /// il campo dalla casella, il secondo regno. Gli schemi non cambiano (`SalvataggiBuild41Test`).
-    func test_incarico_42_alla_build_42_i_valori_sono_0_25_0_e_gli_schemi_2_9_e_5() throws {
-        XCTAssertEqual(valori.versione, "0.25.0")
+    /// Dalla build 43 (incarico 43; RDA-263) i valori sono alla 0.26.0: il regno lontano, l'attacco alla patria, i feriti. Gli
+    /// schemi non cambiano (`SalvataggiBuild42Test`).
+    func test_incarico_43_alla_build_43_i_valori_sono_0_26_0_e_gli_schemi_2_9_e_5() throws {
+        XCTAssertEqual(valori.versione, "0.26.0")
+        XCTAssertTrue(valori.versioniCompatibili.contains("0.25.0"), "la 0.25.0 della build 42 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.24.0"), "la 0.24.0 della build 41 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.23.0"), "la 0.23.0 della build 40 è fra le compatibili")
         XCTAssertTrue(valori.versioniCompatibili.contains("0.22.0"), "la 0.22.0 della build 39 è fra le compatibili")

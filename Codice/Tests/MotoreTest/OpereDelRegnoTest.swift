@@ -18,6 +18,8 @@ final class OpereDelRegnoTest: XCTestCase {
         valoriCampagna = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
         valoriRegno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
                                                  miglioramentiNoti: Set(valori.miglioramenti.keys), assetti: valori.assetti)
+        // Anni di pace: chi marcia sulla patria (incarico 43) ha le sue prove in `PatriaAttaccataTest`.
+        valoriRegno.patria = nil
         motore = MotoreRegno.delGioco(valori: valoriRegno)
     }
 

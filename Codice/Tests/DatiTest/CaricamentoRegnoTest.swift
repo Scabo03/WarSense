@@ -348,6 +348,7 @@ final class CaricamentoRegnoTest: XCTestCase {
             $0["voci"] = Array(voci.prefix(3))
             $0["acquisizioni"] = nil // e le acquisizioni vanno con le loro voci (incarico 41)
             $0["opere"] = nil // come le opere (incarico 42)
+            $0["altri_regni"] = nil // e il regno lontano, che è forte in ciò che si acquisisce (incarico 43)
         }
         XCTAssertEqual(soloLeve.voci.count, 3)
     }
@@ -356,10 +357,10 @@ final class CaricamentoRegnoTest: XCTestCase {
     /// regni; ciò che attacca è di un regno che viene prima. Guasti, ciascuno è respinto col suo nome.
     func test_i_regni_che_vengono_dopo_si_caricano_e_i_guasti_sono_respinti() throws {
         let fabbrica = try carica { _ in }
-        XCTAssertEqual(fabbrica.altriRegni.map(\.identificatore), ["moldar"])
-        XCTAssertEqual(fabbrica.tuttiIFronti.count, 10)
+        XCTAssertEqual(fabbrica.altriRegni.map(\.identificatore), ["moldar", "vereth"])
+        XCTAssertEqual(fabbrica.tuttiIFronti.count, 15)
         XCTAssertEqual(fabbrica.fronti(dopo: 0), fabbrica.fronti)
-        XCTAssertEqual(fabbrica.fronti(dopo: 1), fabbrica.tuttiIFronti)
+        XCTAssertEqual(fabbrica.fronti(dopo: 2), fabbrica.tuttiIFronti)
         XCTAssertEqual(fabbrica.frontiDelRegno(dopo: 1).map(\.identificatore), ["colline", "delta", "altopiano", "valico", "citta_alta"])
         XCTAssertEqual(fabbrica.ufficiale(del: "delta"), "maruk")
         XCTAssertNotNil(fabbrica.fronte("citta_alta"))
@@ -381,6 +382,44 @@ final class CaricamentoRegnoTest: XCTestCase {
         attendiRifiuto(chiave: incoerente, voce: "moldar", moldar {
             var a = $0["avversari"] as! [String: Any]; a["forze_iniziali"] = [[String: Any]](); $0["avversari"] = a })
         attendiRifiuto(chiave: incoerente, voce: "altri_regni") { $0["altri_regni"] = ($0["altri_regni"] as! [Any]) + ($0["altri_regni"] as! [Any]) }
+    }
+
+    /// IL REGNO LONTANO E LA PATRIA (incarico 43; RDA-261, RDA-262): la specializzazione ha i cinque ambiti, ciascuno con le sue
+    /// acquisizioni e una riserva coerente; la patria ha una mappa sua, e vi si arriva. Guasti, sono respinti.
+    func test_il_regno_lontano_e_la_patria_si_caricano_e_i_guasti_sono_respinti() throws {
+        let fabbrica = try carica { _ in }
+        let lontano = try XCTUnwrap(fabbrica.regnoLontano)
+        XCTAssertEqual(lontano.identificatore, "vereth")
+        XCTAssertEqual(Set(try XCTUnwrap(lontano.specializzazione).ambiti.map(\.ambito)), Set(AmbitoDiAvanzamento.allCases))
+        XCTAssertEqual(fabbrica.fronte("patria")?.mappa, "fronte_patria")
+        XCTAssertEqual(fabbrica.tuttiICampi.count, 16)
+        XCTAssertFalse(fabbrica.tuttiIFronti.contains { $0.identificatore == "patria" }, "la patria non è un territorio")
+        // Chi è più debole dove: a parità il primo dell'elenco, e chi non ha comprato nulla anche.
+        XCTAssertEqual(fabbrica.ambitoPiuDebole(con: nil), .montatureEMacchine)
+        XCTAssertEqual(fabbrica.ambitoPiuDebole(con: ["cavalleria_montata"]), .armiEProtezioni)
+        XCTAssertEqual(fabbrica.ambitoPiuDebole(con: ["cavalleria_montata", "ferro_ordinario", "carico_animale", "stazioni_e_staffette"]), .economiaMilitare)
+        func specializzazione(_ cambia: @escaping (inout [[String: Any]]) -> Void) -> (inout [String: Any]) -> Void {
+            { copia in
+                var regni = copia["altri_regni"] as! [[String: Any]]
+                var sua = regni[1]["specializzazione"] as! [String: Any]
+                var ambiti = sua["ambiti"] as! [[String: Any]]
+                cambia(&ambiti)
+                sua["ambiti"] = ambiti; regni[1]["specializzazione"] = sua; copia["altri_regni"] = regni
+            }
+        }
+        let incoerente = "errore.dati.regno_incoerente"
+        attendiRifiuto(chiave: incoerente, voce: "vereth", specializzazione { $0.removeLast() })
+        attendiRifiuto(chiave: incoerente, voce: "vereth", specializzazione { $0[0]["acquisizioni"] = ["ferro_ordinario"] }) // di un altro ambito
+        attendiRifiuto(chiave: incoerente, voce: "vereth", specializzazione {
+            $0[0]["riserva"] = [["categoria": "armato", "composizione": [["archetipo": "macchina_tiro", "atomi": 5, "ripartizione": [5]]]]] })
+        func patria(_ chiave: String, _ valore: Any) -> (inout [String: Any]) -> Void {
+            { var p = $0["patria"] as! [String: Any]; p[chiave] = valore; $0["patria"] = p }
+        }
+        attendiRifiuto(chiave: incoerente, voce: "patria", patria("mappa", "fronte_guado"))
+        attendiRifiuto(chiave: incoerente, voce: "patria", patria("giornate_di_viaggio", 0))
+        attendiRifiuto(chiave: incoerente, voce: "patria", patria("dall_anno", 1))
+        attendiRifiuto(chiave: incoerente, voce: "patria", patria("soglia", 1.5))
+        attendiRifiuto(chiave: incoerente, voce: "vereth") { $0["patria"] = nil } // la sua dottrina la nomina
     }
 
     /// LE OPERE (incarico 42): una voce per opera, col suo nome; chi costruisce lo fa in un inverno intero; né voci senza i
@@ -532,7 +571,8 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertNoThrow(try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
                                                     miglioramentiNoti: miglioramenti, assetti: assetti,
                                                     ufficialiNoti: ["ardan", "velko", "tisa", "odran", "sevra", "karsa",
-                                                                    "dorva", "maruk", "ilven", "rasko", "ystra", "brannek"]))
+                                                                    "dorva", "maruk", "ilven", "rasko", "ystra", "brannek",
+                                                                    "ombrek", "tarsil", "ghevra", "noldis", "ursaka", "fedrak"]))
         // Anche l'ufficiale della riserva è uno di quelli che il gioco conosce (incarico 38).
         XCTAssertThrowsError(try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
                                                         miglioramentiNoti: miglioramenti, assetti: assetti,
@@ -634,6 +674,7 @@ final class CaricamentoRegnoTest: XCTestCase {
         func senzaIlMondo(_ copia: inout [String: Any], coiTerritori: Bool) {
             copia.removeValue(forKey: "mondo")
             copia.removeValue(forKey: "altri_regni") // senza il mondo non c'è un regno dopo il primo (incarico 42)
+            copia.removeValue(forKey: "patria") // né chi marci sulla patria (incarico 43)
             var a = copia["avversari"] as! [String: Any]
             a.removeValue(forKey: "soglia_del_contrattacco")
             copia["avversari"] = a

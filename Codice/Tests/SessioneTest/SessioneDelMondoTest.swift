@@ -331,7 +331,7 @@ final class SessioneDelMondoTest: XCTestCase {
         // L'INTERRUZIONE fra i due passi: il fronte ha accolto la chiamata, il regno non l'ha registrata.
         var stato = await regno.stato
         let chiamata = try XCTUnwrap(PonteRegnoCampagna.chiamata(di: "falco", forze: stato.forze, giornoDelFronte: 1,
-                                                                 valoriRegno: valoriRegno))
+                                                                 valoriRegno: valoriRegno, sul: "istmo"))
         let accolta = try await istmo.accogli(chiamata)
         XCTAssertTrue(accolta)
         XCTAssertNil(stato.forze.formazione("falco")?.fronte, "il regno la crede ancora in patria")

@@ -162,6 +162,8 @@ final class SecondoRegnoTest: XCTestCase {
 
     /// Presa anche la sua capitale non resta nessuno: è vinto com'era vinto l'unico.
     func test_vinto_l_ultimo_non_resta_nessuno() throws {
+        valoriRegno.altriRegni.removeLast() // il regno lontano ha le sue prove (`RegnoLontanoTest`; incarico 43)
+        motore = MotoreRegno.delGioco(valori: valoriRegno)
         var (stato, _) = try confinaConMoldar()
         finoAllaPrimavera(&stato)
         for fronte in stato.frontiAperti { _ = motore.applicaEsito(try esito(fronte.territorio, stato, modo: .annientamento, vince: .giocatore), in: &stato) }

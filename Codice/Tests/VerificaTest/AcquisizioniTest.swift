@@ -18,6 +18,8 @@ final class AcquisizioniTest: XCTestCase {
         valoriCampagna = try CaricatoreCampagna.carica(da: Contenuti.valoriDiFabbrica)
         valoriRegno = try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: Set(valori.archetipi.keys),
                                                  miglioramentiNoti: Set(valori.miglioramenti.keys), assetti: valori.assetti)
+        // Anni di pace: chi marcia sulla patria (incarico 43) ha le sue prove in `PatriaAttaccataTest`.
+        valoriRegno.patria = nil
         motore = MotoreRegno.delGioco(valori: valoriRegno)
     }
 
@@ -80,7 +82,7 @@ final class AcquisizioniTest: XCTestCase {
         XCTAssertEqual(try costo(pesante, con("cavalleria_montata")), try costo(pesante, stato), "soltanto la cavalleria")
         let viaggio = try XCTUnwrap(valoriRegno.giornateDiViaggio)
         let chiamata = try XCTUnwrap(PonteRegnoCampagna.chiamata(di: stato.forze.formazioni[0].nome, forze: stato.forze, giornoDelFronte: 3,
-                                                                 valoriRegno: valoriRegno, acquisite: ["stazioni_e_staffette"]))
+                                                                 valoriRegno: valoriRegno, acquisite: ["stazioni_e_staffette"], sul: "guado"))
         XCTAssertEqual(chiamata.giorno, 3 + viaggio - 2)
         XCTAssertEqual(motore.giorniDiViveriInPiu(con("carico_animale")), 3)
         XCTAssertNil(motore.giorniDiViveriInPiu(stato))

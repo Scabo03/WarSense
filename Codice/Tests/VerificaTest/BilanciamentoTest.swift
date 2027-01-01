@@ -351,8 +351,13 @@ final class BilanciamentoTest: XCTestCase {
         let n = Double(campagne)
         for capovolta in [false, true] {
             var vinte = 0, decise = 0
-            for seme in 0..<campagne {
-                let riga = try SpecchioDaRigaDiComando.giocaDaUnCapo(conLeCapovolte, mappa: mappa, seme: UInt64(seme), capovolta: capovolta)
+            // Le campagne non dipendono l'una dall'altra, e ciascuna ha il suo seme: si giocano insieme (incarico 43).
+            let righe = Raccoglitore<Result<SpecchioDaRigaDiComando.Riga, Error>>(campagne)
+            InParallelo.esegui(campagne) { seme in
+                righe.metti(Result { try SpecchioDaRigaDiComando.giocaDaUnCapo(conLeCapovolte, mappa: mappa, seme: UInt64(seme), capovolta: capovolta) }, a: seme)
+            }
+            for (seme, esitoDellaRiga) in righe.tutti().enumerated() {
+                let riga = try XCTUnwrap(esitoDellaRiga).get()
                 XCTAssertEqual(riga.violazioni, [], "\(mappa)/\(seme)/\(capovolta)")
                 XCTAssertNil(riga.campagna.motivoFerma, "\(mappa)/\(seme)/\(capovolta)")
                 if riga.campagna.vincitore == Parte.giocatore.rawValue { vinte += 1 }
@@ -366,7 +371,9 @@ final class BilanciamentoTest: XCTestCase {
     }
 
     func test_nessun_fronte_e_vinto_o_perso_in_partenza() throws {
-        for fronte in banco.valoriRegno.tuttiIFronti {
+        // I quindici territori, e la patria su cui l'avversario marcia (incarico 43).
+        XCTAssertEqual(banco.valoriRegno.tuttiICampi.count, 16)
+        for fronte in banco.valoriRegno.tuttiICampi {
             let esito = try daiDueCapi(fronte.mappa, banco: banco)
             XCTAssertLessThanOrEqual(esito.scarto, Self.scartoMassimoFraIDueCapi,
                                      "\(fronte.identificatore): da un capo della mappa si vince molto più che dall'altro")

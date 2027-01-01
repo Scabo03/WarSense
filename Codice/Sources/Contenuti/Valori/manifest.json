@@ -26,7 +26,7 @@
   "combattimento.json": "e563d089521c42559f9c78f82fc70c3906bd6958b0e2de7aad4953285cf9c1c4",
   "condotta-campagna.json": "1155ae47bb59851756ee710948b0d5f52c1e3425ee5ad0ca92dfde866be515fa",
   "conoscenza-campagna.json": "8cdb33f2de8b70fc3138c7bcd131012498e4de757986eb701f7327bd625b424b",
-  "feriti-campagna.json": "678454f3a9f67794b1eb3c00b72aea560d73ba4cb3368629ac4d4d2b7c76cb67",
+  "feriti-campagna.json": "6c0d83637089d4f3d09266471abbf7b2531a99b9be734a8a4d61ea59f536f329",
   "formati-mappa.json": "7497df10856e8803504e54a022a7c776d6c464e3442bd9d29fd7cab4244966a9",
   "formato-battaglia.json": "d5877cc487278512568a7efec9e76f3195542b3ecb0d23be9f6dc49939a5f290",
   "fortezza-campagna.json": "0d794123061673e46e9aa4d63e68197a45ec912454bcd89dc10e0e4f190daa1f",
@@ -37,7 +37,7 @@
   "nomi-gruppi.json": "8047ad69f0dd50db80821e9140e5f95e49745ef7aada4fa91b002ffd6b481ae3",
   "offese-e-protezioni.json": "bb48b76b1c6f93837850dda262114c4cc4ce9ead5a3c4b463dee75ef65bcc35f",
   "presa-campagna.json": "3a7ccb953c97cf3d159a9bb5598ceca251d6d169ff093a40b76a2919030d862e",
-  "regno.json": "27cb08cb685a63f21fb800c301c3b17094047a0cac203ff013d8f9c44c7c0c39",
+  "regno.json": "df8c2c99af403ad4a07bb59ee725ba434ea421ac92f7aefff8b0c81ef32c494a",
   "ricognizione-campagna.json": "0cc8fc6636a594893c6454542a5d912f4072f2350bfd1f6b66a23f8eac1b657e",
   "scenari-campagna.json": "bc174993598a67b899803d2a956328946bd46590ac096478a41523c4830d563b",
   "scenari.json": "c7617df35ae7dd7b5f27a45c0cd970451e22ee311f614badc0a2d69267341d2a",
@@ -47,7 +47,7 @@
   "vantaggi-nascosti.json": "65c7d952ce06cd5c9a8b594be77b0cfb3171045d77b6007673299c6b36d253f8",
   "viveri-campagna.json": "75fd4a87e0e83ffab360636fa1f1e97fb86ec955eb403b5bf51b2766d1b86635"
  },
- "versione": "0.25.0",
+ "versione": "0.26.0",
  "versioni_compatibili": [
   "0.8.0",
   "0.9.0",
@@ -65,6 +65,7 @@
   "0.21.0",
   "0.22.0",
   "0.23.0",
-  "0.24.0"
+  "0.24.0",
+  "0.25.0"
  ]
 }

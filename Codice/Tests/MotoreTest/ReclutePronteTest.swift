@@ -195,7 +195,7 @@ final class ReclutePronteTest: XCTestCase {
                      "fino alla build 38: respinta, la recluta non c'era ancora")
         XCTAssertEqual(motore.valida(.chiama(unita: "lince", fronte: "guado"), stato: stato).motivo, .unitaNonInPatria)
         let chiamata = try XCTUnwrap(PonteRegnoCampagna.chiamata(di: "cervo", forze: stato.forze, giornoDelFronte: 3,
-                                                                 valoriRegno: valoriRegno))
+                                                                 valoriRegno: valoriRegno, sul: "guado"))
         XCTAssertEqual(chiamata.giorno, 3 + (valoriRegno.giornateDiViaggio ?? 0))
         XCTAssertEqual(chiamata.composizione, recluta("cervo", .primavera).composizione)
         avanti(.chiama(unita: "cervo", fronte: "guado"), &stato)

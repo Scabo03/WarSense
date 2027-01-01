@@ -78,7 +78,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         // (incarico 34), più i cinque del mondo: il territorio preso, quello perduto, quello preso senza difesa,
         // il fronte che l'avversario apre e il regno avversario vinto (incarico 38), più il fronte vinto perché il
         // governo avversario ha richiamato il suo contrattacco (incarico 40).
-        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 33, "con l'opera compiuta, propria e avversaria, il regno che confina e la fase che comincia (incarico 42)")
+        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 37, "coi tre gradini di ciò che si sa del regno lontano e la partita compiuta (incarico 43), con l'opera compiuta, propria e avversaria, il regno che confina e la fase che comincia (incarico 42)")
         var frasi = Set<String>()
         for fatto in FattoDiPatria.casiDiRiferimento {
             for stagione in Stagione.allCases {

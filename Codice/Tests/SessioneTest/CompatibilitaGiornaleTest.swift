@@ -536,7 +536,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         })
         XCTAssertEqual(fattiNelCampione, Set(try FattoDiPatria.casiDiRiferimento.map { try chiaveDelCaso($0) }),
                        "un fatto della patria è privo di campione")
-        XCTAssertEqual(fattiNelCampione.count, 19, "gli otto fatti della patria della seconda tappa, la notizia d'inverno (incarico 33), gli uomini rientrati (incarico 34), i cinque del mondo (incarico 38) l'acquisizione compiuta (incarico 41) l'opera compiuta, il regno che confina e la fase che comincia (incarico 42)")
+        XCTAssertEqual(fattiNelCampione.count, 21, "il regno lontano e la partita compiuta (incarico 43), gli otto fatti della patria della seconda tappa, la notizia d'inverno (incarico 33), gli uomini rientrati (incarico 34), i cinque del mondo (incarico 38) l'acquisizione compiuta (incarico 41) l'opera compiuta, il regno che confina e la fase che comincia (incarico 42)")
         XCTAssertEqual(Set((fondazioniDelRegno.first?.statoIniziale.lavori ?? []).map(\.effetto.gancio)),
                        ["recluta_reparto", "migliora_reparto", "mantieni_miglioramento", "acquisisci", "costruisci"],
                        "un gancio d'effetto è privo di campione")
