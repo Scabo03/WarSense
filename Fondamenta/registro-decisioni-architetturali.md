@@ -2456,7 +2456,7 @@ I valori salgono alla 0.25.0, con la 0.24.0 fra le compatibili: cambiano regole 
 
 **I feriti.** Sotto i sei uomini, quanti ne dà la leva più piccola, i feriti di un gruppo distrutto vanno a un'altra formazione armata, della loro specie o la più numerosa. Nelle fasce non cambia nulla (300 semi, 6 contro 3). E la divisione non stacca più chi non può combattere.
 
-**Chi non forma uno sciame non va al fronte.** L'ha trovato il tester: un gruppo di due cavalieri e due fanti pesanti entrava in battaglia e la perdeva al primo turno, «0 punti su 0 impegnati». Ora non si può mandare né chiamare, e il gioco dice perché; e i superstiti che nessuno della loro specie accoglie vanno col gruppo più numeroso, come i feriti. **Provato e scartato**: riunirli tutti d'inverno a un'altra formazione. Per il giocatore portava le sconfitte del metodico da 24,3 a 26,3 (mille semi), e per le due parti a 28,9 (300 semi). La causa non è misurata.
+**Chi non forma uno sciame non va al fronte.** L'ha trovato il tester: un gruppo di due cavalieri e due fanti pesanti entrava in battaglia e la perdeva al primo turno, «0 punti su 0 impegnati». Ora non si può mandare né chiamare, e il gioco dice perché; e i superstiti che nessuno della loro specie accoglie vanno col gruppo più numeroso, come i feriti. **Provato e scartato**: toglierli d'inverno, riunendoli a un'altra formazione o congedandoli. Per il giocatore portava le sconfitte del metodico dal 24,8 a più del 26 per cento (mille semi), e per le due parti al 28,9 (300 semi). S40h e S40i.
 
 ### RDA-257 — Il passaggio alla fase antica (01 §2.6.2–§2.6.4, §2.8.2.4; P §6.7; incarico 42)
 
