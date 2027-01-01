@@ -2518,6 +2518,22 @@ Due acquisizioni danno una leva: sei tiratori, che colpiscono a sei celle finch�
 
 I valori salgono alla 0.26.0, con la 0.25.0 fra le compatibili: cambiano regole che incidono su una partita in corso. Gli schemi restano 2, 9 e 5, e i testi 0.1.1. L'edizione delle regole di campagna resta la sesta. Quella del regno passa alla terza, e un regno nato prima vi passa dal primo comando: chi aveva già vinto i due regni con la build 42 avrebbe trovato Vereth in un inverno già giocato. `SalvataggiBuild42Test` lo prova su due salvataggi scritti dal codice di allora (commit `6078f4b`).
 
+### RDA-264 — La taratura con la patria e il regno lontano (incide sui valori; 03 §4.9.1.1, §4.19; P §9; incarico 43)
+
+**Sul filo.** Il piano chiedeva di guardare per prime le sconfitte del metodico, al limite di 25 (24,8 e 25,0 secondo i semi). Con l'attacco alla patria scendono a 23,9: il primo regno spende in casa del giocatore, nei primi anni, la riserva con cui contrattaccava altrove.
+
+**Il presidio della pianura lunga** passa da 18 e 8 atomi a 18 e 4. Con 8 chi difende stando fermo passava senza battaglie il 37,5 per cento degli anni, perché il governo teneva lì gli uomini che ora mandano qualcuno sulla patria; con 4, l'8 per cento.
+
+**La quota dei feriti** passa da 0,19 a 0,14. Il principiante vince e perde quasi la metà delle campagne, perché l'inverno ne interrompe due su cento: le due fasce, ciascuna al più 50, gli lasciano due punti. A 0,15 vinceva il 50,3 per cento, a 0,14 il 49,5 perdendone il 48,7. A 0,13 il metodico perde il 25,7: non si può scendere.
+
+**La stanchezza** pesa un poco di più: 0,92 e 1,08 al primo grado, 0,76 e 1,24 al secondo. Coi valori di prima il manovriero che forzava ogni marcia vinceva quanto chi non la forzava mai, o un punto di più (70,0 contro 69,2, 1 200 semi): la marcia forzata dev'essere un'emergenza (RDA-244). Ora ne vince 3,4 in meno, e gli altri profili non si muovono. Resta la regola del caricatore: il secondo grado toglie più del doppio del primo.
+
+**Due bivi con più semi.** `scorte` passa da 300 a 1 000 semi e `marcia_forzata` da 200 a 600. Con quelli di prima la linea di base li dava fuori fascia, e la misura lunga ha dato torto al primo: le scorte tolgono al principiante quattro punti di sconfitte, non due e mezzo. Una differenza di due o tre punti non si decide con trecento semi.
+
+**L'ipotesi delle fortezze** (S40, §11): il diretto perdeva per le fortezze avversarie? Sì: senza, vince il regno 80,4 volte su cento contro 46,8. L'aggiratore solo in parte, 74,8 contro 70,0.
+
+Le misure sono di `prova.py`, a 600 e 1 000 semi; quelle definitive stanno nella linea di base.
+
 ### RDA-265 — Di chi esce sopra un altro annuncio si stima la fine (incide sui segnali; 02 §2.7.5; 05 §11.6.4; RDA-240, RDA-247, RDA-260; incarico 43)
 
 **Il problema.** Nella partita del regno lontano, sull'iPad, 24 chiusure di giornata su 45 non si sono sentite; negli ascolti di fine giornata la chiusura c'è una volta su 25, e nelle due partite sull'iPad della build 42 262 volte su 263 (`tester/silenzi.txt`). La copia strumentata dell'app ne mostra il motivo: di un annuncio consegnato mentre VoiceOver ne dice un altro il sistema notifica, due centesimi dopo, la conclusione dell'interrotto, e la sua soltanto quando il fuoco si muove o arriva un altro annuncio. La coda aspettava l'attesa massima di RDA-247: diciannove secondi per la conferma di una marcia, otto per «non adiacente». Il difetto c'era già; RDA-260, che fa uscire la conferma sopra l'istruzione, lo ha reso di ogni giornata.

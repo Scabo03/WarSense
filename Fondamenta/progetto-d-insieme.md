@@ -172,7 +172,7 @@ Le decisioni che questo piano prende sulle regole di oggi. Ciascuna è nel regis
 
 7.10 **Il meteo** (incarico 41; 01 §12.2.1; RDA-241). Un solo tempo che conta, la pioggia: chi si mette in marcia mentre piove, fuori dalle strade battute, impiega un giorno in più. La previsione della sera dice se domani può piovere, con possibilità bassa o alta, e tace quando non può: mai piove senza preavviso. Le probabilità cambiano con la stagione. Il tempo di un fronte viene dal seme della partita, dall'anno e dal territorio: chi ricarica trova lo stesso. Non tocca la battaglia.
 
-7.11 **I feriti che guariscono** (incarico 41; 01 §15.2.5.1; RDA-243). Quindici su cento degli uomini perduti in battaglia (erano uno su cinque; RDA-264) tornano in patria alla fine del fronte, per le due parti: nel proprio gruppo, o rifacendolo col suo nome se era distrutto. Il fronte perduto resta perduto; l'anno dopo non si ricomincia dalle sole reclute. È ciò che ha portato chi gioca male sotto una sconfitta su due (sezione 11), senza toccare la battaglia, che resta materia del cantiere 9.
+7.11 **I feriti che guariscono** (incarico 41; 01 §15.2.5.1; RDA-243). Quattordici su cento degli uomini perduti in battaglia (erano uno su cinque; RDA-264) tornano in patria alla fine del fronte, per le due parti: nel proprio gruppo, o rifacendolo col suo nome se era distrutto. Il fronte perduto resta perduto; l'anno dopo non si ricomincia dalle sole reclute. È ciò che ha portato chi gioca male sotto una sconfitta su due (sezione 11), senza toccare la battaglia, che resta materia del cantiere 9.
 
 ## 8. L'architettura
 

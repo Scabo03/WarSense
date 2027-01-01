@@ -174,7 +174,7 @@ Le voci sono divise per provenienza del valore: quelle che derivano dalla docume
 
 4.9.1 Moltiplicatori di punti vita e capacità offensiva applicati all'apertura della battaglia in funzione dei malus di marcia forzata e di mancanza di provviste, e coefficiente di sensibilità alla stanchezza per archetipo. Vincolo: i malus da mancanza di provviste sono più marcati di quelli della marcia forzata, come già registrato al punto 4.3.1. Fonte: documento 01, punti 5.7 e 3.4. Dalla versione 2.15 la mancanza di provviste è costruita (documento 01, punto 5.8.1; RDA-226): in `combattimento.json`, sotto `privazione`, due gradini — `primo_giorno` e `secondo_giorno` —, ciascuno con `capacita_offensiva`, la frazione che resta (0,8 e 0,6), e `danni_subiti`, il moltiplicatore dei danni che chi è senza provviste riceve (1,2 e 1,4): è l'effetto sui punti vita, applicato dalla parte di chi colpisce perché il conto degli atomi non cambi. Lo scarto dall'unità si moltiplica per la `sensibilita_stanchezza` dell'archetipo. Il caricatore rifiuta una capacità offensiva fuori da zero escluso e uno, danni subiti sotto uno, e un secondo giorno più lieve del primo. PROVVISORI. I coefficienti della marcia forzata restano da determinare: non è costruita.
 
-4.9.1.1 La stanchezza, com'è nei dati (versione 2.17; documento 01, punto 5.6.4.6; RDA-244). PROVVISORI. In `combattimento.json`, voce `stanchezza`: i coefficienti di chi colpisce e di chi subisce al primo grado (0,94 e 1,06) e al secondo (0,8 e 1,2). Il caricatore rifiuta una stanchezza che pesi quanto la privazione o più, e un secondo grado che non sia più del doppio del primo: è il «più che proporzionale» del punto 5.6.4. In `marcia-campagna.json`, `marce_forzate_prima_del_riposo` (2).
+4.9.1.1 La stanchezza, com'è nei dati (versione 2.17; documento 01, punto 5.6.4.6; RDA-244). PROVVISORI. In `combattimento.json`, voce `stanchezza`: i coefficienti di chi colpisce e di chi subisce al primo grado (0,92 e 1,08; erano 0,94 e 1,06) e al secondo (0,76 e 1,24; erano 0,8 e 1,2; RDA-264). Il caricatore rifiuta una stanchezza che pesi quanto la privazione o più, e un secondo grado che non sia più del doppio del primo: è il «più che proporzionale» del punto 5.6.4. In `marcia-campagna.json`, `marce_forzate_prima_del_riposo` (2).
 
 4.9.2 Passi di degrado dello stato di manutenzione per giorni di movimento e per impiego in battaglia, e probabilità di guasto per ciascuno dei due stati operativi. Fonte: documento 01, punti 5.7.1 e 12.2.
 
@@ -228,7 +228,7 @@ Le voci sono divise per provenienza del valore: quelle che derivano dalla docume
 
 4.18 Il meteo (aggiunto nella versione 2.17; documento 01, punto 12.2.1.1; RDA-241). In `meteo-campagna.json`, PROVVISORI: per ogni stagione la probabilità che la previsione dica possibilità bassa o alta; la probabilità che piova davvero dopo l'una e dopo l'altra; i giorni in più della marcia.
 
-4.19 I feriti (aggiunto nella versione 2.17; documento 01, punto 15.2.5.1; RDA-243). In `feriti-campagna.json`, `quota_dei_perduti` (0,2), PROVVISORIA.
+4.19 I feriti (aggiunto nella versione 2.17; documento 01, punto 15.2.5.1; RDA-243). In `feriti-campagna.json`, `quota_dei_perduti` (0,14; era 0,2; RDA-264), PROVVISORIA.
 
 4.19.1 `uomini_per_rifare_un_gruppo` (6), in `regno.json`: sotto questo numero i feriti di un gruppo distrutto vanno a un'altra formazione (documento 01, 15.2.5.2; RDA-256). La quota dei feriti è 0,15 dalla versione 2.19 (era 0,2, poi 0,19; RDA-264).
 

@@ -880,7 +880,7 @@
     "principiante",
     "prudente"
    ],
-   "semi": 300,
+   "semi": 1000,
    "rami": [
     {
      "identificatore": "non_ne_compra",
@@ -910,7 +910,7 @@
     "principiante",
     "aggiratore"
    ],
-   "semi": 200,
+   "semi": 600,
    "rami": [
     {
      "identificatore": "mai",

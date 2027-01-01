@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """UNA PROVA DI VALORI IN POCHI SECONDI (incarico 43; da quella dell'incarico 40, coi dati letti a flusso).
 
-prova.py <nome> <binario> [--profili a,b] [--semi n] [--anni n] [--regni n] [--bivi a,b] [file.json:chiave=valore ...]
+prova.py <nome> <binario> [--profili a,b] [--semi n] [--anni n] [--regni n] [--bivi a,b] [--dei a,b: i soli profili dei bivi] [file.json:chiave=valore ...]
 Corre un piano ridotto coi valori del repo cambiati come si dice, e stampa le fasce. WARSENSE_PROCESSORI limita i processori."""
 import importlib.util, json, os, pathlib, shutil, subprocess, sys, tempfile, time
 R = pathlib.Path(__file__).resolve().parents[3]
@@ -11,7 +11,7 @@ import bilanciamento as bil
 if __name__ == "__main__":
     L.mkdir(parents=True, exist_ok=True)
     a = sys.argv[1:]; nome = a.pop(0); binario = a.pop(0)
-    prof, semi, anni, regni, bivi, val = "metodico,manovriero,diretto,principiante,distratto,prudente,difensore".split(","), 100, 10, 1, [], []
+    prof, semi, anni, regni, bivi, dei, val = "metodico,manovriero,diretto,principiante,distratto,prudente,difensore".split(","), 100, 10, 1, [], [], []
     while a:
         x = a.pop(0)
         if x == "--profili": prof = a.pop(0).split(",")
@@ -19,6 +19,7 @@ if __name__ == "__main__":
         elif x == "--anni": anni = int(a.pop(0))
         elif x == "--regni": regni = int(a.pop(0))
         elif x == "--bivi": bivi = a.pop(0).split(",")
+        elif x == "--dei": dei = a.pop(0).split(",")
         else: val.append(x)
     c = L / ("v-" + nome); shutil.rmtree(c, ignore_errors=True); shutil.copytree(R / "Codice/Sources/Contenuti/Valori", c)
     for s in val:
@@ -26,7 +27,7 @@ if __name__ == "__main__":
         for q in ks[:-1]: x = x[int(q)] if isinstance(x, list) else x[q]
         x[int(ks[-1]) if isinstance(x, list) else ks[-1]] = json.loads(v); (c / f).write_text(json.dumps(d))
     pb = json.load(open(R / "Bilanciamento/piano.json"))
-    bv = [dict(b, semi=semi) for b in pb["bivi"] if b["identificatore"] in bivi]
+    bv = [dict(b, semi=semi, profili=[q for q in b["profili"] if not dei or q in dei]) for b in pb["bivi"] if b["identificatore"] in bivi]
     if regni > 1:   # una partita lunga si chiede con un bivio dal ramo solo
         bv = [dict(identificatore="lunga", profili=prof, semi=semi, anni=anni, regni=regni, rami=[dict(identificatore="media", forzature=[])])]
     piano = L / f"p-{nome}.json"

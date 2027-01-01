@@ -374,7 +374,8 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 
 ## La fortezza, il secondo regno, la fase antica (incarico 42; RDA-249–258) — PROVVISORI
 
-- **`feriti-campagna.json`, `quota_dei_perduti`** 0,15 dall'incarico 43 (erano 0,2 e poi 0,19; provati 0,12, 0,14, 0,15, 0,16, 0,17, 0,19, 0,2 e 0,21).
+- **`feriti-campagna.json`, `quota_dei_perduti`** 0,14 dall'incarico 43 (erano 0,2 e poi 0,19; provati 0,12, 0,13, 0,14, 0,15, 0,16, 0,17, 0,19, 0,2 e 0,21).
+- **`combattimento.json`, `stanchezza`** 0,92 e 1,08, poi 0,76 e 1,24 dall'incarico 43 (erano 0,94 e 1,06, poi 0,8 e 1,2; RDA-264).
 - **`combattimento.json`, `riparo`**: `campo` 0,92 (provati 0,75, 0,85, 0,88, 0,9 e 0,92), `mura` 0,65.
 - **`fortezza-campagna.json`**: guarnigione 6 (provata 12), presa in 1 giornata (provate 3), blocco che stanca dopo 3, sortita a 8, 6 e 4 giornate.
 - **`regno.json`**: `fortezza` 20 monete (provate 10, 20, 25 e 30) e 30 di materiale, durata 4; `opere.denaro_per_le_leve` 80 (provate 60, 70, 75, 80 e 100); `uomini_per_rifare_un_gruppo` 6.

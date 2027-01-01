@@ -1,60 +1,66 @@
 # I traguardi dei cantieri
 
-Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `5d6325f`, del 2027-01-01 14:34:29).
+Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `389e235`, del 2027-01-02 00:08:48).
 
 | cantiere | traguardo | fascia | vale | esito |
 |---|---|---|---|---|
 | 1 | nessun_invariante_violato | al più 0 | 0 | raggiunto |
-| 1 | prese_senza_battaglia | al più 49 | 8,8 | raggiunto |
-| 1 | sciame_di_gruppi_piccoli_metodico | al più 20 | 3,4 | raggiunto |
-| 1 | sciame_di_gruppi_piccoli_diretto | al più 20 | 0,1 | raggiunto |
+| 1 | prese_senza_battaglia | al più 49 | 10,6 | raggiunto |
+| 1 | sciame_di_gruppi_piccoli_metodico | al più 20 | 4,2 | raggiunto |
+| 1 | sciame_di_gruppi_piccoli_diretto | al più 20 | 0,2 | raggiunto |
 | 1 | specchio_dai_due_capi | al più 33.3 | 12,3 | raggiunto |
 | 1 | freno_alla_crescita_del_metodico | al più 1.99 | 1,6 | raggiunto |
-| 6 | le_notizie_contano | almeno 10 | 3,1 | da raggiungere |
-| 3 | chi_gioca_male_perde | da 20 a 50 | 48,3 | raggiunto |
-| 2 | rapporto_di_forze_sul_fronte | al più 1.99 | 0,69 | raggiunto |
-| 2 | freno_alla_crescita_di_chi_combatte | al più 135 | 130 | raggiunto |
-| 6 | chi_difende_viene_attaccato | al più 50 | 80 | da raggiungere |
-| 9 | la_guardia_paga | almeno 0 | -5,1 | da raggiungere |
-| 9 | l_anno_non_finisce_presto | almeno 30 | 22 | da raggiungere |
-| 2 | chi_gioca_bene_vince_il_giusto | da 50 a 75 | 64,9 | raggiunto |
-| 2 | chi_gioca_bene_perde_qualcosa | da 10 a 25 | 25 | raggiunto |
-| 2 | chi_gioca_male_vince_poco | da 20 a 50 | 48,6 | raggiunto |
-| 3 | chi_aspetta_combatte | al più 49.9 | 1 | raggiunto |
-| 3 | l_attendista_non_arriva_all_inverno | al più 19.9 | 14,8 | raggiunto |
-| 9 | il_quartier_generale_si_riprende | almeno 20 | 2 | da raggiungere |
+| 6 | le_notizie_contano | almeno 10 | 2,6 | da raggiungere |
+| 3 | chi_gioca_male_perde | da 20 a 50 | 47,7 | raggiunto |
+| 2 | rapporto_di_forze_sul_fronte | al più 1.99 | 0,7 | raggiunto |
+| 2 | freno_alla_crescita_di_chi_combatte | al più 135 | 133 | raggiunto |
+| 6 | chi_difende_viene_attaccato | al più 50 | 8 | raggiunto |
+| 9 | la_guardia_paga | almeno 0 | -7 | da raggiungere |
+| 9 | l_anno_non_finisce_presto | almeno 30 | 21 | da raggiungere |
+| 2 | chi_gioca_bene_vince_il_giusto | da 50 a 75 | 66,1 | raggiunto |
+| 2 | chi_gioca_bene_perde_qualcosa | da 10 a 25 | 23,9 | raggiunto |
+| 2 | chi_gioca_male_vince_poco | da 20 a 50 | 50,3 | RIFIUTATO: dichiarato raggiunto, ma fuori dalla fascia |
+| 3 | chi_aspetta_combatte | al più 49.9 | 0,6 | raggiunto |
+| 3 | l_attendista_non_arriva_all_inverno | al più 19.9 | 4,1 | raggiunto |
+| 9 | il_quartier_generale_si_riprende | almeno 20 | 2,9 | da raggiungere |
 | 6 | a_condotta_pari_qualcosa_si_decide | al più 80 | 87 | da raggiungere |
-| 3 | due_fronti_nello_stesso_anno | almeno 30 | 54,9 | raggiunto |
-| 3 | giornate_di_guerra | almeno 45 | 49 | raggiunto |
-| 2 | la_difficolta_ordina_chi_gioca_bene | almeno 5 | 6,7 | raggiunto |
-| 2 | la_difficolta_ordina_chi_gioca_bene_in_alto | almeno 5 | 10 | raggiunto |
-| 2 | la_difficolta_ordina_chi_gioca_male | almeno 10 | 34 | raggiunto |
-| 2 | le_fasce_al_livello_facile | da 60 a 85 | 71,8 | raggiunto |
-| 2 | le_fasce_al_livello_difficile | da 40 a 65 | 55,1 | raggiunto |
-| 2 | chi_gioca_bene_vince_il_regno | almeno 60 | 90,4 | raggiunto |
-| 2 | chi_gioca_male_non_vince_il_regno | al più 50 | 36,4 | raggiunto |
+| 3 | due_fronti_nello_stesso_anno | almeno 30 | 54,2 | raggiunto |
+| 3 | giornate_di_guerra | almeno 45 | 48 | raggiunto |
+| 2 | la_difficolta_ordina_chi_gioca_bene | almeno 5 | 5,7 | raggiunto |
+| 2 | la_difficolta_ordina_chi_gioca_bene_in_alto | almeno 5 | 7,7 | raggiunto |
+| 2 | la_difficolta_ordina_chi_gioca_male | almeno 10 | 35,3 | raggiunto |
+| 2 | le_fasce_al_livello_facile | da 60 a 85 | 71,7 | raggiunto |
+| 2 | le_fasce_al_livello_difficile | da 40 a 65 | 58,3 | raggiunto |
+| 2 | chi_gioca_bene_vince_il_regno | almeno 60 | 93 | raggiunto |
+| 2 | chi_gioca_male_non_vince_il_regno | al più 50 | 41,5 | raggiunto |
 | 5 | difendere_un_territorio_paga | almeno 0 | -5 | da raggiungere |
-| 2 | chi_cerca_la_battaglia_combatte_ogni_anno | al più 10 | 5,5 | raggiunto |
-| 3 | senza_provviste_si_perde_di_piu | almeno 10 | 19,2 | raggiunto |
-| 3 | chi_manovra_perde_qualcosa | da 10 a 25 | 19,8 | raggiunto |
+| 2 | chi_cerca_la_battaglia_combatte_ogni_anno | al più 10 | 4,9 | raggiunto |
+| 3 | senza_provviste_si_perde_di_piu | almeno 10 | 19,9 | raggiunto |
+| 3 | chi_manovra_perde_qualcosa | da 10 a 25 | 21,8 | raggiunto |
 | 2 | l_anno_dopo_l_esercito_perduto_si_combatte | al più 1 | 0 | raggiunto |
-| 3 | lo_stratega_non_va_avanti_e_indietro | al più 1 | 0,5 | raggiunto |
+| 3 | lo_stratega_non_va_avanti_e_indietro | al più 1 | 0,4 | raggiunto |
 | 3 | la_difesa_vinta_si_chiude | al più 10 | 0 | raggiunto |
-| 3 | le_scorte_servono_a_chi_sbaglia | almeno 3 | 3,2 | raggiunto |
+| 3 | le_scorte_servono_a_chi_sbaglia | almeno 3 | 2,5 | RIFIUTATO: dichiarato raggiunto, ma fuori dalla fascia |
 | 3 | nessuna_corsa_ferma_col_caso_acceso | al più 0 | 0 | raggiunto |
-| 3 | forzare_sempre_non_conviene | al più 0 | -4,7 | raggiunto |
-| 2 | chi_gioca_bene_vince_di_piu | almeno 10 | 16,3 | raggiunto |
-| 4 | nessun_ambito_porta_troppo_metodico | al più 10 | 1,9 | raggiunto |
-| 4 | nessun_ambito_porta_troppo_principiante | al più 10 | 3,1 | raggiunto |
-| 5 | la_fortezza_presidiata_tiene | almeno 66.7 | 87 | raggiunto |
-| 5 | costruire_non_e_una_trappola | almeno 1 | 2,6 | raggiunto |
-| 5 | bloccare_o_assaltare_e_una_scelta | al più 5 | 1,2 | raggiunto |
-| 6 | il_secondo_regno_si_vince | almeno 75 | 100 | raggiunto |
-| 6 | il_secondo_regno_non_cade_subito | almeno 5 | 7 | raggiunto |
-| 6 | il_secondo_regno_attacca | almeno 33 | 61,5 | raggiunto |
-| 4 | il_passaggio_cade_nel_mezzo | da 25 a 66.7 | 38 | raggiunto |
-| 4 | rinviare_il_passaggio_non_conviene | almeno 0 | 3,9 | raggiunto |
-| 4 | la_fase_antica_non_domina | al più 10 | 2,5 | raggiunto |
+| 3 | forzare_sempre_non_conviene | al più 0 | 3 | RIFIUTATO: dichiarato raggiunto, ma fuori dalla fascia |
+| 2 | chi_gioca_bene_vince_di_piu | almeno 10 | 15,8 | raggiunto |
+| 4 | nessun_ambito_porta_troppo_metodico | al più 10 | 1,4 | raggiunto |
+| 4 | nessun_ambito_porta_troppo_principiante | al più 10 | 1,3 | raggiunto |
+| 5 | la_fortezza_presidiata_tiene | almeno 66.7 | 93,9 | raggiunto |
+| 5 | costruire_non_e_una_trappola | almeno 1 | 2,8 | raggiunto |
+| 5 | bloccare_o_assaltare_e_una_scelta | al più 5 | 0,2 | raggiunto |
+| 6 | il_secondo_regno_si_vince | almeno 75 | 98 | raggiunto |
+| 6 | il_secondo_regno_non_cade_subito | almeno 5 | 6 | raggiunto |
+| 6 | il_secondo_regno_attacca | almeno 33 | 58,9 | raggiunto |
+| 6 | la_partita_intera | da 18 a 30 | 19 | raggiunto |
+| 6 | il_regno_lontano_si_vince | almeno 75 | 97 | raggiunto |
+| 6 | chi_gioca_male_non_finisce_sempre_la_partita | al più 60 | 42 | raggiunto |
+| 6 | il_regno_lontano_attacca | almeno 50 | 70,6 | raggiunto |
+| 6 | la_patria_si_difende | da 66.7 a 97 | 91 | raggiunto |
+| 6 | nessuna_specializzazione_decide | al più 5 | 3,5 | raggiunto |
+| 4 | il_passaggio_cade_nel_mezzo | da 25 a 66.7 | 42 | raggiunto |
+| 4 | rinviare_il_passaggio_non_conviene | almeno 0 | 3,7 | raggiunto |
+| 4 | la_fase_antica_non_domina | al più 10 | 3,3 | raggiunto |
 
 **nessun_invariante_violato** — In nessun anno di nessun profilo la sonda degli invarianti trova una violazione.
 
@@ -76,7 +82,7 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 
 **freno_alla_crescita_di_chi_combatte** — Lo stesso freno per ogni profilo che cerca la battaglia: forze dopo l'ultimo anno sotto il doppio delle 68 del primo. L'aggiratore arrivava a 150; con la rendita che viene dai territori e i premi di campagna tolti (01 §5.5.1.6.1) il più alto è il prudente, a 132.
 
-**chi_difende_viene_attaccato** — Il difensore combatte almeno in un anno su due (anni senza battaglie al più il 50 %). Col mondo vale l'80 %: il contrattacco cade soltanto sui territori presi, e chi non ne prende non è mai attaccato. Lo dà un governo che attacca la patria: le dottrine dei governi del cantiere 6. Con l'incarico 42 il governo di Moldar attacca anche ciò che non è mai stato suo, ma chi non prende territori non lo incontra (S40g): serve un attacco alla patria.
+**chi_difende_viene_attaccato** — Il difensore combatte almeno in un anno su due (anni senza battaglie al più il 50 %). Col mondo vale l'80 %: il contrattacco cade soltanto sui territori presi, e chi non ne prende non è mai attaccato. Lo dà un governo che attacca la patria: le dottrine dei governi del cantiere 6. Con l'incarico 42 il governo di Moldar attacca anche ciò che non è mai stato suo, ma chi non prende territori non lo incontra (S40g): serve un attacco alla patria. Con l'incarico 43 l'avversario marcia sulla patria (RDA-261), e sulla pianura lunga esce contro chi sta fermo: RAGGIUNTO.
 
 **la_guardia_paga** — Bivio «guardia», metodico: tenere una guardia sul proprio quartier generale non fa vincere meno campagne che non tenerla (erano 77,0 e 88,7; dopo il cantiere 1, 83,7 e 87,9; col mondo 63,8 e 70,8; con l'incarico 39, 62,5 e 70,6). Sul fronte che si apre per attaccare l'incursione resta rara, e la guardia toglie un gruppo all'attacco; in difesa, misurata a parte (bivio «guardia_in_difesa»), non aiuta. I viveri non l'hanno cambiata: la presa dura tre giornate, e i viveri di chi marcia sul quartier generale del giocatore dieci. Prossima sessione del cantiere 3. Con l'incarico 40 64,6 contro 77,5. I viveri e la sortita non l'hanno cambiata: la guardia è la formazione più piccola, e da sola non tiene un quartier generale. La può far pagare un luogo che si difende meglio: la caratteristica del campo e le opere del cantiere 5. Con l'incarico 42 chi lascia una guardia vince cinque punti di campagne in meno e ne perde cinque in meno. È già una scelta; il traguardo la vuole conveniente anche nelle vittorie, e resta al cantiere 9.
 
@@ -151,6 +157,18 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 **il_secondo_regno_non_cade_subito** — Partita lunga, metodico: la guerra contro il secondo regno dura almeno cinque anni di mediana.
 
 **il_secondo_regno_attacca** — Partita lunga, metodico: il governo di Moldar attacca almeno un anno su tre (RDA-254).
+
+**la_partita_intera** — Partita lunga, difficoltà media: dalla nascita alla capitale del regno lontano il metodico impiega fra i 18 e i 30 anni (P §9). Il piano ne voleva fra 25 e 45: la durata non dipende dalla forza dei regni — con il triplo dell'entrata Vereth aggiunge un anno — ma dai passi che servono a prendere una capitale, sei o sette anni per regno (RDA-262).
+
+**il_regno_lontano_si_vince** — Partita lunga, quarantacinque anni: il metodico vince anche il regno lontano in almeno tre corse su quattro (RDA-262).
+
+**chi_gioca_male_non_finisce_sempre_la_partita** — Partita lunga: il principiante compie la partita in meno di tre corse su cinque.
+
+**il_regno_lontano_attacca** — Partita lunga, metodico: il governo del regno lontano attacca almeno un anno su due, sulla patria o sui territori (RDA-261, RDA-262).
+
+**la_patria_si_difende** — Partita lunga, metodico: chi gioca bene tiene la patria almeno due volte su tre, e non sempre (RDA-261).
+
+**nessuna_specializzazione_decide** — Bivio «regno_lontano», metodico: fra le cinque specializzazioni del regno lontano le campagne vinte nella partita intera differiscono di meno di cinque punti. È forte in cose diverse, non più o meno forte (RDA-262).
 
 **il_passaggio_cade_nel_mezzo** — Bivio «passaggio», metodico che acquisisce ogni inverno: il passaggio alla fase antica cade fra un quarto e due terzi della partita (RDA-257). Il piano lo voleva fra il decimo e il ventesimo anno, per una partita lunga il doppio di quella di oggi.
 
