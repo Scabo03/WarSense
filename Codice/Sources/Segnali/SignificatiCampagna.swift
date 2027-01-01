@@ -520,6 +520,8 @@ public struct TraduttoreEventiCampagna: Sendable {
                                casella.riga, casella.colonna)
         case .aContatto(let gruppo, let casella):
             return testi.frase("richiamo.a_contatto", soggetto: soggetto(gruppo), casella.riga, casella.colonna)
+        case .inPatria:
+            return testi.frase("richiamo.in_patria")
         }
     }
 

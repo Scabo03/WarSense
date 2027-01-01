@@ -169,6 +169,10 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo("fase_cominciata"); c.testo(fase.rawValue)
         case .regnoConfinante(let regno):
             c.testo("regno_confinante"); c.testo(regno)
+        case .regnoLontano(let regno, let noto, let ambito):
+            c.testo("regno_lontano"); c.testo(regno); c.testo(noto.rawValue); c.opzionale(ambito) { cc, a in cc.testo(a.rawValue) }
+        case .partitaCompiuta:
+            c.testo("partita_compiuta")
         case .regnoAvversarioVinto:
             c.testo("regno_avversario_vinto")
         case .territorioSenzaDifesa(let territorio):
@@ -224,6 +228,8 @@ extension StatoRegno {
         }
         if let edizione { c.testo("edizione"); c.intero(Int64(edizione)) }
         if let regniVinti { c.testo("regni_vinti"); c.intero(Int64(regniVinti)) }
+        if let specializzazione { c.testo("specializzazione"); c.testo(specializzazione.rawValue) }
+        if let notoDelLontano { c.testo("noto_del_lontano"); c.testo(notoDelLontano.rawValue) }
         if let opere {
             c.testo("opere"); c.intero(Int64(opere.count))
             for costruita in opere { c.testo(costruita.opera.rawValue); c.testo(costruita.territorio) }

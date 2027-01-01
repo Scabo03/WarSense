@@ -417,6 +417,14 @@ public enum PonteRegnoCampagna {
             arriviAvversari.append(.init(giorno: giorno, nome: guardia.element.nome,
                                          composizione: guardia.element.composizione.map(ScenarioCampagna.RepartoIniziale.init),
                                          riserva: true))
+        } else if fronte == FronteDellaPatria.identificatore, nomiLiberi >= 2, let sola = attaccano.first,
+                  let (resta, guardia) = laGuardia(di: sola), let nome = nomiInterni(liberiDa: stato).first {
+            // SULLA PATRIA marcia anche un esercito riunito in una formazione sola (incarico 43; RDA-261): la riserva che torna
+            // battuta è una, e senza questa regola chi non attacca mai si vedeva in casa una volta ogni quattro o cinque anni.
+            // Lascia a guardia del campo il suo reparto minore.
+            corpo = [FormazioneDelRegno(nome: sola.nome, categoria: sola.categoria, composizione: resta)]
+            arriviAvversari.append(.init(giorno: giorno, nome: nome,
+                                         composizione: [ScenarioCampagna.RepartoIniziale(guardia)], riserva: true))
         }
         // Il corpo per primo: è chi arriva sul quartier generale, e la guardia gli sta accanto finché non parte.
         arriviAvversari.insert(.init(giorno: giorno, nome: corpo.first?.nome ?? prima.nome,
@@ -456,9 +464,26 @@ public enum PonteRegnoCampagna {
                                                          attaccante: .avversario,
                                                          scorte: MotoreRegno.giorniDiViveriInPiu(stato, valori: valoriRegno),
                                                          viveriAvversari: valoriRegno.viveriInPiu(
-                                                            con: stato.regnoAvversario?.regno.acquisizioni)),
+                                                            con: stato.regnoAvversario?.regno.acquisizioni),
+                                                         inPatria: fronte == FronteDellaPatria.identificatore ? true : nil),
                                 fortezze: fortezza(su: fronte, base: base, regno: stato, valori: valori).map { [$0] } ?? [],
                                 arriviAvversari: arriviAvversari)
+    }
+
+    /// Una formazione sola che si divide: ciò che attacca, e il reparto minore che resta a guardia. Nulla se ne ha uno solo.
+    static func laGuardia(di formazione: FormazioneDelRegno) -> (resta: [Reparto], guardia: Reparto)? {
+        guard formazione.composizione.count >= 2,
+              let minore = formazione.composizione.enumerated().min(by: { ($0.element.atomi, -$0.offset) < ($1.element.atomi, -$1.offset) })
+        else { return nil }
+        var resta = formazione.composizione
+        resta.remove(at: minore.offset)
+        return (resta, minore.element)
+    }
+
+    /// I nomi interni che il regno avversario non usa.
+    private static func nomiInterni(liberiDa stato: StatoRegno) -> [IdentificatoreDati] {
+        let usati = Set(stato.regnoAvversario?.regno.forze.nomiDelleUnita ?? [])
+        return ForzeDelRegno.nomiInterni(usati.count + 1).filter { !usati.contains($0) }
     }
 
     /// La categoria di una formazione nella forma dichiarativa degli scenari.
@@ -475,9 +500,10 @@ public enum PonteRegnoCampagna {
     /// giornata del fronte in cui è chiamata. Nulla se la formazione non esiste o i valori non dichiarano il
     /// viaggio.
     public static func chiamata(di unita: IdentificatoreDati, forze: ForzeDelRegno, giornoDelFronte: Int,
-                                valoriRegno: ValoriRegno, acquisite: [IdentificatoreDati]? = nil) -> ChiamataDallaPatria? {
+                                valoriRegno: ValoriRegno, acquisite: [IdentificatoreDati]? = nil,
+                                sul fronte: IdentificatoreDati) -> ChiamataDallaPatria? {
         guard let formazione = forze.formazione(unita),
-              let viaggio = valoriRegno.giornateDiViaggio(con: acquisite) else { return nil }
+              let viaggio = valoriRegno.giornateDiChiSiChiama(su: fronte, con: acquisite) else { return nil }
         return ChiamataDallaPatria(parte: .giocatore, giorno: giornoDelFronte + viaggio, nome: formazione.nome,
                                    composizione: formazione.composizione, categoria: formazione.categoria)
     }

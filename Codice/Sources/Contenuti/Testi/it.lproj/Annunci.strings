@@ -1400,3 +1400,50 @@
 "mappa.fronte_altopiano" = "Altopiano";
 "mappa.fronte_valico" = "Valico";
 "mappa.fronte_citta_alta" = "Città alta";
+
+/* Il regno lontano (01 §14.6.1–§14.6.5; incarico 43; RDA-262): i suoi territori, i suoi fronti, le sue mappe, e ciò che di lui si
+   viene a sapere, un gradino per volta. */
+"regno_nemico.vereth" = "regno di Vereth";
+"fronte.steppa" = "fronte della steppa";
+"fronte.laguna" = "fronte della laguna";
+"fronte.miniere" = "fronte delle miniere";
+"fronte.gole" = "fronte delle gole";
+"fronte.rocca" = "fronte della rocca";
+"territorio.steppa" = "territorio della steppa";
+"territorio.laguna" = "territorio della laguna";
+"territorio.miniere" = "territorio delle miniere";
+"territorio.gole" = "territorio delle gole";
+"territorio.rocca" = "territorio della rocca";
+"mappa.fronte_steppa" = "Steppa";
+"mappa.fronte_laguna" = "Laguna";
+"mappa.fronte_miniere" = "Miniere";
+"mappa.fronte_gole" = "Gole";
+"mappa.fronte_rocca" = "Rocca";
+"regno.lontano.nome" = "Più lontano, oltre il regno con cui confini, c'è il %1$@: per ora se ne sa soltanto il nome.";
+"regno.lontano.voci" = "Arrivano voci dal %1$@: si dice che la sua forza stia %2$@.";
+"regno.lontano.certa" = "La forza del %1$@ sta %2$@.";
+"registro_patria.lontano.nome" = "Anno %1$d, %2$@: più lontano c'è il %3$@, e se ne sa soltanto il nome";
+"registro_patria.lontano.voci" = "Anno %1$d, %2$@: si dice che la forza del %3$@ stia %4$@";
+"registro_patria.lontano.certa" = "Anno %1$d, %2$@: la forza del %3$@ sta %4$@";
+"specialita.armi_e_protezioni" = "nei tiratori, che colpiscono da lontano";
+"specialita.montature_e_macchine" = "nelle macchine da tiro, che colpiscono più lontano di tutti e dalle quali le mura non riparano";
+"specialita.comando_e_trasmissione" = "nelle staffette, che portano le sue riserve sul fronte prima delle altre";
+"specialita.logistica_e_vie" = "nel carico, che dà ai suoi eserciti viveri per molti giorni in più";
+"specialita.economia_militare" = "nel numero, perché mantiene più uomini degli altri con le stesse monete";
+
+/* L'attacco alla patria (P §5.2; incarico 43; RDA-261). */
+"fronte.patria" = "fronte della patria";
+"territorio.patria" = "territorio della patria";
+"mappa.fronte_patria" = "Patria";
+"conclusione.patria_salva" = "La patria è salva";
+"conclusione.patria_caduta" = "La patria è caduta: con l'inverno passa all'avversario il territorio che avevi preso per ultimo, se ne hai. La rendita della patria resta tua";
+"registro_patria.patria_attaccata" = "Anno %1$d, %2$@: l'avversario marcia sulla patria";
+"richiamo.in_patria" = "è già in patria, e questo fronte va difeso";
+
+/* La partita compiuta (P §4.6; incarico 43): si legge una volta, e si chiude con una conferma. */
+"partita.riquadro.titolo" = "La partita è compiuta";
+"partita.riquadro.che_cosa" = "Anno %1$d: è caduta la capitale dell'ultimo regno che ti stava contro.";
+"partita.riquadro.regni" = "Hai vinto %1$d regni, e i loro territori sono tuoi.";
+"partita.riquadro.poi" = "Il tuo regno continua: puoi restare a governarlo, oppure cominciarne un altro.";
+"partita.riquadro.congedo" = "Prosegui";
+"registro_patria.partita_compiuta" = "Anno %1$d, %2$@: caduta l'ultima capitale, la partita è compiuta";

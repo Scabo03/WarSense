@@ -1,0 +1,43 @@
+{
+ "identificatore": "fronte_laguna",
+ "formato": "otto",
+ "caselle": [
+  { "riga": 1, "colonna": 4, "strada": "lastricata" },
+  { "riga": 1, "colonna": 5, "strada": "lastricata" },
+  { "riga": 2, "colonna": 2, "terreno": "bosco" },
+  { "riga": 2, "colonna": 5, "strada": "lastricata" },
+  { "riga": 2, "colonna": 7, "terreno": "acqua" },
+  { "riga": 3, "colonna": 3, "terreno": "acqua" },
+  { "riga": 3, "colonna": 4, "terreno": "acqua" },
+  { "riga": 3, "colonna": 5, "strada": "lastricata" },
+  { "riga": 3, "colonna": 6, "terreno": "acqua" },
+  { "riga": 3, "colonna": 7, "terreno": "acqua" },
+  { "riga": 4, "colonna": 1, "terreno": "acqua" },
+  { "riga": 4, "colonna": 2, "terreno": "acqua", "strada": "battuta" },
+  { "riga": 4, "colonna": 3, "terreno": "acqua" },
+  { "riga": 4, "colonna": 5, "strada": "lastricata" },
+  { "riga": 4, "colonna": 7, "terreno": "acqua" },
+  { "riga": 4, "colonna": 8, "terreno": "acqua" },
+  { "riga": 5, "colonna": 2, "strada": "battuta" },
+  { "riga": 5, "colonna": 4, "terreno": "acqua" },
+  { "riga": 5, "colonna": 5, "strada": "lastricata" },
+  { "riga": 5, "colonna": 6, "terreno": "acqua" },
+  { "riga": 6, "colonna": 2, "strada": "battuta" },
+  { "riga": 6, "colonna": 3, "terreno": "acqua" },
+  { "riga": 6, "colonna": 4, "terreno": "acqua" },
+  { "riga": 6, "colonna": 5, "strada": "lastricata" },
+  { "riga": 6, "colonna": 7, "terreno": "acqua" },
+  { "riga": 7, "colonna": 2, "strada": "battuta" },
+  { "riga": 7, "colonna": 3, "strada": "battuta" },
+  { "riga": 7, "colonna": 5, "strada": "lastricata" },
+  { "riga": 7, "colonna": 7, "terreno": "bosco" },
+  { "riga": 8, "colonna": 4, "strada": "lastricata" },
+  { "riga": 8, "colonna": 5, "strada": "lastricata" }
+ ],
+ "strettoia": null,
+ "piazzaforte": { "riga": 5, "colonna": 5 },
+ "quartier_generali": {
+  "giocatore": { "riga": 8, "colonna": 4 },
+  "avversario": { "riga": 1, "colonna": 4 }
+ }
+}

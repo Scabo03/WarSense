@@ -549,15 +549,22 @@ final class SchermataPatria: UIViewController {
             return
         }
         let cambiato = await aggiorna()
-        if let fase = partita.faseDaDire { return mostraIlRiquadro(dellaFase: fase) }
+        if let riquadro = partita.riquadroDaDire { return mostra(riquadro) }
         if cambiato { portaIlFuocoInTesta() }
     }
 
     /// IL PASSAGGIO DI FASE (01 §2.6.3.1; incarico 42; RDA-257): un riquadro che resta finché non lo si conferma; chiuso, il
-    /// fuoco va in testa alla patria e si sente la primavera.
-    private func mostraIlRiquadro(dellaFase fase: Fase) {
-        let schermata = SchermataResoconto(voci: traduttore.riquadro(dellaFase: fase), testi: testi,
+    /// fuoco va in testa alla patria e si sente la primavera. Così la PARTITA COMPIUTA (incarico 43), prima dell'inverno.
+    private func mostra(_ riquadro: PartitaRegno.Riquadro) {
+        let schermata: SchermataResoconto
+        switch riquadro {
+        case .fase(let fase):
+            schermata = SchermataResoconto(voci: traduttore.riquadro(dellaFase: fase), testi: testi,
                                            chiaveTitolo: "fase.riquadro.titolo." + fase.rawValue, chiaveCongedo: "fase.riquadro.congedo")
+        case .partitaCompiuta(let anno, let regni):
+            schermata = SchermataResoconto(voci: traduttore.riquadroDellaPartita(anno: anno, regni: regni), testi: testi,
+                                           chiaveTitolo: "partita.riquadro.titolo", chiaveCongedo: "partita.riquadro.congedo")
+        }
         schermata.modalPresentationStyle = .fullScreen
         schermata.alTermine = { [weak self] in
             self?.portaIlFuocoInTesta()

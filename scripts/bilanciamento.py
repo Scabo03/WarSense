@@ -49,6 +49,8 @@ CODICE = RADICE / "Codice"
 COMPILAZIONE = CODICE / ".build" / "bilanciamento"
 STRUMENTO = COMPILAZIONE / "release" / "StrumentoVerifica"
 GIOCATORE, AVVERSARIO = "giocatore", "avversario"
+# Il fronte della patria (incarico 43; RDA-261): non è un territorio, e ha le sue grandezze.
+PATRIA = "patria"
 # Una campagna «d'attesa»: finita con l'inverno, senza una battaglia, con un gruppo armato del giocatore rimasto
 # accanto al quartier generale avversario per almeno queste chiusure di giornata.
 GIORNATE_D_ATTESA = 30
@@ -342,6 +344,11 @@ class Raccolta:
             v["anno_del_secondo_regno_vinto"][vinto[2]] += 1
             if 1 in vinto:
                 v["anni_contro_il_secondo_regno"][vinto[2] - vinto[1]] += 1
+        if 3 in vinto:
+            # IL REGNO LONTANO (incarico 43; RDA-262): il terzo della fila, e con lui la partita compiuta.
+            v["anno_del_terzo_regno_vinto"][vinto[3]] += 1
+            if 2 in vinto:
+                v["anni_contro_il_terzo_regno"][vinto[3] - vinto[2]] += 1
         ultimo = max((a for a, _ in anni), key=lambda a: a["anno"])
         della_fase = [a["anno"] for a, _ in anni if a.get("fase_antica")]
         if della_fase:
@@ -357,9 +364,10 @@ class Raccolta:
             if ultimo.get(chiave) is not None:
                 v["ultimo_" + chiave][ultimo[chiave]] += 1
         for a, fronti in anni:
-            self.anno(a, fronti, col_secondo=a["anno"] > vinto.get(1, a["anno"]))
+            self.anno(a, fronti, col_secondo=vinto.get(1, a["anno"]) < a["anno"] <= vinto.get(2, a["anno"]),
+                      col_terzo=a["anno"] > vinto.get(2, a["anno"]))
 
-    def anno(self, a, fronti, col_secondo):
+    def anno(self, a, fronti, col_secondo, col_terzo):
         n, v = self.quanti, self.valori
         veri = [f for f in fronti if not f.get("senza_difesa")]
         battaglie = sum(len(f["campagna"]["battaglie"]) for f in fronti)
@@ -391,6 +399,9 @@ class Raccolta:
         if col_secondo:
             n["anni_col_secondo_regno"] += 1
             n["attacchi_del_secondo_regno"] += sum(1 for f in fronti if f["attaccante"] == AVVERSARIO)
+        if col_terzo:
+            n["anni_col_terzo_regno"] += 1
+            n["attacchi_del_terzo_regno"] += sum(1 for f in fronti if f["attaccante"] == AVVERSARIO)
         # L'ANNO DELLE SOLE RECLUTE (incarico 39; RDA-224): chi ha perduto l'esercito ha in armi soltanto ciò che ha
         # reclutato d'inverno. Dalla build 39 può aprire il fronte; il profilo dice se lo fa (`sole_reclute`).
         if a.get("sole_reclute"):
@@ -458,7 +469,11 @@ class Raccolta:
                 n["assedi_con_la_fortezza_presa"] += con("fortezza_presa")
                 n["assedi_vinti"] += vincitore == GIOCATORE
                 n["assedi_con_una_sortita"] += con("sortite_della_guarnigione")
-        if difesa:
+        if difesa and f["territorio"] == PATRIA:
+            n["attacchi_alla_patria"] += 1
+            n["attacchi_alla_patria_respinti"] += f["territorio_esito"] == "tenuto"
+            n["attacchi_alla_patria_senza_difensori"] += f["forze_proprie"]["unita"] == 0
+        elif difesa:
             tenuto = f["territorio_esito"] == "tenuto"
             n["difese"] += 1
             n["difese_tenute"] += tenuto
@@ -743,6 +758,15 @@ def misure(raccolta):
     m["anno_del_passaggio_mediana"] = mediana(v["anno_del_passaggio"])
     m["passaggio_a_quale_punto_pct_mediana"] = mediana(v["passaggio_a_quale_punto"])
     m["attacchi_del_secondo_regno_per_cento_anni"] = quota(n["attacchi_del_secondo_regno"], n["anni_col_secondo_regno"])
+    # IL REGNO LONTANO E LA PATRIA (incarico 43; RDA-261, RDA-262).
+    m["terzi_regni_vinti_pct"] = quota(sum(v["anno_del_terzo_regno_vinto"].values()), n["corse"])
+    m["anno_del_terzo_regno_vinto_mediana"] = mediana(v["anno_del_terzo_regno_vinto"])
+    m["anni_contro_il_terzo_regno_mediana"] = mediana(v["anni_contro_il_terzo_regno"])
+    m["attacchi_del_terzo_regno_per_cento_anni"] = quota(n["attacchi_del_terzo_regno"], n["anni_col_terzo_regno"])
+    m["attacchi_alla_patria"] = n["attacchi_alla_patria"]
+    m["attacchi_alla_patria_per_cento_anni"] = quota(n["attacchi_alla_patria"], anni)
+    m["attacchi_alla_patria_respinti_pct"] = quota(n["attacchi_alla_patria_respinti"], n["attacchi_alla_patria"])
+    m["attacchi_alla_patria_senza_difensori_pct"] = quota(n["attacchi_alla_patria_senza_difensori"], n["attacchi_alla_patria"])
     # LE FORTEZZE (01 §5.14.3, §8 bis; RDA-250, RDA-251): i territori difesi che ne hanno una, e quelli da prendere.
     m["difese_con_la_fortezza"] = n["difese_con_fortezza"]
     m["difese_con_la_fortezza_tenute_pct"] = quota(n["difese_con_fortezza_tenute"], n["difese_con_fortezza"])

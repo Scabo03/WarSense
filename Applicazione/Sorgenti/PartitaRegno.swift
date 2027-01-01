@@ -91,9 +91,16 @@ final class PartitaRegno {
         guard esito.eValido else { return esito }
         // La fase che comincia ha il suo riquadro (01 §2.6.3.1; incarico 42): gli annunci della primavera aspettano che
         // chi gioca l'abbia chiuso, o si sentirebbero insieme.
-        let nuova = eventi.compactMap { evento -> Fase? in if case .faseCominciata(let fase) = evento { return fase } else { return nil } }.last
-        if let nuova {
-            faseDaDire = nuova
+        // Così la partita compiuta (incarico 43): con l'inverno in cui cade l'ultima capitale.
+        let riquadro = eventi.compactMap { evento -> Riquadro? in
+            switch evento {
+            case .faseCominciata(let fase): return .fase(fase)
+            case .partitaCompiuta(let anno, let regni): return .partitaCompiuta(anno: anno, regni: regni)
+            default: return nil
+            }
+        }.last
+        if let riquadro {
+            riquadroDaDire = riquadro
             annunciInAttesa = eventi
         } else {
             await segnala(eventi)
@@ -101,14 +108,16 @@ final class PartitaRegno {
         return esito
     }
 
-    /// La fase appena cominciata, finché il suo riquadro non è stato chiuso.
-    private(set) var faseDaDire: Fase?
+    /// Ciò che si dice una volta sola, con un riquadro che resta finché non lo si conferma.
+    enum Riquadro { case fase(Fase), partitaCompiuta(anno: Int, regni: Int) }
+    /// Il riquadro da mostrare, finché non è stato chiuso.
+    private(set) var riquadroDaDire: Riquadro?
     private var annunciInAttesa: [EventoRegno] = []
 
     /// Il riquadro è chiuso: si sente ciò che aspettava.
     func riquadroChiuso() async {
         let eventi = annunciInAttesa
-        faseDaDire = nil
+        riquadroDaDire = nil
         annunciInAttesa = []
         if !eventi.isEmpty { await segnala(eventi) }
     }

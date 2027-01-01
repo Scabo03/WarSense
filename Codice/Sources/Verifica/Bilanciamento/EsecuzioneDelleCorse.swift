@@ -383,7 +383,7 @@ public enum SpecchioDaRigaDiComando {
     /// L'ufficiale che comanda il fronte di quella mappa, capovolta o no.
     static func ufficiale(_ banco: BancoDelleCorse, mappa: String) -> IdentificatoreDati? {
         let nome = mappa.hasSuffix(suffissoDellaCapovolta) ? String(mappa.dropLast(suffissoDellaCapovolta.count)) : mappa
-        return banco.valoriRegno.tuttiIFronti.first { $0.mappa == nome }.flatMap { banco.valoriRegno.ufficiale(del: $0.identificatore) }
+        return banco.valoriRegno.tuttiICampi.first { $0.mappa == nome }.flatMap { banco.valoriRegno.ufficiale(del: $0.identificatore) }
     }
 
     /// UNA CAMPAGNA DAI DUE CAPI: le stesse forze alle due parti, il giocatore che attacca col profilo di chi
@@ -409,7 +409,7 @@ public enum SpecchioDaRigaDiComando {
 
     public static func esegui(cartellaValori: URL, campagne: Int, mappe: [String], uscita: URL) throws -> String {
         let base = try BancoDelleCorse(cartellaValori: cartellaValori)
-        let scelte = mappe.isEmpty ? base.valoriRegno.tuttiIFronti.map(\.mappa) : mappe
+        let scelte = mappe.isEmpty ? base.valoriRegno.tuttiICampi.map(\.mappa) : mappe
         let banco = try conLeCapovolte(base, mappe: scelte)
         let profilo = profiloASpecchio(banco)
         // Tre campagne per mappa e per seme: dai due capi, e a condotta pari.

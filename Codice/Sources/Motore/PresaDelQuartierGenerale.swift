@@ -32,6 +32,8 @@ public enum ImpedimentoDelRichiamo: Hashable, Sendable {
     /// come il titolare ha stabilito (01 §5.18.2), e il motivo dice ciò che è: il nemico alle spalle.
     case nemicoAlleSpalle(gruppo: IdentificatoreDati, casella: Cella)
     case aContatto(gruppo: IdentificatoreDati, casella: Cella)
+    /// Il fronte è la patria (incarico 43; RDA-261): non c'è dove richiamare chi è già a casa.
+    case inPatria
 }
 
 extension StatoCampagna {
@@ -204,6 +206,7 @@ extension MotoreCampagna {
     public func impedimentoDelRichiamo(_ stato: StatoCampagna, di parte: Parte = .giocatore) -> ImpedimentoDelRichiamo? {
         guard stato.calendario != nil else { return .senzaPatria }
         guard stato.conclusione == nil else { return .campagnaConclusa }
+        if parte == .giocatore, stato.regole?.inPatria == true { return .inPatria }
         if let battaglia = stato.battaglieInSospeso.first { return .battagliaInSospeso(casella: battaglia.casella) }
         let miei = stato.gruppi(di: parte)
             .sorted { $0.posizione == $1.posizione ? $0.id < $1.id : $0.posizione < $1.posizione }

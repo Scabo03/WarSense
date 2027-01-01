@@ -110,6 +110,8 @@ public struct SondaInvariantiRegno: Sendable {
         /// due volte nello stesso anno, oltre i fronti che si possono tenere aperti, o a una giornata
         /// più arretrata di quella già raggiunta (progetto d'insieme §4.3.1).
         case fronteFuoriRegola
+        /// Il regno lontano ha cambiato ciò in cui è forte, o non è l'ambito più debole del giocatore (incarico 43).
+        case lontanoFuoriRegola
         /// Una formazione è su un fronte che non è aperto, o d'inverno è ancora su un fronte.
         case formazioneSuUnFronteChiuso
     }
@@ -157,6 +159,7 @@ public struct SondaInvariantiRegno: Sendable {
         case .entrataFuoriRegola: return "entrata_fuori_regola"
         case .chiamataFuoriRegola: return "chiamata_fuori_regola"
         case .fronteFuoriRegola: return "fronte_fuori_regola"
+        case .lontanoFuoriRegola: return "lontano_fuori_regola"
         case .formazioneSuUnFronteChiuso: return "formazione_su_un_fronte_chiuso"
         }
     }
@@ -277,6 +280,8 @@ public struct SondaInvariantiRegno: Sendable {
             let nonPartiti = atomi(era.forze(sul: esito.fronte).formazioni) - presidioPartito
             var alPostoGiusto = true
             switch (attaccante, esito.decide(per: attaccante)) {
+            // La patria non si presidia (incarico 43; RDA-261): chi l'ha presa torna riserva.
+            case (.avversario, true) where esito.fronte == FronteDellaPatria.identificatore: alPostoGiusto = presidioOra == 0
             case (.avversario, true): alPostoGiusto = presidioOra == nonPartiti + riservaTornata + Self.atomi(tornati)
             case (.avversario, false): alPostoGiusto = presidioOra == nonPartiti
             case (.giocatore, true): alPostoGiusto = presidioOra == 0 && ora.unita(sul: esito.fronte).isEmpty
@@ -534,6 +539,16 @@ public struct SondaInvariantiRegno: Sendable {
             opere += mie + sue
         }
         if (dopo.opere ?? []) != opere || Set(opere).count != opere.count { v.append(.operaFuoriRegola) }
+        // IL REGNO LONTANO (01 §14.6.3; incarico 43; RDA-262): in che cosa è forte si fissa una volta, nell'ambito in cui il
+        // giocatore aveva meno acquisizioni, e non cambia più; e ciò che se ne sa non torna indietro.
+        if let fissata = prima.specializzazione, dopo.specializzazione != fissata { v.append(.lontanoFuoriRegola) }
+        if prima.specializzazione == nil, let fissata = dopo.specializzazione, let valori {
+            func quante(_ ambito: AmbitoDiAvanzamento) -> Int {
+                (dopo.acquisizioni ?? []).filter { quale in valori.acquisizioni?.elenco.contains { $0.identificatore == quale && $0.ambito == ambito } ?? false }.count
+            }
+            if AmbitoDiAvanzamento.allCases.contains(where: { quante($0) < quante(fissata) }) { v.append(.lontanoFuoriRegola) }
+        }
+        if let noto = prima.notoDelLontano, dopo.notoDelLontano == nil || (noto == .certa && dopo.notoDelLontano != .certa) { v.append(.lontanoFuoriRegola) }
 
         switch passo {
         case .aperturaDellaCampagna, .aperturaDelFronte:
@@ -668,9 +683,17 @@ public struct SondaInvariantiRegno: Sendable {
                 let vinti = prima.regniVinti ?? 0
                 let capitale = valori.frontiDelRegno(dopo: vinti).first { $0.genere == .capitale }?.identificatore
                 let caduta = (capitale.map(attesi.contains) ?? false) && prima.regnoAvversario?.vinto != true
+                // Chi ha perduto la patria perde il territorio preso per ultimo (incarico 43; RDA-261), se un regno c'è ancora.
+                let laPatria = prima.frontiDellAnno.contains {
+                    $0.territorio == FronteDellaPatria.identificatore && ($0.esito.map { Self.decide($0, per: .avversario) } ?? false)
+                }
+                if laPatria, !(capitale.map(attesi.contains) ?? false), !attesi.isEmpty { attesi.removeLast() }
                 if caduta { attesi = valori.fronti(dopo: vinti).map(\.identificatore) }
                 let vintoIlRegno = caduta || prima.regnoAvversario?.vinto == true
-                let prossimo = vintoIlRegno && vinti < valori.altriRegni.count ? valori.altriRegni[vinti].identificatore : nil
+                // Il regno lontano confina soltanto dalla terza edizione delle regole del regno (incarico 43).
+                let prossimo = vintoIlRegno && vinti < valori.altriRegni.count
+                    && (valori.altriRegni[vinti].specializzazione == nil || (prima.edizione ?? 1) >= 3)
+                    ? valori.altriRegni[vinti].identificatore : nil
                 if let prossimo {
                     if dopo.regniVinti != vinti + 1 || dopo.regnoAvversario?.identificatore != prossimo || dopo.regnoAvversario?.vinto == true {
                         v.append(.territoriFuoriRegola)
@@ -758,6 +781,14 @@ public struct SondaInvariantiRegno: Sendable {
                 .filter { dopo.riserve[$0] != prima.riserve[$0] }.map { .spesaNonConservata($0) }) }
 
         case .primavera(let quotaRiporto, let entrata):
+            /// Sulla patria (incarico 43; RDA-261) marcia il primo regno se non ha perduto nulla, dall'anno dei valori; un altro
+            /// se la sua dottrina la nomina e non ha perduto nulla dei suoi.
+            func siMarciaSullaPatria(_ territorio: IdentificatoreDati, _ stato: StatoRegno) -> Bool {
+                guard territorio == FronteDellaPatria.identificatore, let valori, let patria = valori.patria, (stato.edizione ?? 1) >= 3 else { return false }
+                let suoi = Set(valori.frontiDelRegno(dopo: stato.regniVinti ?? 0).map(\.identificatore))
+                guard suoi.isDisjoint(with: stato.territoriPresi ?? []) else { return false }
+                return valori.altroRegno(stato.regnoAvversario?.identificatore).map { $0.attacca.contains(territorio) } ?? (stato.anno >= patria.dallAnno)
+            }
             if dopo.anno != prima.anno + 1 { v.append(.annoFuoriPasso) }
             if prima.momento.stazione != MomentoDellAnno.stazioniInvernali || dopo.momento.eInverno {
                 v.append(.stazioneFuoriPasso)
@@ -768,7 +799,7 @@ public struct SondaInvariantiRegno: Sendable {
                 if dopo.campagna != .nonAperta { v.append(.campagnaFuoriPasso) }
             } else if dopo.frontiDellAnno.count > 1 || dopo.frontiDellAnno.contains(where: {
                 $0.attaccante != .avversario || $0.giornoDiApertura != 1 || $0.esito != nil
-                    || !(dopo.territoriPresi ?? []).contains($0.territorio) }) {
+                    || !((dopo.territoriPresi ?? []).contains($0.territorio) || siMarciaSullaPatria($0.territorio, dopo)) }) {
                 v.append(.fronteFuoriRegola)
             }
             if !dopo.lavori.isEmpty { v.append(.lavoriFuoriTempo) }

@@ -389,6 +389,13 @@ public struct ValoriAvversari: Codable, Hashable, Sendable {
         try c.encodeIfPresent(ufficialeDellaRiserva, forKey: .ufficialeDellaRiserva)
     }
 
+    /// Lo stesso governo, che comincia con un'altra riserva (incarico 43).
+    public func con(riserva: [FormazioneIniziale]) -> ValoriAvversari {
+        ValoriAvversari(quotaEntrata: quotaEntrata, forzeIniziali: forzeIniziali, quotaRiserva: quotaRiserva,
+                        riservaIniziale: riserva, ufficiali: ufficiali, sogliaDelContrattacco: sogliaDelContrattacco,
+                        ufficialeDellaRiserva: ufficialeDellaRiserva)
+    }
+
     /// L'ufficiale del fronte, se i valori lo dichiarano.
     public func ufficiale(del fronte: IdentificatoreDati) -> IdentificatoreDati? {
         ufficiali.first { $0.fronte == fronte }?.ufficiale
@@ -583,6 +590,8 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// I REGNI CHE VENGONO DOPO IL PRIMO (incarico 42; RDA-253), nell'ordine in cui confinano. Vuoti nei valori che non ne
     /// dichiarano: vinto il primo non resta nessuno, com'era.
     public var altriRegni: [ValoriDellAltroRegno] = []
+    /// LA PATRIA, se un avversario può marciarvi (incarico 43; RDA-261). Nulla nei valori che non la dichiarano: nessuno vi va.
+    public var patria: FronteDellaPatria? = nil
     /// Gli uomini che servono ai feriti di un gruppo distrutto perché il gruppo si rifaccia (01 §15.2.5.1; incarico 42; chiude
     /// S39f): sotto, li accoglie un'altra formazione armata. Nullo: basta che formino uno sciame, com'era.
     public var uominiPerRifareUnGruppo: Int? = nil
@@ -652,6 +661,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
                            difficoltaDiRiferimento: altri.difficoltaDiRiferimento)
         scorte = altri.scorte; acquisizioni = altri.acquisizioni; opere = altri.opere; assetti = altri.assetti
         uominiPerRifareUnGruppo = altri.uominiPerRifareUnGruppo
+        patria = altri.patria
     }
 
     enum CodingKeys: String, CodingKey {
@@ -670,7 +680,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case linguette, mantenimento, avversari, notizie
         case giornateDiViaggio = "giornate_di_viaggio"
         case nomiPerLAvversario = "nomi_per_l_avversario"
-        case mondo, difficolta, scorte, acquisizioni, opere
+        case mondo, difficolta, scorte, acquisizioni, opere, patria
         case uominiPerRifareUnGruppo = "uomini_per_rifare_un_gruppo"
         case altriRegni = "altri_regni"
         case difficoltaDiRiferimento = "difficolta_di_riferimento"
@@ -701,6 +711,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         scorte = try c.decodeIfPresent(ValoriScorte.self, forKey: .scorte)
         uominiPerRifareUnGruppo = try c.decodeIfPresent(Int.self, forKey: .uominiPerRifareUnGruppo)
         altriRegni = try c.decodeIfPresent([ValoriDellAltroRegno].self, forKey: .altriRegni) ?? []
+        patria = try c.decodeIfPresent(FronteDellaPatria.self, forKey: .patria)
         acquisizioni = try c.decodeIfPresent(ValoriAcquisizioni.self, forKey: .acquisizioni)
         opere = try c.decodeIfPresent(ValoriOpere.self, forKey: .opere)
         difficolta = try c.decodeIfPresent([LivelloDiDifficolta].self, forKey: .difficolta) ?? []
@@ -732,6 +743,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         try c.encodeIfPresent(scorte, forKey: .scorte)
         try c.encodeIfPresent(uominiPerRifareUnGruppo, forKey: .uominiPerRifareUnGruppo)
         if !altriRegni.isEmpty { try c.encode(altriRegni, forKey: .altriRegni) }
+        try c.encodeIfPresent(patria, forKey: .patria)
         try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
         try c.encodeIfPresent(opere, forKey: .opere)
         // Omessi quando vuoti: i valori che non li dichiarano si ricodificano com'erano.
@@ -755,9 +767,10 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         voci.first { $0.identificatore == identificatore }
     }
 
-    /// Il fronte con l'identificatore dato, se esiste.
+    /// Il fronte con l'identificatore dato, se esiste: un territorio, o la patria.
     public func fronte(_ identificatore: IdentificatoreDati) -> FronteDelRegno? {
-        fronti.first { $0.identificatore == identificatore }
+        if identificatore == FronteDellaPatria.identificatore { return patria?.fronte }
+        return fronti.first { $0.identificatore == identificatore }
             ?? altriRegni.lazy.flatMap(\.fronti).first { $0.identificatore == identificatore }
     }
 
@@ -1153,20 +1166,37 @@ public enum CaricatoreRegno {
         } else if valori.voci.contains(where: { if case .costruisci = $0.effetto { return true } else { return false } }) {
             throw rifiuto("opere")
         }
+        // LA PATRIA (incarico 43; RDA-261): la sua mappa esiste e non è di un territorio; vi si arriva in almeno una giornata, e
+        // nessuno vi marcia prima del secondo anno.
+        if let patria = valori.patria {
+            guard valori.mondo != nil, mappeNote?.contains(patria.mappa) ?? true, patria.giornateDiViaggio >= 1, patria.dallAnno >= 2,
+                  patria.soglia >= .zero, patria.soglia <= .uno,
+                  !valori.tuttiIFronti.contains(where: { $0.mappa == patria.mappa || $0.identificatore == FronteDellaPatria.identificatore })
+            else { throw rifiuto("patria") }
+        }
         // I REGNI CHE VENGONO DOPO (incarico 42; RDA-253): ciascuno, da solo, è coerente come il primo; nessun territorio,
         // nessuna mappa e nessun nome si ripete; ciò che attacca è di un regno che viene prima.
         if !valori.altriRegni.isEmpty {
             guard valori.mondo != nil, Set(valori.altriRegni.map(\.identificatore)).count == valori.altriRegni.count else { throw rifiuto("altri_regni") }
             let tutti = valori.tuttiIFronti
             guard Set(tutti.map(\.identificatore)).count == tutti.count, Set(tutti.map(\.mappa)).count == tutti.count else { throw rifiuto("altri_regni") }
-            var prima = Set(valori.fronti.map(\.identificatore))
+            var prima = Set(valori.fronti.map(\.identificatore) + (valori.patria == nil ? [] : [FronteDellaPatria.identificatore]))
             for regno in valori.altriRegni {
                 guard Set(regno.attacca).isSubset(of: prima), Set(regno.attacca).count == regno.attacca.count,
                       !regno.avversari.forzeIniziali.isEmpty else { throw rifiuto(regno.identificatore) }
                 do {
                     try valida(valori.comeSeFosseIlSolo(regno), archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti,
                                assetti: assetti, mappeNote: mappeNote, ufficialiNoti: ufficialiNoti)
+                    // Il regno lontano, anche con la riserva di ciascuna delle sue specializzazioni (incarico 43).
+                    for voce in regno.specializzazione?.ambiti ?? [] {
+                        try valida(ValoriRegno(di: valori, fronti: regno.fronti, avversari: regno.avversari.con(riserva: voce.riserva)),
+                                   archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti,
+                                   assetti: assetti, mappeNote: mappeNote, ufficialiNoti: ufficialiNoti)
+                    }
                 } catch { throw rifiuto(regno.identificatore) }
+                if let specializzazione = regno.specializzazione {
+                    guard specializzazione.coerente(con: valori.acquisizioni) else { throw rifiuto(regno.identificatore) }
+                }
                 prima.formUnion(regno.fronti.map(\.identificatore))
             }
         }

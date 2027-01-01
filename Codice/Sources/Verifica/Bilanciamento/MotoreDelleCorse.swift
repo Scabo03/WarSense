@@ -65,9 +65,12 @@ final class FronteASciami: FronteDelleCorse {
     var partita: CampagnaASciami.Partita
     let assetti: Assetti?
     let perRifareUnGruppo: Int?
+    let territorio: IdentificatoreDati
     var violazioni: Set<String>
 
-    init(partita: CampagnaASciami.Partita, assetti: Assetti?, perRifareUnGruppo: Int?, violazioni: Set<String>) {
+    init(partita: CampagnaASciami.Partita, assetti: Assetti?, perRifareUnGruppo: Int?, territorio: IdentificatoreDati,
+         violazioni: Set<String>) {
+        self.territorio = territorio
         self.perRifareUnGruppo = perRifareUnGruppo
         self.partita = partita; self.assetti = assetti; self.violazioni = violazioni
     }
@@ -206,13 +209,14 @@ struct ModalitaASciami: ModalitaDelleCorse {
                                                   limiteGiornate: valoriRegno.giornateOperative + 2 - giorno,
                                                   conTraccia: conTraccia)
         return (FronteASciami(partita: partita, assetti: valoriRegno.assetti,
-                              perRifareUnGruppo: valoriRegno.uominiPerRifareUnGruppo, violazioni: violazioni), violazioni)
+                              perRifareUnGruppo: valoriRegno.uominiPerRifareUnGruppo, territorio: fronte.identificatore,
+                              violazioni: violazioni), violazioni)
     }
 
     func chiama(_ unita: IdentificatoreDati, stato: StatoRegno, sul fronte: any FronteDelleCorse) -> Bool {
         guard let sciami = fronte as? FronteASciami,
               let chiamata = PonteRegnoCampagna.chiamata(di: unita, forze: stato.forze, giornoDelFronte: sciami.giorno,
-                                                         valoriRegno: valoriRegno, acquisite: stato.acquisizioni) else { return false }
+                                                         valoriRegno: valoriRegno, acquisite: stato.acquisizioni, sul: sciami.territorio) else { return false }
         return sciami.partita.accogli(chiamata)
     }
 

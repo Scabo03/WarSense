@@ -1197,6 +1197,24 @@
       <key>other</key><string>%4$d giornate</string>
     </dict>
   </dict>
+  <key>regno.patria_attaccata</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key><string>L'avversario marcia sulla tua patria: vi arriva fra %1$#@giornate@. Il fronte della patria è aperto: chi chiami a difenderla è già a casa, e arriva al quartier generale fra %2$#@nostre@. Se cade, perdi il territorio che hai preso per ultimo.</string>
+    <key>giornate</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%1$d giornata</string>
+      <key>other</key><string>%1$d giornate</string>
+    </dict>
+    <key>nostre</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key><string>d</string>
+      <key>one</key><string>%2$d giornata</string>
+      <key>other</key><string>%2$d giornate</string>
+    </dict>
+  </dict>
   <key>campagne.gruppi_da_muovere</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key><string>%#@gruppi@</string>

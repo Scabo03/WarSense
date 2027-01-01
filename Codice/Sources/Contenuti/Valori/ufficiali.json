@@ -110,5 +110,53 @@
   "tendenza_accerchiamento": 0.3,
   "propensione_imboscata": 0.2,
   "propensione_ritirata": 0.8
+ },
+ {
+  "identificatore": "ombrek",
+  "propensione_attacco": 0.7,
+  "tolleranza_perdite": 0.3,
+  "tendenza_accerchiamento": 0.3,
+  "propensione_imboscata": 0.4,
+  "propensione_ritirata": 0.8
+ },
+ {
+  "identificatore": "tarsil",
+  "propensione_attacco": 0.55,
+  "tolleranza_perdite": 0.25,
+  "tendenza_accerchiamento": 0.3,
+  "propensione_imboscata": 0.7,
+  "propensione_ritirata": 0.8
+ },
+ {
+  "identificatore": "ghevra",
+  "propensione_attacco": 0.85,
+  "tolleranza_perdite": 0.35,
+  "tendenza_accerchiamento": 0.3,
+  "propensione_imboscata": 0.2,
+  "propensione_ritirata": 0.8
+ },
+ {
+  "identificatore": "noldis",
+  "propensione_attacco": 0.55,
+  "tolleranza_perdite": 0.25,
+  "tendenza_accerchiamento": 0.3,
+  "propensione_imboscata": 0.7,
+  "propensione_ritirata": 0.8
+ },
+ {
+  "identificatore": "ursaka",
+  "propensione_attacco": 0.7,
+  "tolleranza_perdite": 0.3,
+  "tendenza_accerchiamento": 0.3,
+  "propensione_imboscata": 0.4,
+  "propensione_ritirata": 0.8
+ },
+ {
+  "identificatore": "fedrak",
+  "propensione_attacco": 0.85,
+  "tolleranza_perdite": 0.35,
+  "tendenza_accerchiamento": 0.3,
+  "propensione_imboscata": 0.2,
+  "propensione_ritirata": 0.8
  }
 ]

@@ -36,6 +36,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// I giorni di viveri in più che le acquisizioni del regno avversario danno ai suoi (incarico 41). Nulli, e omessi,
     /// se non ne ha.
     public let viveriAvversari: Int?
+    /// Vero se il fronte è la PATRIA del giocatore (incarico 43; RDA-261): non si richiama un esercito che è già a casa.
+    /// Nullo, e omesso, per ogni altro fronte.
+    public let inPatria: Bool?
 
     /// L'edizione con cui nascono le campagne di oggi. La terza (incarico 39): i viveri oltre la portata della
     /// catena, la privazione che pesa in battaglia, chi si divide o si riunisce porta con sé la fame, e le
@@ -49,8 +52,8 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
                 attaccante: Parte? = nil, scorte: Int? = nil, semeDelMeteo: UInt64? = nil,
-                viveriAvversari: Int? = nil) {
-        self.viveriAvversari = viveriAvversari
+                viveriAvversari: Int? = nil, inPatria: Bool? = nil) {
+        self.viveriAvversari = viveriAvversari; self.inPatria = inPatria
         self.scorte = scorte
         self.semeDelMeteo = semeDelMeteo
         self.giornatePerLaPresa = giornatePerLaPresa; self.edizione = edizione; self.ufficiale = ufficiale
@@ -60,13 +63,14 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     enum CodingKeys: String, CodingKey {
         case giornatePerLaPresa = "giornate_per_la_presa"
         case edizione, ufficiale, attaccante, scorte
-        case semeDelMeteo = "seme_del_meteo", viveriAvversari = "viveri_avversari"
+        case semeDelMeteo = "seme_del_meteo", viveriAvversari = "viveri_avversari", inPatria = "in_patria"
     }
 
     /// Le stesse regole, col seme del meteo.
     func conIlMeteo(seme: UInt64) -> RegoleDiCampagna {
         RegoleDiCampagna(giornatePerLaPresa: giornatePerLaPresa, edizione: edizione, ufficiale: ufficiale,
-                         attaccante: attaccante, scorte: scorte, semeDelMeteo: seme, viveriAvversari: viveriAvversari)
+                         attaccante: attaccante, scorte: scorte, semeDelMeteo: seme, viveriAvversari: viveriAvversari,
+                         inPatria: inPatria)
     }
 
     /// Vero se la campagna è nata con le regole della seconda edizione, o successive.

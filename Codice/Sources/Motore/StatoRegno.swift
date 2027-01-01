@@ -181,9 +181,14 @@ public struct FronteDellAnno: Hashable, Codable, Sendable {
     /// Chi ha avuto il territorio da questo fronte, se il fronte lo ha deciso: chi attaccava, se ha vinto.
     /// Un fronte perduto da chi attaccava non cambia nulla, e nemmeno l'inverno (progetto d'insieme §4.4).
     public var territorioPassaA: Parte? {
-        guard let esito, esito.decide(per: attaccante) else { return nil }
+        guard let esito, !eSullaPatria, esito.decide(per: attaccante) else { return nil }
         return attaccante
     }
+
+    /// Vero se l'avversario vi marcia sulla patria del giocatore (incarico 43; RDA-261), che non è un territorio.
+    public var eSullaPatria: Bool { territorio == FronteDellaPatria.identificatore }
+    /// Vero se la patria è caduta: l'avversario ha deciso quel fronte.
+    public var laPatriaECaduta: Bool { eSullaPatria && esito?.decide(per: .avversario) == true }
 }
 
 /// La campagna dell'anno (01 §5.6.9): nella prima tappa il regno ne conduce al più una, su un fronte.
@@ -263,6 +268,10 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     case regnoAvversarioVinto
     /// Il regno che ora confina col giocatore, vinto quello prima (incarico 42; RDA-253).
     case regnoConfinante(regno: IdentificatoreDati)
+    /// Del regno lontano si è saputo qualcosa di più (incarico 43; RDA-262): il nome, le voci, o la certezza.
+    case regnoLontano(regno: IdentificatoreDati, noto: ConoscenzaDelLontano, ambito: AmbitoDiAvanzamento?)
+    /// È caduta la capitale dell'ultimo regno: la partita è compiuta (01 §14.6.1; P §4.6; incarico 43). Il regno continua.
+    case partitaCompiuta
     /// Un fronte dell'anno si è concluso, e come: è `campagnaConclusa`, che resta la voce del registro per
     /// ogni fronte. Qui, a parte, il fronte che non è diventato una campagna perché nessuno lo difendeva.
     case territorioSenzaDifesa(territorio: IdentificatoreDati)
@@ -304,6 +313,10 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
         .fronteApertoDallAvversario(territorio: "guado"),
         .regnoAvversarioVinto,
         .regnoConfinante(regno: "moldar"),
+        .regnoLontano(regno: "vereth", noto: .nome, ambito: nil),
+        .regnoLontano(regno: "vereth", noto: .voci, ambito: .montatureEMacchine),
+        .regnoLontano(regno: "vereth", noto: .certa, ambito: .montatureEMacchine),
+        .partitaCompiuta,
         .territorioSenzaDifesa(territorio: "guado"),
     ]
 }
@@ -482,6 +495,12 @@ public struct OrdineDelGoverno: Hashable, Codable, Sendable {
     public var comando: ComandoRegno { .ordina(voce: voce, bersaglio: bersaglio) }
 }
 
+/// QUANTO IL GIOCATORE SA DEL REGNO LONTANO (01 §14.6.1, §14.6.5; incarico 43; RDA-262): prima il nome, quando cade il primo
+/// regno; poi le voci su ciò in cui è forte, quando il giocatore avanza in quello di mezzo; e la certezza, quando confina.
+public enum ConoscenzaDelLontano: String, Codable, Hashable, Sendable, CaseIterable {
+    case nome, voci, certa
+}
+
 /// Lo stato completo del regno (05 §2.4). Nella prima tappa ne esiste la parte che serve a un anno
 /// intero: calendario, riserve, forze, lavori, campagna dell'anno, registro, fase.
 public struct StatoRegno: Hashable, Codable, Sendable {
@@ -522,8 +541,16 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// L'EDIZIONE DELLE REGOLE DEL REGNO (incarico 42; RDA-253): la seconda ha i regni che vengono uno dopo l'altro. Nulla —
     /// e allora omessa — nei regni nati prima, finché la ripresa non la scrive nel loro giornale (`edizioneDelRegno`).
     public var edizione: Int?
-    public static let edizioneCorrente = 2
+    /// La terza (incarico 43; RDA-261, RDA-262) ha il regno lontano e chi marcia sulla patria.
+    public static let edizioneCorrente = 3
     var haIRegniInFila: Bool { (edizione ?? 1) >= 2 }
+    var haIlRegnoLontano: Bool { (edizione ?? 1) >= 3 }
+
+    /// IN CHE COSA È FORTE IL REGNO LONTANO (01 §14.6.1–§14.6.3; incarico 43; RDA-262): si fissa una volta e non cambia più.
+    /// Nulla — e allora omessa — finché non è fissata.
+    public var specializzazione: AmbitoDiAvanzamento?
+    /// QUANTO SI SA di lui: nullo — e allora omesso — finché nessuno ne ha parlato.
+    public var notoDelLontano: ConoscenzaDelLontano?
 
     /// QUANTI REGNI il giocatore ha vinto prima di quello con cui confina adesso (incarico 42; RDA-253): il mondo che
     /// conosce sono i loro territori e i suoi. Nullo — e allora omesso — finché confina col primo.
@@ -588,7 +615,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// (incarico 38). Fino allo schema 4 lo stato portava la sola `campagna` dell'anno.
     private enum Chiavi: String, CodingKey {
         case anno, momento, fase, riserve, entrataDellAnno, forze, campagna, frontiDellAnno, territoriPresi
-        case difficolta, scorteComprate, acquisizioni, opere, regniVinti, edizione, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
+        case difficolta, scorteComprate, acquisizioni, opere, regniVinti, edizione, specializzazione, notoDelLontano, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
     }
 
     /// La campagna dell'anno nella forma di prima, se i fronti dell'anno si possono dire così senza perdere
@@ -614,6 +641,8 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         opere = try c.decodeIfPresent([OperaCostruita].self, forKey: .opere)
         regniVinti = try c.decodeIfPresent(Int.self, forKey: .regniVinti)
         edizione = try c.decodeIfPresent(Int.self, forKey: .edizione)
+        specializzazione = try c.decodeIfPresent(AmbitoDiAvanzamento.self, forKey: .specializzazione)
+        notoDelLontano = try c.decodeIfPresent(ConoscenzaDelLontano.self, forKey: .notoDelLontano)
         lavori = try c.decode([LavoroOrdinato].self, forKey: .lavori)
         registro = try c.decode([VoceRegistroPatria].self, forKey: .registro)
         prossimoNumeroVoce = try c.decode(Int.self, forKey: .prossimoNumeroVoce)
@@ -659,6 +688,8 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         try c.encodeIfPresent(opere, forKey: .opere)
         try c.encodeIfPresent(regniVinti, forKey: .regniVinti)
         try c.encodeIfPresent(edizione, forKey: .edizione)
+        try c.encodeIfPresent(specializzazione, forKey: .specializzazione)
+        try c.encodeIfPresent(notoDelLontano, forKey: .notoDelLontano)
         try c.encode(lavori, forKey: .lavori)
         try c.encode(registro, forKey: .registro)
         try c.encode(prossimoNumeroVoce, forKey: .prossimoNumeroVoce)
@@ -947,6 +978,10 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     case operaCompiuta(opera: OperaPermanente, territorio: IdentificatoreDati, dellAvversario: Bool)
     /// Vinto un regno, il giocatore confina col successivo (incarico 42; RDA-253).
     case regnoConfinante(regno: IdentificatoreDati)
+    /// Del regno lontano si è saputo qualcosa di più (incarico 43; RDA-262).
+    case regnoLontano(regno: IdentificatoreDati, noto: ConoscenzaDelLontano, ambito: AmbitoDiAvanzamento?)
+    /// La partita è compiuta (incarico 43): quanti regni il giocatore ha vinto. Si dice una volta, con un riquadro.
+    case partitaCompiuta(anno: Int, regni: Int)
     /// Il regno entra in una fase storica nuova (01 §2.6.3; incarico 42): si dice una volta sola, con un riquadro.
     case faseCominciata(fase: Fase)
     /// Il governo avversario ha chiamato la riserva su un fronte già aperto (progetto d'insieme §5.2): è

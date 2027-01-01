@@ -27,7 +27,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .campagnaAperta, .campagnaConclusa, .invernoCominciato, .primaveraCominciata: return true
         case .faseCominciata, .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .regnoLontano, .partitaCompiuta: return false
         }
     }
 
@@ -42,7 +42,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
         case .faseCominciata, .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .regnoLontano, .partitaCompiuta: return false
         }
     }
 
@@ -112,6 +112,16 @@ public struct TraduttoreEventiRegno: Sendable {
 
     /// Il nome di un regno che viene dopo il primo (incarico 42; RDA-253): comincia con «regno».
     public func regno(_ identificatore: IdentificatoreDati) -> String { testi.frase("regno_nemico." + identificatore).testo }
+
+    /// In che cosa è forte il regno lontano (01 §14.6.1; incarico 43): dice che cosa ci si troverà davanti, non il nome
+    /// dell'ambito.
+    public func specialita(_ ambito: AmbitoDiAvanzamento) -> String { testi.frase("specialita." + ambito.rawValue).testo }
+
+    /// IL RIQUADRO DELLA PARTITA COMPIUTA (P §4.6; incarico 43): una riga per cosa.
+    public func riquadroDellaPartita(anno: Int, regni: Int) -> [String] {
+        [testi.frase("partita.riquadro.che_cosa", anno).testo, testi.frase("partita.riquadro.regni", regni).testo,
+         testi.frase("partita.riquadro.poi").testo]
+    }
 
     /// Il termine chiuso di un livello di difficoltà (progetto d'insieme §5.5).
     public func difficolta(_ identificatore: IdentificatoreDati) -> String {
@@ -623,7 +633,7 @@ public struct TraduttoreEventiRegno: Sendable {
         // Così il fronte che l'avversario apre e i territori che cambiano padrone: fatti del calendario.
         case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata,
              .notizieArrivate, .fronteApertoDallAvversario, .territoriCambiati, .riservaAvversariaChiamata,
-             .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .faseCominciata: return nil
+             .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .regnoLontano, .partitaCompiuta, .faseCominciata: return nil
         }
     }
 
@@ -685,6 +695,9 @@ public struct TraduttoreEventiRegno: Sendable {
             return TestoLocalizzato(testo: testo, lingua: testi.lingua)
         case .unitaChiamata(let unita, let fronte, let giornate):
             return testi.frase("regno.unita_chiamata", soggetto: testi.soggetto(.gruppo, unita), self.fronte(fronte), giornate)
+        case .fronteApertoDallAvversario(FronteDellaPatria.identificatore, let giornate, let nostre):
+            // Sulla patria (incarico 43; RDA-261): chi la difende è già a casa, e si dice che cosa c'è in gioco.
+            return testi.frase("regno.patria_attaccata", giornate, nostre)
         case .fronteApertoDallAvversario(let territorio, let giornate, let nostre):
             return testi.frase("regno.fronte_aperto_dall_avversario", self.territorio(territorio), self.fronte(territorio), giornate, nostre)
         case .territoriCambiati(let presi, let perduti, let regnoVinto):
@@ -711,6 +724,12 @@ public struct TraduttoreEventiRegno: Sendable {
                                   : testi.frase("regno.fortezza_compiuta", self.territorio(territorio))
         case .regnoConfinante(let regno):
             return testi.frase("regno.regno_confinante", self.regno(regno))
+        case .regnoLontano(let regno, let noto, let ambito):
+            // Il regno lontano (01 §14.6.1, §14.6.5; incarico 43): il nome, le voci su ciò in cui è forte, la certezza.
+            return ambito.map { testi.frase("regno.lontano." + noto.rawValue, self.regno(regno), specialita($0)) }
+                ?? testi.frase("regno.lontano." + noto.rawValue, self.regno(regno))
+        case .partitaCompiuta:
+            return nil // la dice il suo riquadro: `riquadroDellaPartita(anno:regni:)`
         case .faseCominciata:
             return nil // la dice il suo riquadro (01 §2.6.3.1): `riquadro(dellaFase:)`
         case .scorteComprate(let costo, let giorni):
@@ -839,6 +858,8 @@ public struct TraduttoreEventiRegno: Sendable {
             return testi.frase("registro_patria.territorio_preso", voce.anno, stagione, self.territorio(territorio))
         case .territorioPerduto(let territorio):
             return testi.frase("registro_patria.territorio_perduto", voce.anno, stagione, self.territorio(territorio))
+        case .fronteApertoDallAvversario(FronteDellaPatria.identificatore):
+            return testi.frase("registro_patria.patria_attaccata", voce.anno, stagione)
         case .fronteApertoDallAvversario(let territorio):
             return testi.frase("registro_patria.fronte_aperto_dall_avversario", voce.anno, stagione,
                                self.territorio(territorio))
@@ -848,6 +869,11 @@ public struct TraduttoreEventiRegno: Sendable {
             return testi.frase("registro_patria.fase_cominciata", voce.anno, stagione, testi.termine("fase." + nuova.rawValue).testo)
         case .regnoConfinante(let regno):
             return testi.frase("registro_patria.regno_confinante", voce.anno, stagione, self.regno(regno))
+        case .regnoLontano(let regno, let noto, let ambito):
+            return ambito.map { testi.frase("registro_patria.lontano." + noto.rawValue, voce.anno, stagione, self.regno(regno), specialita($0)) }
+                ?? testi.frase("registro_patria.lontano." + noto.rawValue, voce.anno, stagione, self.regno(regno))
+        case .partitaCompiuta:
+            return testi.frase("registro_patria.partita_compiuta", voce.anno, stagione)
         case .territorioSenzaDifesa(let territorio):
             return testi.frase("registro_patria.territorio_senza_difesa", voce.anno, stagione, self.territorio(territorio))
         }
@@ -1083,10 +1109,13 @@ public struct TraduttoreEventiRegno: Sendable {
         case tenuto
         /// Il giocatore difendeva, e l'avversario ha deciso il fronte: il territorio torna a lui con l'inverno.
         case perduto
+        /// Il giocatore difendeva la patria, e l'ha tenuta, o l'ha perduta (incarico 43; RDA-261).
+        case patriaSalva, patriaCaduta
 
         /// La sorte del territorio di un fronte concluso.
         public init?(_ fronte: FronteDellAnno) {
             guard let esito = fronte.esito else { return nil }
+            guard !fronte.eSullaPatria else { self = fronte.laPatriaECaduta ? .patriaCaduta : .patriaSalva; return }
             switch (fronte.attaccante, esito.decide(per: fronte.attaccante)) {
             case (.giocatore, true): self = .preso
             case (.giocatore, false): self = .nonPreso
@@ -1104,6 +1133,8 @@ public struct TraduttoreEventiRegno: Sendable {
         case .nonPreso: return testi.frase("conclusione.territorio_non_preso", nome).testo
         case .tenuto: return testi.frase("conclusione.territorio_tenuto", nome).testo
         case .perduto: return testi.frase("conclusione.territorio_perduto", nome).testo
+        case .patriaSalva: return testi.frase("conclusione.patria_salva").testo
+        case .patriaCaduta: return testi.frase("conclusione.patria_caduta").testo
         }
     }
 }
