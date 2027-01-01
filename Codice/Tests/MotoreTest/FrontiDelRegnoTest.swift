@@ -42,16 +42,16 @@ final class FrontiDelRegnoTest: XCTestCase {
         let diProva = try JSONDecoder().decode([String: ScenarioCampagna].self, from: dati)
         let mappeDiProva = Set(diProva.values.map(\.mappa))
         XCTAssertFalse(mappeDiProva.isEmpty)
-        let mappeDeiFronti = valoriRegno.fronti.map(\.mappa)
+        let mappeDeiFronti = valoriRegno.tuttiIFronti.map(\.mappa)
         XCTAssertEqual(Set(mappeDeiFronti).count, mappeDeiFronti.count, "una mappa per fronte, e nessuna in comune")
-        for fronte in valoriRegno.fronti {
+        for fronte in valoriRegno.tuttiIFronti {
             XCTAssertNotNil(valoriCampagna.mappe[fronte.mappa], "\(fronte.identificatore): la mappa esiste")
             XCTAssertFalse(mappeDiProva.contains(fronte.mappa),
                            "\(fronte.identificatore): la mappa di un fronte non è quella di una campagna di prova")
         }
         // Il regno del gioco nasce dai soli valori del regno: nessuno gli passa gli scenari di prova.
         let basi = MotoreRegno.basiDeiFronti(di: valoriRegno)
-        XCTAssertEqual(Set(basi.keys), Set(valoriRegno.fronti.map(\.identificatore)))
+        XCTAssertEqual(Set(basi.keys), Set(valoriRegno.tuttiIFronti.map(\.identificatore)))
         XCTAssertTrue(basi.values.allSatisfy { $0.gruppiGiocatore.isEmpty && $0.gruppiAvversario.isEmpty })
         XCTAssertEqual(try motore.statoIniziale().regnoAvversario?.regno.forze.formazioni.count,
                        valoriRegno.avversari.forzeIniziali.count + valoriRegno.avversari.riservaIniziale.count,
@@ -256,6 +256,7 @@ final class FrontiDelRegnoTest: XCTestCase {
         }
         func senzaIlMondo(_ regno: inout [String: Any]) {
             regno.removeValue(forKey: "mondo")
+            regno.removeValue(forKey: "altri_regni") // senza il mondo non c'è un regno dopo il primo (incarico 42)
             var avversari = regno["avversari"] as! [String: Any]
             avversari.removeValue(forKey: "soglia_del_contrattacco")
             regno["avversari"] = avversari

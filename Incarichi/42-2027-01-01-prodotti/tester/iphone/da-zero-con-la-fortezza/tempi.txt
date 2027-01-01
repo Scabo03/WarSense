@@ -1,0 +1,1 @@
+2027-01-01 11:07:01 tester «da-zero-con-la-fortezza» iphone 3 (B8A05A64-5339-4467-B338-1B90C2E7B8CA), argomenti «anni=2 primo_fronte=guado modo=assalto secondo_fronte=dopo rinforza=si costruisce=si scorte=si difficolta=facile acquisisce=Corpo permanente,Ferro come materiale ordinario»: avvio 47 s, partita 7242 s, chiusura 32 s (date +%s); VoiceOver spento: sì

@@ -2398,3 +2398,86 @@ Le tre voci che aprono un fronte solo fuori dal regno dicono «Nuovo fronte di p
 
 **La misura** (`prova.py`, 200 semi, contro la linea di base): il metodico da 64,6 e 24,8 a 64,8 e 24,6 per cento di campagne vinte e perse, il manovriero da 72,8 e 20,0 a 72,7 e 20,2, il principiante e l'attendista identici. Le battaglie in cui il metodico entra in un agguato avversario passano da 110 a 232, su circa 5 460: chi non si rialza coglie più spesso chi viene avanti. Cambia ciò che si sente, e poco chi vince.
 
+### RDA-249 — La postazione rinforzata, e il riparo di chi difende (incide sulla battaglia e sullo stratega; 01 §5.14.1; incarico 42)
+
+**La scelta.** Un gruppo armato che resta fermo una giornata a lavorare (`rinforzo`) è in una postazione rinforzata dalla giornata dopo, finché non si sposta. Chi lo assalta lì gli fa l'otto per cento di danno in meno (`combattimento.json`, `riparo.campo` 0,92). Nessun altro ne trae vantaggio e con la campagna non c'è più (01 §5.14.1.1, §5.14.1.2). Vale per le due parti, nei fronti nati con la sesta edizione delle regole.
+
+**Perché 0,92, e perché l'avversario la usa poco.** Con 200 semi e il presidio che rinforzava sempre, 0,85 portava il principiante da 51,2 a 39,6 per cento di campagne vinte, e 0,75 a 33,7: ogni assalto trovava il riparo. Ora il presidio vi lavora soltanto quando VEDE una formazione armata accanto al suo quartier generale: chi arriva e assalta subito lo trova impreparato, chi si ferma a guardare gli dà il tempo. E l'ufficiale incline all'agguato si apposta anziché scavare: sono due avversari diversi.
+
+**Che cosa vale** (bivio `rinforzare`, 600 semi): poco, e per chi difende. Chi difende stando fermo perde il 28,6 % delle campagne contro il 29,3; agli altri non cambia niente. È una cosa da fare quando non c'è altro da ordinare, e non una da scegliere ogni volta.
+
+### RDA-250 — La fortezza (incide sul regno, sul fronte e sul governo avversario; 01 §5.14.2, §5.14.3; incarico 42)
+
+**In patria.** È la sola voce d'inverno che si ordina su un TERRITORIO. Costa 20 monete e 30 di materiale da costruzione, che finora non serviva quasi a nulla; chiede tutto l'inverno, e perciò si ordina alla prima schermata soltanto; ce n'è una per territorio, è del mondo e non di un regno, e segue il territorio quando cambia padrone.
+
+**Sul fronte.** Sta in un sito fisso della mappa, verso il centro. È un secondo quartier generale: chi attacca deve prenderli tutti e due. Chi la possiede vi riceve chi arriva dalla patria, vi è rifornito attorno, e da lì vede tutta la mappa tranne le due righe più profonde del nemico, sicché nessuno gli tende un agguato sotto. Presa, non serve più a nessuno fino all'inverno.
+
+**La guarnigione non è un gruppo.** Sei uomini che la fortezza ha da sé, non mantenuti e non contati fra chi torna. È uno stato della fortezza, e diventa un gruppo soltanto per la battaglia che combatte. Un gruppo vero avrebbe chiesto un'eccezione negli ordini, nella chiusura della giornata, nei rotori, nei rientri; e chi ascolta avrebbe avuto una voce in più per ogni giornata.
+
+**Che cosa si è misurato e scartato.** Dodici uomini: il regno vinto dal metodico in 71–74 corse su cento contro 90. Il governo avversario che fortifica ogni territorio: dopo qualche anno ogni guerra è un assedio. Fortifica perciò l'interno e la capitale, uno per inverno e se gli restano 80 monete per reclutare; il confine resta campo aperto. Tre giornate per la presa, come il quartier generale: toglievano tempo senza dare scelte; basta una (01 §5.14.3.5: «basta espugnarla»). Chi arriva dalla patria al quartier generale anche dove c'è una fortezza: costruirla era quasi una trappola.
+
+**Trenta monete erano una trappola.** La prima misura, con 200 semi, le dava buone. Con 600, chi ne costruiva una per inverno perdeva dal 7 al 16 per cento dei regni vinti, qualunque fosse il suo modo di giocare. A 20 monete, e col governo che ne tiene 80 per le leve, non più.
+
+**Che cosa vale** (bivio `fortificare`, 600 semi). Chi difende stando fermo, costruendone una ogni inverno, vince il 60,2 % delle campagne contro il 57,6, e ne perde il 28,6 contro il 31,0. Chi attacca non ci guadagna (il metodico 64,7 contro 64,8). Chi si tiene sulla prudenza e non la presidia vi spreca i soldi: 44,3 regni vinti su cento contro 50,8. La sola guarnigione tiene il territorio in 67,8 difese su cento, un gruppo dentro in 85,8 (bivio `presidiare_la_fortezza`, 200 semi).
+
+### RDA-251 — L'assedio: le mura, il blocco, la sortita (01 §8 bis, §5.14.3.6; incarico 42)
+
+**Le mura** sono un riparo più forte della postazione (`riparo.mura` 0,65) e non un ostacolo sul campo. 01 §7.5.1 le vuole ostacolo esteso, con le macchine come contrappeso: le macchine sono del cantiere 4, e un muro che nessuno può abbattere sarebbe una battaglia che non si vince. Quando ci saranno, si rivede (S40a).
+
+**Il blocco** è stare accanto: chi è attorno alla fortezza non riceve più rifornimenti, chi è dentro sì. Dalla terza giornata chi è dentro combatte stanco. **La sortita** della guarnigione avversaria scatta a una giornata fissa secondo la fama dell'ufficiale — otto il prudente, sei l'intraprendente, quattro l'irruente —, è detta la vigilia, e si combatte fuori dalle mura; la casella dice sortita lontana, vicina o imminente. Assaltare o bloccare è una scelta vera: il metodico che blocca vince il 65,1 % delle campagne e chi assalta il 63,9; il manovriero 71,6 e 71,5 (bivio `assediare`, 200 semi). Nessuna delle due vie è quella giusta.
+
+**La guarnigione del giocatore non esce da sé.** 01 §8b.5.1 fa della sortita una regola degli ufficiali. Sei uomini che uscissero di loro iniziativa toglierebbero a chi gioca la fortezza che ha pagato. Resiste, e chi gioca manda un gruppo. È una differenza a suo favore, e piccola: S40c.
+
+### RDA-252 — Il campo di battaglia dal terreno della casella (01 §5.9.4, §7.4; incarico 42)
+
+Nel bosco si combatte su terreno rotto (muoversi costa 1,3 volte), nell'acqua sul guado (1,5), altrove in campo aperto; l'apertura della battaglia lo dice, e dice che cosa comporta. Era rimasto un dato del modello di prova: ogni battaglia nata in campagna era in campo aperto, ovunque si combattesse (chiude la parte rimasta di S24e). Le fasce non si muovono.
+
+### RDA-253 — I regni vengono uno dopo l'altro (corregge P §4.5, §4.6; 01 §14.6.1; incarico 42)
+
+**La scelta.** Il piano voleva due regni confinanti insieme. Il secondo, Moldar, confina invece quando cade la capitale del primo, con l'inverno che segue: cinque territori suoi con cinque mappe nuove, sei ufficiali, le sue forze, la sua dottrina.
+
+**Perché.** Dieci territori avversari insieme sono dodici notizie a ognuno dei cinque arrivi dell'inverno, oggi sei: troppe da ascoltare. E vinto il primo regno, verso il settimo o l'ottavo anno, non restava nessuno: il gioco finiva senza dirlo. In fila ogni regno ha la sua guerra, e il mondo si allarga.
+
+**Che cosa si è misurato.** Partite di trenta anni (bivio `partita_lunga`, 100 semi, difficoltà media). Il metodico vince il primo regno all'ottavo anno e il secondo al quattordicesimo, in cento corse su cento; il principiante al decimo e al ventunesimo, in 72 e 40. Con la rendita alla pari Moldar attaccava il metodico meno del primo regno: 39 volte ogni cento anni (prova con cento semi, `prova.py`) contro 46. Incassa un quarto in più, e attacca 62 volte.
+
+**L'edizione delle regole del regno.** Un regno si riapre rigiocando il giornale. Chi aveva già vinto con la build 41 avrebbe visto comparire Moldar in un inverno già giocato, e il suo primo attacco avrebbe reso il giornale impossibile da rigiocare. Il primo comando che un regno nato prima riceve è preceduto da una riga (`edizioneDelRegno`) che dice da dove valgono le regole nuove; `SalvataggiBuild41Test` lo prova su un salvataggio scritto dal codice di allora.
+
+### RDA-254 — Il governo che attacca (P §5.2; incarico 42)
+
+Il primo regno riprende soltanto ciò che ha perduto. Il governo di Moldar attacca anche i territori del giocatore che confinano col suo — la selva, la pianura lunga, la capitale —, e comincia da quello che non ha una fortezza. È ciò che fa della fortezza una scelta di dove farsi attaccare. La regola è la stessa che usa il primo: una quota della riserva, l'ufficiale della riserva, le giornate di viaggio.
+
+### RDA-255 — Valori 0.25.0, schemi fermi (00 §15; incarico 42)
+
+I valori salgono alla 0.25.0, con la 0.24.0 fra le compatibili: cambiano regole che incidono su una partita in corso. Le regole di campagna passano alla sesta edizione e quelle del regno alla seconda. Gli schemi restano 2, 9 e 5: campi e righe nuove sono facoltativi o aggiunti in coda. La fixture della build 41 è scritta dal suo codice (commit `a8cbc61`): un fronte a metà, e un regno già vinto.
+
+### RDA-256 — Le altre opere permanenti non si costruiscono; pochi feriti non rifanno un gruppo (01 §5.14.4, §5.14.6–§5.14.8; S39f; incarico 42)
+
+**Le opere.** La prima versione ha una sola opera, la fortezza. Torre, magazzino avanzato, ponte, guado attrezzato, palizzata e vie sarebbero sei voci in più da ascoltare a ogni inverno, per effetti che la fortezza dà già — la vista e i rifornimenti — o che spostano di un giorno una marcia. Si riapre la torre col regno lontano, dove sapere prima vale di più.
+
+**I feriti.** Sotto i sei uomini, quanti ne dà la leva più piccola, i feriti di un gruppo distrutto vanno a un'altra formazione armata, della loro specie o la più numerosa. Nelle fasce non cambia nulla (300 semi, 6 contro 3). E la divisione non stacca più chi non può combattere.
+
+**Chi non forma uno sciame non va al fronte.** L'ha trovato il tester: un gruppo di due cavalieri e due fanti pesanti entrava in battaglia e la perdeva al primo turno, «0 punti su 0 impegnati». Ora non si può mandare né chiamare, e il gioco dice perché; e i superstiti che nessuno della loro specie accoglie vanno col gruppo più numeroso, come i feriti. **Provato e scartato**: toglierli d'inverno, riunendoli a un'altra formazione o congedandoli. Per il giocatore portava le sconfitte del metodico dal 24,8 a più del 26 per cento (mille semi), e per le due parti al 28,9 (300 semi). S40h e S40i.
+
+### RDA-257 — Il passaggio alla fase antica (01 §2.6.2–§2.6.4, §2.8.2.4; P §6.7; incarico 42)
+
+**La scelta.** Si passa con le acquisizioni arcaiche di tutti e cinque gli ambiti, alla primavera in cui si compie l'ultima. Un riquadro lo dice una volta; finché non lo si chiude gli annunci della primavera aspettano. La fase antica ha un'acquisizione per ambito, cinque e non le dieci di 01 §2.8.2.1: ogni voce in più si ascolta a ogni inverno. Passa anche il regno avversario, con la stessa soglia, e chi confina dopo nasce nella fase del giocatore.
+
+**Perché cinque su cinque.** Con quattro in quattro ambiti il passaggio cadeva al quarto anno, prima che la fase arcaica si sentisse. Con cinque cade al quinto, a poco più di un terzo della partita (38 %, metodico che compra un'acquisizione ogni inverno, bivio `passaggio`, 200 semi).
+
+**Che cosa vale.** Chi passa e continua ad acquisire vince il 69,8 % delle campagne contro il 67,3 di chi rinvia (metodico), e il 63,0 contro il 59,1 (chi difende stando fermo); il secondo regno cade un anno prima. Non si diventa più forti di colpo, e rinviare non conviene.
+
+**Il traguardo corretto.** P §9 voleva il passaggio fra il decimo e il ventesimo anno, per una partita di venticinque o più. La partita di oggi, due regni, finisce verso il tredicesimo per chi gioca bene: il traguardo diventa una quota della partita, fra un quarto e due terzi.
+
+**La quota dei feriti scende da 0,2 a 0,19.** Con mille semi il principiante vinceva il 50,8 per cento delle campagne, e la fascia finisce a 50. Con 0,19 ne vince 49,5, e il metodico ne perde 24,3 come prima. Provate e scartate: 0,18 (il metodico ne perde 25,4) e una riserva più alta per le leve del governo (50,2).
+
+### RDA-258 — I tiratori e le macchine da tiro (01 §3.2.3, §3.4, §7.5.1, §8b.3; P §6.7; incarico 42)
+
+Due acquisizioni danno una leva: sei tiratori, che colpiscono a sei celle finché hanno munizioni, e due macchine da tiro, che colpiscono a otto e sono lente. La battaglia le conosceva già, dallo scontro di prova. Dai colpi di una macchina le mura non riparano (`archetipi.json`, `batte_le_mura`): è il contrappeso che 01 §7.5.1 chiede alle mura, e chiude S40a per metà. I guasti (01 §5.7.1) non sono costruiti: due macchine per leva sono poche perché un guasto sia una scelta e non una sfortuna (S40b).
+
+### RDA-259 — Il governo richiama l'esercito che non osa (incide sulle regole di campagna; 01 §5.18.2.4; P §5.2; completa RDA-232; incarico 42)
+
+**Il problema.** L'ha trovato il tester. Moldar attacca la pianura lunga; chi gioca chiama otto gruppi e li tiene fermi. L'esercito avversario è in inferiorità, non assalta, e gli gira attorno: 90 giornate senza una battaglia, e l'anno dopo altre 90. Il fronte finisce con l'inverno, e nello stesso anno non se ne può aprire un altro. I profili lo nascondevano, perché in difesa escono quasi tutti: soltanto a chi difende stando fermo succedeva, in 266 difese su 3 845 (bivio `passaggio`).
+
+**La scelta.** Dopo venticinque giornate senza una battaglia, contate dall'apertura o dall'ultima, il governo lo richiama, e il fronte è di chi ha difeso. Sono cinque giornate di viaggio, e venti per marciare e decidersi. È la regola di RDA-232 con una ragione in più: stessa conclusione, stessi impedimenti, stessa frase. Vale dalla sesta edizione.
+
+**La misura** (500 semi, sei profili). Nessuna difesa arriva più all'inverno. Le fasce non si muovono: il metodico a 64,9 e 25,0 con mille semi, com'era.

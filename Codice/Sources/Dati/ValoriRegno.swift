@@ -45,6 +45,9 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
     /// ACQUISISCE una capacità del regno (01 §2.8.2.1; incarico 41): è del regno intero e non di una modalità, e sta fra
     /// i ganci perché si ordina, si paga e si completa come ogni lavoro dell'inverno.
     case acquisisci(acquisizione: IdentificatoreDati)
+    /// COSTRUISCE un'opera permanente (01 §5.14.2; incarico 42) su un territorio del regno, scelto quando si ordina: il
+    /// bersaglio è il territorio (`BersaglioMilitare.territorio`). Come l'acquisizione, è del regno e non di una modalità.
+    case costruisci(opera: OperaPermanente)
 
     /// La misura cui si applica il costo di base, quando la voce la porta con sé: per la leva, gli
     /// atomi del reparto. Nulla per le voci che agiscono su qualcosa di esistente, la cui misura è
@@ -53,12 +56,15 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
         switch self {
         case .reclutaReparto(_, let atomi): return atomi
         case .miglioraReparto, .mantieniMiglioramento: return nil
-        case .acquisisci: return 1
+        case .acquisisci, .costruisci: return 1
         }
     }
 
     /// Vero se la voce si ordina SU qualcosa che esiste già, da scegliere quando la si ordina.
-    public var richiedeBersaglio: Bool { misuraPropria == nil }
+    public var richiedeBersaglio: Bool {
+        if case .costruisci = self { return true }
+        return misuraPropria == nil
+    }
 
     /// Che cosa fa l'effetto alle forze, detto senza i termini della modalità: è ciò che il regno
     /// comune ha bisogno di sapere per trattare la voce — se aggiunge forze nuove, se migliora
@@ -68,6 +74,7 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
         case migliora(IdentificatoreDati)
         case mantiene(IdentificatoreDati)
         case acquisisce(IdentificatoreDati)
+        case costruisce(OperaPermanente)
     }
 
     public var specie: Specie {
@@ -76,6 +83,7 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
         case .miglioraReparto(let miglioramento): return .migliora(miglioramento)
         case .mantieniMiglioramento(let miglioramento): return .mantiene(miglioramento)
         case .acquisisci(let acquisizione): return .acquisisce(acquisizione)
+        case .costruisci(let opera): return .costruisce(opera)
         }
     }
 
@@ -86,10 +94,11 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
         case .miglioraReparto: return "migliora_reparto"
         case .mantieniMiglioramento: return "mantieni_miglioramento"
         case .acquisisci: return "acquisisci"
+        case .costruisci: return "costruisci"
         }
     }
 
-    enum CodingKeys: String, CodingKey { case gancio, archetipo, atomi, miglioramento, acquisizione }
+    enum CodingKeys: String, CodingKey { case gancio, archetipo, atomi, miglioramento, acquisizione, opera }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -104,6 +113,8 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
             self = .mantieniMiglioramento(miglioramento: try c.decode(IdentificatoreDati.self, forKey: .miglioramento))
         case "acquisisci":
             self = .acquisisci(acquisizione: try c.decode(IdentificatoreDati.self, forKey: .acquisizione))
+        case "costruisci":
+            self = .costruisci(opera: try c.decode(OperaPermanente.self, forKey: .opera))
         default:
             throw DecodingError.dataCorruptedError(forKey: .gancio, in: c,
                                                    debugDescription: "gancio.ignoto")
@@ -121,6 +132,8 @@ public enum EffettoMilitare: Hashable, Codable, Sendable {
             try c.encode(miglioramento, forKey: .miglioramento)
         case .acquisisci(let acquisizione):
             try c.encode(acquisizione, forKey: .acquisizione)
+        case .costruisci(let opera):
+            try c.encode(opera, forKey: .opera)
         }
     }
 }
@@ -567,8 +580,16 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// LE SCORTE che si comprano fuori dall'inverno (incarico 40). Nulle nei valori che non le dichiarano: allora
     /// non se ne comprano.
     public var scorte: ValoriScorte? = nil
+    /// I REGNI CHE VENGONO DOPO IL PRIMO (incarico 42; RDA-253), nell'ordine in cui confinano. Vuoti nei valori che non ne
+    /// dichiarano: vinto il primo non resta nessuno, com'era.
+    public var altriRegni: [ValoriDellAltroRegno] = []
+    /// Gli uomini che servono ai feriti di un gruppo distrutto perché il gruppo si rifaccia (01 §15.2.5.1; incarico 42; chiude
+    /// S39f): sotto, li accoglie un'altra formazione armata. Nullo: basta che formino uno sciame, com'era.
+    public var uominiPerRifareUnGruppo: Int? = nil
     /// LE ACQUISIZIONI (01 §2.8.2; incarico 41). Nulle nei valori che non le dichiarano: allora non se ne comprano.
     public var acquisizioni: ValoriAcquisizioni? = nil
+    /// Le opere permanenti (incarico 42). Nulle nei valori che non le dichiarano: allora non se ne costruiscono.
+    public var opere: ValoriOpere? = nil
     /// Quante unità il regno del giocatore può tenere, se i valori lo dichiarano.
     public var tettoDelleUnita: Int? { nomiPerLAvversario.map { max(0, nomiDelleUnita.count - $0) } }
     /// I NOMI propri che le unità delle forze ricevono (01 §5.6.0.4): la lista chiusa e ordinata
@@ -617,6 +638,22 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         self.forzeIniziali = forzeIniziali
     }
 
+    /// Gli stessi valori, con altri territori e un altro governo: il mondo ridotto a un regno solo.
+    init(di altri: ValoriRegno, fronti: [FronteDelRegno], avversari: ValoriAvversari) {
+        self = ValoriRegno(giornatePerStagione: altri.giornatePerStagione, quotaRiporto: altri.quotaRiporto,
+                           dotazioneIniziale: altri.dotazioneIniziale, renditaAnnua: altri.renditaAnnua,
+                           premioBattagliaVinta: altri.premioBattagliaVinta, premioCampagnaVinta: altri.premioCampagnaVinta,
+                           baseLeva: altri.baseLeva, costoMinimo: altri.costoMinimo, voci: altri.voci, fronti: fronti,
+                           faseIniziale: altri.faseIniziale, forzeIniziali: altri.forzeIniziali,
+                           stazioniPerStagione: altri.stazioniPerStagione, linguette: altri.linguette,
+                           mantenimento: altri.mantenimento, nomiDelleUnita: altri.nomiDelleUnita, avversari: avversari,
+                           notizie: altri.notizie, giornateDiViaggio: altri.giornateDiViaggio,
+                           nomiPerLAvversario: altri.nomiPerLAvversario, mondo: altri.mondo, difficolta: altri.difficolta,
+                           difficoltaDiRiferimento: altri.difficoltaDiRiferimento)
+        scorte = altri.scorte; acquisizioni = altri.acquisizioni; opere = altri.opere; assetti = altri.assetti
+        uominiPerRifareUnGruppo = altri.uominiPerRifareUnGruppo
+    }
+
     enum CodingKeys: String, CodingKey {
         case giornatePerStagione = "giornate_per_stagione"
         case quotaRiporto = "quota_riporto"
@@ -633,7 +670,9 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case linguette, mantenimento, avversari, notizie
         case giornateDiViaggio = "giornate_di_viaggio"
         case nomiPerLAvversario = "nomi_per_l_avversario"
-        case mondo, difficolta, scorte, acquisizioni
+        case mondo, difficolta, scorte, acquisizioni, opere
+        case uominiPerRifareUnGruppo = "uomini_per_rifare_un_gruppo"
+        case altriRegni = "altri_regni"
         case difficoltaDiRiferimento = "difficolta_di_riferimento"
     }
 
@@ -660,7 +699,10 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         nomiPerLAvversario = try c.decodeIfPresent(Int.self, forKey: .nomiPerLAvversario)
         mondo = try c.decodeIfPresent(ValoriDelMondo.self, forKey: .mondo)
         scorte = try c.decodeIfPresent(ValoriScorte.self, forKey: .scorte)
+        uominiPerRifareUnGruppo = try c.decodeIfPresent(Int.self, forKey: .uominiPerRifareUnGruppo)
+        altriRegni = try c.decodeIfPresent([ValoriDellAltroRegno].self, forKey: .altriRegni) ?? []
         acquisizioni = try c.decodeIfPresent(ValoriAcquisizioni.self, forKey: .acquisizioni)
+        opere = try c.decodeIfPresent(ValoriOpere.self, forKey: .opere)
         difficolta = try c.decodeIfPresent([LivelloDiDifficolta].self, forKey: .difficolta) ?? []
         difficoltaDiRiferimento = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .difficoltaDiRiferimento)
     }
@@ -688,7 +730,10 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         try c.encodeIfPresent(nomiPerLAvversario, forKey: .nomiPerLAvversario)
         try c.encodeIfPresent(mondo, forKey: .mondo)
         try c.encodeIfPresent(scorte, forKey: .scorte)
+        try c.encodeIfPresent(uominiPerRifareUnGruppo, forKey: .uominiPerRifareUnGruppo)
+        if !altriRegni.isEmpty { try c.encode(altriRegni, forKey: .altriRegni) }
         try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
+        try c.encodeIfPresent(opere, forKey: .opere)
         // Omessi quando vuoti: i valori che non li dichiarano si ricodificano com'erano.
         if !difficolta.isEmpty { try c.encode(difficolta, forKey: .difficolta) }
         try c.encodeIfPresent(difficoltaDiRiferimento, forKey: .difficoltaDiRiferimento)
@@ -713,6 +758,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// Il fronte con l'identificatore dato, se esiste.
     public func fronte(_ identificatore: IdentificatoreDati) -> FronteDelRegno? {
         fronti.first { $0.identificatore == identificatore }
+            ?? altriRegni.lazy.flatMap(\.fronti).first { $0.identificatore == identificatore }
     }
 
     /// L'ultima giornata operativa dell'anno: chiusa quella, arriva l'inverno (01 §5.9).
@@ -809,6 +855,7 @@ public enum CaricatoreRegno {
         guard valori.premioBattagliaVinta >= .zero, valori.premioCampagnaVinta >= .zero else {
             throw rifiuto("premi")
         }
+        guard (valori.uominiPerRifareUnGruppo ?? 1) >= 1 else { throw rifiuto("uomini_per_rifare_un_gruppo") }
         // Il minimo del costo è almeno uno (00 §13.6): sotto, una voce potrebbe non costare nulla.
         guard valori.costoMinimo >= 1 else { throw rifiuto("costo_minimo") }
         // Le voci: identificatori unici; pesi su risorse note e non negativi; almeno un costo vero,
@@ -824,6 +871,7 @@ public enum CaricatoreRegno {
                   voce.pesi.values.allSatisfy({ $0 >= .zero }) else { throw rifiuto(voce.identificatore) }
             var base = valori.baseLeva
             if case .acquisisci = voce.effetto { base = valori.acquisizioni?.baseCosto ?? [:] }
+            if case .costruisci = voce.effetto { base = valori.opere?.baseCosto ?? [:] }
             let costaQualcosa = Risorsa.allCases.contains {
                 voce.peso(su: $0) > .zero && (base[$0.rawValue] ?? 0) > 0
             }
@@ -850,6 +898,10 @@ public enum CaricatoreRegno {
             case .acquisisci:
                 // Un'acquisizione è del regno, e vale dalla primavera a qualunque schermata la si ordini (01 §2.6).
                 guard voce.durata == 1 else { throw rifiuto(voce.identificatore) }
+            case .costruisci:
+                // Un'opera ordinata alla prima schermata c'è in primavera (01 §5.14.2): un fronte la trova o non la trova
+                // quando si apre, e non la vede spuntare. Chi la ordina più tardi l'avrà l'anno dopo.
+                guard voce.durata == Stagione.stazioniInvernali else { throw rifiuto(voce.identificatore) }
             }
         }
         // Ogni miglioramento che si può dare si deve poter mantenere, e viceversa: altrimenti un
@@ -1093,6 +1145,30 @@ public enum CaricatoreRegno {
                   Set(acquisizioni.baseCosto.keys).isSubset(of: risorse) else { throw rifiuto("acquisizioni") }
         } else if valori.voci.contains(where: { if case .acquisisci = $0.effetto { return true } else { return false } }) {
             throw rifiuto("acquisizioni")
+        }
+        // Le opere (incarico 42): ciascuna ha la sua voce.
+        if let opere = valori.opere {
+            guard opere.coerenti(voci: valori.voci),
+                  Set(opere.baseCosto.keys).isSubset(of: risorse) else { throw rifiuto("opere") }
+        } else if valori.voci.contains(where: { if case .costruisci = $0.effetto { return true } else { return false } }) {
+            throw rifiuto("opere")
+        }
+        // I REGNI CHE VENGONO DOPO (incarico 42; RDA-253): ciascuno, da solo, è coerente come il primo; nessun territorio,
+        // nessuna mappa e nessun nome si ripete; ciò che attacca è di un regno che viene prima.
+        if !valori.altriRegni.isEmpty {
+            guard valori.mondo != nil, Set(valori.altriRegni.map(\.identificatore)).count == valori.altriRegni.count else { throw rifiuto("altri_regni") }
+            let tutti = valori.tuttiIFronti
+            guard Set(tutti.map(\.identificatore)).count == tutti.count, Set(tutti.map(\.mappa)).count == tutti.count else { throw rifiuto("altri_regni") }
+            var prima = Set(valori.fronti.map(\.identificatore))
+            for regno in valori.altriRegni {
+                guard Set(regno.attacca).isSubset(of: prima), Set(regno.attacca).count == regno.attacca.count,
+                      !regno.avversari.forzeIniziali.isEmpty else { throw rifiuto(regno.identificatore) }
+                do {
+                    try valida(valori.comeSeFosseIlSolo(regno), archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti,
+                               assetti: assetti, mappeNote: mappeNote, ufficialiNoti: ufficialiNoti)
+                } catch { throw rifiuto(regno.identificatore) }
+                prima.formUnion(regno.fronti.map(\.identificatore))
+            }
         }
     }
 }

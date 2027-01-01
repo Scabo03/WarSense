@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/Fortezza.swift:
+  tolto: if giornate == soglia - 1 {
+  messo: if giornate == soglia + 90 {
+prove: swift test --filter 'FortezzaTest'
+uscita: 1
+
+Tests/MotoreTest/FortezzaTest.swift:193: error: -[MotoreTest.FortezzaTest test_la_guarnigione_bloccata_esce_alla_soglia_dell_ufficiale_e_combatte_allo_scoperto] : XCTAssertEqual failed: ("[]") is not equal to ("[5]")
+
+Executed 14 tests, with 1 failure (0 unexpected) in 0.364 (0.365) seconds

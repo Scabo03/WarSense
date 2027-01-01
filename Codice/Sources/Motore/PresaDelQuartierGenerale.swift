@@ -6,20 +6,6 @@ import Dati
 // identiche per le due parti; il richiamo era del solo giocatore, perché la campagna era sua, e
 // dall'incarico 40 è anche del governo avversario, sul fronte che ha aperto lui.
 
-/// Una FORTEZZA, che vale come secondo quartier generale di chi la possiede (01 §5.14.3, §5.14.3.2). Le
-/// opere non esistono ancora nel gioco: è un dato dello scenario, il minimo perché la regola dei due
-/// quartieri generali si possa provare, come le strutture di rifornimento.
-public struct Fortezza: Hashable, Codable, Sendable {
-    public let riga: Int
-    public let colonna: Int
-    public let parte: Parte
-
-    public init(riga: Int, colonna: Int, parte: Parte) {
-        self.riga = riga; self.colonna = colonna; self.parte = parte
-    }
-    public var casella: Cella { Cella(riga: riga, colonna: colonna) }
-}
-
 /// L'OCCUPAZIONE in corso di un quartier generale (01 §5.18.3): dove, chi lo occupa, e quante giornate
 /// di fila lo ha già tenuto. Il proprietario è l'altra parte.
 public struct OccupazioneDelQuartierGenerale: Hashable, Codable, Sendable {
@@ -64,7 +50,7 @@ extension StatoCampagna {
     /// Le giornate che mancano perché un'occupazione prenda il quartier generale. Nullo se la campagna
     /// non dichiara la regola.
     public func giornateMancanti(_ occupazione: OccupazioneDelQuartierGenerale) -> Int? {
-        regole.map { max(0, $0.giornatePerLaPresa - occupazione.giornate) }
+        giornatePerLaPresa(di: occupazione.casella).map { max(0, $0 - occupazione.giornate) }
     }
 
     /// Vero se nella casella c'è un quartier generale che la regola della presa rende OCCUPABILE dalla
@@ -90,6 +76,7 @@ extension MotoreCampagna {
         guard stato.occupante(di: casella, parte: occupante)?.categoria.eArmata == true else { return .libero }
         if stato.battagliaInSospeso(su: casella) != nil { return .conteso }
         let difeso = stato.occupante(di: casella, parte: occupante.avversaria)?.categoria.eArmata == true
+            || stato.fortezza(su: casella).map(stato.haLaGuarnigione) == true
         return difeso && stato.occupazione(di: casella) == nil ? .conteso : .tenuto
     }
 
@@ -120,9 +107,13 @@ extension MotoreCampagna {
                     eventi.append(cominciaLOccupazione(di: casella, da: occupante, regole: regole, in: &stato))
                 case (.tenuto, .some(let indice)):
                     stato.occupazioni![indice].giornate += 1
-                    let mancano = regole.giornatePerLaPresa - stato.occupazioni![indice].giornate
+                    let mancano = (stato.giornatePerLaPresa(di: casella) ?? regole.giornatePerLaPresa) - stato.occupazioni![indice].giornate
                     if mancano > 0 {
-                        eventi.append(.occupazioneProsegue(casella: casella, occupante: occupante, mancano: mancano))
+                        if stato.sestaEdizione, let fortezza = stato.fortezza(su: casella) {
+                            eventi.append(racconta(.tenuta(mancano: mancano), di: fortezza, in: &stato))
+                        } else {
+                            eventi.append(.occupazioneProsegue(casella: casella, occupante: occupante, mancano: mancano))
+                        }
                     } else {
                         eventi.append(contentsOf: prendi(casella, occupante: occupante, in: &stato))
                         if stato.conclusione != nil { return eventi }
@@ -168,6 +159,9 @@ extension MotoreCampagna {
                                       in stato: inout StatoCampagna) -> EventoCampagna {
         stato.occupazioni = (stato.occupazioni ?? [])
             + [OccupazioneDelQuartierGenerale(casella: casella, occupante: occupante, giornate: 0)]
+        if stato.sestaEdizione, let fortezza = stato.fortezza(su: casella) {
+            return racconta(.occupata(mancano: stato.giornatePerLaPresa(di: casella) ?? regole.giornatePerLaPresa), di: fortezza, in: &stato)
+        }
         // Nel registro entra ciò che il giocatore non ha deciso (01 §5.17.1): l'avversario che occupa il
         // suo quartier generale. La propria occupazione, che è la sua marcia compiuta, si annuncia.
         if occupante == .avversario { annota(.quartierGeneraleOccupato(casella: casella), in: &stato) }
@@ -177,6 +171,7 @@ extension MotoreCampagna {
     private func interrompiLOccupazione(di casella: Cella, da occupante: Parte,
                                         in stato: inout StatoCampagna) -> EventoCampagna {
         stato.occupazioni?.removeAll { $0.casella == casella }
+        if stato.sestaEdizione, let fortezza = stato.fortezza(su: casella) { return racconta(.liberata, di: fortezza, in: &stato) }
         if occupante == .avversario { annota(.quartierGeneraleLiberato(casella: casella), in: &stato) }
         return .occupazioneInterrotta(casella: casella, occupante: occupante)
     }
@@ -189,6 +184,7 @@ extension MotoreCampagna {
         stato.occupazioni?.removeAll { $0.casella == casella }
         stato.quartieriGeneraliPresi = (stato.quartieriGeneraliPresi ?? []) + [casella]
         guard occupabili(da: occupante, stato: stato).isEmpty else {
+            if stato.sestaEdizione, let fortezza = stato.fortezza(su: casella) { return [racconta(.presa, di: fortezza, in: &stato)] }
             annota(.quartierGeneralePreso(casella: casella, dalGiocatore: occupante == .giocatore), in: &stato)
             return [.quartierGeneralePreso(casella: casella, occupante: occupante)]
         }
@@ -241,8 +237,13 @@ extension MotoreCampagna {
     /// condizione un corpo ridotto a un pugno di uomini riassaltava il quartier generale a ogni giornata: accadeva
     /// in una difesa su sei a chi difende stando fermo. Conta i propri uomini, che il governo conosce. Nullo se non
     /// accade, e sempre nelle campagne nate prima della quarta edizione.
+    ///
+    /// Dalla sesta (incarico 42; RDA-259) richiama anche l'esercito che NON OSA: chi si vede in inferiorità non assalta, e a
+    /// chi difende stando fermo girava attorno fino all'inverno. Accade dopo le giornate dei valori senza una battaglia,
+    /// contate dall'apertura o dall'ultima, se non è dentro un quartier generale o una fortezza di chi difende.
     func richiamaLAvversarioSeServe(_ stato: inout StatoCampagna) -> EventoCampagna? {
         let armati = stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }.map(\.atomiTotali)
+        if nonOsa(stato) { return Self.concludi(&stato, modo: .richiamo, vincitore: .giocatore, giorno: stato.giorno) }
         guard stato.quartaEdizione, stato.attaccante == .avversario, let minore = armati.min(), let maggiore = armati.max(),
               armati.count == 1 || valoriCampagna.stratega?.corpoMinimoSullaGuardia.map({ maggiore < $0 * minore }) ?? false,
               !(stato.arriviInAttesa ?? []).contains(where: { $0.diChi == .avversario && $0.categoria.eArmata }),
@@ -252,6 +253,15 @@ extension MotoreCampagna {
               }),
               impedimentoDelRichiamo(stato, di: .avversario) == nil else { return nil }
         return Self.concludi(&stato, modo: .richiamo, vincitore: .giocatore, giorno: stato.giorno)
+    }
+
+    /// Vero se l'esercito che attacca è sul fronte da troppo senza combattere.
+    private func nonOsa(_ stato: StatoCampagna) -> Bool {
+        guard stato.sestaEdizione, stato.attaccante == .avversario, let quante = valoriCampagna.stratega?.giornateSenzaBattaglia,
+              impedimentoDelRichiamo(stato, di: .avversario) == nil,
+              (stato.occupazioni ?? []).allSatisfy({ $0.occupante != .avversario }) else { return false }
+        let ultima = stato.registro.last(where: { if case .battagliaConclusa = $0.fatto { return true } else { return false } })?.giorno ?? 0
+        return stato.giorno - ultima >= quante
     }
 
     // MARK: - Le strade in giornate

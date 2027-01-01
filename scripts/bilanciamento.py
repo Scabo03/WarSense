@@ -276,6 +276,8 @@ def misure(anni, territorio=None):
     m["aperture_col_quartier_generale_avversario_scoperto"] = somma("apertura_scoperta")
     m["aperture_col_proprio_quartier_generale_scoperto"] = somma("apertura_scoperta_propria")
     m["prese_senza_battaglia"] = somma("presa_senza_battaglia")
+    # Il traguardo è scritto per duemila campagne: il conto assoluto cresce coi semi del tronco (incarico 42).
+    m["prese_senza_battaglia_per_duemila_campagne"] = round(2000 * m["prese_senza_battaglia"] / len(campagne), 1) if campagne else None
     m["occupazioni_del_proprio_quartier_generale_per_cento_campagne"] = quota(
         somma("occupazioni_del_proprio_quartier_generale"), len(campagne))
     m["occupazioni_respinte_pct"] = quota(somma("occupazioni_respinte"), somma("occupazioni_del_proprio_quartier_generale"))
@@ -387,9 +389,44 @@ def misure(anni, territorio=None):
     m["territori_dopo_l_ultimo_anno_mediana"] = mediana(
         [a["territori_dopo"] for a in ultimi if a.get("territori_dopo") is not None])
     corse = {chiave_della_corsa(a) for a in anni}
-    vinte_le_guerre = [a["anno"] for a in anni if a.get("regno_vinto")]
+    # Dall'incarico 42 i regni vengono uno dopo l'altro, e una corsa lunga ne può vincere due: qui il primo.
+    vinte_le_guerre = [a["anno"] for a in anni if a.get("regno_vinto") and (a.get("regni_vinti_dopo") or 1) == 1]
     m["regni_vinti_pct"] = quota(len(vinte_le_guerre), len(corse))
     m["anno_del_regno_vinto_mediana"] = mediana(vinte_le_guerre)
+    # IL SECONDO REGNO (RDA-253, RDA-254): quante corse lo vincono, quando, quanto dura, e quante volte attacca lui.
+    primo = {chiave_della_corsa(a): a["anno"] for a in anni if a.get("regno_vinto") and (a.get("regni_vinti_dopo") or 1) == 1}
+    secondo = {chiave_della_corsa(a): a["anno"] for a in anni if a.get("regno_vinto") and (a.get("regni_vinti_dopo") or 1) == 2}
+    m["secondi_regni_vinti_pct"] = quota(len(secondo), len(corse))
+    m["anno_del_secondo_regno_vinto_mediana"] = mediana(list(secondo.values()))
+    m["anni_contro_il_secondo_regno_mediana"] = mediana([secondo[c] - primo[c] for c in secondo if c in primo])
+    col_secondo = [a for a in anni if a["anno"] > primo.get(chiave_della_corsa(a), a["anno"])]
+    m["anni_col_secondo_regno"] = len(col_secondo)
+    # IL PASSAGGIO ALLA FASE ANTICA (01 §2.6.3; RDA-257): quante corse vi arrivano, in che anno, e a che punto della
+    # partita, contata fino all'ultimo anno giocato.
+    passaggio = {}
+    for a in anni:
+        if a.get("fase_antica"):
+            c = chiave_della_corsa(a)
+            passaggio[c] = min(a["anno"], passaggio.get(c, a["anno"]))
+    fine = {chiave_della_corsa(a): a["anno"] for a in ultimi}
+    m["passaggi_di_fase_pct"] = quota(len(passaggio), len(corse))
+    m["anno_del_passaggio_mediana"] = mediana(list(passaggio.values()))
+    m["passaggio_a_quale_punto_pct_mediana"] = mediana([round(100 * passaggio[c] / fine[c]) for c in passaggio])
+    m["attacchi_del_secondo_regno_per_cento_anni"] = quota(
+        sum(1 for a in col_secondo for f in fronti_dell_anno(a) if f["attaccante"] == AVVERSARIO), len(col_secondo))
+    # LE FORTEZZE (01 §5.14.3, §8 bis; RDA-250, RDA-251): i territori difesi che ne hanno una, e quelli da prendere.
+    def con(f, chiave):
+        return (f["campagna"]["misure"].get(chiave) or 0) > 0
+    fortificate = [f for f in difese if con(f, "fortezza_propria")]
+    m["difese_con_la_fortezza"] = len(fortificate)
+    m["difese_con_la_fortezza_tenute_pct"] = quota(sum(1 for f in fortificate if f["territorio_esito"] == "tenuto"), len(fortificate))
+    nude = [f for f in difese if not con(f, "fortezza_propria")]
+    m["difese_senza_fortezza_tenute_pct"] = quota(sum(1 for f in nude if f["territorio_esito"] == "tenuto"), len(nude))
+    assedi = [f for f in attacchi if con(f, "fortezza_avversaria")]
+    m["assedi"] = len(assedi)
+    m["assedi_con_la_fortezza_presa_pct"] = quota(sum(1 for f in assedi if con(f, "fortezza_presa")), len(assedi))
+    m["assedi_vinti_pct"] = quota(sum(1 for f in assedi if f["campagna"].get("vincitore") == GIOCATORE), len(assedi))
+    m["assedi_con_una_sortita_pct"] = quota(sum(1 for f in assedi if con(f, "sortite_della_guarnigione")), len(assedi))
     m["rendita_dopo_l_ultimo_anno_mediana"] = mediana([a["rendita"] for a in ultimi if a.get("rendita") is not None])
     m["rendita_avversaria_dopo_l_ultimo_anno_mediana"] = mediana(
         [a["rendita_avversaria"] for a in ultimi if a.get("rendita_avversaria") is not None])
@@ -1040,7 +1077,7 @@ def main():
     analizzatore.add_argument("--piano", type=pathlib.Path, default=BILANCIAMENTO / "piano.json")
     analizzatore.add_argument("--profili", type=pathlib.Path, default=BILANCIAMENTO / "profili.json")
     analizzatore.add_argument("--uscita", type=pathlib.Path, default=BILANCIAMENTO / "ultima-corsa")
-    analizzatore.add_argument("--campagne-a-specchio", type=int, default=300)
+    analizzatore.add_argument("--campagne-a-specchio", type=int, default=600)
     analizzatore.add_argument("--senza-compilare", action="store_true")
     args = analizzatore.parse_args()
     args.piano, args.profili, args.uscita = args.piano.resolve(), args.profili.resolve(), args.uscita.resolve()

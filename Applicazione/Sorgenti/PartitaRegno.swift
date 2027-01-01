@@ -89,8 +89,28 @@ final class PartitaRegno {
     func esegui(_ comando: ComandoRegno) async throws -> EsitoValidazioneRegno {
         let (esito, eventi) = try await sessione.esegui(comando)
         guard esito.eValido else { return esito }
-        await segnala(eventi)
+        // La fase che comincia ha il suo riquadro (01 §2.6.3.1; incarico 42): gli annunci della primavera aspettano che
+        // chi gioca l'abbia chiuso, o si sentirebbero insieme.
+        let nuova = eventi.compactMap { evento -> Fase? in if case .faseCominciata(let fase) = evento { return fase } else { return nil } }.last
+        if let nuova {
+            faseDaDire = nuova
+            annunciInAttesa = eventi
+        } else {
+            await segnala(eventi)
+        }
         return esito
+    }
+
+    /// La fase appena cominciata, finché il suo riquadro non è stato chiuso.
+    private(set) var faseDaDire: Fase?
+    private var annunciInAttesa: [EventoRegno] = []
+
+    /// Il riquadro è chiuso: si sente ciò che aspettava.
+    func riquadroChiuso() async {
+        let eventi = annunciInAttesa
+        faseDaDire = nil
+        annunciInAttesa = []
+        if !eventi.isEmpty { await segnala(eventi) }
     }
 
     private func segnala(_ eventi: [EventoRegno]) async {
@@ -125,11 +145,11 @@ final class PartitaRegno {
         return ambiente.valoriCampagna.formatiMappa[definizione.formato]
     }
 
-    /// Chi comanda un territorio avversario, e la fama che ha (progetto d'insieme §5.4): l'ufficiale che i
-    /// valori del regno assegnano a quel fronte, col gradino della sua propensione all'attacco. Nullo se i
+    /// Chi comanda un territorio avversario, e la fama che ha (progetto d'insieme §5.4): l'ufficiale che il
+    /// regno con cui si confina ha su quel fronte (`MotoreRegno.ufficiale`), col gradino della sua propensione all'attacco. Nullo se i
     /// valori non lo dichiarano.
-    func ufficiale(del territorio: IdentificatoreDati) -> UfficialeDelFronte? {
-        guard let identificatore = valori.avversari.ufficiale(del: territorio),
+    func ufficiale(del territorio: IdentificatoreDati, stato: StatoRegno) -> UfficialeDelFronte? {
+        guard let identificatore = MotoreRegno.ufficiale(del: territorio, regno: stato, valori: valori),
               let ufficiale = ambiente.valori.ufficiali[identificatore],
               let stratega = ambiente.valoriCampagna.stratega else { return nil }
         return UfficialeDelFronte(identificatore: identificatore, fama: stratega.fama(per: ufficiale.propensioneAttacco))

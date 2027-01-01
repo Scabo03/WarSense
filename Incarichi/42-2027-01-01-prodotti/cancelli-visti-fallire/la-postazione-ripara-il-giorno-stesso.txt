@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/MotoreCampagna.swift:
+  tolto: gruppo.rinforzatoDal.map { $0 < stato.giorno } == true ? .campo : nil
+  messo: gruppo.rinforzatoDal != nil ? .campo : nil
+prove: swift test --filter 'PostazioneRinforzataTest'
+uscita: 1
+
+Tests/MotoreTest/PostazioneRinforzataTest.swift:80: error: -[MotoreTest.PostazioneRinforzataTest test_la_postazione_vale_dalla_giornata_dopo_e_si_lascia_spostandosi] : XCTAssertNil failed: "campo" - il giorno in cui vi lavora non ripara
+
+Executed 6 tests, with 2 failures (0 unexpected) in 0.238 (0.239) seconds

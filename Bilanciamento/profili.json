@@ -31,7 +31,9 @@
    "esplora": true,
    "imbosca": true,
    "esitazione": 100,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true,
+   "blocca": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -141,7 +143,8 @@
    "mantiene": true,
    "acquisisce": [
     "corpo_permanente"
-   ]
+   ],
+   "costruisce": true
   },
   "campagna": {
    "condotta": "difende",
@@ -155,7 +158,10 @@
    "esplora": true,
    "imbosca": true,
    "esitazione": 0,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true,
+   "presidia_la_fortezza": true,
+   "blocca": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -246,7 +252,8 @@
    "esplora": true,
    "imbosca": false,
    "esitazione": 100,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -293,7 +300,9 @@
    "esplora": true,
    "imbosca": true,
    "esitazione": 100,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true,
+   "blocca": true
   },
   "battaglia": {
    "stile": "manovriero",
@@ -378,7 +387,9 @@
    "esplora": true,
    "imbosca": true,
    "esitazione": 100,
-   "giornate_di_ordini": null
+   "giornate_di_ordini": null,
+   "rinforza": true,
+   "blocca": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -411,7 +422,8 @@
     "stazioni_e_staffette",
     "carico_animale",
     "corpo_permanente"
-   ]
+   ],
+   "costruisce": true
   },
   "campagna": {
    "condotta": "aggira",
@@ -426,7 +438,10 @@
    "imbosca": true,
    "esitazione": 100,
    "giornate_di_ordini": null,
-   "condotta_in_difesa": "difende"
+   "condotta_in_difesa": "difende",
+   "rinforza": true,
+   "presidia_la_fortezza": true,
+   "blocca": true
   },
   "battaglia": {
    "stile": "tattico",

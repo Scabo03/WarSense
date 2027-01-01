@@ -205,6 +205,12 @@ public struct StatoBattaglia: Hashable, Codable, Sendable {
     /// LA STANCHEZZA delle marce forzate con cui ciascuna parte combatte (01 §5.7; incarico 41), come la privazione.
     public var stanchezzaGiocatore: Int? = nil
     public var stanchezzaAvversario: Int? = nil
+    /// IL RIPARO dietro cui ciascuna parte combatte (incarico 42; RDA-249): di chi difende una postazione rinforzata o
+    /// una piazzaforte. Nullo, e omesso, per chi combatte allo scoperto. Non cambia durante la battaglia.
+    public var riparoGiocatore: Riparo? = nil
+    public var riparoAvversario: Riparo? = nil
+
+    public func riparo(di parte: Parte) -> Riparo? { parte == .giocatore ? riparoGiocatore : riparoAvversario }
 
     /// Le marce forzate di una parte dall'ultimo riposo; zero se combatte riposata.
     public func stanchezza(di parte: Parte) -> Int {

@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/Fortezza.swift:
+  tolto: return (fortezza.blocco ?? 0) >= soglia
+  messo: return false && (fortezza.blocco ?? 0) >= soglia
+prove: swift test --filter 'FortezzaTest'
+uscita: 1
+
+Tests/MotoreTest/FortezzaTest.swift:200: error: -[MotoreTest.FortezzaTest test_la_guarnigione_bloccata_esce_alla_soglia_dell_ufficiale_e_combatte_allo_scoperto] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)")
+
+Executed 14 tests, with 1 failure (0 unexpected) in 0.368 (0.369) seconds

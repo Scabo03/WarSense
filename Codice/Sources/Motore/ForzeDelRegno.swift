@@ -70,6 +70,12 @@ public struct BersaglioMilitare: Hashable, Codable, Sendable {
     public init(unita: IdentificatoreDati, elemento: Int) {
         self.unita = unita; self.elemento = elemento
     }
+
+    /// Il TERRITORIO su cui si ordina un'opera permanente (01 §5.14.2; incarico 42): la voce che costruisce non agisce
+    /// sulle forze, e il suo bersaglio è un territorio, detto col suo nome. La forma dell'ordine nel giornale non cambia.
+    public static func territorio(_ territorio: IdentificatoreDati) -> BersaglioMilitare {
+        BersaglioMilitare(unita: territorio, elemento: 0)
+    }
 }
 
 /// Ciò che è entrato nelle forze con la primavera (01 §4.12; incarico 31): la formazione che le
@@ -212,6 +218,13 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
     /// ha reclutato. Le reclute d'estate e d'autunno no: il regno non sa a che giornata è il fronte (RDA-162).
     public func siPuoChiamare(_ unita: IdentificatoreDati) -> Bool {
         formazioni.contains { $0.nome == unita && ($0.arrivo == nil || $0.arrivo == .primavera) && $0.fronte == nil }
+    }
+
+    /// Vero se l'unità ha di che combattere: almeno una specie coi suoi uomini arriva a uno sciame (incarico 42; RDA-256).
+    /// Chi non è armato non ne ha bisogno. Contano gli uomini, e non gli assetti scelti, che si riordinano.
+    public func haDiCheCombattere(_ unita: IdentificatoreDati, assetti: Assetti) -> Bool {
+        guard let formazione = formazione(unita), formazione.categoria.eArmata else { return true }
+        return formazione.composizione.contains { $0.atomi >= assetti.tagliaMinima(di: $0.archetipo) ?? 1 }
     }
 
     /// Il fronte su cui è l'unità con quel nome; nullo se è in patria, o se non esiste.
@@ -436,7 +449,7 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
     /// il gruppo non esiste più e il suo nome torna libero, come quello di ogni formazione che cessa (RDA-178).
     /// Senza gli assetti — i valori costruiti a mano dalle prove — il reparto entra nella formazione a sé.
     public static func coiRientrati(_ superstiti: [FormazioneDelRegno], rientrati: [RientroInPatria],
-                                    assetti: Assetti? = nil)
+                                    assetti: Assetti? = nil, perRifareUnGruppo: Int? = nil)
         -> (formazioni: [FormazioneDelRegno], rientri: [RientroNelleForze]) {
         var formazioni = superstiti
         var rientri: [RientroNelleForze] = []
@@ -458,7 +471,8 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
                     formazioni[suo].composizione = nelTotale(reparto, di: formazioni[suo].composizione, assetti: assetti)
                 }
                 rientri.append(RientroNelleForze(unita: primo.nome, composizione: insieme, accoltaDa: primo.nome, feriti: true))
-            } else if let assetti, insieme.contains(where: { !RegoleDegliAssetti(assetti).effettiva($0).isEmpty }) {
+            } else if let assetti, insieme.contains(where: { !RegoleDegliAssetti(assetti).effettiva($0).isEmpty }),
+                      candidate.isEmpty || insieme.reduce(0, { $0 + $1.atomi }) >= perRifareUnGruppo ?? 1 {
                 formazioni.append(FormazioneDelRegno(nome: primo.nome, categoria: primo.categoria, composizione: insieme))
                 rientri.append(RientroNelleForze(unita: primo.nome, composizione: insieme, accoltaDa: nil, feriti: true))
             } else {
@@ -474,7 +488,18 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
                     formazioni[indice].composizione.filter { $0.specie == reparto.specie }.reduce(0) { $0 + $1.atomi }
                 }
                 guard var scelta = candidate.first(where: { dellaSpecie($0) > 0 }) else {
-                    soli.append(reparto.con(ripartizione: nil))
+                    // CHI NESSUNO DELLA SUA SPECIE ACCOGLIE, feriti e superstiti (incarico 42; chiude S39f), va con la
+                    // formazione armata più numerosa, a parte nella sua composizione: un gruppo che non forma uno sciame,
+                    // in più da ascoltare e da comandare, non serve a niente. Solo resta soltanto se non c'è nessuno.
+                    if perRifareUnGruppo != nil,
+                       let numerosa = candidate.max(by: { a, b in
+                           let x = formazioni[a].atomiTotali, y = formazioni[b].atomiTotali
+                           return x == y ? a > b : x < y }) {
+                        if let posto = accolti.firstIndex(where: { $0.indice == numerosa }) { accolti[posto].reparti.append(reparto) }
+                        else { accolti.append((numerosa, [reparto])) }
+                    } else {
+                        soli.append(reparto.con(ripartizione: nil))
+                    }
                     continue
                 }
                 for indice in candidate where dellaSpecie(indice) > dellaSpecie(scelta) { scelta = indice }
@@ -558,7 +583,7 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
             for (indice, reparto) in formazione.composizione.enumerated() {
                 let ammesso: Bool
                 switch effetto {
-                case .reclutaReparto, .acquisisci: ammesso = false
+                case .reclutaReparto, .acquisisci, .costruisci: ammesso = false
                 case .miglioraReparto: ammesso = reparto.miglioramento == nil
                 case .mantieniMiglioramento(let miglioramento): ammesso = reparto.miglioramento == miglioramento
                 }

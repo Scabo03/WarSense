@@ -46,6 +46,16 @@ public struct VistaCampagna: Sendable {
     public func eStrettoia(_ casella: Cella) -> Bool { stato.mappa.strettoia == casella }
     public func quartierGeneraleSu(_ casella: Cella) -> Parte? { stato.mappa.quartierGeneraleSu(casella) }
 
+    /// CIÒ CHE UNA FORTEZZA DICHIARA nella sua casella (incarico 42): di chi è, se è presa e quindi fuori uso, se ha la
+    /// guarnigione, se è bloccata, e quanto è vicina la sortita. È nota alle due parti: non dipende da chi la osserva.
+    public struct FortezzaDichiarata: Hashable, Sendable {
+        public let parte: Parte
+        public let presa: Bool
+        public let guarnigione: Bool
+        public let bloccata: Bool
+        public let sortita: MotoreCampagna.ImminenzaDellaSortita?
+    }
+
     /// Ciò che una casella dichiara, in UN SOLO elenco ordinato e in un solo punto
     /// del programma (02 §3.8.1, principio 7).
     ///
@@ -87,7 +97,12 @@ public struct VistaCampagna: Sendable {
         case composizionePropria([Reparto])
         /// La stanchezza della propria formazione (01 §5.7; incarico 41): le marce forzate dall'ultimo riposo.
         case stanchezza(Int)
+        /// La postazione che l'occupante, proprio o avversario osservato, ha rinforzato (01 §5.14.1; incarico 42): chi
+        /// guarda la vede, e chi ascolta deve saperla prima di assalire.
+        case postazioneRinforzata
         case quartierGenerale(Parte)
+        /// La fortezza costruita nella casella (incarico 42).
+        case fortezza(FortezzaDichiarata)
         /// L'OCCUPAZIONE in corso del quartier generale che sta nella casella (01 §5.18.3, incarico 32):
         /// le giornate che mancano perché sia preso. Segue il quartier generale, e non compare finché
         /// nessuno lo occupa. La riceve chi lo occupa e chi ne è occupato, cioè sempre il giocatore.
@@ -120,6 +135,7 @@ public struct VistaCampagna: Sendable {
             // La stanchezza delle marce forzate, accanto al rifornimento: sono le due cose che pesano in battaglia
             // (incarico 41). Chi è riposato non la nomina (02 §8.7).
             if gruppo.turniMarciaForzata > 0 { voci.append(.stanchezza(gruppo.turniMarciaForzata)) }
+            if gruppo.rinforzatoDal != nil { voci.append(.postazioneRinforzata) }
             // La COMPOSIZIONE della propria formazione subito dopo di lei, e prima di chiunque altro stia nella
             // casella (02 §3.8.1, versione 2.18; incarico 40): detta in coda alla formazione avversaria — «tuo
             // Falco, formazione avversaria, in sosta di rifornimento, composta da 9 atomi…» — si prendeva per la
@@ -144,9 +160,19 @@ public struct VistaCampagna: Sendable {
                let rifornimento = motore.statoDiRifornimento(di: avversario, stato: stato), rifornimento.eDiPrivazione {
                 voci.append(.rifornimento(rifornimento))
             }
+            if avversario.rinforzatoDal != nil { voci.append(.postazioneRinforzata) }
         }
         if let parte = quartierGeneraleSu(casella) {
             voci.append(.quartierGenerale(parte))
+            if let occupazione = stato.occupazione(di: casella), let mancano = stato.giornateMancanti(occupazione) {
+                voci.append(.occupazione(mancano: mancano))
+            }
+        }
+        // LA FORTEZZA (01 §5.14.3, §8 bis; incarico 42), dove starebbe il quartier generale: ne è un secondo.
+        if stato.sestaEdizione, let fortezza = stato.fortezza(su: casella) {
+            voci.append(.fortezza(FortezzaDichiarata(
+                parte: fortezza.parte, presa: stato.ePresa(fortezza), guarnigione: stato.haLaGuarnigione(fortezza),
+                bloccata: fortezza.blocco != nil, sortita: motore.imminenzaDellaSortita(fortezza, stato: stato))))
             if let occupazione = stato.occupazione(di: casella), let mancano = stato.giornateMancanti(occupazione) {
                 voci.append(.occupazione(mancano: mancano))
             }
@@ -159,7 +185,7 @@ public struct VistaCampagna: Sendable {
         // Nota di zona in coda: la casella è in una zona di rifornimento, che vi sia o
         // no un occupante (una zona vuota resta una zona). È l'ultima voce, e i tagli
         // di verbosità partono da qui (02 §3.8.1).
-        if motore.inZonaDiRifornimento(casella, stato: stato) { voci.append(.zonaDiRifornimento) }
+        if motore.inZonaDiRifornimento(casella, stato: stato) || motore.inZonaDellaFortezza(casella, di: parte, stato: stato) { voci.append(.zonaDiRifornimento) }
         return voci
     }
 
@@ -485,6 +511,12 @@ public struct VistaCampagna: Sendable {
     /// dell'elenco dipendono da regole che questa unità non realizza.
     public var casellePropriFormazioni: [Cella] { stato.gruppi(di: parte).map(\.posizione).sorted() }
     public var caselleGruppiInAttesa: [Cella] { stato.gruppiInAttesa(di: parte).map(\.posizione).sorted() }
+
+    /// Il rotore delle PIAZZEFORTI (02 §7.3; incarico 42): i quartieri generali e le fortezze delle due parti, cioè ciò che
+    /// si prende e ciò che si difende, nell'ordine di lettura.
+    public var casellePiazzeforti: [Cella] {
+        (Parte.allCases.map(stato.mappa.quartierGenerale(di:)) + (stato.sestaEdizione ? stato.fortezze ?? [] : []).map(\.casella)).sorted()
+    }
 
     /// Il rotore delle FORMAZIONI AVVERSARIE NOTE (02 §7.3): le caselle in cui una
     /// formazione avversaria è osservata ORA, cioè dove la conoscenza è confermato

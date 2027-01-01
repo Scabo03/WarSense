@@ -60,6 +60,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case limiteDelCalendario, chiamataDallaPatria
         /// Incarico 40: le scorte che il regno compra a fronte aperto. Un caso AGGIUNTO.
         case scorteDallaPatria
+        /// Incarico 42: l'edizione delle regole del regno. Un caso AGGIUNTO.
+        case edizioneDelRegno
     }
 
     /// Specchio di `ComandoRegno` (incarico 30): il giornale del regno è anch'esso formato di
@@ -86,6 +88,8 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         /// Incarico 33: il riordino degli assetti. Un caso AGGIUNTO: nessun giornale scritto prima lo
         /// contiene, e la codifica degli altri non si sposta.
         case riordino, marciaForzata, riposo
+        /// Incarico 42: la postazione rinforzata. Un caso AGGIUNTO.
+        case rinforzo
     }
 
     // MARK: - I due lati della catena: dal tipo vero allo specchio e ritorno
@@ -111,6 +115,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .limiteDelCalendario: return .limiteDelCalendario
         case .chiamataDallaPatria: return .chiamataDallaPatria
         case .scorteDallaPatria: return .scorteDallaPatria
+        case .edizioneDelRegno: return .edizioneDelRegno
         }
     }
 
@@ -138,6 +143,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .limiteDelCalendario: return .limiteDelCalendario(giorno: 15)
         case .chiamataDallaPatria: return .chiamataDallaPatria(chiamata: Self.chiamataDiProva)
         case .scorteDallaPatria: return .scorteDallaPatria(giorni: 5)
+        case .edizioneDelRegno: return .edizioneDelRegno(edizione: 2)
         }
     }
 
@@ -222,6 +228,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .riordino: return .riordino
         case .marciaForzata: return .marciaForzata
         case .riposo: return .riposo
+        case .rinforzo: return .rinforzo
         }
     }
 
@@ -244,6 +251,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .riordino: return .riordino(gruppo: IdGruppo(1), ripartizioni: [[12, 8, 4], [6]])
         case .marciaForzata: return .marciaForzata(gruppo: IdGruppo(1), a: Cella(riga: 1, colonna: 1), giorni: 3)
         case .riposo: return .riposo(gruppo: IdGruppo(1))
+        case .rinforzo: return .rinforzo(gruppo: IdGruppo(1))
         }
     }
 
@@ -355,7 +363,9 @@ final class CompatibilitaGiornaleTest: XCTestCase {
                                     effetto: .mantieniMiglioramento(miglioramento: "addestramento_mirato"),
                                     pronto: .primavera, bersaglio: BersaglioMilitare(unita: "corvo", elemento: 1)),
                      LavoroOrdinato(voce: "corpo_permanente", costo: Riserve(["denaro": 100]), stazione: 2,
-                                    effetto: .acquisisci(acquisizione: "corpo_permanente"), pronto: .primavera)],
+                                    effetto: .acquisisci(acquisizione: "corpo_permanente"), pronto: .primavera),
+                     LavoroOrdinato(voce: "fortezza", costo: Riserve(["denaro": 30, "materiale": 30]), stazione: 1,
+                                    effetto: .costruisci(opera: .fortezza), pronto: .primavera, bersaglio: .territorio("guado"))],
             // Un esemplare per ciascun fatto della patria: il campione ne fissa la codifica, e la
             // prova pretende che nessun caso di `FattoDiPatria` ne resti fuori.
             registro: fattiDelCampione.enumerated().map { indice, fatto in
@@ -364,6 +374,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
             prossimoNumeroVoce: fattiDelCampione.count,
             mantenimento: mantenimentoDiProva, sciolti: [Esemplari.sciolto],
             territoriPresi: ["guado"], difficolta: "media")
+        stato.opere = [OperaCostruita(opera: .fortezza, territorio: "capitale")]
         stato.frontiDellAnno.append(FronteDellAnno(territorio: "istmo", attaccante: .avversario, giornoDiApertura: 24))
         return stato
     }()
@@ -525,9 +536,9 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         })
         XCTAssertEqual(fattiNelCampione, Set(try FattoDiPatria.casiDiRiferimento.map { try chiaveDelCaso($0) }),
                        "un fatto della patria è privo di campione")
-        XCTAssertEqual(fattiNelCampione.count, 16, "gli otto fatti della patria della seconda tappa, la notizia d'inverno (incarico 33), gli uomini rientrati (incarico 34), i cinque del mondo (incarico 38) e l'acquisizione compiuta (incarico 41)")
+        XCTAssertEqual(fattiNelCampione.count, 19, "gli otto fatti della patria della seconda tappa, la notizia d'inverno (incarico 33), gli uomini rientrati (incarico 34), i cinque del mondo (incarico 38) l'acquisizione compiuta (incarico 41) l'opera compiuta, il regno che confina e la fase che comincia (incarico 42)")
         XCTAssertEqual(Set((fondazioniDelRegno.first?.statoIniziale.lavori ?? []).map(\.effetto.gancio)),
-                       ["recluta_reparto", "migliora_reparto", "mantieni_miglioramento", "acquisisci"],
+                       ["recluta_reparto", "migliora_reparto", "mantieni_miglioramento", "acquisisci", "costruisci"],
                        "un gancio d'effetto è privo di campione")
     }
 

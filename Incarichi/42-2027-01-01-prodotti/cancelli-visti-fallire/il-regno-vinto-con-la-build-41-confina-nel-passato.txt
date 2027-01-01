@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/MotoreRegno.swift:
+  tolto: guard haIlMondo, stato.haIRegniInFila, stato.regnoAvversario?.eVinto == true
+  messo: guard haIlMondo, stato.regnoAvversario?.eVinto == true
+prove: swift test --filter 'SecondoRegnoTest|SalvataggiBuild41Test'
+uscita: 1
+
+Sources/Sessione/SessioneRegno.swift:385: error: -[SessioneTest.SalvataggiBuild41Test test_un_regno_gia_vinto_si_riapre_com_era_e_confina_col_secondo_al_prossimo_inverno] : failed: caught error: "giornaleCorrotto(riga: 7)"
+
+Executed 6 tests, with 1 failure (1 unexpected) in 0.291 (0.292) seconds

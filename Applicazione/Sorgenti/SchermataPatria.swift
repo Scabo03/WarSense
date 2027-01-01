@@ -359,6 +359,8 @@ final class SchermataPatria: UIViewController {
                 // Le acquisizioni già compiute, e quelle di una fase che non è arrivata, non si offrono: né un elenco di ciò
                 // che verrà (01 §2.6.2.2), né una voce che non si può più ordinare (02 §9.5).
                 let voci = partita.valori.voci(in: linguetta).filter { voce in
+                    // Né una leva che viene da un'acquisizione che non si ha (01 §2.7.1; incarico 42).
+                    if let chiesta = partita.valori.acquisizioneChiesta(da: voce.identificatore) { return stato.ha(chiesta) }
                     guard case .acquisisci(let quale) = voce.effetto else { return true }
                     return !stato.ha(quale) && (partita.valori.acquisizione(quale).map { $0.fase <= stato.fase } ?? false)
                 }
@@ -451,7 +453,7 @@ final class SchermataPatria: UIViewController {
             for notizia in stato.notizie {
                 let etichetta = TestoDinamico.applica(UILabel(), stile: .body)
                 // Con la notizia, chi comanda quel territorio e la fama che ha (progetto d'insieme §5.4).
-                etichetta.text = traduttore.notizia(notizia, ufficiale: partita.ufficiale(del: notizia.fronte))
+                etichetta.text = traduttore.notizia(notizia, ufficiale: partita.ufficiale(del: notizia.fronte, stato: stato))
                 etichetta.accessibilityIdentifier = "notizia." + notizia.fronte
                 pilaNotizie.addArrangedSubview(etichetta)
             }
@@ -468,7 +470,12 @@ final class SchermataPatria: UIViewController {
         for (voce, pulsante) in pulsantiVoci {
             let pronta = partita.prontoIn(voce, stato: stato)
             let testo: String
-            if voce.effetto.richiedeBersaglio {
+            if case .costruisci = voce.effetto {
+                // L'opera permanente (incarico 42): il costo non dipende dal territorio, e si dice subito.
+                testo = traduttore.etichetta(dellOpera: voce, territori: partita.bersagli(di: voce, stato: stato).count,
+                                             inTempo: pronta == .primavera, costo: partita.costo(di: voce, stato: stato) ?? .vuote,
+                                             riserve: stato.riserve, fase: stato.fase, verbosita: Impostazioni.verbosita)
+            } else if voce.effetto.richiedeBersaglio {
                 testo = traduttore.etichetta(dellaVoceConBersaglio: voce,
                                              bersagli: partita.bersagli(di: voce, stato: stato).count,
                                              pronta: pronta, verbosita: Impostazioni.verbosita)
@@ -541,7 +548,22 @@ final class SchermataPatria: UIViewController {
                      significato: conRisorse ? .risorsaInsufficiente : nil)
             return
         }
-        if await aggiorna() { portaIlFuocoInTesta() }
+        let cambiato = await aggiorna()
+        if let fase = partita.faseDaDire { return mostraIlRiquadro(dellaFase: fase) }
+        if cambiato { portaIlFuocoInTesta() }
+    }
+
+    /// IL PASSAGGIO DI FASE (01 §2.6.3.1; incarico 42; RDA-257): un riquadro che resta finché non lo si conferma; chiuso, il
+    /// fuoco va in testa alla patria e si sente la primavera.
+    private func mostraIlRiquadro(dellaFase fase: Fase) {
+        let schermata = SchermataResoconto(voci: traduttore.riquadro(dellaFase: fase), testi: testi,
+                                           chiaveTitolo: "fase.riquadro.titolo." + fase.rawValue, chiaveCongedo: "fase.riquadro.congedo")
+        schermata.modalPresentationStyle = .fullScreen
+        schermata.alTermine = { [weak self] in
+            self?.portaIlFuocoInTesta()
+            Task { await self?.partita.riquadroChiuso() }
+        }
+        present(schermata, animated: false)
     }
 
     @objc private func compraScorte() { Task { await esegui(.compraScorte) } }
@@ -565,18 +587,31 @@ final class SchermataPatria: UIViewController {
     private func scegliIlBersaglio(di voce: VoceDelRegno, da origine: UIView?) {
         guard let stato else { return }
         let bersagli = partita.bersagli(di: voce, stato: stato)
+        let costruisce: Bool
+        if case .costruisci = voce.effetto { costruisce = true } else { costruisce = false }
+        // Un'opera che non si può ordinare adesso lo dice subito, prima di far scegliere un territorio (incarico 42).
+        if costruisce, let primo = bersagli.first, let motivo = partita.motore.valida(
+            .ordina(voce: voce.identificatore, bersaglio: primo), stato: stato).motivo {
+            let perRisorse: Bool
+            if case .risorseInsufficienti = motivo { perRisorse = true } else { perRisorse = false }
+            annuncia(traduttore.motivo(motivo, fase: stato.fase).testo, significato: perRisorse ? .risorsaInsufficiente : nil)
+            return
+        }
         guard !bersagli.isEmpty else {
-            annuncia(testi.frase("patria.nessun_bersaglio").testo)
+            annuncia(testi.frase(costruisce ? "regno.voce_senza_territori" : "patria.nessun_bersaglio").testo)
             return
         }
         let voci = bersagli.map { bersaglio in
-            traduttore.etichetta(delBersaglio: bersaglio, forze: stato.forze,
-                                 costo: partita.costo(di: voce, bersaglio: bersaglio, stato: stato) ?? .vuote,
-                                 riserve: stato.riserve, fase: stato.fase)
+            if costruisce, let fronte = partita.valori.fronte(bersaglio.unita) {
+                return traduttore.etichetta(delTerritorio: fronte, fase: stato.fase)
+            }
+            return traduttore.etichetta(delBersaglio: bersaglio, forze: stato.forze,
+                                        costo: partita.costo(di: voce, bersaglio: bersaglio, stato: stato) ?? .vuote,
+                                        riserve: stato.riserve, fase: stato.fase)
         }
         let schermata = SchermataScelta(
             titolo: testi.frase("regno.voce_nome", soggetto: traduttore.voce(voce.identificatore)).testo,
-            domanda: testi.frase("patria.scegli_bersaglio").testo, voci: voci,
+            domanda: testi.frase(costruisce ? "patria.scegli_territorio" : "patria.scegli_bersaglio").testo, voci: voci,
             congedo: testi.frase("pannello.chiudi").testo)
         schermata.modalPresentationStyle = .fullScreen
         schermata.allaScelta = { [weak self] indice in

@@ -1,0 +1,2 @@
+Primo giro, sul commit f1f65ae: RIFIUTATO da ConfiniTest.
+Codice/Tests/ConfiniTest/ConfiniTest.swift:96: error: -[ConfiniTest.ConfiniTest test_00_14_1_nessuna_stringa_di_testo_utente_nel_codice] : XCTAssertFalse failed - possibile testo utente nel codice di Segnali/SignificatiRegno.swift: ,  (00 §14.1)

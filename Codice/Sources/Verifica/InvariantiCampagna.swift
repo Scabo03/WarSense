@@ -230,6 +230,9 @@ public struct SondaInvariantiCampagna: Sendable {
         /// Una PRESA non regge: una parte ha perduto tutti i propri quartieri generali e la campagna non
         /// è conclusa, oppure è conclusa per presa e chi ha perduto ne tiene ancora uno.
         case presaIncoerente(motivo: String)
+        /// Una FORTEZZA non regge (01 §5.14.3, §8 bis; incarico 42): una guarnigione in campo senza la battaglia che
+        /// combatte, o due volte nello stesso stato; un blocco senza chi blocca; una guarnigione in una fortezza presa.
+        case fortezzaIncoerente(riga: Int, colonna: Int, motivo: String)
         /// Una giornata di occupazione contata a chi non la teneva, o contata due volte: fra uno stato e
         /// il successivo il conteggio di un'occupazione sale al più delle giornate che si sono chiuse.
         case occupazioneContataTroppo(riga: Int, colonna: Int)
@@ -299,6 +302,7 @@ public struct SondaInvariantiCampagna: Sendable {
             case .battagliaNonConclusaNelLimite(let g, let l): return "battaglia_non_conclusa_nel_limite:giri=\(g):limite=\(l)"
             case .azioneAvversariaSottratta(let g): return "azione_avversaria_sottratta:gruppo=\(g)"
             case .occupazioneIncoerente(let r, let c, let m): return "occupazione_incoerente:riga=\(r):casella=\(c):motivo=\(m)"
+            case .fortezzaIncoerente(let r, let c, let m): return "fortezza_incoerente:riga=\(r):casella=\(c):motivo=\(m)"
             case .presaIncoerente(let m): return "presa_incoerente:motivo=\(m)"
             case .occupazioneContataTroppo(let r, let c): return "occupazione_contata_troppo:riga=\(r):casella=\(c)"
             }
@@ -372,6 +376,7 @@ public struct SondaInvariantiCampagna: Sendable {
         "azione_avversaria_sottratta",
         "occupazione_incoerente",
         "presa_incoerente",
+        "fortezza_incoerente",
         "occupazione_contata_troppo",
     ]
 
@@ -417,7 +422,7 @@ public struct SondaInvariantiCampagna: Sendable {
         let mio = stato.mappa.quartierGenerale(di: gruppo.parte)
         let suo = stato.mappa.quartierGenerale(di: gruppo.parte.avversaria)
         if abs(gruppo.posizione.riga - mio.riga) < abs(gruppo.posizione.riga - suo.riga) { return false }
-        if inZonaDiRifornimento(gruppo.posizione, stato) { return false }
+        if inZonaDiRifornimento(gruppo.posizione, stato) || rifornitoDallaFortezza(gruppo, stato) { return false }
         let accantoAlProprio = max(abs(gruppo.posizione.riga - mio.riga), abs(gruppo.posizione.colonna - mio.colonna)) <= 1
         let occupato = stato.gruppi.values.contains {
             $0.parte != gruppo.parte && $0.categoria.eArmata && $0.posizione == mio
@@ -568,6 +573,7 @@ public struct SondaInvariantiCampagna: Sendable {
             violazioni.append(.appostatoConAzioneNonSpesa(gruppo: gruppo.id.numero))
         }
         violazioni.append(contentsOf: controllaLaPresa(stato))
+        violazioni.append(contentsOf: controllaLeFortezze(stato))
         return violazioni
     }
 
@@ -603,7 +609,7 @@ public struct SondaInvariantiCampagna: Sendable {
             let altra: Parte = o.occupante == .giocatore ? .avversario : .giocatore
             if !quartieriGenerali(di: altra, in: stato).contains(o.casella) { viola("non_e_un_quartier_generale") }
             if presi.contains(o.casella) { viola("gia_preso") }
-            if o.giornate < 0 || o.giornate >= regole.giornatePerLaPresa { viola("conteggio") }
+            if o.giornate < 0 || o.giornate >= (stato.fortezze?.first { $0.casella == o.casella }?.giornatePerLaPresa ?? regole.giornatePerLaPresa) { viola("conteggio") }
             if !stato.gruppi.values.contains(where: {
                 $0.parte == o.occupante && $0.posizione == o.casella && $0.categoria.eArmata
             }) { viola("senza_occupante") }
@@ -634,6 +640,18 @@ public struct SondaInvariantiCampagna: Sendable {
         }
     }
 
+    /// La portata della vista da una fortezza in funzione (01 §5.14.5), riletta QUI: tutta la mappa, tranne le due righe del
+    /// nemico nei formati oltre il sei per sei.
+    private func sottoUnaFortezza(_ cella: Cella, di parte: Parte, in stato: StatoCampagna) -> Bool {
+        guard (stato.regole?.edizione ?? 1) >= 6 else { return false }
+        let inFunzione = (stato.fortezze ?? []).contains { f in
+            f.parte == parte && stato.quartieriGeneraliPresi?.contains(f.casella) != true
+                && !stato.gruppi.values.contains { $0.parte != parte && $0.categoria.eArmata && $0.posizione == f.casella }
+        }
+        let righe = stato.griglia.righe
+        return inFunzione && (righe <= 6 || (parte == .giocatore ? cella.riga >= 3 : cella.riga <= righe - 2))
+    }
+
     /// L'OCCULTAMENTO dell'imboscata (01 §5.11.1, incarico 21): su una casella con un gruppo
     /// APPOSTATO, la conoscenza dell'ALTRA parte — che questa sonda riceve dall'esterno, così da
     /// giudicarla senza rifarla col medesimo codice — non è mai «confermato», a meno che quella
@@ -652,6 +670,8 @@ public struct SondaInvariantiCampagna: Sendable {
             // Chi possiede un quartier generale sa sempre che è occupato, anche da un appostato (01
             // §5.18.3.3, incarico 32): è la sola eccezione all'occultamento.
             guard !quartierGeneraleOccupato(cella, da: gruppo.parte, in: stato) else { continue }
+            // E chi sta sotto una fortezza nemica in funzione lo vedono da lassù (01 §5.14.5.2; incarico 42).
+            guard !sottoUnaFortezza(cella, di: nemico, in: stato) else { continue }
             if case .confermato = conoscenzaDelNemico(nemico, cella) {
                 violazioni.append(.occultamentoViolato(parte: nemico.rawValue,
                                                        riga: cella.riga, colonna: cella.colonna))
@@ -759,6 +779,12 @@ public struct SondaInvariantiCampagna: Sendable {
         let giornoChiuso = eventi.contains { if case .giornataChiusa = $0 { return true } else { return false } }
 
         switch comando {
+        case .rinforzo(let id):
+            // Il rinforzo della postazione (01 §5.14.1; incarico 42): da fermi, e da oggi.
+            idAgente = id
+            if prima.gruppi[id]?.inMarcia == true {
+                violazioni.append(.gruppoInMarciaHaRicevutoOrdine(gruppo: id.numero))
+            }
         case .riposo(let id):
             // Il riposo (01 §5.6.4.4; incarico 41): da fermi, e la stanchezza passa tutta.
             idAgente = id
@@ -914,7 +940,7 @@ public struct SondaInvariantiCampagna: Sendable {
             for gruppo in dopo.gruppiOrdinati {
                 // In zona il taglio non ha effetto: un gruppo in zona non resta senza
                 // provviste dopo la chiusura (01 §5.2.2.6).
-                if inZonaDiRifornimento(gruppo.posizione, dopo), gruppo.turniSenzaProvviste > 0 {
+                if inZonaDiRifornimento(gruppo.posizione, dopo) || rifornitoDallaFortezza(gruppo, dopo), gruppo.turniSenzaProvviste > 0 {
                     violazioni.append(.zonaTagliata(gruppo: gruppo.id.numero))
                 }
                 // Il taglio dipende SOLO dalle caselle prescritte (01 §5.2.2.2): se le
@@ -931,7 +957,7 @@ public struct SondaInvariantiCampagna: Sendable {
                     let ostili = caselleOstili(a: gruppo.parte, in: dopo)
                     // Oltre la portata della catena non c'è una catena da tagliare (incarico 39): là si
                     // resta senza provviste soltanto per aver finito i viveri.
-                    let taglioLegittimo = !oltre && !inZonaDiRifornimento(gruppo.posizione, dopo)
+                    let taglioLegittimo = !oltre && !inZonaDiRifornimento(gruppo.posizione, dopo) && !rifornitoDallaFortezza(gruppo, dopo)
                         && alleSpalle.contains(where: ostili.contains)
                     let viveriFiniti = oltre && prima.gruppi[gruppo.id]?.viveri == 0
                     if !taglioLegittimo && !viveriFiniti {
@@ -1114,6 +1140,45 @@ public struct SondaInvariantiCampagna: Sendable {
         }
     }
 
+    /// Vero se il gruppo lo rifornisce la propria fortezza (01 §5.2.2.7, §8b.5; incarico 42), ricavato QUI: la fortezza non è
+    /// presa e nessun armato nemico vi è dentro; il gruppo vi sta, oppure le è accanto — diagonali comprese — e nessun
+    /// armato nemico è in una delle quattro caselle che la toccano.
+    private func rifornitoDallaFortezza(_ gruppo: Gruppo, _ stato: StatoCampagna) -> Bool {
+        guard (stato.regole?.edizione ?? 1) >= 6 else { return false }
+        return (stato.fortezze ?? []).contains { f in
+            guard f.parte == gruppo.parte, stato.quartieriGeneraliPresi?.contains(f.casella) != true else { return false }
+            let nemici = stato.gruppi.values.filter { $0.parte != gruppo.parte && $0.categoria.eArmata }.map(\.posizione)
+            guard !nemici.contains(f.casella) else { return false }
+            if gruppo.posizione == f.casella { return true }
+            return max(abs(f.riga - gruppo.posizione.riga), abs(f.colonna - gruppo.posizione.colonna)) <= 1
+                && !nemici.contains { abs($0.riga - f.riga) + abs($0.colonna - f.colonna) == 1 }
+        }
+    }
+
+    /// Le fortezze (incarico 42): la guarnigione è in campo soltanto nella battaglia in sospeso che la riguarda, ed è in un
+    /// posto solo; una fortezza presa non ne ha; il blocco che conta ha qualcuno che blocca.
+    private func controllaLeFortezze(_ stato: StatoCampagna) -> [Violazione] {
+        var violazioni: [Violazione] = []
+        for f in stato.fortezze ?? [] {
+            func viola(_ motivo: String) { violazioni.append(.fortezzaIncoerente(riga: f.riga, colonna: f.colonna, motivo: motivo)) }
+            let inCampo = stato.gruppi.values.filter { $0.dellaFortezza == f.casella }
+            if inCampo.count > 1 { viola("due_guarnigioni") }
+            if let g = inCampo.first {
+                if f.guarnigione != nil { viola("guarnigione_dentro_e_fuori") }
+                if g.parte != f.parte { viola("guarnigione_dell_altra_parte") }
+                if stato.conclusione == nil, !stato.battaglieInSospeso.contains(where: { $0.gruppoGiocatore == g.id || $0.gruppoAvversario == g.id }) {
+                    viola("guarnigione_senza_battaglia")
+                }
+            }
+            if stato.quartieriGeneraliPresi?.contains(f.casella) == true, f.guarnigione != nil { viola("guarnigione_in_una_fortezza_presa") }
+            if let blocco = f.blocco, blocco < 1 { viola("blocco") }
+        }
+        for g in stato.gruppi.values where g.dellaFortezza != nil && stato.fortezza(su: g.dellaFortezza!) == nil {
+            violazioni.append(.fortezzaIncoerente(riga: g.posizione.riga, colonna: g.posizione.colonna, motivo: "guarnigione_senza_fortezza"))
+        }
+        return violazioni
+    }
+
     /// Le caselle occupate da forze ostili a una parte (01 §5.2.2.2), ricavate QUI e non
     /// chieste al Motore: i gruppi della parte opposta, più — per il solo giocatore — le
     /// forze ferme dello scenario (incarico 18). Serve alla legittimità del taglio, che
@@ -1240,6 +1305,11 @@ public struct SondaInvariantiCampagna: Sendable {
                 }
             case .quartierGeneralePreso(let casella, let dalGiocatore):
                 if !quartieriGenerali(di: dalGiocatore ? .avversario : .giocatore, in: dopo).contains(casella) {
+                    violazioni.append(.registroRivelaIgnoto(voce: voce.numero))
+                }
+            case .fortezza(let fatto):
+                // Una fortezza è nota alle due parti (01 §5.14.3.3): il fatto riguarda una fortezza che c'è, di quella parte.
+                if !(dopo.fortezze ?? []).contains(where: { $0.casella == fatto.casella && $0.parte == fatto.parte }) {
                     violazioni.append(.registroRivelaIgnoto(voce: voce.numero))
                 }
             case .ordineAnnullato, .giornataAzzerata:
@@ -1439,12 +1509,23 @@ public struct SondaInvariantiCampagna: Sendable {
     /// sconfitto arretrato. Lo sconfitto resta nella contesa soltanto se non esiste una casella in
     /// cui ripiegare (S25a): `senzaRipiegamento` lo dice chi la cerca, prima del ritorno.
     public func controllaRitornoInCampagna(inSospeso: BattagliaInSospeso, esito: EsitoInCampagna,
-                                           dopo: StatoCampagna, senzaRipiegamento: Bool = false) -> [Violazione] {
+                                           dopo: StatoCampagna, senzaRipiegamento: Bool = false,
+                                           guarnigioni: [IdGruppo: Cella] = [:]) -> [Violazione] {
         var violazioni: [Violazione] = []
         let vincitore = esito.vincitore
         for parte in Parte.allCases {
             let id = esito.gruppo(di: parte)
             let composizione = esito.composizione(di: parte)
+            // LA GUARNIGIONE (01 §5.14.3.1; incarico 42) non resta un gruppo: se ha vinto è di nuovo nella sua fortezza, con
+            // chi le resta; se ha perduto la fortezza non ne ha più.
+            if let fortezza = guarnigioni[id] {
+                let dentro = (dopo.fortezza(su: fortezza)?.guarnigione ?? []).reduce(0) { $0 + $1.atomi }
+                let attesi = parte == vincitore ? composizione.reduce(0) { $0 + $1.atomi } : 0
+                if dopo.gruppi[id] != nil || dentro != attesi {
+                    violazioni.append(.ritornoInCampagnaScorretto(gruppo: id.numero, motivo: "guarnigione"))
+                }
+                continue
+            }
             if composizione.isEmpty {
                 if dopo.gruppi[id] != nil {
                     violazioni.append(.ritornoInCampagnaScorretto(gruppo: id.numero, motivo: "annientato_non_sparito"))

@@ -270,7 +270,10 @@ final class MondoNelBancoTest: XCTestCase {
                 if anno.regnoVinto == true {
                     XCTAssertEqual(dopo, valoriRegno.fronti.count, "presa la capitale i territori sono tutti del giocatore")
                     XCTAssertEqual(indice, anni.count - 1, "vinto il regno avversario la corsa è finita")
-                    XCTAssertEqual(anno.renditaAvversaria, 0)
+                    // Con l'inverno confina il regno che viene dopo, con la rendita dei suoi territori (incarico 42).
+                    let dopoDiLui = valoriRegno.frontiDelRegno(dopo: 1).reduce(0) { $0 + ($1.rendita?["denaro"] ?? 0) }
+                    XCTAssertEqual(anno.renditaAvversaria, dopoDiLui)
+                    XCTAssertEqual(anno.regniVintiDopo, 1)
                     regniVinti += 1
                 } else {
                     XCTAssertEqual(dopo, prima + presi - perduti, "metodico/\(seme)/\(anno.anno)")
@@ -305,7 +308,11 @@ final class MondoNelBancoTest: XCTestCase {
                       "senza difensori l'avversario marcia sul quartier generale e lo prende")
         // E lo perde senza una battaglia, dopo le giornate di viaggio dell'esercito avversario: non prima.
         let viaggio = try XCTUnwrap(valoriRegno.giornateDiViaggio)
-        XCTAssertTrue(senzaDifesa.allSatisfy { $0.campagna.battaglie.isEmpty && $0.chiusura > viaggio })
+        // Dove c'è una fortezza combatte la sua guarnigione, che da sola non basta (01 §5.14.3.1; incarico 42).
+        XCTAssertTrue(senzaDifesa.allSatisfy { $0.chiusura > viaggio })
+        for difesa in senzaDifesa where !difesa.campagna.battaglie.isEmpty {
+            XCTAssertEqual(difesa.campagna.misure[MisureDellaCampagna.fortezzaPropria], 1, "una battaglia senza difensori e senza fortezza")
+        }
         // CHI DIFENDE CON TUTTO chiama ogni formazione armata, e qualche territorio lo tiene.
         let conTutto = difese(try fronti([Forzatura(punto: .difesa, valore: "tutto")]))
         XCTAssertFalse(conTutto.isEmpty)

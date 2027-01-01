@@ -265,6 +265,13 @@ public struct Gruppo: Hashable, Codable, Sendable {
     /// quel giorno l'altra parte, che decide su ciò che vedeva all'apertura, non sa ancora che esiste. Si perde
     /// con l'apertura seguente; nullo per ogni altro gruppo, e allora omesso.
     public var distaccatoIl: Int?
+    /// DA QUANDO LA POSTAZIONE È RINFORZATA (01 §5.14.1; incarico 42; RDA-249): la giornata in cui il gruppo vi ha
+    /// lavorato. Ripara dalla giornata DOPO, e finché il gruppo non si sposta: nessun altro ne trae vantaggio (01
+    /// §5.14.1.1). Nullo per chi non l'ha fatto e prima della sesta edizione, e allora omesso.
+    public var rinforzatoDal: Int?
+    /// LA FORTEZZA DI CUI IL GRUPPO È LA GUARNIGIONE (01 §5.14.3.1; incarico 42; RDA-250), detta con la sua casella: il
+    /// gruppo esiste soltanto finché la battaglia in cui combatte non è conclusa. Nullo per ogni altro, e allora omesso.
+    public var dellaFortezza: Cella?
 
     /// La casella lasciata con l'ultima marcia compiuta, la giornata in cui la marcia si è compiuta, e la giornata
     /// dell'ultimo RIPENSAMENTO: la marcia che riportò il gruppo dove stava prima della precedente. Il ripensamento
@@ -649,6 +656,8 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
     /// Un quartier generale è CADUTO e la campagna continua, perché a chi lo possedeva ne resta un
     /// altro (01 §5.14.3.2).
     case quartierGeneralePreso(casella: Cella, dalGiocatore: Bool)
+    /// Ciò che accade a una fortezza (01 §5.14.3, §8 bis; incarico 42).
+    case fortezza(FattoDellaFortezza)
     /// I SUPERSTITI di un gruppo del giocatore, tornati da una battaglia troppo pochi per formare uno
     /// sciame, si sono DISPERSI (incarico 33): la regola della build 34, che la decisione del titolare del 5
     /// dicembre 2026 ha sostituito. Resta per le voci scritte allora, che si rileggono e si rigiocano come
@@ -699,6 +708,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         .superstitiRientrati(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), atomi: 1),
         .superstitiRientrati(gruppo: "corvo", casella: Cella(riga: 1, colonna: 1), atomi: 3),
     ] + MossaOsservata.casiDiRiferimento.map { .mossaAvversariaOsservata($0) }
+        + FattoDellaFortezza.casiDiRiferimento.filter(\.entraNelRegistro).map { .fortezza($0) }
 
     /// La chiave del testo che compone la frase della voce (00 §14.1): il fatto
     /// non conosce la frase, la nomina soltanto.
@@ -733,6 +743,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .quartierGeneraleLiberato: return "registro.quartier_generale_liberato"
         case .quartierGeneralePreso(_, let dalGiocatore):
             return dalGiocatore ? "registro.quartier_generale_preso" : "registro.quartier_generale_perduto"
+        case .fortezza(let fatto): return "registro.fortezza." + fatto.chiaveTesto
         case .superstitiDispersi: return "registro.superstiti_dispersi"
         case .superstitiRientrati: return "registro.superstiti_rientrati"
         }
@@ -764,6 +775,7 @@ public enum FattoRegistrato: Hashable, Codable, Sendable {
         case .quartierGeneraleOccupato(let casella): return casella
         case .quartierGeneraleLiberato(let casella): return casella
         case .quartierGeneralePreso(let casella, _): return casella
+        case .fortezza(let fatto): return fatto.casella
         case .superstitiDispersi(_, let casella): return casella
         case .superstitiRientrati(_, let casella, _): return casella
         case .ordineAnnullato, .giornataAzzerata, .stagioneCambiata, .tempoCambiato: return nil
@@ -831,12 +843,17 @@ public struct BattagliaInSospeso: Hashable, Codable, Sendable {
     /// quando si è riposata, al momento dell'innesco. Nulla — e omessa — per chi non ne ha fatte.
     public let stanchezzaGiocatore: Int?
     public let stanchezzaAvversario: Int?
+    /// IL RIPARO dietro cui ciascuna parte combatte (incarico 42), al momento dell'innesco. Nullo, e omesso, allo scoperto.
+    public let riparoGiocatore: Riparo?
+    public let riparoAvversario: Riparo?
 
     public init(identificatore: String, casella: Cella, gruppoGiocatore: IdGruppo,
                 gruppoAvversario: IdGruppo, primoOccupante: Parte,
                 imboscante: Parte?, giorno: Int,
                 privazioneGiocatore: Int? = nil, privazioneAvversario: Int? = nil,
-                stanchezzaGiocatore: Int? = nil, stanchezzaAvversario: Int? = nil) {
+                stanchezzaGiocatore: Int? = nil, stanchezzaAvversario: Int? = nil,
+                riparoGiocatore: Riparo? = nil, riparoAvversario: Riparo? = nil) {
+        self.riparoGiocatore = riparoGiocatore; self.riparoAvversario = riparoAvversario
         self.stanchezzaGiocatore = stanchezzaGiocatore; self.stanchezzaAvversario = stanchezzaAvversario
         self.identificatore = identificatore; self.casella = casella
         self.gruppoGiocatore = gruppoGiocatore; self.gruppoAvversario = gruppoAvversario
@@ -1362,6 +1379,8 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     public var quartaEdizione: Bool { regole?.quartaEdizione == true }
     /// Vero se la campagna è nata con le regole della quinta edizione, o successive (incarico 41).
     public var quintaEdizione: Bool { regole?.quintaEdizione == true }
+    /// Vero se la campagna è nata con le regole della sesta edizione, o successive (incarico 42).
+    public var sestaEdizione: Bool { regole?.sestaEdizione == true }
 
     /// Quanti gruppi ARMATI ha una parte sul fronte: senza, non può più combattere (RDA-164).
     public func gruppiArmati(di parte: Parte) -> Int {

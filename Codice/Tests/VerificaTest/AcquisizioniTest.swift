@@ -43,12 +43,12 @@ final class AcquisizioniTest: XCTestCase {
         let arcaiche = acquisizioni.elenco.filter { $0.fase == .arcaica }
         XCTAssertEqual(Set(arcaiche.map(\.ambito)), Set(AmbitoDiAvanzamento.allCases))
         XCTAssertEqual(arcaiche.count, AmbitoDiAvanzamento.allCases.count)
-        XCTAssertEqual(Set(acquisizioni.ordineDelGoverno), Set(arcaiche.map(\.identificatore)), "il governo le compra tutte, nel suo ordine")
+        XCTAssertEqual(Set(acquisizioni.ordineDelGoverno), Set(acquisizioni.elenco.map(\.identificatore)), "il governo le compra tutte, nel suo ordine")
     }
 
     func test_si_ordina_una_volta_vale_dalla_primavera_e_resta() throws {
         let stato = try inverno()
-        for acquisizione in try XCTUnwrap(valoriRegno.acquisizioni).elenco {
+        for acquisizione in try XCTUnwrap(valoriRegno.acquisizioni).elenco where acquisizione.fase <= stato.fase {
             let comando = ComandoRegno.ordina(voce: acquisizione.identificatore, bersaglio: nil)
             guard case .valido(let costo) = motore.valida(comando, stato: stato) else { return XCTFail(acquisizione.identificatore) }
             XCTAssertGreaterThan(costo[.denaro], 0)

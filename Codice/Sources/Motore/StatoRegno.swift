@@ -231,6 +231,11 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     /// Un'ACQUISIZIONE è compiuta (01 §2.6; incarico 41): il lavoro dell'inverno è finito, e vale da questa primavera.
     /// `dellAvversario` vero: è il regno avversario ad averla — una capacità nuova si vede, e arriva a chiunque.
     case acquisizioneCompiuta(acquisizione: IdentificatoreDati, dellAvversario: Bool)
+    /// Un'OPERA PERMANENTE è compiuta (01 §5.14.2, §5.17.1; incarico 42), e su quale territorio. Quella dell'avversario si
+    /// viene a sapere (01 §5.14.3.3): chi attacca deve poterla mettere in conto.
+    case operaCompiuta(opera: OperaPermanente, territorio: IdentificatoreDati, dellAvversario: Bool)
+    /// È cominciata una FASE STORICA nuova (01 §2.6.3; incarico 42; RDA-257): il regno ha superato il limite di quella in cui era.
+    case faseCominciata(fase: Fase)
     /// È cominciata la primavera; `eccedenzaPerduta` dice se il riporto ha tolto qualcosa (01 §5.5.1.4).
     case primaveraCominciata(eccedenzaPerduta: Bool)
     /// Il gioco ha prelevato da sé la quota annua di mantenimento delle forze (01 §4.14.1.1).
@@ -256,6 +261,8 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     case fronteApertoDallAvversario(territorio: IdentificatoreDati)
     /// La capitale del regno avversario è caduta: il regno è vinto, e i suoi territori passano al giocatore.
     case regnoAvversarioVinto
+    /// Il regno che ora confina col giocatore, vinto quello prima (incarico 42; RDA-253).
+    case regnoConfinante(regno: IdentificatoreDati)
     /// Un fronte dell'anno si è concluso, e come: è `campagnaConclusa`, che resta la voce del registro per
     /// ogni fronte. Qui, a parte, il fronte che non è diventato una campagna perché nessuno lo difendeva.
     case territorioSenzaDifesa(territorio: IdentificatoreDati)
@@ -273,6 +280,9 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
         .miglioramentoDato(Esemplari.migliorato),
         .acquisizioneCompiuta(acquisizione: "stazioni_e_staffette", dellAvversario: false),
         .acquisizioneCompiuta(acquisizione: "stazioni_e_staffette", dellAvversario: true),
+        .operaCompiuta(opera: .fortezza, territorio: "guado", dellAvversario: false),
+        .operaCompiuta(opera: .fortezza, territorio: "guado", dellAvversario: true),
+        .faseCominciata(fase: .antica),
         .primaveraCominciata(eccedenzaPerduta: false),
         .primaveraCominciata(eccedenzaPerduta: true),
         .mantenimentoPrelevato(quota: Riserve(["denaro": 30])),
@@ -293,6 +303,7 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
         .territorioPerduto(territorio: "guado"),
         .fronteApertoDallAvversario(territorio: "guado"),
         .regnoAvversarioVinto,
+        .regnoConfinante(regno: "moldar"),
         .territorioSenzaDifesa(territorio: "guado"),
     ]
 }
@@ -404,6 +415,8 @@ public struct RegnoAvversario: Hashable, Codable, Sendable {
     /// I nomi delle unità della riserva che sono partite per quel fronte: a fronte concluso sono quelle che
     /// tornano, o che restano a presidiare il territorio ripreso. Nulli quando la riserva è in patria.
     public var riservaPartita: [IdentificatoreDati]?
+    /// QUALE REGNO È (incarico 42; RDA-253): l'identificatore fra quelli di `altri_regni`; nullo per il primo, com'era.
+    public var identificatore: IdentificatoreDati?
     /// Vero da quando la capitale è caduta (progetto d'insieme §4.2): il regno non ha più governo, forze né
     /// territori. Nullo finché esiste.
     public var vinto: Bool?
@@ -411,7 +424,8 @@ public struct RegnoAvversario: Hashable, Codable, Sendable {
     public init(regno: StatoRegno, presidi: [IdentificatoreDati: IdentificatoreDati],
                 conoscenza: [IdentificatoreDati: ConoscenzaDelFronte] = [:],
                 riservaSulFronte: IdentificatoreDati? = nil, riservaPartita: [IdentificatoreDati]? = nil,
-                vinto: Bool? = nil) {
+                vinto: Bool? = nil, identificatore: IdentificatoreDati? = nil) {
+        self.identificatore = identificatore
         self.regno = regno; self.presidi = presidi; self.conoscenza = conoscenza
         self.riservaSulFronte = riservaSulFronte; self.riservaPartita = riservaPartita; self.vinto = vinto
     }
@@ -500,6 +514,25 @@ public struct StatoRegno: Hashable, Codable, Sendable {
 
     /// Vero se il regno ha quell'acquisizione.
     public func ha(_ acquisizione: IdentificatoreDati) -> Bool { acquisizioni?.contains(acquisizione) ?? false }
+
+    /// LE OPERE PERMANENTI che esistono nel mondo (01 §5.14.2; incarico 42; RDA-250), delle due parti, nell'ordine in cui
+    /// sono state compiute: ciascuna è di chi possiede il suo territorio. Nulle — e allora omesse — finché non ce ne sono.
+    public var opere: [OperaCostruita]?
+
+    /// L'EDIZIONE DELLE REGOLE DEL REGNO (incarico 42; RDA-253): la seconda ha i regni che vengono uno dopo l'altro. Nulla —
+    /// e allora omessa — nei regni nati prima, finché la ripresa non la scrive nel loro giornale (`edizioneDelRegno`).
+    public var edizione: Int?
+    public static let edizioneCorrente = 2
+    var haIRegniInFila: Bool { (edizione ?? 1) >= 2 }
+
+    /// QUANTI REGNI il giocatore ha vinto prima di quello con cui confina adesso (incarico 42; RDA-253): il mondo che
+    /// conosce sono i loro territori e i suoi. Nullo — e allora omesso — finché confina col primo.
+    public var regniVinti: Int?
+
+    /// Vero se su quel territorio c'è quell'opera.
+    public func ce(_ opera: OperaPermanente, su territorio: IdentificatoreDati) -> Bool {
+        opere?.contains(OperaCostruita(opera: opera, territorio: territorio)) ?? false
+    }
     /// I lavori ordinati in questo inverno, nell'ordine in cui sono stati ordinati.
     public var lavori: [LavoroOrdinato]
     /// Il registro della patria, in ordine di accadimento (01 §5.17).
@@ -555,7 +588,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// (incarico 38). Fino allo schema 4 lo stato portava la sola `campagna` dell'anno.
     private enum Chiavi: String, CodingKey {
         case anno, momento, fase, riserve, entrataDellAnno, forze, campagna, frontiDellAnno, territoriPresi
-        case difficolta, scorteComprate, acquisizioni, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
+        case difficolta, scorteComprate, acquisizioni, opere, regniVinti, edizione, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
     }
 
     /// La campagna dell'anno nella forma di prima, se i fronti dell'anno si possono dire così senza perdere
@@ -578,6 +611,9 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         difficolta = try c.decodeIfPresent(IdentificatoreDati.self, forKey: .difficolta)
         scorteComprate = try c.decodeIfPresent(Int.self, forKey: .scorteComprate)
         acquisizioni = try c.decodeIfPresent([IdentificatoreDati].self, forKey: .acquisizioni)
+        opere = try c.decodeIfPresent([OperaCostruita].self, forKey: .opere)
+        regniVinti = try c.decodeIfPresent(Int.self, forKey: .regniVinti)
+        edizione = try c.decodeIfPresent(Int.self, forKey: .edizione)
         lavori = try c.decode([LavoroOrdinato].self, forKey: .lavori)
         registro = try c.decode([VoceRegistroPatria].self, forKey: .registro)
         prossimoNumeroVoce = try c.decode(Int.self, forKey: .prossimoNumeroVoce)
@@ -620,6 +656,9 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         try c.encodeIfPresent(difficolta, forKey: .difficolta)
         try c.encodeIfPresent(scorteComprate, forKey: .scorteComprate)
         try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
+        try c.encodeIfPresent(opere, forKey: .opere)
+        try c.encodeIfPresent(regniVinti, forKey: .regniVinti)
+        try c.encodeIfPresent(edizione, forKey: .edizione)
         try c.encode(lavori, forKey: .lavori)
         try c.encode(registro, forKey: .registro)
         try c.encode(prossimoNumeroVoce, forKey: .prossimoNumeroVoce)
@@ -775,6 +814,10 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     case giaOrdinato
     /// L'acquisizione è già ordinata in questo inverno, o già compiuta (incarico 41): si compra una volta sola.
     case acquisizioneGiaPresa
+    /// L'opera c'è già, o vi si lavora già (incarico 42): una per territorio.
+    case operaGiaPresente
+    /// Un'opera permanente chiede tutto l'inverno (incarico 42): si ordina alla prima schermata.
+    case invernoNonBasta
     /// I fronti aperti sono già quanti il regno ne può tenere insieme (01 §5.6.9; incarico 38).
     case troppiFrontiAperti
     /// Su quel territorio si è già combattuto quest'anno: un fronte per territorio per anno.
@@ -791,6 +834,8 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     case fronteNonAperto
     /// L'unità non è in patria: è su un fronte, o è una recluta che deve ancora arrivare.
     case unitaNonInPatria
+    /// Gli uomini dell'unità non bastano a formare uno sciame: sul fronte non potrebbe combattere (incarico 42).
+    case troppoPochiPerCombattere
     /// Nessuno può essere chiamato: i valori non dichiarano le giornate di viaggio.
     case chiamataNonPrevista
     /// Il livello di difficoltà non è fra quelli dei valori.
@@ -818,6 +863,8 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         case .bersaglioNonAmmesso: return "regno.non_valido.bersaglio_non_ammesso"
         case .giaOrdinato: return "regno.non_valido.gia_ordinato"
         case .acquisizioneGiaPresa: return "regno.non_valido.acquisizione_gia_presa"
+        case .operaGiaPresente: return "regno.non_valido.opera_gia_presente"
+        case .invernoNonBasta: return "regno.non_valido.inverno_non_basta"
         case .troppiFrontiAperti: return "regno.non_valido.troppi_fronti_aperti"
         case .fronteGiaCombattuto: return "regno.non_valido.fronte_gia_combattuto"
         case .territorioProprio: return "regno.non_valido.territorio_proprio"
@@ -826,6 +873,7 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
         case .giornoArretrato: return "regno.non_valido.giorno_arretrato"
         case .fronteNonAperto: return "regno.non_valido.fronte_non_aperto"
         case .unitaNonInPatria: return "regno.non_valido.unita_non_in_patria"
+        case .troppoPochiPerCombattere: return "regno.non_valido.troppo_pochi"
         case .chiamataNonPrevista: return "regno.non_valido.chiamata_non_prevista"
         case .livelloIgnoto: return "regno.non_valido.livello_ignoto"
         case .scorteGiaComprate: return "regno.non_valido.scorte_gia_comprate"
@@ -837,9 +885,9 @@ public enum MotivoNonValidoRegno: Hashable, Sendable {
     public static let casiDiRiferimento: [MotivoNonValidoRegno] = [
         .fronteIgnoto, .fronteSenzaAvversario, .voceIgnota, .eInverno, .nonEInverno, .campagnaAperta,
         .campagnaGiaCondotta, .nessunaForza, .risorseInsufficienti([.uomini]),
-        .unitaIgnota, .bersaglioMancante, .bersaglioNonAmmesso, .giaOrdinato, .acquisizioneGiaPresa,
+        .unitaIgnota, .bersaglioMancante, .bersaglioNonAmmesso, .giaOrdinato, .acquisizioneGiaPresa, .operaGiaPresente, .invernoNonBasta,
         .troppiFrontiAperti, .fronteGiaCombattuto, .territorioProprio, .territorioNonRaggiungibile,
-        .nonRestanoGiornate, .giornoArretrato, .fronteNonAperto, .unitaNonInPatria, .chiamataNonPrevista,
+        .nonRestanoGiornate, .giornoArretrato, .fronteNonAperto, .unitaNonInPatria, .troppoPochiPerCombattere, .chiamataNonPrevista,
         .livelloIgnoto, .scorteGiaComprate, .scorteNonPreviste,
     ]
 }
@@ -895,6 +943,12 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     case scorteComprate(costo: Riserve, giorni: Int)
     /// Un'ACQUISIZIONE è compiuta con la primavera (01 §2.6; incarico 41), del regno o dell'avversario.
     case acquisizioneCompiuta(acquisizione: IdentificatoreDati, dellAvversario: Bool)
+    /// Un'opera permanente è compiuta (incarico 42): su quale territorio, e di chi.
+    case operaCompiuta(opera: OperaPermanente, territorio: IdentificatoreDati, dellAvversario: Bool)
+    /// Vinto un regno, il giocatore confina col successivo (incarico 42; RDA-253).
+    case regnoConfinante(regno: IdentificatoreDati)
+    /// Il regno entra in una fase storica nuova (01 §2.6.3; incarico 42): si dice una volta sola, con un riquadro.
+    case faseCominciata(fase: Fase)
     /// Il governo avversario ha chiamato la riserva su un fronte già aperto (progetto d'insieme §5.2): è
     /// tornata da un fronte che si è concluso, e accorre a quello. Il giocatore non lo sa: è un fatto per
     /// chi tiene i fronti, che fa arrivare la riserva su quello dopo le giornate di viaggio.

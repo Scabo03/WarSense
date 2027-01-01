@@ -127,7 +127,7 @@ final class AnnoDelRegnoTest: XCTestCase {
         // uomini, e quelle voci ci sono.
         let rientri = voci.filter { $0.contains(" è rientrato in patria con ") }.count
         // E una per ogni gruppo di feriti che guarisce (01 §15.2.5.1; incarico 41).
-        let feriti = voci.filter { $0.contains(" feriti ") || $0.contains("si ricompone con chi ne torna: ") }.count
+        let feriti = voci.filter { $0.contains(" feriti ") || $0.hasPrefix("Feriti di ") || $0.contains("si ricompone con chi ne torna: ") }.count
         XCTAssertEqual(voci.count, 8 + rientri + feriti, "\(voci)")
         XCTAssertTrue(voci[2].hasPrefix("Il territorio del guado "), "\(voci)")
         dichiarazione.chiudiTuttoPerProva()

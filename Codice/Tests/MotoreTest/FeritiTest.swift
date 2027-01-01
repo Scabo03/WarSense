@@ -105,6 +105,27 @@ final class FeritiTest: XCTestCase {
         XCTAssertTrue(formazioni[1].inPatria)
     }
 
+    /// S39f (incarico 42): meno di quanti ne dà la leva più piccola non rifanno un gruppo; li accoglie chi ha la loro specie,
+    /// o la formazione più numerosa. Restano a sé soltanto quando non c'è nessun altro.
+    func test_S39f_pochi_feriti_non_rifanno_un_gruppo() {
+        let falco = FormazioneDelRegno(nome: "falco", categoria: .armato, composizione: [reparto("fanteria_pesante", 9)])
+        let orso = FormazioneDelRegno(nome: "orso", categoria: .armato, composizione: [reparto("cavalleria_manovrata", 12)])
+        func rientrano(_ superstiti: [FormazioneDelRegno], _ atomi: Int) -> (formazioni: [FormazioneDelRegno], rientri: [RientroNelleForze]) {
+            ForzeDelRegno.coiRientrati(superstiti, rientrati: [RientroInPatria(
+                parte: .giocatore, nome: "lupo", categoria: .armato, composizione: [reparto("fanteria_leggera", atomi)], feriti: true)],
+                assetti: valori.assetti, perRifareUnGruppo: 6)
+        }
+        for atomi in [1, 5] {
+            let (formazioni, rientri) = rientrano([falco, orso], atomi)
+            XCTAssertEqual(formazioni.map(\.nome), ["falco", "orso"])
+            XCTAssertEqual(formazioni[1].composizione, [reparto("cavalleria_manovrata", 12), reparto("fanteria_leggera", atomi)])
+            XCTAssertEqual(rientri.map(\.accoltaDa), ["orso"])
+            XCTAssertEqual(rientri.map(\.feriti), [true])
+        }
+        XCTAssertEqual(rientrano([falco, orso], 6).formazioni.map(\.nome), ["falco", "orso", "lupo"], "sei bastano")
+        XCTAssertEqual(rientrano([], 3).formazioni.map(\.nome), ["lupo"], "se non c'è nessuno si rifà con chi c'è")
+    }
+
     func test_una_quota_fuori_misura_e_rifiutata() throws {
         for quota in ["-0.1", "1"] {
             let copia = FileManager.default.temporaryDirectory.appendingPathComponent("feriti-\(UUID().uuidString)")

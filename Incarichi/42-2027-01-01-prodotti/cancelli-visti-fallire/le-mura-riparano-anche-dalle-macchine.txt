@@ -1,0 +1,10 @@
+mutazione in Codice/Sources/Motore/MotoreBattaglia.swift:
+  tolto: !(riparo == .mura && a.batteLeMura == true)
+  messo: true
+prove: swift test --filter 'PostazioneRinforzataTest'
+uscita: 1
+
+Tests/MotoreTest/PostazioneRinforzataTest.swift:153: error: -[MotoreTest.PostazioneRinforzataTest test_la_battaglia_nasce_col_riparo_di_chi_difende_e_lo_porta_fino_al_danno] : XCTAssertEqual failed: ("47") is not equal to ("73")
+Tests/MotoreTest/PostazioneRinforzataTest.swift:153: error: -[MotoreTest.PostazioneRinforzataTest test_la_battaglia_nasce_col_riparo_di_chi_difende_e_lo_porta_fino_al_danno] : XCTAssertEqual failed: ("68") is not equal to ("105")
+
+Executed 6 tests, with 2 failures (0 unexpected) in 0.238 (0.240) seconds

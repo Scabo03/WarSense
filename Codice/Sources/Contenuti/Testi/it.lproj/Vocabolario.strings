@@ -44,6 +44,8 @@
 /* La stanchezza delle marce forzate (01 §5.6.4, §5.7; incarico 41): dopo una, e dopo due. */
 "stanchezza.lieve" = "stanchezza lieve";
 "stanchezza.grave" = "stanchezza grave";
+/* La postazione che un gruppo ha rinforzato (01 §5.14.1; incarico 42). */
+"postazione.rinforzata" = "postazione rinforzata";
 "rifornimento.senza_provviste_primo" = "senza provviste, primo giorno";
 "rifornimento.senza_provviste_secondo" = "senza provviste, secondo giorno";
 /* Oltre la portata dei rifornimenti (incarico 39): i viveri che restano hanno il plurale sui giorni, e stanno
@@ -72,6 +74,7 @@
 "comando.non_valido.battaglia_conclusa" = "battaglia conclusa";
 "caratteristica.campo_aperto" = "campo aperto";
 "caratteristica.terreno_rotto" = "terreno rotto";
+"caratteristica.guado" = "guado";
 
 /* Lettere dei reparti (01 §9.4.3, 02 §4.4.5): assegnate per ordine di piazzamento, mai riusate. */
 "lettera.1" = "A";
@@ -163,6 +166,7 @@
 "comando.non_valido.nulla_da_forzare" = "vi arriva già oggi";
 "comando.non_valido.troppo_stanco" = "troppo stanco per forzare: deve riposare";
 "comando.non_valido.non_e_stanco" = "non è stanco";
+"comando.non_valido.gia_rinforzata" = "la postazione è già rinforzata";
 "comando.non_valido.gruppo_non_in_agguato" = "il gruppo non è in agguato";
 "categoria.gruppo_armato" = "gruppo armato";
 "categoria.ricognizione" = "formazione di ricognizione";
@@ -225,6 +229,7 @@
 /* I generi dei nomi dei gruppi (01 §5.6.0.4): il genere del nome. */
 "genere.gruppo.nome.corvo" = "maschile";
 "genere.gruppo.nome.lupo" = "maschile";
+"genere.gruppo.nome.guarnigione" = "femminile";
 "genere.gruppo.nome.falco" = "maschile";
 "genere.gruppo.nome.orso" = "maschile";
 "genere.gruppo.nome.cervo" = "maschile";
@@ -254,6 +259,7 @@
    prende il nome della moneta della fase storica (01 §5.5.1.3, 02 §4.4.1.4): nella frase sta sempre
    nella stessa posizione, e a cambiare con la fase è questa sola voce. */
 "risorsa.denaro.arcaica" = "monete di bronzo";
+"risorsa.denaro.antica" = "monete di elettro";
 "risorsa.uomini" = "uomini";
 "risorsa.metalli" = "metalli";
 "risorsa.materiale" = "materiale da costruzione";
@@ -272,6 +278,8 @@
 "regno.non_valido.bersaglio_mancante" = "va scelto il reparto";
 "regno.non_valido.bersaglio_non_ammesso" = "il reparto non può ricevere questo lavoro";
 "regno.non_valido.acquisizione_gia_presa" = "acquisizione già ordinata: si compra una volta sola";
+"regno.non_valido.opera_gia_presente" = "in quel territorio c'è già una fortezza, o vi si lavora";
+"regno.non_valido.inverno_non_basta" = "una fortezza chiede tutto l'inverno, e si ordina nella prima schermata";
 "regno.non_valido.gia_ordinato" = "per questo reparto c'è già un lavoro ordinato in questo inverno";
 /* I motivi del mondo (progetto d'insieme §4.3.1, §5.2, §5.5; incarico 38). */
 "regno.non_valido.troppi_fronti_aperti" = "hai già aperti tutti i fronti che puoi tenere insieme";
@@ -282,6 +290,7 @@
 "regno.non_valido.giorno_arretrato" = "il fronte non si apre a una giornata già passata";
 "regno.non_valido.fronte_non_aperto" = "su quel territorio non c'è un fronte aperto";
 "regno.non_valido.unita_non_in_patria" = "la formazione non è in patria";
+"regno.non_valido.troppo_pochi" = "i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere";
 "regno.non_valido.chiamata_non_prevista" = "non si possono chiamare formazioni dalla patria";
 "regno.non_valido.livello_ignoto" = "livello di difficoltà non disponibile";
 "regno.non_valido.scorte_gia_comprate" = "scorte già comprate quante volte si può in un anno";
@@ -299,6 +308,21 @@
 "regno.voce.stazioni_e_staffette" = "Rete di stazioni e staffette";
 "regno.voce.carico_animale" = "Carico animale migliorato";
 "regno.voce.corpo_permanente" = "Corpo permanente";
+/* La fase antica (01 §2.8.2.1; incarico 42): le sue acquisizioni e le leve che danno, i nomi delle fasi e degli ambiti. */
+"regno.voce.fionda_di_piombo" = "Fionda con proiettile di piombo";
+"regno.voce.macchina_da_tiro" = "Macchina da tiro";
+"regno.voce.segnali_codificati" = "Segnali codificati";
+"regno.voce.macinatura_in_marcia" = "Macinatura in marcia";
+"regno.voce.moneta_coniata" = "Moneta coniata";
+"regno.voce.leva_tiratori" = "Leva di tiratori";
+"regno.voce.leva_macchina_tiro" = "Leva di macchine da tiro";
+"fase.arcaica" = "arcaica";
+"fase.antica" = "antica";
+"ambito.armi_e_protezioni" = "armi e protezioni";
+"ambito.montature_e_macchine" = "montature e macchine";
+"ambito.comando_e_trasmissione" = "comando e trasmissione";
+"ambito.logistica_e_vie" = "logistica e vie";
+"ambito.economia_militare" = "economia militare";
 "risorsa.nelle_leve.denaro" = "monete";
 "risorsa.nelle_leve.uomini" = "uomini";
 "risorsa.nelle_leve.metalli" = "metalli";
@@ -309,11 +333,20 @@
 "regno.voce.leva_cavalleria_manovrata" = "Leva di cavalleria manovrata";
 "regno.voce.addestramento_mirato" = "Addestramento mirato";
 "regno.voce.mantenimento_addestramento" = "Mantenimento dell'addestramento mirato";
+"regno.voce.fortezza" = "Fortezza";
+"genere.regno.voce.fortezza" = "femminile";
 "genere.regno.voce.ferro_ordinario" = "maschile";
 "genere.regno.voce.cavalleria_montata" = "femminile";
 "genere.regno.voce.stazioni_e_staffette" = "femminile";
 "genere.regno.voce.carico_animale" = "maschile";
 "genere.regno.voce.corpo_permanente" = "maschile";
+"genere.regno.voce.fionda_di_piombo" = "femminile";
+"genere.regno.voce.macchina_da_tiro" = "femminile";
+"genere.regno.voce.segnali_codificati" = "maschile_plurale";
+"genere.regno.voce.macinatura_in_marcia" = "femminile";
+"genere.regno.voce.moneta_coniata" = "femminile";
+"genere.regno.voce.leva_tiratori" = "femminile";
+"genere.regno.voce.leva_macchina_tiro" = "femminile";
 "genere.regno.voce.leva_fanteria_leggera" = "femminile";
 "genere.regno.voce.leva_fanteria_pesante" = "femminile";
 "genere.regno.voce.leva_cavalleria_manovrata" = "femminile";
@@ -327,6 +360,23 @@
 "ufficiale.nome.odran" = "Odran";
 "ufficiale.nome.sevra" = "Sevra";
 "ufficiale.nome.karsa" = "Karsa";
+"ufficiale.nome.dorva" = "Dorva";
+"ufficiale.nome.maruk" = "Maruk";
+"ufficiale.nome.ilven" = "Ilven";
+"ufficiale.nome.rasko" = "Rasko";
+"ufficiale.nome.ystra" = "Ystra";
+"ufficiale.nome.brannek" = "Brannek";
 "ufficiale.fama.prudente" = "prudente";
 "ufficiale.fama.intraprendente" = "intraprendente";
 "ufficiale.fama.irruente" = "irruente";
+
+/* Le opere permanenti (01 §5.14.2; incarico 42). */
+"opera.fortezza" = "fortezza";
+"casella.fortezza_tua" = "tua fortezza";
+"casella.fortezza_avversaria" = "fortezza avversaria";
+"casella.fortezza_con_guarnigione" = "con la guarnigione";
+"casella.fortezza_senza_guarnigione" = "senza guarnigione";
+"casella.fortezza_bloccata" = "bloccata";
+"casella.fortezza_presa" = "presa, fuori uso";
+"comando.non_valido.fortezza_chiusa" = "nella fortezza avversaria si entra soltanto marciando con un gruppo armato";
+"gruppo.nome.guarnigione" = "Guarnigione";

@@ -68,6 +68,7 @@ struct CampagnaASciami: Sendable {
         case .marciaForzata(_, let a, let giorni):
             return ["forzata", chi, String(a.riga) + virgola + String(a.colonna), String(giorni)].joined(separator: ":")
         case .riposo: return ["riposo", chi].joined(separator: ":")
+        case .rinforzo: return ["rinforzo", chi].joined(separator: ":")
         }
     }
 
@@ -200,6 +201,9 @@ struct CampagnaASciami: Sendable {
             if conTraccia {
                 traccia.append((["apertura", scenario.mappa] + stato.gruppiOrdinati.map(CampagnaASciami.descritto)).joined(separator: "|"))
             }
+            for fortezza in stato.fortezze ?? [] {
+                conta(fortezza.parte == .giocatore ? MisureDellaCampagna.fortezzaPropria : MisureDellaCampagna.fortezzaAvversaria)
+            }
             // In un fronte che apre l'avversario il quartier generale del giocatore comincia vuoto: non è
             // un'apertura scoperta, è la regola (progetto d'insieme §4.4.2).
             if stato.occupante(di: suo, parte: .avversario)?.categoria.eArmata != true, stato.attaccante == .giocatore {
@@ -294,6 +298,12 @@ struct CampagnaASciami: Sendable {
                                                   : MisureDellaCampagna.occupazioniDelProprioQuartierGenerale)
                 case .occupazioneInterrotta(_, let occupante):
                     if occupante == .avversario { conta(MisureDellaCampagna.occupazioniRespinte) }
+                case .fortezza(let fatto):
+                    switch fatto.che {
+                    case .presa: conta(fatto.parte == .avversario ? MisureDellaCampagna.fortezzaPresa : MisureDellaCampagna.fortezzaPerduta)
+                    case .sortita: conta(MisureDellaCampagna.sortiteDellaGuarnigione)
+                    case .occupata, .tenuta, .liberata, .bloccata, .sortitaImminente: break
+                    }
                 case .superstitiRientrati(_, _, let parte, _, let atomi):
                     if parte == .giocatore {
                         conta(MisureDellaCampagna.gruppiRientrati)
@@ -617,7 +627,7 @@ struct CampagnaASciami: Sendable {
         guard gruppo.categoria.eArmata, profilo.campagna.condotta != .specchio else { return primo([]) }
 
         let c = profilo.campagna
-        let mio = stato.mappa.quartierGenerale(di: .giocatore), suo = stato.mappa.quartierGenerale(di: .avversario)
+        let mio = stato.mappa.quartierGenerale(di: .giocatore), suo = Self.meta(stato)
         let armate = stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata }
         let giorno = stato.giorno
 
@@ -645,6 +655,7 @@ struct CampagnaASciami: Sendable {
         func resta() -> Scelta {
             // Chi è stanco e non ha nessuno accanto riposa, se sa forzare la marcia (incarico 41).
             primo([forza != .mai && gruppo.turniMarciaForzata > 0 && !armataAccanto ? .riposo(gruppo: gruppo.id) : nil,
+                   c.rinforza == true ? .rinforzo(gruppo: gruppo.id) : nil, // vale una volta, e poi non è più valido
                    c.imbosca && armataAccanto ? .imboscata(gruppo: gruppo.id) : nil])
         }
 
@@ -724,6 +735,14 @@ struct CampagnaASciami: Sendable {
 
         switch c.condotta {
         case .difende:
+            // Con una fortezza propria (incarico 42) vi sta dentro il gruppo più numeroso che non è di guardia, se il profilo
+            // la presidia: chi è già più vicino alla meta non gli cede il posto.
+            if c.presidiaLaFortezza == true, let fortezza = stato.fortezzeInFunzione(di: .giocatore).first,
+               let chi = armate.filter({ !guardie.contains($0.id) })
+                .max(by: { (Self.atomi($0.composizione), -$0.id.numero) < (Self.atomi($1.composizione), -$1.id.numero) }), chi.id == gruppo.id {
+                if gruppo.posizione == fortezza.casella { return resta() }
+                if let scelta = marcia(verso: fortezza.casella) { return scelta }
+            }
             // Attorno al proprio quartier generale: chi è lontano rientra, chi è accanto aspetta.
             if stato.griglia.distanza(gruppo.posizione, mio) > 1, let scelta = marcia(verso: mio, metaVietata: true) {
                 return scelta
@@ -735,6 +754,9 @@ struct CampagnaASciami: Sendable {
             if gruppo.posizione == suo { return resta() }
             let accanto = stato.griglia.distanza(gruppo.posizione, suo) == 1
             if accanto, !c.entra { return resta() }
+            // IL BLOCCO (01 §8b.5; incarico 42): accanto alla fortezza che ha ancora la guarnigione si aspetta la sortita.
+            if accanto, c.blocca == true, let fortezza = stato.fortezza(su: suo), stato.haLaGuarnigione(fortezza),
+               motore.sogliaDellaSortita(fortezza, stato: stato) != nil { return resta() }
             if sorte.accade(c.esitazione, .esitazione, anno, giorno, gruppo.id.numero) { return resta() }
             // Ciò attorno a cui gira: chi aggira, ogni formazione che vede; chi evita, le sole armate; chi
             // marcia dritto e non evita entra dove vuole, e combatte chi trova.
@@ -754,6 +776,13 @@ struct CampagnaASciami: Sendable {
         }
     }
 
+    /// CIÒ CHE RESTA DA PRENDERE, nell'ordine in cui lo si incontra: la fortezza avversaria, finché non è presa, e poi il
+    /// quartier generale (01 §5.14.3.2; incarico 42).
+    static func meta(_ stato: StatoCampagna) -> Cella {
+        (stato.sestaEdizione ? stato.fortezze ?? [] : []).first { $0.parte == .avversario && !stato.ePresa($0) }?.casella
+            ?? stato.mappa.quartierGenerale(di: .avversario)
+    }
+
     /// LE GUARDIE: i gruppi armati che il profilo tiene sul proprio quartier generale — i più piccoli, a parità
     /// quelli di identificatore minore. Chi difende ne tiene almeno una; gli altri ne tengono quante il
     /// profilo dice, purché resti almeno un gruppo armato per andare avanti.
@@ -771,7 +800,7 @@ struct CampagnaASciami: Sendable {
     /// persona quando il gioco le dice che la casella è occupata da un suo gruppo. Nullo se non intralcia.
     func faStrada(_ gruppo: Gruppo, stato: StatoCampagna, vista: VistaCampagna, profilo: Profilo) -> Scelta? {
         guard profilo.campagna.condotta != .difende else { return nil }
-        let suo = stato.mappa.quartierGenerale(di: .avversario)
+        let suo = Self.meta(stato)
         let guardie = leGuardie(stato, profilo)
         for armata in stato.gruppi(di: .giocatore)
         where armata.categoria.eArmata && !armata.inMarcia && armata.posizione != suo && armata.id != gruppo.id
@@ -895,17 +924,19 @@ struct CampagnaASciami: Sendable {
         if let regole = stato.regole {
             func mancano(_ casella: Cella, _ occupante: Parte) -> Int? {
                 guard stato.quartierGeneraleOccupato(su: casella, da: occupante) else { return nil }
-                guard let occupazione = stato.occupazione(di: casella) else { return regole.giornatePerLaPresa + 1 }
-                return regole.giornatePerLaPresa - occupazione.giornate
+                let servono = stato.giornatePerLaPresa(di: casella) ?? regole.giornatePerLaPresa
+                guard let occupazione = stato.occupazione(di: casella) else { return servono + 1 }
+                return servono - occupazione.giornate
             }
             presa = VistaAvversario.Presa(
                 mancanoAlGiocatore: mancano(stato.mappa.quartierGenerale(di: .giocatore), .avversario),
-                mancanoAllAvversario: mancano(stato.mappa.quartierGenerale(di: .avversario), .giocatore),
+                mancanoAllAvversario: mancano(Self.meta(stato), .giocatore),
                 armateNote: note.filter { stato.occupante(di: $0, parte: .avversario)?.categoria.eArmata == true })
         }
         return VistaAvversario(mappa: Self.scambiata(stato.mappa), marcia: motore.marcia(per: stato),
                                condotta: valoriCampagna.condotta, gruppiPropri: propri, volumi: volumi,
-                               formazioniGiocatoreNote: note, presa: presa, stratega: stratega)
+                               formazioniGiocatoreNote: note, presa: presa, stratega: stratega,
+                               fortezze: motore.fortezzeNote(stato, a: .giocatore))
     }
 
     // MARK: - La battaglia

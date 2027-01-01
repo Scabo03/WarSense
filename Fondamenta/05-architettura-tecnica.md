@@ -1,6 +1,8 @@
 # Documento di architettura tecnica
 
-Documento 05 di 05 — versione 1.17
+Documento 05 di 05 — versione 1.18
+
+Novità della versione 1.18 (2027-01-01, incarico 42). La sesta edizione delle regole di campagna (nuovo 3.3.8) e l'edizione delle regole del REGNO, che il giornale porta (nuovo 6.3.1).
 
 Novità della versione 1.17 (2026-12-31, incarico 41). La quinta edizione delle regole di campagna e il primo caso estratto fuori dallo scontro a campioni (nuovo punto 3.3.6); le acquisizioni nel regno (nuovo punto 3.3.7); la coda degli annunci misura la durata di ogni pronuncia e ridice quella caduta (11.6).
 
@@ -162,6 +164,8 @@ Novità della versione 1.1, in conseguenza del limite dei bersagli simultanei di
 
 3.3.7 Le acquisizioni (versione 1.17; 01 §2.8.2.3; RDA-245). `StatoRegno.acquisizioni` è l'elenco di ciò che un regno ha; l'effetto non si scrive nello stato, si chiede ai valori passando quell'elenco (`ValoriRegno.quotaDelCosto`, `mantenimento(con:)`, `giornateDiViaggio(con:)`, `viveriInPiu(con:)`). Sul fronte arrivano dal ponte: le giornate della chiamata e i viveri in più di ciascuna parte.
 
+3.3.8 La sesta edizione e le opere (versione 1.18). L'opera è dello stato del regno, per territorio, e passa al fronte quando nasce. La guarnigione è uno stato dell'opera: diventa un gruppo soltanto per la battaglia che combatte, e torna stato quando la battaglia è finita. Il banco ha due sonde in più, `fortezza_incoerente` e `opera_fuori_regola`.
+
 3.4 Comandi di battaglia: seleziona elemento del deck; deseleziona; piazza sull'esagono; muovi di una o due celle; ordina tiro sul bersaglio; ordina ingaggio in mischia; designa bersaglio e conferma (02 §9.2.1); dichiara resa (01 §10.1); ritira unità (durante la ritirata combattuta, 01 §10.4); termina il turno. L'annullamento e l'azzeramento **non** sono comandi: sono operazioni del giornale (A §6.4, RDA-05).
 
 3.4.1 Il passo che spende tutto il turno (versione 1.10; 01 §9.5.0.4). Non è un comando nuovo: è il comando di spostamento di una cella, che la validazione ammette anche quando il suo costo eccede il volume disponibile, purché nel turno non sia stato speso nulla. I costi dichiarati (`CostiDichiarati`) portano allora tutto il volume del turno, residuo zero e l'indicazione che il passo spende il turno intero, da cui la Presentazione ricava l'annuncio (A §3.2): un solo percorso di codice produce il controllo e l'annuncio. Il giornale non cambia forma.
@@ -223,6 +227,8 @@ Novità della versione 1.1, in conseguenza del limite dei bersagli simultanei di
 6.2 Istantanee. Ogni duecento voci di giornale — numero di struttura fissato nella Sessione, non valore di gioco — e a ogni confine significativo (apertura giornata, inizio turno di battaglia, apertura e chiusura di battaglia, stazione invernale, passaggio in secondo piano dell'applicazione) la Sessione scrive un'istantanea completa dello stato con l'indice del giornale a cui corrisponde. Le istantanee servono soltanto alla velocità: la verità è il giornale.
 
 6.3 Ripresa. All'avvio si carica l'ultima istantanea valida e si riapplicano i comandi successivi del giornale. La ripresa restituisce esattamente il punto di interruzione, compresi lo schieramento in corso, il budget speso e l'elemento selezionato (01 §6.6), perché anche questi vivono nello stato (A §2.7). Durante la riapplicazione gli eventi prodotti da `applica` non raggiungono Segnali: nessun annuncio, suono o vibrazione ripete fatti già accaduti; vale lo stesso per l'annullamento e per la rigiocatura (A §1.7).
+
+6.3.1 L'edizione delle regole del regno (versione 1.18; RDA-253). Un regno si riapre rigiocando il giornale, e una regola nuova non deve cambiare gli inverni già giocati. Lo stato del regno porta la propria edizione; un regno nato prima riceve, avanti al primo comando nuovo, la riga `edizioneDelRegno`, e da lì valgono le regole nuove.
 
 6.4 Annullamento e azzeramento. L'annullamento dell'ultima operazione ritira l'ultimo comando del giocatore dal giornale e ricostruisce lo stato dall'istantanea precedente riapplicando il resto. L'azzeramento ritira tutti i comandi del giocatore fino al marcatore competente del contesto: in battaglia, i piazzamenti e i movimenti dal marcatore di inizio turno (01 §8.10); nelle schermate di spesa, le spese dal punto di conferma di apertura; sulla mappa di campagna, gli ordini della giornata dal marcatore di apertura giornata, finché l'avversario non ha agito (00 §13.8 vale su ogni budget che si consuma). Il ritiro è una riscrittura atomica del giornale, con la stessa disciplina delle istantanee (A §6.8). Annullamento e azzeramento sono operazioni del giornale e non comandi, così che il giornale contenga soltanto le scelte effettive: la rigiocatura e la partita fra dispositivi vedono le mosse, non i ripensamenti (RDA-05). Entrambe le operazioni producono un annuncio dedicato di conferma, senza spostare il fuoco.
 

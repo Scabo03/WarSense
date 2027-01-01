@@ -1,23 +1,25 @@
-Questa build completa ciò che logora un esercito e apre il primo pezzo del progresso del regno.
+Questa build porta gli assedi, un secondo regno e un'epoca nuova.
 
-GLI ANNUNCI CHE NON SI SENTIVANO. A volte la chiusura di una giornata non si sentiva, o arrivava molto dopo: VoiceOver lasciava cadere un annuncio che partiva mentre cominciava a leggere una casella, oppure il gioco restava ad aspettare la fine di uno che avevi lasciato a metà. Ora li ridice, e non aspetta più.
+LA FORTEZZA. D'inverno, nella prima schermata, puoi costruire una fortezza su un territorio che hai preso. Su quella mappa, verso il centro, avrai un secondo quartier generale, con sei uomini di guarnigione: chi ti attacca deve prenderli tutti e due. Chi chiami dalla patria arriva lì. La costruisce anche l'avversario, nell'interno e nella capitale: entrando sul fronte lo senti.
 
-DUE REPARTI UGUALI si sentono come uno, col totale: dodici atomi di fanteria leggera, non due volte sei.
+L'ASSEDIO. Una fortezza avversaria si può assaltare: dentro le mura chi difende subisce meno danno. Oppure si blocca, fermando un gruppo nella casella accanto: dopo qualche giornata chi è dentro si stanca, e poi esce a combattere fuori dalle mura. La casella dice se la sortita è lontana, vicina o imminente. Presa, la fortezza non serve più a nessuno fino all'inverno. Il rotore dei quartieri generali ora porta anche alle fortezze.
 
-IL METEO. Lo stato della mappa dice se domani può piovere, con possibilità bassa o alta, e se oggi piove. Chi si mette in marcia mentre piove, fuori dalle strade battute, impiega un giorno in più. Non piove mai senza preavviso, e in battaglia il tempo non conta.
+RINFORZA LA POSTAZIONE. È una voce nuova nel pannello di un gruppo armato: dal giorno dopo, e finché non lo sposti, chi lo attacca lì gli fa meno danno.
 
-LA MARCIA FORZATA. Nel pannello di un gruppo c'è una voce nuova: arriva oggi dove servirebbero più giorni. Il gruppo si stanca, e chi è stanco combatte peggio: poco la prima volta, molto la seconda. Poi deve riposare: una giornata fermo, con la voce Riposa, e la stanchezza passa. Anche l'avversario lo fa, quando deve soccorrere il suo quartier generale.
+IL CAMPO DI BATTAGLIA viene dalla casella in cui combatti. Nel bosco e nell'acqua muoversi costa di più, e all'apertura della battaglia lo senti.
 
-L'AGGUATO. Chi si mette in agguato non è più visto dal giorno dopo, finché rinnovi l'ordine; la casella dice ancora in agguato. Vale anche per l'avversario: quando una sua formazione che vedevi si nasconde, lo senti, e resta nascosta finché si ricorda che le stavi accanto. L'avversario non sa più che cosa hai ordinato nella giornata in corso.
+IL SECONDO REGNO. Presa la capitale, con l'inverno confini col regno di Moldar: cinque territori nuovi, altri ufficiali, e un governo che attacca anche i territori che avevi preso al primo.
 
-I FERITI. Un quinto degli uomini perduti in battaglia guarisce e torna in patria quando il fronte finisce, per te e per l'avversario. Un gruppo distrutto può ricomporsi col suo nome, più piccolo.
+LA FASE ANTICA. Quando hai tutte e cinque le acquisizioni del regno comincia un'epoca nuova, e un riquadro te lo dice. Ci sono cinque acquisizioni in più; due ti danno reparti che non c'erano, i tiratori e le macchine da tiro.
 
-LE ACQUISIZIONI. D'inverno, fra i lavori brevi, ci sono cinque voci nuove: ferro, cavalleria montata, stazioni e staffette, carico animale, corpo permanente. Ciascuna si compra una volta e vale per sempre, dalla primavera: costi più bassi, rinforzi che arrivano prima, più viveri. La patria elenca quelle che hai. Anche il regno avversario ne compra, e in primavera senti quale.
+I GRUPPI TROPPO PICCOLI. Meno di sei feriti entrano in un'altra formazione, se ne torna una. E un gruppo che non basta a formare uno sciame non si può più mandare al fronte: prima perdeva la battaglia al primo turno.
 
-LA DIFFICOLTÀ DIFFICILE è più difficile: il regno avversario riceve una parte più grande della sua rendita.
+CHI TI ATTACCA E NON COMBATTE. Se un esercito avversario resta venticinque giornate su un tuo territorio senza una battaglia, il suo governo lo richiama, e il territorio resta tuo.
 
-LE PARTITE SALVATE si riaprono. Un fronte già aperto prosegue con le regole con cui è nato: niente pioggia, niente feriti, niente marcia forzata, agguato com'era. I fronti che apri da adesso hanno le regole nuove, e le acquisizioni ci sono dal prossimo inverno.
+LE CAMPAGNE. I territori stanno sotto il nome del loro regno.
 
-LIMITI NOTI. Un gruppo che si ricompone può essere piccolissimo, anche di un uomo solo, e va comandato come gli altri. Le acquisizioni sono quelle della prima epoca: il passaggio all'epoca seguente non c'è ancora. Le macchine non ci sono ancora. Fuori dall'inverno si comprano soltanto le scorte.
+LE PARTITE SALVATE si riaprono. Un fronte già aperto prosegue con le regole con cui è nato. Se avevi già vinto il primo regno, Moldar arriva col prossimo inverno.
 
-COSA PROVARE. Ascolta lo stato della mappa per qualche giornata: la previsione è chiara, o è troppo? Forza la marcia di un gruppo grande e combatti da stanco: si capisce perché va peggio? Metti in agguato un gruppo per due giornate di fila. E dicci se ti capita ancora una giornata che si chiude senza che tu senta niente.
+LIMITI NOTI. Di opere c'è soltanto la fortezza. La tua guarnigione non esce da sola: per rompere un blocco manda un gruppo. Vinto anche Moldar non c'è un terzo regno. I gruppi troppo piccoli per combattere restano in patria, e si leggono ancora.
+
+COSA PROVARE. Attacca la selva o la capitale dopo qualche anno, quando l'avversario vi ha costruito: si capisce che cosa ti chiede la fortezza? Prova a bloccarla, e dicci se senti arrivare la sortita. Costruiscine una tua. E se arrivi alla fase antica, metti in campo i tiratori.

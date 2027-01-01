@@ -95,7 +95,8 @@ public struct BancoCampagna: Sendable {
     var modelloScontro: PonteCampagnaBattaglia.Modello {
         PonteCampagnaBattaglia.Modello(formato: "cento", caratteristica: "campo_aperto",
             protezione: .antiSaturazione, fase: nil,
-            ufficialeAvversario: motore.valori.ufficiali.keys.sorted().first)
+            ufficialeAvversario: motore.valori.ufficiali.keys.sorted().first,
+            daiTerreni: motore.valori.caratteristicheDaiTerreni)
     }
 
     /// Vero se per un gruppo esiste ALMENO UN comando di campagna valido (incarico 25): presidio,
@@ -235,10 +236,12 @@ public struct BancoCampagna: Sendable {
                                    .avversario: formanoUnoSciame(.avversario)]).map(\.description))
             let senzaRipiegamento = PonteCampagnaBattaglia.caselleDiRipiegamento(
                 per: esito.sconfitto, da: battaglia.casella, stato: stato).isEmpty
+            let guarnigioni = Dictionary(uniqueKeysWithValues: stato.gruppi.values.compactMap { g in g.dellaFortezza.map { (g.id, $0) } })
             _ = motore.applicaEsitoInCampagna(esito, in: &stato)
             // (2) RITORNO: annientato sparito, superstite ridotto e alla casella dovuta.
             violazioni.formUnion(sonda.controllaRitornoInCampagna(
-                inSospeso: battaglia, esito: esito, dopo: stato, senzaRipiegamento: senzaRipiegamento).map(\.description))
+                inSospeso: battaglia, esito: esito, dopo: stato, senzaRipiegamento: senzaRipiegamento,
+                guarnigioni: guarnigioni).map(\.description))
             // (5) GIOCABILITÀ (incarico 25): tornata la campagna dalla battaglia, NESSUN gruppo può
             // essere non-agito e senza azioni — il blocco del titolare. È qui, subito dopo il
             // ritorno, che il difetto viveva; l'invariante lo rende impossibile.

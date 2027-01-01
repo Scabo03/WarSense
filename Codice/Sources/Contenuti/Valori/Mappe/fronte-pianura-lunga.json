@@ -42,6 +42,7 @@
   { "riga": 10, "colonna": 5, "strada": "lastricata" }
  ],
  "strettoia": null,
+ "piazzaforte": { "riga": 6, "colonna": 5 },
  "quartier_generali": {
   "giocatore": { "riga": 10, "colonna": 5 },
   "avversario": { "riga": 1, "colonna": 6 }

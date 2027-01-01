@@ -1,0 +1,35 @@
+{
+ "identificatore": "fronte_altopiano",
+ "formato": "otto",
+ "caselle": [
+  { "riga": 1, "colonna": 4, "strada": "battuta" },
+  { "riga": 2, "colonna": 2, "strada": "sterrata" },
+  { "riga": 2, "colonna": 3, "strada": "sterrata" },
+  { "riga": 2, "colonna": 4, "strada": "battuta" },
+  { "riga": 2, "colonna": 5, "strada": "battuta" },
+  { "riga": 2, "colonna": 7, "terreno": "bosco" },
+  { "riga": 3, "colonna": 2, "strada": "sterrata" },
+  { "riga": 3, "colonna": 5, "strada": "battuta" },
+  { "riga": 4, "colonna": 2, "strada": "sterrata" },
+  { "riga": 4, "colonna": 4, "terreno": "bosco" },
+  { "riga": 4, "colonna": 5, "strada": "battuta" },
+  { "riga": 5, "colonna": 2, "strada": "sterrata" },
+  { "riga": 5, "colonna": 5, "strada": "battuta" },
+  { "riga": 5, "colonna": 7, "terreno": "bosco" },
+  { "riga": 6, "colonna": 2, "strada": "sterrata" },
+  { "riga": 6, "colonna": 5, "strada": "battuta" },
+  { "riga": 7, "colonna": 2, "strada": "sterrata" },
+  { "riga": 7, "colonna": 3, "strada": "sterrata" },
+  { "riga": 7, "colonna": 4, "strada": "sterrata" },
+  { "riga": 7, "colonna": 5, "strada": "battuta" },
+  { "riga": 7, "colonna": 8, "terreno": "bosco" },
+  { "riga": 8, "colonna": 1, "terreno": "bosco" },
+  { "riga": 8, "colonna": 5, "strada": "battuta" }
+ ],
+ "strettoia": null,
+ "piazzaforte": { "riga": 5, "colonna": 5 },
+ "quartier_generali": {
+  "giocatore": { "riga": 8, "colonna": 5 },
+  "avversario": { "riga": 1, "colonna": 4 }
+ }
+}

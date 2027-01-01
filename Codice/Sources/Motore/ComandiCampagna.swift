@@ -100,6 +100,10 @@ public enum ComandoCampagna: Hashable, Codable, Sendable {
     /// RIPOSO (01 §5.6.4.4, §5.6.8.1; incarico 41): una giornata di fermo che toglie la stanchezza delle marce
     /// forzate, e nient'altro: non rifornisce (01 §5.2.2.5).
     case riposo(gruppo: IdGruppo)
+    /// RINFORZO DELLA POSTAZIONE (01 §5.14.1, §5.6.8.1 «costruzione di opera da campo»; incarico 42): un gruppo armato
+    /// lavora una giornata nella casella in cui sta. Dalla giornata dopo, finché non si sposta, chi lo attacca lì gli
+    /// fa meno danno.
+    case rinforzo(gruppo: IdGruppo)
 
     /// Il gruppo che il comando riguarda: chi agisce, o — per la revoca e la riunione, che non sono
     /// azioni — il gruppo cui l'ordine è dato (incarico 28). Serve a chi deve attribuire un comando
@@ -110,7 +114,7 @@ public enum ComandoCampagna: Hashable, Codable, Sendable {
         case .marcia(let g, _, _), .presidio(let g), .revocaMarcia(let g), .divisione(let g, _, _),
              .riunione(let g, _), .sostaConRaccolta(let g), .esplorazione(let g), .imboscata(let g),
              .sabotaggio(let g), .studioApprofondito(let g), .riordino(let g, _),
-             .marciaForzata(let g, _, _), .riposo(let g):
+             .marciaForzata(let g, _, _), .riposo(let g), .rinforzo(let g):
             return g
         }
     }
@@ -205,6 +209,10 @@ public enum MotivoNonValidoCampagna: String, Codable, Hashable, Sendable, CaseIt
     case nullaDaForzare = "comando.non_valido.nulla_da_forzare"
     case troppoStanco = "comando.non_valido.troppo_stanco"
     case nonEStanco = "comando.non_valido.non_e_stanco"
+    /// La postazione è già rinforzata, o su questo fronte non si può (incarico 42).
+    case giaRinforzata = "comando.non_valido.gia_rinforzata"
+    /// La fortezza nemica ha ancora la sua guarnigione (incarico 42): vi entra soltanto un gruppo armato, marciando.
+    case fortezzaChiusa = "comando.non_valido.fortezza_chiusa"
 }
 
 /// L'esito DETERMINISTICO di un'esplorazione (01 §5.4): la riuscita discende dalla
@@ -254,6 +262,8 @@ public enum EventoCampagna: Hashable, Codable, Sendable {
     case marciaForzataOrdinata(gruppo: IdGruppo, nome: IdentificatoreDati, a: Cella, giorni: Int, stanchezza: Int)
     /// Un gruppo si è RIPOSATO (01 §5.6.4.4; incarico 41): la stanchezza è passata.
     case riposoOrdinato(gruppo: IdGruppo, nome: IdentificatoreDati, casella: Cella)
+    /// Un gruppo ha RINFORZATO la postazione in cui sta (01 §5.14.1; incarico 42).
+    case rinforzoOrdinato(gruppo: IdGruppo, nome: IdentificatoreDati, casella: Cella)
     /// La giornata si è chiusa perché tutti i gruppi hanno concluso (01 §5.6.0.6):
     /// non esiste alcun comando di fine giornata.
     case giornataChiusa(giorno: Int)
@@ -377,4 +387,7 @@ public enum EventoCampagna: Hashable, Codable, Sendable {
     /// Un quartier generale è CADUTO e a chi lo possedeva ne resta un altro (01 §5.14.3.2): se era
     /// l'ultimo lo dice la conclusione della campagna. Sempre consegnato.
     case quartierGeneralePreso(casella: Cella, occupante: Parte)
+    /// Ciò che accade a una fortezza (01 §5.14.3, §8 bis; incarico 42): occupata, presa, bloccata, la sortita che si
+    /// avvicina e quella che accade. Sempre consegnato: una fortezza è nota alle due parti, e chi vi combatte lo sa.
+    case fortezza(FattoDellaFortezza)
 }

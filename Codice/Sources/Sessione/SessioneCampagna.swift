@@ -358,6 +358,7 @@ public actor SessioneCampagna {
         case .riordino: return "riordino"
         case .marciaForzata: return "marcia_forzata"
         case .riposo: return "riposo"
+        case .rinforzo: return "rinforzo"
         }
     }
 

@@ -197,7 +197,7 @@ public struct TraduttoreEventiCampagna: Sendable {
         // significato (02 §11.5).
         case .gruppoDiviso, .gruppiRiuniti: return .conferma
         // Il riordino degli assetti (incarico 33) è un ordine del giocatore come gli altri: conferma.
-        case .assettiRiordinati, .marciaForzataOrdinata, .riposoOrdinato: return .conferma
+        case .assettiRiordinati, .marciaForzataOrdinata, .riposoOrdinato, .rinforzoOrdinato: return .conferma
         // Il compimento di una marcia lunga è un fatto non deciso dal giocatore e ha
         // il proprio significato tattile già assegnato: `marcia_completata`, famiglia
         // della navigazione (02 §11.7.1). Non è una conferma di un ordine.
@@ -272,6 +272,9 @@ public struct TraduttoreEventiCampagna: Sendable {
         // difensore; il tetto dei significati tattili è chiuso (02 §11.5).
         case .quartierGeneraleOccupato, .occupazioneProsegue, .occupazioneInterrotta,
              .quartierGeneralePreso: return nil
+        // Ciò che accade a una fortezza (incarico 42) si dice a parole, come l'occupazione di un quartier generale; la
+        // sortita porta con sé la battaglia, che ha già il suo allarme.
+        case .fortezza: return nil
         }
     }
 
@@ -322,6 +325,9 @@ public struct TraduttoreEventiCampagna: Sendable {
                                testi.termine(Self.chiave(dellaStanchezza: stanchezza)).testo)
         case .riposoOrdinato(_, let chiave, let casella):
             return testi.frase("campagna.riposo", soggetto: soggetto(chiave), verbosita: verbosita,
+                               casella.riga, casella.colonna)
+        case .rinforzoOrdinato(_, let chiave, let casella):
+            return testi.frase("campagna.rinforzo", soggetto: soggetto(chiave), verbosita: verbosita,
                                casella.riga, casella.colonna)
         case .assettiRiordinati(_, let chiave, _, let sciami, let resti):
             // L'annuncio dice ciò che il riordino ha dato: quanti sciami scenderanno in battaglia e
@@ -467,6 +473,18 @@ public struct TraduttoreEventiCampagna: Sendable {
         case .quartierGeneralePreso(let casella, let occupante):
             return testi.frase(occupante == parte ? "campagna.qg_avversario_caduto" : "campagna.qg_proprio_caduto",
                                verbosita: verbosita, casella.riga, casella.colonna)
+        case .fortezza(let fatto):
+            // Una frase intera per ciascun fatto e per ciascuna parte (01 §5.14.3, §8 bis; incarico 42). Il luogo lo dice
+            // chi comincia qualcosa; chi la prosegue o la finisce dice quanto manca, o niente.
+            let chiave = "campagna.fortezza." + fatto.chiaveTesto(per: parte)
+            switch fatto.che {
+            case .occupata(let mancano):
+                return testi.frase(chiave, verbosita: verbosita, fatto.casella.riga, fatto.casella.colonna, mancano)
+            case .tenuta(let mancano): return testi.frase(chiave, verbosita: verbosita, mancano)
+            case .presa, .bloccata: return testi.frase(chiave, verbosita: verbosita, fatto.casella.riga, fatto.casella.colonna)
+            case .sortita(let contro): return testi.frase(chiave, verbosita: verbosita, contro.riga, contro.colonna)
+            case .liberata, .sortitaImminente: return testi.frase(chiave, verbosita: verbosita)
+            }
         }
     }
 
@@ -562,6 +580,8 @@ public struct TraduttoreEventiCampagna: Sendable {
             // il fatto e dove; l'innesco e la conclusione hanno frasi distinte per l'esito, ma il
             // giorno e il luogo bastano ai dati della voce (la chiaveTesto già distingue vinta/persa).
             return testi.frase(chiave, voce.giorno, casella.riga, casella.colonna)
+        case .fortezza(let fatto):
+            return testi.frase(chiave, voce.giorno, fatto.casella.riga, fatto.casella.colonna)
         case .mossaAvversariaOsservata(let mossa):
             // La stessa frase dell'annuncio, col giorno in testa (02 §6.6): il senso, chi comanda, e il luogo
             // su cui la voce porta il fuoco. Senza un nome da dire vale la frase che non nomina nessuno.

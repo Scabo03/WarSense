@@ -28,6 +28,12 @@ public struct SondaInvariantiRegno: Sendable {
         case forzeCambiateFuoriTempo
         /// Un'acquisizione compiuta senza che il regno l'avesse ordinata, perduta, o avuta due volte (incarico 41).
         case acquisizioneFuoriRegola
+        /// Una fase storica cambiata fuori dalla primavera, senza la soglia, o non cambiata con la soglia raggiunta; o una leva
+        /// ordinata senza l'acquisizione che la dà (incarico 42; RDA-257).
+        case faseFuoriRegola
+        /// Un'opera permanente (incarico 42) è comparsa senza essere stata ordinata, o su un territorio che non era di chi
+        /// l'ha ordinata, o due volte; oppure una è sparita.
+        case operaFuoriRegola
         /// Dal fronte è rientrato più di quanto era partito: non esiste reintegro sul campo (01 §4.12).
         case rientroMaggioreDellaPartenza
         /// In primavera le unità non sono quelle di prima più una formazione di reclute, quando un
@@ -122,6 +128,8 @@ public struct SondaInvariantiRegno: Sendable {
         case .stazioneFuoriPasso: return "stazione_fuori_passo"
         case .forzeCambiateFuoriTempo: return "forze_cambiate_fuori_tempo"
         case .acquisizioneFuoriRegola: return "acquisizione_fuori_regola"
+        case .faseFuoriRegola: return "fase_fuori_regola"
+        case .operaFuoriRegola: return "opera_fuori_regola"
         case .rientroMaggioreDellaPartenza: return "rientro_maggiore_della_partenza"
         case .recluteNonArrivate: return "reclute_non_arrivate"
         case .lavoriFuoriTempo: return "lavori_fuori_tempo"
@@ -192,7 +200,7 @@ public struct SondaInvariantiRegno: Sendable {
     public func controllaGliUominiRientrati(esito: EsitoCampagna, dopo: StatoRegno, campagna: StatoCampagna) -> [Violazione] {
         func atomi(_ reparti: [Reparto]) -> Int { reparti.reduce(0) { $0 + $1.atomi } }
         let rientrati = (campagna.rientratiInPatria ?? []).filter { $0.parte == .giocatore }.reduce(0) { $0 + $1.atomi }
-        let sulFronte = campagna.gruppiOrdinati.filter { $0.parte == .giocatore }.reduce(0) { $0 + atomi($1.composizione) }
+        let sulFronte = campagna.gruppiOrdinati.filter { $0.parte == .giocatore && $0.dellaFortezza == nil }.reduce(0) { $0 + atomi($1.composizione) }
         let inArrivo = (campagna.arriviInAttesa ?? []).filter { $0.diChi == .giocatore }.reduce(0) { $0 + atomi($1.composizione) }
         guard Self.atomi(esito.superstiti) == sulFronte + inArrivo + rientrati,
               (esito.rientratiInPatria ?? []).reduce(0, { $0 + atomi($1.composizione) }) == rientrati
@@ -485,14 +493,47 @@ public struct SondaInvariantiRegno: Sendable {
         }
         // LE ACQUISIZIONI (01 §2.6; incarico 41) si compiono soltanto con la primavera, e sono quelle di prima più quelle
         // ordinate in questo inverno: nessuna si perde, nessuna arriva senza essere stata pagata, nessuna due volte.
-        for (prima, dopo) in [(prima, dopo)] + zip([prima.regnoAvversario?.regno].compactMap { $0 },
-                                                   [dopo.regnoAvversario?.regno].compactMap { $0 }) {
+        // Il regno che ha preso il posto di uno vinto comincia con le sue (incarico 42): non si confronta con quello di prima.
+        let inFila = (dopo.edizione ?? 1) >= 2
+        let loStesso = prima.regnoAvversario?.identificatore == dopo.regnoAvversario?.identificatore
+        for (prima, dopo) in [(prima, dopo)] + zip([loStesso ? prima.regnoAvversario?.regno : nil].compactMap { $0 },
+                                                   [loStesso ? dopo.regnoAvversario?.regno : nil].compactMap { $0 }) {
             var attese = prima.acquisizioni ?? []
             if case .primavera = passo {
                 attese += prima.lavori.compactMap { if case .acquisisce(let quale) = $0.effetto.specie { return quale } else { return nil } }
             }
             if (dopo.acquisizioni ?? []) != attese || Set(attese).count != attese.count { v.append(.acquisizioneFuoriRegola) }
+            // LA FASE (01 §2.6.2, §2.6.3; incarico 42): la soglia si ricontra qui, sulle acquisizioni della fase di prima.
+            var fase = prima.fase
+            if case .primavera = passo, inFila, let soglia = valori?.acquisizioni?.soglia {
+                let sue = (valori?.acquisizioni?.elenco ?? []).filter { attese.contains($0.identificatore) && $0.fase == prima.fase }
+                var ambiti = Set<AmbitoDiAvanzamento>()
+                for acquisizione in sue { ambiti.insert(acquisizione.ambito) }
+                if prima.fase == .arcaica, sue.count >= soglia.acquisizioni, ambiti.count >= soglia.ambiti { fase = .antica }
+            }
+            if dopo.fase != fase { v.append(.faseFuoriRegola) }
+            for lavoro in dopo.lavori {
+                guard lavoro.effetto.specie == .recluta, let voce = valori?.voci.first(where: { $0.effetto == lavoro.effetto }),
+                      let data = valori?.acquisizioni?.elenco.first(where: { $0.effetto == .levaNuova(voce: voce.identificatore) }) else { continue }
+                if !(dopo.acquisizioni ?? []).contains(data.identificatore) { v.append(.faseFuoriRegola) }
+            }
         }
+        // LE OPERE (01 §5.14.2; incarico 42) sono del mondo: si compiono con la primavera, quelle del giocatore sui territori
+        // che possiede e quelle dell'avversario sugli altri, una per territorio, e nessuna sparisce.
+        var opere = prima.opere ?? []
+        if case .primavera = passo {
+            func ordinate(_ regno: StatoRegno?) -> [OperaCostruita] {
+                (regno?.lavori ?? []).compactMap {
+                    guard case .costruisce(let opera) = $0.effetto.specie, let bersaglio = $0.bersaglio else { return nil }
+                    return OperaCostruita(opera: opera, territorio: bersaglio.unita)
+                }
+            }
+            let mie = ordinate(prima), sue = ordinate(prima.regnoAvversario?.regno)
+            let miei = Set(prima.territoriPresi ?? [])
+            if !mie.allSatisfy({ miei.contains($0.territorio) }) || sue.contains(where: { miei.contains($0.territorio) }) { v.append(.operaFuoriRegola) }
+            opere += mie + sue
+        }
+        if (dopo.opere ?? []) != opere || Set(opere).count != opere.count { v.append(.operaFuoriRegola) }
 
         switch passo {
         case .aperturaDellaCampagna, .aperturaDelFronte:
@@ -507,7 +548,7 @@ public struct SondaInvariantiRegno: Sendable {
             if let mondo, let nuovo, let valori {
                 // Le regole dell'apertura, ricontate qui (progetto d'insieme §4.3.1).
                 let giaRaggiunta = prima.frontiDellAnno.reduce(1) { max($0, $1.esito.map { $0.giornate + 1 } ?? $1.giornoDiApertura) }
-                let territorio = valori.fronti.first { $0.identificatore == nuovo.territorio }
+                let territorio = valori.fronti(dopo: prima.regniVinti ?? 0).first { $0.identificatore == nuovo.territorio }
                 let siArriva = territorio.map { ($0.accesso ?? []).isEmpty || ($0.accesso ?? []).contains { (prima.territoriPresi ?? []).contains($0) } } ?? false
                 if nuovo.attaccante != .giocatore || (prima.territoriPresi ?? []).contains(nuovo.territorio)
                     || prima.frontiDellAnno.contains(where: { $0.territorio == nuovo.territorio }) || !siArriva
@@ -622,11 +663,21 @@ public struct SondaInvariantiRegno: Sendable {
                         attesi.removeAll { $0 == fronte.territorio }
                     }
                 }
-                let capitale = valori.fronti.first { $0.genere == .capitale }?.identificatore
-                let caduta = capitale.map(attesi.contains) ?? false
-                if caduta { attesi = valori.fronti.map(\.identificatore) }
+                // La capitale del regno con cui si confina; presa quella sono del giocatore tutti i territori che conosce, e con
+                // l'inverno confina col regno seguente, se ce n'è uno (incarico 42; RDA-253).
+                let vinti = prima.regniVinti ?? 0
+                let capitale = valori.frontiDelRegno(dopo: vinti).first { $0.genere == .capitale }?.identificatore
+                let caduta = (capitale.map(attesi.contains) ?? false) && prima.regnoAvversario?.vinto != true
+                if caduta { attesi = valori.fronti(dopo: vinti).map(\.identificatore) }
+                let vintoIlRegno = caduta || prima.regnoAvversario?.vinto == true
+                let prossimo = vintoIlRegno && vinti < valori.altriRegni.count ? valori.altriRegni[vinti].identificatore : nil
+                if let prossimo {
+                    if dopo.regniVinti != vinti + 1 || dopo.regnoAvversario?.identificatore != prossimo || dopo.regnoAvversario?.vinto == true {
+                        v.append(.territoriFuoriRegola)
+                    }
+                } else if dopo.regniVinti != prima.regniVinti { v.append(.territoriFuoriRegola) }
                 if Set(attesi) != Set(dopo.territoriPresi ?? []) || (dopo.territoriPresi ?? []).count != Set(dopo.territoriPresi ?? []).count
-                    || (caduta && dopo.regnoAvversario != nil && dopo.regnoAvversario?.vinto != true) {
+                    || (caduta && prossimo == nil && dopo.regnoAvversario != nil && dopo.regnoAvversario?.vinto != true) {
                     v.append(.territoriFuoriRegola)
                 }
                 // L'ENTRATA (01 §5.5.1.6.1): la rendita della patria e dei territori di ADESSO, più un premio per
@@ -635,7 +686,7 @@ public struct SondaInvariantiRegno: Sendable {
                     let base = Int64(valori.renditaAnnua[risorsa.rawValue] ?? 0)
                     var attesa = base
                     for territorio in dopo.territoriPresi ?? [] {
-                        attesa += Int64(valori.fronti.first { $0.identificatore == territorio }?.rendita?[risorsa.rawValue] ?? 0)
+                        attesa += Int64(valori.tuttiIFronti.first { $0.identificatore == territorio }?.rendita?[risorsa.rawValue] ?? 0)
                     }
                     for fronte in prima.frontiDellAnno {
                         attesa += (valori.premioBattagliaVinta.grezzo * base * Int64(fronte.esito?.battaglieVinte ?? 0)) / Scalato.fattore
@@ -724,7 +775,12 @@ public struct SondaInvariantiRegno: Sendable {
             for risorsa in Risorsa.allCases {
                 // La quota dell'entrata, ricalcolata qui con la sola aritmetica dei documenti:
                 // troncamento per difetto (00 §13.5).
-                let tetto = Int(quotaRiporto.applicato(a: Int64(entrata[risorsa])))
+                // Un'acquisizione può lasciarne di più, di una risorsa (incarico 42): quella che il regno aveva già.
+                var quota = quotaRiporto
+                for acquisizione in valori?.acquisizioni?.elenco ?? [] where (prima.acquisizioni ?? []).contains(acquisizione.identificatore) {
+                    if case .riporto(let quale, let parte) = acquisizione.effetto, quale == risorsa, parte > quota { quota = parte }
+                }
+                let tetto = Int(quota.applicato(a: Int64(entrata[risorsa])))
                 if dopo.riserve[risorsa] > tetto { v.append(.riportoOltreLaQuota(risorsa)) }
                 if dopo.riserve[risorsa] > prima.riserve[risorsa] { v.append(.riportoCheAggiunge(risorsa)) }
             }
@@ -752,7 +808,7 @@ public struct SondaInvariantiRegno: Sendable {
                     switch lavoro?.effetto.specie {
                     case .migliora(let chiave): atteso = reparto.miglioramento ?? chiave
                     case .mantiene: atteso = reparto.miglioramento
-                    case .recluta, .acquisisce, nil: atteso = nil
+                    case .recluta, .acquisisce, .costruisce, nil: atteso = nil
                     }
                     if nuova.composizione[r].miglioramento != atteso { v.append(.miglioramentoFuoriRegola) }
                 }
@@ -1062,7 +1118,7 @@ public struct BancoRegno: Sendable {
                 let fronti = tenuti
                 var giocate: [Notizia] = []
                 for fronte in fronti {
-                    let giocata = motoreRegno.notizia(su: avversario, fronte: fronte, arrivo: arrivo, territori: tenuti)
+                    let giocata = motoreRegno.notizia(su: avversario, fronte: fronte, arrivo: arrivo, territori: tenuti, acquisite: stato.acquisizioni)
                     giocate.append(giocata)
                     misurate.append(misurata(giocata, "giocata"))
                     for configurazione in Self.configurazioniDelleNotizie {
@@ -1071,7 +1127,7 @@ public struct BancoRegno: Sendable {
                         conoscenza.ricognizione = fronte == fronteDellAnno ? configurazione.ricognizione : 0
                         conoscenza.torri = configurazione.torri
                         ipotetico.conoscenza[fronte] = conoscenza
-                        misurate.append(misurata(motoreRegno.notizia(su: ipotetico, fronte: fronte, arrivo: arrivo, territori: tenuti),
+                        misurate.append(misurata(motoreRegno.notizia(su: ipotetico, fronte: fronte, arrivo: arrivo, territori: tenuti, acquisite: stato.acquisizioni),
                                                  configurazione.nome))
                     }
                 }
@@ -1132,7 +1188,7 @@ public struct BancoRegno: Sendable {
             // ciò a cui si arriva da quelli presi. Se nessuno si può attaccare, il giro è su tutti, e l'anno
             // resta senza campagna.
             let attaccabili = motoreRegno.territoriAttaccabili(stato)
-            let fronti = attaccabili.isEmpty ? motoreRegno.valori.fronti : attaccabili
+            let fronti = attaccabili.isEmpty ? motoreRegno.mondo(stato) : attaccabili
             let fronte = fronti[(stato.anno - 1 + Int(seme % UInt64(fronti.count))) % fronti.count]
             fronteDellAnno = fronte.identificatore
             let atomiPartiti = SondaInvariantiRegno.atomi(stato.forze)
@@ -1192,7 +1248,8 @@ public struct BancoRegno: Sendable {
                 respinte = partita.proposteAvversarieRespinte ?? 0
                 primaRespinta = partita.primaPropostaRespinta
                 guard let esito = PonteRegnoCampagna.esito(da: statoCampagna, fronte: fronte.identificatore,
-                                                           assetti: motoreRegno.valori.assetti) else {
+                                                           assetti: motoreRegno.valori.assetti,
+                                                           perRifareUnGruppo: motoreRegno.valori.uominiPerRifareUnGruppo) else {
                     // La campagna non si è conclusa al banco (una battaglia oltre i tetti: difetto noto
                     // dell'incarico 29): l'anno si registra fermo e la partita finisce qui.
                     var fermo = Anno(
@@ -1260,7 +1317,8 @@ public struct BancoRegno: Sendable {
                     seme: seme &+ UInt64(stato.anno) &* 2_000_003, limiteGiornate: giornateOperative + 1)
                 violazioni.formUnion(partita.violazioni)
                 guard let esito = PonteRegnoCampagna.esito(da: statoCampagna, fronte: contrattacco.territorio,
-                                                           assetti: motoreRegno.valori.assetti) else {
+                                                           assetti: motoreRegno.valori.assetti,
+                                                           perRifareUnGruppo: motoreRegno.valori.uominiPerRifareUnGruppo) else {
                     violazioni.insert(Self.contrattaccoFermo)
                     continue
                 }
@@ -1325,7 +1383,7 @@ public struct BancoRegno: Sendable {
                     atomiReclutati += voce.effetto.misuraPropria ?? 0
                 case .migliora: miglioramenti += 1
                 case .mantiene: mantenimenti += 1
-                case .acquisisce: break
+                case .acquisisce, .costruisce: break
                 }
                 return true
             }
@@ -1359,7 +1417,7 @@ public struct BancoRegno: Sendable {
             // Ciò che la primavera mostra: è il vero contro cui le notizie dell'inverno si misurano.
             var atomiInPrimavera: [String: Int] = [:], formazioniInPrimavera: [String: Int] = [:]
             if let avversario = stato.regnoAvversario {
-                for fronte in motoreRegno.valori.fronti.map(\.identificatore) {
+                for fronte in motoreRegno.mondo(stato).map(\.identificatore) {
                     let armati = SondaInvariantiRegno.armatiInPrimavera(avversario.forze(sul: fronte))
                     atomiInPrimavera[fronte] = armati.atomi
                     formazioniInPrimavera[fronte] = armati.formazioni

@@ -757,6 +757,15 @@ final class RegnoSecondaTappaTest: XCTestCase {
             ("stazioni_e_staffette", [.primavera, .primavera, .primavera, .primavera]),
             ("carico_animale", [.primavera, .primavera, .primavera, .primavera]),
             ("corpo_permanente", [.primavera, .primavera, .primavera, .primavera]),
+            ("fionda_di_piombo", [.primavera, .primavera, .primavera, .primavera]),
+            ("macchina_da_tiro", [.primavera, .primavera, .primavera, .primavera]),
+            ("segnali_codificati", [.primavera, .primavera, .primavera, .primavera]),
+            ("macinatura_in_marcia", [.primavera, .primavera, .primavera, .primavera]),
+            ("moneta_coniata", [.primavera, .primavera, .primavera, .primavera]),
+            ("leva_tiratori", [.primavera, .primavera, .estate, .estate]),
+            ("leva_macchina_tiro", [.estate, .estate, .estate, .estate]),
+            // La fortezza (incarico 42) chiede tutto l'inverno: dalla seconda schermata non si può più ordinare.
+            ("fortezza", [.primavera, .estate, .estate, .estate]),
         ]
         XCTAssertEqual(Set(tabella.map(\.voce)), Set(fabbrica.valori.voci.map(\.identificatore)),
                        "la tabella copre ogni voce di fabbrica")
@@ -1087,7 +1096,7 @@ final class RegnoSecondaTappaTest: XCTestCase {
 
     func test_incarico_31_ogni_motivo_del_regno_ha_la_propria_chiave_distinta() {
         let chiavi = MotivoNonValidoRegno.casiDiRiferimento.map(\.chiaveTesto)
-        XCTAssertEqual(chiavi.count, 26, "gli otto motivi della prima tappa, i quattro della seconda, il fronte senza avversario (incarico 33), i dieci del mondo (incarico 38), i due delle scorte (incarico 40) e l'acquisizione già presa (incarico 41)")
+        XCTAssertEqual(chiavi.count, 29, "gli otto motivi della prima tappa, i quattro della seconda, il fronte senza avversario (incarico 33), i dieci del mondo (incarico 38), i due delle scorte (incarico 40), l'acquisizione già presa (incarico 41) e i due dell'opera (incarico 42)")
         XCTAssertEqual(Set(chiavi).count, chiavi.count)
         for nuova in ["regno.non_valido.unita_ignota", "regno.non_valido.bersaglio_mancante",
                       "regno.non_valido.bersaglio_non_ammesso", "regno.non_valido.gia_ordinato"] {

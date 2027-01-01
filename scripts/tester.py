@@ -44,7 +44,12 @@ Uso:
                             [giornate=90] [turni=40] [rapido=si|no] [modo=assalto|senza_guardia|attesa|difesa]
                             [ordini_fino_a=N] [difficolta=facile|media|difficile] [secondo_fronte=mai|dopo|insieme]
                             [difendi=si|no] [cambia_difficolta=facile|media|difficile] [fino_al_blocco=si|no]
-                            [chiama_e_ferma=si|no] [scorte=si|no]
+                            [chiama_e_ferma=si|no] [scorte=si|no] [rinforza=si|no] [costruisce=si|no]
+                            [assedio=assalta|blocca] [riprendi=si|no] [comincia=primavera|inverno]
+`rinforza=si`, `costruisce=si`, `assedio=blocca` (incarico 42): chi resta fermo rinforza la postazione; alla prima schermata
+dell'inverno si ordina una fortezza sul primo territorio che la scelta offre; davanti a una fortezza che ha la guarnigione
+si aspetta la sortita invece di assaltarla. `acquisisce_tutte=si` ordina in un inverno tutte quelle dell'elenco che può pagare. `riprendi=si` riprende il regno salvato, messo nel simulatore da
+`TESTER_PREPARA`; `comincia=inverno` non apre fronti nel primo anno giocato.
 `scorte=si`: in primavera, prima di aprire i fronti, compra scorte e derrate dal comando della patria (incarico 40).
 `cambia_difficolta=L`: nel primo inverno cambia la difficoltà del regno al livello L, dal comando della patria.
 `ordini_fino_a=N`: dalla giornata N+1 il tester non dà più ordini e chiude ogni giornata col comando «Chiudi la
@@ -88,6 +93,15 @@ SCORTE = OPZIONI.get("scorte", "no") == "si"
 # acquisizione dell'elenco che la schermata offre, col nome che si legge.
 FORZA = OPZIONI.get("forza", "no") == "si"
 AGGUATO = OPZIONI.get("agguato", "no") == "si"
+# Le scelte della build 42 (incarico 42).
+RINFORZA = OPZIONI.get("rinforza", "no") == "si"
+COSTRUISCE = OPZIONI.get("costruisce", "no") == "si"
+ASSEDIO = OPZIONI.get("assedio", "assalta")
+RIPRENDI = OPZIONI.get("riprendi", "no") == "si"
+COMINCIA = OPZIONI.get("comincia", "primavera")
+if ASSEDIO not in ("assalta", "blocca") or COMINCIA not in ("primavera", "inverno"):
+    sys.exit("tester: assedio vale assalta o blocca, comincia primavera o inverno")
+ACQUISISCE_TUTTE = OPZIONI.get("acquisisce_tutte", "no") == "si"
 ACQUISISCE = [x for x in OPZIONI.get("acquisisce", "").split(",") if x]
 # Con `fino_al_blocco=si` la partita finisce al primo blocco del calendario: serve a riascoltare, in pochi minuti,
 # l'avviso e il blocco di due fronti aperti insieme.
@@ -110,7 +124,10 @@ ULTIMA_GIORNATA_PER_APRIRE = 60
 
 PROPRIO = re.compile(r"\btu(o|a|oi|e) ")
 TERRITORI = {"guado": "del guado", "istmo": "dell'istmo", "pianura_lunga": "della pianura lunga",
-             "selva": "della selva", "capitale": "della capitale"}
+             "selva": "della selva", "capitale": "della capitale",
+             # Il secondo regno (incarico 42).
+             "colline": "delle colline", "delta": "del delta", "altopiano": "dell'altopiano", "valico": "del valico",
+             "citta_alta": "della città alta"}
 FRONTI = {t: "fronte " + nome for t, nome in TERRITORI.items()}
 CAMPAGNE = "Campagne"
 APRI_UN_FRONTE = "Apri un fronte"
@@ -128,6 +145,7 @@ P_RESTA_IN_AGGUATO = "Resta in agguato: l'avversario continua a non vederti"
 P_FORZA = "Forza la marcia: arriva oggi dove servirebbero più giorni, e si stanca"
 P_RIPOSO = "Riposa: resta fermo, e la stanchezza passa"
 P_RIORDINA = "Riordina gli assetti"
+P_RINFORZA = "Rinforza la postazione: da domani chi vi attacca qui fa meno danno, finché non ti sposti"
 BATTAGLIA_IN = re.compile(r"[Bb]attaglia in sospeso(?: da imboscata)? in riga (\d+), casella (\d+)")
 CHIUDI_GIORNATA = "Chiudi la giornata"
 REGISTRO = "Registro del fronte"
@@ -325,6 +343,12 @@ def quartieri_generali(mappa):
     return mio, suo
 
 
+def fortezza_da_prendere(mappa):
+    """La casella della fortezza avversaria finché non è presa (incarico 42): va presa prima del quartier generale. Una
+    fortezza presa, o propria, non è una meta."""
+    return next((c for c, e in mappa.items() if "fortezza avversaria" in e and "presa, fuori uso" not in e), None)
+
+
 def costo_udito(etichetta):
     """Quanto costa entrare in una casella, per ciò che la casella dice di sé: chi ascolta sa che l'acqua e il bosco
     rallentano e che la strada aiuta, non i numeri."""
@@ -408,6 +432,16 @@ def ordina(voce, voci, ultimo, giorno):
         return None
     CONTI["ordini"] += 1
     return sentito(e) or "ordine dato"
+
+
+def rinforza(voci, ultimo, giorno):
+    """La postazione rinforzata (incarico 42): il pannello la offre una volta sola, finché il gruppo non si sposta."""
+    if not RINFORZA:
+        return None
+    s = ordina(P_RINFORZA, voci, ultimo, giorno)
+    if s:
+        CONTI["postazioni_rinforzate"] += 1
+    return s
 
 
 def in_agguato(voci, ultimo, giorno):
@@ -558,6 +592,11 @@ def giornata(anno, giorno):
     if not mappa:
         return dict(esito="senza_mappa", voci=list(dict.fromkeys(nomi))[:40])
     mio, suo = quartieri_generali(mappa)
+    rocca = fortezza_da_prendere(mappa)
+    if rocca:
+        suo = rocca
+        CONTI["giornate_con_una_fortezza_da_prendere"] += 1
+    assediata = rocca is not None and ASSEDIO == "blocca" and "con la guarnigione" in mappa[rocca]
     gruppi = {c: p for c, e in mappa.items() for p in [proprio_in(e)] if p}
     armati = {c: p for c, p in gruppi.items() if p["armato"]}
     nemiche = {c for c, e in mappa.items() if armata_avversaria(e)}
@@ -645,7 +684,9 @@ def giornata(anno, giorno):
                 meta, evitando = mio, set()
             if casella == meta or meta is None:
                 # Sul proprio quartier generale la guardia resta; sul quartier generale avversario lo si tiene.
-                s = in_agguato(voci, ultimo, giorno) if AGGUATO or any(v in nemiche for v in vicine(casella)) else None
+                s = rinforza(voci, ultimo, giorno)
+                if s is None:
+                    s = in_agguato(voci, ultimo, giorno) if AGGUATO or any(v in nemiche for v in vicine(casella)) else None
                 s = s if s is not None else ordina(P_PRESIDIO, voci, ultimo, giorno)
                 if casella == suo:
                     CONTI["giornate_sul_quartier_generale_avversario"] += 1
@@ -657,7 +698,7 @@ def giornata(anno, giorno):
                     # Un passo alla volta, come chi ascolta che cosa cambia: fra le caselle a non più di due giorni
                     # quella che avvicina di più; se non ce n'è, la più vicina in giorni fra quelle che avvicinano.
                     # Chi aspetta non entra nel quartier generale avversario: gli si ferma accanto.
-                    entra = not (modo() == "attesa" and meta == suo)
+                    entra = not ((modo() == "attesa" or assediata) and meta == suo)
                     buone = [c for c in raggiungibili if ((c == meta and entra) or (c != meta and c not in evitando and c not in gruppi))
                              and campo.get(c, 1e9) < qui]
                     brevi = [c for c in buone if raggiungibili[c] <= 2]
@@ -677,11 +718,13 @@ def giornata(anno, giorno):
                 s = s if s is not None else marcia(casella, scegli, voci, ultimo, giorno)
                 if s is None:
                     _, voci = apri_pannello(casella)
-                    s = in_agguato(voci, ultimo, giorno) if AGGUATO or any(v in nemiche for v in vicine(casella)) else None
+                    s = rinforza(voci, ultimo, giorno)
+                    if s is None:
+                        s = in_agguato(voci, ultimo, giorno) if AGGUATO or any(v in nemiche for v in vicine(casella)) else None
                     s = s if s is not None else ordina(P_PRESIDIO, voci, ultimo, giorno)
                     s = s if s is not None else ordina(P_SOSTA, voci, ultimo, giorno)
                     if s:
-                        CONTI["attese_senza_una_via"] += 1
+                        CONTI["giornate_di_blocco" if assediata and rocca in vicine(casella) else "attese_senza_una_via"] += 1
         if s is None:
             blocco("nessun ordine dato", anno=anno, giorno=giorno, casella=casella, gruppo=gruppo["nome"], voci=voci[:12])
             chiudi_pannello()
@@ -727,6 +770,13 @@ def ascolta_la_chiusura(anno, giorno, s, ordini=0):
                           # Ciò che la build 41 fa sentire di nuovo (incarico 41).
                           ("Comincia a piovere", "piogge_sentite"), ("Ha smesso di piovere", "schiarite_sentite"),
                           ("si è nascosta: non la vedi più", "formazioni_nascoste_sentite"),
+                          # Ciò che la build 42 fa sentire di nuovo (incarico 42).
+                          ("locchi la fortezza", "blocchi_sentiti"), ("blocca la tua fortezza", "blocchi_subiti_sentiti"),
+                          ("Sortita imminente", "sortite_imminenti_sentite"), ("è uscita contro di te", "sortite_sentite"),
+                          ("Sei dentro la fortezza", "fortezze_occupate_sentite"),
+                          ("dentro la tua fortezza", "fortezze_subite_sentite"),
+                          ("è presa, e fino all'inverno", "fortezze_prese_sentite"),
+                          ("è caduta, e fino all'inverno", "fortezze_perdute_sentite"),
                           # Le mosse dell'ufficiale dette col loro senso (incarico 39): con chi comanda per
                           # soggetto, e senza.
                           ("fa uscire una formazione", "mosse_dell_ufficiale_sentite"),
@@ -826,7 +876,8 @@ def schiera():
 def battaglia(anno, giorno):
     """La battaglia combattuta fino alla fine: schieramento, ingaggi e tiri, avanzate; nessuna resa finché il
     tetto dei turni non dice che la battaglia non finisce — e allora la resa è un blocco, e lo si dichiara."""
-    e = cmd({"azione": "parla", "ascolto": 2.5, "intere": "ogni"})
+    # Dopo la presentazione dell'ufficiale vengono il campo, le provviste, il riparo: con 2,5 secondi non si sentivano (incarico 42).
+    e = cmd({"azione": "parla", "ascolto": 14, "intere": "ogni"})
     diario("battaglia_aperta", anno=anno, giorno=giorno, sentito=sentito(e),
            tessere=[r for r in albero_con_valori() if "esemplar" in r and "=" in r][:12])
     CONTI["battaglie"] += 1
@@ -1003,7 +1054,7 @@ def torna_in_patria(anno):
 def preferito(offerti):
     """Fra i territori che la scelta offre: la capitale, poi l'interno, poi il confine che le notizie danno più
     debole — la voce di ciascuno porta la sua notizia, quando c'è."""
-    for territorio in ("capitale", "selva"):
+    for territorio in ("capitale", "citta_alta", "selva", "valico"):
         if territorio in offerti:
             return territorio, "il più avanti verso la capitale"
 
@@ -1396,7 +1447,9 @@ def destina(anno, nome, al_fronte):
     ora = next((r for r in forze_in_patria() if r["nome"] == nome), {})
     diario("destinazione", anno=anno, nome=nome, al_fronte=al_fronte, sentito=sentito(e), riga=ora.get("riga"))
     CONTI["destinazioni"] += 1
-    if ora.get("dove", "").startswith("Part") != al_fronte:
+    if "non bastano a formare uno sciame" in sentito(e):
+        CONTI["gruppi_troppo_piccoli_tenuti"] += 1  # il gioco lo rifiuta, e dice perché (incarico 42)
+    elif ora.get("dove", "").startswith("Part") != al_fronte:
         blocco("destinazione non cambiata", anno=anno, nome=nome, riga=ora.get("riga"))
 
 
@@ -1444,7 +1497,7 @@ def inverno(anno):
            territori=[n for n in nomi if n.startswith(("Territori presi", "Nessun territorio", "Il regno avversario è vinto"))],
            forze=[f["riga"] for f in forze_in_patria()])
     for parola, conto in (("è tuo.", "territori_annunciati_propri"), ("torna all'avversario.", "territori_annunciati_perduti"),
-                          ("il regno avversario è vinto", "regni_vinti")):
+                          ("il regno avversario è vinto", "regni_vinti"), ("Ora confini col", "regni_confinanti_sentiti")):
         if parola in sentito(e):
             CONTI[conto] += 1
     if anno == 1 and CAMBIA_DIFFICOLTA:
@@ -1480,6 +1533,21 @@ def inverno(anno):
         else:
             chiudi_pannello()
 
+    # La fortezza (incarico 42): alla prima schermata, sul primo territorio che la scelta offre.
+    voce = next((n for n in etichette() if n.startswith("Fortezza.")), None)
+    diario("voce_della_fortezza", anno=anno, voce=voce)
+    if COSTRUISCE and voce and "Si sceglie il territorio." in voce:
+        aperta = attiva(prefisso="Fortezza.", tipo="pulsante", ascolto=2.5, intere=True)
+        scelte = [n for n in etichette() if n.startswith("Il territorio ") and "Rendita:" in n]
+        if scelte:
+            e = attiva(prefisso=scelte[0].split(" Rendita:")[0], tipo="pulsante", ascolto=6.0, quiete=3, intere=True)
+            diario("fortezza_ordinata", anno=anno, scelte=scelte, sentito=sentito(aperta) + " | " + sentito(e),
+                   lavori=[n for n in etichette() if n.startswith("Fortezza per")])
+            CONTI["fortezze_ordinate"] += 1
+        else:
+            blocco("la scelta del territorio da fortificare non si apre", anno=anno, sentito=sentito(aperta), voci=voci_nuove()[:12])
+            chiudi_pannello()
+
     # L'acquisizione dell'inverno (incarico 41): la prima che si vuole fra quelle che la schermata offre e si può pagare.
     for nome in ACQUISISCE:
         voce = next((n for n in etichette() if n.startswith(nome + ".") and "Costa:" in n), None)
@@ -1491,7 +1559,8 @@ def inverno(anno):
         diario("acquisizione", anno=anno, voce=voce, sentito=sentito(e), dopo=dopo)
         if dopo and "Già ordinat" in dopo:
             CONTI["acquisizioni_ordinate"] += 1
-        break
+        if not ACQUISISCE_TUTTE:
+            break
 
     def ordina_le_leve(tutte):
         """Le leve che la schermata dice di poter ordinare: una per voce, e nell'ultima schermata finché ce n'è.
@@ -1538,13 +1607,24 @@ def inverno(anno):
     # (misurato nell'incarico 36): in quel tempo nessuna pronuncia NUOVA comincia. Con 16 e poi con 30 secondi
     # di quiete l'ascolto si chiudeva prima delle notizie; con più reclute l'annuncio è più lungo ancora.
     e = attiva(etichetta="Prosegui alla primavera", tipo="pulsante", ascolto=240, quiete=75, intere=True)
+    riquadro = next((n for n in etichette() if n.startswith("Comincia la fase ")), None)
+    if riquadro:
+        # Il passaggio di fase (incarico 42): lo si legge tutto, lo si chiude, e si ascolta la primavera che aspettava.
+        cmd({"azione": "schermata", "nome": f"fase-anno-{anno + 1}", "ascolto": 0.2})
+        letto = letta_per_intero()
+        prima = sentito(e)
+        e = attiva(etichetta="Prosegui", tipo="pulsante", ascolto=240, quiete=75, intere=True)
+        diario("passaggio_di_fase", anno=anno + 1, sentito_all_apertura=prima, letto=letto, sentito_dopo=sentito(e))
+        CONTI["passaggi_di_fase"] += 1
     if not any(n.startswith(f"Anno {anno + 1}, primavera") for n in etichette()):
         blocco("la primavera non arriva", anno=anno, errore=e.get("errore"), sentito=sentito(e),
                data=[n for n in voci_nuove() if n.startswith("Anno ")])
         raise PartitaFerma(f"primavera dell'anno {anno + 1}")
     ascolta_le_notizie(anno + 1, "primavera", e)
     for parola, conto in (("Acquisizione compiuta", "acquisizioni_sentite"),
-                          ("Il regno avversario ha un'acquisizione nuova", "acquisizioni_avversarie_sentite")):
+                          ("Il regno avversario ha un'acquisizione nuova", "acquisizioni_avversarie_sentite"),
+                          ("La fortezza nel", "fortezze_compiute_sentite"),
+                          ("Il regno avversario ha costruito una fortezza", "fortezze_avversarie_sentite")):
         if parola in sentito(e):
             CONTI[conto] += 1
     diario("primavera", anno=anno + 1, sentito=sentito(e), riserve=[n for n in etichette() if RISERVA.match(n)],
@@ -1568,7 +1648,23 @@ def compra_le_scorte(anno):
         CONTI["scorte_comprate"] += 1
 
 
+def riprendi():
+    """Riprende il regno salvato (incarico 42): la voce dell'avvio, e l'anno che la patria dichiara."""
+    e = attiva(etichetta="Riprendi il regno", tipo="pulsante", ascolto=6.0, intere=True)
+    data = next((n for n in etichette() if re.match(r"^Anno \d+, ", n)), None)
+    if e.get("errore") or data is None or CAMPAGNE not in etichette():
+        blocco("il regno salvato non si riprende", errore=e.get("errore"), sentito=sentito(e), etichette=etichette()[:12])
+        return None
+    diario("regno_ripreso", data=data, sentito=sentito(e), letta=letta_per_intero())
+    return int(re.search(r"\d+", data).group(0))
+
+
 def partita():
+    if RIPRENDI:
+        primo = riprendi()
+        if primo is None:
+            return
+        return anni_di_gioco(primo)
     e = attiva(etichetta="Nuovo regno", tipo="pulsante", ascolto=3.0, intere=True)
     voci = [n for n in voci_nuove() if n.startswith("Difficoltà ") and ":" in n]
     if e.get("errore") or not voci:
@@ -1580,11 +1676,18 @@ def partita():
         blocco("il regno non si apre", errore=e.get("errore"), etichette=etichette()[:12])
         return
     diario("patria", anno=1, sentito=sentito(e), letta=letta_per_intero())
-    for anno in range(1, ANNI + 1):
+    anni_di_gioco(1)
+
+
+def anni_di_gioco(primo):
+    """Gli anni della partita, dal primo che si gioca."""
+    for anno in range(primo, primo + ANNI):
         CONTI["anni_cominciati"] += 1
         if SCORTE:
             compra_le_scorte(anno)
-        if not anno_di_guerra(anno):
+        if COMINCIA == "inverno" and anno == primo:
+            diario("anno_cominciato_dall_inverno", anno=anno)
+        elif not anno_di_guerra(anno):
             break
         try:
             inverno(anno)

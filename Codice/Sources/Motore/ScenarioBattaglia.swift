@@ -46,13 +46,18 @@ public struct ScenarioBattaglia: Hashable, Codable, Sendable {
     /// riposo. Nulla, e omessa, per chi non ne ha fatte.
     public let stanchezzaGiocatore: Int?
     public let stanchezzaAvversario: Int?
+    /// Il riparo di ciascuna parte (incarico 42): nullo, e omesso, per chi combatte allo scoperto.
+    public let riparoGiocatore: Riparo?
+    public let riparoAvversario: Riparo?
 
     public init(formato: IdentificatoreDati, caratteristica: IdentificatoreDati,
                 ostacoli: [Cella] = [], primoOccupante: Parte, imboscata: Bool,
                 deckGiocatore: [ElementoScenario], deckAvversario: [ElementoScenario],
                 ufficialeAvversario: IdentificatoreDati? = nil, fase: Fase? = nil,
                 privazioneGiocatore: Int? = nil, privazioneAvversario: Int? = nil,
-                stanchezzaGiocatore: Int? = nil, stanchezzaAvversario: Int? = nil) {
+                stanchezzaGiocatore: Int? = nil, stanchezzaAvversario: Int? = nil,
+                riparoGiocatore: Riparo? = nil, riparoAvversario: Riparo? = nil) {
+        self.riparoGiocatore = riparoGiocatore; self.riparoAvversario = riparoAvversario
         self.stanchezzaGiocatore = stanchezzaGiocatore.flatMap { $0 > 0 ? $0 : nil }
         self.stanchezzaAvversario = stanchezzaAvversario.flatMap { $0 > 0 ? $0 : nil }
         self.formato = formato; self.caratteristica = caratteristica
@@ -140,6 +145,8 @@ public enum FabbricaBattaglia {
         stato.privazioneAvversario = scenario.privazioneAvversario
         stato.stanchezzaGiocatore = scenario.stanchezzaGiocatore
         stato.stanchezzaAvversario = scenario.stanchezzaAvversario
+        stato.riparoGiocatore = scenario.riparoGiocatore
+        stato.riparoAvversario = scenario.riparoAvversario
         let motore = MotoreBattaglia(valori: valori)
         let eventi = motore.apriPrimoTurno(&stato)
         return (stato, eventi)

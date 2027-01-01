@@ -44,8 +44,8 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// non ripensa due volte, le mosse dell'ufficiale dicono il verso soltanto quando riguarda chi ascolta, e le
     /// scorte comprate in patria allungano l'autonomia. La quinta (incarico 41): l'avversario decide su ciò che
     /// sapeva all'apertura della giornata, e chi si mette in agguato è nascosto dalla giornata dopo, finché
-    /// rinnova l'ordine; e il meteo, con la sua previsione.
-    public static let edizioneCorrente = 5
+    /// rinnova l'ordine; e il meteo, con la sua previsione. La sesta (incarico 42): le postazioni rinforzate.
+    public static let edizioneCorrente = 6
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
                 attaccante: Parte? = nil, scorte: Int? = nil, semeDelMeteo: UInt64? = nil,
@@ -82,6 +82,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
 
     /// Vero se la campagna è nata con le regole della QUINTA edizione, o successive (incarico 41).
     public var quintaEdizione: Bool { (edizione ?? 1) >= 5 }
+
+    /// Vero se la campagna è nata con le regole della SESTA edizione, o successive (incarico 42).
+    public var sestaEdizione: Bool { (edizione ?? 1) >= 6 }
 }
 
 /// La definizione dichiarativa di una campagna: da qui nasce lo stato iniziale.
@@ -541,6 +544,13 @@ public enum FabbricaCampagna {
         for cella in scenario.forzeNemiche + scenario.struttureDiRifornimento + scenario.fortezze.map(\.casella) {
             guard mappa.griglia.contiene(cella) else {
                 throw ErroreScenario.rifornimentoFuoriMappa(cella)
+            }
+        }
+
+        // La guarnigione di una fortezza è fatta di reparti noti (incarico 42).
+        for fortezza in scenario.fortezze {
+            for reparto in fortezza.guarnigione ?? [] where !archetipiNoti.contains(reparto.archetipo) {
+                throw ErroreScenario.archetipoIgnoto(reparto.archetipo)
             }
         }
 

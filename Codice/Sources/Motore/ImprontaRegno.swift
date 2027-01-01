@@ -77,6 +77,8 @@ extension EffettoMilitare: CodificabileCanonico {
             c.testo(miglioramento)
         case .acquisisci(let acquisizione):
             c.testo(acquisizione)
+        case .costruisci(let opera):
+            c.testo(opera.rawValue)
         }
     }
 }
@@ -139,6 +141,8 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo("inverno_cominciato")
         case .acquisizioneCompiuta(let acquisizione, let dellAvversario):
             c.testo(acquisizione); c.vero(dellAvversario)
+        case .operaCompiuta(let opera, let territorio, let dellAvversario):
+            c.testo("opera_compiuta"); c.testo(opera.rawValue); c.testo(territorio); c.vero(dellAvversario)
         case .miglioramentoDato(let migliorato):
             c.testo("miglioramento_dato"); migliorato.codifica(in: &c)
         case .primaveraCominciata(let eccedenzaPerduta):
@@ -161,6 +165,10 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo("territorio_perduto"); c.testo(territorio)
         case .fronteApertoDallAvversario(let territorio):
             c.testo("fronte_aperto_dall_avversario"); c.testo(territorio)
+        case .faseCominciata(let fase):
+            c.testo("fase_cominciata"); c.testo(fase.rawValue)
+        case .regnoConfinante(let regno):
+            c.testo("regno_confinante"); c.testo(regno)
         case .regnoAvversarioVinto:
             c.testo("regno_avversario_vinto")
         case .territorioSenzaDifesa(let territorio):
@@ -214,6 +222,12 @@ extension StatoRegno {
             c.testo("acquisizioni"); c.intero(Int64(acquisizioni.count))
             for acquisizione in acquisizioni { c.testo(acquisizione) }
         }
+        if let edizione { c.testo("edizione"); c.intero(Int64(edizione)) }
+        if let regniVinti { c.testo("regni_vinti"); c.intero(Int64(regniVinti)) }
+        if let opere {
+            c.testo("opere"); c.intero(Int64(opere.count))
+            for costruita in opere { c.testo(costruita.opera.rawValue); c.testo(costruita.territorio) }
+        }
         // I lavori, nell'ordine in cui sono stati ordinati: è l'ordine in cui si annullano.
         c.intero(Int64(lavori.count))
         for lavoro in lavori {
@@ -250,6 +264,7 @@ extension StatoRegno {
                 for nome in avversario.riservaPartita ?? [] { c.testo(nome) }
             }
             if avversario.eVinto { c.testo("vinto") }
+            if let quale = avversario.identificatore { c.testo("quale_regno"); c.testo(quale) }
         }
         if !notizie.isEmpty {
             c.testo("notizie"); c.intero(Int64(notizie.count))

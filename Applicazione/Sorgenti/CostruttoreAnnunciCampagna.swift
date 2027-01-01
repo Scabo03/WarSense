@@ -135,7 +135,7 @@ struct CostruttoreAnnunciCampagna {
         for voce in voci {
             let eTesta: Bool
             switch voce {
-            case .conoscenza, .occupante, .occupanteAvversario, .rifornimento, .stanchezza: eTesta = true
+            case .conoscenza, .occupante, .occupanteAvversario, .rifornimento, .stanchezza, .postazioneRinforzata: eTesta = true
             default: eTesta = false
             }
             if !eTesta, verbosita == .sintetico { continue }
@@ -188,6 +188,7 @@ struct CostruttoreAnnunciCampagna {
             return testi.termine(rifornimento.chiaveTesto).testo
         case .stanchezza(let marce):
             return testi.termine(TraduttoreEventiCampagna.chiave(dellaStanchezza: marce)).testo
+        case .postazioneRinforzata: return testi.termine("postazione.rinforzata").testo
         case .composizionePropria(let reparti):
             // I reparti e gli atomi della propria formazione (incarico 22), con la STESSA
             // frase della divisione — «N atomi di <archetipo>» — sicché non si conia alcun
@@ -205,6 +206,18 @@ struct CostruttoreAnnunciCampagna {
             return testi.termine(parte == .giocatore
                                  ? "casella.quartier_generale"
                                  : "casella.quartier_generale_avversario").testo
+        case .fortezza(let f):
+            // Di chi è; se è presa nient'altro, perché non serve più a nessuno; altrimenti chi la difende, se è
+            // bloccata, e quanto è vicina la sortita, coi termini di imminenza (02 §4.4; incarico 42).
+            var parti = [testi.termine(f.parte == .giocatore ? "casella.fortezza_tua" : "casella.fortezza_avversaria").testo]
+            if f.presa {
+                parti.append(testi.termine("casella.fortezza_presa").testo)
+            } else {
+                parti.append(testi.termine(f.guarnigione ? "casella.fortezza_con_guarnigione" : "casella.fortezza_senza_guarnigione").testo)
+                if f.bloccata { parti.append(testi.termine("casella.fortezza_bloccata").testo) }
+                if let sortita = f.sortita { parti.append(testi.termine(sortita.chiaveTesto).testo) }
+            }
+            return parti.joined(separator: testi.frase("regno.separatore_elenco").testo)
         case .occupazione(let mancano):
             return testi.frase("casella.occupazione", mancano).testo
         case .terreno(let terreno):
@@ -262,6 +275,8 @@ struct CostruttoreAnnunciCampagna {
             }
         // La stanchezza (incarico 41): chi guarda legge quante marce forzate ha fatto chi ascolta sente lieve o grave.
         case .stanchezza(let marce): return "z" + String(marce)
+        // La postazione rinforzata (incarico 42): il segno di un parapetto.
+        case .postazioneRinforzata: return "⊓"
         case .composizionePropria:
             // La composizione è un DETTAGLIO parlato dell'occupante proprio, non una categoria:
             // il segno di CATEGORIA sta già sulla voce dell'occupante (incarico 19), e l'identità
@@ -270,6 +285,8 @@ struct CostruttoreAnnunciCampagna {
             return nil
         case .zonaDiRifornimento: return "R"
         case .quartierGenerale(let parte): return parte == .giocatore ? "Q" : "q"
+        // La fortezza (incarico 42): le torri, piene se è del giocatore, vuote se è avversaria; una croce se è presa.
+        case .fortezza(let f): return f.presa ? "†" : f.parte == .giocatore ? "♜" : "♖"
         // Chi guarda legge accanto al quartier generale la stessa cosa che si sente: quante giornate
         // mancano perché sia preso.
         case .occupazione(let mancano): return String(mancano)
@@ -401,10 +418,16 @@ struct CostruttoreAnnunciCampagna {
     /// quartier generale, che è il perno della mappa (01 §5.2.1).
     func annuncioApertura() -> String {
         let qg = stato.mappa.quartierGeneraleGiocatore
-        return testi.frase("campagna.annuncio_apertura",
-                           testi.frase("mappa." + stato.mappa.identificatore).testo,
-                           stato.griglia.righe, stato.griglia.colonne,
-                           qg.riga, qg.colonna).testo
+        var frase = testi.frase("campagna.annuncio_apertura",
+                                testi.frase("mappa." + stato.mappa.identificatore).testo,
+                                stato.griglia.righe, stato.griglia.colonne,
+                                qg.riga, qg.colonna).testo
+        // La fortezza del fronte (01 §5.14.3; incarico 42): cambia ciò che bisogna prendere, e si dice entrando.
+        for fortezza in stato.sestaEdizione ? stato.fortezze ?? [] : [] where !stato.ePresa(fortezza) {
+            frase += testi.frase(fortezza.parte == .giocatore ? "campagna.apertura_fortezza_tua" : "campagna.apertura_fortezza_avversaria",
+                                 fortezza.riga, fortezza.colonna).testo
+        }
+        return frase
     }
 
     // MARK: - Il richiamo dell'esercito (01 §5.18.2, 02 §6.5.5; incarico 32)

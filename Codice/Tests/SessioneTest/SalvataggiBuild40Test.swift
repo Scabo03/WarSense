@@ -142,7 +142,7 @@ final class SalvataggiBuild40Test: XCTestCase {
         let stato = await regno.stato
         let scenario = try PonteRegnoCampagna.scenario(delFronte: try XCTUnwrap(fronti["guado"]), fronte: "guado", regno: stato,
                                                        valoriRegno: valoriRegno, valori: valoriCampagna)
-        XCTAssertEqual(scenario.regole?.edizione, 5)
+        XCTAssertEqual(scenario.regole?.edizione, RegoleDiCampagna.edizioneCorrente)
         XCTAssertNotNil(scenario.conIlMeteo(seme: 1).regole?.semeDelMeteo)
     }
 }

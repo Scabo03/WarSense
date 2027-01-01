@@ -1,0 +1,39 @@
+{
+ "identificatore": "fronte_colline",
+ "formato": "otto",
+ "caselle": [
+  { "riga": 1, "colonna": 4, "terreno": "bosco" },
+  { "riga": 1, "colonna": 5, "strada": "battuta" },
+  { "riga": 2, "colonna": 2, "terreno": "bosco" },
+  { "riga": 2, "colonna": 3, "terreno": "bosco" },
+  { "riga": 2, "colonna": 4, "strada": "battuta" },
+  { "riga": 2, "colonna": 5, "strada": "battuta" },
+  { "riga": 2, "colonna": 7, "terreno": "bosco" },
+  { "riga": 3, "colonna": 2, "terreno": "bosco" },
+  { "riga": 3, "colonna": 4, "strada": "battuta" },
+  { "riga": 3, "colonna": 7, "terreno": "bosco" },
+  { "riga": 3, "colonna": 8, "terreno": "bosco" },
+  { "riga": 4, "colonna": 4, "terreno": "bosco", "strada": "battuta" },
+  { "riga": 4, "colonna": 5, "strada": "battuta" },
+  { "riga": 5, "colonna": 3, "terreno": "bosco" },
+  { "riga": 5, "colonna": 5, "strada": "battuta" },
+  { "riga": 5, "colonna": 7, "terreno": "bosco" },
+  { "riga": 6, "colonna": 1, "terreno": "bosco" },
+  { "riga": 6, "colonna": 2, "terreno": "bosco" },
+  { "riga": 6, "colonna": 4, "strada": "battuta" },
+  { "riga": 6, "colonna": 5, "strada": "battuta" },
+  { "riga": 6, "colonna": 7, "terreno": "bosco" },
+  { "riga": 7, "colonna": 2, "terreno": "bosco" },
+  { "riga": 7, "colonna": 4, "strada": "battuta" },
+  { "riga": 7, "colonna": 6, "terreno": "bosco" },
+  { "riga": 7, "colonna": 7, "terreno": "bosco" },
+  { "riga": 8, "colonna": 4, "strada": "battuta" },
+  { "riga": 8, "colonna": 7, "terreno": "bosco" }
+ ],
+ "strettoia": null,
+ "piazzaforte": { "riga": 5, "colonna": 5 },
+ "quartier_generali": {
+  "giocatore": { "riga": 8, "colonna": 4 },
+  "avversario": { "riga": 1, "colonna": 5 }
+ }
+}

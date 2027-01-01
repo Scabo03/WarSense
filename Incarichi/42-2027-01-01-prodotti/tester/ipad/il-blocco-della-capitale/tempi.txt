@@ -1,0 +1,1 @@
+2027-01-01 12:15:17 tester «il-blocco-della-capitale» ipad 3 (DE7E53B0-885C-4048-A495-9215A1CBB5F7), argomenti «riprendi=si anni=2 modo=assalto assedio=blocca rinforza=si costruisce=si agguato=si acquisisce=Corpo permanente»: avvio 36 s, partita 10916 s, chiusura 39 s (date +%s); VoiceOver spento: sì

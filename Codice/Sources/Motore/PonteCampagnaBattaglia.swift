@@ -31,9 +31,13 @@ public enum PonteCampagnaBattaglia {
         public let protezione: TipoProtezione
         public let fase: Fase?
         public let ufficialeAvversario: IdentificatoreDati?
+        /// Il campo che ciascun terreno della mappa dà, per le campagne nate con la sesta edizione (RDA-252).
+        public let daiTerreni: [TerrenoCasella: IdentificatoreDati]
         public init(formato: IdentificatoreDati, caratteristica: IdentificatoreDati,
                     protezione: TipoProtezione, fase: Fase? = nil,
-                    ufficialeAvversario: IdentificatoreDati? = nil) {
+                    ufficialeAvversario: IdentificatoreDati? = nil,
+                    daiTerreni: [TerrenoCasella: IdentificatoreDati] = [:]) {
+            self.daiTerreni = daiTerreni
             self.formato = formato; self.caratteristica = caratteristica
             self.protezione = protezione; self.fase = fase
             self.ufficialeAvversario = ufficialeAvversario
@@ -62,7 +66,7 @@ public enum PonteCampagnaBattaglia {
             }
         }
         return ScenarioBattaglia(
-            formato: modello.formato, caratteristica: modello.caratteristica, ostacoli: [],
+            formato: modello.formato, caratteristica: caratteristica(di: battaglia.casella, stato: stato, modello: modello), ostacoli: [],
             primoOccupante: battaglia.primoOccupante, imboscata: battaglia.daImboscata,
             deckGiocatore: deck(battaglia.gruppoGiocatore),
             deckAvversario: deck(battaglia.gruppoAvversario),
@@ -70,7 +74,15 @@ public enum PonteCampagnaBattaglia {
             // LA PRIVAZIONE (01 §5.7, §5.8; incarico 39): quella che ciascun gruppo aveva quando la battaglia
             // si è innescata, fissata allora nella battaglia in sospeso.
             privazioneGiocatore: battaglia.privazioneGiocatore, privazioneAvversario: battaglia.privazioneAvversario,
-            stanchezzaGiocatore: battaglia.stanchezzaGiocatore, stanchezzaAvversario: battaglia.stanchezzaAvversario)
+            stanchezzaGiocatore: battaglia.stanchezzaGiocatore, stanchezzaAvversario: battaglia.stanchezzaAvversario,
+            riparoGiocatore: battaglia.riparoGiocatore, riparoAvversario: battaglia.riparoAvversario)
+    }
+
+    /// LA CARATTERISTICA DEL CAMPO (01 §5.9.4, §7.4; incarico 42; RDA-252): la dà il terreno della casella in cui si
+    /// combatte; quella del modello dove il terreno non ne ha una, e nelle campagne nate prima della sesta edizione.
+    public static func caratteristica(di casella: Cella, stato: StatoCampagna, modello: Modello) -> IdentificatoreDati {
+        guard stato.sestaEdizione else { return modello.caratteristica }
+        return modello.daiTerreni[stato.mappa.terreno(di: casella)] ?? modello.caratteristica
     }
 
     /// L'UFFICIALE AVVERSARIO di una battaglia nata in campagna (progetto d'insieme §5.4; incarico 37): quello
@@ -216,6 +228,7 @@ public enum PonteCampagnaBattaglia {
                 stato.griglia.distanza(c, qg) < distanzaAttuale     // un passo verso casa, mai avanti
                     && stato.occupante(di: c, parte: parte) == nil  // libera da un proprio gruppo
                     && !prenotate.contains(c)                       // e non meta di una marcia propria
+                    && stato.fortezza(su: c).map { $0.parte == parte || !stato.haLaGuarnigione($0) } ?? true // né fra mura nemiche
             }
             .sorted { $0.riga == $1.riga ? $0.colonna < $1.colonna : $0.riga < $1.riga }
     }

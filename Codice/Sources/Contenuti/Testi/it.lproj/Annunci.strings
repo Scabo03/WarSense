@@ -351,6 +351,7 @@
 "pannello.marcia_forzata" = "Forza la marcia: arriva oggi dove servirebbero più giorni, e si stanca";
 "pannello.marcia_forzata_designazione_avviata" = "Scegli la casella in cui arrivare oggi. La stanchezza pesa in battaglia, e passa con una giornata di riposo";
 "pannello.riposo" = "Riposa: resta fermo, e la stanchezza passa";
+"pannello.rinforzo" = "Rinforza la postazione: da domani chi vi attacca qui fa meno danno, finché non ti sposti";
 "casella.disponibile_forzando" = "raggiungibile oggi, invece che in %d giorni";
 "pannello.presidio" = "Presidia: resta fermo in guardia";
 "pannello.sosta" = "Sosta con raccolta: resta fermo e raccogli provviste";
@@ -400,6 +401,7 @@
 "rotore.gruppi_in_attesa" = "Gruppi da muovere";
 "rotore.gruppi_senza_rifornimento" = "Gruppi senza rifornimento";
 "rotore.formazioni_avversarie_note" = "Formazioni avversarie note";
+"rotore.piazzeforti" = "Quartieri generali e fortezze";
 "rotore.caselle_esplorabili" = "Caselle da cui esplorare";
 "rotore.ricognizione_scadute" = "Informazioni di ricognizione scadute";
 /* Il rotore dei fronti attivi (02 §6.7, §7.3; incarico 39, chiude S36g): sulla mappa di un fronte del regno, porta
@@ -533,6 +535,10 @@
 "campagna.riposo.maschile_plurale" = "%1$@ riposano in riga %2$d, casella %3$d: la stanchezza passa";
 "campagna.marcia_forzata.femminile_plurale" = "%1$@ forzano la marcia e arrivano oggi in riga %2$d, casella %3$d: %4$@";
 "campagna.riposo.femminile_plurale" = "%1$@ riposano in riga %2$d, casella %3$d: la stanchezza passa";
+"campagna.rinforzo.maschile" = "%1$@ rinforza la postazione in riga %2$d, casella %3$d";
+"campagna.rinforzo.femminile" = "%1$@ rinforza la postazione in riga %2$d, casella %3$d";
+"campagna.rinforzo.maschile_plurale" = "%1$@ rinforzano la postazione in riga %2$d, casella %3$d";
+"campagna.rinforzo.femminile_plurale" = "%1$@ rinforzano la postazione in riga %2$d, casella %3$d";
 "campagna.presidio_ordinato.maschile" = "%@ presidia in riga %d, casella %d";
 "campagna.presidio_ordinato.femminile" = "%@ presidia in riga %d, casella %d";
 "campagna.presidio_ordinato.maschile_plurale" = "%@ presidiano in riga %d, casella %d";
@@ -588,6 +594,11 @@
 "battaglia.stanchezza.propria.grave" = "I tuoi combattono con stanchezza grave: colpiscono meno e reggono meno";
 "battaglia.stanchezza.avversaria.lieve" = "L'avversario combatte con stanchezza lieve: colpisce un poco meno e regge un poco meno";
 "battaglia.stanchezza.avversaria.grave" = "L'avversario combatte con stanchezza grave: colpisce meno e regge meno";
+/* Il riparo di chi difende (01 §5.14.1, §5.14.3; incarico 42). */
+"battaglia.riparo.proprio.campo" = "I tuoi combattono nella postazione che hanno rinforzato: subiscono meno danni";
+"battaglia.riparo.proprio.mura" = "I tuoi combattono dentro le mura: subiscono molti meno danni";
+"battaglia.riparo.avversario.campo" = "L'avversario combatte nella postazione che ha rinforzato: subisce meno danni";
+"battaglia.riparo.avversario.mura" = "L'avversario combatte dentro le mura: subisce molti meno danni";
 "battaglia.privazione.propria.primo" = "I tuoi combattono senza provviste, primo giorno: colpiscono meno e reggono meno";
 "battaglia.privazione.propria.secondo" = "I tuoi combattono senza provviste, secondo giorno: colpiscono molto meno e reggono molto meno";
 "battaglia.privazione.avversaria.primo" = "L'avversario combatte senza provviste, primo giorno: colpisce meno e regge meno";
@@ -1078,6 +1089,18 @@
 "acquisizione.effetto.costo_delle_leve" = "Ogni leva costa il %2$d per cento di %1$@ in meno";
 "acquisizione.effetto.costo_della_leva_a_cavallo" = "La leva di cavalleria costa il %d per cento in meno";
 "acquisizione.effetto.mantenimento" = "Il mantenimento delle forze costa il %d per cento in meno";
+"acquisizione.effetto.leva_tiratori" = "D'inverno puoi ordinare leve di tiratori, che colpiscono da lontano finché hanno munizioni";
+"acquisizione.effetto.leva_macchina_tiro" = "D'inverno puoi ordinare leve di macchine da tiro: lente, colpiscono più lontano dei tiratori, e le mura di una fortezza non riparano dai loro colpi";
+"acquisizione.effetto.notizie_piu_precise" = "Le notizie d'inverno sul regno avversario arrivano più precise";
+"acquisizione.effetto.riporto.denaro" = "Delle monete che non spendi resta a primavera fino al %d per cento dell'entrata dell'anno";
+/* Il riquadro del passaggio di fase (01 §2.6.3.1; incarico 42): si legge una volta, e si chiude con una conferma. */
+"fase.riquadro.titolo.antica" = "Comincia la fase antica";
+"fase.riquadro.che_cosa" = "Il tuo regno è arrivato in fondo a ciò che sapeva fare, e comincia a fare cose diverse.";
+"fase.riquadro.ambiti" = "D'inverno trovi acquisizioni nuove in questi ambiti: %@.";
+"fase.riquadro.avversari" = "Anche i regni avversari possono avere capacità che prima non avevano.";
+"fase.riquadro.truppe" = "Le tue truppe restano quelle che sono. Cambia il metallo delle monete, non il loro numero.";
+"fase.riquadro.congedo" = "Prosegui";
+"registro_patria.fase_cominciata" = "Anno %1$d, %2$@: comincia la fase %3$@";
 "regno.voce_acquisizione" = "%@. Vale dalla primavera e per sempre.";
 "patria.acquisizioni" = "Acquisizioni del regno. %@";
 "patria.acquisizione.maschile" = "%1$@: %2$@.";
@@ -1269,6 +1292,7 @@
 "patria.notizia_con_ufficiale" = "%1$@. Lo comanda %2$@, %3$@";
 "campagne.titolo" = "Campagne";
 "campagne.contro" = "Campagna contro il regno avversario";
+"campagne.contro_regno" = "Campagna contro il %@";
 "campagne.nessun_fronte" = "Nessun fronte aperto";
 "campagne.fronte_aperto" = "Aperto il %1$@: %2$@, giorno %3$d di %4$d";
 "campagne.attaccato" = "Lo ha aperto l'avversario: difendi il %@";
@@ -1308,3 +1332,71 @@
 "campagna.stato_seguito" = ". %@";
 "campagna.fronte_sbloccato" = "Il fronte non è più bloccato";
 "avvio.scegli_difficolta" = "Con quale difficoltà?";
+
+/* La fortezza in patria (01 §5.14.2, §5.14.3; incarico 42). */
+"opera.effetto.fortezza" = "Sul fronte di quel territorio avrai un secondo quartier generale verso il centro della mappa, con una sua guarnigione dentro le mura: chi ti attacca deve prenderli tutti e due";
+"regno.voce_opera" = "%@. Pronta in primavera, resta per sempre al territorio.";
+"regno.voce_con_territorio" = "Si sceglie il territorio.";
+"regno.voce_senza_territori" = "Non hai territori da fortificare: se ne prendono combattendo.";
+"regno.voce_fuori_tempo" = "Non si può ordinare: chiede tutto l'inverno, e si ordina nella prima schermata.";
+"patria.scegli_territorio" = "Su quale territorio?";
+"patria.territorio_da_fortificare" = "Il %1$@. Rendita: %2$@";
+"regno.fortezza_compiuta" = "La fortezza nel %1$@ è compiuta";
+"regno.fortezza_avversaria" = "Il regno avversario ha costruito una fortezza nel %1$@";
+"campagne.fortezza_tua" = "Vi hai una fortezza";
+"campagne.fortezza_avversaria" = "Vi ha una fortezza: per prenderlo vanno presi la fortezza e il quartier generale";
+
+/* La fortezza sul fronte e il suo assedio (01 §5.14.3, §8 bis; incarico 42). */
+"campagna.fortezza.avversaria.liberata" = "Non sei più nella fortezza avversaria: il conteggio si azzera";
+"campagna.fortezza.avversaria.liberata.sintetico" = "Fortezza avversaria non più occupata";
+"campagna.fortezza.avversaria.presa" = "La fortezza avversaria in riga %1$d, casella %2$d è presa, e fino all'inverno non serve più a nessuno: resta il quartier generale";
+"campagna.fortezza.avversaria.presa.sintetico" = "Fortezza avversaria presa";
+"campagna.fortezza.avversaria.bloccata" = "Blocchi la fortezza avversaria in riga %1$d, casella %2$d: chi le sta attorno non riceve più rifornimenti, e se resti la guarnigione finirà per uscire";
+"campagna.fortezza.avversaria.bloccata.sintetico" = "Fortezza avversaria bloccata";
+"campagna.fortezza.avversaria.sortita_imminente" = "Sortita imminente: alla prossima chiusura la guarnigione della fortezza avversaria esce contro chi la blocca";
+"campagna.fortezza.avversaria.sortita_imminente.sintetico" = "Sortita imminente dalla fortezza avversaria";
+"campagna.fortezza.avversaria.sortita" = "La guarnigione della fortezza avversaria è uscita contro di te, in riga %1$d, casella %2$d: combatte fuori dalle mura";
+"campagna.fortezza.avversaria.sortita.sintetico" = "Sortita della guarnigione in riga %1$d, casella %2$d";
+"campagna.fortezza.propria.liberata" = "L'avversario non è più nella tua fortezza: il conteggio si azzera";
+"campagna.fortezza.propria.liberata.sintetico" = "Tua fortezza non più occupata";
+"campagna.fortezza.propria.presa" = "La tua fortezza in riga %1$d, casella %2$d è caduta, e fino all'inverno non serve più a nessuno: ti resta il quartier generale";
+"campagna.fortezza.propria.presa.sintetico" = "Tua fortezza caduta";
+"campagna.fortezza.propria.bloccata" = "L'avversario blocca la tua fortezza in riga %1$d, casella %2$d: chi le sta attorno non riceve più rifornimenti";
+"campagna.fortezza.propria.bloccata.sintetico" = "Tua fortezza bloccata";
+"registro.fortezza.propria.occupata" = "Giorno %1$d: l'avversario è dentro la tua fortezza in riga %2$d, casella %3$d";
+"registro.fortezza.propria.liberata" = "Giorno %1$d: l'avversario non è più nella tua fortezza in riga %2$d, casella %3$d";
+"registro.fortezza.propria.presa" = "Giorno %1$d: la tua fortezza in riga %2$d, casella %3$d è caduta";
+"registro.fortezza.propria.bloccata" = "Giorno %1$d: l'avversario blocca la tua fortezza in riga %2$d, casella %3$d";
+"registro.fortezza.avversaria.presa" = "Giorno %1$d: presa la fortezza avversaria in riga %2$d, casella %3$d";
+"registro.fortezza.avversaria.sortita_imminente" = "Giorno %1$d: sortita imminente dalla fortezza avversaria in riga %2$d, casella %3$d";
+"registro.fortezza.avversaria.sortita" = "Giorno %1$d: la guarnigione è uscita dalla fortezza avversaria in riga %2$d, casella %3$d";
+"campagna.apertura_fortezza_tua" = ". Hai una fortezza in riga %1$d, casella %2$d";
+"campagna.apertura_fortezza_avversaria" = ". L'avversario ha una fortezza in riga %1$d, casella %2$d: vanno presi lei e il quartier generale";
+"errore.dati.fortezza_incoerente" = "I valori della fortezza sono incoerenti: serve una guarnigione, un blocco di almeno una giornata, e per ogni fama una sortita dopo almeno due";
+"errore.dati.piazzaforte_incoerente" = "Il sito della fortezza è fuori dal centro della mappa in %@ alla voce %@";
+
+/* Il campo che il terreno della casella dà alla battaglia (01 §5.9.4, §7.4; incarico 42). */
+"battaglia.campo.terreno_rotto" = "Si combatte nel bosco: schierarsi e muoversi costa di più, per tutti";
+"battaglia.campo.guado" = "Si combatte nell'acqua: schierarsi e muoversi costa molto di più, per tutti";
+
+/* Il secondo regno (01 §14.6.1; incarico 42): i suoi territori, i suoi fronti, le sue mappe. */
+"regno_nemico.moldar" = "regno di Moldar";
+"regno.regno_confinante" = "Ora confini col %@: ha i suoi territori e i suoi ufficiali, e il suo governo attacca anche ciò che non è mai stato suo.";
+"registro_patria.regno_confinante" = "Anno %1$d, %2$@: ora confini col %3$@";
+"campagne.territori_del_regno" = "Territori del %@";
+"campagne.territori_vinti" = "Territori dei regni vinti";
+"fronte.colline" = "fronte delle colline";
+"fronte.delta" = "fronte del delta";
+"fronte.altopiano" = "fronte dell'altopiano";
+"fronte.valico" = "fronte del valico";
+"fronte.citta_alta" = "fronte della città alta";
+"territorio.colline" = "territorio delle colline";
+"territorio.delta" = "territorio del delta";
+"territorio.altopiano" = "territorio dell'altopiano";
+"territorio.valico" = "territorio del valico";
+"territorio.citta_alta" = "territorio della città alta";
+"mappa.fronte_colline" = "Colline";
+"mappa.fronte_delta" = "Delta";
+"mappa.fronte_altopiano" = "Altopiano";
+"mappa.fronte_valico" = "Valico";
+"mappa.fronte_citta_alta" = "Città alta";

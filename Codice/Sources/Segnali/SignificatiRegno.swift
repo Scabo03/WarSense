@@ -26,8 +26,8 @@ public struct TraduttoreEventiRegno: Sendable {
     public static func cambiaSchermata(_ evento: EventoRegno) -> Bool {
         switch evento {
         case .campagnaAperta, .campagnaConclusa, .invernoCominciato, .primaveraCominciata: return true
-        case .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta: return false
+        case .faseCominciata, .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return false
         }
     }
 
@@ -41,8 +41,8 @@ public struct TraduttoreEventiRegno: Sendable {
     public static func supera(_ evento: EventoRegno) -> Bool {
         switch evento {
         case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
-        case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta: return false
+        case .faseCominciata, .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return false
         }
     }
 
@@ -109,6 +109,9 @@ public struct TraduttoreEventiRegno: Sendable {
     public func territorio(_ identificatore: IdentificatoreDati) -> String {
         testi.frase("territorio." + identificatore).testo
     }
+
+    /// Il nome di un regno che viene dopo il primo (incarico 42; RDA-253): comincia con «regno».
+    public func regno(_ identificatore: IdentificatoreDati) -> String { testi.frase("regno_nemico." + identificatore).testo }
 
     /// Il termine chiuso di un livello di difficoltà (progetto d'insieme §5.5).
     public func difficolta(_ identificatore: IdentificatoreDati) -> String {
@@ -198,7 +201,7 @@ public struct TraduttoreEventiRegno: Sendable {
             return testi.frase("regno.miglioramento_in_corso", base, miglioramento(chiave)).testo
         case .mantiene:
             return testi.frase("regno.miglioramento_mantenuto", base).testo
-        case .recluta, .acquisisce:
+        case .recluta, .acquisisce, .costruisce:
             return base
         }
     }
@@ -367,6 +370,13 @@ public struct TraduttoreEventiRegno: Sendable {
                            self.reparto(reparto)).testo
     }
 
+    /// Il bersaglio di un lavoro ordinato: il reparto, oppure — per un'opera permanente, la cui voce porta il nome
+    /// dell'opera (01 §5.14.2; incarico 42) — «il territorio del guado».
+    private func descritto(_ bersaglio: BersaglioMilitare, di voce: IdentificatoreDati, forze: ForzeDelRegno) -> String? {
+        OperaPermanente(rawValue: voce) == nil ? self.bersaglio(bersaglio, forze: forze)
+            : testi.frase("campagne.il_territorio", territorio(bersaglio.unita)).testo
+    }
+
     // MARK: - Risorse, costi, impedimenti (01 §5.9.1.5, 02 §8.7)
 
     /// L'elenco delle quantità non nulle, nell'ordine fisso delle risorse: «monete di bronzo 220,
@@ -418,6 +428,8 @@ public struct TraduttoreEventiRegno: Sendable {
             return testi.frase("regno.effetto.mantieni_miglioramento").testo
         case .acquisisci(let quale):
             return cheCosaCambia(quale)
+        case .costruisci(let opera):
+            return testi.frase("opera.effetto." + opera.rawValue).testo
         }
     }
 
@@ -434,7 +446,21 @@ public struct TraduttoreEventiRegno: Sendable {
         case .viaggioPiuBreve(let giornate): return testi.frase("acquisizione.effetto.viaggio_piu_breve", giornate).testo
         case .viveriInPiu(let giorni): return testi.frase("acquisizione.effetto.viveri_in_piu", giorni).testo
         case .mantenimento(let quota): return testi.frase("acquisizione.effetto.mantenimento", meno(quota)).testo
+        case .levaNuova(let voce): return testi.frase("acquisizione.effetto." + voce).testo
+        case .notiziePiuPrecise: return testi.frase("acquisizione.effetto.notizie_piu_precise").testo
+        case .riporto(let risorsa, let quota):
+            return testi.frase("acquisizione.effetto.riporto." + risorsa.rawValue, Int(quota.applicato(a: 100))).testo
         }
+    }
+
+    /// IL RIQUADRO DEL PASSAGGIO DI FASE (01 §2.6.3, §2.6.3.1; incarico 42; RDA-257): che cosa è successo, gli ambiti che
+    /// riaprono, gli avversari, le truppe che restano quelle che sono. Si legge una volta, e si chiude con una conferma.
+    public func riquadro(dellaFase fase: Fase) -> [String] {
+        let ambiti = AmbitoDiAvanzamento.allCases.filter { ambito in acquisizioni.contains { $0.fase == fase && $0.ambito == ambito } }
+        return [testi.frase("fase.riquadro.che_cosa").testo,
+                testi.frase("fase.riquadro.ambiti", ambiti.map { testi.termine("ambito." + $0.rawValue).testo }.joined(separator: separatoreDiElenco)).testo,
+                testi.frase("fase.riquadro.avversari").testo,
+                testi.frase("fase.riquadro.truppe").testo]
     }
 
     /// La riga della patria che dice che cosa il regno ha acquisito, nell'ordine in cui è arrivato, e che cosa cambia;
@@ -513,6 +539,32 @@ public struct TraduttoreEventiRegno: Sendable {
         return parti.joined(separator: separatoreDiFrasi)
     }
 
+    /// L'ETICHETTA DI UN'OPERA PERMANENTE fra le voci dell'inverno (01 §5.14.2; incarico 42): il nome; se si può ordinare
+    /// adesso, e altrimenti perché — non c'è un territorio del regno che non l'abbia già, oppure l'inverno non basta
+    /// più —; quanto costa; che cosa fa. Il costo non dipende dal territorio, e si dice qui.
+    public func etichetta(dellOpera voce: VoceDelRegno, territori: Int, inTempo: Bool, costo: Riserve, riserve: Riserve,
+                          fase: Fase, verbosita: Verbosita) -> String {
+        let soggetto = self.voce(voce.identificatore)
+        var parti = [testi.frase("regno.voce_nome", soggetto: soggetto).testo]
+        if territori == 0 { parti.append(testi.frase("regno.voce_senza_territori").testo) }
+        else if !inTempo { parti.append(testi.frase("regno.voce_fuori_tempo").testo) }
+        else {
+            let mancanti = riserve.mancanti(per: costo)
+            parti.append(mancanti.isEmpty ? testi.frase("regno.voce_con_territorio").testo : impedimento(mancanti, fase: fase))
+        }
+        parti.append(self.costo(costo, su: riserve, fase: fase))
+        if verbosita != .sintetico {
+            parti.append(testi.frase("regno.voce_opera", effetto(voce.effetto)).testo)
+        }
+        return parti.joined(separator: separatoreDiFrasi)
+    }
+
+    /// La scelta di un territorio su cui costruire: il territorio, e quanto rende, che è ciò che l'opera difende.
+    public func etichetta(delTerritorio fronte: FronteDelRegno, fase: Fase) -> String {
+        testi.frase("patria.territorio_da_fortificare", territorio(fronte.identificatore),
+                    elenco(Riserve(fronte.rendita ?? [:]), fase: fase)).testo
+    }
+
     /// L'etichetta di una scelta nell'elenco dei reparti su cui ordinare una voce: la formazione e
     /// il reparto; l'impossibilità, se c'è; il costo sulla riserva (02 §8.7).
     public func etichetta(delBersaglio bersaglio: BersaglioMilitare, forze: ForzeDelRegno, costo: Riserve,
@@ -532,7 +584,7 @@ public struct TraduttoreEventiRegno: Sendable {
     /// voci con un bersaglio, anche su che cosa.
     public func lavoroElencato(_ lavoro: LavoroOrdinato, forze: ForzeDelRegno) -> String {
         let stagione = testi.termine(lavoro.pronto.chiaveTesto).testo
-        if let bersaglio = lavoro.bersaglio, let descritto = self.bersaglio(bersaglio, forze: forze) {
+        if let bersaglio = lavoro.bersaglio, let descritto = descritto(bersaglio, di: lavoro.voce, forze: forze) {
             return testi.frase("regno.lavoro_elencato_su", soggetto: voce(lavoro.voce), stagione, descritto).testo
         }
         return testi.frase("regno.lavoro_elencato", soggetto: voce(lavoro.voce), stagione).testo
@@ -571,7 +623,7 @@ public struct TraduttoreEventiRegno: Sendable {
         // Così il fronte che l'avversario apre e i territori che cambiano padrone: fatti del calendario.
         case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata,
              .notizieArrivate, .fronteApertoDallAvversario, .territoriCambiati, .riservaAvversariaChiamata,
-             .acquisizioneCompiuta: return nil
+             .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .faseCominciata: return nil
         }
     }
 
@@ -596,7 +648,7 @@ public struct TraduttoreEventiRegno: Sendable {
             return TestoLocalizzato(testo: testo, lingua: testi.lingua)
         case .lavoroOrdinato(let voce, _, let pronto, let bersaglio):
             let stagione = testi.termine(pronto.chiaveTesto).testo
-            if let bersaglio, let forze, let descritto = self.bersaglio(bersaglio, forze: forze) {
+            if let bersaglio, let forze, let descritto = descritto(bersaglio, di: voce, forze: forze) {
                 return testi.frase("regno.lavoro_ordinato_su", soggetto: self.voce(voce), stagione, descritto)
             }
             return testi.frase("regno.lavoro_ordinato", soggetto: self.voce(voce), stagione)
@@ -654,6 +706,13 @@ public struct TraduttoreEventiRegno: Sendable {
             // dice la riga della patria.
             return dellAvversario ? testi.frase("regno.acquisizione_avversaria", soggetto: voce(quale))
                                   : testi.frase("regno.acquisizione_compiuta", soggetto: voce(quale))
+        case .operaCompiuta(_, let territorio, let dellAvversario):
+            return dellAvversario ? testi.frase("regno.fortezza_avversaria", self.territorio(territorio))
+                                  : testi.frase("regno.fortezza_compiuta", self.territorio(territorio))
+        case .regnoConfinante(let regno):
+            return testi.frase("regno.regno_confinante", self.regno(regno))
+        case .faseCominciata:
+            return nil // la dice il suo riquadro (01 §2.6.3.1): `riquadro(dellaFase:)`
         case .scorteComprate(let costo, let giorni):
             return testi.frase("regno.scorte_comprate", giorni, elenco(costo, fase: fase))
         case .riservaAvversariaChiamata:
@@ -765,6 +824,9 @@ public struct TraduttoreEventiRegno: Sendable {
         case .acquisizioneCompiuta(let quale, let dellAvversario):
             return dellAvversario ? datato(testi.frase("regno.acquisizione_avversaria", soggetto: self.voce(quale)).testo)
                                   : datato(testi.frase("regno.acquisizione_compiuta", soggetto: self.voce(quale)).testo)
+        case .operaCompiuta(_, let territorio, let dellAvversario):
+            return datato((dellAvversario ? testi.frase("regno.fortezza_avversaria", self.territorio(territorio))
+                                          : testi.frase("regno.fortezza_compiuta", self.territorio(territorio))).testo)
         case .miglioramentoDato(let elemento):
             return datato(migliorato(elemento))
         case .miglioramentoPerduto(let elemento):
@@ -782,6 +844,10 @@ public struct TraduttoreEventiRegno: Sendable {
                                self.territorio(territorio))
         case .regnoAvversarioVinto:
             return testi.frase("registro_patria.regno_vinto", voce.anno, stagione)
+        case .faseCominciata(let nuova):
+            return testi.frase("registro_patria.fase_cominciata", voce.anno, stagione, testi.termine("fase." + nuova.rawValue).testo)
+        case .regnoConfinante(let regno):
+            return testi.frase("registro_patria.regno_confinante", voce.anno, stagione, self.regno(regno))
         case .territorioSenzaDifesa(let territorio):
             return testi.frase("registro_patria.territorio_senza_difesa", voce.anno, stagione, self.territorio(territorio))
         }
@@ -943,10 +1009,12 @@ public struct TraduttoreEventiRegno: Sendable {
     /// LA RIGA DI UN TERRITORIO nella schermata delle campagne (progetto d'insieme §4.1, §4.2): di chi è, chi lo
     /// comanda se è dell'avversario, che cosa rende, e come vi si arriva — o perché non lo si può ancora attaccare.
     public func territorio(_ voce: FronteDelRegno, tuo: Bool, ufficiale: UfficialeDelFronte?, raggiungibile: Bool,
-                           fase: Fase) -> String {
+                           fortificato: Bool = false, fase: Fase) -> String {
         let nome = territorio(voce.identificatore)
         let rendita = elenco(Riserve(voce.rendita ?? [:]), fase: fase)
-        if tuo { return testi.frase("campagne.territorio_tuo", nome, rendita).testo }
+        // La fortezza (01 §5.14.3; incarico 42) si dice subito dopo di chi è: cambia il modo di prenderlo e di tenerlo.
+        let fortezza = fortificato ? [testi.frase(tuo ? "campagne.fortezza_tua" : "campagne.fortezza_avversaria").testo] : []
+        if tuo { return inFila([testi.frase("campagne.territorio_tuo", nome, rendita).testo] + fortezza) }
         var frasi: [String] = []
         if let ufficiale {
             frasi.append(testi.frase("campagne.territorio_avversario", nome, testi.termine(ufficiale.chiaveDelNome).testo,
@@ -954,6 +1022,7 @@ public struct TraduttoreEventiRegno: Sendable {
         } else {
             frasi.append(testi.frase("campagne.territorio_avversario_senza_ufficiale", nome, rendita).testo)
         }
+        frasi += fortezza
         if voce.daDove.isEmpty {
             frasi.append(testi.frase("campagne.di_confine").testo)
         } else {
@@ -972,7 +1041,7 @@ public struct TraduttoreEventiRegno: Sendable {
     /// LA VOCE DI UN TERRITORIO nella scelta del fronte da aprire: il territorio e la sua mappa, chi lo comanda,
     /// e l'ultima notizia che se ne ha — è su questo che si sceglie (01 §5.9.1.7; progetto d'insieme §5.4).
     public func territorioDaAttaccare(_ identificatore: IdentificatoreDati, righe: Int?, colonne: Int?,
-                                      ufficiale: UfficialeDelFronte?, notizia: Notizia?) -> String {
+                                      ufficiale: UfficialeDelFronte?, notizia: Notizia?, fortificato: Bool = false) -> String {
         var frasi: [String] = []
         if let righe, let colonne {
             frasi.append(testi.frase("patria.territorio_voce", territorio(identificatore), righe, colonne).testo)
@@ -980,6 +1049,7 @@ public struct TraduttoreEventiRegno: Sendable {
             frasi.append(territorio(identificatore))
         }
         if let ufficiale { frasi.append(comanda(ufficiale)) }
+        if fortificato { frasi.append(testi.frase("campagne.fortezza_avversaria").testo) }
         if let notizia { frasi.append(self.notizia(notizia).testo) }
         return inFila(frasi)
     }

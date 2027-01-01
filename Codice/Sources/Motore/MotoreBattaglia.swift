@@ -92,6 +92,12 @@ public struct MotoreBattaglia: Sendable {
                 modificato = gradino.subiti(sensibilita: b.sensibilitaStanchezza).applicato(a: modificato)
             }
         }
+        // IL RIPARO di chi difende una postazione preparata (incarico 42; RDA-249): ne passa soltanto una parte.
+        // Le mura non riparano da chi le batte (RDA-258).
+        if let riparo = stato.riparo(di: bersaglio.parte), let quote = valori.combattimento.riparo,
+           !(riparo == .mura && a.batteLeMura == true) {
+            modificato = quote.danniSubiti(riparo).applicato(a: modificato)
+        }
         return max(valori.minimi.dannoMinimo, modificato)
     }
 

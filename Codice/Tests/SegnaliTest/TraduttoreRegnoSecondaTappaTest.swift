@@ -78,7 +78,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
         // (incarico 34), più i cinque del mondo: il territorio preso, quello perduto, quello preso senza difesa,
         // il fronte che l'avversario apre e il regno avversario vinto (incarico 38), più il fronte vinto perché il
         // governo avversario ha richiamato il suo contrattacco (incarico 40).
-        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 29)
+        XCTAssertEqual(FattoDiPatria.casiDiRiferimento.count, 33, "con l'opera compiuta, propria e avversaria, il regno che confina e la fase che comincia (incarico 42)")
         var frasi = Set<String>()
         for fatto in FattoDiPatria.casiDiRiferimento {
             for stagione in Stagione.allCases {
@@ -98,7 +98,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
     func test_incarico_31_ogni_motivo_del_regno_ha_la_propria_frase_risolta() {
         // Tredici fino alla build 37, più i dieci del mondo (incarico 38): i fronti che non si aprono, le
         // chiamate che non si fanno, il livello di difficoltà che non c'è.
-        XCTAssertEqual(MotivoNonValidoRegno.casiDiRiferimento.count, 26)
+        XCTAssertEqual(MotivoNonValidoRegno.casiDiRiferimento.count, 29, "coi due dell'opera e quello del gruppo troppo piccolo (incarico 42)")
         var frasi = Set<String>()
         for motivo in MotivoNonValidoRegno.casiDiRiferimento {
             XCTAssertTrue(testi.esiste(motivo.chiaveTesto, tavola: "Vocabolario"), "manca il termine \(motivo.chiaveTesto)")
@@ -139,7 +139,7 @@ final class TraduttoreRegnoSecondaTappaTest: XCTestCase {
             risolta(traduttore.effetto(voce.effetto), voce.identificatore)
             switch voce.effetto.specie {
             case .migliora(let chiave), .mantiene(let chiave): risolta(traduttore.miglioramento(chiave), chiave)
-            case .recluta, .acquisisce: break
+            case .recluta, .acquisisce, .costruisce: break
             }
         }
         XCTAssertEqual(traduttore.effetto(.miglioraReparto(miglioramento: "addestramento_mirato")),

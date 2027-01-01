@@ -53,6 +53,7 @@ var mappeDelloSpecchio: [String] = []
 var profiloDellaTraccia: String?
 var semeDellaTraccia: UInt64 = 0
 var mappaDellaTracciaASpecchio: String?
+var partitaAvanti: PartitaAvanti.Situazione?
 
 var argomenti = Array(CommandLine.arguments.dropFirst())
 while let argomento = argomenti.first {
@@ -121,6 +122,12 @@ while let argomento = argomenti.first {
         guard let valore = argomenti.first else { break }
         argomenti.removeFirst()
         mappaDellaTracciaASpecchio = valore
+    case "--partita-avanti":
+        // --partita-avanti <assedio|secondo_regno> [--traccia <profilo>] [--seme n] [--anni n] --profili <file> --uscita <cartella>:
+        // uno slot del regno già avanti, giocato dal motore (incarico 42).
+        guard let valore = argomenti.first.flatMap(PartitaAvanti.Situazione.init(rawValue:)) else { break }
+        argomenti.removeFirst()
+        partitaAvanti = valore
     case "--seme":
         guard let valore = argomenti.first, let n = UInt64(valore) else { break }
         argomenti.removeFirst()
@@ -149,6 +156,22 @@ if corse {
                                                         piano: fileDelPiano, uscita: cartellaUscita)
         print(riepilogo.testo)
         exit(riepilogo.errori.isEmpty ? 0 : 1)
+    } catch {
+        FileHandle.standardError.write(Data(("verifica.errore=\(error)\n").utf8))
+        exit(1)
+    }
+}
+
+if let partitaAvanti {
+    do {
+        guard let fileDeiProfili, let cartellaUscita else {
+            FileHandle.standardError.write(Data("verifica.partita_avanti_senza_profili_o_uscita\n".utf8))
+            exit(2)
+        }
+        print(try PartitaAvanti.scrivi(partitaAvanti, cartellaValori: cartellaValori, profili: fileDeiProfili,
+                                       profilo: profiloDellaTraccia ?? "metodico", daSeme: semeDellaTraccia,
+                                       anni: max(anniRegno, 15), uscita: cartellaUscita))
+        exit(0)
     } catch {
         FileHandle.standardError.write(Data(("verifica.errore=\(error)\n").utf8))
         exit(1)

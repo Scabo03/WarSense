@@ -127,6 +127,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         /// schermata, se dopo gli resta il denaro di `denaroPerLeLeve`. Nullo o vuoto: nessuna.
         public var acquisisce: [String]?
         public var denaroPerLeLeve: Int?
+        /// COSTRUISCE una fortezza per inverno (01 §5.14; incarico 42) sul primo territorio suo che non ne ha, nella prima
+        /// schermata, se dopo gli resta quel denaro. Nullo: mai.
+        public var costruisce: Bool?
 
         public var comeApreIlSecondoFronte: SecondoFronte { secondoFronte ?? .mai }
         public var comeDifende: Difesa { difesa ?? .tutto }
@@ -212,6 +215,14 @@ public struct Profilo: Codable, Sendable, Hashable {
         public enum Forza: String, Codable, Sendable, CaseIterable {
             case mai, perRiprendere = "per_riprendere", sempre
         }
+        /// Chi resta fermo RINFORZA LA POSTAZIONE, la prima volta che può (01 §5.14.1; incarico 42). Nullo: no.
+        public var rinforza: Bool? = nil
+        /// Quando difende un territorio che ha la sua fortezza, vi tiene dentro il gruppo più numeroso che non è di guardia
+        /// al quartier generale (01 §5.14.3.1; incarico 42). Nullo: no, la tiene la sola guarnigione.
+        public var presidiaLaFortezza: Bool? = nil
+        /// BLOCCA la fortezza avversaria invece di assaltarla (01 §8b.5): le sta accanto, e aspetta che la guarnigione esca.
+        /// Nullo: l'assalta appena vi arriva.
+        public var blocca: Bool? = nil
     }
 
     // MARK: La battaglia
@@ -301,6 +312,18 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .acquisisce:
             // «nessuna», oppure gli identificatori nell'ordine in cui le vuole, separati da una virgola.
             regno.acquisisce = valore == Self.nessunaAcquisizione ? [] : valore.split(separator: ",").map(String.init)
+        case .rinforza:
+            guard let scelta = Bool(valore) else { return false }
+            campagna.rinforza = scelta
+        case .costruisce:
+            guard let scelta = Bool(valore) else { return false }
+            regno.costruisce = scelta
+        case .presidiaLaFortezza:
+            guard let scelta = Bool(valore) else { return false }
+            campagna.presidiaLaFortezza = scelta
+        case .blocca:
+            guard let scelta = Bool(valore) else { return false }
+            campagna.blocca = scelta
         case .forza:
             guard let scelta = Campagna.Forza(rawValue: valore) else { return false }
             campagna.forza = scelta
@@ -365,7 +388,8 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case conLeReclute = "con_le_reclute"
         case senzaViveri = "senza_viveri"
         case condottaInDifesa = "condotta_in_difesa"
-        case scorte, forza, acquisisce
+        case scorte, forza, acquisisce, rinforza, costruisce, blocca
+        case presidiaLaFortezza = "presidia_la_fortezza"
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.
     public static let resaDiSerie = "di_serie"
@@ -396,6 +420,10 @@ public struct Bivio: Codable, Sendable, Hashable {
     public var profili: [String]
     /// Quanti semi; nullo: quelli del piano.
     public var semi: Int?
+    /// Quanti anni dura la corsa; nullo: quelli del piano. Con `regni` è la partita lunga (incarico 42).
+    public var anni: Int? = nil
+    /// A quanti regni vinti la corsa si ferma; nullo: al primo.
+    public var regni: Int? = nil
     public var rami: [Ramo]
 }
 

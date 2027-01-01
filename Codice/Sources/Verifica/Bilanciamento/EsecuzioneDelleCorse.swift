@@ -44,7 +44,8 @@ struct BancoDelleCorse: Sendable {
         let modello = PonteCampagnaBattaglia.Modello(
             formato: prova.formato, caratteristica: prova.caratteristica,
             protezione: prova.deckGiocatore.first?.protezione ?? .antiSaturazione,
-            fase: prova.fase, ufficialeAvversario: prova.ufficialeAvversario)
+            fase: prova.fase, ufficialeAvversario: prova.ufficialeAvversario,
+            daiTerreni: valori.caratteristicheDaiTerreni)
         campagna = CampagnaASciami(motore: MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna),
                                    valoriCampagna: valoriCampagna, modello: modello)
         modalita = ModalitaASciami(valoriRegno: valoriRegno, valoriCampagna: valoriCampagna, campagnaASciami: campagna)
@@ -105,6 +106,8 @@ public enum CorseDaRigaDiComando {
         let bivio: String?
         let ramo: String?
         let forzature: [Forzatura]
+        var anni: Int? = nil
+        var regni: Int = 1
     }
 
     /// Il riepilogo che lo strumento stampa: chiavi coi loro valori.
@@ -145,7 +148,8 @@ public enum CorseDaRigaDiComando {
                 for seme in 0..<(bivio.semi ?? piano.semi) {
                     for ramo in bivio.rami {
                         tutti.append(Compito(profilo: profilo, seme: UInt64(seme), bivio: bivio.identificatore,
-                                             ramo: ramo.identificatore, forzature: ramo.forzature))
+                                             ramo: ramo.identificatore, forzature: ramo.forzature,
+                                             anni: bivio.anni, regni: bivio.regni ?? 1))
                     }
                 }
             }
@@ -159,7 +163,7 @@ public enum CorseDaRigaDiComando {
         let banco = try BancoDelleCorse(cartellaValori: cartellaValori)
         let profili = try FileDelBilanciamento.profili(da: fileDeiProfili)
         let piano = try FileDelBilanciamento.piano(da: fileDelPiano, profili: profili,
-                                                   fronti: banco.valoriRegno.fronti.map(\.identificatore))
+                                                   fronti: banco.valoriRegno.tuttiIFronti.map(\.identificatore))
         let tutti = compiti(piano, profili: profili)
         try FileManager.default.createDirectory(at: uscita, withIntermediateDirectories: true)
         let file = uscita.appendingPathComponent(fileDeiDatiGrezzi)
@@ -182,9 +186,9 @@ public enum CorseDaRigaDiComando {
             let motore = banco.motore
             InParallelo.esegui(lotto.count) { indice in
                 let c = lotto[indice]
-                raccolta.metti(Result { try motore.corri(profilo: c.profilo, seme: c.seme, anni: piano.anni,
+                raccolta.metti(Result { try motore.corri(profilo: c.profilo, seme: c.seme, anni: c.anni ?? piano.anni,
                                                         forzature: c.forzature, bivio: c.bivio, ramo: c.ramo,
-                                                        varianti: piano.varianti) }, a: indice)
+                                                        varianti: piano.varianti, regni: c.regni) }, a: indice)
             }
             var testo = String()
             for (indice, esito) in raccolta.tutti().enumerated() {
@@ -330,6 +334,7 @@ public enum SpecchioDaRigaDiComando {
         campi[chiaveIdentificatore] = mappa.identificatore + suffissoDellaCapovolta
         campi[chiaveCaselle] = (campi[chiaveCaselle] as? [Any] ?? []).map { rovescia($0) as Any }
         if let strettoia = campi[chiaveStrettoia], !(strettoia is NSNull) { campi[chiaveStrettoia] = rovescia(strettoia) }
+        if let sito = campi[chiavePiazzaforte], !(sito is NSNull) { campi[chiavePiazzaforte] = rovescia(sito) }
         if var qg = campi[chiaveQuartieriGenerali] as? [String: Any] {
             let giocatore = rovescia(qg[Parte.avversario.rawValue]), avversario = rovescia(qg[Parte.giocatore.rawValue])
             qg[Parte.giocatore.rawValue] = giocatore
@@ -342,6 +347,7 @@ public enum SpecchioDaRigaDiComando {
     static let chiaveIdentificatore = "identificatore"
     static let chiaveCaselle = "caselle"
     static let chiaveStrettoia = "strettoia"
+    static let chiavePiazzaforte = "piazzaforte"
     static let chiaveQuartieriGenerali = "quartier_generali"
 
     /// Il banco con, accanto a ogni mappa, la sua capovolta.
@@ -356,7 +362,7 @@ public enum SpecchioDaRigaDiComando {
         return BancoDelleCorse(banco, valoriCampagna: ValoriCampagna(
             formatiMappa: v.formatiMappa, mappe: tutte, nomiGruppi: v.nomiGruppi, marcia: v.marcia,
             conoscenza: v.conoscenza, condotta: v.condotta, ricognizione: v.ricognizione, presa: v.presa,
-            stratega: v.stratega, viveri: v.viveri, meteo: v.meteo, feriti: v.feriti))
+            stratega: v.stratega, viveri: v.viveri, meteo: v.meteo, feriti: v.feriti, fortezza: v.fortezza))
     }
 
     /// IL PROFILO DI CHI ATTACCA, per lo specchio dai due capi: riunisce l'esercito in un gruppo, marcia
@@ -377,7 +383,7 @@ public enum SpecchioDaRigaDiComando {
     /// L'ufficiale che comanda il fronte di quella mappa, capovolta o no.
     static func ufficiale(_ banco: BancoDelleCorse, mappa: String) -> IdentificatoreDati? {
         let nome = mappa.hasSuffix(suffissoDellaCapovolta) ? String(mappa.dropLast(suffissoDellaCapovolta.count)) : mappa
-        return banco.valoriRegno.fronti.first { $0.mappa == nome }.flatMap { banco.valoriRegno.avversari.ufficiale(del: $0.identificatore) }
+        return banco.valoriRegno.tuttiIFronti.first { $0.mappa == nome }.flatMap { banco.valoriRegno.ufficiale(del: $0.identificatore) }
     }
 
     /// UNA CAMPAGNA DAI DUE CAPI: le stesse forze alle due parti, il giocatore che attacca col profilo di chi
@@ -403,7 +409,7 @@ public enum SpecchioDaRigaDiComando {
 
     public static func esegui(cartellaValori: URL, campagne: Int, mappe: [String], uscita: URL) throws -> String {
         let base = try BancoDelleCorse(cartellaValori: cartellaValori)
-        let scelte = mappe.isEmpty ? base.valoriRegno.fronti.map(\.mappa) : mappe
+        let scelte = mappe.isEmpty ? base.valoriRegno.tuttiIFronti.map(\.mappa) : mappe
         let banco = try conLeCapovolte(base, mappe: scelte)
         let profilo = profiloASpecchio(banco)
         // Tre campagne per mappa e per seme: dai due capi, e a condotta pari.

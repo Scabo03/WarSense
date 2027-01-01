@@ -79,6 +79,7 @@ public struct MotoreCampagna: Sendable {
                                           parte: parte, stato: stato) else {
                 return .nonValido(.costoNonCoerente)
             }
+            guard gruppo.categoria.eArmata || !eChiusa(destinazione, a: parte, stato: stato) else { return .nonValido(.fortezzaChiusa) }
             return .valido
 
         case .presidio(let idGruppo):
@@ -125,6 +126,7 @@ public struct MotoreCampagna: Sendable {
                       $0.parte == parte && $0.marcia?.destinazione == destinazione }) else {
                 return .nonValido(.occupata)
             }
+            guard !eChiusa(destinazione, a: parte, stato: stato) else { return .nonValido(.fortezzaChiusa) }
             // Reparti interi, nessuna parte vuota (01 §5.6.0.2): indici distinti, tutti
             // esistenti, almeno uno staccato e almeno uno tenuto.
             let indici = Set(repartiStaccati)
@@ -132,6 +134,12 @@ public struct MotoreCampagna: Sendable {
                   !indici.isEmpty, indici.count < gruppo.composizione.count,
                   indici.allSatisfy({ $0 >= 0 && $0 < gruppo.composizione.count }) else {
                 return .nonValido(.divisioneImpropria)
+            }
+            // Ciascuna delle due parti deve poter combattere (incarico 42): un gruppo armato che non forma uno sciame
+            // darebbe battaglie senza un colpo (S31j).
+            if stato.sestaEdizione, gruppo.categoria.eArmata {
+                let parti = Dictionary(grouping: gruppo.composizione.indices) { indici.contains($0) }.values.map { $0.map { gruppo.composizione[$0] } }
+                guard parti.allSatisfy({ regoleDegliAssetti.schierabili($0) > 0 }) else { return .nonValido(.divisioneImpropria) }
             }
             // Il distaccamento ha bisogno di un nome dalla lista chiusa (01 §5.6.0.4).
             // Esaurita la lista, la divisione è rifiutata (S16).
@@ -239,6 +247,14 @@ public struct MotoreCampagna: Sendable {
             let presidio = valida(.presidio(gruppo: idGruppo), parte: parte, stato: stato)
             guard presidio.eValido else { return presidio }
             guard stato.gruppi[idGruppo]!.turniMarciaForzata > 0 else { return .nonValido(.nonEStanco) }
+            return .valido
+
+        case .rinforzo(let idGruppo):
+            let presidio = valida(.presidio(gruppo: idGruppo), parte: parte, stato: stato)
+            guard presidio.eValido else { return presidio }
+            guard stato.gruppi[idGruppo]!.categoria.eArmata else { return .nonValido(.categoriaNonAmmessa) }
+            guard stato.sestaEdizione, valori.combattimento.riparo != nil,
+                  stato.gruppi[idGruppo]!.rinforzatoDal == nil else { return .nonValido(.giaRinforzata) }
             return .valido
         }
     }
@@ -400,6 +416,7 @@ public struct MotoreCampagna: Sendable {
     /// Vero se il gruppo è rifornito da una zona: una struttura, oppure il proprio quartier generale.
     public func rifornitoDaUnaZona(_ gruppo: Gruppo, stato: StatoCampagna) -> Bool {
         inZonaDiRifornimento(gruppo.posizione, stato: stato) || nellaZonaDelProprioQuartierGenerale(gruppo, stato: stato)
+            || rifornitoDallaFortezza(gruppo, stato: stato)
     }
 
     /// I VIVERI CHE VALGONO IN QUESTA CAMPAGNA (01 §5.6.5; progetto d'insieme §7.8; incarico 39; RDA-225): quelli
@@ -501,6 +518,7 @@ public struct MotoreCampagna: Sendable {
     /// (distanza ortogonale, 03 §4.8.2) da una delle sue formazioni. È la conoscenza
     /// corrente, derivata dalle posizioni; il ricordo che invecchia sta nello stato.
     public func osservata(_ cella: Cella, da parte: Parte, stato: StatoCampagna) -> Bool {
+        if stato.siVedeDallaFortezza(cella, di: parte) { return true }
         let raggio = valoriCampagna.conoscenza.raggioOsservazione
         return stato.gruppi.values.contains {
             $0.parte == parte && stato.griglia.distanza($0.posizione, cella) <= raggio
@@ -521,6 +539,7 @@ public struct MotoreCampagna: Sendable {
                 }
             }
         }
+        if stato.fortezze != nil { viste.formUnion(stato.griglia.tutteLeCaselle.filter { stato.siVedeDallaFortezza($0, di: parte) }) }
         return viste
     }
 
@@ -605,7 +624,9 @@ public struct MotoreCampagna: Sendable {
     /// mette oggi è ancora dov'era per chi decide sulla stessa giornata, e domani non lo è più. Nelle campagne nate
     /// prima della quinta edizione è nascosto chi ha oggi l'ordine, com'era.
     public func eNascosto(_ g: Gruppo, stato: StatoCampagna) -> Bool {
-        stato.quintaEdizione ? g.nascostoDal.map { $0 < stato.giorno } ?? false : g.ordineImboscata
+        // Chi sta sotto una fortezza nemica in funzione lo vedono da lassù (01 §5.14.5.2; incarico 42).
+        if stato.siVedeDallaFortezza(g.posizione, di: g.parte.avversaria) { return false }
+        return stato.quintaEdizione ? g.nascostoDal.map { $0 < stato.giorno } ?? false : g.ordineImboscata
     }
 
     /// Il gruppo com'è ora, nella forma di ciò che l'avversario ne può sapere.
@@ -639,6 +660,7 @@ public struct MotoreCampagna: Sendable {
             let scoperto = stato.imboscateScoperte[g.parte.avversaria]?.contains(g.posizione) == true
             if !g.ordineImboscata { stato.gruppi[id]!.nascostoDal = nil }
             guard g.parte == .avversario, osservata(g.posizione, da: .giocatore, stato: stato),
+                  !stato.siVedeDallaFortezza(g.posizione, di: .giocatore),
                   !stato.quartierGeneraleOccupato(su: g.posizione, da: .avversario),
                   stato.battagliaInSospeso(su: g.posizione) == nil else { continue }
             if !eraNascosto, g.ordineImboscata {
@@ -734,7 +756,9 @@ public struct MotoreCampagna: Sendable {
                                gruppiPropri: propri, volumi: volumi,
                                formazioniGiocatoreNote: note, presa: presaNota(stato, armateNote: armateNote),
                                stratega: vistaDelloStratega(stato, notiPerId: notiPerId),
-                               forzaLaMarcia: tettoDelleMarceForzate(stato) != nil)
+                               forzaLaMarcia: tettoDelleMarceForzate(stato) != nil,
+                               rinforza: stato.sestaEdizione && valori.combattimento.riparo != nil,
+                               fortezze: fortezzeNote(stato))
     }
 
     /// L'UFFICIALE CHE COMANDA IL FRONTE AVVERSARIO, con la fama che gli viene dalla propensione all'attacco
@@ -781,6 +805,20 @@ public struct MotoreCampagna: Sendable {
                                         senzaProvviste: affamate)
     }
 
+    /// Ciò che l'avversario sa delle fortezze (01 §5.14.3; incarico 42): dove sono, se sono prese, se vi è una guarnigione.
+    /// Vale per le due parti, come la regola: `chi` è la parte che guarda.
+    public func fortezzeNote(_ stato: StatoCampagna, a chi: Parte = .avversario) -> VistaAvversario.Fortezze? {
+        guard stato.sestaEdizione, let fortezze = stato.fortezze, !fortezze.isEmpty, let regole = stato.regole else { return nil }
+        let sua = fortezze.first { $0.parte == chi.avversaria && !stato.ePresa($0) }
+        let propria = fortezze.first { $0.parte == chi && !stato.ePresa($0) }
+        let occupata = propria.flatMap { f -> VistaAvversario.Fortezze.Occupata? in
+            guard stato.quartierGeneraleOccupato(su: f.casella, da: chi.avversaria) else { return nil }
+            return .init(casella: f.casella, mancano: (f.giornatePerLaPresa ?? regole.giornatePerLaPresa) + 1 - (stato.occupazione(di: f.casella).map { $0.giornate + 1 } ?? 0))
+        }
+        return VistaAvversario.Fortezze(delGiocatore: sua?.casella, presidiata: sua.map(stato.haLaGuarnigione) ?? false,
+                                        propria: occupata == nil ? propria?.casella : nil, propriaOccupata: occupata)
+    }
+
     /// Ciò che l'avversario sa della presa dei quartieri generali (01 §5.18.3): il proprio occupato, e il
     /// conteggio della propria occupazione. Nulla se la campagna non dichiara la regola.
     private func presaNota(_ stato: StatoCampagna, armateNote: Set<Cella>) -> VistaAvversario.Presa? {
@@ -789,12 +827,13 @@ public struct MotoreCampagna: Sendable {
         // se chi vi sta non ha ancora cominciato a occuparla, perché comincerà alla prossima chiusura.
         func mancano(_ casella: Cella, _ occupante: Parte) -> Int? {
             guard stato.quartierGeneraleOccupato(su: casella, da: occupante) else { return nil }
-            guard let occupazione = stato.occupazione(di: casella) else { return regole.giornatePerLaPresa + 1 }
-            return regole.giornatePerLaPresa - occupazione.giornate
+            let servono = stato.giornatePerLaPresa(di: casella) ?? regole.giornatePerLaPresa
+            guard let occupazione = stato.occupazione(di: casella) else { return servono + 1 }
+            return servono - occupazione.giornate
         }
         return VistaAvversario.Presa(
             mancanoAlGiocatore: mancano(stato.mappa.quartierGenerale(di: .avversario), .giocatore),
-            mancanoAllAvversario: mancano(stato.mappa.quartierGenerale(di: .giocatore), .avversario),
+            mancanoAllAvversario: mancano(fortezzeNote(stato)?.delGiocatore ?? stato.mappa.quartierGenerale(di: .giocatore), .avversario),
             armateNote: armateNote)
     }
 
@@ -816,7 +855,7 @@ public struct MotoreCampagna: Sendable {
                  .battagliaInnescata, .battagliaConclusa,
                  .stagioneCambiata, .tempoCambiato, .campagnaConclusa, .arrivoDallaPatria,
                  .quartierGeneraleOccupato, .occupazioneProsegue, .occupazioneInterrotta,
-                 .quartierGeneralePreso:
+                 .quartierGeneralePreso, .fortezza:
                 // Confini di giornata, avvistamenti, scatti d'imboscata (sempre fra parti
                 // opposte, il giocatore è parte) e deduzioni (prodotte solo per lui). Le
                 // battaglie innescate e concluse coinvolgono sempre il giocatore: si consegnano.
@@ -830,7 +869,7 @@ public struct MotoreCampagna: Sendable {
                  .rifornimentoRipreso(let g, _, _), .viveri(let g, _, _, _, _),
                  .imboscataOrdinata(let g, _, _), .sabotaggioCompiuto(let g, _, _, _),
                  .studioCompiuto(let g, _, _), .assettiRiordinati(let g, _, _, _, _),
-                 .marciaForzataOrdinata(let g, _, _, _, _), .riposoOrdinato(let g, _, _):
+                 .marciaForzataOrdinata(let g, _, _, _, _), .riposoOrdinato(let g, _, _), .rinforzoOrdinato(let g, _, _):
                 return diGiocatore(g)
             case .superstitiRientrati:
                 // Il ritorno in patria dei superstiti segue una battaglia, di cui il giocatore è sempre parte
@@ -1217,6 +1256,12 @@ public struct MotoreCampagna: Sendable {
             nuovo.gruppi[idGruppo]!.azioneSpesa = true
             nuovo.gruppi[idGruppo]!.turniMarciaForzata = 0
             eventi.append(.riposoOrdinato(gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione))
+
+        case .rinforzo(let idGruppo):
+            let gruppo = nuovo.gruppi[idGruppo]!
+            nuovo.gruppi[idGruppo]!.azioneSpesa = true
+            nuovo.gruppi[idGruppo]!.rinforzatoDal = nuovo.giorno
+            eventi.append(.rinforzoOrdinato(gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione))
         }
 
         eventi.append(contentsOf: chiudiLaGiornataSeServe(&nuovo))
@@ -1386,6 +1431,10 @@ public struct MotoreCampagna: Sendable {
             if let meta = gruppo.marcia?.destinazione { occupate.insert(meta) }
         }
         guard stato.regole == nil else {
+            // LA FORTEZZA È UN CENTRO DA CUI SI DISPIEGANO LE TRUPPE (01 §5.14.3; incarico 42; RDA-250): chi arriva vi entra,
+            // se è in funzione, libera e non bloccata; altrimenti arriva al quartier generale, come sempre.
+            if let fortezza = stato.fortezzeInFunzione(di: parte).first, !occupate.contains(fortezza.casella),
+               stato.chiBlocca(fortezza).isEmpty { return fortezza.casella }
             return stato.mappa.caselleDallaPatria(di: parte).first { !occupate.contains($0) }
         }
         let quartierGenerale = stato.mappa.quartierGenerale(di: .giocatore)
@@ -1517,7 +1566,7 @@ public struct MotoreCampagna: Sendable {
                                                  vincitoreDellaBattaglia: Parte) -> Bool {
         guard stato.conclusione == nil, let calendario = stato.calendario else { return false }
         let vincitore: Parte
-        switch (stato.gruppiArmati(di: .giocatore) == 0, stato.gruppiArmati(di: .avversario) == 0) {
+        switch (!stato.haAncoraArmati(.giocatore), !stato.haAncoraArmati(.avversario)) {
         case (false, false): return false
         case (false, true): vincitore = .giocatore
         case (true, false): vincitore = .avversario
@@ -1609,9 +1658,15 @@ public struct MotoreCampagna: Sendable {
         // Ciò che l'avversario ha osservato nella giornata, prima che qualcuno si muova (incarico 37).
         ricordaLeFormazioni(&stato, soloNota: true)
         eventi.append(contentsOf: avanzaLeMarce(&stato))
-        let arrivati = Set(stato.gruppi.compactMap { (id, g) -> IdGruppo? in
+        var arrivati = Set(stato.gruppi.compactMap { (id, g) -> IdGruppo? in
             posizioniPrima[id] != nil && posizioniPrima[id] != g.posizione ? id : nil
         })
+        // Le fortezze (01 §5.14.3, §8 bis; incarico 42): la guarnigione si schiera contro chi vi è entrato; il blocco conta
+        // la giornata, e la guarnigione che esce a romperlo arriva nella casella di chi blocca come ogni altro.
+        schieraLeGuarnigioni(&stato, arrivati: arrivati)
+        let assedi = avanzaGliAssedi(&stato)
+        eventi.append(contentsOf: assedi.eventi)
+        arrivati.formUnion(assedi.usciti)
         eventi.append(contentsOf: scattaLeImboscate(&stato, arrivati: arrivati))
         eventi.append(contentsOf: innescaLeBattaglie(&stato, arrivati: arrivati))
         // L'occupazione dei quartieri generali (01 §5.18.3): sulle posizioni raggiunte, dopo gli scontri
@@ -1718,14 +1773,26 @@ public struct MotoreCampagna: Sendable {
         func privazione(_ gruppo: Gruppo) -> Int? {
             stato.terzaEdizione && gruppo.privazione > 0 ? gruppo.privazione : nil
         }
+        // Con essa il lieve malus di chi è assediato (01 §8b.5; incarico 42).
+        func stanchezza(_ gruppo: Gruppo) -> Int? {
+            let giorni = max(gruppo.turniMarciaForzata, stancoDelBlocco(gruppo, stato: stato) ? 1 : 0)
+            return giorni > 0 ? giorni : nil
+        }
         stato.battaglieInSospeso.append(BattagliaInSospeso(
             identificatore: BattagliaInSospeso.identificatore(casella: casella, giorno: stato.giorno),
             casella: casella, gruppoGiocatore: g.id, gruppoAvversario: a.id,
             primoOccupante: primoOccupante, imboscante: imboscante, giorno: stato.giorno,
             privazioneGiocatore: privazione(g), privazioneAvversario: privazione(a),
             // La stanchezza delle marce forzate (01 §5.7; incarico 41), fissata adesso come la privazione.
-            stanchezzaGiocatore: g.turniMarciaForzata > 0 ? g.turniMarciaForzata : nil,
-            stanchezzaAvversario: a.turniMarciaForzata > 0 ? a.turniMarciaForzata : nil))
+            stanchezzaGiocatore: stanchezza(g), stanchezzaAvversario: stanchezza(a),
+            riparoGiocatore: riparo(di: g, stato: stato), riparoAvversario: riparo(di: a, stato: stato)))
+    }
+
+    /// IL RIPARO di un gruppo nella casella in cui sta (incarico 42; RDA-249): la postazione che vi ha rinforzato in una
+    /// giornata precedente, o le mura della propria fortezza, che riparano di più; nulla per chi è allo scoperto.
+    public func riparo(di gruppo: Gruppo, stato: StatoCampagna) -> Riparo? {
+        if dietroLeMura(gruppo, stato: stato) { return .mura }
+        return gruppo.rinforzatoDal.map { $0 < stato.giorno } == true ? .campo : nil
     }
 
     /// IL RITORNO IN CAMPAGNA (01 §15, incarico 24): piega sulla mappa l'esito di una battaglia
@@ -1751,7 +1818,11 @@ public struct MotoreCampagna: Sendable {
         for parte in [Parte.giocatore, .avversario] {
             let id = esito.gruppo(di: parte)
             let composizione = esito.composizione(di: parte)
-            if composizione.isEmpty {
+            let gruppo = stato.gruppi[id]
+            rientraLaGuarnigione(dopo: esito, di: gruppo, composizione: composizione, in: &stato)
+            if gruppo?.dellaFortezza != nil {
+                stato.gruppi.removeValue(forKey: id) // torna a essere la guarnigione, o non c'è più (RDA-250)
+            } else if composizione.isEmpty {
                 if let gruppo = stato.gruppi[id], let reparti = esito.rientrati(di: parte), !reparti.isEmpty {
                     let rientro = RientroInPatria(parte: parte, nome: gruppo.nome, categoria: gruppo.categoria,
                                                   composizione: reparti)
@@ -1769,6 +1840,7 @@ public struct MotoreCampagna: Sendable {
             } else if stato.gruppi[id] != nil {
                 stato.gruppi[id]!.composizione = composizione
                 if let posizione = esito.posizione(di: parte) {
+                    if posizione != stato.gruppi[id]!.posizione { stato.gruppi[id]!.rinforzatoDal = nil }
                     stato.gruppi[id]!.posizione = posizione
                 }
                 // IL GRUPPO CHE HA COMBATTUTO SPENDE LA GIORNATA COMBATTENDO (regola del titolare,
@@ -1815,7 +1887,7 @@ public struct MotoreCampagna: Sendable {
     private func curaIFeriti(di esito: EsitoInCampagna, in stato: inout StatoCampagna) {
         guard stato.quintaEdizione, let quota = valoriCampagna.feriti?.quotaDeiPerduti, quota > .zero else { return }
         for parte in [Parte.giocatore, .avversario] {
-            guard let gruppo = stato.gruppi[esito.gruppo(di: parte)] else { continue }
+            guard let gruppo = stato.gruppi[esito.gruppo(di: parte)], gruppo.dellaFortezza == nil else { continue }
             var restano: [Reparto.Specie: Int] = [:]
             for reparto in esito.composizione(di: parte) + (esito.rientrati(di: parte) ?? []) {
                 restano[reparto.specie, default: 0] += reparto.atomi
@@ -1964,6 +2036,7 @@ public struct MotoreCampagna: Sendable {
                 stato.gruppi[id]!.posizione = arrivo
                 stato.gruppi[id]!.marcia = nil
                 stato.gruppi[id]!.nascostoDal = nil
+                stato.gruppi[id]!.rinforzatoDal = nil
                 if gruppo.parte == .giocatore {
                     // L'ARRIVO si annuncia — l'evento e il richiamo tattile del completamento
                     // di marcia (02 §11.7.1) — ma NON entra più nel registro (seconda correzione

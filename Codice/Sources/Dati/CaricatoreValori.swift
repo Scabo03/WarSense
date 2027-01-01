@@ -101,6 +101,11 @@ public enum CaricatoreValori {
         for f in formatiElenco { formati[f.identificatore] = f }
         var caratteristiche: [IdentificatoreDati: CaratteristicaCampo] = [:]
         for c in caratteristicheElenco { caratteristiche[c.identificatore] = c }
+        // Un terreno dà un campo solo, e il terreno aperto nessuno: è la condizione ordinaria (incarico 42).
+        let dati = caratteristicheElenco.flatMap { $0.terreni ?? [] }
+        guard Set(dati).count == dati.count, !dati.contains(.aperto) else {
+            throw ErroreDati(chiave: "errore.dati.identificatore_duplicato", file: "caratteristiche-campo.json", voce: "terreni")
+        }
         var ufficiali: [IdentificatoreDati: DefinizioneUfficiale] = [:]
         for u in ufficialiElenco { ufficiali[u.identificatore] = u }
         guard !ufficiali.isEmpty else {
@@ -289,6 +294,10 @@ public enum CaricatoreValori {
                   privazione.secondoGiorno.danniSubiti >= privazione.primoGiorno.danniSubiti else {
                 throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
             }
+        }
+        // Il riparo toglie danni e non li annulla, e le mura riparano più di una postazione di campo (incarico 42).
+        if let riparo = combattimento.riparo, !riparo.coerenti {
+            throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
         }
         // La stanchezza pesa meno della privazione, gradino per gradino (03 §4.3.1), e il secondo gradino toglie
         // più del doppio del primo: il logoramento cresce più che in proporzione (01 §5.6.4).

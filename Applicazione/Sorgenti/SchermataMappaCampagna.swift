@@ -483,6 +483,14 @@ final class SchermataMappaCampagna: UIViewController {
                 }
             })
         }
+        // Il rinforzo della postazione (01 §5.14.1; incarico 42), accanto al presidio: sono i due modi di tenere una casella.
+        if partita.motore.valida(.rinforzo(gruppo: gruppo.id), parte: .giocatore, stato: costruttore.stato).eValido {
+            voci.append(VocePannello(titolo: testi.frase("pannello.rinforzo").testo, stile: .ordinaria) { [weak self] in
+                self?.chiudiPannello(casella: gruppo.posizione) {
+                    await self?.eseguiComando(.rinforzo(gruppo: gruppo.id))
+                }
+            })
+        }
         // La sosta con raccolta (01 §5.6.5, una delle sedici azioni di giornata di 01 §5.6.8.1)
         // mancava dal pannello: il Motore la accetta sempre per un gruppo che non ha agito
         // (invariante della giocabilità, incarico 25), ma l'interfaccia non la offriva. Un gruppo che
@@ -1148,6 +1156,9 @@ final class SchermataMappaCampagna: UIViewController {
             // diretto a ciò che il giocatore osserva del nemico. Vuoto finché non ne osserva.
             rotore("rotore.formazioni_avversarie_note") { [weak self] in
                 self?.costruttore?.vista.caselleFormazioniAvversarieNote ?? [] },
+            // Le piazzeforti (02 §7.3; incarico 42): i quartieri generali e le fortezze, ciò che si prende e si difende.
+            rotore("rotore.piazzeforti") { [weak self] in
+                self?.costruttore?.vista.casellePiazzeforti ?? [] },
             // I due rotori di 02 §7.3 realizzati da questa unità (incarico 19): le caselle da
             // cui è possibile ESPLORARE — i propri esploratori pronti — e le informazioni di
             // ricognizione SCADUTE, cioè le caselle avvistate o presunte, che converrebbe

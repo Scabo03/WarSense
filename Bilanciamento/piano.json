@@ -1,6 +1,6 @@
 {
  "anni": 10,
- "semi": 200,
+ "semi": 1000,
  "profili": [],
  "bivi": [
   {
@@ -1018,6 +1018,201 @@
       {
        "punto": "acquisisce",
        "valore": "cavalleria_montata"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "rinforzare",
+   "profili": [
+    "metodico",
+    "principiante",
+    "difende_fermo"
+   ],
+   "semi": 600,
+   "rami": [
+    {
+     "identificatore": "mai",
+     "forzature": [
+      {
+       "punto": "rinforza",
+       "valore": "false"
+      }
+     ]
+    },
+    {
+     "identificatore": "chi_resta",
+     "forzature": [
+      {
+       "punto": "rinforza",
+       "valore": "true"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "fortificare",
+   "profili": [
+    "metodico",
+    "prudente",
+    "difende_fermo"
+   ],
+   "semi": 600,
+   "rami": [
+    {
+     "identificatore": "mai",
+     "forzature": [
+      {
+       "punto": "costruisce",
+       "valore": "false"
+      }
+     ]
+    },
+    {
+     "identificatore": "una_per_inverno",
+     "forzature": [
+      {
+       "punto": "costruisce",
+       "valore": "true"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "presidiare_la_fortezza",
+   "profili": [
+    "difende_fermo"
+   ],
+   "semi": 200,
+   "rami": [
+    {
+     "identificatore": "la_sola_guarnigione",
+     "forzature": [
+      {
+       "punto": "costruisce",
+       "valore": "true"
+      },
+      {
+       "punto": "presidia_la_fortezza",
+       "valore": "false"
+      }
+     ]
+    },
+    {
+     "identificatore": "un_gruppo_dentro",
+     "forzature": [
+      {
+       "punto": "costruisce",
+       "valore": "true"
+      },
+      {
+       "punto": "presidia_la_fortezza",
+       "valore": "true"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "assediare",
+   "profili": [
+    "metodico",
+    "principiante",
+    "manovriero"
+   ],
+   "semi": 200,
+   "rami": [
+    {
+     "identificatore": "assalta",
+     "forzature": [
+      {
+       "punto": "blocca",
+       "valore": "false"
+      }
+     ]
+    },
+    {
+     "identificatore": "blocca",
+     "forzature": [
+      {
+       "punto": "blocca",
+       "valore": "true"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "partita_lunga",
+   "profili": [
+    "metodico",
+    "manovriero",
+    "prudente",
+    "principiante",
+    "difende_fermo"
+   ],
+   "semi": 100,
+   "anni": 30,
+   "regni": 2,
+   "rami": [
+    {
+     "identificatore": "media",
+     "forzature": [
+      {
+       "punto": "difficolta",
+       "valore": "media"
+      }
+     ]
+    },
+    {
+     "identificatore": "facile",
+     "forzature": [
+      {
+       "punto": "difficolta",
+       "valore": "facile"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "passaggio",
+   "profili": [
+    "metodico",
+    "principiante",
+    "difende_fermo"
+   ],
+   "semi": 200,
+   "anni": 30,
+   "regni": 2,
+   "rami": [
+    {
+     "identificatore": "rinvia",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette,carico_animale,corpo_permanente"
+      }
+     ]
+    },
+    {
+     "identificatore": "passa",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette,carico_animale,corpo_permanente,ferro_ordinario,cavalleria_montata,fionda_di_piombo,moneta_coniata,macinatura_in_marcia,macchina_da_tiro,segnali_codificati"
+      }
+     ]
+    },
+    {
+     "identificatore": "passa_e_si_ferma",
+     "forzature": [
+      {
+       "punto": "acquisisce",
+       "valore": "stazioni_e_staffette,carico_animale,corpo_permanente,ferro_ordinario,cavalleria_montata"
       }
      ]
     }

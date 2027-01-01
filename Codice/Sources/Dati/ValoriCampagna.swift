@@ -75,9 +75,12 @@ public struct DefinizioneMappa: Codable, Hashable, Sendable {
     /// I quartier generali, uno per parte, ciascuno in ultima riga dalla propria
     /// parte (01 §5.2.1, §5.14.3.2).
     public let quartierGenerali: QuartierGenerali
+    /// Dove su questa mappa si costruisce la fortezza (01 §5.14.3: verso il centro; incarico 42). Nulla nelle mappe che non
+    /// ne ammettono una.
+    public let piazzaforte: PosizioneMappa?
 
     enum CodingKeys: String, CodingKey {
-        case identificatore, formato, caselle, strettoia
+        case identificatore, formato, caselle, strettoia, piazzaforte
         case quartierGenerali = "quartier_generali"
     }
 }
@@ -458,10 +461,15 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
     /// Per quante giornate chi è tornato sui suoi passi non vi torna di nuovo (incarico 40; RDA-231). Assente nei
     /// valori scritti prima: allora non se ne tiene conto.
     public let giornateFraDueRipensamenti: Int?
+    /// Dopo quante giornate senza una battaglia il governo richiama l'esercito che ha mandato ad attaccare (incarico 42;
+    /// RDA-259): chi è in inferiorità non assalta, e resterebbe fino all'inverno. Assente nei valori scritti prima.
+    public let giornateSenzaBattaglia: Int?
 
     public init(memoriaGiornate: Int, sogliaIntraprendente: Scalato, sogliaIrruente: Scalato, prudente: Grado,
                 intraprendente: Grado, irruente: Grado, sogliaImboscata: Scalato, raggioDiCopertura: Int,
-                corpoMinimoSullaGuardia: Int? = nil, giornateFraDueRipensamenti: Int? = nil) {
+                corpoMinimoSullaGuardia: Int? = nil, giornateFraDueRipensamenti: Int? = nil,
+                giornateSenzaBattaglia: Int? = nil) {
+        self.giornateSenzaBattaglia = giornateSenzaBattaglia
         self.giornateFraDueRipensamenti = giornateFraDueRipensamenti
         self.corpoMinimoSullaGuardia = corpoMinimoSullaGuardia
         self.memoriaGiornate = memoriaGiornate
@@ -479,6 +487,7 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
         case raggioDiCopertura = "raggio_di_copertura"
         case corpoMinimoSullaGuardia = "corpo_minimo_sulla_guardia"
         case giornateFraDueRipensamenti = "giornate_fra_due_ripensamenti"
+        case giornateSenzaBattaglia = "giornate_senza_battaglia"
     }
 
     /// La fama che discende da una propensione all'attacco.
@@ -522,14 +531,17 @@ public struct ValoriCampagna: Sendable {
     public let marciaSottoLaPioggia: ValoriMarcia
     /// I feriti (incarico 41). Nulli nei valori che non li dichiarano: allora chi cade è perduto, com'era.
     public let feriti: ValoriFeriti?
+    /// La fortezza sul fronte (incarico 42). Nulla nei valori che non la dichiarano: allora nessun fronte ne ha una.
+    public let fortezza: ValoriFortezza?
 
     public init(formatiMappa: [IdentificatoreDati: FormatoMappa],
                 mappe: [IdentificatoreDati: DefinizioneMappa],
                 nomiGruppi: [IdentificatoreDati], marcia: ValoriMarcia,
                 conoscenza: ValoriConoscenza, condotta: ValoriCondotta,
                 ricognizione: ValoriRicognizione, presa: ValoriPresa, stratega: ValoriStratega? = nil,
-                viveri: ValoriViveri?, meteo: ValoriMeteo?, feriti: ValoriFeriti?) {
+                viveri: ValoriViveri?, meteo: ValoriMeteo?, feriti: ValoriFeriti?, fortezza: ValoriFortezza?) {
         self.feriti = feriti
+        self.fortezza = fortezza
         self.meteo = meteo
         marciaSottoLaPioggia = meteo.map { marcia.sottoLaPioggia($0.pioggia) } ?? marcia
         self.stratega = stratega

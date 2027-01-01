@@ -120,6 +120,8 @@ extension StatoBattaglia {
         if let giorni = privazioneAvversario { c.testo("privazione_avversario"); c.intero(giorni) }
         if let marce = stanchezzaGiocatore { c.testo("stanchezza_giocatore"); c.intero(marce) }
         if let marce = stanchezzaAvversario { c.testo("stanchezza_avversario"); c.intero(marce) }
+        if let riparo = riparoGiocatore { c.testo("riparo_giocatore"); c.testo(riparo.rawValue) }
+        if let riparo = riparoAvversario { c.testo("riparo_avversario"); c.testo(riparo.rawValue) }
         c.opzionale(esito) { cc, v in
             cc.testo(v.sconfitto.rawValue); cc.testo(v.modo.rawValue); cc.intero(v.turni)
         }

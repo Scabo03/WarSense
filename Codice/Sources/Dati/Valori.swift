@@ -93,6 +93,8 @@ public struct DefinizioneArchetipo: Codable, Hashable, Sendable {
     public let proiettile: TipoOffesa?
     /// L'offesa da tiro del proiettile fisso; assente per chi non tira.
     public let offesaTiro: ProfiloOffesa?
+    /// Vero se le mura di una fortezza non riparano dai suoi colpi (01 §7.5.1, §8 bis; incarico 42; RDA-258).
+    public let batteLeMura: Bool?
 
     enum CodingKeys: String, CodingKey {
         case identificatore
@@ -108,6 +110,7 @@ public struct DefinizioneArchetipo: Codable, Hashable, Sendable {
         case offesaMischia = "offesa_mischia"
         case proiettile
         case offesaTiro = "offesa_tiro"
+        case batteLeMura = "batte_le_mura"
     }
 }
 
@@ -161,6 +164,9 @@ public struct CaratteristicaCampo: Codable, Hashable, Sendable {
     }
     public let identificatore: IdentificatoreDati
     public let modificatori: [Gancio: Scalato]
+    /// I TERRENI della mappa di campagna che la danno (01 §5.9.4, §7.4; incarico 42; RDA-252): chi combatte in una casella
+    /// di quel terreno combatte su questo campo. Nulla per quella ordinaria e per quelle dei soli scontri.
+    public let terreni: [TerrenoCasella]?
 }
 
 /// Minimi obbligatori (00 §13.6, 03 §8): dove il troncamento può dare zero, il minimo è dichiarato.
@@ -216,8 +222,11 @@ public struct ParametriCombattimento: Codable, Hashable, Sendable {
     /// della privazione, in due gradini — una marcia forzata, due —, il secondo più che doppio del primo e tutti e due
     /// più lievi di quelli della privazione (03 §4.3.1). Le due cose si sommano. Assente, forzare non stanca.
     public let stanchezza: ValoriPrivazione?
+    /// IL RIPARO (01 §5.14.1, §5.14.3, §8b.2; 03 §4.9.3; incarico 42; RDA-249): quanto dei danni passa a chi combatte
+    /// in una postazione che ha rinforzato, o dentro le mura di una piazzaforte. Assente, nessuna postazione conta.
+    public let riparo: ValoriRiparo?
     enum CodingKeys: String, CodingKey {
-        case privazione, stanchezza
+        case privazione, stanchezza, riparo
         case efficaciaMinima = "efficacia_minima"
         case sogliaPocoEfficace = "soglia_poco_efficace"
         case fasciaPerditeLieviFino = "fascia_perdite_lievi_fino"
@@ -231,6 +240,23 @@ public struct ParametriCombattimento: Codable, Hashable, Sendable {
         case resaControSecondoBersaglio = "resa_contro_secondo_bersaglio"
         case coefficienteLogoramentoSoglia = "coefficiente_logoramento_soglia"
     }
+}
+
+/// DIETRO CHE COSA COMBATTE CHI DIFENDE (01 §5.14.1, §5.14.3; incarico 42): la postazione che un gruppo ha rinforzato
+/// lavorandovi una giornata, oppure le mura di una piazzaforte.
+public enum Riparo: String, Hashable, Codable, Sendable, CaseIterable {
+    case campo, mura
+}
+
+/// La parte dei danni che passa il riparo: fra zero escluso e uno escluso, e le mura riparano più del campo. Vale per la
+/// battaglia intera e per tutti i reparti di chi difende: la formula è quella di sempre, con un coefficiente in più
+/// (00 §13.3). PROVVISORI.
+public struct ValoriRiparo: Codable, Hashable, Sendable {
+    public let campo: Scalato
+    public let mura: Scalato
+    public init(campo: Scalato, mura: Scalato) { self.campo = campo; self.mura = mura }
+    public func danniSubiti(_ riparo: Riparo) -> Scalato { riparo == .campo ? campo : mura }
+    var coerenti: Bool { mura > .zero && mura < campo && campo < .uno }
 }
 
 /// CIÒ CHE LA MANCANZA DI PROVVISTE TOGLIE IN BATTAGLIA (01 §5.7, §5.8; 03 §4.9.1; incarico 39; RDA-226). Due
@@ -351,6 +377,12 @@ public struct ValoriDiGioco: Sendable {
     public let protezioni: [TipoProtezione: ProfiloProtezione]
     public let formati: [IdentificatoreDati: FormatoBattaglia]
     public let caratteristiche: [IdentificatoreDati: CaratteristicaCampo]
+    /// Il campo che ciascun terreno della mappa dà (`CaratteristicaCampo.terreni`).
+    public var caratteristicheDaiTerreni: [TerrenoCasella: IdentificatoreDati] {
+        var esito: [TerrenoCasella: IdentificatoreDati] = [:]
+        for caratteristica in caratteristiche.values { for terreno in caratteristica.terreni ?? [] { esito[terreno] = caratteristica.identificatore } }
+        return esito
+    }
     public let minimi: Minimi
     public let combattimento: ParametriCombattimento
     public let ufficiali: [IdentificatoreDati: DefinizioneUfficiale]
