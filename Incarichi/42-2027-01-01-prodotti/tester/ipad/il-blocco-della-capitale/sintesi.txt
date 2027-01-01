@@ -1,0 +1,145 @@
+== ipad/il-blocco-della-capitale ==
+lancio: 2027-01-01 12:15:17 tester «il-blocco-della-capitale» ipad 3 (DE7E53B0-885C-4048-A495-9215A1CBB5F7), argomenti «riprendi=si anni=2 modo=assalto assedio=blocca rinforza=si costruisce=si agguato=si acquisisce=Corpo permanente»: avvio 36 s, partita 10916 s, chiusura 39 s (date +%s); VoiceOver spento: sì
+diario: 497 righe, dalle 09:15:03 alle 12:14:38; partita finita dal tester: sì
+[09:15:32] anno 6: destinazione di Falco: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Falco, gruppo armato: 2 atomi di cavalleria manovrata con addestramento mirato, 3 atomi di fanteria pesante con addestramento mirato. Resta in patria
+[09:15:39] anno 6: destinazione di Lince: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Lince, gruppo armato: 1 atomo di fanteria pesante, 1 atomo di fanteria leggera. Resta in patria
+[09:15:47] anno 6: destinazione di Aquila: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Aquila, gruppo armato: 2 atomi di cavalleria manovrata, 1 atomo di fanteria leggera con addestramento mirato. Resta in patria
+[09:15:55] anno 6: destinazione di Bisonte: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Bisonte, gruppo armato: 1 atomo di fanteria leggera, 2 atomi di fanteria pesante. Resta in patria
+[09:16:07] anno 6: scelta del territorio (il più avanti verso la capitale): capitale
+      voce: Il territorio del guado, mappa 8 per 8. Lo comanda Ardan, intraprendente. Vi ha una fortezza: per prenderlo vanno presi la fortezza e il quartier generale. Sul fronte del guado, per notizie attendibili: l'avversario ha fra 8 e 16 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+      voce: Il territorio della pianura lunga, mappa 10 per 10. Lo comanda Tisa, irruente. Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+      voce: Il territorio della capitale, mappa 10 per 10. Lo comanda Sevra, prudente. Vi ha una fortezza: per prenderlo vanno presi la fortezza e il quartier generale. Sul fronte della capitale, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+[09:16:18] anno 6: fronte aperto, capitale: «Mappa Capitale, 10 righe per 10 caselle. Il tuo quartier generale è in riga 10, casella 6. L'avversario ha una fortezza in riga 6, casella 5: vanno presi lei e il quartier generale»
+[09:16:31] anno 6: stato all'apertura: «Anno 6, primavera, mancano 89 giornate all'inverno. Domani pioggia, possibilità alta. Giorno 1. Nessun gruppo ha ancora agito, sono 5. Comanda l'avversario Sevra, ufficiale prudente»
+[10:10:00] anno 6: giorno 30: «Gufo è arrivato dalla patria in riga 10, casella 6»
+[11:04:57] anno 6: il tester lascia la mappa di capitale: concluso, al giorno 91; fronti aperti {'capitale': 1}
+[11:05:45] anno 6: dichiarazione di conclusione, capitale:
+      Fronte concluso
+      L'inverno ha interrotto la guerra sul fronte della capitale: nessun vincitore
+      Il territorio della capitale resta all'avversario
+      Durata: 90 giornate
+      Battaglie vinte: 2. Battaglie perse: 3
+      Rientrano in patria: 3 formazioni
+      Tasso ritrova i suoi feriti guariti: 3 atomi di fanteria leggera
+      Feriti di Stambecco guariti: 1 atomo di fanteria leggera, 1 atomo di fanteria pesante, e Tasso li accoglie
+      Feriti di Gufo guariti: 1 atomo di cavalleria manovrata, e Tasso li accoglie
+      Premi che si aggiungono alla rendita dell'anno: monete di bronzo 40, uomini 4, metalli 6, materiale da costruzione 6, animali 2
+      Torna alle campagne
+      Ridimensiona WarSense In basso a destra
+[11:05:53] anno 6: di nuovo alle campagne: Campagna contro il regno avversario. Nessun fronte aperto
+[11:05:59] anno 6: in patria: «Campagne Heading | Patria»; data: Anno 6, autunno; fronti: Nessun fronte aperto: uno concluso quest'anno
+[11:07:02] anno 6: l'inverno: «Notizie sull'avversario | Attendi l'inverno Button | Comincia l'inverno dell'anno 6. Entrate: monete di bronzo 340, u | Anno 6, inverno, schermata 1 di 4 | Notizie sull'avversario: atomi in armi, comprese le leve per la »
+      territori in patria: ["Territori presi: territorio dell'istmo, territorio della selva"]; riserve: ['monete di bronzo: 313', 'uomini: 43', 'metalli: 55', 'materiale da costruzione: 55', 'animali: 21']
+[11:11:41] anno 7: la primavera: «Notizie sull'avversario | Anno 7, primavera | Notizie sull'avversario | Notizie sull'avversario: atomi in armi, comprese le leve per la  | Comincia la primavera dell'anno 7. Il riporto ha tolto: uomini 1 | Notizie sull'avversario: atomi in armi, comprese le leve per la  | Il regno avversario ha un'acquisizione nuova: Corpo permanente»
+[11:11:50] anno 7: destinazione di Falco: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Falco, gruppo armato: 2 atomi di cavalleria manovrata con addestramento mirato, 3 atomi di fanteria pesante con addestramento mirato. Resta in patria
+[11:11:58] anno 7: destinazione di Lince: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Lince, gruppo armato: 1 atomo di fanteria pesante, 1 atomo di fanteria leggera. Resta in patria
+[11:12:05] anno 7: destinazione di Aquila: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Aquila, gruppo armato: 2 atomi di cavalleria manovrata, 1 atomo di fanteria leggera. Resta in patria
+[11:12:13] anno 7: destinazione di Bisonte: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Bisonte, gruppo armato: 1 atomo di fanteria leggera, 2 atomi di fanteria pesante. Resta in patria
+[11:12:37] anno 7: scelta del territorio (il più avanti verso la capitale): capitale
+      voce: Il territorio del guado, mappa 8 per 8. Lo comanda Ardan, intraprendente. Vi ha una fortezza: per prenderlo vanno presi la fortezza e il quartier generale. Sul fronte del guado, per notizie attendibili: l'avversario ha fra 8 e 16 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+      voce: Il territorio della pianura lunga, mappa 10 per 10. Lo comanda Tisa, irruente. Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 40 e 48 atomi in armi, comprese le leve per la primavera; le formazioni armate sono fra 1 e 3
+      voce: Il territorio della capitale, mappa 10 per 10. Lo comanda Sevra, prudente. Vi ha una fortezza: per prenderlo vanno presi la fortezza e il quartier generale. Sul fronte della capitale, per notizie precise: l'avversario ha fra 12 e 18 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2
+[11:12:48] anno 7: fronte aperto, capitale: «Mappa Capitale, 10 righe per 10 caselle. Il tuo quartier generale è in riga 10, casella 6. L'avversario ha una fortezza in riga 6, casella 5: vanno presi lei e il quartier generale»
+[11:13:01] anno 7: stato all'apertura: «Anno 7, primavera, mancano 89 giornate all'inverno. Domani pioggia, possibilità alta. Giorno 1. Nessun gruppo ha ancora agito, sono 4. Comanda l'avversario Sevra, ufficiale prudente»
+[11:52:12] anno 7: giorno 30: «Camoscio è arrivato dalla patria in riga 10, casella 5»
+[12:07:04] anno 7: il tester lascia la mappa di capitale: concluso, al giorno 41; fronti aperti {'capitale': 1}
+[12:07:52] anno 7: dichiarazione di conclusione, capitale:
+      Fronte concluso
+      Vittoria: l'avversario non ha più gruppi armati sul fronte della capitale
+      Il territorio della capitale è tuo dall'inverno, con la sua rendita
+      Durata: 41 giornate
+      Battaglie vinte: 3. Battaglie perse: 0
+      Rientrano in patria: 5 formazioni
+      Nibbio, distrutto sul fronte, si ricompone con chi ne torna: 4 atomi di fanteria leggera, 3 atomi di fanteria pesante
+      Camoscio ritrova i suoi feriti guariti: 1 atomo di cavalleria manovrata
+      Premi che si aggiungono alla rendita dell'anno: monete di bronzo 60, uomini 7, metalli 9, materiale da costruzione 9, animali 3
+      Torna alle campagne
+      Ridimensiona WarSense In basso a destra
+[12:07:59] anno 7: di nuovo alle campagne: Campagna contro il regno avversario. Nessun fronte aperto / Vinto il fronte della capitale. Il territorio della capitale è tuo dall'inverno, con la sua rendita
+[12:08:05] anno 7: in patria: «Campagne Heading | Campagne»; data: Anno 7, estate; fronti: Nessun fronte aperto: uno concluso quest'anno
+[12:09:07] anno 7: l'inverno: «Notizie sull'avversario | Attendi l'inverno Button | La capitale è caduta: il regno avversario è vinto, e i suoi terr | Anno 7, inverno, schermata 1 di 4 | Ora confini col regno di Moldar: ha i suoi territori e i suoi uf | Notizie sull'avversario: atomi in armi, comprese le leve per la »
+      territori in patria: ["Territori presi: territorio dell'istmo, territorio della selva, territorio della capitale, territorio del guado, territorio della pianura lunga"]; riserve: ['monete di bronzo: 507', 'uomini: 68', 'metalli: 87', 'materiale da costruzione: 87', 'animali: 34']
+[12:14:37] anno 8: la primavera: «Comincia la primavera dell'anno 8. Il riporto ha tolto: uomini 8, metalli 7, materiale da costruzione 49, animali 13. Reclute dell'inverno. Faina, 8 atomi di fanteria pesante, 12 atomi di fanteria leggera: al fronte in primavera. Ghiro, 18 atomi di cavalleria manovrata, 16 atomi di fanteria pesante: al fronte in estate. | Notizie sull'avversario | L'avversario marcia sul territorio della selva: vi arriva fra 5 giornate. Il fronte della selva è aperto: per difenderlo chiama le formazioni dalla patria, che vi arrivano fra 3 giornate. | Anno 8, primavera, giorno 1 di 90 | Notizie sull'avversario: atomi in armi, comprese le leve per la  | La fortezza nel territorio della pianura lunga è compiuta»
+
+ciò che le build 39 e 40 fanno sentire di nuovo, cercato in ogni testo del diario:
+     2 righe — fortezza: l'apertura del fronte; la prima [09:16:18] anno 6, riga «campagna_aperta»: «Mappa Capitale, 10 righe per 10 caselle. Il tuo quartier generale è in riga 10, casella 6. L'avversario ha una fortezza in riga 6, casella 5: vanno presi lei e il quartier generale»
+    13 righe — fortezza: la casella; la prima [09:16:18] anno 6, riga «campagna_aperta»: «6,5: inesplorato, fortezza avversaria, con la guarnigione, strada lastricat»
+     3 righe — fortezza: il blocco; la prima [09:20:57] anno 6, riga «giornata_chiusa»: «Blocchi la fortezza avversaria in riga 6, casella 5: chi le sta attorno non riceve più rifornimenti, e se resti la guarnigione finirà per uscire»
+     2 righe — fortezza: la sortita che si avvicina; la prima [09:27:22] anno 6, riga «giornata_chiusa»: «Sortita imminente: alla prossima chiusura la guarnigione della fortezza avversaria esce contro chi la blocca»
+     2 righe — fortezza: la sortita; la prima [09:28:53] anno 6, riga «giornata_chiusa»: «La guarnigione della fortezza avversaria è uscita contro di te, in riga 6, casella 6: combatte fuori dalle mura»
+     2 righe — fortezza: dentro; la prima [09:33:53] anno 6, riga «giornata_chiusa»: «Sei dentro la fortezza avversaria, in riga 6, casella 5: se la tieni sarà presa fra 1 giornata»
+     2 righe — fortezza: presa, o caduta; la prima [09:34:54] anno 6, riga «giornata_chiusa»: «La fortezza avversaria in riga 6, casella 5 è presa, e fino all'inverno non serve più a nessuno: resta il quartier generale»
+     3 righe — fortezza: la voce dell'inverno; la prima [11:08:11] anno 6, riga «voce_della_fortezza»: «Fortezza. Non hai territori da fortificare: se ne prendono combattendo. Costa: monete di bronzo 20 su 301, materiale da costruzione 30 su 55. Sul fronte di quel territorio avrai un secondo quartier generale verso il centro della mappa, con una sua guarnigione dentro le mura: chi ti attacca deve prenderli tutti e due. Pronta in primavera, resta per sempre al territorio.»
+     2 righe — fortezza: l'ordine, il compimento, quella dell'avversario; la prima [12:10:29] anno 7, riga «fortezza_ordinata»: «Fortezza ordinata per il territorio della pianura lunga: pronta»
+     5 righe — le mura in battaglia; la prima [09:28:53] anno 6, riga «giornata_chiusa»: «La guarnigione della fortezza avversaria è uscita contro di te, in riga 6, casella 6: combatte fuori dalle mura»
+    17 righe — postazione rinforzata; la prima [09:20:17] anno None, riga «marcia»: «riga 10, casella 5, tuo Cinghiale, in attesa, postazione rinforzata, composta da 6 atomi di cavalleria manovrata, non adiacente»
+     8 righe — il campo di battaglia; la prima [09:29:04] anno 6, riga «battaglia_aperta_dal_pannello»: «Battaglia su WarSense, 10 righe per 10 celle. Il campo è campo aperto»
+     1 righe — il secondo regno; la prima [12:09:07] anno 7, riga «inverno»: «Ora confini col regno di Moldar: ha i suoi territori e i suoi uf»
+     1 righe — l'attacco dell'avversario; la prima [12:14:37] anno 8, riga «primavera»: «L'avversario marcia sul territorio della selva: vi arriva fra 5 giornate. Il fronte della selva è aperto: per difenderlo chiama le formazioni dalla patria, che vi arrivano fra 3 giornate.»
+     0 righe — la fase antica: NON SENTITO in questa partita
+     0 righe — i tiratori e le macchine da tiro: NON SENTITO in questa partita
+     9 righe — un gruppo troppo piccolo; la prima [09:15:32] anno 6, riga «destinazione»: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»
+     8 righe — meteo: la previsione; la prima [09:16:31] anno 6, riga «stato_all_apertura»: «Anno 6, primavera, mancano 89 giornate all'inverno. Domani pioggia, possibilità alta. Giorno 1. Nessun gruppo ha ancora agito, sono 5. Comanda l'avversario Sevra, ufficiale prudente»
+    21 righe — meteo: comincia a piovere; la prima [09:18:10] anno None, riga «marcia»: «Comincia a piovere: chi si mette in marcia fuori dalle strade battute impiega un giorno in più»
+    19 righe — meteo: smette; la prima [09:19:30] anno 6, riga «giornata_chiusa»: «Ha smesso di piovere»
+     0 righe — marcia forzata: la destinazione: NON SENTITO in questa partita
+     0 righe — marcia forzata: l'ordine: NON SENTITO in questa partita
+     0 righe — stanchezza: la casella: NON SENTITO in questa partita
+     0 righe — stanchezza: all'apertura della battaglia: NON SENTITO in questa partita
+     0 righe — riposo: NON SENTITO in questa partita
+     5 righe — agguato: ancora in agguato; la prima [09:33:03] anno None, riga «marcia»: «riga 7, casella 5, tuo Stambecco, in attesa, ancora in agguato, postazione rinforzata, composta da 8 atomi di fanteria leggera, 7 atomi di fanteria pesante, strada lastricata, non adiacente»
+     0 righe — agguato: una formazione avversaria si è nascosta: NON SENTITO in questa partita
+     2 righe — feriti: ritrovati dal proprio gruppo; la prima [11:05:45] anno 6, riga «dichiarazione_di_conclusione»: «Tasso ritrova i suoi feriti guariti: 3 atomi di fanteria leggera»
+     1 righe — feriti: accolti da un'altra formazione; la prima [11:05:45] anno 6, riga «dichiarazione_di_conclusione»: «Feriti di Stambecco guariti: 1 atomo di fanteria leggera, 1 atomo di fanteria pesante, e Tasso li accoglie»
+     1 righe — feriti: un gruppo distrutto si ricompone; la prima [12:07:52] anno 7, riga «dichiarazione_di_conclusione»: «Nibbio, distrutto sul fronte, si ricompone con chi ne torna: 4 atomi di fanteria leggera, 3 atomi di fanteria pesante»
+     0 righe — acquisizioni: la voce dell'inverno: NON SENTITO in questa partita
+     0 righe — acquisizioni: compiuta: NON SENTITO in questa partita
+     3 righe — acquisizioni: la riga della patria; la prima [09:15:03] anno None, riga «regno_ripreso»: «Acquisizioni del regno. Rete di stazioni e staffette: Chi chiami dalla patria arriva 2 giornate prima. Carico animale migliorato: Chi lascia i propri rifornimenti porta 3 giorni di viveri in più. Corpo permanente: Il mantenimento delle forze costa il 20 per cento in meno.»
+     1 righe — acquisizioni: dell'avversario; la prima [11:11:41] anno 7, riga «primavera»: «Il regno avversario ha un'acquisizione nuova: Corpo permanente»
+     0 righe — scorte: il comando della patria: NON SENTITO in questa partita
+     0 righe — scorte: l'acquisto: NON SENTITO in questa partita
+     1 righe — scorte: il comando dopo l'acquisto; la prima [09:15:03] anno None, riga «regno_ripreso»: «Compra scorte e derrate. Non si può ordinare: mancano monete di bronzo. Costa: monete di bronzo 11 su 0. Fino all'inverno chi lascia i propri rifornimenti porta 5 giorni di viveri in più.»
+     0 righe — ufficiale: muove una formazione, e il verso non riguarda chi ascolta: NON SENTITO in questa partita
+     0 righe — il richiamo dell'avversario: NON SENTITO in questa partita
+     5 righe — l'avversario si ritira dalla battaglia; la prima [09:32:42] anno 6, riga «resoconto_della_battaglia»: «Vittoria: l'avversario si è ritirato»
+     1 righe — la casella contesa: la composizione propria prima della formazione avversaria; la prima [10:04:27] anno None, riga «marcia»: «riga 1, casella 5, tuo Tasso, in attesa, viveri per 6 giorni, composta da 1 atomo di fanteria leggera, 4 atomi di fanteria pesante, formazione avversaria, in sosta di rifornimento, postazione rinforzata, quartier generale avversario, occupato, sarà preso fra 2 giornate, strada lastricata, non adiacente»
+     0 righe — la casella contesa: la composizione propria DOPO la formazione avversaria (com'era): NON SENTITO in questa partita
+     6 righe — viveri: l'uscita dalla portata dei rifornimenti; la prima [09:36:40] anno 6, riga «giornata_chiusa»: «Stambecco è oltre la portata dei rifornimenti in riga 5, casella 5. Giorni di viveri: 12»
+    13 righe — viveri: l'avviso dei pochi viveri; la prima [10:07:35] anno 6, riga «giornata_chiusa»: «Tasso ha pochi viveri in riga 4, casella 5. Giorni di viveri: 2»
+    12 righe — viveri: i viveri finiti; la prima [10:10:00] anno 6, riga «giornata_chiusa»: «Tasso ha finito i viveri in riga 5, casella 5: è senza provviste»
+    12 righe — viveri: la raccolta; la prima [10:10:58] anno 6, riga «giornata_chiusa»: «Tasso ha raccolto viveri in riga 5, casella 5. Giorni di viveri: 3»
+    29 righe — viveri: la casella di un proprio gruppo coi giorni di viveri; la prima [09:36:52] anno None, riga «marcia»: «riga 5, casella 5, tuo Stambecco, in attesa, viveri per 12 giorni, composta da 8 atomi di fanteria leggera, 7 atomi di fanteria pesante, acqua, strada lastricata, non adiacente»
+     0 righe — viveri: la casella di un proprio gruppo coi viveri finiti: NON SENTITO in questa partita
+     6 righe — viveri: la destinazione oltre i rifornimenti; la prima [09:35:06] anno None, riga «marcia»: «acqua, strada lastricata, raggiungibile in 2 giorni, oltre i rifornimenti, viveri per 13 giorni»
+     0 righe — viveri: la destinazione di nuovo dentro i rifornimenti: NON SENTITO in questa partita
+     0 righe — privazione: un proprio gruppo senza provviste: NON SENTITO in questa partita
+     0 righe — privazione: una formazione avversaria osservata senza provviste: NON SENTITO in questa partita
+     0 righe — privazione in battaglia: i propri: NON SENTITO in questa partita
+     0 righe — privazione in battaglia: l'avversario: NON SENTITO in questa partita
+     8 righe — ufficiale: la presentazione prima della battaglia; la prima [09:29:11] anno 6, riga «battaglia_aperta»: «Comanda l'avversario Sevra, ufficiale prudente. È la prima battaglia su questo fronte»
+     0 righe — ufficiale: fa uscire una formazione dal suo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: riporta una formazione al suo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: fa marciare una formazione sul tuo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: allontana una formazione dal tuo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: muove una formazione che non è più in vista: NON SENTITO in questa partita
+     0 righe — mossa senza ufficiale nominato: NON SENTITO in questa partita
+     0 righe — VoiceOver offre il rotore «Fronti attivi» sulla mappa: NON SENTITO in questa partita
+  mosse sentite nelle chiusure di giornata: 0; tornate dov'erano due mosse prima: 0
+
+battaglie combattute: 1 altre, 2 perse, 5 vinte
+ciò che le chiusure di giornata hanno fatto sentire, per specie:
+   129 × giornata conclusa, comincia il giorno seguente
+    69 × un proprio gruppo è arrivato
+    13 × un proprio gruppo ha pochi viveri
+    12 × un proprio gruppo ha finito i viveri
+    12 × un proprio gruppo ha raccolto viveri
+    10 × arrivi di notizie annunciati
+     8 × battaglia in sospeso
+     6 × un proprio gruppo esce dalla portata dei rifornimenti
+     2 × rifornimento interrotto
+     2 × rifornimento ripreso
+     2 × una formazione chiamata è arrivata dalla patria
+     1 × formazione avversaria avvistata
+     1 × tieni il quartier generale avversario
+     1 × fronte concluso
+i conti del tester: {"acquisizioni_avversarie_sentite": 1, "agguati": 24, "agguati_rinnovati": 201, "anni_cominciati": 2, "anni_finiti": 2, "arrivi_dalla_patria_sentiti": 2, "arrivi_di_notizie": 10, "arrivi_sentiti": 54, "attacchi": 27, "attese_senza_una_via": 199, "attivazioni": 2368, "attivazioni_non_riuscite": 1, "attivazioni_rapide": 2367, "avvistamenti_sentiti": 1, "battaglie": 8, "battaglie_vinte": 5, "blocchi_sentiti": 3, "campagne_senza_vincitore": 1, "campagne_vinte": 1, "comandi_al_pilota": 4750, "destinazioni": 8, "destinazioni_coi_rifornimenti_lette": 6, "esplorazioni": 130, "fortezze_compiute_sentite": 1, "fortezze_occupate_sentite": 2, "fortezze_ordinate": 1, "fortezze_prese_sentite": 2, "fronti_aperti": 2, "giornate": 130, "giornate_con_ordini": 130, "giornate_con_una_fortezza_da_prendere": 27, "giornate_di_blocco": 19, "giornate_sul_quartier_generale_avversario": 2, "gruppi_troppo_piccoli_tenuti": 8, "leve_confermate_dalle_sole_riserve": 8, "leve_ordinate": 14, "mantenimenti_ordinati": 8, "marce": 69, "marce_confermate_a_voce": 1, "marce_sul_quartier_generale_avversario": 6, "notizie_annunciate": 10, "occupazioni_sentite": 1, "ordini": 455, "piogge_sentite": 20, "postazioni_rinforzate": 14, "previsioni_sentite": 6, "regni_confinanti_sentiti": 1, "regni_vinti": 1, "riordini": 2, "schiarite_sentite": 19, "schieramenti": 23, "secondi": 10915, "sortite_imminenti_sentite": 2, "sortite_sentite": 2, "soste": 17, "stagioni_sentite": 3, "territori_non_presi": 1, "territori_presi": 1, "turni_di_battaglia": 88, "visite_alle_campagne": 2}

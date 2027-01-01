@@ -1,0 +1,1 @@
+2027-01-01 10:24:56 tester «assedio-della-selva» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «riprendi=si anni=2 modo=assalto assedio=assalta secondo_fronte=dopo rinforza=si costruisce=si»: avvio 55 s, partita 7036 s, chiusura 37 s (date +%s); VoiceOver spento: sì
