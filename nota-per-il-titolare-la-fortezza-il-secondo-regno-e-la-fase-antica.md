@@ -14,6 +14,8 @@ Che cosa cambia per chi gioca.
 
 **Si passa alla fase antica**, quando il regno ha tutte le sue acquisizioni. Un riquadro lo dice, e arrivano i tiratori e le macchine da tiro.
 
+**Un gruppo troppo piccolo per combattere non parte più per il fronte**, e il gioco dice perché.
+
 **Chi ti attacca e non osa combattere se ne va.** Prima poteva restare fino all'inverno, e tu ascoltavi novanta giornate vuote.
 
 **Le partite salvate si riaprono.**

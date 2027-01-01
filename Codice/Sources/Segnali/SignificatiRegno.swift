@@ -458,7 +458,7 @@ public struct TraduttoreEventiRegno: Sendable {
     public func riquadro(dellaFase fase: Fase) -> [String] {
         let ambiti = AmbitoDiAvanzamento.allCases.filter { ambito in acquisizioni.contains { $0.fase == fase && $0.ambito == ambito } }
         return [testi.frase("fase.riquadro.che_cosa").testo,
-                testi.frase("fase.riquadro.ambiti", ambiti.map { testi.termine("ambito." + $0.rawValue).testo }.joined(separator: ", ")).testo,
+                testi.frase("fase.riquadro.ambiti", ambiti.map { testi.termine("ambito." + $0.rawValue).testo }.joined(separator: separatoreDiElenco)).testo,
                 testi.frase("fase.riquadro.avversari").testo,
                 testi.frase("fase.riquadro.truppe").testo]
     }
