@@ -223,14 +223,25 @@ public final class PuntoSegnali {
         let durata = ProcessInfo.processInfo.systemUptime - consegnatoA
         guard let uscita = coda.concluso(testo: testo, durata: durata, riuscito: riuscito) else { return }
         guard uscita.dopo > 0 else { return pubblica(uscita.annuncio) }
+        pubblica(uscita.annuncio, fra: uscita.dopo)
+    }
+
+    /// Consegna fra poco l'annuncio in corso, se nel frattempo nessun altro lo ha superato.
+    private func pubblica(_ annuncio: AnnuncioInCoda, fra tempo: TimeInterval) {
         let turno = coda.turno
-        DispatchQueue.main.asyncAfter(deadline: .now() + uscita.dopo) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + tempo) { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, self.coda.turno == turno, self.coda.aspettaDiUscire else { return }
-                self.pubblica(uscita.annuncio)
+                self.pubblica(annuncio)
             }
         }
     }
+
+    /// Ciò che fa tacere l'annuncio che VoiceOver sta dicendo: un testo senza nulla da dire, alla priorità più alta perché
+    /// interrompa anche chi è protetto (incarico 43; RDA-265).
+    private static let silenzio = NSAttributedString(string: CodaAnnunci<AnnuncioInCoda>.testoDelSilenzio, attributes: [
+        .accessibilitySpeechAnnouncementPriority: UIAccessibilityPriority.high,
+    ])
 
     /// Il fuoco di VoiceOver è arrivato su un elemento: se la lettura taglia l'annuncio in corso, fra poco si controlla
     /// che la notifica della conclusione sia arrivata, e se non è arrivata si va avanti.
@@ -259,6 +270,12 @@ public final class PuntoSegnali {
     /// intero e legge l'elemento dopo. La priorità alta lo protegge da ciò che il sistema legge da sé,
     /// non da chi gioca: ogni suo gesto di navigazione lo interrompe, come sempre (misurato).
     private func pubblica(_ inCoda: AnnuncioInCoda) {
+        // Chi esce mentre la voce dice ancora un altro annuncio non riceverebbe la propria conclusione (RDA-265).
+        if coda.daZittire, UIAccessibility.isVoiceOverRunning {
+            coda.zittito()
+            UIAccessibility.post(notification: .announcement, argument: Self.silenzio)
+            return pubblica(inCoda, fra: CodaAnnunci<AnnuncioInCoda>.silenzio)
+        }
         let annuncio = inCoda.testo
         consegnatoA = ProcessInfo.processInfo.systemUptime
         let alta = Self.finestra.alta(apertaAllIngresso: inCoda.apertaAllIngresso, esceA: consegnatoA)

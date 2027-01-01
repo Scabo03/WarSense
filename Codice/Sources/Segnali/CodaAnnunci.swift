@@ -33,6 +33,12 @@ import Foundation
 /// un'ISTRUZIONE esce dalla coda quando chi gioca l'ha eseguita o vi ha rinunciato, anche se la voce la sta dicendo; e chi
 /// apre o lascia una battaglia si lascia dietro ciò che la coda non ha ancora detto dell'altra schermata. I fatti restano
 /// nel registro (00 §6.4).
+///
+/// CHI INTERROMPE NON SA QUANDO HA FINITO (incarico 43; RDA-265). Di un annuncio consegnato mentre VoiceOver ne dice ancora un
+/// altro il sistema non notifica la conclusione: due centesimi di secondo dopo notifica quella dell'interrotto, e poi nulla,
+/// finché il fuoco non si muove o un altro annuncio non arriva. La coda aspettava fino all'attesa massima: otto secondi dopo
+/// «non adiacente», e l'ordine dato nel frattempo, con la chiusura della giornata, usciva dopo. Perciò chi pronuncia, prima di
+/// consegnare un annuncio che ne supera uno non concluso, fa TACERE quello, e consegna il nuovo un istante dopo.
 struct CodaAnnunci<Annuncio> {
 
     /// Gli annunci non ancora pronunciati, dal primo che uscirà.
@@ -57,6 +63,10 @@ struct CodaAnnunci<Annuncio> {
     /// I testi degli annunci interrotti di cui la conclusione non è ancora arrivata.
     private(set) var interrotti: [String] = []
 
+    /// Vero se il sistema può star ancora dicendo un annuncio di cui la coda non aspetta più la conclusione: prima di
+    /// consegnare il prossimo lo si fa tacere.
+    private(set) var daZittire = false
+
     /// Il tetto dei testi interrotti ricordati: numero di STRUTTURA e non di gioco (05 §0.4). Una
     /// conclusione che non arrivasse mai non deve far crescere l'elenco per sempre.
     static var tettoDegliInterrotti: Int { 8 }
@@ -70,6 +80,11 @@ struct CodaAnnunci<Annuncio> {
     static var troppoPresto: TimeInterval { 0.5 }
     /// Quanto aspetta chi esce dopo un annuncio che non è arrivato in fondo: l'inizio di una lettura è passato.
     static var respiro: TimeInterval { 0.5 }
+    /// Quanto passa fra il silenzio chiesto e l'annuncio che lo segue: la conclusione dell'interrotto arriva in due o tre
+    /// centesimi di secondo.
+    static var silenzio: TimeInterval { 0.15 }
+    /// Il testo che fa tacere: non c'è nulla da dire, e la sua conclusione non riguarda nessuno.
+    static var testoDelSilenzio: String { " " }
     /// Quante volte si dice di nuovo un annuncio caduto.
     static var ripetizioni: Int { 2 }
     /// Quanto si aspetta la notifica di un annuncio che la lettura di un elemento ha tagliato: di solito arriva subito.
@@ -103,13 +118,22 @@ struct CodaAnnunci<Annuncio> {
 
     /// L'annuncio in corso cede il posto: la sua conclusione arriverà più tardi, e non conterà.
     private mutating func interrompi() {
-        if let interrotto = inCorso, !aspettaDiUscire {
-            interrotti.append(interrotto)
-            if interrotti.count > Self.tettoDegliInterrotti {
-                interrotti.removeFirst(interrotti.count - Self.tettoDegliInterrotti)
-            }
-        }
+        if let interrotto = inCorso, !aspettaDiUscire { nonSiAspettaPiu(interrotto) }
         libera()
+    }
+
+    /// Di quell'annuncio la coda non aspetta più la conclusione: se arriva non conta, e finché non arriva può darsi che la
+    /// voce lo stia ancora dicendo.
+    private mutating func nonSiAspettaPiu(_ testo: String) {
+        interrotti.append(testo)
+        if interrotti.count > Self.tettoDegliInterrotti { interrotti.removeFirst(interrotti.count - Self.tettoDegliInterrotti) }
+        daZittire = true
+    }
+
+    /// Chi pronuncia ha chiesto il silenzio, e consegnerà l'annuncio in corso fra un istante.
+    mutating func zittito() {
+        daZittire = false
+        aspettaDiUscire = true
     }
 
     /// Ciò che esce dalla coda quando un annuncio si conclude, e quanto aspettare prima di consegnarlo.
@@ -121,6 +145,12 @@ struct CodaAnnunci<Annuncio> {
     /// Il sistema notifica che un annuncio è concluso, sapendo quanto è durato e se la notifica lo dà per
     /// riuscito. Chi è caduto esce di nuovo; chi segue un annuncio non arrivato in fondo aspetta un respiro.
     mutating func concluso(testo: String?, durata: TimeInterval, riuscito: Bool) -> Uscita? {
+        if testo == Self.testoDelSilenzio { return nil }
+        // Chi è in corso non è ancora stato consegnato: la conclusione è di chi lo precedeva, anche se dice la stessa cosa.
+        if aspettaDiUscire {
+            if let testo, let indice = interrotti.firstIndex(of: testo) { interrotti.remove(at: indice); return nil }
+            if testo != inCorso { return nil }
+        }
         let caduto = durata < Self.mai || (!riuscito && durata < Self.troppoPresto)
         // Lo stesso testo chiesto due volte di fila — lo stato, col gesto ripetuto —: la conclusione che arriva appena
         // il secondo è uscito è quella del primo, che il secondo ha interrotto.
@@ -144,6 +174,7 @@ struct CodaAnnunci<Annuncio> {
     /// taglia: è la priorità alta (`FinestraDelFuoco`).
     mutating func consegnato(protetto: Bool = false) {
         aspettaDiUscire = false
+        daZittire = false
         self.protetto = protetto
         tagliatoDopo = nil
     }
@@ -161,8 +192,7 @@ struct CodaAnnunci<Annuncio> {
     /// se arriva più tardi. Se era stato tagliato appena cominciato non l'ha sentito nessuno, e si dice di nuovo.
     mutating func maiConcluso(turno atteso: Int) -> Uscita? {
         guard turno == atteso, let testo = inCorso, !aspettaDiUscire else { return nil }
-        interrotti.append(testo)
-        if interrotti.count > Self.tettoDegliInterrotti { interrotti.removeFirst(interrotti.count - Self.tettoDegliInterrotti) }
+        nonSiAspettaPiu(testo)
         if let tagliatoDopo, tagliatoDopo < Self.troppoPresto, cadute < Self.ripetizioni, let annuncio = annuncioInCorso {
             cadute += 1
             turno += 1
@@ -177,9 +207,12 @@ struct CodaAnnunci<Annuncio> {
     /// lo dichiara. Restituisce il prossimo annuncio da pronunciare, se ce n'è uno.
     mutating func concluso(testo: String?) -> Annuncio? {
         if let testo, testo != inCorso, let indice = interrotti.firstIndex(of: testo) {
+            // L'ultimo interrotto ha finito da sé, e nessuno gli è succeduto: il prossimo non interrompe nessuno.
+            if inCorso == nil, indice == interrotti.count - 1 { daZittire = false }
             interrotti.remove(at: indice)
             return nil
         }
+        daZittire = false
         libera()
         return prossimo()
     }
@@ -191,6 +224,7 @@ struct CodaAnnunci<Annuncio> {
         inAttesa.removeAll()
         libera()
         interrotti.removeAll()
+        daZittire = false
     }
 
     private mutating func libera() {
