@@ -35,7 +35,7 @@ public struct MotoreRegno: Sendable {
     /// `PonteRegnoCampagna.scenario` con le forze dei due regni.
     public static func basiDeiFronti(di valori: ValoriRegno) -> [IdentificatoreDati: ScenarioCampagna] {
         var esito: [IdentificatoreDati: ScenarioCampagna] = [:]
-        for fronte in valori.fronti { esito[fronte.identificatore] = Self.base(del: fronte) }
+        for fronte in valori.tuttiIFronti { esito[fronte.identificatore] = Self.base(del: fronte) }
         return esito
     }
 
@@ -198,11 +198,26 @@ public struct MotoreRegno: Sendable {
     /// Vero se i valori dichiarano il mondo: territori che cambiano padrone, più fronti nell'anno.
     public var haIlMondo: Bool { valori.mondo != nil }
 
+    /// I TERRITORI CHE IL GIOCATORE CONOSCE (incarico 42; RDA-253), nell'ordine in cui li ha incontrati: quelli dei regni che
+    /// ha vinto, e quelli del regno con cui confina.
+    public func mondo(_ stato: StatoRegno) -> [FronteDelRegno] { valori.fronti(dopo: stato.regniVinti ?? 0) }
+
+    /// Il governo del regno con cui il giocatore confina: le sue quote, le sue forze iniziali, i suoi ufficiali.
+    public func governo(_ stato: StatoRegno) -> ValoriAvversari { valori.avversari(del: stato.regnoAvversario?.identificatore) }
+
+    /// L'UFFICIALE CHE COMANDA UN FRONTE avversario (progetto d'insieme §5.4): quello che il regno che lo tiene gli ha dato; su
+    /// un territorio che non era suo — preso a un regno vinto, o al giocatore — quello della sua riserva, che l'ha preso.
+    public static func ufficiale(del fronte: IdentificatoreDati, regno stato: StatoRegno, valori: ValoriRegno) -> IdentificatoreDati? {
+        let governo = valori.avversari(del: stato.regnoAvversario?.identificatore)
+        if let suo = governo.ufficiale(del: fronte) { return suo }
+        return (stato.regniVinti ?? 0) > 0 && valori.fronte(fronte) != nil ? governo.ufficialeDellaRiserva : nil
+    }
+
     /// I territori che il regno avversario tiene: quelli dei valori che hanno una base e che il giocatore
     /// non possiede, nell'ordine dei valori. Vuoti se il regno avversario è vinto.
     public func territoriAvversari(_ stato: StatoRegno) -> [FronteDelRegno] {
         guard stato.regnoAvversario?.eVinto != true else { return [] }
-        return valori.fronti.filter { fronti[$0.identificatore] != nil && !stato.possiede($0.identificatore) }
+        return mondo(stato).filter { fronti[$0.identificatore] != nil && !stato.possiede($0.identificatore) }
     }
 
     /// LA RENDITA DEL REGNO (progetto d'insieme §4.4): quella della patria più quella dei territori che possiede.
@@ -227,12 +242,14 @@ public struct MotoreRegno: Sendable {
 
     /// I territori contro cui il regno può aprire un fronte adesso, nell'ordine dei valori.
     public func territoriAttaccabili(_ stato: StatoRegno) -> [FronteDelRegno] {
-        valori.fronti.filter { valida(.apriCampagna(fronte: $0.identificatore), stato: stato).eValido }
+        mondo(stato).filter { valida(.apriCampagna(fronte: $0.identificatore), stato: stato).eValido }
     }
 
     /// LA QUOTA DELL'ENTRATA che il regno avversario riceve, al livello di difficoltà del regno (01 §14.1.1).
     public func quotaAvversaria(_ stato: StatoRegno) -> Scalato {
-        valori.quotaEntrata(alLivello: stato.difficolta)
+        // Il regno che viene dopo il primo ha anche la sua (incarico 42): il livello vale per tutti, e su quella.
+        let livello = valori.quotaEntrata(alLivello: stato.difficolta)
+        return stato.regnoAvversario?.identificatore == nil ? livello : livello * governo(stato).quotaEntrata
     }
 
     /// I PREMI che l'esito di una campagna aggiunge alla rendita dell'anno: l'entrata con l'esito
@@ -296,7 +313,7 @@ public struct MotoreRegno: Sendable {
     public func costruibili(_ opera: OperaPermanente, da parte: Parte, stato: StatoRegno) -> [IdentificatoreDati] {
         guard valori.opere != nil else { return [] }
         let suoi = parte == .avversario ? territoriAvversari(stato).map(\.identificatore)
-            : valori.fronti.map(\.identificatore).filter(stato.possiede)
+            : mondo(stato).map(\.identificatore).filter(stato.possiede)
         let lavori = parte == .avversario ? stato.regnoAvversario?.regno.lavori ?? [] : stato.lavori
         return suoi.filter { territorio in
             !stato.ce(opera, su: territorio)
@@ -448,7 +465,7 @@ public struct MotoreRegno: Sendable {
             }
             return .valido(costo: .vuote)
         }
-        guard let territorio = valori.fronte(fronte) else { return .nonValido(.fronteIgnoto) }
+        guard let territorio = mondo(stato).first(where: { $0.identificatore == fronte }) else { return .nonValido(.fronteIgnoto) }
         guard !stato.possiede(fronte), stato.regnoAvversario?.eVinto != true else { return .nonValido(.territorioProprio) }
         if let gia = stato.frontiDellAnno.first(where: { $0.territorio == fronte }) {
             return .nonValido(gia.eAperto ? .campagnaAperta : .fronteGiaCombattuto)
@@ -514,7 +531,9 @@ public struct MotoreRegno: Sendable {
             // territorio vinto rende dall'inverno che segue, e quello perduto non rende più.
             let cambio = cambiaITerritori(&nuovo)
             eventi.append(contentsOf: cambio.eventi)
-            eventi.append(contentsOf: apriLInverno(&nuovo, rendita: rendita(di: nuovo), fatti: cambio.fatti))
+            let confine = confinaColProssimo(&nuovo)
+            eventi.append(contentsOf: confine.eventi)
+            eventi.append(contentsOf: apriLInverno(&nuovo, rendita: rendita(di: nuovo), fatti: cambio.fatti + confine.fatti))
             // L'INVERNO VALE ANCHE PER L'AVVERSARIO (01 §14.7): l'entrata — con la quota della
             // difficoltà — e il mantenimento, con le regole del giocatore. Poi arrivano le notizie
             // della prima schermata: il fondo che arriva a chiunque (01 §5.9.1.7).
@@ -760,7 +779,7 @@ public struct MotoreRegno: Sendable {
     /// accorre sempre, com'era.
     @discardableResult
     private func mandaLaRiserva(su territorio: IdentificatoreDati, _ avversario: inout RegnoAvversario) -> Bool {
-        guard haIlMondo, valori.avversari.quotaRiserva != nil else { return false }
+        guard haIlMondo, valori.avversari(del: avversario.identificatore).quotaRiserva != nil else { return false }
         let pronta = avversario.riservaChePuoAccorrere.nomiDelleUnita
         guard !pronta.isEmpty else { return false }
         avversario.riservaSulFronte = territorio
@@ -913,10 +932,10 @@ public struct MotoreRegno: Sendable {
             }
         }
         var vinto = false
-        if let capitale = valori.fronti.first(where: \.eLaCapitale), miei.contains(capitale.identificatore),
+        if let capitale = valori.frontiDelRegno(dopo: stato.regniVinti ?? 0).first(where: \.eLaCapitale), miei.contains(capitale.identificatore),
            var avversario = stato.regnoAvversario, !avversario.eVinto {
             vinto = true
-            for territorio in valori.fronti where fronti[territorio.identificatore] != nil
+            for territorio in mondo(stato) where fronti[territorio.identificatore] != nil
                 && !miei.contains(territorio.identificatore) {
                 miei.append(territorio.identificatore); presi.append(territorio.identificatore)
             }
@@ -947,13 +966,42 @@ public struct MotoreRegno: Sendable {
     /// senza alcuna estrazione.
     public func contrattacco(_ stato: StatoRegno) -> IdentificatoreDati? {
         guard haIlMondo, let avversario = stato.regnoAvversario, !avversario.eVinto,
-              let soglia = valori.avversari.sogliaDelContrattacco, valori.giornateDiViaggio != nil,
-              let territorio = stato.territoriPresi?.last, fronti[territorio] != nil else { return nil }
+              let soglia = governo(stato).sogliaDelContrattacco, valori.giornateDiViaggio != nil,
+              let territorio = bersaglioDelGoverno(stato), fronti[territorio] != nil else { return nil }
         let inArmi = avversario.riservaChePuoAccorrere.consistenzaInArmi
         let riserva = Int64(inArmi.misura)
         let totale = Int64(avversario.regno.forze.consistenzaInArmi.misura)
         guard inArmi.unita >= 2, riserva > 0, riserva * Scalato.fattore >= soglia.grezzo * totale else { return nil }
         return territorio
+    }
+
+    /// CONTRO QUALE TERRITORIO il governo avversario uscirebbe (progetto d'insieme §5.2; incarico 42; RDA-254): dei suoi che il
+    /// giocatore ha preso, l'ultimo; se non ne ha perduto nessuno, uno di quelli del giocatore che confinano col suo e che la
+    /// dottrina gli fa attaccare: il primo che non ha una fortezza, o il primo se ce l'hanno tutti. Nulla se non ce n'è.
+    public func bersaglioDelGoverno(_ stato: StatoRegno) -> IdentificatoreDati? {
+        let suoi = Set(valori.frontiDelRegno(dopo: stato.regniVinti ?? 0).map(\.identificatore))
+        if let perduto = stato.territoriPresi?.last(where: suoi.contains) { return perduto }
+        guard let quale = stato.regnoAvversario?.identificatore,
+              let regno = valori.altriRegni.first(where: { $0.identificatore == quale }) else { return nil }
+        let confinano = regno.attacca.filter(stato.possiede)
+        return confinano.first { !stato.ce(.fortezza, su: $0) } ?? confinano.first
+    }
+
+    /// IL REGNO SUCCESSIVO CONFINA (progetto d'insieme §4.6; incarico 42; RDA-253): vinto quello di adesso, con l'inverno il
+    /// giocatore confina col prossimo della fila, se ce n'è uno. Nasce com'è nei suoi valori — i presidi, la riserva, la
+    /// cassa — e vive il primo inverno come gli altri. Vale anche per un regno vinto prima che ce ne fosse un altro.
+    private func confinaColProssimo(_ stato: inout StatoRegno) -> (eventi: [EventoRegno], fatti: [FattoDiPatria]) {
+        let vinti = (stato.regniVinti ?? 0) + 1
+        guard haIlMondo, stato.regnoAvversario?.eVinto == true, vinti < valori.quantiRegni else { return ([], []) }
+        let prossimo = valori.altriRegni[vinti - 1]
+        guard let iniziale = try? PonteRegnoCampagna.avversarioIniziale(dichiarato: prossimo.avversari.forzeIniziali,
+                                                                        riserva: prossimo.avversari.riservaIniziale,
+                                                                        nomi: nomiAvversari) else { return ([], []) }
+        let regno = StatoRegno(anno: stato.anno, momento: .operativo, fase: stato.fase,
+                               riserve: Riserve(valori.dotazioneIniziale), forze: iniziale.forze)
+        stato.regnoAvversario = RegnoAvversario(regno: regno, presidi: iniziale.presidi, identificatore: prossimo.identificatore)
+        stato.regniVinti = vinti
+        return ([.regnoConfinante(regno: prossimo.identificatore)], [.regnoConfinante(regno: prossimo.identificatore)])
     }
 
     /// Apre il contrattacco: un fronte contro un territorio del giocatore, alla prima giornata dell'anno, con
@@ -1078,7 +1126,8 @@ public struct MotoreRegno: Sendable {
         // nulla in armi riceve la prima unità in armi che c'è già o arriva in primavera — fra le nuove, e se
         // non ce ne sono dalla riserva, la più grande. Un fronte vuoto è un fronte che non si può difendere,
         // e contro il quale nemmeno si apre una campagna.
-        if valori.avversari.quotaRiserva != nil {
+        let governo = valori.avversari(del: avversario.identificatore)
+        if governo.quotaRiserva != nil {
             let pronte = Set(avversario.regno.forze.nomiDiChiSiPuoChiamare)
             for fronte in fronti where avversario.forze(sul: fronte).consistenzaInPrimavera.unita == 0 {
                 let nuove = avversario.regno.forze.nomiDelleUnita.filter {
@@ -1096,7 +1145,7 @@ public struct MotoreRegno: Sendable {
         }
         for nome in avversario.regno.forze.nomiDelleUnita where avversario.presidi[nome] == nil && !inPatria.contains(nome) {
             let misura = Int64(avversario.regno.forze.misuraInArmi(di: nome))
-            if let quota = valori.avversari.quotaRiserva, misura > 0 {
+            if let quota = governo.quotaRiserva, misura > 0 {
                 // La riserva è sotto la quota di tutto ciò che il regno ha in armi? Allora l'unità è sua.
                 // Tutto in interi: quota = grezzo / fattore.
                 let riserva = Int64(avversario.riserva.consistenzaInArmi.misura)
@@ -1136,7 +1185,7 @@ public struct MotoreRegno: Sendable {
             .map { notizia(su: avversario, fronte: $0, arrivo: arrivo, territori: territori) }
         // La riserva ha la sua notizia, dopo quelle dei fronti (progetto d'insieme §5.2; incarico 37): chi
         // sceglie un fronte deve poter sapere che cosa vi accorrerà.
-        if valori.avversari.quotaRiserva != nil {
+        if governo(stato).quotaRiserva != nil {
             stato.notizie.append(notiziaDellaRiserva(su: avversario, arrivo: arrivo, territori: territori))
         }
         if annotando { for notizia in stato.notizie { annota(.notiziaArrivata(notizia), in: &stato) } }

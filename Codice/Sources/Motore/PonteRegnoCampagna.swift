@@ -358,7 +358,7 @@ public enum PonteRegnoCampagna {
             calendario: calendario,
             valori: valori,
             edizione: valori.stratega == nil ? nil : RegoleDiCampagna.edizioneCorrente,
-            ufficiale: valoriRegno.avversari.ufficiale(del: fronte),
+            ufficiale: MotoreRegno.ufficiale(del: fronte, regno: stato, valori: valoriRegno),
             riserva: riserva,
             giornateDiViaggio: valoriRegno.giornateDiViaggio(con: avversario?.regno.acquisizioni),
             nomiPerLAvversario: valoriRegno.nomiPerLAvversario,
@@ -452,7 +452,7 @@ public enum PonteRegnoCampagna {
                                 calendario: calendario, nomiRiservati: riservati, arrivi: [],
                                 regole: RegoleDiCampagna(giornatePerLaPresa: valori.presa.giornateDiOccupazione,
                                                          edizione: RegoleDiCampagna.edizioneCorrente,
-                                                         ufficiale: valoriRegno.avversari.ufficialeDellaRiserva,
+                                                         ufficiale: valoriRegno.avversari(del: stato.regnoAvversario?.identificatore).ufficialeDellaRiserva,
                                                          attaccante: .avversario,
                                                          scorte: MotoreRegno.giorniDiViveriInPiu(stato, valori: valoriRegno),
                                                          viveriAvversari: valoriRegno.viveriInPiu(

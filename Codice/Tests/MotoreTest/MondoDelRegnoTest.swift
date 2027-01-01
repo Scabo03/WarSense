@@ -152,7 +152,10 @@ final class MondoDelRegnoTest: XCTestCase {
 
     // MARK: - §4.2: la capitale
 
+    /// L'ULTIMO regno: qui, un mondo che ne ha uno solo. Chi viene dopo è in `SecondoRegnoTest` (incarico 42).
     func test_progetto_4_2_presa_la_capitale_il_regno_avversario_e_vinto() throws {
+        valoriRegno.altriRegni = []
+        motore = MotoreRegno.delGioco(valori: valoriRegno)
         var stato = try motore.statoIniziale()
         try prendi("guado", &stato)
         avanti(.attendiInverno, &stato); finoAllaPrimavera(&stato)

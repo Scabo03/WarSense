@@ -1144,6 +1144,39 @@
      ]
     }
    ]
+  },
+  {
+   "identificatore": "partita_lunga",
+   "profili": [
+    "metodico",
+    "manovriero",
+    "prudente",
+    "principiante",
+    "difende_fermo"
+   ],
+   "semi": 100,
+   "anni": 30,
+   "regni": 2,
+   "rami": [
+    {
+     "identificatore": "media",
+     "forzature": [
+      {
+       "punto": "difficolta",
+       "valore": "media"
+      }
+     ]
+    },
+    {
+     "identificatore": "facile",
+     "forzature": [
+      {
+       "punto": "difficolta",
+       "valore": "facile"
+      }
+     ]
+    }
+   ]
   }
  ],
  "varianti": []

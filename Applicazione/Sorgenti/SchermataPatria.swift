@@ -451,7 +451,7 @@ final class SchermataPatria: UIViewController {
             for notizia in stato.notizie {
                 let etichetta = TestoDinamico.applica(UILabel(), stile: .body)
                 // Con la notizia, chi comanda quel territorio e la fama che ha (progetto d'insieme §5.4).
-                etichetta.text = traduttore.notizia(notizia, ufficiale: partita.ufficiale(del: notizia.fronte))
+                etichetta.text = traduttore.notizia(notizia, ufficiale: partita.ufficiale(del: notizia.fronte, stato: stato))
                 etichetta.accessibilityIdentifier = "notizia." + notizia.fronte
                 pilaNotizie.addArrangedSubview(etichetta)
             }

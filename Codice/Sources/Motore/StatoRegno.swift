@@ -259,6 +259,8 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     case fronteApertoDallAvversario(territorio: IdentificatoreDati)
     /// La capitale del regno avversario è caduta: il regno è vinto, e i suoi territori passano al giocatore.
     case regnoAvversarioVinto
+    /// Il regno che ora confina col giocatore, vinto quello prima (incarico 42; RDA-253).
+    case regnoConfinante(regno: IdentificatoreDati)
     /// Un fronte dell'anno si è concluso, e come: è `campagnaConclusa`, che resta la voce del registro per
     /// ogni fronte. Qui, a parte, il fronte che non è diventato una campagna perché nessuno lo difendeva.
     case territorioSenzaDifesa(territorio: IdentificatoreDati)
@@ -298,6 +300,7 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
         .territorioPerduto(territorio: "guado"),
         .fronteApertoDallAvversario(territorio: "guado"),
         .regnoAvversarioVinto,
+        .regnoConfinante(regno: "moldar"),
         .territorioSenzaDifesa(territorio: "guado"),
     ]
 }
@@ -409,6 +412,8 @@ public struct RegnoAvversario: Hashable, Codable, Sendable {
     /// I nomi delle unità della riserva che sono partite per quel fronte: a fronte concluso sono quelle che
     /// tornano, o che restano a presidiare il territorio ripreso. Nulli quando la riserva è in patria.
     public var riservaPartita: [IdentificatoreDati]?
+    /// QUALE REGNO È (incarico 42; RDA-253): l'identificatore fra quelli di `altri_regni`; nullo per il primo, com'era.
+    public var identificatore: IdentificatoreDati?
     /// Vero da quando la capitale è caduta (progetto d'insieme §4.2): il regno non ha più governo, forze né
     /// territori. Nullo finché esiste.
     public var vinto: Bool?
@@ -416,7 +421,8 @@ public struct RegnoAvversario: Hashable, Codable, Sendable {
     public init(regno: StatoRegno, presidi: [IdentificatoreDati: IdentificatoreDati],
                 conoscenza: [IdentificatoreDati: ConoscenzaDelFronte] = [:],
                 riservaSulFronte: IdentificatoreDati? = nil, riservaPartita: [IdentificatoreDati]? = nil,
-                vinto: Bool? = nil) {
+                vinto: Bool? = nil, identificatore: IdentificatoreDati? = nil) {
+        self.identificatore = identificatore
         self.regno = regno; self.presidi = presidi; self.conoscenza = conoscenza
         self.riservaSulFronte = riservaSulFronte; self.riservaPartita = riservaPartita; self.vinto = vinto
     }
@@ -510,6 +516,10 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// sono state compiute: ciascuna è di chi possiede il suo territorio. Nulle — e allora omesse — finché non ce ne sono.
     public var opere: [OperaCostruita]?
 
+    /// QUANTI REGNI il giocatore ha vinto prima di quello con cui confina adesso (incarico 42; RDA-253): il mondo che
+    /// conosce sono i loro territori e i suoi. Nullo — e allora omesso — finché confina col primo.
+    public var regniVinti: Int?
+
     /// Vero se su quel territorio c'è quell'opera.
     public func ce(_ opera: OperaPermanente, su territorio: IdentificatoreDati) -> Bool {
         opere?.contains(OperaCostruita(opera: opera, territorio: territorio)) ?? false
@@ -569,7 +579,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// (incarico 38). Fino allo schema 4 lo stato portava la sola `campagna` dell'anno.
     private enum Chiavi: String, CodingKey {
         case anno, momento, fase, riserve, entrataDellAnno, forze, campagna, frontiDellAnno, territoriPresi
-        case difficolta, scorteComprate, acquisizioni, opere, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
+        case difficolta, scorteComprate, acquisizioni, opere, regniVinti, lavori, registro, prossimoNumeroVoce, mantenimento, sciolti, regniAvversari, ultimeNotizie
     }
 
     /// La campagna dell'anno nella forma di prima, se i fronti dell'anno si possono dire così senza perdere
@@ -593,6 +603,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         scorteComprate = try c.decodeIfPresent(Int.self, forKey: .scorteComprate)
         acquisizioni = try c.decodeIfPresent([IdentificatoreDati].self, forKey: .acquisizioni)
         opere = try c.decodeIfPresent([OperaCostruita].self, forKey: .opere)
+        regniVinti = try c.decodeIfPresent(Int.self, forKey: .regniVinti)
         lavori = try c.decode([LavoroOrdinato].self, forKey: .lavori)
         registro = try c.decode([VoceRegistroPatria].self, forKey: .registro)
         prossimoNumeroVoce = try c.decode(Int.self, forKey: .prossimoNumeroVoce)
@@ -636,6 +647,7 @@ public struct StatoRegno: Hashable, Codable, Sendable {
         try c.encodeIfPresent(scorteComprate, forKey: .scorteComprate)
         try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
         try c.encodeIfPresent(opere, forKey: .opere)
+        try c.encodeIfPresent(regniVinti, forKey: .regniVinti)
         try c.encode(lavori, forKey: .lavori)
         try c.encode(registro, forKey: .registro)
         try c.encode(prossimoNumeroVoce, forKey: .prossimoNumeroVoce)
@@ -919,6 +931,8 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     case acquisizioneCompiuta(acquisizione: IdentificatoreDati, dellAvversario: Bool)
     /// Un'opera permanente è compiuta (incarico 42): su quale territorio, e di chi.
     case operaCompiuta(opera: OperaPermanente, territorio: IdentificatoreDati, dellAvversario: Bool)
+    /// Vinto un regno, il giocatore confina col successivo (incarico 42; RDA-253).
+    case regnoConfinante(regno: IdentificatoreDati)
     /// Il governo avversario ha chiamato la riserva su un fronte già aperto (progetto d'insieme §5.2): è
     /// tornata da un fronte che si è concluso, e accorre a quello. Il giocatore non lo sa: è un fatto per
     /// chi tiene i fronti, che fa arrivare la riserva su quello dopo le giornate di viaggio.

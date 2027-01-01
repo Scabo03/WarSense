@@ -580,6 +580,9 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// LE SCORTE che si comprano fuori dall'inverno (incarico 40). Nulle nei valori che non le dichiarano: allora
     /// non se ne comprano.
     public var scorte: ValoriScorte? = nil
+    /// I REGNI CHE VENGONO DOPO IL PRIMO (incarico 42; RDA-253), nell'ordine in cui confinano. Vuoti nei valori che non ne
+    /// dichiarano: vinto il primo non resta nessuno, com'era.
+    public var altriRegni: [ValoriDellAltroRegno] = []
     /// Gli uomini che servono ai feriti di un gruppo distrutto perché il gruppo si rifaccia (01 §15.2.5.1; incarico 42; chiude
     /// S39f): sotto, li accoglie un'altra formazione armata. Nullo: basta che formino uno sciame, com'era.
     public var uominiPerRifareUnGruppo: Int? = nil
@@ -635,6 +638,22 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         self.forzeIniziali = forzeIniziali
     }
 
+    /// Gli stessi valori, con altri territori e un altro governo: il mondo ridotto a un regno solo.
+    init(di altri: ValoriRegno, fronti: [FronteDelRegno], avversari: ValoriAvversari) {
+        self = ValoriRegno(giornatePerStagione: altri.giornatePerStagione, quotaRiporto: altri.quotaRiporto,
+                           dotazioneIniziale: altri.dotazioneIniziale, renditaAnnua: altri.renditaAnnua,
+                           premioBattagliaVinta: altri.premioBattagliaVinta, premioCampagnaVinta: altri.premioCampagnaVinta,
+                           baseLeva: altri.baseLeva, costoMinimo: altri.costoMinimo, voci: altri.voci, fronti: fronti,
+                           faseIniziale: altri.faseIniziale, forzeIniziali: altri.forzeIniziali,
+                           stazioniPerStagione: altri.stazioniPerStagione, linguette: altri.linguette,
+                           mantenimento: altri.mantenimento, nomiDelleUnita: altri.nomiDelleUnita, avversari: avversari,
+                           notizie: altri.notizie, giornateDiViaggio: altri.giornateDiViaggio,
+                           nomiPerLAvversario: altri.nomiPerLAvversario, mondo: altri.mondo, difficolta: altri.difficolta,
+                           difficoltaDiRiferimento: altri.difficoltaDiRiferimento)
+        scorte = altri.scorte; acquisizioni = altri.acquisizioni; opere = altri.opere; assetti = altri.assetti
+        uominiPerRifareUnGruppo = altri.uominiPerRifareUnGruppo
+    }
+
     enum CodingKeys: String, CodingKey {
         case giornatePerStagione = "giornate_per_stagione"
         case quotaRiporto = "quota_riporto"
@@ -653,6 +672,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         case nomiPerLAvversario = "nomi_per_l_avversario"
         case mondo, difficolta, scorte, acquisizioni, opere
         case uominiPerRifareUnGruppo = "uomini_per_rifare_un_gruppo"
+        case altriRegni = "altri_regni"
         case difficoltaDiRiferimento = "difficolta_di_riferimento"
     }
 
@@ -680,6 +700,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         mondo = try c.decodeIfPresent(ValoriDelMondo.self, forKey: .mondo)
         scorte = try c.decodeIfPresent(ValoriScorte.self, forKey: .scorte)
         uominiPerRifareUnGruppo = try c.decodeIfPresent(Int.self, forKey: .uominiPerRifareUnGruppo)
+        altriRegni = try c.decodeIfPresent([ValoriDellAltroRegno].self, forKey: .altriRegni) ?? []
         acquisizioni = try c.decodeIfPresent(ValoriAcquisizioni.self, forKey: .acquisizioni)
         opere = try c.decodeIfPresent(ValoriOpere.self, forKey: .opere)
         difficolta = try c.decodeIfPresent([LivelloDiDifficolta].self, forKey: .difficolta) ?? []
@@ -710,6 +731,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
         try c.encodeIfPresent(mondo, forKey: .mondo)
         try c.encodeIfPresent(scorte, forKey: .scorte)
         try c.encodeIfPresent(uominiPerRifareUnGruppo, forKey: .uominiPerRifareUnGruppo)
+        if !altriRegni.isEmpty { try c.encode(altriRegni, forKey: .altriRegni) }
         try c.encodeIfPresent(acquisizioni, forKey: .acquisizioni)
         try c.encodeIfPresent(opere, forKey: .opere)
         // Omessi quando vuoti: i valori che non li dichiarano si ricodificano com'erano.
@@ -736,6 +758,7 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// Il fronte con l'identificatore dato, se esiste.
     public func fronte(_ identificatore: IdentificatoreDati) -> FronteDelRegno? {
         fronti.first { $0.identificatore == identificatore }
+            ?? altriRegni.lazy.flatMap(\.fronti).first { $0.identificatore == identificatore }
     }
 
     /// L'ultima giornata operativa dell'anno: chiusa quella, arriva l'inverno (01 §5.9).
@@ -1129,6 +1152,23 @@ public enum CaricatoreRegno {
                   Set(opere.baseCosto.keys).isSubset(of: risorse) else { throw rifiuto("opere") }
         } else if valori.voci.contains(where: { if case .costruisci = $0.effetto { return true } else { return false } }) {
             throw rifiuto("opere")
+        }
+        // I REGNI CHE VENGONO DOPO (incarico 42; RDA-253): ciascuno, da solo, è coerente come il primo; nessun territorio,
+        // nessuna mappa e nessun nome si ripete; ciò che attacca è di un regno che viene prima.
+        if !valori.altriRegni.isEmpty {
+            guard valori.mondo != nil, Set(valori.altriRegni.map(\.identificatore)).count == valori.altriRegni.count else { throw rifiuto("altri_regni") }
+            let tutti = valori.tuttiIFronti
+            guard Set(tutti.map(\.identificatore)).count == tutti.count, Set(tutti.map(\.mappa)).count == tutti.count else { throw rifiuto("altri_regni") }
+            var prima = Set(valori.fronti.map(\.identificatore))
+            for regno in valori.altriRegni {
+                guard Set(regno.attacca).isSubset(of: prima), Set(regno.attacca).count == regno.attacca.count,
+                      !regno.avversari.forzeIniziali.isEmpty else { throw rifiuto(regno.identificatore) }
+                do {
+                    try valida(valori.comeSeFosseIlSolo(regno), archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti,
+                               assetti: assetti, mappeNote: mappeNote, ufficialiNoti: ufficialiNoti)
+                } catch { throw rifiuto(regno.identificatore) }
+                prima.formUnion(regno.fronti.map(\.identificatore))
+            }
         }
     }
 }

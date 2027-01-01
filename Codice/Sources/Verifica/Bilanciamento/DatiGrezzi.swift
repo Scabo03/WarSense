@@ -214,6 +214,8 @@ public struct AnnoDellaCorsa: Codable, Sendable {
     public var scorteComprate: Int?
     /// L'acquisizione ordinata nell'inverno (incarico 41), e quante il regno e l'avversario ne hanno alla primavera.
     public var acquisizioneOrdinata: String? = nil
+    /// Quanti regni il giocatore ha vinto, contato anche quello di quest'anno (incarico 42). Nullo: nessuno.
+    public var regniVintiDopo: Int? = nil
     /// Le opere ordinate nell'inverno (incarico 42). Nullo: nessuna.
     public var opereOrdinate: Int? = nil
     public var acquisizioni: Int? = nil

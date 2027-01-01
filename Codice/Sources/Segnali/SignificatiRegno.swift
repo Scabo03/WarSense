@@ -27,7 +27,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .campagnaAperta, .campagnaConclusa, .invernoCominciato, .primaveraCominciata: return true
         case .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return false
         }
     }
 
@@ -42,7 +42,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
         case .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return false
         }
     }
 
@@ -109,6 +109,9 @@ public struct TraduttoreEventiRegno: Sendable {
     public func territorio(_ identificatore: IdentificatoreDati) -> String {
         testi.frase("territorio." + identificatore).testo
     }
+
+    /// Il nome di un regno che viene dopo il primo (incarico 42; RDA-253): comincia con «regno».
+    public func regno(_ identificatore: IdentificatoreDati) -> String { testi.frase("regno_nemico." + identificatore).testo }
 
     /// Il termine chiuso di un livello di difficoltà (progetto d'insieme §5.5).
     public func difficolta(_ identificatore: IdentificatoreDati) -> String {
@@ -606,7 +609,7 @@ public struct TraduttoreEventiRegno: Sendable {
         // Così il fronte che l'avversario apre e i territori che cambiano padrone: fatti del calendario.
         case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata,
              .notizieArrivate, .fronteApertoDallAvversario, .territoriCambiati, .riservaAvversariaChiamata,
-             .acquisizioneCompiuta, .operaCompiuta: return nil
+             .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante: return nil
         }
     }
 
@@ -692,6 +695,8 @@ public struct TraduttoreEventiRegno: Sendable {
         case .operaCompiuta(_, let territorio, let dellAvversario):
             return dellAvversario ? testi.frase("regno.fortezza_avversaria", self.territorio(territorio))
                                   : testi.frase("regno.fortezza_compiuta", self.territorio(territorio))
+        case .regnoConfinante(let regno):
+            return testi.frase("regno.regno_confinante", self.regno(regno))
         case .scorteComprate(let costo, let giorni):
             return testi.frase("regno.scorte_comprate", giorni, elenco(costo, fase: fase))
         case .riservaAvversariaChiamata:
@@ -823,6 +828,8 @@ public struct TraduttoreEventiRegno: Sendable {
                                self.territorio(territorio))
         case .regnoAvversarioVinto:
             return testi.frase("registro_patria.regno_vinto", voce.anno, stagione)
+        case .regnoConfinante(let regno):
+            return testi.frase("registro_patria.regno_confinante", voce.anno, stagione, self.regno(regno))
         case .territorioSenzaDifesa(let territorio):
             return testi.frase("registro_patria.territorio_senza_difesa", voce.anno, stagione, self.territorio(territorio))
         }

@@ -347,6 +347,37 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertEqual(soloLeve.voci.count, 3)
     }
 
+    /// I REGNI CHE VENGONO DOPO (incarico 42; RDA-253): ciascuno, da solo, è coerente come il primo; niente si ripete fra i
+    /// regni; ciò che attacca è di un regno che viene prima. Guasti, ciascuno è respinto col suo nome.
+    func test_i_regni_che_vengono_dopo_si_caricano_e_i_guasti_sono_respinti() throws {
+        let fabbrica = try carica { _ in }
+        XCTAssertEqual(fabbrica.altriRegni.map(\.identificatore), ["moldar"])
+        XCTAssertEqual(fabbrica.tuttiIFronti.count, 10)
+        XCTAssertEqual(fabbrica.fronti(dopo: 0), fabbrica.fronti)
+        XCTAssertEqual(fabbrica.fronti(dopo: 1), fabbrica.tuttiIFronti)
+        XCTAssertEqual(fabbrica.frontiDelRegno(dopo: 1).map(\.identificatore), ["colline", "delta", "altopiano", "valico", "citta_alta"])
+        XCTAssertEqual(fabbrica.ufficiale(del: "delta"), "maruk")
+        XCTAssertNotNil(fabbrica.fronte("citta_alta"))
+        func moldar(_ cambia: @escaping (inout [String: Any]) -> Void) -> (inout [String: Any]) -> Void {
+            { copia in
+                var regni = copia["altri_regni"] as! [[String: Any]]
+                cambia(&regni[0])
+                copia["altri_regni"] = regni
+            }
+        }
+        func fronte(_ posto: Int, _ chiave: String, _ valore: Any) -> (inout [String: Any]) -> Void {
+            moldar { var f = $0["fronti"] as! [[String: Any]]; f[posto][chiave] = valore; $0["fronti"] = f }
+        }
+        let incoerente = "errore.dati.regno_incoerente"
+        attendiRifiuto(chiave: incoerente, voce: "altri_regni", fronte(0, "mappa", "fronte_guado"))
+        attendiRifiuto(chiave: incoerente, voce: "moldar", fronte(4, "genere", "interno")) // senza capitale non finirebbe mai
+        attendiRifiuto(chiave: incoerente, voce: "moldar", fronte(3, "accesso", ["guado"]))
+        attendiRifiuto(chiave: incoerente, voce: "moldar", moldar { $0["attacca"] = ["colline"] }) // non è di chi viene prima
+        attendiRifiuto(chiave: incoerente, voce: "moldar", moldar {
+            var a = $0["avversari"] as! [String: Any]; a["forze_iniziali"] = [[String: Any]](); $0["avversari"] = a })
+        attendiRifiuto(chiave: incoerente, voce: "altri_regni") { $0["altri_regni"] = ($0["altri_regni"] as! [Any]) + ($0["altri_regni"] as! [Any]) }
+    }
+
     /// LE OPERE (incarico 42): una voce per opera, col suo nome; chi costruisce lo fa in un inverno intero; né voci senza i
     /// valori delle opere, né valori senza voci.
     func test_le_opere_incoerenti_sono_respinte() throws {
@@ -495,7 +526,8 @@ final class CaricamentoRegnoTest: XCTestCase {
         }
         XCTAssertNoThrow(try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
                                                     miglioramentiNoti: miglioramenti, assetti: assetti,
-                                                    ufficialiNoti: ["ardan", "velko", "tisa", "odran", "sevra", "karsa"]))
+                                                    ufficialiNoti: ["ardan", "velko", "tisa", "odran", "sevra", "karsa",
+                                                                    "dorva", "maruk", "ilven", "rasko", "ystra", "brannek"]))
         // Anche l'ufficiale della riserva è uno di quelli che il gioco conosce (incarico 38).
         XCTAssertThrowsError(try CaricatoreRegno.carica(da: Contenuti.valoriDiFabbrica, archetipiNoti: archetipi,
                                                         miglioramentiNoti: miglioramenti, assetti: assetti,
@@ -596,6 +628,7 @@ final class CaricamentoRegnoTest: XCTestCase {
         // SENZA IL MONDO nessun fronte porta le voci del territorio: sarebbero valori che nessuna regola legge.
         func senzaIlMondo(_ copia: inout [String: Any], coiTerritori: Bool) {
             copia.removeValue(forKey: "mondo")
+            copia.removeValue(forKey: "altri_regni") // senza il mondo non c'è un regno dopo il primo (incarico 42)
             var a = copia["avversari"] as! [String: Any]
             a.removeValue(forKey: "soglia_del_contrattacco")
             copia["avversari"] = a

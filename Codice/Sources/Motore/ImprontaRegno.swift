@@ -165,6 +165,8 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo("territorio_perduto"); c.testo(territorio)
         case .fronteApertoDallAvversario(let territorio):
             c.testo("fronte_aperto_dall_avversario"); c.testo(territorio)
+        case .regnoConfinante(let regno):
+            c.testo("regno_confinante"); c.testo(regno)
         case .regnoAvversarioVinto:
             c.testo("regno_avversario_vinto")
         case .territorioSenzaDifesa(let territorio):
@@ -218,6 +220,7 @@ extension StatoRegno {
             c.testo("acquisizioni"); c.intero(Int64(acquisizioni.count))
             for acquisizione in acquisizioni { c.testo(acquisizione) }
         }
+        if let regniVinti { c.testo("regni_vinti"); c.intero(Int64(regniVinti)) }
         if let opere {
             c.testo("opere"); c.intero(Int64(opere.count))
             for costruita in opere { c.testo(costruita.opera.rawValue); c.testo(costruita.territorio) }
@@ -258,6 +261,7 @@ extension StatoRegno {
                 for nome in avversario.riservaPartita ?? [] { c.testo(nome) }
             }
             if avversario.eVinto { c.testo("vinto") }
+            if let quale = avversario.identificatore { c.testo("quale_regno"); c.testo(quale) }
         }
         if !notizie.isEmpty {
             c.testo("notizie"); c.intero(Int64(notizie.count))

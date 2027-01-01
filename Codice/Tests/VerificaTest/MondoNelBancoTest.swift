@@ -270,7 +270,10 @@ final class MondoNelBancoTest: XCTestCase {
                 if anno.regnoVinto == true {
                     XCTAssertEqual(dopo, valoriRegno.fronti.count, "presa la capitale i territori sono tutti del giocatore")
                     XCTAssertEqual(indice, anni.count - 1, "vinto il regno avversario la corsa è finita")
-                    XCTAssertEqual(anno.renditaAvversaria, 0)
+                    // Con l'inverno confina il regno che viene dopo, con la rendita dei suoi territori (incarico 42).
+                    let dopoDiLui = valoriRegno.frontiDelRegno(dopo: 1).reduce(0) { $0 + ($1.rendita?["denaro"] ?? 0) }
+                    XCTAssertEqual(anno.renditaAvversaria, dopoDiLui)
+                    XCTAssertEqual(anno.regniVintiDopo, 1)
                     regniVinti += 1
                 } else {
                     XCTAssertEqual(dopo, prima + presi - perduti, "metodico/\(seme)/\(anno.anno)")

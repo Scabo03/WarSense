@@ -125,11 +125,11 @@ final class PartitaRegno {
         return ambiente.valoriCampagna.formatiMappa[definizione.formato]
     }
 
-    /// Chi comanda un territorio avversario, e la fama che ha (progetto d'insieme §5.4): l'ufficiale che i
-    /// valori del regno assegnano a quel fronte, col gradino della sua propensione all'attacco. Nullo se i
+    /// Chi comanda un territorio avversario, e la fama che ha (progetto d'insieme §5.4): l'ufficiale che il
+    /// regno con cui si confina ha su quel fronte (`MotoreRegno.ufficiale`), col gradino della sua propensione all'attacco. Nullo se i
     /// valori non lo dichiarano.
-    func ufficiale(del territorio: IdentificatoreDati) -> UfficialeDelFronte? {
-        guard let identificatore = valori.avversari.ufficiale(del: territorio),
+    func ufficiale(del territorio: IdentificatoreDati, stato: StatoRegno) -> UfficialeDelFronte? {
+        guard let identificatore = MotoreRegno.ufficiale(del: territorio, regno: stato, valori: valori),
               let ufficiale = ambiente.valori.ufficiali[identificatore],
               let stratega = ambiente.valoriCampagna.stratega else { return nil }
         return UfficialeDelFronte(identificatore: identificatore, fama: stratega.fama(per: ufficiale.propensioneAttacco))

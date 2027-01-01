@@ -88,4 +88,23 @@ final class CioCheSiSenteDallaBuild42Test: XCTestCase {
         XCTAssertEqual(traduttore.annuncio(per: .operaCompiuta(opera: .fortezza, territorio: "capitale", dellAvversario: true), fase: .arcaica, forze: nil)?.testo,
                        "Il regno avversario ha costruito una fortezza nel territorio della capitale")
     }
+
+    /// Il secondo regno (01 §14.6.1): chi confina, le frasi del registro, i nomi dei suoi territori e dei suoi ufficiali.
+    func test_il_secondo_regno() throws {
+        let traduttore = TraduttoreEventiRegno(testi: testi)
+        XCTAssertEqual(traduttore.annuncio(per: .regnoConfinante(regno: "moldar"), fase: .arcaica)?.testo,
+                       "Ora confini col regno di Moldar: ha i suoi territori e i suoi ufficiali, e il suo governo attacca anche ciò che non è mai stato suo.")
+        XCTAssertEqual(traduttore.voceDiRegistro(VoceRegistroPatria(numero: 0, anno: 8, stagione: .inverno, fatto: .regnoConfinante(regno: "moldar")),
+                                                 fase: .arcaica).testo, "Anno 8, inverno: ora confini col regno di Moldar")
+        for regno in valoriRegno.altriRegni {
+            XCTAssertTrue(testi.esiste("regno_nemico." + regno.identificatore, tavola: "Annunci"))
+            for fronte in regno.fronti {
+                for chiave in ["fronte.", "territorio."] { XCTAssertTrue(testi.esiste(chiave + fronte.identificatore, tavola: "Annunci"), chiave + fronte.identificatore) }
+                XCTAssertTrue(testi.esiste("mappa." + fronte.mappa, tavola: "Annunci"), fronte.mappa)
+            }
+            for ufficiale in regno.avversari.ufficiali.map(\.ufficiale) + [regno.avversari.ufficialeDellaRiserva].compactMap({ $0 }) {
+                XCTAssertTrue(testi.esiste(UfficialeDelFronte.chiaveDelNome(ufficiale), tavola: "Vocabolario"), ufficiale)
+            }
+        }
+    }
 }

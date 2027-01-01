@@ -262,7 +262,7 @@ struct MotoreDelleCorse: Sendable {
     /// aprire il primo fronte, quando ne sceglie un secondo.
     func scegliIlFronte(stato: StatoRegno, profilo: Profilo, sorte: Sorte, forzato: String?,
                         esclusi: Set<IdentificatoreDati> = []) -> SceltaDelFronte {
-        let fronti = valori.fronti
+        let fronti = motoreRegno.mondo(stato)
         func apribile(_ fronte: FronteDelRegno) -> Bool {
             !esclusi.contains(fronte.identificatore)
                 && motoreRegno.valida(.apriCampagna(fronte: fronte.identificatore), stato: stato).eValido
@@ -326,15 +326,15 @@ struct MotoreDelleCorse: Sendable {
 
     /// Una corsa: `anni` anni dallo stato iniziale. Si ferma prima soltanto se una campagna non si conclude.
     func corri(profilo base: Profilo, seme: UInt64, anni: Int, forzature: [Forzatura] = [],
-               bivio: String? = nil, ramo: String? = nil, varianti: [Variante] = []) throws -> [AnnoDellaCorsa] {
+               bivio: String? = nil, ramo: String? = nil, varianti: [Variante] = [], regni: Int = 1) throws -> [AnnoDellaCorsa] {
         try corriConTraccia(profilo: base, seme: seme, anni: anni, forzature: forzature, bivio: bivio, ramo: ramo,
-                            varianti: varianti, conTraccia: false).anni
+                            varianti: varianti, conTraccia: false, regni: regni).anni
     }
 
     /// La stessa corsa, con la traccia di ogni campagna se la si chiede: una riga per ordine e per fatto.
     func corriConTraccia(profilo base: Profilo, seme: UInt64, anni: Int, forzature: [Forzatura] = [],
                          bivio: String? = nil, ramo: String? = nil, varianti: [Variante] = [],
-                         conTraccia: Bool) throws -> (anni: [AnnoDellaCorsa], traccia: [String]) {
+                         conTraccia: Bool, regni: Int = 1) throws -> (anni: [AnnoDellaCorsa], traccia: [String]) {
         var traccia: [String] = []
         let sorte = Sorte(seme: seme)
         // Il livello di difficoltà è del regno dalla nascita: lo dà il profilo, o una forzatura che vale per
@@ -393,7 +393,7 @@ struct MotoreDelleCorse: Sendable {
                     if let avversario = quando.regnoAvversario {
                         violazioni.formUnion(sonda.controllaLeNotizie(arrivate, avversario: avversario,
                                                                       fronti: motoreRegno.territoriAvversari(quando).map(\.identificatore),
-                                                                      quotaRiserva: valori.avversari.quotaRiserva)
+                                                                      quotaRiserva: motoreRegno.governo(quando).quotaRiserva)
                             .map(SondaInvariantiRegno.codice(di:)))
                     }
                 }
@@ -428,7 +428,7 @@ struct MotoreDelleCorse: Sendable {
             let forzeAvversarie = stato.regnoAvversario.map { modalita.misura($0.regno.forze) } ?? .nulla
             let territoriInPrimavera = stato.territoriPresi?.count
             var riservaAvversaria: MisuraDelleForze?
-            if let avversario = stato.regnoAvversario, valori.avversari.quotaRiserva != nil {
+            if let avversario = stato.regnoAvversario, motoreRegno.governo(stato).quotaRiserva != nil {
                 let chiamabile = avversario.riserva.scelte(Set(avversario.riserva.nomiDiChiSiPuoChiamare)).consistenzaInArmi
                 riservaAvversaria = MisuraDelleForze(misura: chiamabile.misura, unita: chiamabile.unita)
             }
@@ -784,6 +784,8 @@ struct MotoreDelleCorse: Sendable {
                 }
                 if case .territoriCambiati(_, _, let vinto) = evento, vinto { riga.regnoVinto = true }
             }
+            let vinti = (stato.regniVinti ?? 0) + (stato.regnoAvversario?.eVinto == true ? 1 : 0)
+            if vinti > 0 { riga.regniVintiDopo = vinti }
             sorveglia(prima, .arrivoDellInverno(entrata: entrata, mantenimento: valori.mantenimento(con: prima.acquisizioni)))
             if motoreRegno.haIlMondo {
                 riga.territoriDopo = stato.territoriPresi?.count
@@ -889,7 +891,9 @@ struct MotoreDelleCorse: Sendable {
             giocati.append(riga)
             // VINTO IL REGNO AVVERSARIO la corsa è finita: finché il mondo ha un regno solo non resta nessuno
             // contro cui aprire un fronte (progetto d'insieme §4.2).
-            if riga.regnoVinto == true { break }
+            // Dall'incarico 42 i regni vengono uno dopo l'altro: la corsa si ferma a quello che le si chiede, il primo se
+            // non le si chiede altro, e all'ultimo comunque.
+            if riga.regnoVinto == true, (riga.regniVintiDopo ?? 1) >= regni || stato.regnoAvversario?.eVinto == true { break }
         }
         return (giocati, traccia)
     }

@@ -122,11 +122,15 @@ final class BilanciamentoTest: XCTestCase {
         // confini sono ancora tutti da attaccare, e il fronte forzato è quello che si apre. Chi ne ha preso
         // uno non può più aprirvi un fronte: la scelta forzata cade allora sul primo che lo segue (incarico 38).
         let p = try profilo("attendista")
-        let tronco = try banco.motore.corri(profilo: p, seme: 3, anni: 5)
+        // Il primo seme per cui è vero: i valori lo spostano (incarico 42).
+        let seme = try XCTUnwrap((0..<40).map(UInt64.init).first { seme in
+            try banco.motore.corri(profilo: p, seme: seme, anni: 3).last?.territori == 0
+        }, "nessun attendista senza territori al terzo anno")
+        let tronco = try banco.motore.corri(profilo: p, seme: seme, anni: 5)
         // Tre rami sul fronte del terzo anno: i primi due anni sono quelli del tronco, riga per riga.
         var terziAnni = Set<String>()
         for fronte in banco.valoriRegno.fronti.filter({ $0.daDove.isEmpty }).map(\.identificatore) {
-            let ramo = try banco.motore.corri(profilo: p, seme: 3, anni: 5,
+            let ramo = try banco.motore.corri(profilo: p, seme: seme, anni: 5,
                                               forzature: [Forzatura(punto: .fronte, anno: 3, valore: fronte)],
                                               bivio: "fronte_del_terzo_anno", ramo: fronte)
             XCTAssertEqual(ramo.map(\.bivio), Array(repeating: "fronte_del_terzo_anno", count: 5))
@@ -139,12 +143,12 @@ final class BilanciamentoTest: XCTestCase {
         }
         XCTAssertGreaterThan(terziAnni.count, 1, "i tre rami danno la stessa campagna: la forzatura non ha effetto")
         // Il ramo che forza ciò che il profilo fa già da sé è il tronco, per tutti gli anni.
-        let stesso = try banco.motore.corri(profilo: p, seme: 3, anni: 5,
+        let stesso = try banco.motore.corri(profilo: p, seme: seme, anni: 5,
                                             forzature: [Forzatura(punto: .condotta, valore: p.campagna.condotta.rawValue),
                                                         Forzatura(punto: .guardie, valore: String(p.campagna.guardie))])
         XCTAssertEqual(try senzaRamo(stesso), try senzaRamo(tronco), "forzare la scelta del profilo cambia la corsa")
         // E una scelta diversa, forzata in tutti gli anni, cambia la corsa.
-        let altro = try banco.motore.corri(profilo: p, seme: 3, anni: 5, forzature: [Forzatura(punto: .condotta, valore: "aggira")])
+        let altro = try banco.motore.corri(profilo: p, seme: seme, anni: 5, forzature: [Forzatura(punto: .condotta, valore: "aggira")])
         XCTAssertNotEqual(try senzaRamo(altro), try senzaRamo(tronco))
     }
 
@@ -333,7 +337,7 @@ final class BilanciamentoTest: XCTestCase {
     /// attacca vince l'85 e il 62 per cento sul guado, il 95 e il 94 sull'istmo, l'85 e l'87 sulla pianura.
     static let scartoMassimoFraIDueCapi = 1.0 / 3.0
     static let quotaMinimaDiDecise = 0.2
-    static let campagnePerCapo = 150
+    static let campagnePerCapo = 300
 
     struct DaiDueCapi {
         var comE = 0.0, capovolta = 0.0, deciseComE = 0.0, deciseCapovolta = 0.0
@@ -362,7 +366,7 @@ final class BilanciamentoTest: XCTestCase {
     }
 
     func test_nessun_fronte_e_vinto_o_perso_in_partenza() throws {
-        for fronte in banco.valoriRegno.fronti {
+        for fronte in banco.valoriRegno.tuttiIFronti {
             let esito = try daiDueCapi(fronte.mappa, banco: banco)
             XCTAssertLessThanOrEqual(esito.scarto, Self.scartoMassimoFraIDueCapi,
                                      "\(fronte.identificatore): da un capo della mappa si vince molto più che dall'altro")

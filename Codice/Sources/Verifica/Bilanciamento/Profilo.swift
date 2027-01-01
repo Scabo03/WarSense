@@ -420,6 +420,10 @@ public struct Bivio: Codable, Sendable, Hashable {
     public var profili: [String]
     /// Quanti semi; nullo: quelli del piano.
     public var semi: Int?
+    /// Quanti anni dura la corsa; nullo: quelli del piano. Con `regni` è la partita lunga (incarico 42).
+    public var anni: Int? = nil
+    /// A quanti regni vinti la corsa si ferma; nullo: al primo.
+    public var regni: Int? = nil
     public var rami: [Ramo]
 }
 

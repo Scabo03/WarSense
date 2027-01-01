@@ -1365,3 +1365,25 @@
 /* Il campo che il terreno della casella dà alla battaglia (01 §5.9.4, §7.4; incarico 42). */
 "battaglia.campo.terreno_rotto" = "Si combatte nel bosco: schierarsi e muoversi costa di più, per tutti";
 "battaglia.campo.guado" = "Si combatte nell'acqua: schierarsi e muoversi costa molto di più, per tutti";
+
+/* Il secondo regno (01 §14.6.1; incarico 42): i suoi territori, i suoi fronti, le sue mappe. */
+"regno_nemico.moldar" = "regno di Moldar";
+"regno.regno_confinante" = "Ora confini col %@: ha i suoi territori e i suoi ufficiali, e il suo governo attacca anche ciò che non è mai stato suo.";
+"registro_patria.regno_confinante" = "Anno %1$d, %2$@: ora confini col %3$@";
+"campagne.territori_del_regno" = "Territori del %@";
+"campagne.territori_vinti" = "Territori dei regni vinti";
+"fronte.colline" = "fronte delle colline";
+"fronte.delta" = "fronte del delta";
+"fronte.altopiano" = "fronte dell'altopiano";
+"fronte.valico" = "fronte del valico";
+"fronte.citta_alta" = "fronte della città alta";
+"territorio.colline" = "territorio delle colline";
+"territorio.delta" = "territorio del delta";
+"territorio.altopiano" = "territorio dell'altopiano";
+"territorio.valico" = "territorio del valico";
+"territorio.citta_alta" = "territorio della città alta";
+"mappa.fronte_colline" = "Colline";
+"mappa.fronte_delta" = "Delta";
+"mappa.fronte_altopiano" = "Altopiano";
+"mappa.fronte_valico" = "Valico";
+"mappa.fronte_citta_alta" = "Città alta";

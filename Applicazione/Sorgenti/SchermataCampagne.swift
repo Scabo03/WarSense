@@ -108,9 +108,10 @@ final class SchermataCampagne: UIViewController {
                                        avantiDi: avanti(fronte.territorio))
     }
 
-    private func intestazione(_ chiave: String) -> UILabel {
+    private func intestazione(_ chiave: String) -> UILabel { intestazione(testo: testi.frase(chiave).testo) }
+    private func intestazione(testo: String) -> UILabel {
         let etichetta = TestoDinamico.applica(UILabel(), stile: .title2)
-        etichetta.text = testi.frase(chiave).testo
+        etichetta.text = testo
         etichetta.accessibilityTraits = .header
         return etichetta
     }
@@ -166,14 +167,25 @@ final class SchermataCampagne: UIViewController {
 
         // IL MONDO: ogni territorio, di chi è e come vi si arriva.
         if partita.motore.haIlMondo {
-            corpo.addArrangedSubview(intestazione("campagne.territori"))
+            // Dal secondo regno in poi i territori stanno sotto il nome di chi confina adesso, e quelli dei regni vinti in
+            // coda sotto la loro intestazione (01 §5.6.10; incarico 42; chiude S36e): chi ascolta trova per primi quelli da
+            // prendere.
+            let confinante = stato.regnoAvversario?.identificatore
+            if let confinante {
+                corpo.addArrangedSubview(intestazione(testo: testi.frase("campagne.territori_del_regno", traduttore.regno(confinante)).testo))
+            } else {
+                corpo.addArrangedSubview(intestazione("campagne.territori"))
+            }
             if stato.regnoAvversario?.eVinto == true {
                 corpo.addArrangedSubview(riga(testi.frase("patria.regno_vinto").testo, identificatore: "campagne.regno_vinto"))
             }
-            for voce in partita.valori.fronti {
+            let delRegno = partita.valori.frontiDelRegno(dopo: stato.regniVinti ?? 0)
+            let vinti = confinante == nil ? [] : partita.motore.mondo(stato).filter { voce in !delRegno.contains { $0.identificatore == voce.identificatore } }
+            for (posto, voce) in (delRegno + vinti).enumerated() {
+                if posto == delRegno.count { corpo.addArrangedSubview(intestazione("campagne.territori_vinti")) }
                 let tuo = stato.possiede(voce.identificatore)
                 corpo.addArrangedSubview(riga(
-                    traduttore.territorio(voce, tuo: tuo, ufficiale: tuo ? nil : partita.ufficiale(del: voce.identificatore),
+                    traduttore.territorio(voce, tuo: tuo, ufficiale: tuo ? nil : partita.ufficiale(del: voce.identificatore, stato: stato),
                                           raggiungibile: partita.motore.raggiungibile(voce, stato: stato),
                                           fortificato: stato.ce(.fortezza, su: voce.identificatore), fase: stato.fase),
                     identificatore: "campagne.territorio." + voce.identificatore))
@@ -217,7 +229,7 @@ final class SchermataCampagne: UIViewController {
         guard let stato else { return }
         var motivo: MotivoNonValidoRegno?
         var attaccabili: [FronteDelRegno] = []
-        for voce in partita.valori.fronti {
+        for voce in partita.motore.mondo(stato) {
             let esito = await partita.anteprima(.apriCampagna(fronte: voce.identificatore))
             if esito.eValido { attaccabili.append(voce) } else if !stato.possiede(voce.identificatore) {
                 // Fra i motivi si dice quello di un territorio che non è già del regno, e per primo quello
@@ -236,7 +248,7 @@ final class SchermataCampagne: UIViewController {
         for voce in attaccabili {
             let formato = partita.mappa(delFronte: voce.identificatore)
             let titolo = traduttore.territorioDaAttaccare(voce.identificatore, righe: formato?.righe, colonne: formato?.colonne,
-                                                          ufficiale: partita.ufficiale(del: voce.identificatore),
+                                                          ufficiale: partita.ufficiale(del: voce.identificatore, stato: stato),
                                                           notizia: stato.notizia(di: voce.identificatore),
                                                           fortificato: stato.ce(.fortezza, su: voce.identificatore))
             voci.append(VocePannello(titolo: titolo, stile: .ordinaria) { [weak self] in

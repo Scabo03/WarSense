@@ -106,6 +106,8 @@ public enum CorseDaRigaDiComando {
         let bivio: String?
         let ramo: String?
         let forzature: [Forzatura]
+        var anni: Int? = nil
+        var regni: Int = 1
     }
 
     /// Il riepilogo che lo strumento stampa: chiavi coi loro valori.
@@ -146,7 +148,8 @@ public enum CorseDaRigaDiComando {
                 for seme in 0..<(bivio.semi ?? piano.semi) {
                     for ramo in bivio.rami {
                         tutti.append(Compito(profilo: profilo, seme: UInt64(seme), bivio: bivio.identificatore,
-                                             ramo: ramo.identificatore, forzature: ramo.forzature))
+                                             ramo: ramo.identificatore, forzature: ramo.forzature,
+                                             anni: bivio.anni, regni: bivio.regni ?? 1))
                     }
                 }
             }
@@ -160,7 +163,7 @@ public enum CorseDaRigaDiComando {
         let banco = try BancoDelleCorse(cartellaValori: cartellaValori)
         let profili = try FileDelBilanciamento.profili(da: fileDeiProfili)
         let piano = try FileDelBilanciamento.piano(da: fileDelPiano, profili: profili,
-                                                   fronti: banco.valoriRegno.fronti.map(\.identificatore))
+                                                   fronti: banco.valoriRegno.tuttiIFronti.map(\.identificatore))
         let tutti = compiti(piano, profili: profili)
         try FileManager.default.createDirectory(at: uscita, withIntermediateDirectories: true)
         let file = uscita.appendingPathComponent(fileDeiDatiGrezzi)
@@ -183,9 +186,9 @@ public enum CorseDaRigaDiComando {
             let motore = banco.motore
             InParallelo.esegui(lotto.count) { indice in
                 let c = lotto[indice]
-                raccolta.metti(Result { try motore.corri(profilo: c.profilo, seme: c.seme, anni: piano.anni,
+                raccolta.metti(Result { try motore.corri(profilo: c.profilo, seme: c.seme, anni: c.anni ?? piano.anni,
                                                         forzature: c.forzature, bivio: c.bivio, ramo: c.ramo,
-                                                        varianti: piano.varianti) }, a: indice)
+                                                        varianti: piano.varianti, regni: c.regni) }, a: indice)
             }
             var testo = String()
             for (indice, esito) in raccolta.tutti().enumerated() {
@@ -380,7 +383,7 @@ public enum SpecchioDaRigaDiComando {
     /// L'ufficiale che comanda il fronte di quella mappa, capovolta o no.
     static func ufficiale(_ banco: BancoDelleCorse, mappa: String) -> IdentificatoreDati? {
         let nome = mappa.hasSuffix(suffissoDellaCapovolta) ? String(mappa.dropLast(suffissoDellaCapovolta.count)) : mappa
-        return banco.valoriRegno.fronti.first { $0.mappa == nome }.flatMap { banco.valoriRegno.avversari.ufficiale(del: $0.identificatore) }
+        return banco.valoriRegno.tuttiIFronti.first { $0.mappa == nome }.flatMap { banco.valoriRegno.ufficiale(del: $0.identificatore) }
     }
 
     /// UNA CAMPAGNA DAI DUE CAPI: le stesse forze alle due parti, il giocatore che attacca col profilo di chi
@@ -406,7 +409,7 @@ public enum SpecchioDaRigaDiComando {
 
     public static func esegui(cartellaValori: URL, campagne: Int, mappe: [String], uscita: URL) throws -> String {
         let base = try BancoDelleCorse(cartellaValori: cartellaValori)
-        let scelte = mappe.isEmpty ? base.valoriRegno.fronti.map(\.mappa) : mappe
+        let scelte = mappe.isEmpty ? base.valoriRegno.tuttiIFronti.map(\.mappa) : mappe
         let banco = try conLeCapovolte(base, mappe: scelte)
         let profilo = profiloASpecchio(banco)
         // Tre campagne per mappa e per seme: dai due capi, e a condotta pari.
