@@ -1,6 +1,6 @@
 # I traguardi dei cantieri
 
-Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `d4d2be2`, del 2027-01-02 00:59:39).
+Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `0080bfe`, del 2027-01-02 04:54:50).
 
 | cantiere | traguardo | fascia | vale | esito |
 |---|---|---|---|---|
@@ -54,13 +54,13 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 | 6 | il_secondo_regno_attacca | almeno 33 | 58,6 | raggiunto |
 | 6 | la_partita_intera | da 18 a 30 | 18 | raggiunto |
 | 6 | il_regno_lontano_si_vince | almeno 75 | 100 | raggiunto |
-| 6 | chi_gioca_male_non_finisce_sempre_la_partita | al più 60 | 43 | raggiunto |
+| 6 | chi_gioca_male_non_finisce_sempre_la_partita | al più 60 | 42 | raggiunto |
 | 6 | il_regno_lontano_attacca | almeno 50 | 69 | raggiunto |
 | 6 | la_patria_si_difende | da 66.7 a 97 | 91,7 | raggiunto |
 | 6 | nessuna_specializzazione_decide | al più 5 | 0,9 | raggiunto |
 | 4 | il_passaggio_cade_nel_mezzo | da 25 a 66.7 | 38 | raggiunto |
-| 4 | rinviare_il_passaggio_non_conviene | almeno 0 | 1,9 | raggiunto |
-| 4 | la_fase_antica_non_domina | al più 10 | 2,2 | raggiunto |
+| 4 | rinviare_il_passaggio_non_conviene | almeno 0 | 1,7 | raggiunto |
+| 4 | la_fase_antica_non_domina | al più 10 | 2,3 | raggiunto |
 
 **nessun_invariante_violato** — In nessun anno di nessun profilo la sonda degli invarianti trova una violazione.
 

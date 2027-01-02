@@ -1,10 +1,10 @@
 # Confronto con la linea di base
 
-Linea di base: commit `5d6325f`, valori 0.25.0, del 2027-01-01 14:34:29. Adesso: commit `d4d2be2`, valori 0.26.0.
+Linea di base: commit `5d6325f`, valori 0.25.0, del 2027-01-01 14:34:29. Adesso: commit `0080bfe`, valori 0.27.0.
 
 **Il piano o i profili non sono quelli della linea di base**: le differenze qui sotto misurano anche quel cambiamento, non soltanto quello del gioco.
 
-Grandezze confrontate: 44454. Cambiate: 23994. Nuove: 4820. Sparite: 30.
+Grandezze confrontate: 45642. Cambiate: 23997. Nuove: 6008. Sparite: 30.
 
 ## Le grandezze dei profili che sono cambiate
 
@@ -905,7 +905,7 @@ Grandezze confrontate: 44454. Cambiate: 23994. Nuove: 4820. Sparite: 30.
 
 ## Le altre grandezze cambiate (per fronte, per anno, notizie, bivi, specchio)
 
-Sono 23102; qui le cinquanta con lo scarto relativo più grande. Tutte stanno in `confronto.json`.
+Sono 23105; qui le cinquanta con lo scarto relativo più grande. Tutte stanno in `confronto.json`.
 
 | grandezza | linea di base | adesso | scarto |
 |---|---|---|---|
@@ -960,9 +960,9 @@ Sono 23102; qui le cinquanta con lo scarto relativo più grande. Tutte stanno in
 | profili/principiante/per_fronte/selva/fronti_delle_sole_reclute_vinti_pct | 0 | 2,4 | 2,4 |
 | profili/distratto/per_fronte/guado/attese | 0 | 1 | 1 |
 
-## Grandezze nuove (4820)
+## Grandezze nuove (6008)
 
-`profili/metodico/terzi_regni_vinti_pct`, `profili/metodico/anno_del_terzo_regno_vinto_mediana`, `profili/metodico/anni_contro_il_terzo_regno_mediana`, `profili/metodico/attacchi_del_terzo_regno_per_cento_anni`, `profili/metodico/attacchi_alla_patria`, `profili/metodico/attacchi_alla_patria_per_cento_anni`, `profili/metodico/attacchi_alla_patria_respinti_pct`, `profili/metodico/attacchi_alla_patria_senza_difensori_pct`, `profili/metodico/per_fronte/capitale/terzi_regni_vinti_pct`, `profili/metodico/per_fronte/capitale/anno_del_terzo_regno_vinto_mediana`, `profili/metodico/per_fronte/capitale/anni_contro_il_terzo_regno_mediana`, `profili/metodico/per_fronte/capitale/attacchi_del_terzo_regno_per_cento_anni`, `profili/metodico/per_fronte/capitale/attacchi_alla_patria`, `profili/metodico/per_fronte/capitale/attacchi_alla_patria_per_cento_anni`, `profili/metodico/per_fronte/capitale/attacchi_alla_patria_respinti_pct`, `profili/metodico/per_fronte/capitale/attacchi_alla_patria_senza_difensori_pct`, `profili/metodico/per_fronte/guado/terzi_regni_vinti_pct`, `profili/metodico/per_fronte/guado/anno_del_terzo_regno_vinto_mediana`, `profili/metodico/per_fronte/guado/anni_contro_il_terzo_regno_mediana`, `profili/metodico/per_fronte/guado/attacchi_del_terzo_regno_per_cento_anni`, `profili/metodico/per_fronte/guado/attacchi_alla_patria`, `profili/metodico/per_fronte/guado/attacchi_alla_patria_per_cento_anni`, `profili/metodico/per_fronte/guado/attacchi_alla_patria_respinti_pct`, `profili/metodico/per_fronte/guado/attacchi_alla_patria_senza_difensori_pct`, `profili/metodico/per_fronte/istmo/terzi_regni_vinti_pct`, `profili/metodico/per_fronte/istmo/anno_del_terzo_regno_vinto_mediana`, `profili/metodico/per_fronte/istmo/anni_contro_il_terzo_regno_mediana`, `profili/metodico/per_fronte/istmo/attacchi_del_terzo_regno_per_cento_anni`, `profili/metodico/per_fronte/istmo/attacchi_alla_patria`, `profili/metodico/per_fronte/istmo/attacchi_alla_patria_per_cento_anni`, `profili/metodico/per_fronte/istmo/attacchi_alla_patria_respinti_pct`, `profili/metodico/per_fronte/istmo/attacchi_alla_patria_senza_difensori_pct`, `profili/metodico/per_fronte/patria/anni`, `profili/metodico/per_fronte/patria/corse`, `profili/metodico/per_fronte/patria/campagne`, `profili/metodico/per_fronte/patria/anni_senza_campagna_pct`, `profili/metodico/per_fronte/patria/campagne_vinte_pct`, `profili/metodico/per_fronte/patria/campagne_perse_pct`, `profili/metodico/per_fronte/patria/campagne_interrotte_dall_inverno_pct`, `profili/metodico/per_fronte/patria/campagne_richiamate_pct` …
+`profili/metodico/guasti_per_cento_campagne`, `profili/metodico/manutenzioni_per_cento_campagne`, `profili/metodico/giornate_con_macchine_per_campagna`, `profili/metodico/giornate_con_macchine_ferme_pct`, `profili/metodico/terzi_regni_vinti_pct`, `profili/metodico/anno_del_terzo_regno_vinto_mediana`, `profili/metodico/anni_contro_il_terzo_regno_mediana`, `profili/metodico/attacchi_del_terzo_regno_per_cento_anni`, `profili/metodico/attacchi_alla_patria`, `profili/metodico/attacchi_alla_patria_per_cento_anni`, `profili/metodico/attacchi_alla_patria_respinti_pct`, `profili/metodico/attacchi_alla_patria_senza_difensori_pct`, `profili/metodico/per_fronte/capitale/guasti_per_cento_campagne`, `profili/metodico/per_fronte/capitale/manutenzioni_per_cento_campagne`, `profili/metodico/per_fronte/capitale/giornate_con_macchine_per_campagna`, `profili/metodico/per_fronte/capitale/giornate_con_macchine_ferme_pct`, `profili/metodico/per_fronte/capitale/terzi_regni_vinti_pct`, `profili/metodico/per_fronte/capitale/anno_del_terzo_regno_vinto_mediana`, `profili/metodico/per_fronte/capitale/anni_contro_il_terzo_regno_mediana`, `profili/metodico/per_fronte/capitale/attacchi_del_terzo_regno_per_cento_anni`, `profili/metodico/per_fronte/capitale/attacchi_alla_patria`, `profili/metodico/per_fronte/capitale/attacchi_alla_patria_per_cento_anni`, `profili/metodico/per_fronte/capitale/attacchi_alla_patria_respinti_pct`, `profili/metodico/per_fronte/capitale/attacchi_alla_patria_senza_difensori_pct`, `profili/metodico/per_fronte/guado/guasti_per_cento_campagne`, `profili/metodico/per_fronte/guado/manutenzioni_per_cento_campagne`, `profili/metodico/per_fronte/guado/giornate_con_macchine_per_campagna`, `profili/metodico/per_fronte/guado/giornate_con_macchine_ferme_pct`, `profili/metodico/per_fronte/guado/terzi_regni_vinti_pct`, `profili/metodico/per_fronte/guado/anno_del_terzo_regno_vinto_mediana`, `profili/metodico/per_fronte/guado/anni_contro_il_terzo_regno_mediana`, `profili/metodico/per_fronte/guado/attacchi_del_terzo_regno_per_cento_anni`, `profili/metodico/per_fronte/guado/attacchi_alla_patria`, `profili/metodico/per_fronte/guado/attacchi_alla_patria_per_cento_anni`, `profili/metodico/per_fronte/guado/attacchi_alla_patria_respinti_pct`, `profili/metodico/per_fronte/guado/attacchi_alla_patria_senza_difensori_pct`, `profili/metodico/per_fronte/istmo/guasti_per_cento_campagne`, `profili/metodico/per_fronte/istmo/manutenzioni_per_cento_campagne`, `profili/metodico/per_fronte/istmo/giornate_con_macchine_per_campagna`, `profili/metodico/per_fronte/istmo/giornate_con_macchine_ferme_pct` …
 
 ## Grandezze sparite (30)
 

@@ -2556,5 +2556,5 @@ Le misure sono di `prova.py`, a 600 e 1 000 semi; quelle definitive stanno nella
 
 **L'avversario** segue la stessa regola: ripara quando nessuno gli sta vicino. Dei suoi guasti non si dice nulla, perché nessuno li vede.
 
-**La misura** (`prova.py`, bivio `passaggio`, ramo che ha le macchine, metodico, 400 semi): dieci guasti e sedici riparazioni ogni cento campagne, macchine ferme il 19 per cento delle giornate in cui ci sono. Le campagne vinte non si muovono: 70,8 per cento, come quando i guasti quasi non capitano, e 70,7 col doppio. È ciò che si voleva: un pensiero in più per chi le porta, non una tassa sulla fase antica.
+**La misura** (`prova.py`, bivio `passaggio`, ramo che ha le macchine, metodico, 400 semi): dieci guasti e sedici riparazioni ogni cento campagne, macchine ferme una giornata su cinque di quelle in cui ci sono: il profilo ripara quando si trova a casa, e non vi torna apposta. Le campagne vinte non si muovono: 70,8 per cento, come quando i guasti quasi non capitano, e 70,7 col doppio. È ciò che si voleva: un pensiero in più per chi le porta, non una tassa sulla fase antica.
 

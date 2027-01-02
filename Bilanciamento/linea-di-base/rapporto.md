@@ -1,6 +1,6 @@
 # Rapporto di bilanciamento
 
-Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `d4d2be2`, valori 0.26.0, modalità a sciami. Piano: 12 profili per 1000 semi per 10 anni nel tronco, 33 bivi; 67000 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
+Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `0080bfe`, valori 0.27.0, modalità a sciami. Piano: 12 profili per 1000 semi per 10 anni nel tronco, 33 bivi; 67000 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
 
 Una «campagna» è un fronte dell'anno che si è combattuto: quelli che il giocatore apre e quelli in cui difende un territorio preso. Le percentuali delle campagne sono sul loro numero; quelle delle battaglie sulle battaglie concluse. «Decise» sono le campagne finite per presa, per annientamento o perché l'avversario ha ritirato un contrattacco battuto; «richiamo» è la ritirata del giocatore. Le giornate di una campagna vanno da quella con cui il fronte si apre a quella in cui si conclude. Le forze sono in atomi delle formazioni armate, le unità sono le formazioni armate.
 
@@ -703,11 +703,11 @@ Lo stesso profilo con lo stesso seme, giocato una volta per ramo: fino alla scel
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | metodico | media | 71,3 | 17,4 | 11,3 | 4,57 | 3,2 | 49,9 | 283 | 0 | 89 | 0 | 68,3 | 56 | 90,5 | 15 | 100 | 7 |
 | metodico | facile | 71,4 | 18,7 | 9,9 | 4,05 | 1,5 | 47 | 286,5 | 0 | 92,9 | 0 | 47,8 | 43 | 89 | 15 | 100 | 5 |
-| prudente | media | 36 | 38,8 | 16 | 2,39 | 18 | 41,1 | 598,5 | 421,5 | 96,3 | 0,6 | 41 | 34 | 45 | 7 | 97 | 9 |
-| prudente | facile | 33,7 | 40,6 | 19,2 | 2,13 | 23,9 | 40,9 | 766,5 | 284,5 | 96,6 | 1,7 | 28,8 | 34 | 39,4 | 9,5 | 97 | 8 |
+| prudente | media | 35,6 | 39,1 | 16 | 2,39 | 18,3 | 40,9 | 613,5 | 417 | 96,2 | 0,6 | 40,7 | 34 | 44,5 | 7 | 97 | 9 |
+| prudente | facile | 32,7 | 42 | 19 | 2,12 | 24,5 | 41,5 | 766,5 | 287,5 | 96,6 | 1,6 | 28 | 34 | 37,8 | 9 | 97 | 8 |
 | manovriero | media | 73 | 17,5 | 9,5 | 3,65 | 1,7 | 69,5 | 246,5 | 0 | 90,2 | 0 | 64,6 | 46 | 94,1 | 15 | 99 | 7 |
 | manovriero | facile | 76,1 | 14 | 9,9 | 3,09 | 2,1 | 64,6 | 248 | 0 | 92,3 | 0 | 40,4 | 37 | 93,6 | 15 | 100 | 5 |
-| principiante | media | 40,7 | 52,9 | 6,4 | 5,87 | 3,3 | 17 | 205 | 241,5 | 41,1 | 0 | 44,5 | 37 | 65 | 8 | 74 | 10 |
+| principiante | media | 41,5 | 52,3 | 6,2 | 5,91 | 3,1 | 17,4 | 207 | 223,5 | 41,3 | 0 | 45,2 | 37 | 65,6 | 8 | 74 | 10 |
 | principiante | facile | 70,6 | 18,1 | 11,2 | 5,77 | 1,6 | 25,4 | 602 | 0 | 67,5 | 0 | 31 | 33 | 87,9 | 15 | 100 | 6 |
 | difende_fermo | media | 65 | 24,3 | 10,7 | 4,55 | 2,2 | 51,1 | 284 | 0 | 90,3 | 0 | 61,6 | 52 | 71,6 | 15 | 100 | 8 |
 | difende_fermo | facile | 72,3 | 18,1 | 9,6 | 3,92 | 2,1 | 47 | 278 | 0 | 93,2 | 0 | 44,7 | 41 | 76,8 | 15 | 100 | 6 |
@@ -717,13 +717,13 @@ Lo stesso profilo con lo stesso seme, giocato una volta per ramo: fino alla scel
 | profilo | ramo | campagne vinte % | perse % | inverno % | battaglie per anno | anni senza battaglie % | battaglie vinte % | forze proprie dopo l'ultimo anno | forze avversarie dopo l'ultimo anno | fronte davvero più debole % | anni con scioglimenti % | anni con due fronti % | giornate di guerra | contrattacchi respinti % | territori dopo l'ultimo anno | regni vinti % | anno del regno vinto |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | metodico | rinvia | 68,8 | 19,4 | 11,8 | 4,31 | 2,9 | 47,5 | 215 | 306 | 86,9 | 0 | 62,6 | 50 | 92,6 | 10 | 100 | 7 |
-| metodico | passa | 71 | 17,4 | 11,5 | 4,17 | 3,2 | 51,2 | 255 | 304 | 85,9 | 0 | 63,3 | 49 | 94 | 10 | 100 | 8 |
+| metodico | passa | 71,1 | 17,3 | 11,6 | 4,22 | 2,7 | 50,8 | 254 | 304 | 85,7 | 0 | 63,5 | 49 | 93,9 | 10 | 100 | 8 |
 | metodico | passa_e_si_ferma | 70,8 | 19 | 10,2 | 4,39 | 2,2 | 47,4 | 209 | 304 | 86,5 | 0 | 62,8 | 49 | 93 | 10 | 100 | 7,5 |
-| principiante | rinvia | 44,3 | 51,8 | 3,9 | 5,86 | 2,4 | 17,8 | 158,5 | 306 | 39,9 | 0 | 50,8 | 38 | 72,8 | 7 | 72 | 10 |
-| principiante | passa | 43,3 | 52,5 | 4,2 | 5,83 | 2,3 | 17,6 | 136,5 | 304 | 42 | 0 | 48,7 | 37 | 73,5 | 7 | 68,5 | 10 |
-| principiante | passa_e_si_ferma | 44,3 | 51,8 | 3,9 | 5,86 | 2,4 | 17,8 | 158,5 | 304 | 39,9 | 0 | 50,8 | 38 | 72,8 | 7 | 72 | 10 |
+| principiante | rinvia | 44,1 | 52,1 | 3,8 | 5,88 | 2,4 | 17,9 | 147 | 306 | 40,4 | 0 | 50,4 | 37 | 72,6 | 7 | 71 | 10 |
+| principiante | passa | 43,2 | 52,6 | 4,1 | 5,83 | 2,3 | 17,7 | 140 | 304 | 41,8 | 0 | 48,6 | 37 | 73,6 | 7 | 69 | 10 |
+| principiante | passa_e_si_ferma | 44,1 | 52,1 | 3,8 | 5,88 | 2,4 | 17,9 | 147 | 304 | 40,4 | 0 | 50,4 | 37 | 72,6 | 7 | 71 | 10 |
 | difende_fermo | rinvia | 62,9 | 24,8 | 12,3 | 4,37 | 2,8 | 48,4 | 204 | 306 | 88,2 | 0 | 54,5 | 48 | 66,6 | 10 | 100 | 8 |
-| difende_fermo | passa | 64,8 | 24,1 | 11,1 | 4,33 | 3,3 | 53,1 | 254,5 | 304 | 84,8 | 0 | 59,2 | 48 | 68,5 | 10 | 99,5 | 8 |
+| difende_fermo | passa | 64,6 | 24,1 | 11,3 | 4,34 | 3,4 | 52,6 | 245,5 | 304 | 84,9 | 0 | 59,4 | 48 | 69,2 | 10 | 99,5 | 8 |
 | difende_fermo | passa_e_si_ferma | 62,9 | 25,5 | 11,6 | 4,37 | 3 | 49,2 | 213,5 | 304 | 87,6 | 0 | 58,1 | 48 | 68,6 | 10 | 99,5 | 8 |
 
 ### regno_lontano
@@ -731,10 +731,10 @@ Lo stesso profilo con lo stesso seme, giocato una volta per ramo: fino alla scel
 | profilo | ramo | campagne vinte % | perse % | inverno % | battaglie per anno | anni senza battaglie % | battaglie vinte % | forze proprie dopo l'ultimo anno | forze avversarie dopo l'ultimo anno | fronte davvero più debole % | anni con scioglimenti % | anni con due fronti % | giornate di guerra | contrattacchi respinti % | territori dopo l'ultimo anno | regni vinti % | anno del regno vinto |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | metodico | macchine | 71,3 | 17,4 | 11,3 | 4,57 | 3,2 | 49,9 | 283 | 0 | 89 | 0 | 68,3 | 56 | 90,5 | 15 | 100 | 7 |
-| metodico | tiratori | 70,7 | 17,9 | 11,4 | 4,64 | 3 | 50,1 | 289 | 0 | 90,2 | 0 | 68,7 | 55 | 89 | 15 | 100 | 7 |
+| metodico | tiratori | 70,7 | 17,9 | 11,4 | 4,64 | 3 | 50,2 | 287 | 0 | 90,2 | 0 | 68,7 | 55 | 89,1 | 15 | 100 | 7 |
 | metodico | carico | 70,4 | 19,5 | 10,1 | 4,66 | 2,2 | 50,6 | 306,5 | 0 | 90,2 | 0 | 66,3 | 55 | 80,8 | 15 | 100 | 7 |
-| metodico | staffette | 71,2 | 20,5 | 8,3 | 4,72 | 1,5 | 49,1 | 292 | 0 | 88,8 | 0 | 67,1 | 52 | 76,6 | 15 | 100 | 7 |
-| metodico | uomini | 71 | 18,6 | 10,4 | 4,73 | 2 | 49,4 | 275,5 | 0 | 88,9 | 0 | 69,5 | 56 | 88,8 | 15 | 100 | 7 |
+| metodico | staffette | 71,1 | 20,6 | 8,3 | 4,72 | 1,5 | 49 | 292 | 0 | 88,9 | 0 | 67,1 | 52 | 76,7 | 15 | 99 | 7 |
+| metodico | uomini | 71 | 18,6 | 10,4 | 4,73 | 2 | 49,4 | 275,5 | 0 | 88,9 | 0 | 69,4 | 56 | 88,9 | 15 | 100 | 7 |
 
 ## Gli invarianti e le corse ferme
 

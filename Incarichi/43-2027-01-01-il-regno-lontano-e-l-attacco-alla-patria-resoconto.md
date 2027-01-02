@@ -24,6 +24,8 @@ Come l'incarico lo dichiara: principale a `7147eff`, locale uguale al remoto, bu
 
 **Versioni.** Valori 0.26.0, con la 0.25.0 compatibile: cambiano regole che incidono su una partita in corso. Schemi 2, 9 e 5 e testi 0.1.1 fermi; terza edizione delle regole del regno (RDA-263). Provato su due salvataggi scritti dal codice della build 42.
 
+**I guasti delle macchine** sono una seconda consegna, dopo la build 43: `1c9f86e` il Motore, la voce e la sonda; `b66c6e6` le frasi più corte; `0080bfe` coi guasti di proposito. Valori 0.27.0, con la 0.26.0 compatibile, settima edizione delle regole di campagna, schemi e testi fermi; provati su un salvataggio scritto dal codice della build 43 (`SalvataggiBuild43Test`).
+
 ## I dati grezzi
 
 Il file passa da 76,4 a 27,7 MB (`ls`), 35,5 con la linea di base nuova, che ha un terzo di corse in più. Rifare metriche, rapporto e traguardi chiedeva 8,2 GB (`/usr/bin/time -l`) e ne chiede 1,45 (`bilanciamento.py rileggi`); le metriche rifatte sono identiche (`cmp`). I due cancelli si sono visti fallire: `cancelli-visti-fallire/dati-grezzi.txt`.
@@ -43,6 +45,8 @@ Con VoiceOver, da `scripts/tester.py`; diari, sintesi e schermate in `tester/`. 
 
 **Che cosa fa di diverso dalla build 42.** L'avversario viene in casa; dopo Moldar c'è Vereth, di cui si sa un poco per volta; la partita ha una fine. L'istruzione eseguita non si legge più, e dopo una battaglia non si sentono i suoi fatti arretrati.
 
+**E, per i guasti** (valori di quelle due partite alzati apposta, `regno-avanti-coi-guasti.py`): `i-guasti-delle-macchine`, un anno intero, tre guasti annunciati, macchine fuori dalla battaglia; `i-guasti-riparati`, otto giornate, guasto, ritorno e riparazione. Hanno cambiato la regola e la voce: la frase durava dodici secondi davanti alla chiusura della giornata, e tre su quindici il tester non le ha aspettate; e riparare soltanto sul quartier generale era impossibile, perché nella casella c'è la guardia. Ora vale anche la casella accanto.
+
 **Difetti trovati ascoltando, tutti corretti.** «Difendi il territorio della patria», che territorio non è. Le chiusure mute di B (RDA-265), che RDA-260 aveva reso frequenti. «Non si può ordinare: ‼️»: nella fase antica mancava «mancano monete di elettro», già nella build 42. Cinque frasi uguali di fila per gli addestramenti perduti di una formazione, ora un totale solo.
 
 **Le quattro chiusure della partita A dell'incarico 42.** Erano del gioco, non della macchina: RDA-260.
@@ -58,7 +62,7 @@ Con VoiceOver, da `scripts/tester.py`; diari, sintesi e schermate in `tester/`. 
 
 ## Decisioni prese da solo che non sono nel registro
 
-- **La build 43 esce prima dei guasti delle macchine.** La condizione posta c'è, le macchine si usano, ma i guasti toccano regole di campagna, battaglia, salvataggi e testi: sono una parte a sé.
+- **Due build invece di una.** La 43 è uscita con la parte finita; i guasti delle macchine, che toccano regole, battaglia, salvataggi e testi, sono la 44. In un primo momento li avevo rinviati al prossimo incarico per scelta: riletto l'incarico, che permette di fermarsi soltanto per capacità, li ho costruiti.
 - **Una quarta prova a volume 60 non si è fatta**, per non far suonare il Mac dieci minuti: dichiarato nella ricetta qui sotto.
 
 ## Simulatori muti con VoiceOver acceso: la ricetta, per passarla ad altri progetti
@@ -126,7 +130,7 @@ Macchina: macOS 27.0.1 (26A434), Xcode 27.3 (27C47), Swift 6.4.4; simulatori iOS
 
 ## Chiesto e non fatto
 
-- **I guasti delle macchine**, e con loro il cantiere 9 o il 7: da lì riprende §11.
+- **Il cantiere 9 o il 7**: da lì riprende §11.
 - **La partita C non prova il tiro**: le macchine e i tiratori erano in campo e il tester non li comandava. Il tiro in battaglia si sente nella B.
 - **Non verificato:** il suono che esce dal Mac coi simulatori a zero; quanto un giocatore vero cada nella debolezza S41d.
 
