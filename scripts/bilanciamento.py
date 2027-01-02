@@ -32,9 +32,11 @@ import collections
 import concurrent.futures
 import gzip
 import hashlib
+import itertools
 import json
 import os
 import pathlib
+import random
 import re
 import resource
 import subprocess
@@ -54,6 +56,8 @@ PATRIA = "patria"
 # Una campagna «d'attesa»: finita con l'inverno, senza una battaglia, con un gruppo armato del giocatore rimasto
 # accanto al quartier generale avversario per almeno queste chiusure di giornata.
 GIORNATE_D_ATTESA = 30
+# Le giornate vuote di fila che chi difende può chiudere senza che il gioco gli stia facendo perdere tempo (S41a; incarico 44).
+GIORNATE_VUOTE_TOLLERATE = 7
 
 
 # ------------------------------------------------------------------ lo strumento
@@ -438,8 +442,17 @@ class Raccolta:
         v["giornate"][durata(f)] += 1
         if conclusione in ("presa", "annientamento") or (conclusione == "richiamo" and vincitore == GIOCATORE):
             v["giornate_delle_decise"][durata(f)] += 1
+            # Quante battaglie ci sono volute (incarico 44): una guerra che si decide al primo scontro è una corsa.
+            n["decise"] += 1
+            n["decise_da_una_battaglia"] += len(c["battaglie"]) <= 1
+            n["battaglie_delle_decise"] += len(c["battaglie"])
         for k, valore in misure_della_campagna.items():
             n["misura_" + k] += valore
+        # L'allarme in casa (incarico 44): il quartier generale scoperto con una formazione armata avversaria che si vede
+        # arrivare. Sventato se la campagna non si chiude con la sua presa.
+        if misure_della_campagna.get("allarme_in_casa"):
+            n["allarmi"] += 1
+            n["allarmi_sventati"] += not (conclusione == "presa" and vincitore == AVVERSARIO)
         # Una campagna «d'attesa»: finita con l'inverno, senza una battaglia, accanto al quartier generale avversario
         # per almeno GIORNATE_D_ATTESA chiusure. Un'ATTESA è «senza battaglia» se finisce con l'inverno e da quando
         # comincia non nasce più una battaglia: è il difetto di chi aspetta e non combatte (S32c).
@@ -469,6 +482,12 @@ class Raccolta:
                 n["assedi_con_la_fortezza_presa"] += con("fortezza_presa")
                 n["assedi_vinti"] += vincitore == GIOCATORE
                 n["assedi_con_una_sortita"] += con("sortite_della_guarnigione")
+        if difesa:
+            # S41a (incarico 44): su un fronte che l'avversario ha aperto, le giornate di fila in cui non accade nulla.
+            vuote = misure_della_campagna.get("giornate_vuote_di_fila") or 0
+            n["fronti_dell_avversario"] += 1
+            n["fronti_dell_avversario_vuoti"] += vuote > GIORNATE_VUOTE_TOLLERATE
+            v["giornate_vuote_di_fila"][vuote] += 1
         if difesa and f["territorio"] == PATRIA:
             n["attacchi_alla_patria"] += 1
             n["attacchi_alla_patria_respinti"] += f["territorio_esito"] == "tenuto"
@@ -501,6 +520,12 @@ class Raccolta:
             return
         sconfitto = b.get("sconfitto")
         n["concluse"] += 1
+        # Chi scende col doppio degli uomini (fra 1,8 e 2,2 volte), chiunque sia, e quante volte vince (incarico 44).
+        forze = {GIOCATORE: b["forze_giocatore"], AVVERSARIO: b["forze_avversario"]}
+        for forte, debole in ((GIOCATORE, AVVERSARIO), (AVVERSARIO, GIOCATORE)):
+            if 1.8 * forze[debole] <= forze[forte] <= 2.2 * forze[debole]:
+                n["col_doppio"] += 1
+                n["col_doppio_vinte"] += sconfitto == debole
         n["concluse_vinte"] += sconfitto == AVVERSARIO
         n["senza_un_colpo"] += bool(b["senza_colpi"])
         n["per_stallo"] += bool(b["per_stallo"])
@@ -663,6 +688,8 @@ def misure(raccolta):
     m["battaglie_contro_chi_e_senza_provviste"] = contro
     m["battaglie_contro_chi_e_senza_provviste_pct"] = quota(contro, concluse)
     m["battaglie_contro_chi_e_senza_provviste_vinte_pct"] = quota(n["privazione_contro_affamato_sconfitto_" + AVVERSARIO], contro)
+    m["battaglie_col_doppio"] = n["col_doppio"]
+    m["battaglie_col_doppio_vinte_dal_piu_forte_pct"] = quota(n["col_doppio_vinte"], n["col_doppio"])
     m["battaglie_rifornite_vinte_pct"] = quota(n["privazione_rifornite_sconfitto_" + AVVERSARIO], rifornite)
     # I quartieri generali.
     m["aperture_col_quartier_generale_avversario_scoperto"] = n["misura_apertura_scoperta"]
@@ -698,6 +725,14 @@ def misure(raccolta):
     # marcia di due marce prima, senza una battaglia in mezzo; e quelle che disfano la precedente.
     m["marce_avversarie"] = n["misura_marce_avversarie"]
     m["passi_disfatti_avversari_pct"] = quota(n["misura_passi_disfatti_avversari"], m["marce_avversarie"])
+    m["allarmi_in_casa_per_cento_campagne"] = media(100 * n["allarmi"], n["campagne"])
+    m["allarmi_in_casa_sventati_pct"] = quota(n["allarmi_sventati"], n["allarmi"])
+    if campagne:
+        m["campagne_vinte_meno_perse_pct"] = round(m["campagne_vinte_pct"] - m["campagne_perse_pct"], 1)
+    m["fronti_decisi_da_una_sola_battaglia_pct"] = quota(n["decise_da_una_battaglia"], n["decise"])
+    m["battaglie_per_fronte_deciso"] = media(n["battaglie_delle_decise"], n["decise"])
+    m["fronti_dell_avversario_con_troppe_giornate_vuote_pct"] = quota(n["fronti_dell_avversario_vuoti"], n["fronti_dell_avversario"])
+    m["giornate_vuote_di_fila_massime"] = max(v["giornate_vuote_di_fila"], default=0)
     m["andirivieni_avversari_pct"] = quota(n["misura_andirivieni_avversari"], m["marce_avversarie"])
     m["giornate_senza_provviste_per_campagna"] = per_campagna("giornate_senza_provviste")
     # Le macchine che si guastano (incarico 43; RDA-266): quante volte, quante si riparano, e per quanto restano ferme.
@@ -1104,6 +1139,122 @@ def rapporto(m, specchio=None):
 
 # ------------------------------------------------------------------ lo specchio
 
+# ------------------------------------------------------------------ la battaglia, da sola (incarico 44; cantiere 9)
+#
+# Una battaglia alla volta, fuori da ogni campagna: gli stessi due mazzi cambiando una cosa sola — chi attacca, la resa,
+# l'agguato, il doppio degli uomini, l'archetipo. I casi sono sempre gli stessi, e durano un secondo.
+
+LEVE = {"leggera": ("fanteria_leggera", 6, (18, 12, 6, 3)), "pesante": ("fanteria_pesante", 8, (12, 8, 4)),
+        "cavalleria": ("cavalleria_manovrata", 6, (6, 3)), "tiratori": ("tiratori", 6, (6, 3))}
+# Quante leve di ciascun tipo paga la rendita di un anno del primo regno: ciò che si può mettere contro ciò che si può.
+LEVE_DI_UN_ANNO = {"leggera": 4, "pesante": 2, "cavalleria": 2, "tiratori": 4}
+UFFICIALI_DEL_BANCO = ("ardan", "velko", "tisa")  # un intraprendente, un prudente, un irruente
+
+
+def casi_delle_battaglie():
+    caso, casi = random.Random(44), []
+
+    def uomini(leve):
+        return sum(LEVE[k][1] * n for k, n in leve.items())
+
+    def mazzo(leve):
+        # Gli sciami più grandi che si possono formare, come fa chi riordina.
+        reparti = []
+        for k, n in leve.items():
+            archetipo, quanti, taglie = LEVE[k]
+            resto = quanti * n
+            for taglia in taglie:
+                if resto >= taglia:
+                    reparti.append(dict(archetipo=archetipo, atomi=taglia, esemplari=resto // taglia))
+                    resto %= taglia
+        return reparti
+
+    def eserciti(minime, massime):
+        for n in range(minime, massime + 1):
+            for c in itertools.combinations_with_replacement(("leggera", "pesante", "cavalleria"), n):
+                yield dict(sorted(collections.Counter(c).items()))
+    per_uomini = collections.defaultdict(list)
+    for e in eserciti(1, 12):
+        per_uomini[uomini(e)].append(e)
+
+    def con_uomini(quanti):
+        vicino = min(abs(k - quanti) for k in per_uomini)
+        scelte = [e for k, ee in per_uomini.items() if abs(k - quanti) <= max(vicino, quanti * 0.05) for e in ee]
+        return scelte[caso.randrange(len(scelte))]
+
+    def aggiungi(blocco, mio, suo, primo, ufficiale, resa=0, **altro):
+        giocatore = dict(mazzo=mazzo(mio))
+        if resa is not None:
+            giocatore["resa"] = resa
+        casi.append(dict(identificatore=f"{blocco}/{len(casi)}", giocatore=giocatore, primo=primo, fase="arcaica",
+                         avversario=dict(mazzo=mazzo(suo), ufficiale=ufficiale), **altro))
+    for suo in eserciti(1, 5):
+        for _ in range(3):
+            pari, doppio = con_uomini(uomini(suo)), con_uomini(2 * uomini(suo))
+            for ufficiale in UFFICIALI_DEL_BANCO:
+                aggiungi("attacca", pari, suo, AVVERSARIO, ufficiale)
+                aggiungi("attende", pari, suo, GIOCATORE, ufficiale)
+                aggiungi("attacca_con_la_resa_di_serie", pari, suo, AVVERSARIO, ufficiale, resa=None)
+                aggiungi("tende_l_agguato", pari, suo, GIOCATORE, ufficiale, agguato=True, riparo="agguato")
+                aggiungi("cade_nell_agguato", pari, suo, AVVERSARIO, ufficiale, agguato=True, riparo="agguato")
+                aggiungi("attacca_col_doppio", doppio, suo, AVVERSARIO, ufficiale, resa=None)
+                aggiungi("attende_contro_il_doppio", suo, doppio, GIOCATORE, ufficiale, resa=None)
+    for mia, sua in itertools.permutations(LEVE, 2):
+        for anni in (1, 1.5, 2, 2.5, 3, 4):
+            for primo in (GIOCATORE, AVVERSARIO):
+                for ufficiale in UFFICIALI_DEL_BANCO:
+                    aggiungi(f"leva_{mia}_contro_{sua}", {mia: round(LEVE_DI_UN_ANNO[mia] * anni)},
+                             {sua: round(LEVE_DI_UN_ANNO[sua] * anni)}, primo, ufficiale)
+    return casi
+
+
+def le_battaglie(uscita):
+    """Gioca i casi del banco e ne scrive gli esiti accanto ai dati grezzi."""
+    uscita.mkdir(parents=True, exist_ok=True)
+    casi, esiti = uscita / "casi-di-battaglia.jsonl", uscita / "battaglie.jsonl"
+    casi.write_text("\n".join(json.dumps(c) for c in casi_delle_battaglie()) + "\n", encoding="utf-8")
+    esito = esegui([str(STRUMENTO), "--battaglie", str(casi), "--uscita", str(esiti)], cwd=CODICE)
+    casi.unlink()
+    if esito.returncode != 0:
+        sys.exit("bilanciamento: il banco delle battaglie non è arrivato in fondo\n" + esito.stderr[-2000:])
+    (uscita / "battaglie.jsonl.gz").write_bytes(gzip.compress(esiti.read_bytes(), 9, mtime=0))
+    esiti.unlink()
+    return misure_delle_battaglie(uscita)
+
+
+def misure_delle_battaglie(cartella):
+    file = cartella / "battaglie.jsonl.gz"
+    if not file.exists():
+        return None
+    blocchi_ = collections.OrderedDict()
+    with gzip.open(file, "rt", encoding="utf-8") as f:
+        for riga in f:
+            e = json.loads(riga)
+            blocchi_.setdefault(e["identificatore"].rsplit("/", 1)[0], []).append(e)
+
+    def persi(e, chi):
+        return 1 - e["superstiti"][chi] / e["atomi"][chi]
+    altro = {GIOCATORE: AVVERSARIO, AVVERSARIO: GIOCATORE}
+    m = collections.OrderedDict()
+    for blocco, ee in blocchi_.items():
+        finite = [e for e in ee if e.get("vince")]
+        m[blocco] = collections.OrderedDict(
+            battaglie=len(ee), non_concluse=len(ee) - len(finite),
+            vince_il_giocatore_pct=quota(sum(e["vince"] == GIOCATORE for e in finite), len(finite)),
+            perde_chi_vince_pct=quota(sum(persi(e, e["vince"]) for e in finite), len(finite)),
+            perde_chi_e_sconfitto_pct=quota(sum(persi(e, altro[e["vince"]]) for e in finite), len(finite)),
+            giri=media(sum(e["giri"] for e in ee), len(ee)))
+    v = {k: x["vince_il_giocatore_pct"] for k, x in m.items()}
+    m["in_breve"] = collections.OrderedDict(
+        # L'agguato: quanto vince di più chi lo tende, per le due parti, a mazzi uguali e uguale chi agisce per primo.
+        vantaggio_dell_agguato=round(((v["tende_l_agguato"] - v["attende"]) + (v["attacca"] - v["cade_nell_agguato"])) / 2, 1),
+        costo_della_resa_di_serie=round(v["attacca"] - v["attacca_con_la_resa_di_serie"], 1),
+        col_doppio_vince_pct=round((v["attacca_col_doppio"] + 100 - v["attende_contro_il_doppio"]) / 2, 1),
+        **{f"leva_{k}_vince_pct": round(sum(v[f"leva_{k}_contro_{j}"] + 100 - v[f"leva_{j}_contro_{k}"] for j in LEVE if j != k)
+                                        / (2 * (len(LEVE) - 1)), 1) for k in LEVE})
+    return m
+
+
 def specchio(campagne, uscita, mappe=None):
     uscita.mkdir(parents=True, exist_ok=True)
     comando = [str(STRUMENTO), "--specchio", str(campagne), "--uscita", str(uscita)]
@@ -1308,6 +1459,7 @@ def rileggi(cartella, m):
     intestazione, raccolte = raccogli(cartella)
     rifatte = metriche(intestazione, raccolte, m["origine"])
     rifatte["specchio"] = misure_dello_specchio(cartella)
+    rifatte["battaglie"] = misure_delle_battaglie(cartella)
     rifiuti = []
     if json.dumps(rifatte, ensure_ascii=False) != json.dumps(m, ensure_ascii=False):
         rifiuti.append("le metriche rifatte dai dati grezzi versionati non sono quelle della corsa")
@@ -1412,6 +1564,7 @@ def corsa_intera(args, con_specchio=True):
     if con_specchio:
         m["specchio"] = specchio(args.campagne_a_specchio, args.uscita)
         comprimi_lo_specchio(args.uscita)
+        m["battaglie"] = le_battaglie(args.uscita)
     scrivi(args.uscita, m)
     return m
 
@@ -1454,6 +1607,7 @@ def main():
         vecchie = json.loads((cartella / "metriche.json").read_text(encoding="utf-8")) if (cartella / "metriche.json").exists() else {}
         m = metriche(intestazione, raccolte, vecchie.get("origine"))
         m["specchio"] = misure_dello_specchio(cartella) or vecchie.get("specchio")
+        m["battaglie"] = misure_delle_battaglie(cartella) or vecchie.get("battaglie")
         scrivi(cartella, m)
         print(f"scritti {cartella / 'metriche.json'} e {cartella / 'rapporto.md'}")
         print(f"memoria: al più {memoria_usata()} MB, fra questo processo e i {processi()} che leggono i blocchi")

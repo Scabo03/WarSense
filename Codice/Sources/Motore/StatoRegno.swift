@@ -257,6 +257,8 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
     /// Gli uomini di un gruppo che aveva lasciato il fronte perché non formava più uno sciame sono rientrati
     /// coi superstiti, e dove (01 §4.10.2; decisione del titolare del 5 dicembre 2026; incarico 34).
     case superstitiRientrati(RientroNelleForze)
+    /// Un gruppo che non formava più uno sciame è confluito in un altro con l'inverno (incarico 44; RDA-272).
+    case unitaAccorpata(RientroNelleForze)
     /// Un territorio è passato al regno con l'inverno, per il fronte vinto nell'anno (progetto d'insieme
     /// §4.4; incarico 38).
     case territorioPreso(territorio: IdentificatoreDati)
@@ -308,6 +310,7 @@ public enum FattoDiPatria: Hashable, Codable, Sendable {
                                  unita: IntervalloDiNotizia(minimo: 1, massimo: 2))),
         .superstitiRientrati(Esemplari.rientroAccolto),
         .superstitiRientrati(Esemplari.rientroDaSolo),
+        .unitaAccorpata(Esemplari.rientroAccolto),
         .territorioPreso(territorio: "guado"),
         .territorioPerduto(territorio: "guado"),
         .fronteApertoDallAvversario(territorio: "guado"),
@@ -542,9 +545,11 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// e allora omessa — nei regni nati prima, finché la ripresa non la scrive nel loro giornale (`edizioneDelRegno`).
     public var edizione: Int?
     /// La terza (incarico 43; RDA-261, RDA-262) ha il regno lontano e chi marcia sulla patria.
-    public static let edizioneCorrente = 3
+    /// La quarta (incarico 44; RDA-272) riunisce d'inverno i gruppi che non formano uno sciame.
+    public static let edizioneCorrente = 4
     var haIRegniInFila: Bool { (edizione ?? 1) >= 2 }
     var haIlRegnoLontano: Bool { (edizione ?? 1) >= 3 }
+    var riunisceIPochi: Bool { (edizione ?? 1) >= 4 }
 
     /// IN CHE COSA È FORTE IL REGNO LONTANO (01 §14.6.1–§14.6.3; incarico 43; RDA-262): si fissa una volta e non cambia più.
     /// Nulla — e allora omessa — finché non è fissata.
@@ -944,6 +949,8 @@ public enum EventoRegno: Hashable, Codable, Sendable {
     /// È cominciato l'inverno: l'entrata dell'anno si è aggiunta alle riserve, e il mantenimento
     /// delle forze ne ha prelevato la propria quota; se il denaro non bastava, ciò che è stato sciolto.
     case invernoCominciato(anno: Int, entrata: Riserve, mantenimento: Riserve, sciolti: [ElementoDelleForze])
+    /// I gruppi che non formavano più uno sciame, confluiti in un altro con l'inverno (incarico 44; RDA-272).
+    case unitaAccorpate([RientroNelleForze])
     /// Un lavoro è stato ordinato e pagato.
     case lavoroOrdinato(voce: IdentificatoreDati, costo: Riserve, pronto: Stagione, bersaglio: BersaglioMilitare?)
     /// Si è aperta una stazione invernale successiva alla prima.

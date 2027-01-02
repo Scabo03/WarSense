@@ -33,7 +33,8 @@
    "esitazione": 100,
    "giornate_di_ordini": null,
    "rinforza": true,
-   "blocca": true
+   "blocca": true,
+   "previene": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -302,7 +303,8 @@
    "esitazione": 100,
    "giornate_di_ordini": null,
    "rinforza": true,
-   "blocca": true
+   "blocca": true,
+   "previene": true
   },
   "battaglia": {
    "stile": "manovriero",
@@ -389,7 +391,8 @@
    "esitazione": 100,
    "giornate_di_ordini": null,
    "rinforza": true,
-   "blocca": true
+   "blocca": true,
+   "previene": true
   },
   "battaglia": {
    "stile": "tattico",
@@ -441,7 +444,8 @@
    "condotta_in_difesa": "difende",
    "rinforza": true,
    "presidia_la_fortezza": true,
-   "blocca": true
+   "blocca": true,
+   "previene": true
   },
   "battaglia": {
    "stile": "tattico",

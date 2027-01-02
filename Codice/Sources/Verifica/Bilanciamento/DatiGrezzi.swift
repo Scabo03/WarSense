@@ -292,5 +292,10 @@ public enum MisureDellaCampagna {
     public static let marceAvversarie = "marce_avversarie"
     public static let passiDisfattiAvversari = "passi_disfatti_avversari"
     public static let andirivieniAvversari = "andirivieni_avversari"
+    /// Le giornate di fila, al più, in cui su un fronte aperto dall'avversario non è accaduto nulla (incarico 44; S41a).
+    public static let giornateVuoteDiFila = "giornate_vuote_di_fila"
+    /// Uno, se in quella campagna una formazione armata avversaria si è vista entro le caselle d'allarme dal proprio quartier
+    /// generale quando era scoperto (incarico 44): è la minaccia che chi ascolta può ancora parare.
+    public static let allarmeInCasa = "allarme_in_casa"
     public static let finestraDellAndirivieni = 12
 }

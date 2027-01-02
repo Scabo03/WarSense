@@ -227,6 +227,34 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         return formazione.composizione.contains { $0.atomi >= assetti.tagliaMinima(di: $0.archetipo) ?? 1 }
     }
 
+    /// I GRUPPI CHE NON FORMANO PIÙ UNO SCIAME PASSANO A UN ALTRO (incarico 44; RDA-272; chiude S40h e S40i). All'inizio
+    /// dell'inverno gli uomini di ogni formazione armata che non ha di che combattere passano alla formazione armata che
+    /// ne ha più delle loro specie, e se nessuna ne ha alla più numerosa; il nome torna libero.
+    /// Resta com'è chi non ha nessun altro. Vale per i due regni.
+    public func accorpandoIPochi(assetti: Assetti) -> (forze: ForzeDelRegno, accorpati: [RientroNelleForze]) {
+        var nuove = formazioni
+        var accorpati: [RientroNelleForze] = []
+        for nome in formazioni.map(\.nome) {
+            // Si guarda com'è ADESSO: chi ha già accolto gli uomini di un altro può averne abbastanza.
+            guard let qui = nuove.firstIndex(where: { $0.nome == nome }), nuove[qui].categoria.eArmata,
+                  !con(nuove).haDiCheCombattere(nome, assetti: assetti) else { continue }
+            let pochi = nuove.remove(at: qui)
+            let altre = nuove.indices.filter { nuove[$0].categoria.eArmata }
+            guard !altre.isEmpty else { nuove.insert(pochi, at: qui); continue }
+            // Uno solo accoglie tutti: chi ha più uomini delle loro specie, e a parità il più numeroso.
+            let specie = Set(pochi.composizione.map(\.specie))
+            func conto(_ i: Int) -> (Int, Int) {
+                (nuove[i].composizione.filter { specie.contains($0.specie) }.reduce(0) { $0 + $1.atomi }, nuove[i].atomiTotali)
+            }
+            let accoglie = altre.max { conto($0) == conto($1) ? $0 > $1 : conto($0) < conto($1) }!
+            for reparto in pochi.composizione {
+                nuove[accoglie].composizione = Self.nelTotale(reparto, di: nuove[accoglie].composizione, assetti: assetti)
+            }
+            accorpati.append(RientroNelleForze(unita: pochi.nome, composizione: pochi.composizione, accoltaDa: nuove[accoglie].nome))
+        }
+        return (con(nuove), accorpati)
+    }
+
     /// Il fronte su cui è l'unità con quel nome; nullo se è in patria, o se non esiste.
     public func fronte(di unita: IdentificatoreDati) -> IdentificatoreDati? {
         formazioni.first { $0.nome == unita }?.fronte

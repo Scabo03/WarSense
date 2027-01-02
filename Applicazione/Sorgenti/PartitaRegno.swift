@@ -357,4 +357,17 @@ final class PartitaRegno {
     func bersagli(di voce: VoceDelRegno, stato: StatoRegno) -> [BersaglioMilitare] {
         motore.bersagli(di: voce, stato: stato)
     }
+    /// Contro chi è poco efficace ciò che una leva dà, fra i reparti che il regno può reclutare adesso (01 §3.3.2;
+    /// incarico 44; RDA-267): lo dice il Motore della battaglia. Vuoto per le voci che non sono leve.
+    func pocoEfficace(_ voce: VoceDelRegno, stato: StatoRegno) -> [IdentificatoreDati] {
+        func archetipo(_ voce: VoceDelRegno) -> IdentificatoreDati? {
+            if case .reclutaReparto(let archetipo, _) = voce.effetto { return archetipo }
+            return nil
+        }
+        guard let suo = archetipo(voce) else { return [] }
+        let disponibili = valori.voci.filter { altra in
+            valori.acquisizioneChiesta(da: altra.identificatore).map { stato.ha($0) } ?? true
+        }.compactMap(archetipo)
+        return MotoreBattaglia(valori: ambiente.valori).pocoEfficace(suo, contro: disponibili)
+    }
 }

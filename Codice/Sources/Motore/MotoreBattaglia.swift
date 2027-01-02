@@ -55,6 +55,16 @@ public struct MotoreBattaglia: Sendable {
         return resa < valori.combattimento.efficaciaMinima ? valori.combattimento.efficaciaMinima : resa
     }
 
+    /// CONTRO CHI UN REPARTO È POCO EFFICACE (01 §3.3.2; incarico 44; RDA-267): fra gli archetipi indicati, quelli la cui
+    /// protezione para la sua offesa — quella del tiro per chi tira, l'arma per gli altri. Nell'ordine in cui si danno.
+    public func pocoEfficace(_ chi: IdentificatoreDati, contro altri: [IdentificatoreDati]) -> [IdentificatoreDati] {
+        guard let a = valori.archetipi[chi] else { return [] }
+        return altri.filter { altro in
+            guard let protezione = valori.archetipi[altro]?.protezione.flatMap({ valori.protezioni[$0] }) else { return false }
+            return efficaciaQualitativa(offesa: a.offesaTiro ?? a.offesaMischia, protezione: protezione) == .pocoEfficace
+        }
+    }
+
     /// L'annuncio è qualitativo, il modello resta graduato (01 §9.9.1).
     public func efficaciaQualitativa(offesa: ProfiloOffesa, protezione: ProfiloProtezione) -> EfficaciaQualitativa {
         efficacia(offesa: offesa, protezione: protezione) >= valori.combattimento.sogliaPocoEfficace

@@ -464,6 +464,12 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
     /// Dopo quante giornate senza una battaglia il governo richiama l'esercito che ha mandato ad attaccare (incarico 42;
     /// RDA-259): chi è in inferiorità non assalta, e resterebbe fino all'inverno. Assente nei valori scritti prima.
     public let giornateSenzaBattaglia: Int?
+    /// Le giornate in cui l'esercito che attacca può restare fermo, senza un passo né una battaglia, prima che il suo
+    /// governo lo richiami (incarico 44; RDA-271). Assente: conta la sola voce qui sopra.
+    public var giornateFermo: Int? = nil
+    /// Le stesse, per l'esercito che non si potrebbe richiamare perché è chiuso — tagliato, o coi nemici alle spalle o nella
+    /// stessa casella (incarico 44; RDA-271). Assente: resta finché l'impedimento non finisce.
+    public var giornateChiusoNelCampo: Int? = nil
 
     public init(memoriaGiornate: Int, sogliaIntraprendente: Scalato, sogliaIrruente: Scalato, prudente: Grado,
                 intraprendente: Grado, irruente: Grado, sogliaImboscata: Scalato, raggioDiCopertura: Int,
@@ -488,6 +494,8 @@ public struct ValoriStratega: Codable, Hashable, Sendable {
         case corpoMinimoSullaGuardia = "corpo_minimo_sulla_guardia"
         case giornateFraDueRipensamenti = "giornate_fra_due_ripensamenti"
         case giornateSenzaBattaglia = "giornate_senza_battaglia"
+        case giornateFermo = "giornate_fermo"
+        case giornateChiusoNelCampo = "giornate_chiuso_nel_campo"
     }
 
     /// La fama che discende da una propensione all'attacco.

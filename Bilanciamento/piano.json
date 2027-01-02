@@ -375,6 +375,34 @@
    ]
   },
   {
+   "identificatore": "ascoltare_le_mosse",
+   "profili": [
+    "metodico",
+    "aggiratore"
+   ],
+   "semi": 600,
+   "rami": [
+    {
+     "identificatore": "torna_a_coprire",
+     "forzature": [
+      {
+       "punto": "previene",
+       "valore": "true"
+      }
+     ]
+    },
+    {
+     "identificatore": "tira_dritto",
+     "forzature": [
+      {
+       "punto": "previene",
+       "valore": "false"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "identificatore": "quanti_gruppi",
    "profili": [
     "metodico",
@@ -645,11 +673,11 @@
      ]
     },
     {
-     "identificatore": "con_la_riserva",
+     "identificatore": "quanto_basta",
      "forzature": [
       {
        "punto": "difesa",
-       "valore": "riserva"
+       "valore": "quanto_basta"
       }
      ]
     },
@@ -1173,6 +1201,43 @@
       {
        "punto": "difficolta",
        "valore": "facile"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "identificatore": "difendere_la_patria",
+   "profili": [
+    "metodico"
+   ],
+   "semi": 100,
+   "anni": 45,
+   "regni": 3,
+   "rami": [
+    {
+     "identificatore": "resta_a_casa",
+     "forzature": [
+      {
+       "punto": "difficolta",
+       "valore": "facile"
+      },
+      {
+       "punto": "condotta_in_patria",
+       "valore": "difende"
+      }
+     ]
+    },
+    {
+     "identificatore": "va_al_campo",
+     "forzature": [
+      {
+       "punto": "difficolta",
+       "valore": "facile"
+      },
+      {
+       "punto": "condotta_in_patria",
+       "valore": "aggira"
       }
      ]
     }

@@ -27,7 +27,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .campagnaAperta, .campagnaConclusa, .invernoCominciato, .primaveraCominciata: return true
         case .faseCominciata, .lavoroOrdinato, .stazioneAperta, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .regnoLontano, .partitaCompiuta: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .regnoLontano, .partitaCompiuta, .unitaAccorpate: return false
         }
     }
 
@@ -42,7 +42,7 @@ public struct TraduttoreEventiRegno: Sendable {
         switch evento {
         case .invernoCominciato, .stazioneAperta, .primaveraCominciata: return true
         case .faseCominciata, .campagnaAperta, .campagnaConclusa, .lavoroOrdinato, .unitaDestinata, .notizieArrivate, .unitaChiamata,
-             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .regnoLontano, .partitaCompiuta: return false
+             .fronteApertoDallAvversario, .territoriCambiati, .difficoltaScelta, .riservaAvversariaChiamata, .scorteComprate, .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .regnoLontano, .partitaCompiuta, .unitaAccorpate: return false
         }
     }
 
@@ -360,6 +360,14 @@ public struct TraduttoreEventiRegno: Sendable {
                            testi.frase("regno.superstiti_accolti", soggetto: testi.soggetto(.gruppo, accolti)).testo).testo
     }
 
+    /// La frase del gruppo che non formava più uno sciame e dei suoi uomini, che passano a un altro (incarico 44; RDA-272).
+    public func accorpato(_ rientro: RientroNelleForze) -> String {
+        let suo = testi.frase("regno.gruppo_troppo_piccolo", soggetto: testi.soggetto(.gruppo, rientro.unita)).testo
+        guard let accolti = rientro.accoltaDa else { return suo }
+        return testi.frase("regno.superstiti_rientrati_e_accolti", suo,
+                           testi.frase("regno.superstiti_accolti", soggetto: testi.soggetto(.gruppo, accolti)).testo).testo
+    }
+
     /// La frase di ciò che il mantenimento ha sciolto (01 §4.14.1.1).
     public func sciolto(_ elemento: ElementoDelleForze) -> String {
         testi.frase("regno.reparto_sciolto", soggetto: testi.soggetto(.gruppo, elemento.unita),
@@ -493,7 +501,8 @@ public struct TraduttoreEventiRegno: Sendable {
     /// acquistabile non dichiara di esserlo —; il costo sulla riserva; ciò che dà e quando sarà
     /// pronta. I livelli di verbosità tagliano dalla coda (00 §9.5): il sintetico omette l'ultima.
     public func etichetta(dellaVoce voce: VoceDelRegno, costo: Riserve, riserve: Riserve,
-                          pronta: Stagione, fase: Fase, verbosita: Verbosita) -> String {
+                          pronta: Stagione, fase: Fase, verbosita: Verbosita,
+                          pocoEfficaceContro: [IdentificatoreDati] = []) -> String {
         let soggetto = self.voce(voce.identificatore)
         var parti = [testi.frase("regno.voce_nome", soggetto: soggetto).testo]
         let mancanti = riserve.mancanti(per: costo)
@@ -506,6 +515,12 @@ public struct TraduttoreEventiRegno: Sendable {
             } else {
                 parti.append(testi.frase("regno.voce_effetto", soggetto: soggetto, effetto(voce.effetto),
                                          testi.termine(pronta.chiaveTesto).testo).testo)
+            }
+            // Contro chi il reparto è poco efficace (01 §3.3.2; incarico 44; RDA-267), e soltanto se ce n'è: la scelta che si
+            // fa in patria si paga sul campo, e chi recluta deve saperlo adesso.
+            if !pocoEfficaceContro.isEmpty {
+                parti.append(testi.frase("regno.voce_poco_efficace", pocoEfficaceContro.map { testi.termine("unita." + $0).testo }
+                    .joined(separator: separatoreDiElenco)).testo)
             }
         }
         return parti.joined(separator: separatoreDiFrasi)
@@ -639,7 +654,7 @@ public struct TraduttoreEventiRegno: Sendable {
         // Così il fronte che l'avversario apre e i territori che cambiano padrone: fatti del calendario.
         case .campagnaConclusa, .invernoCominciato, .stazioneAperta, .primaveraCominciata,
              .notizieArrivate, .fronteApertoDallAvversario, .territoriCambiati, .riservaAvversariaChiamata,
-             .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .regnoLontano, .partitaCompiuta, .faseCominciata: return nil
+             .acquisizioneCompiuta, .operaCompiuta, .regnoConfinante, .regnoLontano, .partitaCompiuta, .faseCominciata, .unitaAccorpate: return nil
         }
     }
 
@@ -662,6 +677,8 @@ public struct TraduttoreEventiRegno: Sendable {
             if !sciolti.isEmpty { testo += testi.frase("regno.mantenimento_insufficiente").testo }
             for elemento in sciolti { testo += testi.frase("regno.frase_in_fila", sciolto(elemento)).testo }
             return TestoLocalizzato(testo: testo, lingua: testi.lingua)
+        case .unitaAccorpate(let accorpati):
+            return TestoLocalizzato(testo: accorpati.map(accorpato).joined(separator: separatoreDiFrasi), lingua: testi.lingua)
         case .lavoroOrdinato(let voce, _, let pronto, let bersaglio):
             let stagione = testi.termine(pronto.chiaveTesto).testo
             if let bersaglio, let forze, let descritto = descritto(bersaglio, di: voce, forze: forze) {
@@ -844,6 +861,8 @@ public struct TraduttoreEventiRegno: Sendable {
                                elenco(quota, fase: fase))
         case .elementoSciolto(let elemento):
             return datato(sciolto(elemento))
+        case .unitaAccorpata(let rientro):
+            return datato(accorpato(rientro))
         case .recluteEntrate(let ingresso):
             return datato(self.ingresso(ingresso))
         case .acquisizioneCompiuta(let quale, let dellAvversario):

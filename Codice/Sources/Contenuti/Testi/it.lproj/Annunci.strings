@@ -612,6 +612,8 @@
 "battaglia.riparo.proprio.campo" = "I tuoi combattono nella postazione che hanno rinforzato: subiscono meno danni";
 "battaglia.riparo.proprio.mura" = "I tuoi combattono dentro le mura: subiscono molti meno danni";
 "battaglia.riparo.avversario.campo" = "L'avversario combatte nella postazione che ha rinforzato: subisce meno danni";
+"battaglia.riparo.proprio.agguato" = "I tuoi combattono dal luogo che hanno scelto per l'agguato: subiscono meno danni";
+"battaglia.riparo.avversario.agguato" = "L'avversario combatte dal luogo che ha scelto per l'agguato: subisce meno danni";
 "battaglia.riparo.avversario.mura" = "L'avversario combatte dentro le mura: subisce molti meno danni";
 "battaglia.privazione.propria.primo" = "I tuoi combattono senza provviste, primo giorno: colpiscono meno e reggono meno";
 "battaglia.privazione.propria.secondo" = "I tuoi combattono senza provviste, secondo giorno: colpiscono molto meno e reggono molto meno";
@@ -839,6 +841,11 @@
 "regno.feriti_ricomposti.femminile" = "%1$@, distrutta sul fronte, si ricompone con chi ne torna: %2$@";
 "regno.feriti_ricomposti.maschile_plurale" = "%1$@, distrutti sul fronte, si ricompongono con chi ne torna: %2$@";
 "regno.feriti_ricomposti.femminile_plurale" = "%1$@, distrutte sul fronte, si ricompongono con chi ne torna: %2$@";
+/* Il gruppo che non forma più uno sciame, confluito in un altro con l'inverno (incarico 44). */
+"regno.gruppo_troppo_piccolo.maschile" = "%1$@ ha troppo pochi uomini per combattere";
+"regno.gruppo_troppo_piccolo.femminile" = "%1$@ ha troppo pochi uomini per combattere";
+"regno.gruppo_troppo_piccolo.maschile_plurale" = "%1$@ hanno troppo pochi uomini per combattere";
+"regno.gruppo_troppo_piccolo.femminile_plurale" = "%1$@ hanno troppo pochi uomini per combattere";
 "regno.superstiti_accolti.maschile" = "%1$@ ne accoglie gli uomini";
 "regno.superstiti_accolti.femminile" = "%1$@ ne accoglie gli uomini";
 "regno.superstiti_accolti.maschile_plurale" = "%1$@ ne accolgono gli uomini";
@@ -1155,6 +1162,7 @@
 "regno.spesa_annullata.maschile_plurale" = "%1$@: ordine annullato, risorse restituite.";
 "regno.spesa_annullata.femminile_plurale" = "%1$@: ordine annullato, risorse restituite.";
 /* Le voci che si ordinano su un reparto esistente (01 §4.13, §4.14; incarico 31). */
+"regno.voce_poco_efficace" = "Poco efficace contro %@.";
 "regno.voce_con_bersaglio" = "Si sceglie il reparto.";
 "regno.voce_senza_bersagli" = "Nessun reparto disponibile.";
 "regno.effetto.migliora_reparto" = "Accresce la capacità offensiva del reparto";

@@ -27,6 +27,8 @@ struct CampagnaASciami: Sendable {
 
     /// I tetti con cui si combatte una battaglia: gli stessi del banco di campagna.
     static let tettoGiri = 400
+    /// A quante caselle dal proprio quartier generale una formazione armata avversaria in vista è un allarme (incarico 44).
+    static let caselleDiAllarme = 4
     static let tettoPassi = 40_000
     static let tettoPassiPerGiornata = 400
     static let tettoPassiAvversario = 2000
@@ -180,6 +182,8 @@ struct CampagnaASciami: Sendable {
         /// Dove ciascun gruppo armato avversario era prima della sua ultima marcia compiuta (incarico 40).
         private var primaDellUltimaMarcia: [IdGruppo: Cella] = [:]
         private var haDisfattoIlPasso: [IdGruppo: Int] = [:]
+        private var armateAllaChiusura: [IdGruppo: Cella] = [:]
+        private var vuoteDiFila = 0
         private var posizioniAvversarie: [IdGruppo: Cella] = [:]
         private var giornoDellaSortita = Int.min
 
@@ -245,6 +249,18 @@ struct CampagnaASciami: Sendable {
 
         private static func armateAvversarie(_ stato: StatoCampagna) -> [IdGruppo: Cella] {
             Dictionary(uniqueKeysWithValues: stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }.map { ($0.id, $0.posizione) })
+        }
+
+        /// LE GIORNATE VUOTE DI FILA (S41a; incarico 44), sul fronte che ha aperto l'avversario: quante se ne sono chiuse una
+        /// dopo l'altra, al più, senza che un suo gruppo armato fosse in marcia o avesse cambiato casella, senza una battaglia,
+        /// un arrivo, un'occupazione. È ciò che sente chi difende e aspetta: comincia quando l'esercito è arrivato.
+        private mutating func contaLeGiornateVuote(dopoUnaBattaglia: Bool) {
+            let ora = Self.armateAvversarie(stato)
+            defer { armateAllaChiusura = ora }
+            let ferme = stato.attaccante == .avversario && !ora.isEmpty && !dopoUnaBattaglia && ora == armateAllaChiusura
+                && stato.battaglieInSospeso.isEmpty && !stato.gruppi(di: .avversario).contains { $0.categoria.eArmata && $0.inMarcia }
+            vuoteDiFila = ferme ? vuoteDiFila + 1 : 0
+            if vuoteDiFila > misure[MisureDellaCampagna.giornateVuoteDiFila] ?? 0 { misure[MisureDellaCampagna.giornateVuoteDiFila] = vuoteDiFila }
         }
 
         /// I PASSI DISFATTI (S37i): una marcia che riporta un gruppo avversario nella casella che aveva lasciato con
@@ -321,6 +337,9 @@ struct CampagnaASciami: Sendable {
                 }
             }
             guard chiusa else { return }
+            contaLeGiornateVuote(dopoUnaBattaglia: eventi.contains {
+                switch $0 { case .battagliaConclusa, .battagliaInnescata, .arrivoDallaPatria, .quartierGeneraleOccupato: return true
+                default: return false } })
             let mie = stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata }
             let sue = stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }
             let conMacchine = mie.compactMap { gioco.motore.statoDelleMacchine(di: $0, stato: stato) }
@@ -339,7 +358,14 @@ struct CampagnaASciami: Sendable {
                     misure[MisureDellaCampagna.primaGiornataAccantoAlQuartierGeneraleAvversario] = max(1, stato.giorno - 1)
                 }
             }
-            if !mie.contains(where: { $0.posizione == mio }) { conta(MisureDellaCampagna.giornateColQuartierGeneraleScoperto) }
+            if !mie.contains(where: { $0.posizione == mio }) {
+                conta(MisureDellaCampagna.giornateColQuartierGeneraleScoperto)
+                if misure[MisureDellaCampagna.allarmeInCasa] == nil, sue.contains(where: {
+                    stato.griglia.distanza($0.posizione, mio) <= CampagnaASciami.caselleDiAllarme
+                        && VistaCampagna(motore: gioco.motore, stato: stato, parte: .giocatore).caselleFormazioniAvversarieNote.contains($0.posizione) }) {
+                    misure[MisureDellaCampagna.allarmeInCasa] = 1
+                }
+            }
         }
 
         // MARK: Ciò che il regno dà al fronte (progetto d'insieme §4.3.1, §5.2; incarico 38)
@@ -725,6 +751,17 @@ struct CampagnaASciami: Sendable {
            !sorte.accade(profilo.errori.occupazioneNonSentita, .occupazioneNonSentita, anno, giorno),
            chiTorna(stato)?.id == gruppo.id, let scelta = marcia(verso: mio) {
             return forza == .mai ? scelta : forzata(scelta)
+        }
+
+        // CHI SENTE LA MARCIA SULLA PROPRIA CASA (incarico 44): il gioco dice quando una formazione armata avversaria si
+        // avvicina al proprio quartier generale (RDA-233). Chi ascolta, se lo sa scoperto, richiama il gruppo che vi
+        // arriva prima; finché quella formazione gli resta vicina, lo tiene lì.
+        if c.previene == true, !stato.quartierGeneraleOccupato(su: mio, da: .avversario),
+           stato.griglia.tutteLeCaselle.contains(where: { stato.griglia.distanza($0, mio) <= Self.caselleDiAllarme && vedeUnArmata($0) }) {
+            if gruppo.posizione == mio { return resta() }
+            if !armate.contains(where: { $0.posizione == mio }), chiTorna(stato)?.id == gruppo.id, let scelta = marcia(verso: mio) {
+                return forza == .mai ? scelta : forzata(scelta)
+            }
         }
 
         // LA GUARDIA: le formazioni armate più piccole restano sul proprio quartier generale, se ne resta

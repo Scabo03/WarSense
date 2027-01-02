@@ -484,7 +484,8 @@ final class SchermataPatria: UIViewController {
             } else {
                 testo = traduttore.etichetta(dellaVoce: voce, costo: partita.costo(di: voce, stato: stato) ?? .vuote,
                                              riserve: stato.riserve, pronta: pronta,
-                                             fase: stato.fase, verbosita: Impostazioni.verbosita)
+                                             fase: stato.fase, verbosita: Impostazioni.verbosita,
+                                             pocoEfficaceContro: partita.pocoEfficace(voce, stato: stato))
             }
             pulsante.setTitle(testo, for: .normal)
             pulsante.accessibilityLabel = testo

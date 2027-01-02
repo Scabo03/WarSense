@@ -159,6 +159,8 @@ extension FattoDiPatria: CodificabileCanonico {
             c.testo("notizia_arrivata"); notizia.codifica(in: &c)
         case .superstitiRientrati(let rientro):
             c.testo("superstiti_rientrati"); rientro.codifica(in: &c)
+        case .unitaAccorpata(let rientro):
+            c.testo("unita_accorpata"); rientro.codifica(in: &c)
         case .territorioPreso(let territorio):
             c.testo("territorio_preso"); c.testo(territorio)
         case .territorioPerduto(let territorio):

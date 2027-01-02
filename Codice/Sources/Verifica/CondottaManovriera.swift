@@ -87,6 +87,10 @@ public struct CondottaManovriera: Condotta {
             }
         }
 
+        // Finché nessuno è a contatto si avanza come il tattico, insieme (incarico 44; RDA-270): mandare avanti i leggeri da
+        // soli contro chi aspetta li faceva distruggere uno alla volta.
+        if stato.contatti.isEmpty { return dalTattico }
+
         // 5. Avanzano i leggeri; i pesanti si muovono solo verso un bersaglio già impegnato.
         for sciame in miei {
             let bersagliUtili = pesanti.contains(sciame.archetipo)

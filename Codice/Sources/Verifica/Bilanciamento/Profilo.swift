@@ -68,6 +68,9 @@ public struct Profilo: Codable, Sendable, Hashable {
         case tutto
         /// Vi chiama soltanto le formazioni che tiene in patria, e col resto attacca.
         case riserva
+        /// Vi chiama quanto basta (incarico 44): dalla formazione più grande in giù, finché non ha un quarto di uomini in più
+        /// della riserva di cui parlano le notizie; col resto attacca.
+        case quantoBasta = "quanto_basta"
         /// Non vi manda nessuno: il territorio cade.
         case mai
     }
@@ -206,6 +209,8 @@ public struct Profilo: Codable, Sendable, Hashable {
         /// attacca, cioè va a cercare il campo dell'avversario. «difende» è chi, nel dubbio, resta attorno al
         /// proprio quartier generale: il modo in cui il tester ha giocato il contrattacco della build 39.
         public var condottaInDifesa: Condotta? = nil
+        /// Come muove quando è la patria a essere attaccata (incarico 44; S41d). Nullo: come su ogni fronte di difesa.
+        public var condottaInPatria: Condotta? = nil
 
         public var cheFaSenzaViveri: SenzaViveri { senzaViveri ?? .raccoglie }
         /// Quando FORZA LA MARCIA (01 §5.6.4; incarico 41), se lo scatto costa più di una giornata e il gruppo può:
@@ -223,6 +228,8 @@ public struct Profilo: Codable, Sendable, Hashable {
         /// BLOCCA la fortezza avversaria invece di assaltarla (01 §8b.5): le sta accanto, e aspetta che la guarnigione esca.
         /// Nullo: l'assalta appena vi arriva.
         public var blocca: Bool? = nil
+        /// Torna a coprire il proprio quartier generale quando sente che una formazione armata vi si avvicina (incarico 44).
+        public var previene: Bool? = nil
     }
 
     // MARK: La battaglia
@@ -336,6 +343,12 @@ public struct Profilo: Codable, Sendable, Hashable {
         case .condottaInDifesa:
             guard let scelta = Condotta(rawValue: valore) else { return false }
             campagna.condottaInDifesa = scelta
+        case .condottaInPatria:
+            guard let scelta = Condotta(rawValue: valore) else { return false }
+            campagna.condottaInPatria = scelta
+        case .previene:
+            guard let scelta = Bool(valore) else { return false }
+            campagna.previene = scelta
         case .entra:
             guard let scelta = Bool(valore) else { return false }
             campagna.entra = scelta
@@ -388,7 +401,8 @@ public struct Forzatura: Codable, Sendable, Hashable {
         case conLeReclute = "con_le_reclute"
         case senzaViveri = "senza_viveri"
         case condottaInDifesa = "condotta_in_difesa"
-        case scorte, forza, acquisisce, rinforza, costruisce, blocca
+        case condottaInPatria = "condotta_in_patria"
+        case scorte, forza, acquisisce, rinforza, costruisce, blocca, previene
         case presidiaLaFortezza = "presidia_la_fortezza"
     }
     /// Il valore che riporta la resa a quella dell'ufficiale del gioco.

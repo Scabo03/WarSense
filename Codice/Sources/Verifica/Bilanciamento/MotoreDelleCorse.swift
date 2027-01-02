@@ -203,6 +203,7 @@ struct ModalitaASciami: ModalitaDelleCorse {
         var profilo = profilo
         if contrattacco, let guardie = profilo.campagna.guardieInDifesa { profilo.campagna.guardie = guardie }
         if contrattacco, let condotta = profilo.campagna.condottaInDifesa { profilo.campagna.condotta = condotta }
+        if fronte.identificatore == FronteDellaPatria.identificatore, let condotta = profilo.campagna.condottaInPatria { profilo.campagna.condotta = condotta }
         // Le giornate che restano all'anno, più una: il tetto oltre il quale la campagna si dichiara ferma.
         let partita = try CampagnaASciami.Partita(campagnaASciami, scenario: scenario, profilo: profilo, sorte: sorte,
                                                   anno: stato.anno,
@@ -599,6 +600,19 @@ struct MotoreDelleCorse: Sendable {
                 case .mai: break
                 case .tutto:
                     for unita in armate { chiama(unita, su: contrattacco.territorio) }
+                case .quantoBasta:
+                    // Ciò che se ne sa: il centro dell'intervallo che le notizie danno della riserva (01 §5.9.1.7.1).
+                    guard let saputo = stato.notizie.first(where: { $0.fronte == Notizia.riserva })?.misura else {
+                        for unita in armate { chiama(unita, su: contrattacco.territorio) }
+                        break
+                    }
+                    let servono = (saputo.minimo + saputo.massimo) * 5 / 8
+                    var mandati = 0
+                    for unita in armate.sorted(by: { (stato.forze.misuraInArmi(di: $1), $0) < (stato.forze.misuraInArmi(di: $0), $1) })
+                    where mandati < servono {
+                        mandati += stato.forze.misuraInArmi(di: unita)
+                        chiama(unita, su: contrattacco.territorio)
+                    }
                 case .riserva:
                     for unita in armate where stato.forze.formazione(unita)?.inPatria == true {
                         chiama(unita, su: contrattacco.territorio)

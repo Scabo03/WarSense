@@ -551,14 +551,16 @@ public struct MotoreRegno: Sendable {
             let compiuta = compiLaPartita(prima: stato, dopo: nuovo)
             let lontano = siSaDelLontano(&nuovo)
             eventi.append(contentsOf: apriLInverno(&nuovo, rendita: rendita(di: nuovo),
-                                                   fatti: cambio.fatti + compiuta.fatti + confine.fatti + lontano.fatti))
+                                                   fatti: cambio.fatti + compiuta.fatti + confine.fatti + lontano.fatti,
+                                                   accorpando: nuovo.riunisceIPochi))
             // Chi confina si dice dopo l'annuncio dell'inverno, che ha in testa la vittoria, e prima delle notizie.
             eventi.append(contentsOf: confine.eventi + lontano.eventi + compiuta.eventi)
             // L'INVERNO VALE ANCHE PER L'AVVERSARIO (01 §14.7): l'entrata — con la quota della
             // difficoltà — e il mantenimento, con le regole del giocatore. Poi arrivano le notizie
             // della prima schermata: il fondo che arriva a chiunque (01 §5.9.1.7).
             if var avversario = nuovo.regnoAvversario, !avversario.eVinto {
-                _ = apriLInverno(&avversario.regno, quota: quotaAvversaria(nuovo), rendita: renditaAvversaria(nuovo))
+                _ = apriLInverno(&avversario.regno, quota: quotaAvversaria(nuovo), rendita: renditaAvversaria(nuovo),
+                                 accorpando: nuovo.riunisceIPochi)
                 avversario.regno.registro = []
                 avversario.regno.prossimoNumeroVoce = 0
                 // Ciò che il mantenimento ha sciolto non presidia più nulla.
@@ -660,7 +662,7 @@ public struct MotoreRegno: Sendable {
     /// schermata. Se il denaro non basta lo dichiara e scioglie per primo ciò che è stato reclutato
     /// per ultimo, finché la quota non rientra in ciò che c'è.
     private func apriLInverno(_ stato: inout StatoRegno, quota: Scalato = .uno, rendita: Riserve? = nil,
-                              fatti: [FattoDiPatria] = []) -> [EventoRegno] {
+                              fatti: [FattoDiPatria] = [], accorpando: Bool = false) -> [EventoRegno] {
         let entrata = entrata(rendita: rendita ?? Riserve(valori.renditaAnnua), esiti: stato.esitiDellAnno, quota: quota)
         stato.riserve = stato.riserve + entrata
         stato.entrataDellAnno = entrata
@@ -670,7 +672,10 @@ public struct MotoreRegno: Sendable {
         // mantenimento, perché è con la loro rendita che lo si paga.
         for fatto in fatti { annota(fatto, in: &stato) }
 
-        let mantenute = stato.forze.conGliArriviGiunti()
+        var riunite = (forze: stato.forze.conGliArriviGiunti(), accorpati: [RientroNelleForze]())
+        if accorpando, let assetti = valori.assetti { riunite = riunite.forze.accorpandoIPochi(assetti: assetti) }
+        for accorpato in riunite.accorpati { annota(.unitaAccorpata(accorpato), in: &stato) }
+        let mantenute = riunite.forze
             .mantenute(con: stato.riserve[.denaro], valori: valori.mantenimento(con: stato.acquisizioni))
         stato.forze = mantenute.forze
         var prelievo = Riserve()
@@ -680,8 +685,8 @@ public struct MotoreRegno: Sendable {
         stato.sciolti = mantenute.sciolti
         if !prelievo.sonoVuote { annota(.mantenimentoPrelevato(quota: prelievo), in: &stato) }
         for sciolto in mantenute.sciolti { annota(.elementoSciolto(sciolto), in: &stato) }
-        return [.invernoCominciato(anno: stato.anno, entrata: entrata, mantenimento: prelievo,
-                                   sciolti: mantenute.sciolti)]
+        return [.invernoCominciato(anno: stato.anno, entrata: entrata, mantenimento: prelievo, sciolti: mantenute.sciolti)]
+            + (riunite.accorpati.isEmpty ? [] : [.unitaAccorpate(riunite.accorpati)])
     }
 
     /// LA PRIMAVERA (01 §5.9.1.1: dopo la quarta schermata comincia la primavera, senza alcun
@@ -849,7 +854,14 @@ public struct MotoreRegno: Sendable {
                 avversario.regno.forze = dopo.forze
                 // Chi ha preso la patria torna riserva anche lui: non è un territorio, e non si presidia (RDA-261).
                 if esito.decide(per: .avversario), esito.fronte != FronteDellaPatria.identificatore {
-                    for nome in dopo.rientrate {
+                    // Dalla quarta edizione (incarico 44; RDA-273) vi resta la formazione minore, la stessa che in campagna
+                    // teneva il campo; il resto torna riserva, e chi non difende un territorio se lo ritrova davanti.
+                    var restano = dopo.rientrate
+                    if stato.riunisceIPochi, restano.count > 1 {
+                        let forze = avversario.regno.forze
+                        restano = [restano.min { (forze.misuraInArmi(di: $0), $0) < (forze.misuraInArmi(di: $1), $1) }!]
+                    }
+                    for nome in restano {
                         avversario.presidi[nome] = esito.fronte
                         avversario.regno.forze = avversario.regno.forze.destinando(nome, alFronte: true)
                     }
@@ -1028,7 +1040,12 @@ public struct MotoreRegno: Sendable {
     /// dottrina gli fa attaccare: il primo che non ha una fortezza, o il primo se ce l'hanno tutti. Nulla se non ce n'è.
     public func bersaglioDelGoverno(_ stato: StatoRegno) -> IdentificatoreDati? {
         let suoi = Set(valori.frontiDelRegno(dopo: stato.regniVinti ?? 0).map(\.identificatore))
-        if let perduto = stato.territoriPresi?.last(where: suoi.contains) { return perduto }
+        let perduti = (stato.territoriPresi ?? []).filter(suoi.contains)
+        // LA STRADA DELLA CAPITALE (incarico 44; RDA-273): dalla quarta edizione il governo riprende per primo l'interno, da cui
+        // si arriva alla sua capitale. Chi lo lascia andare deve ricominciare da lì; prima ne riprendeva l'ultimo perduto,
+        // e non difenderlo costava meno che difenderlo.
+        if stato.riunisceIPochi, let interno = perduti.last(where: { valori.fronte($0)?.genere == .interno }) { return interno }
+        if let perduto = perduti.last { return perduto }
         // LA PATRIA (incarico 43; RDA-261): il primo regno vi marcia se non ha perduto nulla, dall'anno dei valori; gli altri se
         // la loro dottrina la nomina. Non si fortifica, sicché chi ha fortificato tutto il resto se lo trova in casa.
         let vaInPatria = stato.haIlRegnoLontano && fronti[FronteDellaPatria.identificatore] != nil

@@ -261,10 +261,24 @@ extension MotoreCampagna {
     /// Vero se l'esercito che attacca è sul fronte da troppo senza combattere.
     private func nonOsa(_ stato: StatoCampagna) -> Bool {
         guard stato.sestaEdizione, stato.attaccante == .avversario, let quante = valoriCampagna.stratega?.giornateSenzaBattaglia,
-              impedimentoDelRichiamo(stato, di: .avversario) == nil,
               (stato.occupazioni ?? []).allSatisfy({ $0.occupante != .avversario }) else { return false }
+        let impedito = impedimentoDelRichiamo(stato, di: .avversario) != nil
         let ultima = stato.registro.last(where: { if case .battagliaConclusa = $0.fatto { return true } else { return false } })?.giorno ?? 0
-        return stato.giorno - ultima >= quante
+        if stato.giorno - ultima >= quante, !impedito { return true }
+        // E CHI STA FERMO (incarico 44; RDA-271; chiude S41a): dall'ottava edizione basta che nessuno dei suoi gruppi armati
+        // abbia fatto un passo, e nessuna battaglia si sia combattuta, per le poche giornate dei valori. Chi difende e non
+        // viene assalito non chiude più venti giornate in cui non succede nulla. Finché qualcuno è in marcia o è atteso
+        // dalla patria l'esercito non è fermo; chi non si è ancora mosso dal campo ha le giornate di prima. Un esercito che
+        // non si potrebbe richiamare — chiuso nel proprio campo, coi nemici nella stessa casella dopo una battaglia —
+        // restava lì fino all'inverno: passate più giornate il suo governo lo perde comunque.
+        guard stato.ottavaEdizione, let fermo = impedito ? valoriCampagna.stratega?.giornateChiusoNelCampo
+                                                         : valoriCampagna.stratega?.giornateFermo,
+              !(stato.arriviInAttesa ?? []).contains(where: { $0.diChi == .avversario && $0.categoria.eArmata }) else { return false }
+        let armati = stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }
+        // Una battaglia azzera l'ultimo passo di chi l'ha combattuta: conta lei.
+        let passo = armati.compactMap { $0.ultimoPasso?.giorno }.max() ?? 0
+        guard !armati.contains(where: \.inMarcia), max(passo, ultima) > 0 else { return false }
+        return stato.giorno - max(passo, ultima) >= fermo
     }
 
     // MARK: - Le strade in giornate

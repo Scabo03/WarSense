@@ -282,6 +282,10 @@ public struct SondaInvariantiRegno: Sendable {
             switch (attaccante, esito.decide(per: attaccante)) {
             // La patria non si presidia (incarico 43; RDA-261): chi l'ha presa torna riserva.
             case (.avversario, true) where esito.fronte == FronteDellaPatria.identificatore: alPostoGiusto = presidioOra == 0
+            // Dalla quarta edizione (incarico 44; RDA-273) vi resta la sola formazione minore: il resto torna riserva.
+            case (.avversario, true) where (dopo.edizione ?? 1) >= 4:
+                let tornate = ((esito.riservaAvversaria ?? .vuote).formazioni + tornati.formazioni).map(\.atomiTotali).filter { $0 > 0 }
+                alPostoGiusto = presidioOra == nonPartiti + (tornate.min() ?? 0)
             case (.avversario, true): alPostoGiusto = presidioOra == nonPartiti + riservaTornata + Self.atomi(tornati)
             case (.avversario, false): alPostoGiusto = presidioOra == nonPartiti
             case (.giocatore, true): alPostoGiusto = presidioOra == 0 && ora.unita(sul: esito.fronte).isEmpty
@@ -738,10 +742,16 @@ public struct SondaInvariantiRegno: Sendable {
             let scioltiAtomi = dopo.sciolti.reduce(0) { $0 + $1.reparto.atomi }
             if Self.atomi(dopo.forze) != Self.atomi(prima.forze) - scioltiAtomi { v.append(.scioltoSenzaNecessita) }
             let disponibile = prima.riserve[.denaro] + entrata[.denaro]
-            if !dopo.sciolti.isEmpty, Self.quota(prima.forze, mantenimento) <= disponibile {
+            // I gruppi che non formano uno sciame confluiscono in un altro prima del mantenimento (incarico 44; RDA-272):
+            // stessi uomini, in meno gruppi, e nessuno di più.
+            var attese = prima.forze
+            if (dopo.edizione ?? 1) >= 4, let assetti = valori?.assetti {
+                attese = prima.forze.conGliArriviGiunti().accorpandoIPochi(assetti: assetti).forze
+            }
+            if !dopo.sciolti.isEmpty, Self.quota(attese, mantenimento) <= disponibile {
                 v.append(.scioltoSenzaNecessita)
             }
-            if dopo.sciolti.isEmpty, dopo.forze.formazioni.map(\.composizione) != prima.forze.formazioni.map(\.composizione) {
+            if dopo.sciolti.isEmpty, dopo.forze.formazioni.map(\.composizione) != attese.formazioni.map(\.composizione) {
                 v.append(.forzeCambiateFuoriTempo)
             }
             if let piuAnziano = dopo.sciolti.map({ $0.reparto.leva ?? 0 }).min() {
