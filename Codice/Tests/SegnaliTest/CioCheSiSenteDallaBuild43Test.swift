@@ -53,7 +53,7 @@ final class CioCheSiSenteDallaBuild43Test: XCTestCase {
 
     func test_l_avversario_marcia_sulla_patria() throws {
         XCTAssertEqual(detto(.fronteApertoDallAvversario(territorio: "patria", giornateDiViaggio: 5, diChiSiChiama: 1)),
-                       "L'avversario marcia sulla tua patria: vi arriva fra 5 giornate. Il fronte della patria è aperto: chi chiami a difenderla è già a casa, e arriva al quartier generale fra 1 giornata. Se cade, perdi il territorio che hai preso per ultimo.")
+                       "L'avversario marcia sulla tua patria: vi arriva fra 5 giornate. Il fronte della patria è aperto: chi chiami a difenderla è già a casa, e arriva al quartier generale fra 1 giornata. Se cade, perdi il territorio che hai preso per ultimo, se ne hai.")
         XCTAssertEqual(registro(.fronteApertoDallAvversario(territorio: "patria")), "Anno 9, inverno: l'avversario marcia sulla patria")
         func sorte(_ modo: ConclusioneCampagna.Modo, _ vince: Parte?) throws -> String {
             let esito = EsitoCampagna(fronte: "patria", anno: 3, modo: modo, vincitore: vince, giornate: 20, battaglieVinte: 1, battagliePerse: 1, superstiti: .vuote)

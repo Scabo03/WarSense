@@ -1199,7 +1199,7 @@
   </dict>
   <key>regno.patria_attaccata</key>
   <dict>
-    <key>NSStringLocalizedFormatKey</key><string>L'avversario marcia sulla tua patria: vi arriva fra %1$#@giornate@. Il fronte della patria è aperto: chi chiami a difenderla è già a casa, e arriva al quartier generale fra %2$#@nostre@. Se cade, perdi il territorio che hai preso per ultimo.</string>
+    <key>NSStringLocalizedFormatKey</key><string>L'avversario marcia sulla tua patria: vi arriva fra %1$#@giornate@. Il fronte della patria è aperto: chi chiami a difenderla è già a casa, e arriva al quartier generale fra %2$#@nostre@. Se cade, perdi il territorio che hai preso per ultimo, se ne hai.</string>
     <key>giornate</key>
     <dict>
       <key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>

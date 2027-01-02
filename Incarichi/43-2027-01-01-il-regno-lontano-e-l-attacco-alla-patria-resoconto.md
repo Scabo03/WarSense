@@ -20,6 +20,8 @@ Con VoiceOver, da `scripts/tester.py`; diari, sintesi e schermate in `tester/`. 
 - **Carico durante le partite A e B.** L'incarico vieta corse pesanti e simulatori in più mentre il tester gioca. Due volte non è stato rispettato: alle 19:08 una compilazione a priorità bassa con 53 prove, a partite cominciate da poco; alle 20:35, con B in corso, la copia strumentata dell'app, fermata entro un minuto circa, prima che accendesse il simulatore. Era partita anche fuori da `scripts/corse.py`. I tempi della voce di quei minuti valgono con questa riserva.
 - **RDA-265, prima via.** Zittire l'interrotto con un testo vuoto: misurata, non funziona, scartata (`annunci/via-scartata-silenzio/`).
 - **Il volume dei simulatori.** La prima versione credeva allo zero che si legge all'accensione, e la prima ripetizione muta è rimasta a 60 fino a prima del diario.
+- **Il primo collaudo completo è rosso**: 213 prove sul simulatore su 215. Non intermittenze: due prove descrivevano il gioco di prima, le notizie sulla pianura lunga col presidio vecchio e una terza primavera senza l'attacco alla patria. Aggiornate a ciò che si sente ora, e la seconda adesso pretende l'annuncio parola per parola. Leggendolo è uscito un difetto vero: a chi non ha territori si diceva che ne avrebbe perso uno.
+- **La prima linea di base rifiuta tre traguardi**, la seconda uno: RDA-264. Tre corse da un quarto d'ora invece di una.
 - **Turni con altre due sessioni** sulla stessa macchina, concordati per messaggio su invito del titolare: il blocco pesante ha aspettato le loro finestre. Una compilazione altrui di 17 secondi è caduta su due rilevazioni, tolte dai tempi.
 
 ## Simulatori muti con VoiceOver acceso: la ricetta, per passarla ad altri progetti

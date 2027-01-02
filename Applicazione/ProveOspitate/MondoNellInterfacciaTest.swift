@@ -608,7 +608,7 @@ final class MondoNellInterfacciaTest: XCTestCase {
         await schermata.eseguiPerProva(.attendiInverno)
         for _ in 0..<4 { await schermata.eseguiPerProva(.prosegui) }
         try await attendi("la primavera") { detti().contains { $0.hasPrefix("L'avversario marcia sulla tua patria: vi arriva fra 5 giornate.") } }
-        XCTAssertTrue(detti().contains { $0.hasSuffix("chi chiami a difenderla è già a casa, e arriva al quartier generale fra 1 giornata. Se cade, perdi il territorio che hai preso per ultimo.") })
+        XCTAssertTrue(detti().contains { $0.hasSuffix("chi chiami a difenderla è già a casa, e arriva al quartier generale fra 1 giornata. Se cade, perdi il territorio che hai preso per ultimo, se ne hai.") })
         let campagne = try await FlussoDelMondo.campagne(da: schermata)
         let riga = try XCTUnwrap(lettura(campagne).first { $0.hasPrefix("Aperto il fronte della patria: ") }, "\(lettura(campagne))")
         XCTAssertTrue(riga.contains("Lo ha aperto l'avversario: difendi la patria. Nessuna tua formazione è sul fronte."), riga)

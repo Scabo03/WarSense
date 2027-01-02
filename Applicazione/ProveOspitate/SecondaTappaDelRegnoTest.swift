@@ -97,7 +97,8 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
     }
 
     /// Dall'inizio dell'inverno alla primavera: le tre schermate che restano e il congedo.
-    private func finoAllaPrimavera(_ schermata: SchermataPatria, anno: Int, dallaStazione: Int = 1) async throws {
+    /// `attaccata`: in quella primavera un governo avversario marcia sulla patria, il fronte è già aperto e la data dice il giorno.
+    private func finoAllaPrimavera(_ schermata: SchermataPatria, anno: Int, dallaStazione: Int = 1, attaccata: Bool = false) async throws {
         if dallaStazione < 4 {
             for stazione in (dallaStazione + 1)...4 {
                 try premi("Prosegui alla schermata \(stazione) di 4", in: schermata)
@@ -107,7 +108,8 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
             }
         }
         try premi("Prosegui alla primavera", in: schermata)
-        try await attendi("comincia la primavera") { self.lettura(schermata).contains("Anno \(anno + 1), primavera") }
+        let data = "Anno \(anno + 1), primavera" + (attaccata ? ", giorno 1 di 90" : "")
+        try await attendi("comincia la primavera") { self.lettura(schermata).contains(data) }
     }
 
     /// Gli annunci pronunciati, senza quelli delle notizie sull'avversario (incarico 33). Le notizie arrivano a ogni
@@ -417,9 +419,13 @@ final class SecondaTappaDelRegnoTest: XCTestCase {
         try premi("Annulla l'ultima spesa", in: schermata)
         try await attendi("il mantenimento è annullato") { self.riga("Lupo", in: schermata) == daMantenere }
         ambiente.segnali.azzeraAnnunciPronunciati()
-        try await finoAllaPrimavera(schermata, anno: 2)
-        XCTAssertTrue(annunciSenzaLeNotizie(ambiente).last?.hasSuffix("Lupo ha 8 atomi di fanteria pesante senza più addestramento mirato, per mancato mantenimento.") ?? false,
+        // È la terza primavera di chi non ha preso nulla: il primo regno marcia sulla patria (incarico 43; RDA-261).
+        try await finoAllaPrimavera(schermata, anno: 2, attaccata: true)
+        let allaTerza = annunciSenzaLeNotizie(ambiente)
+        XCTAssertTrue(allaTerza.dropLast().last?.hasSuffix("Lupo ha 8 atomi di fanteria pesante senza più addestramento mirato, per mancato mantenimento.") ?? false,
                       "\(ambiente.segnali.annunciPronunciati.map(\.testo))")
+        XCTAssertEqual(allaTerza.last, "L'avversario marcia sulla tua patria: vi arriva fra 5 giornate. Il fronte della patria è aperto: chi chiami "
+                       + "a difenderla è già a casa, e arriva al quartier generale fra 1 giornata. Se cade, perdi il territorio che hai preso per ultimo, se ne hai.")
         XCTAssertEqual(riga("Lupo", in: schermata),
                        "Lupo, gruppo armato: 18 atomi di fanteria leggera, 8 atomi di fanteria pesante. Parte col prossimo fronte")
     }

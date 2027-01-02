@@ -164,7 +164,7 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
         XCTAssertEqual(viste[2], righe([
             "Sul fronte del guado, per notizie incerte: l'avversario ha fra 24 e 36 atomi in armi" + coda,
             "Sul fronte dell'istmo, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi" + coda,
-            "Sul fronte della pianura lunga, per notizie incerte: l'avversario ha fra 24 e 36 atomi in armi" + coda,
+            "Sul fronte della pianura lunga, per notizie incerte: l'avversario ha fra 12 e 24 atomi in armi" + coda,
             "Sul fronte della selva, per notizie incerte: l'avversario ha fra 24 e 36 atomi in armi" + coda,
             "Sul fronte della capitale, per notizie incerte: l'avversario ha fra 36 e 48 atomi in armi" + coda,
             "In riserva, per notizie incerte: l'avversario tiene fra 48 e 60 atomi in armi" + accorre,
@@ -177,7 +177,7 @@ final class InvernoDegliAvversariInterfacciaTest: XCTestCase {
         let diPrimavera = [
             "Sul fronte del guado, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
             "Sul fronte dell'istmo, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
-            "Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
+            "Sul fronte della pianura lunga, per notizie attendibili: l'avversario ha fra 16 e 24 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
             "Sul fronte della selva, per notizie attendibili: l'avversario ha fra 24 e 32 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
             "Sul fronte della capitale, per notizie attendibili: l'avversario ha fra 32 e 40 atomi in armi" + coda + "; le formazioni armate sono fra 1 e 3",
             "In riserva, per notizie attendibili: l'avversario tiene fra 48 e 56 atomi in armi" + accorre + "; le formazioni armate sono fra 1 e 3",

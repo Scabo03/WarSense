@@ -2,7 +2,7 @@
 
 Che cosa cambia per chi gioca.
 
-**L'avversario può venire a cercarti in casa.** Lo si sente in primavera, e si chiamano le formazioni a difendere la patria. La patria non si perde mai e la sua rendita resta; ma se cade si perde il territorio preso per ultimo.
+**L'avversario può venire a cercarti in casa.** Lo si sente in primavera, e si chiamano le formazioni a difendere la patria. La patria non si perde mai e la sua rendita resta; ma se cade si perde il territorio preso per ultimo, se ce n'è uno.
 
 **Dopo Moldar c'è un terzo regno, lontano.** Si chiama Vereth, ed è forte dove chi gioca è più debole. Se ne sente prima il nome, poi le voci, poi la certezza.
 
