@@ -1,4 +1,36 @@
-# Incarico 43 — resoconto (in scrittura: mancano linea di base, collaudo, sessioni complete, build)
+# Incarico 43 — Il regno lontano e l'attacco alla patria — resoconto
+
+Ramo `incarico-43`, da `7147eff`. Prodotti in `Incarichi/43-2027-01-01-prodotti/`.
+
+## Lo stato di partenza
+
+Come l'incarico lo dichiara: principale a `7147eff`, locale uguale al remoto, build 42 valida su App Store Connect, registro concorde (`scripts/controlla-build.py`). Integrazione continua su `7147eff`: corsa 53168479865 fallita senza eseguire un passo, «The job was not acquired by Runner of type hosted even after multiple attempts»; sullo stesso codice, `6078f4b`, la 53165512147 è verde.
+
+## Le modifiche
+
+| commit | che cosa |
+|---|---|
+| `ad6d33d` | dati grezzi a colonne letti a flusso, cancelli sul peso e sulla rilettura: `scripts/bilanciamento.py` |
+| `5b4637f` | RDA-260, l'istruzione eseguita esce dalla coda: `Codice/Sources/Segnali/CodaAnnunci.swift` |
+| `5fd78cd`, `fcdc408`, `44df96d` | RDA-261, 262, 263: regno lontano, attacco alla patria, partita compiuta, valori 0.26.0, partite salvate della build 42 |
+| `a2c91a8` | partite già avanti, tester, prove sullo schermo |
+| `658d11b` | la frase che mancava nella fase antica; il tester segnala `‼️` |
+| `b70030a`, `648f092`, `b58297a` | RDA-265, la fine stimata di chi esce sopra un altro annuncio |
+| `2f99d9f`, `beed478` | simulatori muti; i miglioramenti perduti detti per totali |
+| `c0f8a4e`, `281ec6a` | diciassette guasti di proposito, tutti rifiutati: `cancelli-visti-fallire/` |
+| `59c089c` | RDA-264, la taratura |
+| `0cd6554`, `1f121eb` | linea di base definitiva; piano d'insieme 1.8, §11 |
+| `@@ULTIMO@@` | «se ne hai» nell'annuncio della patria; due prove sullo schermo aggiornate |
+
+**Versioni.** Valori 0.26.0, con la 0.25.0 compatibile: cambiano regole che incidono su una partita in corso. Schemi 2, 9 e 5 e testi 0.1.1 fermi; terza edizione delle regole del regno (RDA-263). Provato su due salvataggi scritti dal codice della build 42.
+
+## I dati grezzi
+
+Il file passa da 76,4 a 27,7 MB (`ls`), 35,5 con la linea di base nuova, che ha un terzo di corse in più. Rifare metriche, rapporto e traguardi chiedeva 8,2 GB (`/usr/bin/time -l`) e ne chiede 1,45 (`bilanciamento.py rileggi`); le metriche rifatte sono identiche (`cmp`). I due cancelli si sono visti fallire: `cancelli-visti-fallire/dati-grezzi.txt`.
+
+## La misura
+
+Linea di base al commit `d4d2be2`: 67 000 corse, nessuna violazione, 51 traguardi su 57, nessun rifiuto, i sette difetti noti ritrovati. Il confronto con la build 42 è in `bilanciamento/confronto-con-la-build-42.md` e, nelle grandezze che contano, in §11. Le sconfitte del metodico, da guardare per prime, sono 23,9 (limite 25).
 
 ## Che cosa si è sentito nelle quattro partite
 
@@ -23,6 +55,11 @@ Con VoiceOver, da `scripts/tester.py`; diari, sintesi e schermate in `tester/`. 
 - **Il primo collaudo completo è rosso**: 213 prove sul simulatore su 215. Non intermittenze: due prove descrivevano il gioco di prima, le notizie sulla pianura lunga col presidio vecchio e una terza primavera senza l'attacco alla patria. Aggiornate a ciò che si sente ora, e la seconda adesso pretende l'annuncio parola per parola. Leggendolo è uscito un difetto vero: a chi non ha territori si diceva che ne avrebbe perso uno.
 - **La prima linea di base rifiuta tre traguardi**, la seconda uno: RDA-264. Tre corse da un quarto d'ora invece di una.
 - **Turni con altre due sessioni** sulla stessa macchina, concordati per messaggio su invito del titolare: il blocco pesante ha aspettato le loro finestre. Una compilazione altrui di 17 secondi è caduta su due rilevazioni, tolte dai tempi.
+
+## Decisioni prese da solo che non sono nel registro
+
+- **La build 43 esce prima dei guasti delle macchine.** La condizione posta c'è, le macchine si usano, ma i guasti toccano regole di campagna, battaglia, salvataggi e testi: sono una parte a sé.
+- **Una quarta prova a volume 60 non si è fatta**, per non far suonare il Mac dieci minuti: dichiarato nella ricetta qui sotto.
 
 ## Simulatori muti con VoiceOver acceso: la ricetta, per passarla ad altri progetti
 
@@ -71,3 +108,34 @@ Il titolare aveva chiesto di abbandonare lo zero se pochi punti di volume avesse
 **Che cosa non è verificato.** Il suono che esce dagli altoparlanti non è stato misurato: si è riletto il volume dell'apparecchio. Manca una coppia di partite uguali entrambe a volume 60, perché avrebbe fatto rumore per dieci minuti. Chi confronta prove nuove con prove vecchie guarda le azioni, l'insieme delle frasi e quelle che non devono mancare, non l'uguaglianza delle righe.
 
 **In un altro progetto, prima di adottarlo**, si ripete una prova breve già fatta e si controlla che raccolga le stesse frasi: la verifica di qui vale per il modo in cui WarSense ascolta VoiceOver, con l'interfaccia per le prove di XCTest.
+
+## Collaudo, sessioni complete, build
+
+@@BUILD@@
+
+Macchina: macOS 27.0.1 (26A434), Xcode 27.3 (27C47), Swift 6.4.4; simulatori iOS 27.2.
+
+## Fatto senza che fosse chiesto
+
+- RDA-265 e la copia strumentata che l'ha spiegata (`annunci/`).
+- La frase mancante della fase antica; i miglioramenti perduti detti una volta sola; nel tester, chi tira comanda prima degli altri, e il segno di una frase mancante si segnala da sé.
+- Tre bivi del bilanciamento con più semi (RDA-264).
+- Chiesti dal titolare durante l'incarico: i simulatori muti, e i turni con le altre sessioni.
+
+## Chiesto e non fatto
+
+- **I guasti delle macchine**, e con loro il cantiere 9 o il 7: da lì riprende §11.
+- **La partita C non prova il tiro**: le macchine e i tiratori erano in campo e il tester non li comandava. Il tiro in battaglia si sente nella B.
+- **Non verificato:** il suono che esce dal Mac coi simulatori a zero; quanto un giocatore vero cada nella debolezza S41d.
+
+## Tempi
+
+| | |
+|---|---|
+| Partite del tester (`tempi.txt`) | A 5 263 s, B 5 740 s, C 2 895 s, D 637 s |
+| Ripetizioni per il volume | quattro volte la D, circa 640 s l'una; l'inizio della C |
+| Linee di base (`corse.secondi`) | 836, 996 e 1 041 s |
+| Collaudo completo | @@COLLAUDO@@ |
+| Sessioni complete | @@SESSIONI@@ |
+| Archivio e caricamento | @@CARICAMENTO@@ |
+| Attesa delle altre sessioni | dalle 22:25 alle 23:47 del 1° gennaio, con lavoro leggero |
