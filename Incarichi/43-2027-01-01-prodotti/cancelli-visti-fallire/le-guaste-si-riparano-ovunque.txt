@@ -1,0 +1,10 @@
+mutazione in Codice/Sources/Motore/MotoreCampagna.swift:
+  tolto: guard macchine != .guaste || siRiparaQui(gruppo, stato: stato) else { return .nonValido(.siRiparaACasa) }
+  messo: (nulla)
+prove: swift test --filter 'GuastiDelleMacchineTest'
+uscita: 1
+
+Tests/MotoreTest/GuastiDelleMacchineTest.swift:109: error: -[MotoreTest.GuastiDelleMacchineTest test_01_5_7_1_la_manutenzione] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.siRiparaACasa)")
+Tests/MotoreTest/GuastiDelleMacchineTest.swift:117: error: -[MotoreTest.GuastiDelleMacchineTest test_01_5_7_1_la_manutenzione] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(Motore.MotivoNonValidoCampagna.siRiparaACasa)") - a 2
+
+Executed 6 tests, with 2 failures (0 unexpected) in 0.268 (0.269) seconds

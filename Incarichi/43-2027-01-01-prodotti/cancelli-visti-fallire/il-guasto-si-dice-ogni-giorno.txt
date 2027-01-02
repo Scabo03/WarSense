@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/Macchine.swift:
+  tolto: let ora = statoDelleMacchine(di: gruppo, stato: stato), ora != prima else
+  messo: let ora = statoDelleMacchine(di: gruppo, stato: stato) else
+prove: swift test --filter 'GuastiDelleMacchineTest'
+uscita: 1
+
+Tests/MotoreTest/GuastiDelleMacchineTest.swift:49: error: -[MotoreTest.GuastiDelleMacchineTest test_01_5_7_1_la_marcia_logora_e_lo_si_dice_una_volta] : XCTAssertEqual failed: ("3") is not equal to ("7") - ogni peggioramento si dice una volta: [Motore.StatoDelleMacchine.efficienti, Motore.StatoDelleMacchine.efficienti, Motore.StatoDelleMacchine.efficienti, Motore.StatoDelleMacchine.efficienti, Motore.StatoDelleMacchine.efficienti, Motore.StatoDelleMacchine.logore, Motore.StatoDelleMacchine.guaste]
+
+Executed 6 tests, with 1 failure (0 unexpected) in 0.276 (0.277) seconds

@@ -1,0 +1,10 @@
+mutazione in Codice/Sources/Verifica/InvariantiCampagna.swift:
+  tolto: guard let macchine = gruppo.macchine else { continue }
+  messo: guard false, let macchine = gruppo.macchine else { continue }
+prove: swift test --filter 'InvariantiCampagnaTest'
+uscita: 1
+
+Tests/VerificaTest/InvariantiCampagnaTest.swift:554: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare] : XCTAssertFalse failed - il mutante «macchine_fuori_regola» non fa scattare nulla
+Tests/VerificaTest/InvariantiCampagnaTest.swift:558: error: -[VerificaTest.InvariantiCampagnaTest test_incarico_6_ogni_invariante_ha_almeno_un_mutante_che_lo_fa_scattare] : XCTAssertEqual failed: ("["macchine_fuori_regola"]") is not equal to ("[]") - invarianti sorvegliati senza alcun mutante che li faccia scattare
+
+Executed 41 tests, with 2 failures (0 unexpected) in 5.633 (5.636) seconds

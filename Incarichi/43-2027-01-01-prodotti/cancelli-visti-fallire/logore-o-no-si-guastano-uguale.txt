@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/Macchine.swift:
+  tolto: prima == .logore ? v.guastoDaLogora : v.guastoDaEfficiente
+  messo: v.guastoDaEfficiente
+prove: swift test --filter 'GuastiDelleMacchineTest'
+uscita: 1
+
+Tests/MotoreTest/GuastiDelleMacchineTest.swift:71: error: -[MotoreTest.GuastiDelleMacchineTest test_01_12_2_la_probabilita_dipende_dallo_stato] : XCTAssertEqualWithAccuracy failed: ("0.0095") is not equal to ("0.08") +/- ("0.015")
+
+Executed 6 tests, with 1 failure (0 unexpected) in 0.264 (0.265) seconds

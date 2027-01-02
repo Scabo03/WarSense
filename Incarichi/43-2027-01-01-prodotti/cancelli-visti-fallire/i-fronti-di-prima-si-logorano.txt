@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/Macchine.swift:
+  tolto: stato.settimaEdizione ? valoriCampagna.macchine : nil
+  messo: valoriCampagna.macchine
+prove: swift test --filter 'GuastiDelleMacchineTest|SalvataggiBuild43Test'
+uscita: 1
+
+Tests/MotoreTest/GuastiDelleMacchineTest.swift:133: error: -[MotoreTest.GuastiDelleMacchineTest test_00_15_i_fronti_di_prima_non_si_logorano_e_il_meteo_resta_quello] : XCTAssertNil failed: "efficienti"
+
+Executed 6 tests, with 1 failure (0 unexpected) in 0.270 (0.271) seconds

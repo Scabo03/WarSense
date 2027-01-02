@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/PonteCampagnaBattaglia.swift:
+  tolto: .filter { !fermi.contains($0.archetipo) }
+  messo: (nulla)
+prove: swift test --filter 'GuastiDelleMacchineTest'
+uscita: 1
+
+Tests/MotoreTest/GuastiDelleMacchineTest.swift:86: error: -[MotoreTest.GuastiDelleMacchineTest test_01_5_7_1_le_guaste_restano_fuori_e_tornano_al_gruppo] : XCTAssertEqual failed: ("["fanteria_leggera", "macchina_tiro"]") is not equal to ("["fanteria_leggera"]")
+
+Executed 6 tests, with 1 failure (0 unexpected) in 0.263 (0.264) seconds

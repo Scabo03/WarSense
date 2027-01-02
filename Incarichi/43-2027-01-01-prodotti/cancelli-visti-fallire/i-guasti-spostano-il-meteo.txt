@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/Macchine.swift:
+  tolto: GeneratoreDelCaso(seme: seme ^ 0x6775_6173_7469_0043)
+  messo: GeneratoreDelCaso(seme: seme)
+prove: swift test --filter 'GuastiDelleMacchineTest'
+uscita: 1
+
+Tests/MotoreTest/GuastiDelleMacchineTest.swift:128: error: -[MotoreTest.GuastiDelleMacchineTest test_00_15_i_fronti_di_prima_non_si_logorano_e_il_meteo_resta_quello] : XCTAssertNotEqual failed: ("Optional(43)") is equal to ("Optional(43)")
+
+Executed 6 tests, with 1 failure (0 unexpected) in 0.265 (0.266) seconds

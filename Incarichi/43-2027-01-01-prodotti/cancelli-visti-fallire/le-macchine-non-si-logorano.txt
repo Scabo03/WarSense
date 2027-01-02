@@ -1,0 +1,9 @@
+mutazione in Codice/Sources/Motore/Macchine.swift:
+  tolto: ora.logorio += v.logorioPerGiornoDiMarcia
+  messo: ora.logorio += 0
+prove: swift test --filter 'GuastiDelleMacchineTest'
+uscita: 1
+
+Tests/MotoreTest/GuastiDelleMacchineTest.swift:50: error: -[MotoreTest.GuastiDelleMacchineTest test_01_5_7_1_la_marcia_logora_e_lo_si_dice_una_volta] : XCTAssertFalse failed
+
+Executed 6 tests, with 1 failure (0 unexpected) in 0.302 (0.303) seconds
