@@ -1388,6 +1388,8 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     public var sestaEdizione: Bool { regole?.sestaEdizione == true }
     /// Vero se la campagna è nata con le regole della settima edizione, o successive (incarico 43).
     public var settimaEdizione: Bool { regole?.settimaEdizione == true }
+    /// Dell'ottava edizione (incarico 44).
+    public var ottavaEdizione: Bool { regole?.ottavaEdizione == true }
 
     /// Quanti gruppi ARMATI ha una parte sul fronte: senza, non può più combattere (RDA-164).
     public func gruppiArmati(di parte: Parte) -> Int {

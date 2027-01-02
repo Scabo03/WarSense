@@ -25,6 +25,7 @@ import Verifica
 //     lo squilibrio fra le mappe (incarico 32): i duelli fra le composizioni degli scenari e le loro
 //     varianti, nei due ordini d'azione e con gli eserciti scambiati; una riga JSON per duello e la tabella.
 
+//   swift run -c release StrumentoVerifica --battaglie <casi.jsonl> --uscita <esiti.jsonl>
 //   swift run -c release StrumentoVerifica --corse --profili <file> --piano <file> --uscita <cartella>
 //     il motore delle corse del bilanciamento (incarico 36): ogni profilo del piano per ogni seme, e ogni
 //     ramo di ogni bivio, per gli anni del piano; scrive i dati grezzi, una riga JSON per anno. Lo si lancia
@@ -55,6 +56,7 @@ var semeDellaTraccia: UInt64 = 0
 var mappaDellaTracciaASpecchio: String?
 var partitaAvanti: PartitaAvanti.Situazione?
 
+var casiDiBattaglia: URL?
 var argomenti = Array(CommandLine.arguments.dropFirst())
 while let argomento = argomenti.first {
     argomenti.removeFirst()
@@ -98,6 +100,10 @@ while let argomento = argomenti.first {
     case "--senza-avversari":
         // Il banco del regno com'era fino alla build 33: nessun regno avversario (incarico 33).
         senzaAvversari = true
+    case "--battaglie":
+        guard let valore = argomenti.first else { break }
+        argomenti.removeFirst()
+        casiDiBattaglia = URL(fileURLWithPath: valore)
     case "--corse":
         corse = true
     case "--profili":
@@ -156,6 +162,21 @@ if corse {
                                                         piano: fileDelPiano, uscita: cartellaUscita)
         print(riepilogo.testo)
         exit(riepilogo.errori.isEmpty ? 0 : 1)
+    } catch {
+        FileHandle.standardError.write(Data(("verifica.errore=\(error)\n").utf8))
+        exit(1)
+    }
+}
+
+if let casiDiBattaglia {
+    do {
+        guard let cartellaUscita else {
+            FileHandle.standardError.write(Data("verifica.battaglie_senza_uscita\n".utf8))
+            exit(2)
+        }
+        let quante = try BancoDelleBattaglie(cartellaValori: cartellaValori).esegui(casi: casiDiBattaglia, uscita: cartellaUscita)
+        print("battaglie=\(quante)")
+        exit(0)
     } catch {
         FileHandle.standardError.write(Data(("verifica.errore=\(error)\n").utf8))
         exit(1)

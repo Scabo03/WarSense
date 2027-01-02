@@ -33,10 +33,14 @@ public enum PonteCampagnaBattaglia {
         public let ufficialeAvversario: IdentificatoreDati?
         /// Il campo che ciascun terreno della mappa dà, per le campagne nate con la sesta edizione (RDA-252).
         public let daiTerreni: [TerrenoCasella: IdentificatoreDati]
+        /// La protezione di ciascun archetipo (incarico 44; RDA-267); chi non ne ha porta quella del modello.
+        public let protezioni: [IdentificatoreDati: TipoProtezione]
         public init(formato: IdentificatoreDati, caratteristica: IdentificatoreDati,
                     protezione: TipoProtezione, fase: Fase? = nil,
                     ufficialeAvversario: IdentificatoreDati? = nil,
-                    daiTerreni: [TerrenoCasella: IdentificatoreDati] = [:]) {
+                    daiTerreni: [TerrenoCasella: IdentificatoreDati] = [:],
+                    protezioni: [IdentificatoreDati: TipoProtezione] = [:]) {
+            self.protezioni = protezioni
             self.daiTerreni = daiTerreni
             self.formato = formato; self.caratteristica = caratteristica
             self.protezione = protezione; self.fase = fase
@@ -61,7 +65,7 @@ public enum PonteCampagnaBattaglia {
             return regole.totali(di: (stato.gruppi[id]?.composizione ?? []).filter { !fermi.contains($0.archetipo) }).flatMap { reparto in
                 regole.sciami(reparto).map { sciami in
                     ScenarioBattaglia.ElementoScenario(archetipo: reparto.archetipo,
-                                                       protezione: modello.protezione,
+                                                       protezione: (stato.ottavaEdizione ? modello.protezioni[reparto.archetipo] : nil) ?? modello.protezione,
                                                        atomi: Int64(sciami.taglia), esemplari: sciami.esemplari,
                                                        miglioramento: reparto.miglioramento, leva: reparto.leva)
                 }

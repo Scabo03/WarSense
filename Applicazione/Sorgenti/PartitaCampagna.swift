@@ -214,7 +214,8 @@ final class PartitaCampagna {
             formato: prova.formato, caratteristica: prova.caratteristica,
             protezione: prova.deckGiocatore.first?.protezione ?? .antiSaturazione,
             fase: prova.fase, ufficialeAvversario: prova.ufficialeAvversario,
-            daiTerreni: motore.valori.caratteristicheDaiTerreni)
+            daiTerreni: motore.valori.caratteristicheDaiTerreni,
+            protezioni: motore.valori.protezioniDegliArchetipi)
     }
 
     /// Apre la battaglia in sospeso: costruisce lo scenario dai due gruppi in contatto e ne apre

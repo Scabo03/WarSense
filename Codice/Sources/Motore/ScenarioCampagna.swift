@@ -49,7 +49,7 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// sapeva all'apertura della giornata, e chi si mette in agguato è nascosto dalla giornata dopo, finché
     /// rinnova l'ordine; e il meteo, con la sua previsione. La sesta (incarico 42): le postazioni rinforzate. La settima
     /// (incarico 43): le macchine si logorano e si guastano.
-    public static let edizioneCorrente = 7
+    public static let edizioneCorrente = 8
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
                 attaccante: Parte? = nil, scorte: Int? = nil, semeDelMeteo: UInt64? = nil,
@@ -93,6 +93,10 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
 
     /// Vero se la campagna è nata con le regole della SETTIMA edizione, o successive (incarico 43).
     public var settimaEdizione: Bool { (edizione ?? 1) >= 7 }
+
+    /// Vero se la campagna è nata con le regole della OTTAVA edizione, o successive (incarico 44): la protezione di
+    /// ciascun archetipo e il riparo di chi tende l'agguato.
+    public var ottavaEdizione: Bool { (edizione ?? 1) >= 8 }
 }
 
 /// La definizione dichiarativa di una campagna: da qui nasce lo stato iniziale.

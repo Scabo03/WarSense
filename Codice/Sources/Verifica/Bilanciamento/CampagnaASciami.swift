@@ -951,13 +951,19 @@ struct CampagnaASciami: Sendable {
 
     /// L'ufficiale con cui combatte il giocatore simulato: quello del gioco, con la resa del profilo.
     func ufficialeDelGiocatore(_ ufficiale: DefinizioneUfficiale, _ profilo: Profilo) -> DefinizioneUfficiale {
-        guard let quota = profilo.battaglia.resaAllePerdite,
-              var campi = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(ufficiale))) as? [String: Any]
+        guard let quota = profilo.battaglia.resaAllePerdite else { return ufficiale }
+        return Self.conLaResa(quota, ufficiale)
+    }
+
+    /// Lo stesso ufficiale, che dichiara la resa a quella quota di perdite (in millesimi; zero: mai).
+    static func conLaResa(_ quota: Int, _ ufficiale: DefinizioneUfficiale) -> DefinizioneUfficiale {
+        guard var campi = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(ufficiale))) as? [String: Any]
         else { return ufficiale }
         // La soglia del tattico è la tolleranza divisa per la propensione: con la propensione a uno la
-        // tolleranza è la soglia; con la propensione a zero la resa non avviene mai.
-        campi[Self.chiaveDellaPropensione] = quota == 0 ? 0 : 1
-        campi[Self.chiaveDellaTolleranza] = Double(quota) / 1000
+        // tolleranza è la soglia; con la propensione a zero la resa non avviene mai. L'avversario ha la propensione
+        // ridotta dal vantaggio nascosto: la sua soglia si legge dopo quella riduzione.
+        campi[chiaveDellaPropensione] = quota == 0 ? 0 : 1
+        campi[chiaveDellaTolleranza] = Double(quota) / 1000
         return (try? JSONDecoder().decode(DefinizioneUfficiale.self, from: JSONSerialization.data(withJSONObject: campi))) ?? ufficiale
     }
     static let chiaveDellaPropensione = "propensione_ritirata"

@@ -255,6 +255,18 @@ public struct MotoreBattaglia: Sendable {
         return Scalato(millesimi: perdite * 1000 / impiegate)
     }
 
+    /// Le forze che una parte ha in campo adesso, in punti vita: ciò che chi guarda il campo vede (01 §7.7).
+    public func forzeInCampo(di parte: Parte, stato: StatoBattaglia) -> Int64 {
+        stato.sciami.values.reduce(0) { $0 + ($1.parte == parte ? $1.serbatoio : 0) }
+    }
+
+    /// Le forze che una parte tiene ancora nel proprio mazzo, in punti vita.
+    public func forzeNelMazzo(di parte: Parte, stato: StatoBattaglia) -> Int64 {
+        (stato.deck[parte] ?? []).reduce(0) {
+            $0 + Int64($1.esemplari) * $1.atomi * archetipo($1.archetipo).puntiVitaPerAtomo
+        }
+    }
+
     /// Soglia effettiva della resa: la soglia minima si accorcia con le perdite (01 §10.2).
     public func sogliaResaEffettiva(per parte: Parte, stato: StatoBattaglia) -> Int {
         let f = formato(stato)

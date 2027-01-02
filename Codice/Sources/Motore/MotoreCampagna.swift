@@ -1798,6 +1798,12 @@ public struct MotoreCampagna: Sendable {
             let giorni = max(gruppo.turniMarciaForzata, stancoDelBlocco(gruppo, stato: stato) ? 1 : 0)
             return giorni > 0 ? giorni : nil
         }
+        // CHI TENDE L'AGGUATO COMBATTE COPERTO (01 §9.3.2; incarico 44; RDA-269): il luogo lo ha scelto lui. Chi sta
+        // fra le mura ha già di meglio.
+        func riparoInBattaglia(_ gruppo: Gruppo) -> Riparo? {
+            let suo = riparo(di: gruppo, stato: stato)
+            return stato.ottavaEdizione && gruppo.parte == imboscante && suo != .mura ? .agguato : suo
+        }
         stato.battaglieInSospeso.append(BattagliaInSospeso(
             identificatore: BattagliaInSospeso.identificatore(casella: casella, giorno: stato.giorno),
             casella: casella, gruppoGiocatore: g.id, gruppoAvversario: a.id,
@@ -1805,7 +1811,7 @@ public struct MotoreCampagna: Sendable {
             privazioneGiocatore: privazione(g), privazioneAvversario: privazione(a),
             // La stanchezza delle marce forzate (01 §5.7; incarico 41), fissata adesso come la privazione.
             stanchezzaGiocatore: stanchezza(g), stanchezzaAvversario: stanchezza(a),
-            riparoGiocatore: riparo(di: g, stato: stato), riparoAvversario: riparo(di: a, stato: stato)))
+            riparoGiocatore: riparoInBattaglia(g), riparoAvversario: riparoInBattaglia(a)))
     }
 
     /// IL RIPARO di un gruppo nella casella in cui sta (incarico 42; RDA-249): la postazione che vi ha rinforzato in una

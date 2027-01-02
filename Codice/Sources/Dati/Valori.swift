@@ -95,6 +95,9 @@ public struct DefinizioneArchetipo: Codable, Hashable, Sendable {
     public let offesaTiro: ProfiloOffesa?
     /// Vero se le mura di una fortezza non riparano dai suoi colpi (01 §7.5.1, §8 bis; incarico 42; RDA-258).
     public let batteLeMura: Bool?
+    /// La protezione del reparto (01 §3.3.2.1; incarico 44; RDA-267): è dell'archetipo, come il suo proiettile, e chi
+    /// recluta sa contro che cosa regge. Assente nei dati anteriori: vale quella dello scontro di prova.
+    public let protezione: TipoProtezione?
 
     enum CodingKeys: String, CodingKey {
         case identificatore
@@ -111,6 +114,7 @@ public struct DefinizioneArchetipo: Codable, Hashable, Sendable {
         case proiettile
         case offesaTiro = "offesa_tiro"
         case batteLeMura = "batte_le_mura"
+        case protezione
     }
 }
 
@@ -215,6 +219,12 @@ public struct ParametriCombattimento: Codable, Hashable, Sendable {
     /// uno fresco regge la soglia piena. Zero = coefficiente inattivo (soglia sempre piena).
     /// Formula unica nel Motore (`sogliaDisingaggioEffettiva`), coefficiente qui. PROVVISORIO.
     public let coefficienteLogoramentoSoglia: Scalato
+    /// La quota delle forze che si vedono in campo all'altro sotto cui chi ha passato la propria soglia di perdite si
+    /// arrende davvero (incarico 44; RDA-268). Assente: appena ne ha di meno.
+    public let quotaDiChiStaPerdendo: Scalato?
+    /// I turni per cui chi difende attende l'attacco, moltiplicati per ciò che manca alla propensione all'attacco
+    /// dell'ufficiale (incarico 44; RDA-270). Assente: nessuno attende, e ciascuno avanza per conto suo.
+    public let turniDiAttesa: Int?
     /// L'EFFETTO DELLA MANCANZA DI PROVVISTE IN BATTAGLIA (01 §5.7, §5.8; 03 §4.9.1; incarico 39): nullo nei
     /// valori che non lo dichiarano, e allora chi scende in battaglia senza provviste combatte come gli altri.
     public let privazione: ValoriPrivazione?
@@ -239,13 +249,16 @@ public struct ParametriCombattimento: Codable, Hashable, Sendable {
         case concorrentiMassimi = "concorrenti_massimi"
         case resaControSecondoBersaglio = "resa_contro_secondo_bersaglio"
         case coefficienteLogoramentoSoglia = "coefficiente_logoramento_soglia"
+        case quotaDiChiStaPerdendo = "quota_di_chi_sta_perdendo"
+        case turniDiAttesa = "turni_di_attesa"
     }
 }
 
 /// DIETRO CHE COSA COMBATTE CHI DIFENDE (01 §5.14.1, §5.14.3; incarico 42): la postazione che un gruppo ha rinforzato
 /// lavorandovi una giornata, oppure le mura di una piazzaforte.
+/// Dall'incarico 44 anche il luogo dell'agguato: chi vi aspettava lo ha scelto (01 §9.3.2; RDA-269).
 public enum Riparo: String, Hashable, Codable, Sendable, CaseIterable {
-    case campo, mura
+    case campo, mura, agguato
 }
 
 /// La parte dei danni che passa il riparo: fra zero escluso e uno escluso, e le mura riparano più del campo. Vale per la
@@ -254,9 +267,17 @@ public enum Riparo: String, Hashable, Codable, Sendable, CaseIterable {
 public struct ValoriRiparo: Codable, Hashable, Sendable {
     public let campo: Scalato
     public let mura: Scalato
-    public init(campo: Scalato, mura: Scalato) { self.campo = campo; self.mura = mura }
-    public func danniSubiti(_ riparo: Riparo) -> Scalato { riparo == .campo ? campo : mura }
-    var coerenti: Bool { mura > .zero && mura < campo && campo < .uno }
+    /// Assente nei dati anteriori all'incarico 44: vale quello del campo.
+    public let agguato: Scalato?
+    public init(campo: Scalato, mura: Scalato, agguato: Scalato? = nil) { self.campo = campo; self.mura = mura; self.agguato = agguato }
+    public func danniSubiti(_ riparo: Riparo) -> Scalato {
+        switch riparo {
+        case .campo: return campo
+        case .mura: return mura
+        case .agguato: return agguato ?? campo
+        }
+    }
+    var coerenti: Bool { mura > .zero && mura < campo && campo < .uno && (agguato.map { $0 > .zero && $0 < .uno } ?? true) }
 }
 
 /// CIÒ CHE LA MANCANZA DI PROVVISTE TOGLIE IN BATTAGLIA (01 §5.7, §5.8; 03 §4.9.1; incarico 39; RDA-226). Due
@@ -378,6 +399,10 @@ public struct ValoriDiGioco: Sendable {
     public let formati: [IdentificatoreDati: FormatoBattaglia]
     public let caratteristiche: [IdentificatoreDati: CaratteristicaCampo]
     /// Il campo che ciascun terreno della mappa dà (`CaratteristicaCampo.terreni`).
+    public var protezioniDegliArchetipi: [IdentificatoreDati: TipoProtezione] {
+        archetipi.compactMapValues(\.protezione)
+    }
+
     public var caratteristicheDaiTerreni: [TerrenoCasella: IdentificatoreDati] {
         var esito: [TerrenoCasella: IdentificatoreDati] = [:]
         for caratteristica in caratteristiche.values { for terreno in caratteristica.terreni ?? [] { esito[terreno] = caratteristica.identificatore } }

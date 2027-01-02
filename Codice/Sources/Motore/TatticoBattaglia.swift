@@ -48,6 +48,13 @@ public struct TatticoBattaglia: Sendable {
         guard stato.esito == nil, stato.parteDiTurno == parte else { return ordinaria(.fineTurno) }
 
         if let comando = comandoDiRitirata(stato: stato) { return ordinaria(comando) }
+        // CHI SI RITIRA SI RITIRA (01 §10.11; incarico 44): dichiarata la resa non schiera riserve, non avanza e
+        // non ingaggia. Chi non è ancora uscito e ha un bersaglio a portata tira per coprire gli altri; il resto
+        // aspetta il turno dopo. Fino alla build 44 il tattico riportava indietro chi poteva e poi gettava in
+        // campo il mazzo e mandava avanti gli altri: la ritirata costava l'esercito, e non la battaglia.
+        if stato.resaDichiarataDa == parte {
+            return ordinaria(tiroDiCopertura(stato: stato) ?? .fineTurno)
+        }
         if stato.resaDichiarataDa == nil, convieneLaResa(stato: stato),
            motore.valida(.dichiaraResa, parte: parte, stato: stato).eValido {
             return ordinaria(.dichiaraResa)
@@ -81,7 +88,17 @@ public struct TatticoBattaglia: Sendable {
     /// possibile ma rara.
     private func convieneLaResa(stato: StatoBattaglia) -> Bool {
         guard propensioneRitirataEffettiva > .zero else { return false }
-        return motore.proporzionePerdite(per: parte, stato: stato) >= sogliaDiResa
+        return motore.proporzionePerdite(per: parte, stato: stato) >= sogliaDiResa && staPerdendo(stato: stato)
+    }
+
+    /// NON SI ARRENDE CHI STA VINCENDO (incarico 44; RDA-268). Oltre la soglia di perdite il tattico guarda il campo:
+    /// la resa conviene soltanto a chi ha meno forze — ciò che ha in campo e ciò che tiene nel mazzo — di quante ne
+    /// vede in campo all'altro. Il mazzo dell'altro non lo conosce (01 §7.7.1). Fino alla build 44 la soglia bastava
+    /// da sé, e a forze pari vinceva chi si arrendeva per secondo.
+    private func staPerdendo(stato: StatoBattaglia) -> Bool {
+        let mie = motore.forzeInCampo(di: parte, stato: stato) + motore.forzeNelMazzo(di: parte, stato: stato)
+        let sue = motore.forzeInCampo(di: parte.avversaria, stato: stato)
+        return mie < (motore.valori.combattimento.quotaDiChiStaPerdendo ?? .uno).applicato(a: sue)
     }
 
     /// LO STALLO (01 §10.7.1; incarico 32): nessuna delle due parti può più avvicinarsi all'altra né
@@ -116,6 +133,16 @@ public struct TatticoBattaglia: Sendable {
                     return .muovi(sciame: sciame.id, percorso: [cella])
                 }
             }
+        }
+        return nil
+    }
+
+    /// Il tiro di chi copre la ritirata: chi non è impegnato e ha un bersaglio a portata.
+    private func tiroDiCopertura(stato: StatoBattaglia) -> ComandoBattaglia? {
+        let nemici = stato.sciamiOrdinati.filter { $0.parte == parte.avversaria }
+        for sciame in stato.sciamiOrdinati
+        where sciame.parte == parte && !sciame.azioneSpesa && !stato.impegnato(sciame.id) {
+            if let tiro = comandoDiTiro(sciame: sciame, nemici: nemici, stato: stato) { return tiro }
         }
         return nil
     }
@@ -175,13 +202,18 @@ public struct TatticoBattaglia: Sendable {
     /// turno, per far avanzare il più lento. Così gli agili arrivano per primi e l'ingombrante li segue
     /// quando non hanno più volume da spendere.
     private func comandoDiReparto(stato: StatoBattaglia) -> ComandoBattaglia? {
-        comandoDiReparto(stato: stato, spendendoTuttoIlTurno: false)
-            ?? comandoDiReparto(stato: stato, spendendoTuttoIlTurno: true)
+        let linea = rigaDelPiuArretrato(stato: stato)
+        if let comando = comandoDiReparto(stato: stato, spendendoTuttoIlTurno: false, linea: linea) { return comando }
+        // Nessuno aspetta chi non può muoversi: se in questo turno non si è speso nulla, chi è avanti prosegue.
+        if linea != nil, stato.bilancio[parte]?.spesa == 0,
+           let comando = comandoDiReparto(stato: stato, spendendoTuttoIlTurno: false, linea: nil) { return comando }
+        return comandoDiReparto(stato: stato, spendendoTuttoIlTurno: true, linea: nil)
     }
 
-    private func comandoDiReparto(stato: StatoBattaglia, spendendoTuttoIlTurno: Bool) -> ComandoBattaglia? {
+    private func comandoDiReparto(stato: StatoBattaglia, spendendoTuttoIlTurno: Bool, linea: Int?) -> ComandoBattaglia? {
         let nemici = stato.sciamiOrdinati.filter { $0.parte == parte.avversaria }
         guard !nemici.isEmpty else { return nil }
+        let attende = attendeLAttacco(nemici: nemici, stato: stato)
         for sciame in stato.sciamiOrdinati
         where sciame.parte == parte && !sciame.azioneSpesa && !stato.impegnato(sciame.id) {
             let vicino = nemici.min {
@@ -195,7 +227,9 @@ public struct TatticoBattaglia: Sendable {
                              parte: parte, stato: stato).eValido {
                 return .ingaggia(sciame: sciame.id, bersaglio: vicino.id)
             }
-            if ufficiale.propensioneAttacco >= meta {
+            // Fa il passo chi non attende l'attacco e non è già troppo avanti ai suoi.
+            if ufficiale.propensioneAttacco >= meta, !attende,
+               linea.map({ stato.griglia.avanzamento(di: sciame.posizione, per: parte) < $0 + Self.righeFraPrimoEUltimo }) ?? true {
                 let passi = stato.griglia.vicini(di: sciame.posizione)
                     .filter { stato.occupante(di: $0) == nil && !stato.ostacoli.contains($0) }
                     .sorted { a, b in
@@ -219,6 +253,35 @@ public struct TatticoBattaglia: Sendable {
         }
         return nil
     }
+
+    /// CHI DIFENDE ATTENDE (incarico 44; RDA-270). Chi occupava la casella tiene la propria posizione finché nessuno gli
+    /// arriva a due celle, nessuno lo ha colpito e la pazienza non è finita: andare incontro a chi attacca, un
+    /// reparto alla volta, gli regalava la battaglia — al banco, a forze pari, chi attendeva vinceva 40 volte su
+    /// cento, e attendendo davvero 54. La pazienza è ciò che manca alla propensione all'attacco: il prudente aspetta
+    /// a lungo, l'irruente quasi per nulla, e chi attacca li riconosce (01 §14.5). Finita quella avanza, sicché
+    /// nessuna battaglia resta ferma.
+    private func attendeLAttacco(nemici: [Sciame], stato: StatoBattaglia) -> Bool {
+        guard let base = motore.valori.combattimento.turniDiAttesa, parte == stato.primoOccupante, stato.contatti.isEmpty,
+              (stato.perditeSubite[parte] ?? 0) == 0,
+              Int64(stato.turniGiocati[parte] ?? 0) <= (Scalato.uno - ufficiale.propensioneAttacco).applicato(a: Int64(base))
+        else { return false }
+        return !stato.sciami.values.contains { mio in
+            mio.parte == parte && nemici.contains { stato.griglia.distanza(mio.posizione, $0.posizione) <= Self.celleDiGuardia }
+        }
+    }
+
+    /// SI AVANZA INSIEME (incarico 44; RDA-270): finché nessuno è a contatto, un reparto non precede di più di una riga
+    /// il più arretrato di chi combatte da vicino. Il volume di un turno muove uno o due reparti pesanti, e chi
+    /// correva avanti arrivava solo. Nullo quando la mischia è cominciata, e allora ognuno accorre.
+    private func rigaDelPiuArretrato(stato: StatoBattaglia) -> Int? {
+        guard motore.valori.combattimento.turniDiAttesa != nil, stato.contatti.isEmpty else { return nil }
+        return stato.sciami.values.filter { $0.parte == parte && motore.valori.archetipi[$0.archetipo]?.offesaTiro == nil }
+            .map { stato.griglia.avanzamento(di: $0.posizione, per: parte) }.min()
+    }
+
+    /// Struttura della condotta, non bilanciamento: le celle di guardia di chi attende, e di quante righe chi avanza può
+    /// precedere l'ultimo dei suoi prima di aspettarlo.
+    private static let celleDiGuardia = 2, righeFraPrimoEUltimo = 2
 
     /// Tira al bersaglio a portata contro cui il proiettile fisso del reparto rende
     /// di più (01 §3.3.1, §9.9); parità risolte per distanza e poi per identificatore.
