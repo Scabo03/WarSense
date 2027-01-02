@@ -1,6 +1,6 @@
 # Rapporto di bilanciamento
 
-Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `59c089c`, valori 0.26.0, modalità a sciami. Piano: 12 profili per 1000 semi per 10 anni nel tronco, 33 bivi; 62800 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
+Prodotto da `scripts/bilanciamento.py` dai dati grezzi del motore delle corse (`StrumentoVerifica --corse`). Codice al commit `d4d2be2`, valori 0.26.0, modalità a sciami. Piano: 12 profili per 1000 semi per 10 anni nel tronco, 33 bivi; 67000 corse in tutto. Ogni numero di questo rapporto viene da quelle righe, e da nessun'altra parte.
 
 Una «campagna» è un fronte dell'anno che si è combattuto: quelli che il giocatore apre e quelli in cui difende un territorio preso. Le percentuali delle campagne sono sul loro numero; quelle delle battaglie sulle battaglie concluse. «Decise» sono le campagne finite per presa, per annientamento o perché l'avversario ha ritirato un contrattacco battuto; «richiamo» è la ritirata del giocatore. Le giornate di una campagna vanno da quella con cui il fronte si apre a quella in cui si conclude. Le forze sono in atomi delle formazioni armate, le unità sono le formazioni armate.
 
@@ -527,12 +527,12 @@ Lo stesso profilo con lo stesso seme, giocato una volta per ramo: fino alla scel
 
 | profilo | ramo | campagne vinte % | perse % | inverno % | battaglie per anno | anni senza battaglie % | battaglie vinte % | forze proprie dopo l'ultimo anno | forze avversarie dopo l'ultimo anno | fronte davvero più debole % | anni con scioglimenti % | anni con due fronti % | giornate di guerra | contrattacchi respinti % | territori dopo l'ultimo anno | regni vinti % | anno del regno vinto |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| metodico | con_tutto | 66,1 | 22,9 | 11 | 3,91 | 3,6 | 44,6 | 106,5 | 261 | 78,3 | 0 | 58 | 48 | 93,8 | 5 | 92 | 7 |
-| metodico | con_la_riserva | 56,8 | 36,2 | 7 | 3,48 | 3,1 | 41,8 | 99 | 261 | 84,7 | 0 | 49,8 | 28 | 0,5 | 5 | 91 | 6 |
-| metodico | non_difende | 56,8 | 36,2 | 7 | 3,48 | 3,1 | 41,8 | 99 | 261 | 84,7 | 0 | 49,8 | 28 | 0,5 | 5 | 91 | 6 |
-| diretto | con_tutto | 43 | 56,9 | 0,1 | 3,21 | 0,2 | 48,4 | 126 | 261 | 41,7 | 0 | 80,7 | 27 | 83,3 | 5 | 58 | 8 |
-| diretto | con_la_riserva | 35,9 | 64 | 0,1 | 3,41 | 0,2 | 42,7 | 105 | 261 | 44,9 | 0 | 77,4 | 26 | 0,6 | 5 | 80 | 8 |
-| diretto | non_difende | 35,9 | 64 | 0,1 | 3,41 | 0,2 | 42,7 | 105 | 261 | 44,9 | 0 | 77,4 | 26 | 0,6 | 5 | 80 | 8 |
+| metodico | con_tutto | 65,8 | 23,8 | 10,3 | 3,9 | 2,5 | 44 | 110 | 261 | 78,7 | 0 | 56,9 | 47 | 91,7 | 5 | 93,1 | 7 |
+| metodico | con_la_riserva | 56,5 | 36 | 7,5 | 3,48 | 2,3 | 42,5 | 100 | 261 | 84,1 | 0 | 49,3 | 29 | 0,5 | 5 | 94,4 | 6 |
+| metodico | non_difende | 56,5 | 36 | 7,5 | 3,48 | 2,3 | 42,5 | 100 | 261 | 84,1 | 0 | 49,3 | 29 | 0,5 | 5 | 94,4 | 6 |
+| diretto | con_tutto | 42,7 | 57,2 | 0 | 3,22 | 0,3 | 47,4 | 122 | 261 | 42,3 | 0 | 80,2 | 27 | 83,9 | 5 | 57,9 | 8 |
+| diretto | con_la_riserva | 35,8 | 64,1 | 0 | 3,39 | 0,1 | 42,1 | 107 | 261 | 43,2 | 0 | 77,3 | 26 | 0,7 | 5 | 79,5 | 8 |
+| diretto | non_difende | 35,8 | 64,1 | 0 | 3,39 | 0,1 | 42,1 | 107 | 261 | 43,2 | 0 | 77,3 | 26 | 0,7 | 5 | 79,5 | 8 |
 
 ### chiamata_dalla_patria
 

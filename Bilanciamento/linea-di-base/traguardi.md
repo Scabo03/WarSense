@@ -1,6 +1,6 @@
 # I traguardi dei cantieri
 
-Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `59c089c`, del 2027-01-02 00:37:30).
+Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-base` (commit `d4d2be2`, del 2027-01-02 00:59:39).
 
 | cantiere | traguardo | fascia | vale | esito |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ Prodotto da `scripts/bilanciamento.py traguardi` sulle metriche di `linea-di-bas
 | 2 | le_fasce_al_livello_difficile | da 40 a 65 | 57,9 | raggiunto |
 | 2 | chi_gioca_bene_vince_il_regno | almeno 60 | 92,6 | raggiunto |
 | 2 | chi_gioca_male_non_vince_il_regno | al più 50 | 40,8 | raggiunto |
-| 5 | difendere_un_territorio_paga | almeno 0 | 1 | RIFIUTATO: dichiarato da raggiungere, ma è dentro la fascia |
+| 5 | difendere_un_territorio_paga | almeno 0 | -1,3 | da raggiungere |
 | 2 | chi_cerca_la_battaglia_combatte_ogni_anno | al più 10 | 4,9 | raggiunto |
 | 3 | senza_provviste_si_perde_di_piu | almeno 10 | 19,5 | raggiunto |
 | 3 | chi_manovra_perde_qualcosa | da 10 a 25 | 22,4 | raggiunto |
