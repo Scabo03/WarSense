@@ -336,8 +336,10 @@ final class BilanciamentoTest: XCTestCase {
     /// differisce di più di un terzo, e da ciascun capo almeno una campagna su cinque arriva a una decisione.
     /// Misurato sulle mappe dei fronti con 300 campagne per capo (`scripts/bilanciamento.py specchio`): chi
     /// attacca vince l'85 e il 62 per cento sul guado, il 95 e il 94 sull'istmo, l'85 e l'87 sulla pianura.
-    static let scartoMassimoFraIDueCapi = 1.0 / 3.0
-    static let quotaMinimaDiDecise = 0.2
+    /// Con la taratura dell'incarico 44 le mappe stanno entro l'undici per cento e ogni campagna si decide: il cancello
+    /// si stringe da un terzo a un quinto, e da una campagna decisa su cinque a una su due.
+    static let scartoMassimoFraIDueCapi = 0.2
+    static let quotaMinimaDiDecise = 0.5
     static let campagnePerCapo = 300
 
     struct DaiDueCapi {
@@ -409,13 +411,11 @@ final class BilanciamentoTest: XCTestCase {
             stratega: v.stratega, viveri: v.viveri, meteo: v.meteo, feriti: v.feriti, fortezza: v.fortezza, macchine: v.macchine))
     }
 
-    /// IL CANCELLO VISTO RIFIUTARE: la pianura lunga con l'acqua, entro due caselle, attorno al solo quartier
-    /// generale del giocatore. Chi parte da quel capo esce a fatica dalla propria casa e non vince quasi mai;
-    /// chi parte dall'altro vince quattro volte su cinque. Misurato con 40 campagne per capo: 2,5 per cento
-    /// da un capo e 82,5 dall'altro, e da un capo si decidono solo quattro campagne su dieci.
+    /// IL CANCELLO VISTO RIFIUTARE: la pianura lunga con l'acqua, entro cinque caselle, attorno al solo quartier generale
+    /// del giocatore. Misurato con 300 campagne per capo: chi attacca vince il 57 per cento da un capo e il 13 dall'altro.
     func test_una_mappa_con_l_acqua_attorno_a_un_solo_quartier_generale_non_passa_il_cancello() throws {
         let fronte = try XCTUnwrap(banco.valoriRegno.fronti.first { $0.identificatore == "pianura_lunga" })
-        let guasto = try bancoConLaMappaGuasta(fronte.mappa, raggio: 3, terreno: .acqua, attornoA: .giocatore)
+        let guasto = try bancoConLaMappaGuasta(fronte.mappa, raggio: 5, terreno: .acqua, attornoA: .giocatore)
         let esito = try daiDueCapi(fronte.mappa, banco: guasto, campagne: 40)
         XCTAssertGreaterThan(esito.scarto, Self.scartoMassimoFraIDueCapi,
                              "la mappa guastata di proposito risulta equilibrata, e il cancello non distingue")

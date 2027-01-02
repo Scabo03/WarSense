@@ -2558,3 +2558,72 @@ Le misure sono di `prova.py`, a 600 e 1 000 semi; quelle definitive stanno nella
 
 **La misura** (`prova.py`, bivio `passaggio`, ramo che ha le macchine, metodico, 400 semi): dieci guasti e sedici riparazioni ogni cento campagne, macchine ferme una giornata su cinque di quelle in cui ci sono: il profilo ripara quando si trova a casa, e non vi torna apposta. Le campagne vinte non si muovono: 70,8 per cento, come quando i guasti quasi non capitano, e 70,7 col doppio. È ciò che si voleva: un pensiero in più per chi le porta, non una tassa sulla fase antica.
 
+### RDA-267 — La protezione è dell'archetipo (incide sul gioco e sui valori; 01 §3.3.2.1; 03 §4.23; cantiere 9; incarico 44)
+
+**Il problema.** In campagna ogni reparto scendeva in campo con la stessa protezione, quella del modello provvisorio (S24e). L'accoppiamento fra offesa e protezione, che il titolare ha stabilito, non decideva nulla, e la fanteria pesante batteva chiunque: chi reclutava sole pesanti vinceva il 70,2 per cento delle campagne, chi reclutava sola cavalleria il 35,9 (metodico, linea di base della build 44).
+
+**La scelta.** La protezione è dell'archetipo. Chi è leggero o a cavallo è protetto dalla perforazione, chi è corazzato dalla saturazione. Con questo la cavalleria manovrata è diventata ciò che il documento dice — l'urto che spazza i leggeri e non entra nella linea pesante —, coi punti vita e l'offesa che le mancavano; i tiratori, che con la protezione giusta contro i leggeri facevano troppo, colpiscono la metà. Nella patria la leva dice contro chi serve poco: senza, sarebbe una regola che si scopre perdendo.
+
+**Provato e scartato.** Dare alla leggera più punti vita, lasciando la protezione comune: spostava il primato da una leva all'altra, e ne restava una sola giusta.
+
+### RDA-268 — Si arrende chi sta perdendo, e poi si ritira (01 §10.12; cantiere 9; incarico 44)
+
+**Il problema.** Oltre una soglia di perdite il tattico si arrendeva, comunque andasse la battaglia. Fra due eserciti pari le perdite salgono insieme, e perdeva chi aveva la soglia più bassa: al banco la resa costava quarantacinque battaglie su cento a chi la praticava, contro chi non si arrende mai. E chi si era arreso gettava in campo il mazzo e mandava avanti gli altri.
+
+**La scelta.** La soglia resta, e chi la supera guarda il campo: si arrende se ha meno dell'85 per cento delle forze che vede all'altro. Dichiarata la resa esce, torna indietro e tira per coprire, e non fa altro.
+
+**Provato e scartato.** Contare anche il mazzo dell'altro: il tattico saprebbe ciò che chi gioca non sa (01 §7.7.1).
+
+### RDA-269 — Chi tende un agguato combatte al riparo (01 §9.3.2.3; cantiere 9; incarico 44)
+
+**Il problema.** Il vantaggio della sorpresa, che il titolare ha stabilito in turni in più e piazzamento scontato, non valeva nulla: al banco, a forze pari, chi lo aveva vinceva quanto chi non lo aveva. Un esercito di campagna scende quasi tutto al primo turno, e i turni in più li passava ad aspettare.
+
+**La scelta.** I turni e lo sconto restano, e si aggiunge ciò che un agguato è: il terreno scelto. È un riparo come la postazione rinforzata, un poco più forte, finché dura lo scontro. Nessuna regola nuova da imparare, e una frase all'apertura.
+
+**Provato e scartato.** Più turni di vantaggio, lo schieramento più avanti, l'avanzata di chi tende l'agguato: nessuna delle tre spostava le vittorie di più di due o tre punti.
+
+### RDA-270 — Chi difende attende, chi attacca avanza insieme (01 §14.3.2; cantiere 9; incarico 44)
+
+**Il problema.** Le due parti mandavano avanti un reparto alla volta, appena il volume bastava. Chi occupava la casella agiva per primo, quindi andava incontro a chi attaccava, da solo: a forze pari vinceva quaranta volte su cento.
+
+**La scelta.** Chi occupava la casella tiene la posizione finché l'altro non arriva, non lo colpisce o non gli finisce la pazienza. La pazienza viene dall'ufficiale: è lo stesso numero della propensione all'attacco, e chi ascolta riconosce il prudente da quanto aspetta (14.5). Chi avanza non precede di più di due righe l'ultimo dei suoi.
+
+**Due stalli trovati e chiusi.** Chi aspettava un compagno che il volume non bastava a muovere fermava la battaglia: se in un turno nessuno ha speso nulla, chi è avanti prosegue. Con gli ostacoli, due schieramenti che avanzano insieme restavano a guardarsi: un reparto che in linea d'aria non trova un passo più vicino ora gira attorno. Lo scenario di prova, coi suoi tre ostacoli, non finiva più; `StalloDellaBattagliaTest` gioca ventiquattro disposizioni a caso.
+
+### RDA-271 — L'esercito che non osa, che si ferma, che resta chiuso (01 §5.18.2.6; P §5.2, §5.4; chiude S41a; cantiere 9; incarico 44)
+
+**Il problema.** S41a: marciata la patria senza osare, il governo avversario richiamava il suo esercito dopo venticinque giornate, e chi difendeva ne chiudeva ventiquattro senza che succedesse nulla.
+
+**La scelta.** Due strade insieme. Chi comanda osa di più: l'intraprendente e l'irruente prendono l'offensiva anche quando contano tre formazioni avversarie in più delle proprie, e l'irruente non insegue più chi gli gira attorno, ma marcia sul quartier generale. E chi si ferma torna a casa presto: cinque giornate senza un passo e senza una battaglia, dodici se è chiuso nel proprio campo coi nemici alle spalle. Le venticinque restano per chi va avanti e indietro.
+
+**Provato e scartato.** Quindici giornate invece di venticinque per tutti: richiamava colonne grandi ancora in viaggio. La prima stesura richiamava anche chi marciava da venticinque giornate su un territorio che nessuno difendeva, e il territorio lasciato a sé stesso restava a chi lo aveva lasciato, undici volte su 157 (metodico che non difende, 40 semi): chi trova il fronte vuoto non si richiama.
+
+### RDA-272 — I gruppi che non formano uno sciame confluiscono (01 §4.10.3; chiude S40h e S40i; cantiere 9; incarico 44)
+
+**Il problema.** Gruppi di uno o cinque uomini restavano nei presidi avversari, dove attaccarli dava una vittoria senza un colpo, e nella patria del giocatore, dove non partivano e si riascoltavano a ogni inverno.
+
+**La scelta.** Con l'inverno passano a un altro gruppo, per i due regni, e si dice. Nessun uomo si perde: la sonda degli invarianti lo sorveglia, e ha trovato nella prima stesura gli uomini perduti quando due gruppi piccoli confluivano in catena. I feriti che guariscono passano da quattordici a venticinque su cento: con battaglie che si decidono prima si perdono più uomini, e chi gioca male non si riprendeva.
+
+### RDA-273 — Il regno che si riprende (01 §5.9.1.9.10; P §5.2; cantiere 9; incarico 44)
+
+**Il problema.** Difendere un territorio non pagava: chi non lo difendeva lo perdeva, e lo riprendeva con una campagna sola, perché tutto l'esercito avversario vi restava di presidio e il regno non muoveva più.
+
+**La scelta.** Del territorio ripreso resta a presidio la formazione minore, e il resto torna riserva. Fra i territori perduti il governo riprende per primo l'interno: chi lo lascia andare deve rifare la strada verso la capitale.
+
+**Provato e scartato.** Lasciarvi la formazione più grande: il regno si fermava lo stesso. Chiedere tre territori per attaccare la capitale: allungava la partita e non cambiava il conto fra difendere e no.
+
+### RDA-274 — La taratura, e i traguardi riscritti (incide sui valori; 03 §4.23; P §9, §11; cantiere 9; incarico 44)
+
+I valori e le misure stanno nella sezione 11 del progetto d'insieme. Quattro traguardi chiedevano una cosa che non era quella giusta, e sono riscritti in `traguardi.json` col motivo accanto al numero: la mediana delle campagne decise, che premiava la lentezza; la guardia che paga e il quartier generale che si riprende, che contavano occupazioni ormai rare invece della casa che si salva; la condotta pari, che ora è una fascia sola. Gli altri due, difendere un territorio e il peso delle notizie, sono raggiunti come erano scritti nella sostanza: chi difende con quanto basta vince di più di chi non difende.
+
+**Il livello facile** dà al regno avversario sei decimi dell'entrata (erano sette): con la taratura nuova lo scarto fra il facile e il medio era sceso a quattro punti, sotto i cinque del traguardo.
+
+**Moldar** attacca con una riserva che valga il 18 per cento delle sue forze (era un quarto): i suoi presidi sono cresciuti, e coi valori di prima non usciva più. La riserva con cui comincia ha dodici pesanti in più.
+
+### RDA-275 — I valori di prima restano accanto a quelli di oggi (05 §7.2.2; 00 §15; incarico 44)
+
+**Il problema.** Un salvataggio si riapre rigiocando il giornale coi valori di oggi. Finché i valori cambiavano poco, le edizioni delle regole bastavano; con viveri, feriti e riserve diversi le storie delle build da 38 a 44 si riaprivano in uno stato che nessuno aveva giocato.
+
+**La scelta.** I sei file cambiati restano com'erano in `Valori/Fino-alla-0.27.0/`, e chi riapre una partita nata allora la rigioca con quelli. Valori 0.28.0, con la 0.27.0 fra le compatibili; schemi 2, 9 e 5 fermi, testi 0.1.1. Edizione delle regole di campagna 8, del regno 4.
+
+**Scartato.** Alzare gli schemi e dichiarare non più apribili le partite in corso: i tester ne hanno.
