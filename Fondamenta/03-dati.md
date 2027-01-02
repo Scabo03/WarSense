@@ -178,6 +178,8 @@ Le voci sono divise per provenienza del valore: quelle che derivano dalla docume
 
 4.9.2 Passi di degrado dello stato di manutenzione per giorni di movimento e per impiego in battaglia, e probabilità di guasto per ciascuno dei due stati operativi. Fonte: documento 01, punti 5.7.1 e 12.2.
 
+4.9.2.1 I guasti, come sono nei dati (versione 2.19; documento 01, punto 5.7.1.1; RDA-266). PROVVISORI. In `macchine-campagna.json`: gli archetipi che sono macchine; il logorio di un giorno di marcia (1) e di una battaglia (3); da quale logorio sono logore (6); la probabilità di guasto a ogni giorno di marcia, da efficienti (0,01) e da logore (0,08). Il caricatore rifiuta una possibilità alta non più probabile della bassa, e una prova certa o impossibile. Versione dei valori 0.27.0, con la 0.26.0 fra le compatibili.
+
 ### 4.10 Sortita
 
 4.10.1 Soglia in turni di blocco oltre la quale scatta la sortita, in funzione della propensione dell'ufficiale assediato e dei malus accumulati, e soglie dei tre termini di imminenza. Fonte: documento 01, punti 8b.5 e 8b.5.1; documento 02, punto 4.4.

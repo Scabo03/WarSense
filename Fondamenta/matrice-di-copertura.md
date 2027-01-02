@@ -257,7 +257,7 @@ La matrice si legge per documento; l'ordine delle righe segue la numerazione dei
 | 01 §5.6.10.3 | Patria mai obbligata, novità segnalate | A §9.3, A §9.4 |
 | 01 §5.6.11 | Ordine di risoluzione della giornata chiuso | A §3.8 |
 | 01 §5.7 | Stanchezza a due fonti; sensibilità per archetipo | A §2.6.2, A §7.5 più 03 §9 |
-| 01 §5.7.1 | Manutenzione a tre stati; guasto probabilistico; riparazioni | A §2.6.2, A §4.2 (prova di guasto), A §3.3 |
+| 01 §5.7.1 | Manutenzione a tre stati; guasto probabilistico; riparazioni | A §2.6.2, A §4.2 (prova di guasto), A §3.3, A §6.3.3; costruita con l'incarico 43 (RDA-266) |
 | 01 §5.7.2 | Nessuna stanchezza ordinaria: questione estinta | Nessuna provvidenza architetturale necessaria — nota di chiusura, nessuna regola nuova |
 | 01 §5.8 | Approvvigionamento agisce sui parametri, mai sul budget | A §2.6.2, A §2.7 (applicazione all'apertura della battaglia) |
 | 01 §5.9 | Inverno obbligatorio, campagne ferme, gestione in patria | A §2.3 (Inverno nello stato), A §3.5 |

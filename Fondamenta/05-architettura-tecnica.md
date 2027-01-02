@@ -2,7 +2,7 @@
 
 Documento 05 di 05 — versione 1.19
 
-Novità della versione 1.19 (2027-01-01, incarico 43). Le istruzioni nella coda degli annunci (nuovo 11.6.3), la fine stimata di chi esce sopra un altro annuncio (nuovo 11.6.4), la terza edizione delle regole del regno (6.3.2), i dati grezzi a colonne e letti a flusso (12.13.5).
+Novità della versione 1.19 (2027-01-01, incarico 43). Le istruzioni nella coda degli annunci (nuovo 11.6.3), la fine stimata di chi esce sopra un altro annuncio (nuovo 11.6.4), la settima edizione delle regole di campagna (nuovo 6.3.3), la terza edizione delle regole del regno (6.3.2), i dati grezzi a colonne e letti a flusso (12.13.5).
 
 Novità della versione 1.18 (2027-01-01, incarico 42). La sesta edizione delle regole di campagna (nuovo 3.3.8) e l'edizione delle regole del REGNO, che il giornale porta (nuovo 6.3.1).
 
@@ -233,6 +233,8 @@ Novità della versione 1.1, in conseguenza del limite dei bersagli simultanei di
 6.3.1 L'edizione delle regole del regno (versione 1.18; RDA-253). Un regno si riapre rigiocando il giornale, e una regola nuova non deve cambiare gli inverni già giocati. Lo stato del regno porta la propria edizione; un regno nato prima riceve, avanti al primo comando nuovo, la riga `edizioneDelRegno`, e da lì valgono le regole nuove.
 
 6.3.2 La terza edizione (versione 1.19; RDA-261–263). Ha il regno lontano e l'attacco alla patria. Lo stato del regno porta due campi nuovi, facoltativi: `specializzazione`, che si scrive una volta, e `notoDelLontano`, l'ultimo gradino detto. La patria è un fronte dell'anno col proprio identificatore (`FronteDellaPatria.identificatore`): `FronteDellAnno.territorioPassaA` non la dà a nessuno, e `laPatriaECaduta` dice se l'avversario ha deciso il fronte. Alla campagna lo dice `RegoleDiCampagna.inPatria`, che impedisce il richiamo. La sonda ha un codice in più, `lontano_fuori_regola`, e riconta il territorio perduto con la patria.
+
+6.3.3 La settima edizione delle regole di campagna (versione 1.19; RDA-266). Ha i guasti delle macchine. Tre campi facoltativi, omessi dove non servono: `guasti` nello stato del fronte, il generatore del caso con una sequenza sua, derivata dal seme del meteo; `macchine` nel gruppo, col logorio e gli archetipi guasti; il comando `manutenzione`. Le estrazioni dei guasti non spostano quelle del meteo. Un fronte nato prima prosegue senza guasti: `SalvataggiBuild43Test` lo prova su un salvataggio scritto dal codice di allora.
 
 6.4 Annullamento e azzeramento. L'annullamento dell'ultima operazione ritira l'ultimo comando del giocatore dal giornale e ricostruisce lo stato dall'istantanea precedente riapplicando il resto. L'azzeramento ritira tutti i comandi del giocatore fino al marcatore competente del contesto: in battaglia, i piazzamenti e i movimenti dal marcatore di inizio turno (01 §8.10); nelle schermate di spesa, le spese dal punto di conferma di apertura; sulla mappa di campagna, gli ordini della giornata dal marcatore di apertura giornata, finché l'avversario non ha agito (00 §13.8 vale su ogni budget che si consuma). Il ritiro è una riscrittura atomica del giornale, con la stessa disciplina delle istantanee (A §6.8). Annullamento e azzeramento sono operazioni del giornale e non comandi, così che il giornale contenga soltanto le scelte effettive: la rigiocatura e la partita fra dispositivi vedono le mosse, non i ripensamenti (RDA-05). Entrambe le operazioni producono un annuncio dedicato di conferma, senza spostare il fuoco.
 

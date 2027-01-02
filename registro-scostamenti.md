@@ -677,7 +677,7 @@ Lo stato del cantiere 3 è in `Fondamenta/progetto-d-insieme.md` (P) §11; le de
 
 **S40a — Le mura sono un coefficiente e non un ostacolo sul campo** (01 §7.5.1, §8b.2). Chi vi sta dentro subisce circa un terzo di danno in meno, e non c'è un varco da aprire. Il contrappeso c'è, la macchina da tiro che non le sente (RDA-258). L'ostacolo vero, con la macchina d'assedio che lo apre, lo guarda il cantiere 9, con la battaglia.
 
-**S40b — Le macchine non si guastano** (01 §5.7.1), non si costruiscono in campagna e non hanno uno stato di manutenzione. È ciò che resta del cantiere 4.
+**S40b — Le macchine non si guastavano. CHIUSO con l'incarico 43 (RDA-266)** per i guasti e la manutenzione (01 §5.7.1.1). Resta che non si costruiscono in campagna (01 §5.12).
 
 **S40c — La guarnigione del giocatore non esce da sé** (01 §8b.5.1). Differenza dichiarata, a suo favore (RDA-251).
 

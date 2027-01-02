@@ -390,3 +390,4 @@ Tutti provvisori, tarati sulle corse del bilanciamento (`scripts/bilanciamento.p
 - **`regno.json`, `altri_regni`, Vereth**: `quota_entrata` 1,5 (provate 2 e 3: la partita si allunga di un anno, e chi gioca male non la finisce); le riserve delle cinque specializzazioni, fra 72 e 110 uomini; `dopo_acquisizioni` 3.
 - **`regno.json`, presidio della pianura lunga**: 18 e 4 (era 18 e 8).
 - **Le mappe dei cinque territori del regno lontano e della patria**: disegnate a mano, misurate con lo specchio.
+- **`macchine-campagna.json`** (incarico 43; RDA-266): logorio 1 per giorno di marcia e 3 per battaglia, logore da 6, guasto 0,01 da efficienti e 0,08 da logore. Provati 0,001 e 0,002, e 0,02 e 0,16: le campagne vinte non si muovono.

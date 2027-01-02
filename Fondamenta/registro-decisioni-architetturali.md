@@ -2544,3 +2544,15 @@ Le misure sono di `prova.py`, a 600 e 1 000 semi; quelle definitive stanno nella
 
 **La misura** (copia strumentata, un gruppo solo, ogni ordine chiude la giornata; `annunci/prima/`, `annunci/dopo/`). Con la marcia, sull'iPhone: prima la chiusura si sente dopo il proprio ordine una volta su 14, e le altre col gesto seguente o non nell'ascolto; dopo, 24 su 24, a 9,3 secondi, che sono la conferma, l'arrivo e la chiusura detti in fila. Col gruppo fermo, sull'iPad: da 8,5 secondi a 3,9. Nessuna frase tagliata: le chiusure che VoiceOver dà per «non riuscite» hanno avuto 4,1 secondi, e la frase ne dura al più 3,1.
 
+### RDA-266 — I guasti delle macchine (01 §5.7.1.1, §12.2; 02 §6.5.15; 03 §4.9.2.1; 05 §6.3.3; chiude S40b; incarico 43)
+
+**La condizione del piano.** I guasti si costruivano se le partite mostravano che le macchine si usano. Nella partita B del tester si usano: quattro tiri contro la cavalleria, con perdite gravi.
+
+**La scelta.** È quella di 01 §5.7.1, con tre precisazioni. Lo stato è del gruppo e non della singola macchina, perché chi ascolta ne senta uno solo. «Ferma» vuol dire che non scende in battaglia, non che il gruppo non marcia: un esercito inchiodato lontano da casa da due macchine rotte sarebbe una punizione senza rimedio. E d'inverno tornano efficienti da sole: una voce in più in un elenco già lungo non darebbe una decisione.
+
+**Il caso** ha un generatore suo. Con quello del meteo, un guasto avrebbe cambiato il tempo dei giorni seguenti, e la previsione già detta.
+
+**L'avversario** segue la stessa regola: ripara quando nessuno gli sta vicino. Dei suoi guasti non si dice nulla, perché nessuno li vede.
+
+**La misura** (`prova.py`, bivio `passaggio`, ramo che ha le macchine, metodico, 400 semi): dieci guasti e sedici riparazioni ogni cento campagne, macchine ferme il 19 per cento delle giornate in cui ci sono. Le campagne vinte non si muovono: 70,8 per cento, come quando i guasti quasi non capitano, e 70,7 col doppio. È ciò che si voleva: un pensiero in più per chi le porta, non una tassa sulla fase antica.
+
