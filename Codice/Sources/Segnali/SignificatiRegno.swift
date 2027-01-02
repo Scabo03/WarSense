@@ -158,6 +158,11 @@ public struct TraduttoreEventiRegno: Sendable {
 
     // MARK: - Le forze (01 §5.6.0, §5.6.0.4; incarico 31): la sola parte che dipende dalla modalità
 
+    /// Il solo nome di un archetipo, dentro un elenco (incarico 44).
+    private func nomeDelReparto(_ archetipo: IdentificatoreDati) -> String {
+        testi.frase("regno.nome_del_reparto", soggetto: testi.soggetto(.unita, archetipo)).testo
+    }
+
     /// Un reparto in parole: «6 atomi di fanteria leggera», e se porta un miglioramento «8 atomi di
     /// fanteria pesante con addestramento mirato». L'archetipo è il soggetto della frase, con il suo
     /// genere (02 §4.6).
@@ -519,8 +524,7 @@ public struct TraduttoreEventiRegno: Sendable {
             // Contro chi il reparto è poco efficace (01 §3.3.2; incarico 44; RDA-267), e soltanto se ce n'è: la scelta che si
             // fa in patria si paga sul campo, e chi recluta deve saperlo adesso.
             if !pocoEfficaceContro.isEmpty {
-                parti.append(testi.frase("regno.voce_poco_efficace", pocoEfficaceContro.map { testi.termine("unita." + $0).testo }
-                    .joined(separator: separatoreDiElenco)).testo)
+                parti.append(testi.frase("regno.voce_poco_efficace", pocoEfficaceContro.map(nomeDelReparto).joined(separator: separatoreDiElenco)).testo)
             }
         }
         return parti.joined(separator: separatoreDiFrasi)

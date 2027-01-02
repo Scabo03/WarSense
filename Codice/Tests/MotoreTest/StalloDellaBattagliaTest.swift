@@ -31,10 +31,10 @@ final class StalloDellaBattagliaTest: XCTestCase {
 
     /// Un campo già schierato, dal secondo turno di ciascuno in poi: nessuna riserva, il volume di un turno
     /// pieno, tutti i reparti con l'azione da spendere.
-    private func campo(_ valori: ValoriDiGioco, turno: Parte, giro: Int = 8, ostacoli: [Cella] = [],
+    private func campo(_ valori: ValoriDiGioco, turno: Parte, primo: Parte = .giocatore, giro: Int = 8, ostacoli: [Cella] = [],
                        _ posti: [(parte: Parte, archetipo: String, atomi: Int64, riga: Int, colonna: Int)]) throws -> StatoBattaglia {
         var stato = try battaglia(valori, giocatore: [("fanteria_leggera", 6)], avversario: [("fanteria_leggera", 6)],
-                                  ostacoli: ostacoli)
+                                  primo: primo, ostacoli: ostacoli)
         let formato = try XCTUnwrap(valori.formati["cento"])
         // Un giro a vuoto, perché ciascuna parte abbia il proprio bilancio del volume.
         let motore = MotoreBattaglia(valori: valori)
@@ -179,8 +179,10 @@ final class StalloDellaBattagliaTest: XCTestCase {
     /// quello che il volume paga.
     func test_01_14_2_il_tattico_prende_il_passo_che_puo_pagare_e_non_soltanto_il_piu_vicino() throws {
         let motore = MotoreBattaglia(valori: try valori())
-        let stato = try campo(motore.valori, turno: .giocatore, [
-            (.giocatore, "cavalleria_manovrata", 6, 2, 6), (.avversario, "fanteria_pesante", 24, 1, 4)])
+        // Ad attaccare è il giocatore: chi occupava la casella attende (incarico 44).
+        let stato = try campo(motore.valori, turno: .giocatore, primo: .avversario, [
+            (.giocatore, "fanteria_pesante", 11, 2, 6), (.avversario, "fanteria_pesante", 24, 1, 4)])
+        // Undici pesanti: un passo di lato costa meno del volume di un turno, un passo avanti di più.
         let cavalleria = try XCTUnwrap(stato.sciamiOrdinati.first { $0.parte == .giocatore })
         let nemico = try XCTUnwrap(stato.sciamiOrdinati.first { $0.parte == .avversario })
         let distanza = stato.griglia.distanza(cavalleria.posizione, nemico.posizione)
@@ -197,5 +199,31 @@ final class StalloDellaBattagliaTest: XCTestCase {
         XCTAssertFalse(pagabili.contains(passi[0]), "il più vicino costa più del volume del turno: è la premessa")
         let comando = try tattici(motore)[.giocatore]!.prossimoComando(stato: stato)
         XCTAssertEqual(comando, .muovi(sciame: cavalleria.id, percorso: [try XCTUnwrap(pagabili.first)]))
+    }
+
+    /// GLI OSTACOLI SPARSI (incarico 44). Chi avanza insieme ai suoi e si trova davanti un ostacolo non aveva in linea d'aria
+    /// alcun passo che lo avvicinasse, e due schieramenti potevano guardarsi senza fine: lo scenario di prova, coi suoi tre
+    /// ostacoli, restava aperto. Ora chi è fermo gira attorno, e con ogni disposizione la battaglia finisce.
+    func test_con_gli_ostacoli_sparsi_nessuna_battaglia_resta_ferma() throws {
+        let motore = MotoreBattaglia(valori: try valori())
+        let mazzi: [[(String, Int64)]] = [[("fanteria_pesante", 12), ("fanteria_pesante", 12)], [("fanteria_leggera", 12), ("tiratori", 6)],
+                                          [("fanteria_pesante", 6), ("cavalleria_manovrata", 6)]]
+        var generatore = Casuale(seme: 44)
+        for prova in 0..<24 {
+            var ostacoli = Set<Cella>()
+            while ostacoli.count < 3 + prova % 10 { ostacoli.insert(Cella(riga: 4 + generatore.sotto(4), colonna: 1 + generatore.sotto(10))) }
+            var stato = try battaglia(motore.valori, giocatore: mazzi[prova % 3], avversario: mazzi[(prova / 3) % 3],
+                                      primo: prova % 2 == 0 ? .giocatore : .avversario, ostacoli: ostacoli.sorted())
+            XCTAssertNotNil(try gioca(&stato, motore), "prova \(prova): ferma al giro \(stato.giro), ostacoli \(ostacoli.sorted())")
+        }
+    }
+
+    private struct Casuale {
+        var stato: UInt64
+        init(seme: UInt64) { stato = seme }
+        mutating func sotto(_ n: Int) -> Int {
+            stato = stato &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Int((stato >> 33) % UInt64(n))
+        }
     }
 }

@@ -1001,13 +1001,16 @@ final class BancoRegnoTest: XCTestCase {
                 XCTAssertGreaterThan(avversari.ordiniDelGoverno, 0, "\(anno.condotta.rawValue)/\(anno.seme)/\(anno.anno): il governo ordina")
                 XCTAssertGreaterThanOrEqual(avversari.formazioniSulFronte, 2, "il presidio e la riserva con cui il regno comincia")
             }
-            let territori: Set<String> = ["guado", "istmo", "pianura_lunga", "selva", "capitale"]
-            XCTAssertEqual(Set(avversari.atomiInPrimavera.keys), territori)
+            // I territori del regno che ha davanti: in quattro anni il primo può cadere, e allora confina Moldar.
+            let regni = [valoriRegno.fronti] + valoriRegno.altriRegni.map(\.fronti)
+            let suoi = Set(avversari.atomiInPrimavera.keys)
+            let territori = try XCTUnwrap(regni.map { Set($0.map(\.identificatore)) }.first { !$0.isDisjoint(with: suoi) })
+            XCTAssertTrue(territori.isSubset(of: suoi), "\(suoi)")
             let notizie = try XCTUnwrap(anno.notizie)
             // I territori che il regno avversario tiene quell'inverno — cinque, meno quelli che ha perduto
             // (incarico 38) —, cinque arrivi, la notizia giocata e le quattro configurazioni.
             let tenuti = Set(notizie.map(\.fronte))
-            XCTAssertTrue(tenuti.isSubset(of: territori) && !tenuti.isEmpty, "\(tenuti)")
+            XCTAssertTrue(regni.contains { tenuti.isSubset(of: Set($0.map(\.identificatore))) } && !tenuti.isEmpty, "\(tenuti)")
             XCTAssertEqual(notizie.count, tenuti.count * 5 * (1 + BancoRegno.configurazioniDelleNotizie.count))
             XCTAssertTrue(notizie.allSatisfy { $0.vero >= 0 && $0.massimo - $0.minimo >= ValoriNotizie.passoMinimo })
             // Le notizie di primavera dicono il vero: nulla può più cambiare fra la notizia e il fatto.

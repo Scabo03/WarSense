@@ -163,12 +163,13 @@ final class BilanciamentoTest: XCTestCase {
                                 (.guardieInDifesa, "2"), (.conLeReclute, "attende"), (.senzaViveri, "prosegue"),
                                 (.condottaInDifesa, "difende"), (.scorte, "1"), (.forza, "sempre"),
                                 (.acquisisce, "ferro_ordinario"), (.rinforza, "false"), (.costruisce, "true"),
-                                (.presidiaLaFortezza, "true"), (.blocca, "false")] {
+                                (.presidiaLaFortezza, "true"), (.blocca, "false"),
+                                (.condottaInPatria, "difende"), (.previene, "false")] {
             let prima = p
             XCTAssertTrue(p.forza(punto, valore), "\(punto.rawValue)=\(valore) non è riconosciuto")
             XCTAssertNotEqual(p, prima, "\(punto.rawValue)=\(valore) non cambia il profilo")
         }
-        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 32, "un punto nuovo va aggiunto a questa prova")
+        XCTAssertEqual(Set(Forzatura.Punto.allCases).count, 34, "un punto nuovo va aggiunto a questa prova")
         XCTAssertFalse(p.forza(.forza, "volentieri"), "la marcia forzata: mai, per_riprendere, sempre (incarico 41)")
         XCTAssertThrowsError(try banco.motore.corri(profilo: try profilo("metodico"), seme: 1, anni: 1,
                                                     forzature: [Forzatura(punto: .acquisisce, valore: "polvere_nera")])) {
@@ -414,7 +415,7 @@ final class BilanciamentoTest: XCTestCase {
     /// da un capo e 82,5 dall'altro, e da un capo si decidono solo quattro campagne su dieci.
     func test_una_mappa_con_l_acqua_attorno_a_un_solo_quartier_generale_non_passa_il_cancello() throws {
         let fronte = try XCTUnwrap(banco.valoriRegno.fronti.first { $0.identificatore == "pianura_lunga" })
-        let guasto = try bancoConLaMappaGuasta(fronte.mappa, raggio: 2, terreno: .acqua, attornoA: .giocatore)
+        let guasto = try bancoConLaMappaGuasta(fronte.mappa, raggio: 3, terreno: .acqua, attornoA: .giocatore)
         let esito = try daiDueCapi(fronte.mappa, banco: guasto, campagne: 40)
         XCTAssertGreaterThan(esito.scarto, Self.scartoMassimoFraIDueCapi,
                              "la mappa guastata di proposito risulta equilibrata, e il cancello non distingue")

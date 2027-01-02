@@ -417,4 +417,7 @@ public struct ValoriDiGioco: Sendable {
     /// Gli assetti ammessi (01 §4.7; incarico 33): le taglie in cui gli atomi di ciascun archetipo si
     /// raggruppano in sciami.
     public let assetti: Assetti
+    /// Gli stessi valori com'erano prima che cambiassero i numeri degli archetipi (incarico 44; RDA-275): li usa la battaglia
+    /// cominciata allora. Nulli dove non sono stati messi da parte.
+    public var diPrima: ValoriDiPrima<ValoriDiGioco>? = nil
 }

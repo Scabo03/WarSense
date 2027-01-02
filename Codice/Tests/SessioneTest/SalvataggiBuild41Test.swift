@@ -146,7 +146,7 @@ final class SalvataggiBuild41Test: XCTestCase {
         let stato = await regno.stato
         let scenario = try PonteRegnoCampagna.scenario(delFronte: try XCTUnwrap(fronti["guado"]), fronte: "guado", regno: stato,
                                                        valoriRegno: valoriRegno, valori: valoriCampagna)
-        XCTAssertEqual(scenario.regole?.edizione, 7)
+        XCTAssertEqual(scenario.regole?.edizione, 8)
     }
 
     // MARK: - Il regno già vinto

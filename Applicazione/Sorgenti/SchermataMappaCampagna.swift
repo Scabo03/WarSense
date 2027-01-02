@@ -784,7 +784,7 @@ final class SchermataMappaCampagna: UIViewController {
         Fuoco.staPerSpostarsi()
         let statoBattaglia = await partitaBattaglia.stato
         guard statoBattaglia.esito != nil else { return }
-        var esito = await partita.esitoDiRitorno(battaglia, statoBattaglia: statoBattaglia)
+        var esito = await partita.esitoDiRitorno(battaglia, statoBattaglia: statoBattaglia, valori: partitaBattaglia.motore.valori)
         // Se il gruppo del GIOCATORE ripiega (sconfitto sopravvissuto, non nella casella contesa), il
         // giocatore SCEGLIE dove, a battaglia appena conclusa (01 §10.6, incarico 25). Con una sola
         // casella disponibile non c'è scelta da offrire; con nessuna, resta (il caso limite, S25a).

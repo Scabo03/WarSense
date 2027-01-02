@@ -19,7 +19,8 @@ public actor SessioneBattaglia {
         case tatticoBloccato
     }
 
-    private let motore: MotoreBattaglia
+    /// Il motore della battaglia: coi valori di oggi, oppure con quelli con cui è cominciata (RDA-275).
+    public nonisolated let motore: MotoreBattaglia
     private let giornale: Giornale
     private let cartella: URL
     public private(set) var stato: StatoBattaglia
@@ -56,9 +57,10 @@ public actor SessioneBattaglia {
     /// Un salvataggio incompatibile viene dichiarato e non aperto (00 §15.2).
     public init(riprendi cartella: URL, valori: ValoriDiGioco) throws {
         self.cartella = cartella
-        self.motore = MotoreBattaglia(valori: valori)
         self.giornale = try Giornale.apri(a: cartella.appendingPathComponent("giornale.jsonl"))
         let fondazione = giornale.fondazione
+        let suoi = CartellaDiPrima.vale(per: fondazione.versioneValori) ? valori.diPrima?.valori ?? valori : valori
+        self.motore = MotoreBattaglia(valori: suoi)
 
         guard fondazione.versioneSchema == Fondazione.schemaCorrente else {
             throw ErroreSessione.schemaIncompatibile(atteso: Fondazione.schemaCorrente,

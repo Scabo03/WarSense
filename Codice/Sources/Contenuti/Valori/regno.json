@@ -89,10 +89,10 @@
    "avversari": {
     "quota_entrata": 1.25,
     "quota_riserva": 0.5,
-    "soglia_del_contrattacco": 0.25,
+    "soglia_del_contrattacco": 0.18,
     "ufficiale_della_riserva": "brannek",
     "riserva_iniziale": [
-     {"categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}, {"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}]},
+     {"categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}, {"archetipo": "fanteria_pesante", "atomi": 36, "ripartizione": [12, 12, 12]}]},
      {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]}
     ],
     "ufficiali": [
@@ -184,7 +184,7 @@
    "avversari": {
     "quota_entrata": 1.5,
     "quota_riserva": 0.5,
-    "soglia_del_contrattacco": 0.25,
+    "soglia_del_contrattacco": 0.18,
     "ufficiale_della_riserva": "fedrak",
     "riserva_iniziale": [
      {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]},

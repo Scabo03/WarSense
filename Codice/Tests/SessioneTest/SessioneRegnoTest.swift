@@ -418,6 +418,18 @@ final class SessioneRegnoTest: XCTestCase {
         return regno
     }
 
+    /// RIGENERAZIONE ESPLICITA della riproduzione d'oro (05 §14.6): quando una regola nuova cambia ciò che il copione dà — con
+    /// l'incarico 44 i gruppi che non formano uno sciame e la riserva avversaria —, il giornale d'oro si riscrive giocandolo
+    /// col codice di oggi. Non gira mai da sé: soltanto con `RIGENERA_ORO_REGNO=1`.
+    func test_rigenerazione_esplicita_della_riproduzione_d_oro() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["RIGENERA_ORO_REGNO"] == "1", "si rigenera soltanto su richiesta esplicita")
+        let cartella = try slot()
+        let regno = try await Self.giocaCopione(in: cartella, valori: valori)
+        try Data(contentsOf: cartella.appendingPathComponent(SessioneRegno.nomeGiornale))
+            .write(to: Self.cartellaFixture.appendingPathComponent("giornale.jsonl"))
+        try (await regno.impronta() + "\n").write(to: Self.cartellaFixture.appendingPathComponent("impronta.txt"), atomically: true, encoding: .utf8)
+    }
+
     func test_05_14_6_riproduzione_d_oro_di_due_anni_di_regno() async throws {
         let attesa = try String(contentsOf: Self.cartellaFixture.appendingPathComponent("impronta.txt"),
                                 encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)

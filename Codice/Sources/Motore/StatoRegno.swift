@@ -547,6 +547,8 @@ public struct StatoRegno: Hashable, Codable, Sendable {
     /// La terza (incarico 43; RDA-261, RDA-262) ha il regno lontano e chi marcia sulla patria.
     /// La quarta (incarico 44; RDA-272) riunisce d'inverno i gruppi che non formano uno sciame.
     public static let edizioneCorrente = 4
+    /// La prima edizione giocata coi valori di oggi: quelle prima si rigiocano coi valori messi da parte (RDA-275).
+    public static let primaEdizioneCoiValoriDiOggi = 4
     var haIRegniInFila: Bool { (edizione ?? 1) >= 2 }
     var haIlRegnoLontano: Bool { (edizione ?? 1) >= 3 }
     var riunisceIPochi: Bool { (edizione ?? 1) >= 4 }

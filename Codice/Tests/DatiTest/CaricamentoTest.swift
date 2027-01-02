@@ -44,8 +44,8 @@ final class CaricamentoTest: XCTestCase {
         // Un tiratore senza gittata è incoerente: il tiro è un blocco unico
         // (proiettile, offesa, gittata, dotazione: 01 §3.3.1, §3.4.1 versione 3.3).
         testo = testo.replacingOccurrences(
-            of: "\"capacita_offensiva_per_atomo\":25,\"gittata\":6",
-            with: "\"capacita_offensiva_per_atomo\":25,\"gittata\":0")
+            of: "\"capacita_offensiva_per_atomo\":12,\"gittata\":6",
+            with: "\"capacita_offensiva_per_atomo\":12,\"gittata\":0")
         try testo.write(to: url, atomically: true, encoding: .utf8)
         XCTAssertThrowsError(try CaricatoreValori.carica(da: copia)) { errore in
             XCTAssertEqual((errore as? ErroreDati)?.chiave, "errore.dati.tiro_incoerente")
@@ -244,5 +244,23 @@ final class CaricamentoTest: XCTestCase {
         try FileManager.default.copyItem(at: Contenuti.valoriDiFabbrica, to: copia)
         addTeardownBlock { try? FileManager.default.removeItem(at: copia) }
         return copia
+    }
+
+    /// Chi sta perdendo e chi attende (incarico 44): una quota fra zero e uno, una pazienza che finisce. I valori di prima
+    /// non li hanno, e si caricano.
+    func test_incarico_44_la_resa_e_l_attesa_si_caricano_e_i_guasti_sono_respinti() throws {
+        let fabbrica = try CaricatoreValori.carica(da: Contenuti.valoriDiFabbrica)
+        XCTAssertNotNil(fabbrica.combattimento.quotaDiChiStaPerdendo)
+        XCTAssertNotNil(fabbrica.combattimento.turniDiAttesa)
+        for (chiave, valore, errore) in [("quota_di_chi_sta_perdendo", 0.0, "errore.dati.soglia_fuori_intervallo"),
+                                         ("quota_di_chi_sta_perdendo", 1.2, "errore.dati.soglia_fuori_intervallo"),
+                                         ("turni_di_attesa", 0.0, "errore.dati.valore_non_positivo")] {
+            let copia = try copiaDiLavoro(), url = copia.appendingPathComponent("combattimento.json")
+            var campi = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            XCTAssertNotNil(campi[chiave])
+            campi[chiave] = chiave == "turni_di_attesa" ? Int(valore) : valore
+            try JSONSerialization.data(withJSONObject: campi).write(to: url)
+            XCTAssertThrowsError(try CaricatoreValori.carica(da: copia), chiave) { XCTAssertEqual(($0 as? ErroreDati)?.chiave, errore, chiave) }
+        }
     }
 }

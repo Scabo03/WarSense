@@ -13,6 +13,13 @@ public struct MotoreCampagna: Sendable {
         self.valoriCampagna = valoriCampagna
     }
 
+    /// Il motore per un fronte nato con quelle regole (incarico 44; RDA-275): uno nato prima dell'ottava edizione consuma i
+    /// viveri, guarisce i feriti e ha davanti un avversario coi numeri di allora, fino alla fine.
+    public init(per regole: RegoleDiCampagna?, valori: ValoriDiGioco, valoriCampagna: ValoriCampagna) {
+        let diPrima = regole?.ottavaEdizione == false ? valoriCampagna.diPrima?.valori : nil
+        self.init(valori: valori, valoriCampagna: diPrima ?? valoriCampagna)
+    }
+
     // MARK: - Validazione (05 §3.1, §3.2)
 
     /// Nessuna mutazione: dice se il comando è ammissibile e, se non lo è, perché,

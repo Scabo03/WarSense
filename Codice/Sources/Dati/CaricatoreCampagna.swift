@@ -240,10 +240,19 @@ public enum CaricatoreCampagna {
             macchine = lette
         }
 
-        return ValoriCampagna(formatiMappa: formati, mappe: mappe,
-                              nomiGruppi: nomi.chiavi, marcia: marcia, conoscenza: conoscenza,
-                              condotta: condotta, ricognizione: ricognizione, presa: presa, stratega: stratega,
-                              viveri: viveri, meteo: meteo, feriti: feriti, fortezza: fortezza, macchine: macchine)
+        func con(_ stratega: ValoriStratega?, _ viveri: ValoriViveri?, _ feriti: ValoriFeriti?) -> ValoriCampagna {
+            ValoriCampagna(formatiMappa: formati, mappe: mappe,
+                           nomiGruppi: nomi.chiavi, marcia: marcia, conoscenza: conoscenza,
+                           condotta: condotta, ricognizione: ricognizione, presa: presa, stratega: stratega,
+                           viveri: viveri, meteo: meteo, feriti: feriti, fortezza: fortezza, macchine: macchine)
+        }
+        var valori = con(stratega, viveri, feriti)
+        if let prima = CartellaDiPrima.dentro(cartella) {
+            valori.diPrima = ValoriDiPrima(con(try CartellaDiPrima.leggi(ValoriStratega.self, fileDelloStratega, in: prima),
+                                               try CartellaDiPrima.leggi(ValoriViveri.self, fileDeiViveri, in: prima),
+                                               try CartellaDiPrima.leggi(ValoriFeriti.self, fileDeiFeriti, in: prima)))
+        }
+        return valori
     }
 
     /// Coerenza di una mappa (05 §7.8): formato noto, caselle dentro i confini e

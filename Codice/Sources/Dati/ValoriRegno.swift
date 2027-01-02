@@ -595,6 +595,9 @@ public struct ValoriRegno: Codable, Hashable, Sendable {
     /// Gli uomini che servono ai feriti di un gruppo distrutto perché il gruppo si rifaccia (01 §15.2.5.1; incarico 42; chiude
     /// S39f): sotto, li accoglie un'altra formazione armata. Nullo: basta che formino uno sciame, com'era.
     public var uominiPerRifareUnGruppo: Int? = nil
+    /// Il regno com'era nei valori prima della quarta edizione (incarico 44; RDA-275): li usa chi rigioca il passato di un
+    /// regno nato allora. Nulli dove non sono stati messi da parte; non si codificano.
+    public var diPrima: ValoriDiPrima<ValoriRegno>? = nil
     /// LE ACQUISIZIONI (01 §2.8.2; incarico 41). Nulle nei valori che non le dichiarano: allora non se ne comprano.
     public var acquisizioni: ValoriAcquisizioni? = nil
     /// Le opere permanenti (incarico 42). Nulle nei valori che non le dichiarano: allora non se ne costruiscono.
@@ -838,6 +841,10 @@ public enum CaricatoreRegno {
         valori.assetti = assetti
         try valida(valori, archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti, assetti: assetti,
                    mappeNote: mappeNote, ufficialiNoti: ufficialiNoti)
+        if let prima = CartellaDiPrima.dentro(cartella) {
+            valori.diPrima = ValoriDiPrima(try carica(da: prima, archetipiNoti: archetipiNoti, miglioramentiNoti: miglioramentiNoti,
+                                                      assetti: assetti, mappeNote: mappeNote, ufficialiNoti: ufficialiNoti))
+        }
         return valori
     }
 

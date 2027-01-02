@@ -439,11 +439,11 @@ final class RegniAvversariTest: XCTestCase {
         let f = try XCTUnwrap(facile.regnoAvversario), m = try XCTUnwrap(media.regnoAvversario), d = try XCTUnwrap(difficile.regnoAvversario)
         for risorsa in Risorsa.allCases {
             let rendita = m.regno.entrataDellAnno[risorsa]
-            XCTAssertEqual(f.regno.entrataDellAnno[risorsa], rendita * 7 / 10, "\(risorsa): sette decimi, troncati")
+            XCTAssertEqual(f.regno.entrataDellAnno[risorsa], rendita * 65 / 100, "\(risorsa): sessantacinque centesimi, troncati (RDA-274)")
             XCTAssertEqual(d.regno.entrataDellAnno[risorsa], rendita * 145 / 100, "\(risorsa): uno e quarantacinque centesimi, troncati (RDA-246)")
         }
         XCTAssertEqual(m.regno.entrataDellAnno[.denaro], 280)
-        XCTAssertEqual([f.regno.entrataDellAnno[.denaro], d.regno.entrataDellAnno[.denaro]], [196, 406])
+        XCTAssertEqual([f.regno.entrataDellAnno[.denaro], d.regno.entrataDellAnno[.denaro]], [182, 406])
         let nascita = try ["facile", "media", "difficile"].map { try motore.statoIniziale(difficolta: $0).regnoAvversario?.regno.forze }
         XCTAssertEqual(Set(nascita).count, 1, "le forze con cui comincia non dipendono dalla difficoltà")
         // Al livello facile l'entrata del primo inverno non paga tutto l'esercito, e il regno scioglie i reparti
@@ -452,7 +452,7 @@ final class RegniAvversariTest: XCTestCase {
         let sulCampo = { (r: RegnoAvversario) in r.regno.forze.formazioni.filter { !$0.inPatria } }
         XCTAssertEqual(sulCampo(f), sulCampo(m), "i presidi non cambiano")
         let inPatria = { (r: RegnoAvversario) in r.regno.forze.formazioni.filter(\.inPatria).reduce(0) { $0 + $1.atomiTotali } }
-        XCTAssertEqual([inPatria(f), inPatria(m)], [30, 36], "della riserva scioglie ciò che non può pagare")
+        XCTAssertEqual([inPatria(f), inPatria(m)], [0, 36], "della riserva scioglie ciò che non può pagare")
         XCTAssertEqual(d.regno.forze, m.regno.forze)
         XCTAssertEqual(d.regno.mantenimento, m.regno.mantenimento, "né il mantenimento")
         XCTAssertLessThan(f.regno.mantenimento[.denaro], m.regno.mantenimento[.denaro], "chi ha sciolto dei reparti ne paga di meno")

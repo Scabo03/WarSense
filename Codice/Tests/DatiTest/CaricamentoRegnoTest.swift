@@ -524,7 +524,7 @@ final class CaricamentoRegnoTest: XCTestCase {
     /// si caricano; guasti, ciascuno è respinto con la propria voce.
     func test_incarico_37_la_riserva_gli_ufficiali_il_viaggio_e_i_nomi_dell_avversario_si_caricano_e_i_guasti_sono_respinti() throws {
         let fabbrica = try carica { _ in }
-        XCTAssertEqual(fabbrica.avversari.quotaRiserva, Scalato(millesimi: 500), "metà di ciò che il regno ha in armi")
+        XCTAssertEqual(fabbrica.avversari.quotaRiserva, Scalato(millesimi: 400), "quattro decimi di ciò che il regno ha in armi (RDA-274)")
         // Due formazioni (incarico 38): il corpo che attacca e la guardia che tiene il campo; trentasei atomi
         // in tutto, come quando era una sola.
         XCTAssertEqual(fabbrica.avversari.riservaIniziale.map { $0.composizione.reduce(0) { $0 + $1.atomi } }, [30, 6])
@@ -610,7 +610,7 @@ final class CaricamentoRegnoTest: XCTestCase {
         XCTAssertEqual(fabbrica.avversari.ufficialeDellaRiserva, "karsa")
         XCTAssertEqual(fabbrica.difficolta.map(\.identificatore), ["facile", "media", "difficile"])
         XCTAssertEqual(fabbrica.difficoltaDiRiferimento, "media")
-        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "facile"), Scalato(millesimi: 700))
+        XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "facile"), Scalato(millesimi: 650))
         XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "media"), .uno, "il livello di riferimento è la parità")
         XCTAssertEqual(fabbrica.quotaEntrata(alLivello: "difficile"), Scalato(millesimi: 1450))
         XCTAssertEqual(fabbrica.quotaEntrata(alLivello: nil), .uno, "senza livello vale la quota dei valori")

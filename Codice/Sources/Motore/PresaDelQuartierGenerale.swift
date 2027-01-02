@@ -264,7 +264,10 @@ extension MotoreCampagna {
               (stato.occupazioni ?? []).allSatisfy({ $0.occupante != .avversario }) else { return false }
         let impedito = impedimentoDelRichiamo(stato, di: .avversario) != nil
         let ultima = stato.registro.last(where: { if case .battagliaConclusa = $0.fatto { return true } else { return false } })?.giorno ?? 0
-        if stato.giorno - ultima >= quante, !impedito { return true }
+        // Dall'ottava edizione non si richiama chi marcia su un fronte che nessuno difende: su una mappa difficile una colonna
+        // grande può impiegare più di quelle giornate ad arrivare, e il territorio lasciato a sé stesso restava al giocatore.
+        let qualcunoDifende = !stato.ottavaEdizione || stato.gruppi(di: .giocatore).contains { $0.categoria.eArmata }
+        if stato.giorno - ultima >= quante, !impedito, qualcunoDifende { return true }
         // E CHI STA FERMO (incarico 44; RDA-271; chiude S41a): dall'ottava edizione basta che nessuno dei suoi gruppi armati
         // abbia fatto un passo, e nessuna battaglia si sia combattuta, per le poche giornate dei valori. Chi difende e non
         // viene assalito non chiude più venti giornate in cui non succede nulla. Finché qualcuno è in marcia o è atteso

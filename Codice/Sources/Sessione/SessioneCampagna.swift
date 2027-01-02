@@ -77,7 +77,9 @@ public actor SessioneCampagna {
         case fronteBloccato
     }
 
-    private let motore: MotoreCampagna
+    /// Il motore del fronte: coi valori di oggi, oppure con quelli con cui il fronte è nato (RDA-275). Chi mostra la mappa
+    /// usa questo, e non uno suo.
+    public nonisolated let motore: MotoreCampagna
     private let giornale: Giornale
     private let cartella: URL
     public private(set) var stato: StatoCampagna
@@ -96,7 +98,7 @@ public actor SessioneCampagna {
                 cartella: URL, seme: UInt64, identificatore: String) throws {
         try FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
         self.cartella = cartella
-        self.motore = MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna)
+        self.motore = MotoreCampagna(per: scenario.regole, valori: valori, valoriCampagna: valoriCampagna)
         let fondazione = FondazioneCampagna(versioneSchema: FondazioneCampagna.schemaCorrente,
                                             versioneValori: valori.versioneEffettiva,
                                             versioneTesti: versioneTesti,
@@ -117,9 +119,9 @@ public actor SessioneCampagna {
     public init(riprendi cartella: URL, valori: ValoriDiGioco,
                 valoriCampagna: ValoriCampagna) throws {
         self.cartella = cartella
-        self.motore = MotoreCampagna(valori: valori, valoriCampagna: valoriCampagna)
         self.giornale = try Giornale.apri(a: cartella.appendingPathComponent("giornale.jsonl"))
         let fondazione = giornale.fondazioneCampagna
+        self.motore = MotoreCampagna(per: fondazione.scenario.regole, valori: valori, valoriCampagna: valoriCampagna)
 
         guard fondazione.versioneSchema == FondazioneCampagna.schemaCorrente else {
             throw ErroreSessione.schemaIncompatibile(atteso: FondazioneCampagna.schemaCorrente,

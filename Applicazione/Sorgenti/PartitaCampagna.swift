@@ -107,13 +107,12 @@ final class PartitaCampagna {
     /// Riprende la campagna salvata dal giornale (00 §3.5, 05 §6.3).
     init(riprendi ambiente: Ambiente) async throws {
         self.ambiente = ambiente
-        self.motore = MotoreCampagna(valori: ambiente.valori,
-                                     valoriCampagna: ambiente.valoriCampagna)
         self.cartella = Self.cartellaCampagna
         self.ritorno = .inizio
         self.sessione = try await SessioneCampagna(riprendi: Self.cartellaCampagna,
                                                    valori: ambiente.valori,
                                                    valoriCampagna: ambiente.valoriCampagna)
+        self.motore = sessione.motore
     }
 
     /// La campagna dell'anno che il REGNO ha aperta (incarico 30): la Sessione è già nata o ripresa
@@ -121,8 +120,7 @@ final class PartitaCampagna {
     /// campagna nasce adesso, e la mappa ne dirà gli arrivi d'apertura.
     init(delRegno ambiente: Ambiente, sessione: SessioneCampagna, cartella: URL, appenaAperta: Bool) {
         self.ambiente = ambiente
-        self.motore = MotoreCampagna(valori: ambiente.valori,
-                                     valoriCampagna: ambiente.valoriCampagna)
+        self.motore = sessione.motore
         self.sessione = sessione
         self.cartella = cartella
         self.ritorno = .patria
@@ -239,9 +237,11 @@ final class PartitaCampagna {
     /// L'esito da riportare in campagna, derivato dallo stato finale della battaglia (01 §15). Il
     /// chiamante può poi sostituire la casella di ripiegamento del giocatore con quella SCELTA e
     /// piegare il risultato con `concludiBattaglia(esito:)`.
-    func esitoDiRitorno(_ battaglia: BattagliaInSospeso, statoBattaglia: StatoBattaglia) async -> EsitoInCampagna {
+    /// Gli uomini si contano coi punti vita con cui la battaglia è stata combattuta (`valori`; RDA-275).
+    func esitoDiRitorno(_ battaglia: BattagliaInSospeso, statoBattaglia: StatoBattaglia,
+                        valori: ValoriDiGioco? = nil) async -> EsitoInCampagna {
         PonteCampagnaBattaglia.esito(da: statoBattaglia, per: battaglia,
-                                     stato: await stato, valori: ambiente.valori)
+                                     stato: await stato, valori: valori ?? ambiente.valori)
     }
 
     /// Le caselle fra cui il giocatore SCEGLIE dove ripiegare (01 §10.6, §15.6, incarico 25): le

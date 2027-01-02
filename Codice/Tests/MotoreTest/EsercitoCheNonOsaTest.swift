@@ -81,8 +81,48 @@ final class EsercitoCheNonOsaTest: XCTestCase {
         aspetta(&stato, finoA: 10)
         stato.registro.append(VoceRegistro(numero: 99, giorno: 10, fatto: .battagliaConclusa(casella: Cella(riga: 4, colonna: 4), giocatoreSconfitto: true)))
         aspetta(&stato, finoA: 90)
-        XCTAssertEqual(stato.conclusione?.giorno, 10 + quante)
+        // Dall'ottava edizione (incarico 44; RDA-271) chi resta fermo si richiama dopo le poche giornate dei valori.
+        XCTAssertEqual(stato.conclusione?.giorno, 10 + (try XCTUnwrap(campagna.stratega?.giornateFermo)))
         XCTAssertEqual(stato.conclusione?.modo, .richiamo)
+    }
+
+    /// CHI STA FERMO (incarico 44; RDA-271; chiude S41a): l'esercito che ha marciato e poi si ferma davanti a chi difende è
+    /// richiamato dopo cinque giornate senza un passo e senza una battaglia, e non dopo venticinque. Finché qualcuno è in
+    /// marcia il conto non corre; nei fronti nati prima dell'ottava edizione vale la regola di allora.
+    func test_chi_ha_marciato_e_poi_sta_fermo_si_richiama_dopo_poche_giornate() throws {
+        let fermo = try XCTUnwrap(campagna.stratega?.giornateFermo)
+        for (edizione, atteso) in [(RegoleDiCampagna.edizioneCorrente, 4 + fermo), (7, quante)] {
+            var stato = try fronte(edizione: edizione)
+            let esercito = try XCTUnwrap(stato.gruppi(di: .avversario).first { $0.atomiTotali == 18 })
+            stato.gruppi[esercito.id]!.ultimoPasso = Gruppo.UltimoPasso(lasciata: Cella(riga: 2, colonna: 4), giorno: 4)
+            aspetta(&stato, finoA: 90)
+            XCTAssertEqual(stato.conclusione?.modo, .richiamo)
+            XCTAssertEqual(stato.conclusione?.giorno, atteso, "edizione \(edizione)")
+        }
+    }
+
+    /// CHI È CHIUSO NEL PROPRIO CAMPO (incarico 44; RDA-271): un esercito battuto che ha i nemici alle spalle non si potrebbe
+    /// richiamare, e restava lì fino all'inverno. Passate più giornate il suo governo lo perde comunque.
+    func test_chi_e_chiuso_nel_proprio_campo_non_resta_li_fino_all_inverno() throws {
+        let chiuso = try XCTUnwrap(campagna.stratega?.giornateChiusoNelCampo)
+        var stato = try fronte()
+        // L'esercito nella casella accanto al quartier generale del giocatore, e un gruppo del giocatore alle sue spalle.
+        let esercito = try XCTUnwrap(stato.gruppi(di: .avversario).first { $0.atomiTotali == 18 }), mio = try XCTUnwrap(stato.gruppi(di: .giocatore).first)
+        stato.gruppi[esercito.id]!.posizione = Cella(riga: 5, colonna: 4)
+        stato.gruppi[mio.id]!.posizione = Cella(riga: 4, colonna: 4)
+        stato.gruppi[esercito.id]!.ultimoPasso = Gruppo.UltimoPasso(lasciata: Cella(riga: 5, colonna: 3), giorno: 3)
+        XCTAssertNotNil(motore.impedimentoDelRichiamo(stato, di: .avversario), "è la premessa: non si può richiamare")
+        aspetta(&stato, finoA: 90)
+        XCTAssertEqual(stato.conclusione?.modo, .richiamo)
+        XCTAssertEqual(stato.conclusione?.giorno, 3 + chiuso)
+    }
+
+    /// Un fronte che nessuno difende non si abbandona: una colonna grande può metterci più di venticinque giornate ad arrivare.
+    func test_chi_marcia_su_un_fronte_indifeso_non_si_richiama() throws {
+        var stato = try fronte()
+        for g in stato.gruppi(di: .giocatore) { stato.gruppi[g.id] = nil }
+        aspetta(&stato, finoA: quante + 20)
+        XCTAssertNil(stato.conclusione)
     }
 
     /// Non vale quando è il giocatore ad attaccare, né nei fronti nati prima della sesta edizione.

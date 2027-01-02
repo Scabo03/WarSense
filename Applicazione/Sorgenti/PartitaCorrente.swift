@@ -65,11 +65,11 @@ final class PartitaCorrente {
     init(riprendi ambiente: Ambiente) async throws {
         self.ambiente = ambiente
         self.chiaveCongedo = "resoconto.torna"
-        self.motore = MotoreBattaglia(valori: ambiente.valori)
         self.sessione = try await SessioneBattaglia(riprendi: Self.cartellaScontroDiProva,
                                                     valori: ambiente.valori)
+        self.motore = sessione.motore
         let scenario = await sessione.fondazione.scenario
-        self.tattico = Self.tattico(per: scenario, motore: motore, valori: ambiente.valori)
+        self.tattico = Self.tattico(per: scenario, motore: motore, valori: motore.valori)
     }
 
     /// Apre uno scontro NATO DA UNA CAMPAGNA nel suo slot proprio (incarico 24): scenario
@@ -81,13 +81,14 @@ final class PartitaCorrente {
          cartella: URL, identificatore: String) async throws {
         self.ambiente = ambiente
         self.chiaveCongedo = "resoconto.torna_sulla_mappa"
-        self.motore = MotoreBattaglia(valori: ambiente.valori)
         let giornale = cartella.appendingPathComponent("giornale.jsonl")
         if FileManager.default.fileExists(atPath: giornale.path) {
             self.sessione = try await SessioneBattaglia(riprendi: cartella, valori: ambiente.valori)
+            self.motore = sessione.motore
             let ripreso = await sessione.fondazione.scenario
             self.tattico = Self.tattico(per: ripreso, motore: motore, valori: ambiente.valori)
         } else {
+            self.motore = MotoreBattaglia(valori: ambiente.valori)
             var generatore = SystemRandomNumberGenerator()
             self.sessione = try await SessioneBattaglia(
                 nuova: scenario, valori: ambiente.valori, versioneTesti: ambiente.testi.versione,

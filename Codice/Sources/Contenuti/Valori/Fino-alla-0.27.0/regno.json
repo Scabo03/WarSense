@@ -1,0 +1,382 @@
+{
+ "giornate_per_stagione": 30,
+ "stazioni_per_stagione": 4,
+ "quota_riporto": 0.1,
+ "costo_minimo": 1,
+ "fase_iniziale": "arcaica",
+ "dotazione_iniziale": { "denaro": 20, "uomini": 2, "metalli": 3, "materiale": 3, "animali": 1 },
+ "rendita_annua": { "denaro": 200, "uomini": 24, "metalli": 30, "materiale": 30, "animali": 12 },
+ "premio_battaglia_vinta": 0.1,
+ "premio_campagna_vinta": 0,
+ "base_leva": { "denaro": 5, "uomini": 1, "metalli": 1, "materiale": 0, "animali": 1 },
+ "mantenimento": { "quota_per_misura": 1, "quota_minima": 1 },
+ "giornate_di_viaggio": 5,
+ "scorte": { "giorni_di_viveri": 5, "massimo_per_anno": 1, "pesi": { "denaro": 0.03 } },
+ "nomi_per_l_avversario": 6,
+ "mondo": { "fronti_aperti_massimi": 3, "scarto_massimo_fra_i_fronti": 14, "avviso_dello_scarto": 3 },
+ "difficolta": [
+  { "identificatore": "facile", "quota_entrata": 0.7 },
+  { "identificatore": "media", "quota_entrata": 1 },
+  { "identificatore": "difficile", "quota_entrata": 1.45 }
+ ],
+ "difficolta_di_riferimento": "media",
+ "avversari": {
+  "quota_entrata": 1,
+  "quota_riserva": 0.5,
+  "soglia_del_contrattacco": 0.25,
+  "ufficiale_della_riserva": "karsa",
+  "riserva_iniziale": [
+   { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12] } ] },
+   { "categoria": "armato", "composizione": [ { "archetipo": "cavalleria_manovrata", "atomi": 6, "ripartizione": [6] } ] }
+  ],
+  "ufficiali": [
+   { "fronte": "guado", "ufficiale": "ardan" },
+   { "fronte": "istmo", "ufficiale": "velko" },
+   { "fronte": "pianura_lunga", "ufficiale": "tisa" },
+   { "fronte": "selva", "ufficiale": "odran" },
+   { "fronte": "capitale", "ufficiale": "sevra" }
+  ],
+  "forze_iniziali": [
+   { "fronte": "guado", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 8, "ripartizione": [8] } ] },
+   { "fronte": "guado", "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
+   { "fronte": "guado", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] },
+   { "fronte": "istmo", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12] }, { "archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6] } ] },
+   { "fronte": "istmo", "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
+   { "fronte": "istmo", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] },
+   { "fronte": "pianura_lunga", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 4, "ripartizione": [4] } ] },
+   { "fronte": "pianura_lunga", "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
+   { "fronte": "pianura_lunga", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] },
+   { "fronte": "selva", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12] } ] },
+   { "fronte": "selva", "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
+   { "fronte": "selva", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] },
+   { "fronte": "capitale", "categoria": "armato", "composizione": [ { "archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12] }, { "archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6] } ] },
+   { "fronte": "capitale", "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
+   { "fronte": "capitale", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] }
+  ]
+ },
+ "notizie": {
+  "livelli": [
+   { "punti_minimi": 0, "passo_misura": 16 },
+   { "punti_minimi": 2, "passo_misura": 12 },
+   { "punti_minimi": 4, "passo_misura": 8, "passo_unita": 3 },
+   { "punti_minimi": 6, "passo_misura": 6, "passo_unita": 2 },
+   { "punti_minimi": 9, "passo_misura": 4, "passo_unita": 2 }
+  ],
+  "punti_per_arrivo": 1,
+  "punti_per_penetrazione": 4,
+  "punti_per_conquista": 3,
+  "punti_per_ricognizione": 2,
+  "massimo_ricognizione": 2,
+  "punti_per_torre": 2,
+  "massimo_torri": 3
+ },
+ "linguette": [
+  { "identificatore": "lunghi", "durata_minima": 5 },
+  { "identificatore": "medi", "durata_minima": 3 },
+  { "identificatore": "brevi", "durata_minima": 1 }
+ ],
+ "altri_regni": [
+  {
+   "identificatore": "moldar",
+   "attacca": ["selva", "pianura_lunga", "capitale"],
+   "fronti": [
+    {"identificatore": "colline", "mappa": "fronte_colline", "genere": "confine", "rendita": {"denaro": 45, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3}},
+    {"identificatore": "delta", "mappa": "fronte_delta", "genere": "confine", "rendita": {"denaro": 45, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3}},
+    {"identificatore": "altopiano", "mappa": "fronte_altopiano", "genere": "confine", "rendita": {"denaro": 45, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3}},
+    {"identificatore": "valico", "mappa": "fronte_valico", "genere": "interno", "accesso": ["colline", "delta", "altopiano"], "rendita": {"denaro": 55, "uomini": 7, "metalli": 8, "materiale": 8, "animali": 3}},
+    {"identificatore": "citta_alta", "mappa": "fronte_citta_alta", "genere": "capitale", "accesso": ["valico"], "rendita": {"denaro": 90, "uomini": 11, "metalli": 14, "materiale": 14, "animali": 5}}
+   ],
+   "avversari": {
+    "quota_entrata": 1.25,
+    "quota_riserva": 0.5,
+    "soglia_del_contrattacco": 0.25,
+    "ufficiale_della_riserva": "brannek",
+    "riserva_iniziale": [
+     {"categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}, {"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}]},
+     {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]}
+    ],
+    "ufficiali": [
+     {"fronte": "colline", "ufficiale": "dorva"},
+     {"fronte": "delta", "ufficiale": "maruk"},
+     {"fronte": "altopiano", "ufficiale": "ilven"},
+     {"fronte": "valico", "ufficiale": "rasko"},
+     {"fronte": "citta_alta", "ufficiale": "ystra"}
+    ],
+    "forze_iniziali": [
+     {"fronte": "colline", "categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}, {"archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12]}]},
+     {"fronte": "colline", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "colline", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]},
+     {"fronte": "delta", "categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "cavalleria_manovrata", "atomi": 9, "ripartizione": [9]}]},
+     {"fronte": "delta", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "delta", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]},
+     {"fronte": "altopiano", "categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]},
+     {"fronte": "altopiano", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "altopiano", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]},
+     {"fronte": "valico", "categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "fanteria_leggera", "atomi": 12, "ripartizione": [12]}]},
+     {"fronte": "valico", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "valico", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]},
+     {"fronte": "citta_alta", "categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]},
+     {"fronte": "citta_alta", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "citta_alta", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]}
+    ]
+   }
+  },
+  {
+   "identificatore": "vereth",
+   "attacca": ["patria", "citta_alta", "valico"],
+   "fronti": [
+    {"identificatore": "steppa", "mappa": "fronte_steppa", "genere": "confine", "rendita": {"denaro": 45, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3}},
+    {"identificatore": "laguna", "mappa": "fronte_laguna", "genere": "confine", "rendita": {"denaro": 45, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3}},
+    {"identificatore": "miniere", "mappa": "fronte_miniere", "genere": "confine", "rendita": {"denaro": 45, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3}},
+    {"identificatore": "gole", "mappa": "fronte_gole", "genere": "interno", "accesso": ["steppa", "laguna", "miniere"], "rendita": {"denaro": 55, "uomini": 7, "metalli": 8, "materiale": 8, "animali": 3}},
+    {"identificatore": "rocca", "mappa": "fronte_rocca", "genere": "capitale", "accesso": ["gole"], "rendita": {"denaro": 90, "uomini": 11, "metalli": 14, "materiale": 14, "animali": 5}}
+   ],
+   "specializzazione": {
+    "dopo_acquisizioni": 3,
+    "ambiti": [
+     {
+      "ambito": "montature_e_macchine",
+      "acquisizioni": ["cavalleria_montata", "macchina_da_tiro"],
+      "riserva": [
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "macchina_tiro", "atomi": 2, "ripartizione": [2]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "cavalleria_manovrata", "atomi": 18, "ripartizione": [9, 9]}, {"archetipo": "macchina_tiro", "atomi": 2, "ripartizione": [2]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}, {"archetipo": "fanteria_pesante", "atomi": 16, "ripartizione": [16]}]}
+      ]
+     },
+     {
+      "ambito": "armi_e_protezioni",
+      "acquisizioni": ["ferro_ordinario", "fionda_di_piombo"],
+      "riserva": [
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "tiratori", "atomi": 12, "ripartizione": [12]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 16, "ripartizione": [16]}, {"archetipo": "tiratori", "atomi": 12, "ripartizione": [12]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]}
+      ]
+     },
+     {
+      "ambito": "logistica_e_vie",
+      "acquisizioni": ["carico_animale", "macinatura_in_marcia"],
+      "riserva": [
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]}
+      ]
+     },
+     {
+      "ambito": "comando_e_trasmissione",
+      "acquisizioni": ["stazioni_e_staffette", "segnali_codificati"],
+      "riserva": [
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]}
+      ]
+     },
+     {
+      "ambito": "economia_militare",
+      "acquisizioni": ["corpo_permanente", "moneta_coniata"],
+      "riserva": [
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]},
+       {"categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}, {"archetipo": "fanteria_pesante", "atomi": 16, "ripartizione": [16]}]}
+      ]
+     }
+    ]
+   },
+   "avversari": {
+    "quota_entrata": 1.5,
+    "quota_riserva": 0.5,
+    "soglia_del_contrattacco": 0.25,
+    "ufficiale_della_riserva": "fedrak",
+    "riserva_iniziale": [
+     {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]},
+     {"categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 12, "ripartizione": [12]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]},
+     {"categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]}
+    ],
+    "ufficiali": [
+     {"fronte": "steppa", "ufficiale": "ghevra"},
+     {"fronte": "laguna", "ufficiale": "tarsil"},
+     {"fronte": "miniere", "ufficiale": "ombrek"},
+     {"fronte": "gole", "ufficiale": "noldis"},
+     {"fronte": "rocca", "ufficiale": "ursaka"}
+    ],
+    "forze_iniziali": [
+     {"fronte": "steppa", "categoria": "armato", "composizione": [{"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]},
+     {"fronte": "steppa", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "steppa", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]},
+     {"fronte": "laguna", "categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "fanteria_leggera", "atomi": 12, "ripartizione": [12]}]},
+     {"fronte": "laguna", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "laguna", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]},
+     {
+      "fronte": "miniere",
+      "categoria": "armato",
+      "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}]
+     },
+     {"fronte": "miniere", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "miniere", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]},
+     {"fronte": "gole", "categoria": "armato", "composizione": [{"archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12]}, {"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]}]},
+     {"fronte": "gole", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "gole", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]},
+     {
+      "fronte": "rocca",
+      "categoria": "armato",
+      "composizione": [
+       {"archetipo": "fanteria_pesante", "atomi": 36, "ripartizione": [12, 12, 12]},
+       {"archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18]},
+       {"archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6]}
+      ]
+     },
+     {"fronte": "rocca", "categoria": "ricognizione", "competenza": 5, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 3}]},
+     {"fronte": "rocca", "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [{"archetipo": "fanteria_leggera", "atomi": 4}]}
+    ]
+   }
+  }
+ ],
+ "patria": { "mappa": "fronte_patria", "giornate_di_viaggio": 1, "dall_anno": 3, "soglia": 0.15 },
+ "uomini_per_rifare_un_gruppo": 6,
+ "opere": {
+  "base_costo": { "denaro": 10, "materiale": 1 },
+  "denaro_per_le_leve": 80,
+  "generi_del_governo": ["interno", "capitale"]
+ },
+ "acquisizioni": {
+  "base_costo": { "denaro": 10, "uomini": 1, "metalli": 1, "materiale": 1, "animali": 1 },
+  "elenco": [
+   { "identificatore": "ferro_ordinario", "ambito": "armi_e_protezioni", "fase": "arcaica", "effetto": { "gancio": "costo_delle_leve", "risorsa": "metalli", "quota": 0.5 } },
+   { "identificatore": "cavalleria_montata", "ambito": "montature_e_macchine", "fase": "arcaica", "effetto": { "gancio": "costo_della_leva", "voce": "leva_cavalleria_manovrata", "quota": 0.75 } },
+   { "identificatore": "stazioni_e_staffette", "ambito": "comando_e_trasmissione", "fase": "arcaica", "effetto": { "gancio": "viaggio_piu_breve", "giornate": 2 } },
+   { "identificatore": "carico_animale", "ambito": "logistica_e_vie", "fase": "arcaica", "effetto": { "gancio": "viveri_in_piu", "giorni": 3 } },
+   { "identificatore": "corpo_permanente", "ambito": "economia_militare", "fase": "arcaica", "effetto": { "gancio": "mantenimento", "quota": 0.8 } },
+   { "identificatore": "fionda_di_piombo", "ambito": "armi_e_protezioni", "fase": "antica", "effetto": { "gancio": "leva_nuova", "voce": "leva_tiratori" } },
+   { "identificatore": "macchina_da_tiro", "ambito": "montature_e_macchine", "fase": "antica", "effetto": { "gancio": "leva_nuova", "voce": "leva_macchina_tiro" } },
+   { "identificatore": "segnali_codificati", "ambito": "comando_e_trasmissione", "fase": "antica", "effetto": { "gancio": "notizie_piu_precise", "punti": 2 } },
+   { "identificatore": "macinatura_in_marcia", "ambito": "logistica_e_vie", "fase": "antica", "effetto": { "gancio": "viveri_in_piu", "giorni": 2 } },
+   { "identificatore": "moneta_coniata", "ambito": "economia_militare", "fase": "antica", "effetto": { "gancio": "riporto", "risorsa": "denaro", "quota": 0.5 } }
+  ],
+  "ordine_del_governo": ["corpo_permanente", "ferro_ordinario", "cavalleria_montata", "carico_animale", "stazioni_e_staffette", "fionda_di_piombo", "moneta_coniata", "macinatura_in_marcia", "macchina_da_tiro", "segnali_codificati"],
+  "denaro_per_le_leve": 80,
+  "soglia": { "acquisizioni": 5, "ambiti": 5 }
+ },
+ "voci": [
+  {
+   "identificatore": "leva_fanteria_leggera",
+   "pesi": { "denaro": 1, "uomini": 1, "metalli": 0.5 },
+   "durata": 2,
+   "effetto": { "gancio": "recluta_reparto", "archetipo": "fanteria_leggera", "atomi": 6 }
+  },
+  {
+   "identificatore": "leva_fanteria_pesante",
+   "pesi": { "denaro": 1.6, "uomini": 1, "metalli": 2 },
+   "durata": 4,
+   "effetto": { "gancio": "recluta_reparto", "archetipo": "fanteria_pesante", "atomi": 8 }
+  },
+  {
+   "identificatore": "leva_cavalleria_manovrata",
+   "pesi": { "denaro": 2.4, "uomini": 1, "metalli": 1, "animali": 1 },
+   "durata": 6,
+   "effetto": { "gancio": "recluta_reparto", "archetipo": "cavalleria_manovrata", "atomi": 6 }
+  },
+  {
+   "identificatore": "addestramento_mirato",
+   "pesi": { "denaro": 2.5 },
+   "durata": 1,
+   "effetto": { "gancio": "migliora_reparto", "miglioramento": "addestramento_mirato" }
+  },
+  {
+   "identificatore": "mantenimento_addestramento",
+   "pesi": { "denaro": 0.2 },
+   "durata": 1,
+   "effetto": { "gancio": "mantieni_miglioramento", "miglioramento": "addestramento_mirato" }
+  },
+  {
+   "identificatore": "ferro_ordinario",
+   "pesi": {"denaro": 4, "metalli": 4, "materiale": 9},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "ferro_ordinario" }
+  },
+  {
+   "identificatore": "cavalleria_montata",
+   "pesi": {"denaro": 4, "animali": 4},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "cavalleria_montata" }
+  },
+  {
+   "identificatore": "stazioni_e_staffette",
+   "pesi": {"denaro": 3.5, "materiale": 11, "animali": 2},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "stazioni_e_staffette" }
+  },
+  {
+   "identificatore": "carico_animale",
+   "pesi": {"denaro": 3.5, "animali": 4},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "carico_animale" }
+  },
+  {
+   "identificatore": "corpo_permanente",
+   "pesi": {"denaro": 4.5},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "corpo_permanente" }
+  },
+  {
+   "identificatore": "fionda_di_piombo",
+   "pesi": {"denaro": 4.5, "metalli": 8},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "fionda_di_piombo" }
+  },
+  {
+   "identificatore": "macchina_da_tiro",
+   "pesi": {"denaro": 5, "metalli": 5, "materiale": 15},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "macchina_da_tiro" }
+  },
+  {
+   "identificatore": "segnali_codificati",
+   "pesi": {"denaro": 4, "materiale": 6},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "segnali_codificati" }
+  },
+  {
+   "identificatore": "macinatura_in_marcia",
+   "pesi": {"denaro": 4, "materiale": 8, "animali": 3},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "macinatura_in_marcia" }
+  },
+  {
+   "identificatore": "moneta_coniata",
+   "pesi": {"denaro": 5, "metalli": 10},
+   "durata": 1,
+   "effetto": { "gancio": "acquisisci", "acquisizione": "moneta_coniata" }
+  },
+  {
+   "identificatore": "leva_tiratori",
+   "pesi": { "denaro": 1.4, "uomini": 1, "metalli": 1 },
+   "durata": 3,
+   "effetto": { "gancio": "recluta_reparto", "archetipo": "tiratori", "atomi": 6 }
+  },
+  {
+   "identificatore": "leva_macchina_tiro",
+   "pesi": { "denaro": 5, "uomini": 3, "metalli": 2, "animali": 2 },
+   "durata": 5,
+   "effetto": { "gancio": "recluta_reparto", "archetipo": "macchina_tiro", "atomi": 2 }
+  },
+  {
+   "identificatore": "fortezza",
+   "pesi": {"denaro": 2, "materiale": 30},
+   "durata": 4,
+   "effetto": { "gancio": "costruisci", "opera": "fortezza" }
+  }
+ ],
+ "fronti": [
+  { "identificatore": "guado", "mappa": "fronte_guado", "genere": "confine", "rendita": { "denaro": 45, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3 } },
+  { "identificatore": "istmo", "mappa": "fronte_istmo", "genere": "confine", "rendita": { "denaro": 45, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3 } },
+  { "identificatore": "pianura_lunga", "mappa": "fronte_pianura_lunga", "genere": "confine", "rendita": { "denaro": 45, "uomini": 5, "metalli": 7, "materiale": 7, "animali": 3 } },
+  { "identificatore": "selva", "mappa": "fronte_selva", "genere": "interno", "accesso": ["guado", "istmo", "pianura_lunga"], "rendita": { "denaro": 55, "uomini": 7, "metalli": 8, "materiale": 8, "animali": 3 } },
+  { "identificatore": "capitale", "mappa": "fronte_capitale", "genere": "capitale", "accesso": ["selva"], "rendita": { "denaro": 90, "uomini": 11, "metalli": 14, "materiale": 14, "animali": 5 } }
+ ],
+ "forze_iniziali": [
+  { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 6, "ripartizione": [6] } ] },
+  { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 18, "ripartizione": [18] }, { "archetipo": "fanteria_pesante", "atomi": 8, "ripartizione": [8] } ] },
+  { "categoria": "armato", "composizione": [ { "archetipo": "fanteria_pesante", "atomi": 24, "ripartizione": [12, 12] }, { "archetipo": "cavalleria_manovrata", "atomi": 12, "ripartizione": [6, 6] } ] },
+  { "categoria": "ricognizione", "competenza": 5, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 3 } ] },
+  { "categoria": "non_armata", "carico": 4, "soglia_protezione": 2, "composizione": [ { "archetipo": "fanteria_leggera", "atomi": 4 } ] }
+ ]
+}

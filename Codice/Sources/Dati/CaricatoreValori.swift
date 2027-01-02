@@ -138,20 +138,31 @@ public enum CaricatoreValori {
             versioneEffettiva = manifest.versione
         }
 
-        return ValoriDiGioco(versione: manifest.versione,
-                             versioneEffettiva: versioneEffettiva,
-                             modificatiLocalmente: discordanti,
-                             versioniCompatibili: manifest.versioniCompatibili,
-                             archetipi: archetipi,
-                             protezioni: protezioni,
-                             formati: formati,
-                             caratteristiche: caratteristiche,
-                             minimi: minimi,
-                             combattimento: combattimento,
-                             ufficiali: ufficiali,
-                             vantaggi: vantaggi,
-                             miglioramenti: miglioramenti,
-                             assetti: assetti)
+        func conGliArchetipi(_ archetipi: [IdentificatoreDati: DefinizioneArchetipo]) -> ValoriDiGioco {
+            ValoriDiGioco(versione: manifest.versione,
+                          versioneEffettiva: versioneEffettiva,
+                          modificatiLocalmente: discordanti,
+                          versioniCompatibili: manifest.versioniCompatibili,
+                          archetipi: archetipi,
+                          protezioni: protezioni,
+                          formati: formati,
+                          caratteristiche: caratteristiche,
+                          minimi: minimi,
+                          combattimento: combattimento,
+                          ufficiali: ufficiali,
+                          vantaggi: vantaggi,
+                          miglioramenti: miglioramenti,
+                          assetti: assetti)
+        }
+        var valori = conGliArchetipi(archetipi)
+        if let prima = CartellaDiPrima.dentro(cartella) {
+            let suoi = try CartellaDiPrima.leggi([DefinizioneArchetipo].self, "archetipi.json", in: prima)
+            guard Set(suoi.map(\.identificatore)) == Set(archetipi.keys) else {
+                throw ErroreDati(chiave: "errore.dati.file_malformato", file: CartellaDiPrima.nome + "/archetipi.json")
+            }
+            valori.diPrima = ValoriDiPrima(conGliArchetipi(Dictionary(uniqueKeysWithValues: suoi.map { ($0.identificatore, $0) })))
+        }
+        return valori
     }
 
     /// Gli assetti (01 §4.7; incarico 33). Ogni archetipo ha le proprie taglie, una voce sola, almeno una
@@ -262,6 +273,15 @@ public enum CaricatoreValori {
         // La curva del tiro cresce avvicinandosi e non si annulla mai al limite
         // (01 §9.10.1): al limite la resa è positiva e minore di quella alla minima
         // distanza. L'accerchiamento accresce e non riduce.
+        // Chi sta perdendo e chi attende (incarico 44): una quota fra zero e uno, e una pazienza che prima o poi finisce.
+        if let quota = combattimento.quotaDiChiStaPerdendo {
+            guard quota > .zero, quota <= .uno else {
+                throw ErroreDati(chiave: "errore.dati.soglia_fuori_intervallo", file: "combattimento.json")
+            }
+        }
+        if let turni = combattimento.turniDiAttesa {
+            guard turni > 0 else { throw ErroreDati(chiave: "errore.dati.valore_non_positivo", file: "combattimento.json") }
+        }
         guard combattimento.resaTiroAlLimite > .zero,
               combattimento.resaTiroAllaMinimaDistanza > combattimento.resaTiroAlLimite,
               combattimento.passoAccerchiamento >= .zero,

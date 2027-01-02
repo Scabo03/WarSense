@@ -207,20 +207,26 @@ public struct TatticoBattaglia: Sendable {
         // Nessuno aspetta chi non può muoversi: se in questo turno non si è speso nulla, chi è avanti prosegue.
         if linea != nil, stato.bilancio[parte]?.spesa == 0,
            let comando = comandoDiReparto(stato: stato, spendendoTuttoIlTurno: false, linea: nil) { return comando }
-        return comandoDiReparto(stato: stato, spendendoTuttoIlTurno: true, linea: nil)
+        if let comando = comandoDiReparto(stato: stato, spendendoTuttoIlTurno: true, linea: nil) { return comando }
+        // Con gli ostacoli in campo, chi in linea d'aria non si avvicina gira loro attorno (incarico 44).
+        guard motore.valori.combattimento.turniDiAttesa != nil, !stato.ostacoli.isEmpty, stato.bilancio[parte]?.spesa == 0 else { return nil }
+        return comandoDiReparto(stato: stato, spendendoTuttoIlTurno: false, linea: nil, girandoAttorno: true)
+            ?? comandoDiReparto(stato: stato, spendendoTuttoIlTurno: true, linea: nil, girandoAttorno: true)
     }
 
-    private func comandoDiReparto(stato: StatoBattaglia, spendendoTuttoIlTurno: Bool, linea: Int?) -> ComandoBattaglia? {
+    private func comandoDiReparto(stato: StatoBattaglia, spendendoTuttoIlTurno: Bool, linea: Int?,
+                                  girandoAttorno: Bool = false) -> ComandoBattaglia? {
         let nemici = stato.sciamiOrdinati.filter { $0.parte == parte.avversaria }
         guard !nemici.isEmpty else { return nil }
         let attende = attendeLAttacco(nemici: nemici, stato: stato)
         for sciame in stato.sciamiOrdinati
         where sciame.parte == parte && !sciame.azioneSpesa && !stato.impegnato(sciame.id) {
+            let cammino = distanza(da: sciame.posizione, stato: stato, girandoAttorno: girandoAttorno)
             let vicino = nemici.min {
-                let da = stato.griglia.distanza(sciame.posizione, $0.posizione)
-                let db = stato.griglia.distanza(sciame.posizione, $1.posizione)
+                let da = cammino($0.posizione), db = cammino($1.posizione)
                 return da != db ? da < db : $0.id < $1.id
             }!
+            let verso = distanza(da: vicino.posizione, stato: stato, girandoAttorno: girandoAttorno)
             if let tiro = comandoDiTiro(sciame: sciame, nemici: nemici, stato: stato) { return tiro }
             if ufficiale.propensioneAttacco >= meta,
                motore.valida(.ingaggia(sciame: sciame.id, bersaglio: vicino.id),
@@ -233,8 +239,7 @@ public struct TatticoBattaglia: Sendable {
                 let passi = stato.griglia.vicini(di: sciame.posizione)
                     .filter { stato.occupante(di: $0) == nil && !stato.ostacoli.contains($0) }
                     .sorted { a, b in
-                        let da = stato.griglia.distanza(a, vicino.posizione)
-                        let db = stato.griglia.distanza(b, vicino.posizione)
+                        let da = verso(a), db = verso(b)
                         return da != db ? da < db : a < b
                     }
                 // Il primo passo che avvicina e che il volume basta a pagare (incarico 32). Fino alla
@@ -242,8 +247,7 @@ public struct TatticoBattaglia: Sendable {
                 // riga più avanti — restava fermo anche quando un altro passo, di lato, lo portava a
                 // contatto: la battaglia non finiva.
                 for passo in passi
-                where stato.griglia.distanza(passo, vicino.posizione)
-                        < stato.griglia.distanza(sciame.posizione, vicino.posizione) {
+                where verso(passo) < verso(sciame.posizione) {
                     guard let costi = motore.valida(.muovi(sciame: sciame.id, percorso: [passo]),
                                                     parte: parte, stato: stato).costi,
                           costi.tuttoIlTurno == spendendoTuttoIlTurno else { continue }
@@ -252,6 +256,26 @@ public struct TatticoBattaglia: Sendable {
             }
         }
         return nil
+    }
+
+    /// La distanza da una cella a ogni altra: in linea d'aria, oppure A PIEDI, girando attorno agli ostacoli (incarico 44).
+    /// Un reparto fermo davanti a un ostacolo non aveva alcun passo che in linea d'aria lo avvicinasse, e con due parti che
+    /// avanzano insieme una battaglia poteva restare così. Le celle occupate non contano: chi le occupa si sposta. A chi un
+    /// cammino non ce l'ha resta la linea d'aria.
+    private func distanza(da origine: Cella, stato: StatoBattaglia, girandoAttorno: Bool) -> (Cella) -> Int {
+        guard girandoAttorno else { return { stato.griglia.distanza(origine, $0) } }
+        var passi = [origine: 0], fronte = [origine]
+        while !fronte.isEmpty {
+            var prossimo: [Cella] = []
+            for cella in fronte {
+                for vicina in stato.griglia.vicini(di: cella) where passi[vicina] == nil && !stato.ostacoli.contains(vicina) {
+                    passi[vicina] = passi[cella]! + 1
+                    prossimo.append(vicina)
+                }
+            }
+            fronte = prossimo
+        }
+        return { passi[$0] ?? stato.griglia.righe * stato.griglia.colonne + stato.griglia.distanza(origine, $0) }
     }
 
     /// CHI DIFENDE ATTENDE (incarico 44; RDA-270). Chi occupava la casella tiene la propria posizione finché nessuno gli

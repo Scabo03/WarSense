@@ -60,7 +60,7 @@ final class SalvataggiBuild43Test: XCTestCase {
                                             versioneValori: valori.versioneEffettiva, versioniCompatibili: valori.versioniCompatibili)
         let scenario = try PonteRegnoCampagna.scenario(delFronte: try XCTUnwrap(MotoreRegno.basiDeiFronti(di: valoriRegno)["guado"]), fronte: "guado",
                                                        regno: await regno.stato, valoriRegno: valoriRegno, valori: valoriCampagna)
-        XCTAssertEqual(scenario.regole?.edizione, 7)
+        XCTAssertEqual(scenario.regole?.edizione, 8)
         XCTAssertTrue(valori.versioniCompatibili.contains(CopioniBuild43.versione), "la 0.26.0 della build 43 è fra le compatibili")
     }
 }

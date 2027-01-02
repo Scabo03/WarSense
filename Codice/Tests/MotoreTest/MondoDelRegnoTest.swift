@@ -477,7 +477,7 @@ final class MondoDelRegnoTest: XCTestCase {
         XCTAssertFalse(eventi.contains { if case .fronteApertoDallAvversario = $0 { return true } else { return false } })
     }
 
-    func test_progetto_4_4_1_il_contrattacco_vinto_toglie_il_territorio_e_la_riserva_lo_presidia() throws {
+    func test_progetto_4_4_1_il_contrattacco_vinto_toglie_il_territorio_e_ne_resta_un_presidio() throws {
         var stato = try colGuadoPreso()
         avanti(.prosegui, &stato)
         let attaccava = try XCTUnwrap(stato.regnoAvversario).riservaPartita(per: "guado").consistenzaInArmi.misura
@@ -486,7 +486,11 @@ final class MondoDelRegnoTest: XCTestCase {
         _ = motore.applicaEsito(try esito("guado", stato, modo: .presa, vince: .avversario, giornate: 12), in: &stato)
         XCTAssertEqual(stato.territoriPresi, ["guado"], "fino all'inverno il territorio è ancora del giocatore")
         let dopo = try XCTUnwrap(stato.regnoAvversario)
-        XCTAssertEqual(dopo.forze(sul: "guado").consistenzaInArmi.misura, attaccava, "ciò che resta del suo esercito presidia il territorio ripreso")
+        // Dalla quarta edizione (incarico 44; RDA-273) vi resta la formazione minore, e il resto torna riserva.
+        let presidio = dopo.forze(sul: "guado").consistenzaInArmi
+        XCTAssertEqual(presidio.unita, 1)
+        XCTAssertLessThan(presidio.misura, attaccava)
+        XCTAssertEqual(presidio.misura + dopo.riserva.consistenzaInArmi.misura, attaccava, "nessuno si perde per strada")
         XCTAssertNil(dopo.riservaSulFronte)
         let eventi = avanti(.attendiInverno, &stato)
         XCTAssertEqual(stato.territoriPresi, [])
@@ -589,5 +593,68 @@ final class MondoDelRegnoTest: XCTestCase {
         let nuovo = try String(data: JSONEncoder().encode(try motore.statoIniziale()), encoding: .utf8)
         XCTAssertEqual(nuovo?.contains("\"frontiDellAnno\""), false)
         XCTAssertEqual(nuovo?.contains("\"campagna\""), true)
+    }
+
+    // MARK: - I gruppi che confluiscono e il regno che si riprende (incarico 44; RDA-272, RDA-273)
+
+    /// Chi non arriva a uno sciame di nessuna specie passa a un altro: nessun uomo si perde, il suo nome torna libero, e chi
+    /// non è armato resta com'è.
+    func test_i_gruppi_che_non_formano_uno_sciame_passano_a_un_altro_senza_perdere_nessuno() throws {
+        let assetti = try XCTUnwrap(valoriRegno.assetti)
+        let minima = try XCTUnwrap(assetti.tagliaMinima(di: "fanteria_leggera"))
+        XCTAssertGreaterThan(minima, 1)
+        func unita(_ nome: String, _ atomi: Int, _ categoria: CategoriaFormazione = .armato, _ archetipo: IdentificatoreDati = "fanteria_leggera") -> FormazioneDelRegno {
+            FormazioneDelRegno(nome: IdentificatoreDati(stringLiteral: nome), categoria: categoria, composizione: [Reparto(archetipo: archetipo, atomi: atomi)])
+        }
+        func conta(_ f: ForzeDelRegno) -> Int { f.formazioni.reduce(0) { $0 + $1.atomiTotali } }
+        let forze = ForzeDelRegno.sciami(formazioni: [unita("a", 18), unita("b", minima - 1), unita("c", 24, .armato, "fanteria_pesante"),
+                                                      unita("d", minima - 1), unita("e", 1, .ricognizione(competenza: 5))], prossimoNome: 9)
+        let (dopo, accorpati) = forze.accorpandoIPochi(assetti: assetti)
+        XCTAssertEqual(accorpati.map(\.unita), ["b", "d"])
+        XCTAssertEqual(accorpati.map(\.accoltaDa), ["a", "a"], "chi ha più uomini della loro specie, e non il più numeroso")
+        XCTAssertEqual(dopo.formazioni.map(\.nome), ["a", "c", "e"])
+        XCTAssertEqual(conta(dopo), conta(forze))
+        // Due pochi insieme fanno uno sciame: il primo passa al secondo, e quello resta.
+        let soli = ForzeDelRegno.sciami(formazioni: [unita("a", minima - 1), unita("b", minima - 1)], prossimoNome: 9)
+        let insieme = soli.accorpandoIPochi(assetti: assetti)
+        XCTAssertEqual(insieme.forze.formazioni.count, 1)
+        XCTAssertEqual(conta(insieme.forze), conta(soli))
+        // Chi non ha nessun altro resta com'è.
+        let uno = ForzeDelRegno.sciami(formazioni: [unita("a", 1)], prossimoNome: 9)
+        XCTAssertEqual(uno.accorpandoIPochi(assetti: assetti).forze, uno)
+        XCTAssertTrue(uno.accorpandoIPochi(assetti: assetti).accorpati.isEmpty)
+    }
+
+    /// All'inizio dell'inverno, dalla quarta edizione del regno, e con la frase che lo dice; un regno nato prima non cambia.
+    func test_con_l_inverno_il_gruppo_ridotto_a_pochi_confluisce_e_si_dice() throws {
+        for (edizione, accade) in [(StatoRegno.edizioneCorrente, true), (3, false)] {
+            var stato = try motore.statoIniziale()
+            stato.edizione = edizione
+            var formazioni = stato.forze.formazioni
+            let armati = formazioni.indices.filter { formazioni[$0].categoria.eArmata }
+            guard armati.count >= 2 else { return XCTFail("servono due gruppi armati") }
+            let pochi = formazioni[armati[0]].nome
+            formazioni[armati[0]].composizione = [Reparto(archetipo: "fanteria_leggera", atomi: 1)]
+            stato.forze = .sciami(formazioni: formazioni, prossimoNome: 40)
+            let eventi = avanti(.attendiInverno, &stato)
+            let accorpati = eventi.compactMap { if case .unitaAccorpate(let a) = $0 { return a } else { return nil } }.flatMap { $0 }
+            XCTAssertEqual(accorpati.map(\.unita), accade ? [pochi] : [], "edizione \(edizione)")
+            XCTAssertEqual(stato.forze.formazioni.contains { $0.nome == pochi }, !accade)
+            XCTAssertEqual(stato.registro.contains { if case .unitaAccorpata = $0.fatto { return true } else { return false } }, accade)
+        }
+    }
+
+    /// LA STRADA DELLA CAPITALE: perduti un confine e poi l'interno e un altro confine, il governo riprende l'interno.
+    func test_il_governo_riprende_per_primo_l_interno() throws {
+        var stato = try motore.statoIniziale()
+        let interno = try XCTUnwrap(valoriRegno.fronti.first { $0.genere == .interno }).identificatore
+        let confini = valoriRegno.fronti.filter { $0.genere != .interno && $0.identificatore != "capitale" }.map(\.identificatore)
+        stato.territoriPresi = [confini[0], interno, confini[1]]
+        XCTAssertEqual(motore.bersaglioDelGoverno(stato), interno)
+        stato.edizione = 3
+        XCTAssertEqual(motore.bersaglioDelGoverno(stato), confini[1], "prima riprendeva l'ultimo perduto")
+        stato.edizione = StatoRegno.edizioneCorrente
+        stato.territoriPresi = [confini[0], confini[1]]
+        XCTAssertEqual(motore.bersaglioDelGoverno(stato), confini[1], "senza l'interno, l'ultimo perduto")
     }
 }

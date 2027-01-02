@@ -543,6 +543,9 @@ public struct ValoriCampagna: Sendable {
     public let fortezza: ValoriFortezza?
     /// Le macchine (incarico 43). Nulle nei valori che non le dichiarano: allora non si logorano e non si guastano.
     public let macchine: ValoriMacchine?
+    /// Gli stessi valori com'erano prima dell'ottava edizione (incarico 44; RDA-275): li usa il fronte nato allora. Nulli
+    /// dove non sono stati messi da parte.
+    public var diPrima: ValoriDiPrima<ValoriCampagna>? = nil
 
     public init(formatiMappa: [IdentificatoreDati: FormatoMappa],
                 mappe: [IdentificatoreDati: DefinizioneMappa],

@@ -108,7 +108,9 @@ final class StrategaDiFronteTest: XCTestCase {
         XCTAssertTrue(stratega.intraprendente.prendeLOffensiva)
         XCTAssertFalse(stratega.intraprendente.assalta)
         XCTAssertTrue(stratega.irruente.assalta)
-        XCTAssertGreaterThan(stratega.irruente.raggioSortita, stratega.intraprendente.raggioSortita)
+        // Chi prende l'offensiva ci va anche quando si vede in inferiorità (incarico 44; RDA-271); il prudente copre.
+        XCTAssertGreaterThan(stratega.intraprendente.margineDiInferiorita, 0)
+        XCTAssertGreaterThan(stratega.irruente.margineDiInferiorita, 0)
         // Ogni ufficiale combatte: sotto la metà della propensione il tattico non ingaggia mai.
         for id in ufficiali { XCTAssertGreaterThanOrEqual(try XCTUnwrap(valori.ufficiali[id]).propensioneAttacco, Scalato(millesimi: 500)) }
         // Ogni fama ha il suo nome nei testi, ed è la chiave che il traduttore userà.
@@ -257,18 +259,20 @@ final class StrategaDiFronteTest: XCTestCase {
         XCTAssertEqual(try scelta(stato, suoi(stato)[0]).compito, .presidio)
     }
 
-    /// L'IRRUENTE esce contro la formazione armata che sa vicina al proprio quartier generale e assalta il
-    /// quartier generale tenuto — finché non si vede in inferiorità: conta le formazioni, non gli uomini.
-    func test_progetto_5_4_l_irruente_esce_e_assalta_finche_non_si_vede_in_inferiorita() throws {
+    /// L'IRRUENTE, dall'incarico 44 (RDA-271), non insegue chi gli gira attorno: marcia sul quartier generale del giocatore
+    /// anche quando si vede in inferiorità, e lo assalta se lo trova tenuto.
+    func test_progetto_5_4_l_irruente_marcia_sul_quartier_generale_del_giocatore_e_lo_assalta() throws {
         let base = try crea([armato(mio)], [armato(suo)], ufficiale: "tisa")
         let accanto = try casella(a: 1, da: suo, verso: mio, base), davanti = try casella(a: 1, da: mio, verso: suo, base)
         let bersaglio = try casella(a: 3, da: suo, verso: mio, base)
-        // Una formazione nota entro il suo raggio: chi non presidia le va contro; chi presidia resta.
+        // Una formazione nota vicino al suo quartier generale: chi non presidia va avanti lo stesso; chi presidia resta.
         var stato = try crea([armato(bersaglio, 12)], [armato(suo, 12), armato(accanto, 6)], ufficiale: "tisa")
         XCTAssertTrue(motore.vistaAvversario(stato: stato).formazioniGiocatoreNote.contains(bersaglio))
         var (compito, comando) = try scelta(stato, suoi(stato)[1])
-        XCTAssertEqual(compito, .sortita)
-        XCTAssertLessThan(stato.griglia.distanza(try XCTUnwrap(destinazione(comando)), bersaglio), stato.griglia.distanza(accanto, bersaglio))
+        XCTAssertEqual(compito, .offensiva)
+        // Gira attorno a chi gli sbarra la strada: non torna verso casa, e non gli va addosso.
+        XCTAssertNotEqual(destinazione(comando), bersaglio)
+        XCTAssertGreaterThanOrEqual(stato.griglia.distanza(try XCTUnwrap(destinazione(comando)), suo), stato.griglia.distanza(accanto, suo))
         XCTAssertEqual(try scelta(stato, suoi(stato)[0]).compito, .presidio)
         // Gli altri due ufficiali, nella stessa situazione, non escono.
         for id in ["velko", "ardan"] as [IdentificatoreDati] {

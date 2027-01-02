@@ -1,5 +1,11 @@
 {
  "impronte": {
+  "Fino-alla-0.27.0/archetipi.json": "9bc62074bb48ebe09a8d72de96e8e77ac634877925e4c5e133a1ec52d91365dd",
+  "Fino-alla-0.27.0/feriti-campagna.json": "e29ea6ff28f62f5084b9745d38e6fc4a9bcce79cdb96321f04bb920cc2fa2a0f",
+  "Fino-alla-0.27.0/nomi-gruppi.json": "8047ad69f0dd50db80821e9140e5f95e49745ef7aada4fa91b002ffd6b481ae3",
+  "Fino-alla-0.27.0/regno.json": "df8c2c99af403ad4a07bb59ee725ba434ea421ac92f7aefff8b0c81ef32c494a",
+  "Fino-alla-0.27.0/stratega-campagna.json": "2758da164f69b1fbe745aed5520fb79aa74845a9d1031e1798cb980e74aeec20",
+  "Fino-alla-0.27.0/viveri-campagna.json": "75fd4a87e0e83ffab360636fa1f1e97fb86ec955eb403b5bf51b2766d1b86635",
   "Mappe/fronte-altopiano.json": "33c3a144fe69066ba180027a99673e87900526315d93ce282a3f010315338b15",
   "Mappe/fronte-capitale.json": "b7cdf7aebb41955fd20cba6d12d07ea8eb86e4003feebe5d4e59125a07d0226c",
   "Mappe/fronte-citta-alta.json": "9cde8b6d1f39ee0ec84d08f0a5b2247565ffa9173c3b897fb437be7dade9d6bc",
@@ -38,7 +44,7 @@
   "nomi-gruppi.json": "8047ad69f0dd50db80821e9140e5f95e49745ef7aada4fa91b002ffd6b481ae3",
   "offese-e-protezioni.json": "bb48b76b1c6f93837850dda262114c4cc4ce9ead5a3c4b463dee75ef65bcc35f",
   "presa-campagna.json": "3a7ccb953c97cf3d159a9bb5598ceca251d6d169ff093a40b76a2919030d862e",
-  "regno.json": "1d255d2996ee00c10e939c8e16f5072b0fa3117b69255d83ca1a267c1f0daa4d",
+  "regno.json": "dfea001199c4f15fac0f23e28c7c31cdfa2968a3005c8e9fe812bfaa2ee5eaff",
   "ricognizione-campagna.json": "0cc8fc6636a594893c6454542a5d912f4072f2350bfd1f6b66a23f8eac1b657e",
   "scenari-campagna.json": "bc174993598a67b899803d2a956328946bd46590ac096478a41523c4830d563b",
   "scenari.json": "c7617df35ae7dd7b5f27a45c0cd970451e22ee311f614badc0a2d69267341d2a",
@@ -48,7 +54,7 @@
   "vantaggi-nascosti.json": "61a0df78c0f9bc7f9e1f671731657c2b8af36d9bdb0e72a56e02c81eb6bd0513",
   "viveri-campagna.json": "7c2b09ec9eaafc91670af7cfa87f254d08d6b8b1eb900b7f0dec3076dbcf5ff3"
  },
- "versione": "0.27.0",
+ "versione": "0.28.0",
  "versioni_compatibili": [
   "0.8.0",
   "0.9.0",
@@ -68,6 +74,7 @@
   "0.23.0",
   "0.24.0",
   "0.25.0",
-  "0.26.0"
+  "0.26.0",
+  "0.27.0"
  ]
 }

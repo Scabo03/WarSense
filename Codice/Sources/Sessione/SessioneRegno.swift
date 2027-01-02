@@ -30,6 +30,8 @@ public actor SessioneRegno {
     }
 
     private let motore: MotoreRegno
+    /// Il motore coi valori di prima della quarta edizione, per rigiocare ciò che è stato giocato con quelli (RDA-275).
+    private let diPrima: MotoreRegno?
     private let giornale: Giornale
     public private(set) var stato: StatoRegno
 
@@ -47,6 +49,7 @@ public actor SessioneRegno {
                 cartella: URL, seme: UInt64, identificatore: String,
                 difficolta: IdentificatoreDati? = nil) throws {
         self.motore = MotoreRegno(valori: valori, fronti: fronti)
+        self.diPrima = valori.diPrima.map { MotoreRegno(valori: $0.valori, fronti: fronti) }
         let iniziale = try motore.statoIniziale(difficolta: difficolta)
         try FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
         let fondazione = FondazioneRegno(versioneSchema: FondazioneRegno.schemaCorrente,
@@ -64,6 +67,7 @@ public actor SessioneRegno {
                 fronti: [IdentificatoreDati: ScenarioCampagna] = [:], versioneValori: String,
                 versioniCompatibili: [String]) throws {
         self.motore = MotoreRegno(valori: valori, fronti: fronti)
+        self.diPrima = valori.diPrima.map { MotoreRegno(valori: $0.valori, fronti: fronti) }
         // Lo schema si legge dall'intestazione PRIMA di aprire il giornale (incarico 31): un regno
         // di uno schema precedente non si decodifica più nella forma di oggi, e aprirlo lo
         // tratterebbe da file corrotto. Lo si dichiara incompatibile e lo si lascia com'è (00 §15.2).
@@ -86,7 +90,7 @@ public actor SessioneRegno {
             throw ErroreSessione.salvataggioIncompatibile(attesa: versioneValori,
                                                           trovata: fondazione.versioneValori)
         }
-        self.stato = try Self.ricostruisci(giornale: giornale, motore: motore)
+        self.stato = try Self.ricostruisci(giornale: giornale, motore: motore, diPrima: diPrima)
     }
 
     // MARK: - Esecuzione (05 §1.7)
@@ -336,7 +340,7 @@ public actor SessioneRegno {
             throw ErroreSessione.nienteDaRitirare
         }
         try giornale.tronca(a: giornale.righe.count - 1)
-        stato = try Self.ricostruisci(giornale: giornale, motore: motore)
+        stato = try Self.ricostruisci(giornale: giornale, motore: motore, diPrima: diPrima)
         return ultimo
     }
 
@@ -346,7 +350,7 @@ public actor SessioneRegno {
         let quante = speseRitirabili
         guard quante > 0 else { throw ErroreSessione.nienteDaRitirare }
         try giornale.tronca(a: inizioDellaStazione)
-        stato = try Self.ricostruisci(giornale: giornale, motore: motore)
+        stato = try Self.ricostruisci(giornale: giornale, motore: motore, diPrima: diPrima)
         return quante
     }
 
@@ -373,12 +377,16 @@ public actor SessioneRegno {
 
     /// Lo stato di fondazione più ogni riga del giornale, riapplicata. Una riga che il Motore non
     /// convalida è un giornale corrotto, dichiarato e non applicato in silenzio.
-    private static func ricostruisci(giornale: Giornale, motore: MotoreRegno) throws -> StatoRegno {
+    /// `diPrima` è il motore coi valori di prima della quarta edizione (incarico 44; RDA-275): con quelli si rigioca ciò che
+    /// è stato giocato prima che il regno passasse alle regole di oggi, e il suo passato resta quello.
+    private static func ricostruisci(giornale: Giornale, motore: MotoreRegno, diPrima: MotoreRegno?) throws -> StatoRegno {
+        let diOggi = motore
         guard let fondazione = giornale.fondazioneRegno else {
             throw ErroreSessione.giornaleCorrotto(riga: 0)
         }
         var stato = fondazione.statoIniziale
         for riga in giornale.righe.dropFirst() {
+            let motore = (stato.edizione ?? 1) < StatoRegno.primaEdizioneCoiValoriDiOggi ? diPrima ?? diOggi : diOggi
             switch riga.voce {
             case .comandoRegno(let comando):
                 guard motore.valida(comando, stato: stato).eValido else {
