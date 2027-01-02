@@ -759,7 +759,11 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
     /// dentro una formazione, nella sua composizione — finché la quota dei reparti che restano non
     /// rientra nel disponibile. Una formazione rimasta senza reparti non esiste più, e il suo nome
     /// torna libero. Restituisce le forze che restano, la quota da prelevare e ciò che è stato sciolto.
-    public func mantenute(con disponibile: Int, valori: ValoriMantenimento)
+    ///
+    /// DALLA PIÙ NUMEROSA (incarico 44; RDA-274): dalla quarta edizione del regno, fra i reparti della stessa leva se ne va
+    /// uno della formazione che ha più uomini. Dal fondo sparivano presidi interi, e il governo avversario, che non lascia
+    /// un fronte vuoto, vi mandava la riserva: un regno povero non muoveva più nessuno. Vale per i due regni.
+    public func mantenute(con disponibile: Int, valori: ValoriMantenimento, dallaPiuNumerosa: Bool = false)
         -> (forze: ForzeDelRegno, quota: Int, sciolti: [ElementoDelleForze]) {
         var formazioni = self.formazioni
         var quota = quotaDiMantenimento(valori: valori)
@@ -767,11 +771,12 @@ public enum ForzeDelRegno: Hashable, Codable, Sendable {
         while quota > disponibile {
             // L'ultimo reclutato: anno di leva più alto (i reparti senza anno sono i più anziani);
             // a parità, la formazione e poi il reparto che stanno più in fondo.
-            var scelto: (formazione: Int, reparto: Int, leva: Int)?
+            var scelto: (formazione: Int, reparto: Int, leva: Int, uomini: Int)?
             for f in formazioni.indices {
                 for r in formazioni[f].composizione.indices {
                     let leva = formazioni[f].composizione[r].leva ?? 0
-                    if scelto == nil || leva >= scelto!.leva { scelto = (f, r, leva) }
+                    let uomini = dallaPiuNumerosa ? formazioni[f].atomiTotali : 0
+                    if scelto == nil || (leva, uomini) >= (scelto!.leva, scelto!.uomini) { scelto = (f, r, leva, uomini) }
                 }
             }
             guard let ultimo = scelto else { break }

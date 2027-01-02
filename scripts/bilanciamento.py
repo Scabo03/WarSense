@@ -910,6 +910,23 @@ def tabella(intestazioni, righe):
     return "\n".join(out)
 
 
+def sezione_delle_battaglie(b):
+    """Il banco delle battaglie (incarico 44): due tattici, un campo, nessuna campagna attorno."""
+    v, blocchi_ = b["in_breve"], {k: x for k, x in b.items() if k != "in_breve"}
+    return ["", "## Il banco delle battaglie", "",
+            "Battaglie isolate fra due tattici con gli stessi ufficiali, senza mappa né rifornimenti "
+            "(`StrumentoVerifica --battaglie`). Il giocatore è chi la riga nomina. Chi perde e chi vince in per cento degli uomini "
+            "con cui è sceso.", "",
+            f"In breve: chi tende l'agguato vince {cella(v['vantaggio_dell_agguato'])} battaglie su cento più di chi aspetta; "
+            f"la resa di serie ne costa {cella(v['costo_della_resa_di_serie'])} contro chi non si arrende mai; col doppio degli uomini "
+            f"si vince il {cella(v['col_doppio_vince_pct'])} per cento. A pari annata di leva vincono "
+            + ", ".join(f"{k} il {cella(v[f'leva_{k}_vince_pct'])}" for k in LEVE) + " per cento dei duelli contro gli altri tre.", "",
+            tabella(["caso", "battaglie", "non concluse", "vince il giocatore %", "uomini perduti da chi vince %",
+                     "uomini perduti da chi è sconfitto %", "giri"],
+                    [[k.replace("_", " "), x["battaglie"], x["non_concluse"], x["vince_il_giocatore_pct"], x["perde_chi_vince_pct"],
+                      x["perde_chi_e_sconfitto_pct"], x["giri"]] for k, x in blocchi_.items()])]
+
+
 def rapporto(m, specchio=None):
     i = m["intestazione"]
     o = m.get("origine", {})
@@ -968,6 +985,8 @@ def rapporto(m, specchio=None):
           v["battaglie_senza_un_colpo"], v["battaglie_senza_un_colpo_pct"], v["battaglie_non_concluse"],
           v["battaglie_chiuse_per_stallo"], v["giri_per_battaglia_mediana"], v["perdite_proprie_per_battaglia"],
           v["perdite_avversarie_per_battaglia"]] for n, v in p.items()]))
+    if m.get("battaglie"):
+        r += sezione_delle_battaglie(m["battaglie"])
     r.append("")
     r.append("## I quartieri generali, per profilo")
     r.append("")
@@ -1324,6 +1343,8 @@ def appiattisci(m):
     scendi(["tutti_i_profili"], m.get("tutti_i_profili") or {})
     scendi(["bivi"], m.get("bivi", {}))
     scendi(["specchio"], m.get("specchio") or {})
+    scendi(["battaglie"], m.get("battaglie") or {})
+    scendi(["campioni"], m.get("campioni") or {})
     return piatto
 
 

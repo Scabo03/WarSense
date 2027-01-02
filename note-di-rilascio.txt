@@ -1,17 +1,25 @@
-Questa build porta una cosa sola: le macchine da tiro si logorano e si guastano. Il resto è quello della build 43: il regno di Vereth, l'attacco alla patria, la partita compiuta.
+Questa build cambia le battaglie a sciami: chi serve contro chi, quando ci si arrende, che cosa vale difendersi e tendere un agguato. I comandi sono quelli di prima.
 
-LE MACCHINE SI LOGORANO. Marciando e combattendo, le macchine di un gruppo passano da efficienti a logore. Lo senti quando accade, e poi la casella del gruppo dice «macchine logore».
+CONTRO CHI SERVE. Ogni reparto è protetto da un tipo di colpo e scoperto all'altro. Quando recluti, la voce della leva dice contro chi quel reparto serve poco, per esempio «Poco efficace contro fanteria pesante». La cavalleria adesso travolge la fanteria leggera e i tiratori, e si ferma davanti alla pesante. Reclutare sempre la stessa cosa non conviene più.
 
-SI GUASTANO. Ogni giorno di marcia possono guastarsi: di rado se sono efficienti, più spesso se sono logore. Le macchine guaste viaggiano col gruppo, ma non scendono in battaglia.
+CHI SI ARRENDE. L'avversario si ritira soltanto se sta perdendo. Quando si è arreso se ne va davvero: non ti manda più addosso gli ultimi reparti.
 
-SI RIPARANO. Nel pannello del gruppo c'è una voce nuova, «Ripara le macchine», che costa la giornata. Quelle logore si sistemano ovunque; quelle guaste soltanto presso il tuo quartier generale o una tua fortezza, cioè lì o nella casella accanto. La voce compare quando puoi usarla.
+CHI DIFENDE ASPETTA. Chi è nella sua casella tiene la posizione e ti lascia venire. Un comandante prudente aspetta a lungo, uno irruente quasi per niente: è un modo per riconoscerlo. Quando attacca, avanza tutto insieme.
 
-D'INVERNO tornano tutte efficienti, senza fare nulla.
+L'AGGUATO. Chi lo tende combatte dal luogo che ha scelto, e subisce meno danni. Lo senti all'apertura della battaglia.
 
-VALE ANCHE PER L'AVVERSARIO, che però non ti fa sapere quando le sue sono guaste.
+LA PATRIA ATTACCATA. L'esercito che viene e non osa combattere torna a casa dopo pochi giorni: non devi più chiudere venti giornate vuote. Ma chi comanda osa più spesso di prima.
 
-LE PARTITE SALVATE si riaprono. Un fronte già aperto prosegue com'era, e le sue macchine non si logorano: i guasti cominciano dai fronti nuovi. Le macchine arrivano con la fase antica; chi non le ha non sente niente di diverso.
+I GRUPPI RIDOTTI A POCHI UOMINI. Con l'inverno passano da soli a un altro gruppo, e una frase te lo dice. Vale anche per l'avversario.
 
-LIMITI NOTI. Le macchine non si costruiscono sul fronte, soltanto in patria. Dalla patria non puoi richiamare l'esercito: quel fronte si difende. I gruppi troppo piccoli per combattere restano in patria, e si leggono ancora.
+IL REGNO CHE HAI DAVANTI. Se ti riprende un territorio, ci lascia pochi uomini e continua la guerra. Difendere ciò che hai preso adesso conviene.
 
-COSA PROVARE. Se hai una partita nella fase antica, porta le macchine da tiro lontano da casa: capisci quando conviene fermarsi a ripararle? E quando si guastano, sai che cosa fare?
+LE NOTIZIE contano di più: i territori avversari sono difesi in modo più diverso l'uno dall'altro.
+
+ALTRI NUMERI. Lontano da casa i viveri durano sette giorni, erano dieci. Guariscono più feriti. Al livello facile l'avversario è un poco più povero. Nella fase antica le acquisizioni, i tiratori e le macchine da tiro costano meno, e le mura riparano di più. Se le monete non bastano a mantenere tutti, si riducono i gruppi più numerosi invece di perderne uno intero.
+
+LE PARTITE SALVATE si riaprono com'erano. Un fronte o una battaglia già cominciati proseguono con le regole di prima; il regno passa alle nuove dal primo comando.
+
+LIMITI NOTI. Le macchine non si costruiscono sul fronte, soltanto in patria. Dalla patria non puoi richiamare l'esercito: quel fronte si difende.
+
+COSA PROVARE. Recluta reparti diversi e guarda se in battaglia senti la differenza. Aspetta un attacco invece di andargli incontro. E se ti marciano in casa, dimmi se la difesa è ancora lunga da chiudere.

@@ -2602,7 +2602,7 @@ Le misure sono di `prova.py`, a 600 e 1 000 semi; quelle definitive stanno nella
 
 **Il problema.** Gruppi di uno o cinque uomini restavano nei presidi avversari, dove attaccarli dava una vittoria senza un colpo, e nella patria del giocatore, dove non partivano e si riascoltavano a ogni inverno.
 
-**La scelta.** Con l'inverno passano a un altro gruppo, per i due regni, e si dice. Nessun uomo si perde: la sonda degli invarianti lo sorveglia, e ha trovato nella prima stesura gli uomini perduti quando due gruppi piccoli confluivano in catena. I feriti che guariscono passano da quattordici a venticinque su cento: con battaglie che si decidono prima si perdono più uomini, e chi gioca male non si riprendeva.
+**La scelta.** Con l'inverno passano a un altro gruppo, per i due regni, e si dice. Nessun uomo si perde: la sonda degli invarianti lo sorveglia, e ha trovato nella prima stesura gli uomini perduti quando due gruppi piccoli confluivano in catena. I feriti che guariscono passano da quattordici a ventisette su cento: con battaglie che si decidono prima si perdono più uomini, e chi gioca male non si riprendeva.
 
 ### RDA-273 — Il regno che si riprende (01 §5.9.1.9.10; P §5.2; cantiere 9; incarico 44)
 
@@ -2616,7 +2616,11 @@ Le misure sono di `prova.py`, a 600 e 1 000 semi; quelle definitive stanno nella
 
 I valori e le misure stanno nella sezione 11 del progetto d'insieme. Quattro traguardi chiedevano una cosa che non era quella giusta, e sono riscritti in `traguardi.json` col motivo accanto al numero: la mediana delle campagne decise, che premiava la lentezza; la guardia che paga e il quartier generale che si riprende, che contavano occupazioni ormai rare invece della casa che si salva; la condotta pari, che ora è una fascia sola. Gli altri due, difendere un territorio e il peso delle notizie, sono raggiunti come erano scritti nella sostanza: chi difende con quanto basta vince di più di chi non difende.
 
-**Il livello facile** dà al regno avversario sei decimi dell'entrata (erano sette): con la taratura nuova lo scarto fra il facile e il medio era sceso a quattro punti, sotto i cinque del traguardo.
+**Chi non può pagare si assottiglia.** Con presidi più forti il regno avversario del livello facile non pagava più tutti, e la regola scioglieva dal fondo dell'elenco: sparivano presidi interi, il governo vi mandava la riserva, e non attaccava più nessuno — la patria, mai. A parità di leva ora se ne va un reparto della formazione più numerosa. Provato e scartato: alzare l'entrata del regno lontano (a una volta e sette non bastava, a due e mezzo al livello medio sarebbe stato un altro avversario), e fare della riserva il corpo più anziano, che svuotava lo stesso i fronti.
+
+**Il livello facile** dà al regno avversario sessantacinque centesimi dell'entrata (erano settanta): con la taratura nuova lo scarto fra il facile e il medio era sceso sotto i cinque punti del traguardo.
+
+**Ciò che si paga e ciò che rende.** I viveri durano sette giorni: con otto le scorte non bastavano più a chi sbaglia. Le mura riparano un poco di più, perché una fortezza valga il suo costo. Le acquisizioni e le leve della fase antica costano meno: chi le comprava finiva con più uomini e vinceva quanto chi non passava.
 
 **Moldar** attacca con una riserva che valga il 18 per cento delle sue forze (era un quarto): i suoi presidi sono cresciuti, e coi valori di prima non usciva più. La riserva con cui comincia ha dodici pesanti in più.
 

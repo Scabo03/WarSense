@@ -676,7 +676,7 @@ public struct MotoreRegno: Sendable {
         if accorpando, let assetti = valori.assetti { riunite = riunite.forze.accorpandoIPochi(assetti: assetti) }
         for accorpato in riunite.accorpati { annota(.unitaAccorpata(accorpato), in: &stato) }
         let mantenute = riunite.forze
-            .mantenute(con: stato.riserve[.denaro], valori: valori.mantenimento(con: stato.acquisizioni))
+            .mantenute(con: stato.riserve[.denaro], valori: valori.mantenimento(con: stato.acquisizioni), dallaPiuNumerosa: accorpando)
         stato.forze = mantenute.forze
         var prelievo = Riserve()
         prelievo[.denaro] = mantenute.quota

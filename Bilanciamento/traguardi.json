@@ -210,9 +210,21 @@
   {
    "identificatore": "la_casa_minacciata_non_e_perduta",
    "cantiere": 9,
-   "descrizione": "Il quartier generale lasciato senza guardia, con una formazione armata avversaria già in vista entro quattro caselle, a chi gioca bene resta almeno due volte su tre: sono le campagne con quell'allarme che non finiscono con la sua presa. SOSTITUISCE con l'incarico 44 (RDA-274) le occupazioni respinte (almeno una su cinque: erano il 3,5 %), che chiedevano l'impossibile. La presa dura tre giornate per decisione del titolare, una colonna ne impiega da due a quattro per casella, e nelle partite lette giorno per giorno chi poteva riprenderlo stava a quattro o sei caselle. Si salva prima della presa, o arrivando per primi al quartier generale dell'altro. Provato: richiamare un gruppo appena si sente la minaccia non conviene, perché toglie all'attacco più di quanto dia alla difesa (saldo 24,8 contro 28,7, aggiratore, 200 semi).",
+   "descrizione": "Il quartier generale lasciato senza guardia, con una formazione armata avversaria già in vista entro quattro caselle, a chi gioca bene resta almeno due volte su tre: sono le campagne con quell'allarme che non finiscono con la sua presa. SOSTITUISCE con l'incarico 44 (RDA-274) le occupazioni respinte (almeno una su cinque: erano il 3,5 %), che chiedevano l'impossibile. La presa dura tre giornate per decisione del titolare, una colonna ne impiega da due a quattro per casella, e nelle partite lette giorno per giorno chi poteva riprenderlo stava a quattro o sei caselle. Si salva prima della presa, o arrivando per primi al quartier generale dell'altro. A chi una guardia non ce l'ha, richiamare un gruppo appena si sente la minaccia non conviene (saldo 24,8 contro 28,7, aggiratore, 200 semi); a chi ce l'ha sì: `tornare_a_coprire_paga`.",
    "grandezza": "bivi/guardia_al_quartier_generale/metodico/nessuna/allarmi_in_casa_sventati_pct",
    "minimo": 66.7,
+   "stato": "raggiunto"
+  },
+  {
+   "identificatore": "tornare_a_coprire_paga",
+   "cantiere": 9,
+   "descrizione": "Bivio «ascoltare_le_mosse», metodico: chi ode una formazione avversaria avvicinarsi a casa e vi manda il gruppo più vicino ha un saldo fra campagne vinte e perse almeno pari a chi tira dritto (incarico 44; RDA-274). È ciò che dà un senso all'annuncio della mossa: ascoltarlo serve.",
+   "grandezza": [
+    "bivi/ascoltare_le_mosse/metodico/torna_a_coprire/campagne_vinte_meno_perse_pct",
+    "bivi/ascoltare_le_mosse/metodico/tira_dritto/campagne_vinte_meno_perse_pct"
+   ],
+   "misura": "differenza",
+   "minimo": 0,
    "stato": "raggiunto"
   },
   {

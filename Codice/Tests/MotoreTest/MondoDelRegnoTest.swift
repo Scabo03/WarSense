@@ -657,4 +657,24 @@ final class MondoDelRegnoTest: XCTestCase {
         stato.territoriPresi = [confini[0], confini[1]]
         XCTAssertEqual(motore.bersaglioDelGoverno(stato), confini[1], "senza l'interno, l'ultimo perduto")
     }
+
+    /// CHI NON PUÒ PAGARE SI ASSOTTIGLIA (RDA-274): fra reparti della stessa leva se ne va uno della formazione più numerosa, e
+    /// non il fondo dell'elenco. L'anno di leva viene prima, come sempre.
+    func test_a_parita_di_leva_si_scioglie_un_reparto_della_formazione_piu_numerosa() throws {
+        func unita(_ nome: String, _ reparti: [(Int, Int?)]) -> FormazioneDelRegno {
+            FormazioneDelRegno(nome: IdentificatoreDati(stringLiteral: nome), categoria: .armato,
+                               composizione: reparti.map { Reparto(archetipo: "fanteria_leggera", atomi: $0.0, leva: $0.1) })
+        }
+        let forze = ForzeDelRegno.sciami(formazioni: [unita("a", [(18, nil), (12, nil)]), unita("b", [(12, nil)]), unita("c", [(6, nil)])], prossimoNome: 9)
+        let quota = forze.quotaDiMantenimento(valori: valoriRegno.mantenimento)
+        func sciolti(_ f: ForzeDelRegno, meno: Int, nuova: Bool) -> [IdentificatoreDati] {
+            f.mantenute(con: f.quotaDiMantenimento(valori: valoriRegno.mantenimento) - meno, valori: valoriRegno.mantenimento, dallaPiuNumerosa: nuova).sciolti.map(\.unita)
+        }
+        XCTAssertEqual(sciolti(forze, meno: 1, nuova: true), ["a"])
+        XCTAssertEqual(sciolti(forze, meno: 13, nuova: true), ["a", "a"], "tolti dodici, la più numerosa è ancora lei")
+        XCTAssertEqual(sciolti(forze, meno: 1, nuova: false), ["c"], "prima si cominciava dal fondo")
+        XCTAssertEqual(forze.mantenute(con: quota, valori: valoriRegno.mantenimento, dallaPiuNumerosa: true).sciolti, [])
+        let conReclute = ForzeDelRegno.sciami(formazioni: [unita("a", [(30, nil)]), unita("b", [(6, 2)])], prossimoNome: 9)
+        XCTAssertEqual(sciolti(conReclute, meno: 1, nuova: true), ["b"], "l'ultima leva va per prima")
+    }
 }

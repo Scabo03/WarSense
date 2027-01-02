@@ -15,7 +15,7 @@
  "nomi_per_l_avversario": 6,
  "mondo": { "fronti_aperti_massimi": 3, "scarto_massimo_fra_i_fronti": 14, "avviso_dello_scarto": 3 },
  "difficolta": [
-  { "identificatore": "facile", "quota_entrata": 0.6 },
+  { "identificatore": "facile", "quota_entrata": 0.65 },
   { "identificatore": "media", "quota_entrata": 1 },
   { "identificatore": "difficile", "quota_entrata": 1.45 }
  ],
@@ -306,43 +306,43 @@
   },
   {
    "identificatore": "fionda_di_piombo",
-   "pesi": {"denaro": 4.5, "metalli": 8},
+   "pesi": {"denaro": 3.5, "metalli": 8},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "fionda_di_piombo" }
   },
   {
    "identificatore": "macchina_da_tiro",
-   "pesi": {"denaro": 5, "metalli": 5, "materiale": 15},
+   "pesi": {"denaro": 4, "metalli": 5, "materiale": 15},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "macchina_da_tiro" }
   },
   {
    "identificatore": "segnali_codificati",
-   "pesi": {"denaro": 4, "materiale": 6},
+   "pesi": {"denaro": 3, "materiale": 6},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "segnali_codificati" }
   },
   {
    "identificatore": "macinatura_in_marcia",
-   "pesi": {"denaro": 4, "materiale": 8, "animali": 3},
+   "pesi": {"denaro": 3, "materiale": 8, "animali": 3},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "macinatura_in_marcia" }
   },
   {
    "identificatore": "moneta_coniata",
-   "pesi": {"denaro": 5, "metalli": 10},
+   "pesi": {"denaro": 4, "metalli": 10},
    "durata": 1,
    "effetto": { "gancio": "acquisisci", "acquisizione": "moneta_coniata" }
   },
   {
    "identificatore": "leva_tiratori",
-   "pesi": { "denaro": 1.4, "uomini": 1, "metalli": 1 },
+   "pesi": { "denaro": 1, "uomini": 1, "metalli": 1 },
    "durata": 3,
    "effetto": { "gancio": "recluta_reparto", "archetipo": "tiratori", "atomi": 6 }
   },
   {
    "identificatore": "leva_macchina_tiro",
-   "pesi": { "denaro": 5, "uomini": 3, "metalli": 2, "animali": 2 },
+   "pesi": { "denaro": 3, "uomini": 2, "metalli": 2, "animali": 2 },
    "durata": 5,
    "effetto": { "gancio": "recluta_reparto", "archetipo": "macchina_tiro", "atomi": 2 }
   },

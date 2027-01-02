@@ -34,6 +34,8 @@ Bilanciamento/ultima-corsa/
 Bilanciamento/linea-di-base/corsa/*
 !Bilanciamento/linea-di-base/corsa/corse.jsonl.gz
 !Bilanciamento/linea-di-base/corsa/specchio.jsonl.gz
+!Bilanciamento/linea-di-base/corsa/battaglie.jsonl.gz
+!Bilanciamento/linea-di-base/corsa/campioni.jsonl.gz
 
 # Gli alberi di lavoro dei sotto-agenti di una sessione (incarico 39): cartelle dello strumento, non del progetto.
 .claude/worktrees/
