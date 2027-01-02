@@ -20,7 +20,7 @@ Come l'incarico lo dichiara: principale a `7147eff`, locale uguale al remoto, bu
 | `c0f8a4e`, `281ec6a` | diciassette guasti di proposito, tutti rifiutati: `cancelli-visti-fallire/` |
 | `59c089c` | RDA-264, la taratura |
 | `0cd6554`, `1f121eb` | linea di base definitiva; piano d'insieme 1.8, §11 |
-| `@@ULTIMO@@` | «se ne hai» nell'annuncio della patria; due prove sullo schermo aggiornate |
+| `07d08d9` | «se ne hai» nell'annuncio della patria; due prove sullo schermo aggiornate |
 
 **Versioni.** Valori 0.26.0, con la 0.25.0 compatibile: cambiano regole che incidono su una partita in corso. Schemi 2, 9 e 5 e testi 0.1.1 fermi; terza edizione delle regole del regno (RDA-263). Provato su due salvataggi scritti dal codice della build 42.
 
@@ -111,7 +111,9 @@ Il titolare aveva chiesto di abbandonare lo zero se pochi punti di volume avesse
 
 ## Collaudo, sessioni complete, build
 
-@@BUILD@@
+- **Collaudo completo** (`scripts/collaudo-completo.sh`): il primo rosso, il secondo verde, 1 046 prove del pacchetto con 11 saltate e 215 su 215 sul simulatore. Il caricamento lo rifà da sé, verde. Estratti in `collaudo/`.
+- **Sessioni complete** (`scripts/esegui-sessioni-complete.sh`): verdi, 144 campagne al dito, la parte nel Motore e 32 battaglie.
+- **Build 43** da `4492fca`, caricata il 2 gennaio 2027 alle 03:16. Su App Store Connect (`scripts/asc_api.py`): VALID, non scaduta, treno 1.1.0, che è il più alto, nel gruppo di test interno, nota allegata; `build-caricate.md` concorde (`scripts/controlla-build.py`). La versione di marketing non è cambiata.
 
 Macchina: macOS 27.0.1 (26A434), Xcode 27.3 (27C47), Swift 6.4.4; simulatori iOS 27.2.
 
@@ -135,7 +137,6 @@ Macchina: macOS 27.0.1 (26A434), Xcode 27.3 (27C47), Swift 6.4.4; simulatori iOS
 | Partite del tester (`tempi.txt`) | A 5 263 s, B 5 740 s, C 2 895 s, D 637 s |
 | Ripetizioni per il volume | quattro volte la D, circa 640 s l'una; l'inizio della C |
 | Linee di base (`corse.secondi`) | 836, 996 e 1 041 s |
-| Collaudo completo | @@COLLAUDO@@ |
-| Sessioni complete | @@SESSIONI@@ |
-| Archivio e caricamento | @@CARICAMENTO@@ |
+| Collaudo completo | 23 minuti il primo, 22 il secondo, 26 col caricamento |
+| Sessioni complete | 61 minuti, di cui 3 533 s la prova sull'interfaccia |
 | Attesa delle altre sessioni | dalle 22:25 alle 23:47 del 1° gennaio, con lavoro leggero |
