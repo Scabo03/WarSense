@@ -132,7 +132,7 @@ Macchina: macOS 27.0.1 (26A434), Xcode 27.3 (27C47), Swift 6.4.4; simulatori iOS
 
 ## Chiesto e non fatto
 
-- **Il cantiere 9 o il 7**: da lì riprende §11. Mi sono fermato dopo una parte completa, per giudizio e non per una misura: la sessione durava da più di tredici ore ed era già stata riassunta una volta, e il cantiere 9 chiede molte corse di taratura, una linea di base e un'altra consegna intera.
+- **Il cantiere 9 o il 7**: da lì riprende §11. Mi sono fermato dopo una parte completa, per giudizio e non per una misura: erano passate più di dodici ore dal primo commit e la sessione era già stata riassunta una volta, e il cantiere 9 chiede molte corse di taratura, una linea di base e un'altra consegna intera.
 - **La partita C non prova il tiro**: le macchine e i tiratori erano in campo e il tester non li comandava. Il tiro in battaglia si sente nella B.
 - **Non verificato:** il suono che esce dal Mac coi simulatori a zero; quanto un giocatore vero cada nella debolezza S41d.
 
