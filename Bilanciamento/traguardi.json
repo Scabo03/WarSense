@@ -92,8 +92,8 @@
   },
   {
    "identificatore": "le_notizie_contano",
-   "cantiere": 6,
-   "descrizione": "Bivio «notizie», metodico: aprire il fronte che le notizie dicono più debole vale almeno dieci punti di campagne vinte più del non ascoltarle. Col cantiere 1 valeva 26,8 punti; col mondo 5,7. Con le reclute che aprono il fronte e coi viveri (incarico 39) ne vale 10,5 (62,5 contro 52,0; contro chi sceglie il più forte, 15,8): chi apre senza guardare perde di più, perché il fronte forte lo trattiene oltre i propri rifornimenti. È raggiunto di mezzo punto: resta in carico al cantiere 6, che con il secondo regno ridà la scelta della via, e che lo deve tenere. Con l'incarico 40 7,7 punti: sta sulla soglia, dentro il rumore del bivio (100 semi, circa tre punti). Il secondo regno del cantiere 6 dà alle notizie più territori fra cui scegliere. Con l'incarico 42 tre punti: il bivio si gioca contro il primo regno, e il secondo non vi entra.",
+   "cantiere": 9,
+   "descrizione": "Bivio «notizie», metodico: aprire il fronte che le notizie dicono più debole vale almeno dieci punti di campagne vinte più del non ascoltarle. Col cantiere 1 valeva 26,8 punti; col mondo 5,7. Con le reclute che aprono il fronte e coi viveri (incarico 39) ne vale 10,5 (62,5 contro 52,0; contro chi sceglie il più forte, 15,8): chi apre senza guardare perde di più, perché il fronte forte lo trattiene oltre i propri rifornimenti. È raggiunto di mezzo punto: resta in carico al cantiere 6, che con il secondo regno ridà la scelta della via, e che lo deve tenere. Con l'incarico 40 7,7 punti: sta sulla soglia, dentro il rumore del bivio (100 semi, circa tre punti). Il secondo regno del cantiere 6 dà alle notizie più territori fra cui scegliere. Con l'incarico 42 tre punti: il bivio si gioca contro il primo regno, e il secondo non vi entra. Con l'incarico 43 passa al cantiere 9: il regno lontano non l'ha mosso.",
    "grandezza": [
     "bivi/notizie/metodico/sceglie_il_piu_debole/campagne_vinte_pct",
     "bivi/notizie/metodico/non_le_ascolta/campagne_vinte_pct"
@@ -217,8 +217,8 @@
   },
   {
    "identificatore": "a_condotta_pari_qualcosa_si_decide",
-   "cantiere": 6,
-   "descrizione": "Allo specchio a forze e condotta pari almeno una campagna su cinque si decide su ogni fronte: a parità chi entra è svantaggiato e aspettare non costava. Col mondo finivano con l'inverno il 94,7 % delle campagne sul guado, l'89,3 sull'istmo e l'86,3 sulla pianura lunga. Con l'incarico 39 il 90,3, il 90,3 e il 75,3 (87,7 sulla selva e 84,3 sulla capitale, che il traguardo non misura). Prossima sessione del cantiere 3. Con l'incarico 40 80,7, 88,0 e 79,0. Che aspettare costi lo misurano ormai le attese e l'inverno dell'attendista; questa misura oppone un avversario a sé stesso, e due ufficiali che riuniscono e coprono si aspettano perché la loro dottrina lo vuole. Passa alle dottrine dei governi, cantiere 6. Con l'incarico 42 l'87 %.",
+   "cantiere": 9,
+   "descrizione": "Allo specchio a forze e condotta pari almeno una campagna su cinque si decide su ogni fronte: a parità chi entra è svantaggiato e aspettare non costava. Col mondo finivano con l'inverno il 94,7 % delle campagne sul guado, l'89,3 sull'istmo e l'86,3 sulla pianura lunga. Con l'incarico 39 il 90,3, il 90,3 e il 75,3 (87,7 sulla selva e 84,3 sulla capitale, che il traguardo non misura). Prossima sessione del cantiere 3. Con l'incarico 40 80,7, 88,0 e 79,0. Che aspettare costi lo misurano ormai le attese e l'inverno dell'attendista; questa misura oppone un avversario a sé stesso, e due ufficiali che riuniscono e coprono si aspettano perché la loro dottrina lo vuole. Passa alle dottrine dei governi, cantiere 6. Con l'incarico 42 l'87 %. Con l'incarico 43 passa al cantiere 9: il regno lontano non l'ha mosso.",
    "grandezza": [
     "specchio/fronte_guado/condotta_pari/inverno_pct",
     "specchio/fronte_istmo/condotta_pari/inverno_pct",
@@ -323,8 +323,8 @@
   },
   {
    "identificatore": "difendere_un_territorio_paga",
-   "cantiere": 5,
-   "descrizione": "Bivio «difesa_di_un_territorio», metodico: chi difende con tutto un territorio contrattaccato vince il regno almeno nella stessa quota di corse di chi non lo difende. Col mondo no: 87 % contro 93, e un anno dopo. Con l'incarico 39 a un punto: 91 % contro 92, nello stesso anno (il settimo); chi contrattacca arriva oltre i propri rifornimenti, e chi difende respinge due contrattacchi su tre (67,8 %, erano il 54,3). Lo decide ciò che un territorio perduto toglie — la rendita, e le scorte della prossima sessione del cantiere 3. Con l'incarico 40 93,0 contro 97,0, benché chi difende vinca più campagne (64,6 contro 56,9): l'esercito che difende non attacca, e il territorio perduto si riprende. Cantiere 5, dove un territorio si difende con le opere e non con l'esercito. Con l'incarico 42 88 contro 93 (bivio a cento semi, quattro punti di errore). Chi vuole difendere ha adesso la fortezza, che un gruppo dentro tiene quasi nove volte su dieci (`la_fortezza_presidiata_tiene`).",
+   "cantiere": 9,
+   "descrizione": "Bivio «difesa_di_un_territorio», metodico: chi difende con tutto un territorio contrattaccato vince il regno almeno nella stessa quota di corse di chi non lo difende. Col mondo no: 87 % contro 93, e un anno dopo. Con l'incarico 39 a un punto: 91 % contro 92, nello stesso anno (il settimo); chi contrattacca arriva oltre i propri rifornimenti, e chi difende respinge due contrattacchi su tre (67,8 %, erano il 54,3). Lo decide ciò che un territorio perduto toglie — la rendita, e le scorte della prossima sessione del cantiere 3. Con l'incarico 40 93,0 contro 97,0, benché chi difende vinca più campagne (64,6 contro 56,9): l'esercito che difende non attacca, e il territorio perduto si riprende. Cantiere 5, dove un territorio si difende con le opere e non con l'esercito. Con l'incarico 42 88 contro 93 (bivio a cento semi, quattro punti di errore). Chi vuole difendere ha adesso la fortezza, che un gruppo dentro tiene quasi nove volte su dieci (`la_fortezza_presidiata_tiene`). Con l'incarico 43 passa al cantiere 9: il regno lontano non l'ha mosso.",
    "grandezza": [
     "bivi/difesa_di_un_territorio/metodico/con_tutto/regni_vinti_pct",
     "bivi/difesa_di_un_territorio/metodico/non_difende/regni_vinti_pct"
