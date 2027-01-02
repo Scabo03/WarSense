@@ -778,7 +778,8 @@ def chiudi_la_giornata(anno, giorno):
 def ascolta_la_chiusura(anno, giorno, s, ordini=0):
     """Ciò che la chiusura di una giornata ha fatto sentire: lo si conserva tutto, e si contano le cose che contano."""
     diario("giornata_chiusa", anno=anno, giorno=giorno, ordini=ordini, sentito=s)
-    for parola, conto in (("arrivat", "arrivi_sentiti"), ("ccup", "occupazioni_sentite"), ("estate", "stagioni_sentite"),
+    for parola, conto in (("si sono guastate", "guasti_sentiti"), ("sono logore: ogni giorno", "macchine_logore_sentite"),
+                          ("sono di nuovo efficienti", "riparazioni_sentite"), ("arrivat", "arrivi_sentiti"), ("ccup", "occupazioni_sentite"), ("estate", "stagioni_sentite"),
                           ("autunno", "stagioni_sentite"), ("rifornimento", "tagli_sentiti"), ("avvistat", "avvistamenti_sentiti"),
                           ("osservat", "avvistamenti_sentiti"), ("mboscata", "imboscate_sentite"),
                           ("si blocca", "avvisi_dello_scarto_sentiti"), ("arrivato dalla patria", "arrivi_dalla_patria_sentiti"),

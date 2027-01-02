@@ -120,6 +120,45 @@ final class NovitaDellaBuild41InterfacciaTest: XCTestCase {
         XCTAssertFalse(schermata.vociPannelloPerProva.contains { $0.titolo.hasPrefix("Riposa") })
     }
 
+    /// LE MACCHINE (01 §5.7.1; incarico 43; RDA-266): marciando si logorano, la casella lo dice, e dal pannello si riparano. Il
+    /// gruppo va avanti e indietro finché non sono logore; il seme è uno con cui, nel frattempo, non si guastano.
+    func test_le_macchine_logore_si_sentono_e_si_riparano_dal_pannello() async throws {
+        let ambiente = try Ambiente()
+        for seme in UInt64(1)...6 {
+            let partita = try await PartitaCampagna(nuova: ambiente, scenario: ScenarioCampagna(
+                mappa: "fronte_guado",
+                gruppiGiocatore: [.init(riga: 6, colonna: 5, composizione: [.init(archetipo: "fanteria_leggera", atomi: 6),
+                                                                            .init(archetipo: "macchina_tiro", atomi: 2)])],
+                gruppiAvversario: [], calendario: CalendarioDiCampagna(anno: 1, giornatePerStagione: 30),
+                regole: RegoleDiCampagna(giornatePerLaPresa: 3, edizione: RegoleDiCampagna.edizioneCorrente)).conIlMeteo(seme: seme))
+            var dette: [String] = []
+            for _ in 0..<40 {
+                let vista = await partita.vista, ora = await partita.stato
+                guard let gruppo = ora.gruppi(di: .giocatore).first, partita.motore.statoDelleMacchine(di: gruppo, stato: ora) == .efficienti else { break }
+                ambiente.segnali.azzeraAnnunciPronunciati()
+                if gruppo.marcia == nil {
+                    let meta = try XCTUnwrap(vista.destinazioniValide(per: gruppo.id).sorted().first { vista.costoInGiorni(da: gruppo.posizione, a: $0) == 1 })
+                    _ = try await partita.esegui(try XCTUnwrap(vista.comandoDiMarcia(per: gruppo.id, a: meta)))
+                }
+                dette = detti(ambiente)
+            }
+            let stato = await partita.stato
+            let gruppo = try XCTUnwrap(stato.gruppi(di: .giocatore).first)
+            guard partita.motore.statoDelleMacchine(di: gruppo, stato: stato) == .logore else { continue }
+            XCTAssertTrue(dette.contains { $0.hasPrefix("Le macchine di ") && $0.contains("sono logore") }, "\(dette)")
+            let schermata = SchermataMappaCampagna(partita: partita)
+            monta(schermata)
+            try await attendi("la mappa si carica") { !schermata.elementiPerProva.isEmpty }
+            try await attendi("la casella lo dice") { self.etichetta(schermata, gruppo.posizione).contains("macchine logore") }
+            print("BUILD 44 macchine: «\(etichetta(schermata, gruppo.posizione))»")
+            try await scegli("Ripara le macchine: resta fermo, e tornano efficienti", su: gruppo.posizione, schermata)
+            try await attendi("tornano efficienti") { !self.etichetta(schermata, gruppo.posizione).contains("macchine logore") }
+            XCTAssertTrue(detti(ambiente).contains { $0.contains("sono di nuovo efficienti") }, "\(detti(ambiente))")
+            return
+        }
+        XCTFail("con sei semi le macchine si sono sempre guastate prima di logorarsi")
+    }
+
     func test_chi_si_mette_in_agguato_sente_quando_l_avversario_non_lo_vede_piu() async throws {
         let (schermata, _) = try await mappa()
         let qui = try mio(schermata).posizione, giorno = try XCTUnwrap(schermata.statoPerProva?.giorno)
