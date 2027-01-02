@@ -269,6 +269,8 @@ public struct Gruppo: Hashable, Codable, Sendable {
     /// lavorato. Ripara dalla giornata DOPO, e finché il gruppo non si sposta: nessun altro ne trae vantaggio (01
     /// §5.14.1.1). Nullo per chi non l'ha fatto e prima della sesta edizione, e allora omesso.
     public var rinforzatoDal: Int?
+    /// LE MACCHINE del gruppo (01 §5.7.1; incarico 43): nullo per chi non ne ha o le ha come nuove, e allora omesso.
+    public var macchine: MacchineDelGruppo?
     /// LA FORTEZZA DI CUI IL GRUPPO È LA GUARNIGIONE (01 §5.14.3.1; incarico 42; RDA-250), detta con la sua casella: il
     /// gruppo esiste soltanto finché la battaglia in cui combatte non è conclusa. Nullo per ogni altro, e allora omesso.
     public var dellaFortezza: Cella?
@@ -1301,6 +1303,9 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     public var riunitiOggi: [FormazioneAllApertura]?
     /// IL METEO del fronte (incarico 41): che tempo fa, e la previsione. Nullo — e allora omesso — dove non piove mai.
     public var meteo: MeteoDiCampagna?
+    /// Il caso dei guasti delle macchine (01 §12.2; incarico 43): una sequenza sua, accanto a quella del meteo. Nullo nei fronti
+    /// nati prima della settima edizione, e allora omesso.
+    public var guasti: GeneratoreDelCaso?
 
     public init(mappa: MappaCampagna, giorno: Int, gruppi: [IdGruppo: Gruppo],
                 prossimoIdGruppo: Int, prossimoIndiceNome: Int,
@@ -1381,6 +1386,8 @@ public struct StatoCampagna: Hashable, Codable, Sendable {
     public var quintaEdizione: Bool { regole?.quintaEdizione == true }
     /// Vero se la campagna è nata con le regole della sesta edizione, o successive (incarico 42).
     public var sestaEdizione: Bool { regole?.sestaEdizione == true }
+    /// Vero se la campagna è nata con le regole della settima edizione, o successive (incarico 43).
+    public var settimaEdizione: Bool { regole?.settimaEdizione == true }
 
     /// Quanti gruppi ARMATI ha una parte sul fronte: senza, non può più combattere (RDA-164).
     public func gruppiArmati(di parte: Parte) -> Int {

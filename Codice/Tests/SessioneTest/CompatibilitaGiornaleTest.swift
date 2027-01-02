@@ -90,6 +90,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case riordino, marciaForzata, riposo
         /// Incarico 42: la postazione rinforzata. Un caso AGGIUNTO.
         case rinforzo
+        case manutenzione
     }
 
     // MARK: - I due lati della catena: dal tipo vero allo specchio e ritorno
@@ -229,6 +230,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .marciaForzata: return .marciaForzata
         case .riposo: return .riposo
         case .rinforzo: return .rinforzo
+        case .manutenzione: return .manutenzione
         }
     }
 
@@ -252,6 +254,7 @@ final class CompatibilitaGiornaleTest: XCTestCase {
         case .marciaForzata: return .marciaForzata(gruppo: IdGruppo(1), a: Cella(riga: 1, colonna: 1), giorni: 3)
         case .riposo: return .riposo(gruppo: IdGruppo(1))
         case .rinforzo: return .rinforzo(gruppo: IdGruppo(1))
+        case .manutenzione: return .manutenzione(gruppo: IdGruppo(1))
         }
     }
 

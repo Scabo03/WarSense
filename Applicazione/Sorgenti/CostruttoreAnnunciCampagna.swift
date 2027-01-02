@@ -188,6 +188,7 @@ struct CostruttoreAnnunciCampagna {
             return testi.termine(rifornimento.chiaveTesto).testo
         case .stanchezza(let marce):
             return testi.termine(TraduttoreEventiCampagna.chiave(dellaStanchezza: marce)).testo
+        case .macchine(let stato): return testi.termine(stato.chiaveTesto).testo
         case .postazioneRinforzata: return testi.termine("postazione.rinforzata").testo
         case .composizionePropria(let reparti):
             // I reparti e gli atomi della propria formazione (incarico 22), con la STESSA
@@ -275,6 +276,8 @@ struct CostruttoreAnnunciCampagna {
             }
         // La stanchezza (incarico 41): chi guarda legge quante marce forzate ha fatto chi ascolta sente lieve o grave.
         case .stanchezza(let marce): return "z" + String(marce)
+        // Le macchine (incarico 43): un punto interrogativo se logore, una croce se ferme.
+        case .macchine(let stato): return stato == .guaste ? "m×" : "m?"
         // La postazione rinforzata (incarico 42): il segno di un parapetto.
         case .postazioneRinforzata: return "⊓"
         case .composizionePropria:

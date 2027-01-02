@@ -1,0 +1,8 @@
+{
+ "archetipi": ["macchina_tiro", "macchina_assedio"],
+ "logorio_per_giorno_di_marcia": 1,
+ "logorio_per_battaglia": 3,
+ "logora_da": 6,
+ "guasto_da_efficiente": 0.01,
+ "guasto_da_logora": 0.08
+}

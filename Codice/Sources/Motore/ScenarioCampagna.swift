@@ -47,8 +47,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
     /// non ripensa due volte, le mosse dell'ufficiale dicono il verso soltanto quando riguarda chi ascolta, e le
     /// scorte comprate in patria allungano l'autonomia. La quinta (incarico 41): l'avversario decide su ciò che
     /// sapeva all'apertura della giornata, e chi si mette in agguato è nascosto dalla giornata dopo, finché
-    /// rinnova l'ordine; e il meteo, con la sua previsione. La sesta (incarico 42): le postazioni rinforzate.
-    public static let edizioneCorrente = 6
+    /// rinnova l'ordine; e il meteo, con la sua previsione. La sesta (incarico 42): le postazioni rinforzate. La settima
+    /// (incarico 43): le macchine si logorano e si guastano.
+    public static let edizioneCorrente = 7
 
     public init(giornatePerLaPresa: Int, edizione: Int? = nil, ufficiale: IdentificatoreDati? = nil,
                 attaccante: Parte? = nil, scorte: Int? = nil, semeDelMeteo: UInt64? = nil,
@@ -89,6 +90,9 @@ public struct RegoleDiCampagna: Hashable, Codable, Sendable {
 
     /// Vero se la campagna è nata con le regole della SESTA edizione, o successive (incarico 42).
     public var sestaEdizione: Bool { (edizione ?? 1) >= 6 }
+
+    /// Vero se la campagna è nata con le regole della SETTIMA edizione, o successive (incarico 43).
+    public var settimaEdizione: Bool { (edizione ?? 1) >= 7 }
 }
 
 /// La definizione dichiarativa di una campagna: da qui nasce lo stato iniziale.
@@ -661,6 +665,7 @@ public enum FabbricaCampagna {
                                   riservaAvversaria: riservaAvversaria.isEmpty ? nil : riservaAvversaria)
         stato.scorte = scenario.regole?.scorte
         stato.meteo = MotoreCampagna.meteoAllaNascita(di: stato, valori: valori.meteo)
+        stato.guasti = MotoreCampagna.guastiAllaNascita(di: stato, valori: valori.macchine)
         // Le reclute pronte in primavera entrano con la prima giornata: gli arrivi della giornata
         // d'apertura si consegnano qui, e il registro nasce già con la loro voce.
         _ = MotoreCampagna.consegnaGliArrivi(&stato)

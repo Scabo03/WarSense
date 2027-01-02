@@ -141,12 +141,12 @@ final class SalvataggiBuild41Test: XCTestCase {
     }
 
     /// Un regno di allora apre da qui i fronti con le regole nuove: qui, lo slot perduto che si ricrea.
-    func test_un_regno_della_build_41_apre_fronti_con_la_sesta_edizione() async throws {
+    func test_un_regno_della_build_41_apre_fronti_con_l_edizione_di_oggi() async throws {
         let regno = try await ripreso(try slot(istantanee: true))
         let stato = await regno.stato
         let scenario = try PonteRegnoCampagna.scenario(delFronte: try XCTUnwrap(fronti["guado"]), fronte: "guado", regno: stato,
                                                        valoriRegno: valoriRegno, valori: valoriCampagna)
-        XCTAssertEqual(scenario.regole?.edizione, 6)
+        XCTAssertEqual(scenario.regole?.edizione, 7)
     }
 
     // MARK: - Il regno già vinto

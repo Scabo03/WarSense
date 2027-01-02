@@ -359,6 +359,7 @@ public actor SessioneCampagna {
         case .marciaForzata: return "marcia_forzata"
         case .riposo: return "riposo"
         case .rinforzo: return "rinforzo"
+        case .manutenzione: return "manutenzione"
         }
     }
 

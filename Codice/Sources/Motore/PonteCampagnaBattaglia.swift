@@ -56,7 +56,9 @@ public enum PonteCampagnaBattaglia {
                                 modello: Modello, assetti: Assetti) -> ScenarioBattaglia {
         let regole = RegoleDegliAssetti(assetti)
         func deck(_ id: IdGruppo) -> [ScenarioBattaglia.ElementoScenario] {
-            regole.totali(di: stato.gruppi[id]?.composizione ?? []).flatMap { reparto in
+            // Le macchine guaste restano fuori (01 §5.7.1; incarico 43).
+            let fermi = stato.gruppi[id]?.repartiFermi(regole) ?? []
+            return regole.totali(di: (stato.gruppi[id]?.composizione ?? []).filter { !fermi.contains($0.archetipo) }).flatMap { reparto in
                 regole.sciami(reparto).map { sciami in
                     ScenarioBattaglia.ElementoScenario(archetipo: reparto.archetipo,
                                                        protezione: modello.protezione,
@@ -138,9 +140,11 @@ public enum PonteCampagnaBattaglia {
             guard perSpecie.values.contains(where: { $0 > 0 }) else { return ([], nil, nil) }
             // I RESTI tornano nei totali (01 §4.10): erano contati e non schierati. Si contano sui
             // totali per specie, come gli sciami che sono scesi.
-            let prima = regole.totali(di: stato.gruppi[inSospeso.gruppo(di: parte)]?.composizione ?? [])
+            let gruppo = stato.gruppi[inSospeso.gruppo(di: parte)]
+            let fermi = gruppo?.repartiFermi(regole) ?? []
+            let prima = regole.totali(di: gruppo?.composizione ?? [])
             for reparto in prima {
-                let resti = regole.resti(reparto)
+                let resti = fermi.contains(reparto.archetipo) ? reparto.atomi : regole.resti(reparto)
                 if resti > 0 { perSpecie[reparto.specie, default: 0] += resti }
             }
             let ordinate = perSpecie.keys.sorted { a, b in

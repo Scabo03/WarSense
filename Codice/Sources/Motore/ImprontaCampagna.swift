@@ -85,6 +85,9 @@ extension Gruppo: CodificabileCanonico {
         if let nascostoDal { c.testo("nascosto_dal"); c.intero(Int64(nascostoDal)) }
         if let distaccatoIl { c.testo("distaccato_il"); c.intero(Int64(distaccatoIl)) }
         if let rinforzatoDal { c.testo("rinforzato_dal"); c.intero(Int64(rinforzatoDal)) }
+        if let macchine {
+            c.testo("macchine"); c.intero(Int64(macchine.logorio)); c.testo((macchine.guaste ?? []).joined(separator: ","))
+        }
         if let dellaFortezza { c.testo("della_fortezza"); dellaFortezza.codifica(in: &c) }
     }
 }
@@ -393,6 +396,7 @@ extension StatoCampagna {
         // I giorni delle scorte (incarico 40): omessi quando nulli, come sopra.
         if let scorte { c.testo("scorte"); c.intero(Int64(scorte)) }
         // Il meteo (incarico 41): il tempo, la previsione, e il punto a cui sono le estrazioni. Omesso quando nullo.
+        if let guasti { c.testo("guasti"); c.testo(String(guasti.seme)); c.intero(Int64(guasti.estrazioni)) }
         if let meteo {
             c.testo("meteo")
             c.testo(String(meteo.caso.seme)); c.intero(Int64(meteo.caso.estrazioni))

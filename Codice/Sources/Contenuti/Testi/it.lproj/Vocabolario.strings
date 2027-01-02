@@ -44,6 +44,10 @@
 /* La stanchezza delle marce forzate (01 §5.6.4, §5.7; incarico 41): dopo una, e dopo due. */
 "stanchezza.lieve" = "stanchezza lieve";
 "stanchezza.grave" = "stanchezza grave";
+/* Lo stato delle macchine di un gruppo (01 §5.7.1; 02 §4.4; incarico 43). */
+"macchine.efficienti" = "macchine efficienti";
+"macchine.logore" = "macchine logore";
+"macchine.guaste" = "macchine guaste";
 /* La postazione che un gruppo ha rinforzato (01 §5.14.1; incarico 42). */
 "postazione.rinforzata" = "postazione rinforzata";
 "rifornimento.senza_provviste_primo" = "senza provviste, primo giorno";
@@ -167,6 +171,8 @@
 "comando.non_valido.troppo_stanco" = "troppo stanco per forzare: deve riposare";
 "comando.non_valido.non_e_stanco" = "non è stanco";
 "comando.non_valido.gia_rinforzata" = "la postazione è già rinforzata";
+"comando.non_valido.macchine_efficienti" = "non ha macchine da riparare";
+"comando.non_valido.si_ripara_a_casa" = "le macchine guaste si riparano al tuo quartier generale o in una tua fortezza";
 "comando.non_valido.gruppo_non_in_agguato" = "il gruppo non è in agguato";
 "categoria.gruppo_armato" = "gruppo armato";
 "categoria.ricognizione" = "formazione di ricognizione";

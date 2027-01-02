@@ -351,6 +351,7 @@
 "pannello.marcia_forzata" = "Forza la marcia: arriva oggi dove servirebbero più giorni, e si stanca";
 "pannello.marcia_forzata_designazione_avviata" = "Scegli la casella in cui arrivare oggi. La stanchezza pesa in battaglia, e passa con una giornata di riposo";
 "pannello.riposo" = "Riposa: resta fermo, e la stanchezza passa";
+"pannello.manutenzione" = "Ripara le macchine: resta fermo, e tornano efficienti";
 "pannello.rinforzo" = "Rinforza la postazione: da domani chi vi attacca qui fa meno danno, finché non ti sposti";
 "casella.disponibile_forzando" = "raggiungibile oggi, invece che in %d giorni";
 "pannello.presidio" = "Presidia: resta fermo in guardia";
@@ -535,6 +536,19 @@
 "campagna.riposo.maschile_plurale" = "%1$@ riposano in riga %2$d, casella %3$d: la stanchezza passa";
 "campagna.marcia_forzata.femminile_plurale" = "%1$@ forzano la marcia e arrivano oggi in riga %2$d, casella %3$d: %4$@";
 "campagna.riposo.femminile_plurale" = "%1$@ riposano in riga %2$d, casella %3$d: la stanchezza passa";
+/* Le macchine che si logorano e si guastano (01 §5.7.1; incarico 43; RDA-266). */
+"campagna.manutenzione.maschile" = "%1$@ ripara le sue macchine in riga %2$d, casella %3$d: sono di nuovo efficienti";
+"campagna.manutenzione.femminile" = "%1$@ ripara le sue macchine in riga %2$d, casella %3$d: sono di nuovo efficienti";
+"campagna.manutenzione.maschile_plurale" = "%1$@ riparano le loro macchine in riga %2$d, casella %3$d: sono di nuovo efficienti";
+"campagna.manutenzione.femminile_plurale" = "%1$@ riparano le loro macchine in riga %2$d, casella %3$d: sono di nuovo efficienti";
+"campagna.macchine_logore.maschile" = "Le macchine di %1$@, in riga %2$d, casella %3$d, sono logore: ogni giorno di marcia possono guastarsi, possibilità alta";
+"campagna.macchine_logore.femminile" = "Le macchine di %1$@, in riga %2$d, casella %3$d, sono logore: ogni giorno di marcia possono guastarsi, possibilità alta";
+"campagna.macchine_logore.maschile_plurale" = "Le macchine di %1$@, in riga %2$d, casella %3$d, sono logore: ogni giorno di marcia possono guastarsi, possibilità alta";
+"campagna.macchine_logore.femminile_plurale" = "Le macchine di %1$@, in riga %2$d, casella %3$d, sono logore: ogni giorno di marcia possono guastarsi, possibilità alta";
+"campagna.macchine_guaste.maschile" = "Le macchine di %1$@, in riga %2$d, casella %3$d, si sono guastate: non scendono in battaglia finché non le ripari al tuo quartier generale o in una tua fortezza";
+"campagna.macchine_guaste.femminile" = "Le macchine di %1$@, in riga %2$d, casella %3$d, si sono guastate: non scendono in battaglia finché non le ripari al tuo quartier generale o in una tua fortezza";
+"campagna.macchine_guaste.maschile_plurale" = "Le macchine di %1$@, in riga %2$d, casella %3$d, si sono guastate: non scendono in battaglia finché non le ripari al tuo quartier generale o in una tua fortezza";
+"campagna.macchine_guaste.femminile_plurale" = "Le macchine di %1$@, in riga %2$d, casella %3$d, si sono guastate: non scendono in battaglia finché non le ripari al tuo quartier generale o in una tua fortezza";
 "campagna.rinforzo.maschile" = "%1$@ rinforza la postazione in riga %2$d, casella %3$d";
 "campagna.rinforzo.femminile" = "%1$@ rinforza la postazione in riga %2$d, casella %3$d";
 "campagna.rinforzo.maschile_plurale" = "%1$@ rinforzano la postazione in riga %2$d, casella %3$d";

@@ -175,6 +175,7 @@ public struct SondaInvariantiCampagna: Sendable {
         /// possibile, le estrazioni non sono due per giornata aperta, un fronte ha il meteo senza le regole che lo
         /// danno, o il registro annota un tempo che non è quello che fa.
         case meteoFuoriRegola(motivo: String)
+        case macchineFuoriRegola(motivo: String)
         // Invariante dello scenario iniziale (01 §5.2, incarico 23).
         /// Uno scenario di campagna GIOCABILE non schiera una delle tre categorie per una delle due
         /// parti (incarico 23): è il difetto che ha reso inutili due build — lo scenario che arriva
@@ -293,6 +294,7 @@ public struct SondaInvariantiCampagna: Sendable {
             case .avvistamentoSenzaFormazione(let r, let c): return "avvistamento_senza_formazione:riga=\(r):casella=\(c)"
             case .mossaNonVera(let v, let m): return "mossa_non_vera:voce=\(v):motivo=\(m)"
             case .meteoFuoriRegola(let m): return "meteo_fuori_regola:motivo=\(m)"
+            case .macchineFuoriRegola(let m): return "macchine_fuori_regola:motivo=\(m)"
             case .categoriaMancanteNelloScenario(let s, let p, let c): return "categoria_mancante_nello_scenario:scenario=\(s):parte=\(p):categoria=\(c)"
             case .forzaNonConservataNelPassaggio(let p, let s, let r): return "forza_non_conservata_nel_passaggio:parte=\(p):superstiti=\(s):riportata=\(r)"
             case .ritornoInCampagnaScorretto(let g, let m): return "ritorno_in_campagna_scorretto:gruppo=\(g):motivo=\(m)"
@@ -351,7 +353,7 @@ public struct SondaInvariantiCampagna: Sendable {
         "privazione_fuori_regola",
         "conoscenza_regredita_senza_tempo",
         "conoscenza_falsa",
-        "meteo_fuori_regola",
+        "meteo_fuori_regola", "macchine_fuori_regola",
         "registro_rivela_ignoto",
         "vista_avversaria_rivela_ignoto",
         "esploratori_in_battaglia",
@@ -680,6 +682,34 @@ public struct SondaInvariantiCampagna: Sendable {
         return violazioni
     }
 
+    /// LE MACCHINE (01 §5.7.1, §12.2; incarico 43), fra due stati della stessa campagna: le porta soltanto chi ne ha, e soltanto nei
+    /// fronti che le logorano; senza una manutenzione non ringiovaniscono e non si aggiustano; e al più una prova di guasto per
+    /// gruppo a ogni giornata chiusa, con la sequenza di sempre.
+    public func controllaLeMacchine(prima: StatoCampagna, dopo: StatoCampagna, valori: ValoriMacchine?) -> [Violazione] {
+        var violazioni: [Violazione] = []
+        for (id, gruppo) in dopo.gruppi {
+            guard let macchine = gruppo.macchine else { continue }
+            if !dopo.settimaEdizione { violazioni.append(.macchineFuoriRegola(motivo: "edizione")) }
+            let note = Set(valori?.archetipi ?? [])
+            if !gruppo.composizione.contains(where: { note.contains($0.archetipo) }) { violazioni.append(.macchineFuoriRegola(motivo: "senza_macchine")) }
+            if !note.isSuperset(of: macchine.guaste ?? []) { violazioni.append(.macchineFuoriRegola(motivo: "guasto_ignoto")) }
+            // Chi le ha riparate non porta più nulla (nullo), e non passa di qui.
+            if let ieri = prima.gruppi[id]?.macchine {
+                if macchine.logorio < ieri.logorio { violazioni.append(.macchineFuoriRegola(motivo: "ringiovanite")) }
+                if !Set(macchine.guaste ?? []).isSuperset(of: (ieri.guaste ?? []).filter { a in gruppo.composizione.contains { $0.archetipo == a } }) {
+                    violazioni.append(.macchineFuoriRegola(motivo: "aggiustate_da_se"))
+                }
+            }
+        }
+        if let ieri = prima.guasti {
+            let giornate = max(0, dopo.giorno - prima.giorno), prove = (dopo.guasti?.estrazioni ?? -1) - ieri.estrazioni
+            if dopo.guasti?.seme != ieri.seme || prove < 0 || prove > giornate * (prima.gruppi.count + dopo.gruppi.count) {
+                violazioni.append(.macchineFuoriRegola(motivo: "estrazioni"))
+            }
+        }
+        return violazioni
+    }
+
     /// IL METEO (01 §12.2.1; 05 §4.2; incarico 41), fra due stati della stessa campagna: ciò che accade era dichiarato
     /// possibile il giorno prima, e le estrazioni sono due per ogni giornata che si è aperta — una in più o in meno
     /// e il giornale non si rigioca identico.
@@ -779,6 +809,13 @@ public struct SondaInvariantiCampagna: Sendable {
         let giornoChiuso = eventi.contains { if case .giornataChiusa = $0 { return true } else { return false } }
 
         switch comando {
+        case .manutenzione(let id):
+            // La manutenzione (01 §5.7.1; incarico 43): da fermi, e le macchine tornano efficienti.
+            idAgente = id
+            if prima.gruppi[id]?.inMarcia == true {
+                violazioni.append(.gruppoInMarciaHaRicevutoOrdine(gruppo: id.numero))
+            }
+            if let dopo = dopo.gruppi[id], dopo.macchine != nil { violazioni.append(.macchineFuoriRegola(motivo: "non_riparate")) }
         case .rinforzo(let id):
             // Il rinforzo della postazione (01 §5.14.1; incarico 42): da fermi, e da oggi.
             idAgente = id

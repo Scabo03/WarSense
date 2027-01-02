@@ -36,6 +36,8 @@ public struct VistaAvversario: Sendable {
     public let forzaLaMarcia: Bool
     /// Vero se i suoi gruppi possono rinforzare la postazione in cui stanno (incarico 42): dalla sesta edizione.
     public let rinforza: Bool
+    /// I suoi gruppi che oggi possono riparare le proprie macchine dove stanno (incarico 43).
+    public let daRiparare: Set<IdGruppo>
 
     /// L'ufficiale del fronte e ciò che lo stratega sa oltre le posizioni osservate ora (progetto d'insieme
     /// §5.3): è sempre e soltanto conoscenza dell'avversario.
@@ -118,7 +120,9 @@ public struct VistaAvversario: Sendable {
     public init(mappa: MappaCampagna, marcia: ValoriMarcia, condotta: ValoriCondotta,
                 gruppiPropri: [Gruppo], volumi: [IdGruppo: Int64],
                 formazioniGiocatoreNote: Set<Cella>, presa: Presa? = nil, stratega: Stratega? = nil,
-                forzaLaMarcia: Bool = false, rinforza: Bool = false, fortezze: Fortezze? = nil) {
+                forzaLaMarcia: Bool = false, rinforza: Bool = false, daRiparare: Set<IdGruppo> = [],
+                fortezze: Fortezze? = nil) {
+        self.daRiparare = daRiparare
         self.fortezze = fortezze
         self.forzaLaMarcia = forzaLaMarcia; self.rinforza = rinforza
         self.mappa = mappa; self.marcia = marcia; self.condotta = condotta

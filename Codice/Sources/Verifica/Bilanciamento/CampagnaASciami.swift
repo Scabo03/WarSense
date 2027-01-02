@@ -69,6 +69,7 @@ struct CampagnaASciami: Sendable {
             return ["forzata", chi, String(a.riga) + virgola + String(a.colonna), String(giorni)].joined(separator: ":")
         case .riposo: return ["riposo", chi].joined(separator: ":")
         case .rinforzo: return ["rinforzo", chi].joined(separator: ":")
+        case .manutenzione: return ["manutenzione", chi].joined(separator: ":")
         }
     }
 
@@ -236,6 +237,7 @@ struct CampagnaASciami: Sendable {
             let chiuse = stato.giorno - precedente.giorno + (stato.conclusione != nil && precedente.conclusione == nil ? 1 : 0)
             let viste = gioco.sonda.controlla(stato: stato)
                 + gioco.sonda.controllaIlMeteo(prima: precedente, dopo: stato)
+                + gioco.sonda.controllaLeMacchine(prima: precedente, dopo: stato, valori: gioco.motore.valoriCampagna.macchine)
                 + gioco.sonda.controllaConteggioDellOccupazione(prima: precedente, dopo: stato, giornateChiuse: chiuse)
             precedente = stato
             violazioni.formUnion(viste.map(SondaInvariantiCampagna.codice(di:)))
@@ -655,6 +657,7 @@ struct CampagnaASciami: Sendable {
         func resta() -> Scelta {
             // Chi è stanco e non ha nessuno accanto riposa, se sa forzare la marcia (incarico 41).
             primo([forza != .mai && gruppo.turniMarciaForzata > 0 && !armataAccanto ? .riposo(gruppo: gruppo.id) : nil,
+                   !armataAccanto ? .manutenzione(gruppo: gruppo.id) : nil, // valida soltanto se c'è da riparare, e qui si può
                    c.rinforza == true ? .rinforzo(gruppo: gruppo.id) : nil, // vale una volta, e poi non è più valido
                    c.imbosca && armataAccanto ? .imboscata(gruppo: gruppo.id) : nil])
         }

@@ -533,13 +533,17 @@ public struct ValoriCampagna: Sendable {
     public let feriti: ValoriFeriti?
     /// La fortezza sul fronte (incarico 42). Nulla nei valori che non la dichiarano: allora nessun fronte ne ha una.
     public let fortezza: ValoriFortezza?
+    /// Le macchine (incarico 43). Nulle nei valori che non le dichiarano: allora non si logorano e non si guastano.
+    public let macchine: ValoriMacchine?
 
     public init(formatiMappa: [IdentificatoreDati: FormatoMappa],
                 mappe: [IdentificatoreDati: DefinizioneMappa],
                 nomiGruppi: [IdentificatoreDati], marcia: ValoriMarcia,
                 conoscenza: ValoriConoscenza, condotta: ValoriCondotta,
                 ricognizione: ValoriRicognizione, presa: ValoriPresa, stratega: ValoriStratega? = nil,
-                viveri: ValoriViveri?, meteo: ValoriMeteo?, feriti: ValoriFeriti?, fortezza: ValoriFortezza?) {
+                viveri: ValoriViveri?, meteo: ValoriMeteo?, feriti: ValoriFeriti?, fortezza: ValoriFortezza?,
+                macchine: ValoriMacchine?) {
+        self.macchine = macchine
         self.feriti = feriti
         self.fortezza = fortezza
         self.meteo = meteo

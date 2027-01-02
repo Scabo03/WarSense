@@ -15,6 +15,7 @@ public enum CaricatoreCampagna {
     public static let fileDeiViveri = "viveri-campagna.json"
     /// Il meteo (incarico 41).
     public static let fileDelMeteo = "meteo-campagna.json"
+    public static let fileDelleMacchine = "macchine-campagna.json"
     /// I feriti (incarico 41).
     public static let fileDeiFeriti = "feriti-campagna.json"
     /// La fortezza (incarico 42).
@@ -228,10 +229,20 @@ public enum CaricatoreCampagna {
             fortezza = letta
         }
 
+        // Le macchine (incarico 43). Possono mancare; se ci sono, si logorano e si guastano con una probabilità vera.
+        var macchine: ValoriMacchine?
+        if FileManager.default.fileExists(atPath: cartella.appendingPathComponent(fileDelleMacchine).path) {
+            let lette = try leggi(ValoriMacchine.self, fileDelleMacchine)
+            guard lette.coerenti else {
+                throw ErroreDati(chiave: "errore.dati.macchine_incoerenti", file: fileDelleMacchine)
+            }
+            macchine = lette
+        }
+
         return ValoriCampagna(formatiMappa: formati, mappe: mappe,
                               nomiGruppi: nomi.chiavi, marcia: marcia, conoscenza: conoscenza,
                               condotta: condotta, ricognizione: ricognizione, presa: presa, stratega: stratega,
-                              viveri: viveri, meteo: meteo, feriti: feriti, fortezza: fortezza)
+                              viveri: viveri, meteo: meteo, feriti: feriti, fortezza: fortezza, macchine: macchine)
     }
 
     /// Coerenza di una mappa (05 §7.8): formato noto, caselle dentro i confini e

@@ -475,6 +475,14 @@ final class SchermataMappaCampagna: UIViewController {
                 }
             })
         }
+        // La MANUTENZIONE (01 §5.7.1; incarico 43): si offre a chi ha macchine logore, o guaste dove si possono riparare.
+        if partita.motore.valida(.manutenzione(gruppo: gruppo.id), parte: .giocatore, stato: costruttore.stato).eValido {
+            voci.append(VocePannello(titolo: testi.frase("pannello.manutenzione").testo, stile: .ordinaria) { [weak self] in
+                self?.chiudiPannello(casella: gruppo.posizione) {
+                    await self?.eseguiComando(.manutenzione(gruppo: gruppo.id))
+                }
+            })
+        }
         // Il presidio è sempre disponibile per un gruppo che non ha ancora agito:
         // stare fermi è un'azione ordinabile e non un'omissione (01 §5.6.0.6).
         if partita.motore.valida(.presidio(gruppo: gruppo.id),

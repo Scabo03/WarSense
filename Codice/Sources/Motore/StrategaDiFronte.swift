@@ -166,6 +166,9 @@ public struct StrategaDiFronte: Sendable {
             // (01 §5.6.4.4; incarico 41).
             if vista.forzaLaMarcia, gruppo.turniMarciaForzata > 0,
                !minacce.contains(where: { griglia.distanza($0, gruppo.posizione) <= 2 }) { return .riposo(gruppo: gruppo.id) }
+            // Chi ha macchine logore o guaste le rimette in ordine, alla stessa condizione (01 §5.7.1; incarico 43).
+            if vista.daRiparare.contains(gruppo.id),
+               !minacce.contains(where: { griglia.distanza($0, gruppo.posizione) <= 2 }) { return .manutenzione(gruppo: gruppo.id) }
             // Chi è già in agguato vi resta anche se perde di vista chi aveva accanto, finché se ne ricorda: rialzarsi
             // appena l'altro si nasconde dava ogni giorno l'annuncio opposto (incarico 41; RDA-248). `nascostoDal`
             // esiste soltanto dalla quinta edizione delle regole: prima la scelta è quella di allora.

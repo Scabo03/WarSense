@@ -249,6 +249,14 @@ public struct MotoreCampagna: Sendable {
             guard stato.gruppi[idGruppo]!.turniMarciaForzata > 0 else { return .nonValido(.nonEStanco) }
             return .valido
 
+        case .manutenzione(let idGruppo):
+            let presidio = valida(.presidio(gruppo: idGruppo), parte: parte, stato: stato)
+            guard presidio.eValido else { return presidio }
+            let gruppo = stato.gruppi[idGruppo]!
+            guard let macchine = statoDelleMacchine(di: gruppo, stato: stato), macchine != .efficienti else { return .nonValido(.macchineEfficienti) }
+            guard macchine != .guaste || siRiparaQui(gruppo, stato: stato) else { return .nonValido(.siRiparaACasa) }
+            return .valido
+
         case .rinforzo(let idGruppo):
             let presidio = valida(.presidio(gruppo: idGruppo), parte: parte, stato: stato)
             guard presidio.eValido else { return presidio }
@@ -758,6 +766,7 @@ public struct MotoreCampagna: Sendable {
                                stratega: vistaDelloStratega(stato, notiPerId: notiPerId),
                                forzaLaMarcia: tettoDelleMarceForzate(stato) != nil,
                                rinforza: stato.sestaEdizione && valori.combattimento.riparo != nil,
+                               daRiparare: Set(stato.gruppi(di: .avversario).filter { valida(.manutenzione(gruppo: $0.id), parte: .avversario, stato: stato).eValido }.map(\.id)),
                                fortezze: fortezzeNote(stato))
     }
 
@@ -869,7 +878,8 @@ public struct MotoreCampagna: Sendable {
                  .rifornimentoRipreso(let g, _, _), .viveri(let g, _, _, _, _),
                  .imboscataOrdinata(let g, _, _), .sabotaggioCompiuto(let g, _, _, _),
                  .studioCompiuto(let g, _, _), .assettiRiordinati(let g, _, _, _, _),
-                 .marciaForzataOrdinata(let g, _, _, _, _), .riposoOrdinato(let g, _, _), .rinforzoOrdinato(let g, _, _):
+                 .marciaForzataOrdinata(let g, _, _, _, _), .riposoOrdinato(let g, _, _), .rinforzoOrdinato(let g, _, _),
+                 .manutenzioneOrdinata(let g, _, _), .macchinePeggiorate(let g, _, _, _):
                 return diGiocatore(g)
             case .superstitiRientrati:
                 // Il ritorno in patria dei superstiti segue una battaglia, di cui il giocatore è sempre parte
@@ -1049,6 +1059,7 @@ public struct MotoreCampagna: Sendable {
                 nuovo.gruppi[idNuovo]!.sostaDovuta = origine.sostaDovuta
                 nuovo.gruppi[idNuovo]!.viveri = origine.viveri
             }
+            macchineDopoLaDivisione(&nuovo, origine: origine, nuovo: idNuovo)
             nuovo.gruppi[idNuovo]!.turniMarciaForzata = origine.turniMarciaForzata // chi si stacca è stanco quanto lui
             // Oggi l'avversario non sa ancora che c'è (incarico 41).
             if nuovo.quintaEdizione, parte == .giocatore { nuovo.gruppi[idNuovo]!.distaccatoIl = nuovo.giorno }
@@ -1087,6 +1098,7 @@ public struct MotoreCampagna: Sendable {
             }
             // Resta nascosto soltanto chi nasce da due gruppi nascosti: l'altro lo si vedeva arrivare (incarico 41).
             if a.nascostoDal == nil || b.nascostoDal == nil { nuovo.gruppi[maggiore.id]!.nascostoDal = nil }
+            macchineDopoLaRiunione(&nuovo, a, b, risultante: maggiore.id)
             nuovo.gruppi[maggiore.id]!.turniMarciaForzata = max(a.turniMarciaForzata, b.turniMarciaForzata)
             // Dalla terza edizione (incarico 39) chi si riunisce mette in comune la fame: il gruppo che ne
             // risulta ha la privazione, la sosta dovuta e i viveri del peggio messo dei due. Riunirsi non
@@ -1256,6 +1268,12 @@ public struct MotoreCampagna: Sendable {
             nuovo.gruppi[idGruppo]!.azioneSpesa = true
             nuovo.gruppi[idGruppo]!.turniMarciaForzata = 0
             eventi.append(.riposoOrdinato(gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione))
+
+        case .manutenzione(let idGruppo):
+            let gruppo = nuovo.gruppi[idGruppo]!
+            nuovo.gruppi[idGruppo]!.azioneSpesa = true
+            nuovo.gruppi[idGruppo]!.macchine = nil
+            eventi.append(.manutenzioneOrdinata(gruppo: idGruppo, nome: gruppo.nome, casella: gruppo.posizione))
 
         case .rinforzo(let idGruppo):
             let gruppo = nuovo.gruppi[idGruppo]!
@@ -1657,7 +1675,9 @@ public struct MotoreCampagna: Sendable {
         let posizioniPrima = stato.gruppi.mapValues { $0.posizione }
         // Ciò che l'avversario ha osservato nella giornata, prima che qualcuno si muova (incarico 37).
         ricordaLeFormazioni(&stato, soloNota: true)
+        let inMarcia = stato.gruppi.filter { $0.value.marcia != nil }.map(\.key)
         eventi.append(contentsOf: avanzaLeMarce(&stato))
+        eventi.append(contentsOf: logoraLeMacchine(di: inMarcia, &stato))
         var arrivati = Set(stato.gruppi.compactMap { (id, g) -> IdGruppo? in
             posizioniPrima[id] != nil && posizioniPrima[id] != g.posizione ? id : nil
         })
@@ -1813,7 +1833,7 @@ public struct MotoreCampagna: Sendable {
         // Una riga scritta dalla build 34 porta il solo numero dei dispersi e non i reparti: rigiocata, dà la
         // campagna di allora — il registro dice che il gruppo si è disperso, e nessun uomo resta da riportare.
         curaIFeriti(di: esito, in: &stato)
-        var rientri: [EventoCampagna] = []
+        var rientri: [EventoCampagna] = [], logorate: [EventoCampagna] = []
         var registroDeiRientri: [FattoRegistrato] = []
         for parte in [Parte.giocatore, .avversario] {
             let id = esito.gruppo(di: parte)
@@ -1854,6 +1874,7 @@ public struct MotoreCampagna: Sendable {
                 stato.gruppi[id]!.nascostoDal = nil
                 stato.gruppi[id]!.azioneSpesa = true
                 stato.gruppi[id]!.ultimoPasso = nil
+                logorate.append(contentsOf: logoraLeMacchine(dopoLaBattagliaDi: id, &stato))
             }
         }
         stato.battaglieInSospeso.removeAll { $0.identificatore == esito.identificatore }
@@ -1866,6 +1887,7 @@ public struct MotoreCampagna: Sendable {
         // soltanto (02 §6.5.7).
         for fatto in registroDeiRientri { annota(fatto, in: &stato) }
         eventi.append(contentsOf: rientri)
+        eventi.append(contentsOf: logorate)
         // L'ANNIENTAMENTO (incarico 30, RDA-164): se la battaglia ha tolto a una parte l'ultimo
         // gruppo armato, la campagna del regno si conclude qui e nulla più avanza.
         if concludiPerAnnientamentoSeServe(&stato, &eventi, vincitoreDellaBattaglia: esito.vincitore) { return eventi }

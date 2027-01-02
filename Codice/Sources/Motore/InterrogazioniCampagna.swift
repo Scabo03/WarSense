@@ -97,6 +97,8 @@ public struct VistaCampagna: Sendable {
         case composizionePropria([Reparto])
         /// La stanchezza della propria formazione (01 §5.7; incarico 41): le marce forzate dall'ultimo riposo.
         case stanchezza(Int)
+        /// Le macchine della propria formazione, se non sono efficienti (01 §5.7.1; incarico 43).
+        case macchine(StatoDelleMacchine)
         /// La postazione che l'occupante, proprio o avversario osservato, ha rinforzato (01 §5.14.1; incarico 42): chi
         /// guarda la vede, e chi ascolta deve saperla prima di assalire.
         case postazioneRinforzata
@@ -135,6 +137,7 @@ public struct VistaCampagna: Sendable {
             // La stanchezza delle marce forzate, accanto al rifornimento: sono le due cose che pesano in battaglia
             // (incarico 41). Chi è riposato non la nomina (02 §8.7).
             if gruppo.turniMarciaForzata > 0 { voci.append(.stanchezza(gruppo.turniMarciaForzata)) }
+            if let macchine = motore.statoDelleMacchine(di: gruppo, stato: stato), macchine != .efficienti { voci.append(.macchine(macchine)) }
             if gruppo.rinforzatoDal != nil { voci.append(.postazioneRinforzata) }
             // La COMPOSIZIONE della propria formazione subito dopo di lei, e prima di chiunque altro stia nella
             // casella (02 §3.8.1, versione 2.18; incarico 40): detta in coda alla formazione avversaria — «tuo

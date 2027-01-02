@@ -197,7 +197,7 @@ public struct TraduttoreEventiCampagna: Sendable {
         // significato (02 §11.5).
         case .gruppoDiviso, .gruppiRiuniti: return .conferma
         // Il riordino degli assetti (incarico 33) è un ordine del giocatore come gli altri: conferma.
-        case .assettiRiordinati, .marciaForzataOrdinata, .riposoOrdinato, .rinforzoOrdinato: return .conferma
+        case .assettiRiordinati, .marciaForzataOrdinata, .riposoOrdinato, .rinforzoOrdinato, .manutenzioneOrdinata: return .conferma
         // Il compimento di una marcia lunga è un fatto non deciso dal giocatore e ha
         // il proprio significato tattile già assegnato: `marcia_completata`, famiglia
         // della navigazione (02 §11.7.1). Non è una conferma di un ordine.
@@ -220,6 +220,8 @@ public struct TraduttoreEventiCampagna: Sendable {
             case .scarsi, .finiti: return .rifornimentoInterrotto
             case .oltreLaCatena, .raccolti: return nil
             }
+        // Le macchine logore o guaste (incarico 43) si dicono a parole: il tetto dei significati è chiuso (02 §11.5).
+        case .macchinePeggiorate: return nil
         case .giornataChiusa, .giornataAperta: return nil
         // L'avvistamento di una formazione avversaria si annuncia a parole (02 §8.2.1),
         // ma NON ha un significato tattile proprio: il tetto dei quindici è chiuso
@@ -326,6 +328,12 @@ public struct TraduttoreEventiCampagna: Sendable {
         case .riposoOrdinato(_, let chiave, let casella):
             return testi.frase("campagna.riposo", soggetto: soggetto(chiave), verbosita: verbosita,
                                casella.riga, casella.colonna)
+        case .manutenzioneOrdinata(_, let chiave, let casella):
+            return testi.frase("campagna.manutenzione", soggetto: soggetto(chiave), verbosita: verbosita, casella.riga, casella.colonna)
+        case .macchinePeggiorate(_, let chiave, let casella, let ora):
+            return ora == .guaste
+                ? testi.frase("campagna.macchine_guaste", soggetto: soggetto(chiave), verbosita: verbosita, casella.riga, casella.colonna)
+                : testi.frase("campagna.macchine_logore", soggetto: soggetto(chiave), verbosita: verbosita, casella.riga, casella.colonna)
         case .rinforzoOrdinato(_, let chiave, let casella):
             return testi.frase("campagna.rinforzo", soggetto: soggetto(chiave), verbosita: verbosita,
                                casella.riga, casella.colonna)
