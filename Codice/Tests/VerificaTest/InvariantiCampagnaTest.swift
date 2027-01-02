@@ -1059,6 +1059,12 @@ final class InvariantiCampagnaTest: XCTestCase {
                 dopo.meteo = MeteoDiCampagna(seme: 1, piove: true)
                 return sonda.controllaIlMeteo(prima: prima, dopo: dopo)
             }),
+            // Incarico 43 — un gruppo senza macchine ne porta di guaste, su un fronte che non le logora.
+            ("macchine_fuori_regola", {
+                var dopo = base
+                for id in dopo.gruppi.keys { dopo.gruppi[id]!.macchine = MacchineDelGruppo(logorio: 2, guaste: ["macchina_tiro"]) }
+                return sonda.controllaLeMacchine(prima: base, dopo: dopo, valori: nil)
+            }),
             // Incarico 23 — lo scenario iniziale deve schierare le tre categorie per entrambe le parti.
             ("categoria_mancante_nello_scenario", {
                 // Uno scenario di soli armati per il giocatore, senza avversario: come quello che

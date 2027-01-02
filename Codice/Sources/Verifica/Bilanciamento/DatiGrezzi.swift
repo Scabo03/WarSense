@@ -226,6 +226,12 @@ public struct AnnoDellaCorsa: Codable, Sendable {
 
 /// I nomi delle misure della campagna nella modalità a sciami. Sono chiavi di `CampagnaDellaCorsa.misure`.
 public enum MisureDellaCampagna {
+    /// Le macchine del giocatore (01 §5.7.1; incarico 43): i guasti, le riparazioni, e le chiusure di giornata di un suo gruppo
+    /// che ne ha, in tutto e con le macchine ferme.
+    public static let guastiDelleMacchine = "guasti_delle_macchine"
+    public static let manutenzioni = "manutenzioni"
+    public static let giornateConMacchine = "giornate_con_macchine"
+    public static let giornateConMacchineFerme = "giornate_con_macchine_ferme"
     /// All'apertura il quartier generale avversario non aveva sopra una formazione armata (S32a).
     public static let aperturaScoperta = "apertura_scoperta"
     /// All'apertura il proprio quartier generale non aveva sopra una formazione armata.

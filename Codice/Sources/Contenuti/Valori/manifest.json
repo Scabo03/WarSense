@@ -48,7 +48,7 @@
   "vantaggi-nascosti.json": "65c7d952ce06cd5c9a8b594be77b0cfb3171045d77b6007673299c6b36d253f8",
   "viveri-campagna.json": "75fd4a87e0e83ffab360636fa1f1e97fb86ec955eb403b5bf51b2766d1b86635"
  },
- "versione": "0.26.0",
+ "versione": "0.27.0",
  "versioni_compatibili": [
   "0.8.0",
   "0.9.0",
@@ -67,6 +67,7 @@
   "0.22.0",
   "0.23.0",
   "0.24.0",
-  "0.25.0"
+  "0.25.0",
+  "0.26.0"
  ]
 }

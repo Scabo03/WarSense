@@ -147,6 +147,7 @@ P_AGGUATO = "Mettiti in agguato: da domani l'avversario non ti vede, se l'ordine
 P_RESTA_IN_AGGUATO = "Resta in agguato: l'avversario continua a non vederti"
 P_FORZA = "Forza la marcia: arriva oggi dove servirebbero più giorni, e si stanca"
 P_RIPOSO = "Riposa: resta fermo, e la stanchezza passa"
+P_MANUTENZIONE = "Ripara le macchine: resta fermo, e tornano efficienti"   # incarico 43
 P_RIORDINA = "Riordina gli assetti"
 P_RINFORZA = "Rinforza la postazione: da domani chi vi attacca qui fa meno danno, finché non ti sposti"
 BATTAGLIA_IN = re.compile(r"[Bb]attaglia in sospeso(?: da imboscata)? in riga (\d+), casella (\d+)")
@@ -717,7 +718,12 @@ def giornata(anno, giorno):
                     return min(buone, key=lambda c: (raggiungibili[c], campo[c], c), default=None)
 
                 s = None
-                if FORZA and "stanchezza" in gruppo["testo"] and not any(v in nemiche for v in vicine(casella)):
+                if P_MANUTENZIONE in voci and not any(v in nemiche for v in vicine(casella)):
+                    s = ordina(P_MANUTENZIONE, voci, ultimo, giorno)
+                    if s:
+                        CONTI["manutenzioni"] += 1
+                        diario("manutenzione", anno=anno, giorno=giorno, gruppo=gruppo["testo"][:300], sentito=s[:400])
+                elif FORZA and "stanchezza" in gruppo["testo"] and not any(v in nemiche for v in vicine(casella)):
                     s = ordina(P_RIPOSO, voci, ultimo, giorno)
                     if s:
                         CONTI["riposi"] += 1

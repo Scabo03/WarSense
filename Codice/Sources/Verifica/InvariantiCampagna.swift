@@ -702,7 +702,9 @@ public struct SondaInvariantiCampagna: Sendable {
             }
         }
         if let ieri = prima.guasti {
-            let giornate = max(0, dopo.giorno - prima.giorno), prove = (dopo.guasti?.estrazioni ?? -1) - ieri.estrazioni
+            // Una giornata si risolve, con le sue prove, anche prima che il giorno avanzi: quando vi nasce una battaglia, o
+            // quando il fronte si conclude.
+            let giornate = max(0, dopo.giorno - prima.giorno) + 1, prove = (dopo.guasti?.estrazioni ?? -1) - ieri.estrazioni
             if dopo.guasti?.seme != ieri.seme || prove < 0 || prove > giornate * (prima.gruppi.count + dopo.gruppi.count) {
                 violazioni.append(.macchineFuoriRegola(motivo: "estrazioni"))
             }

@@ -295,6 +295,8 @@ struct CampagnaASciami: Sendable {
             for evento in eventi {
                 switch evento {
                 case .giornataChiusa: chiusa = true
+                case .macchinePeggiorate(let id, _, _, .guaste): if stato.gruppi[id]?.parte == .giocatore { conta(MisureDellaCampagna.guastiDelleMacchine) }
+                case .manutenzioneOrdinata(let id, _, _): if stato.gruppi[id]?.parte == .giocatore { conta(MisureDellaCampagna.manutenzioni) }
                 case .quartierGeneraleOccupato(_, let occupante, _):
                     conta(occupante == .giocatore ? MisureDellaCampagna.occupazioniDelQuartierGeneraleAvversario
                                                   : MisureDellaCampagna.occupazioniDelProprioQuartierGenerale)
@@ -321,6 +323,9 @@ struct CampagnaASciami: Sendable {
             guard chiusa else { return }
             let mie = stato.gruppi(di: .giocatore).filter { $0.categoria.eArmata }
             let sue = stato.gruppi(di: .avversario).filter { $0.categoria.eArmata }
+            let conMacchine = mie.compactMap { gioco.motore.statoDelleMacchine(di: $0, stato: stato) }
+            conta(MisureDellaCampagna.giornateConMacchine, conMacchine.count)
+            conta(MisureDellaCampagna.giornateConMacchineFerme, conMacchine.filter { $0 == .guaste }.count)
             conta(MisureDellaCampagna.giornateSenzaProvviste,
                   mie.filter { $0.turniSenzaProvviste > 0 || $0.sostaDovuta > 0 }.count)
             if stato.battaglieInSospeso.isEmpty, mie.contains(where: { mio in

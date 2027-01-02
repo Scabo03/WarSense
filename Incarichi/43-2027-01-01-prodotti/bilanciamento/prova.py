@@ -42,7 +42,7 @@ if __name__ == "__main__":
          ("forze", "forze_proprie_dopo_l_ultimo_anno_mediana"), ("contr", "contrattacchi_per_cento_anni"), ("contrResp", "contrattacchi_respinti_pct"),
          ("patria", "attacchi_alla_patria_per_cento_anni"), ("patriaOK", "attacchi_alla_patria_respinti_pct"), ("nuda", "attacchi_alla_patria_senza_difensori_pct"),
          ("r1", "regni_vinti_pct"), ("a1", "anno_del_regno_vinto_mediana"), ("r2", "secondi_regni_vinti_pct"), ("a2", "anno_del_secondo_regno_vinto_mediana"),
-         ("r3", "terzi_regni_vinti_pct"), ("a3", "anno_del_terzo_regno_vinto_mediana"), ("att3", "attacchi_del_terzo_regno_per_cento_anni"), ("viol", "anni_con_violazioni"), ("ferme", "campagne_ferme")]
+         ("r3", "terzi_regni_vinti_pct"), ("a3", "anno_del_terzo_regno_vinto_mediana"), ("att3", "attacchi_del_terzo_regno_per_cento_anni"), ("macch", "giornate_con_macchine_per_campagna"), ("guasti", "guasti_per_cento_campagne"), ("ripar", "manutenzioni_per_cento_campagne"), ("ferme%", "giornate_con_macchine_ferme_pct"), ("viol", "anni_con_violazioni"), ("ferme", "campagne_ferme")]
     g = lambda x: "%.1f" % x if isinstance(x, float) else "–" if x is None else str(x)
     print("  %-22s" % "profilo" + " ".join(n.rjust(8) for n, _ in K))
     righe = [] if regni > 1 else list(m["profili"].items())

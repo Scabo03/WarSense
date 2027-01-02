@@ -700,6 +700,11 @@ def misure(raccolta):
     m["passi_disfatti_avversari_pct"] = quota(n["misura_passi_disfatti_avversari"], m["marce_avversarie"])
     m["andirivieni_avversari_pct"] = quota(n["misura_andirivieni_avversari"], m["marce_avversarie"])
     m["giornate_senza_provviste_per_campagna"] = per_campagna("giornate_senza_provviste")
+    # Le macchine che si guastano (incarico 43; RDA-266): quante volte, quante si riparano, e per quanto restano ferme.
+    m["guasti_per_cento_campagne"] = quota(n["misura_guasti_delle_macchine"], campagne)
+    m["manutenzioni_per_cento_campagne"] = quota(n["misura_manutenzioni"], campagne)
+    m["giornate_con_macchine_per_campagna"] = per_campagna("giornate_con_macchine")
+    m["giornate_con_macchine_ferme_pct"] = quota(n["misura_giornate_con_macchine_ferme"], n["misura_giornate_con_macchine"])
     # Chi gioca: quanto ordina, che cosa sbaglia.
     for chiave in ("ordini", "giornate_con_marce", "giornate_chiuse_col_comando", "gruppi_dimenticati", "marce_sbagliate",
                    "riunioni", "richiami_impediti"):
