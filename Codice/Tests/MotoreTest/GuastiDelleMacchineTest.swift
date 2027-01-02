@@ -97,7 +97,8 @@ final class GuastiDelleMacchineTest: XCTestCase {
         XCTAssertEqual(stato.gruppi[id]!.macchine?.logorio, macchine.logorioPerBattaglia)
     }
 
-    /// Logore si riparano ovunque, guaste soltanto a casa; e la riparazione costa la giornata.
+    /// Logore si riparano ovunque, guaste soltanto a casa — lì o accanto, perché nella casella ci sta un gruppo solo —; e la
+    /// riparazione costa la giornata.
     func test_01_5_7_1_la_manutenzione() throws {
         func prova(_ stato: StatoCampagna, _ id: IdGruppo) -> MotivoNonValidoCampagna? { motore.valida(.manutenzione(gruppo: id), parte: .giocatore, stato: stato).motivo }
         var (lontano, id) = try fronte(in: Cella(riga: 5, colonna: 4))
@@ -110,6 +111,11 @@ final class GuastiDelleMacchineTest: XCTestCase {
         var (aCasa, mio) = try fronte(in: casaMia)
         aCasa.gruppi[mio]!.macchine = MacchineDelGruppo(logorio: 9, guaste: ["macchina_tiro"])
         XCTAssertNil(prova(aCasa, mio))
+        for (distanza, motivo) in [(1, nil), (2, MotivoNonValidoCampagna.siRiparaACasa)] {
+            let dove = try XCTUnwrap(aCasa.griglia.tutteLeCaselle.first { aCasa.griglia.distanza($0, casaMia) == distanza })
+            var vicino = aCasa; vicino.gruppi[mio]!.posizione = dove
+            XCTAssertEqual(prova(vicino, mio), motivo, "a \(distanza)")
+        }
         let (dopo, eventi) = motore.applica(.manutenzione(gruppo: mio), parte: .giocatore, stato: aCasa)
         XCTAssertNil(dopo.gruppi[mio]!.macchine)
         XCTAssertTrue(eventi.contains { if case .manutenzioneOrdinata(let g, _, _) = $0 { return g == mio } else { return false } })

@@ -172,7 +172,7 @@
 "comando.non_valido.non_e_stanco" = "non è stanco";
 "comando.non_valido.gia_rinforzata" = "la postazione è già rinforzata";
 "comando.non_valido.macchine_efficienti" = "non ha macchine da riparare";
-"comando.non_valido.si_ripara_a_casa" = "le macchine guaste si riparano al tuo quartier generale o in una tua fortezza";
+"comando.non_valido.si_ripara_a_casa" = "le macchine guaste si riparano presso il tuo quartier generale o una tua fortezza";
 "comando.non_valido.gruppo_non_in_agguato" = "il gruppo non è in agguato";
 "categoria.gruppo_armato" = "gruppo armato";
 "categoria.ricognizione" = "formazione di ricognizione";

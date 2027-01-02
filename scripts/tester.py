@@ -693,7 +693,7 @@ def giornata(anno, giorno):
         else:
             meta, evitando = suo, nemiche
             # Chi ha le macchine guaste ed è ancora vicino a casa torna a ripararle.
-            guasto = "macchine guaste" in gruppo["testo"] and mio is not None and casella != mio \
+            guasto = "macchine guaste" in gruppo["testo"] and mio is not None and casella not in [mio] + vicine(mio) \
                 and distanze(mappa, mio, evitando=nemiche).get(casella, 1e9) <= 3
             if modo() == "difesa":
                 # Chi difende non esce: sta sul proprio quartier generale, o gli torna accanto.

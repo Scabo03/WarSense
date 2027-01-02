@@ -101,7 +101,7 @@ public enum ComandoCampagna: Hashable, Codable, Sendable {
     /// forzate, e nient'altro: non rifornisce (01 §5.2.2.5).
     case riposo(gruppo: IdGruppo)
     /// MANUTENZIONE (01 §5.6.8.1, §5.7.1; incarico 43): una giornata di fermo che riporta le macchine a efficienti. Logore,
-    /// ovunque; guaste, soltanto al proprio quartier generale o in una propria fortezza.
+    /// ovunque; guaste, soltanto presso il proprio quartier generale o una propria fortezza: lì, o nella casella accanto.
     case manutenzione(gruppo: IdGruppo)
     /// RINFORZO DELLA POSTAZIONE (01 §5.14.1, §5.6.8.1 «costruzione di opera da campo»; incarico 42): un gruppo armato
     /// lavora una giornata nella casella in cui sta. Dalla giornata dopo, finché non si sposta, chi lo attacca lì gli

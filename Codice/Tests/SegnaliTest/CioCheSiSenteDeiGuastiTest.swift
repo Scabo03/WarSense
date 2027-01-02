@@ -15,7 +15,7 @@ final class CioCheSiSenteDeiGuastiTest: XCTestCase {
         XCTAssertEqual(detta(.macchinePeggiorate(gruppo: IdGruppo(1), nome: "falco", casella: qui, ora: .logore)),
                        "Le macchine di Falco sono logore: marciando possono guastarsi, possibilità alta")
         XCTAssertEqual(detta(.macchinePeggiorate(gruppo: IdGruppo(1), nome: "falco", casella: qui, ora: .guaste)),
-                       "Le macchine di Falco si sono guastate: non combattono finché non le ripari, al tuo quartier generale o in una tua fortezza")
+                       "Le macchine di Falco si sono guastate: non combattono finché non le ripari, presso il tuo quartier generale o una tua fortezza")
         XCTAssertEqual(detta(.manutenzioneOrdinata(gruppo: IdGruppo(1), nome: "falco", casella: qui)),
                        "Falco ripara le sue macchine in riga 5, casella 4: sono di nuovo efficienti")
         XCTAssertNil(traduttore.significato(per: .macchinePeggiorate(gruppo: IdGruppo(1), nome: "falco", casella: qui, ora: .guaste)), "a parole soltanto")

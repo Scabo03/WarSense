@@ -2550,6 +2550,8 @@ Le misure sono di `prova.py`, a 600 e 1 000 semi; quelle definitive stanno nella
 
 **La scelta.** È quella di 01 §5.7.1, con tre precisazioni. Lo stato è del gruppo e non della singola macchina, perché chi ascolta ne senta uno solo. «Ferma» vuol dire che non scende in battaglia, non che il gruppo non marcia: un esercito inchiodato lontano da casa da due macchine rotte sarebbe una punizione senza rimedio. E d'inverno tornano efficienti da sole: una voce in più in un elenco già lungo non darebbe una decisione.
 
+**Presso casa, e non soltanto sopra.** La prima stesura faceva riparare le guaste soltanto nella casella del quartier generale. In una partita del tester nessuno ci riusciva: in quella casella ci sta un gruppo solo, ed è quasi sempre la guardia. 01 §5.7.1 dice «presso», e vale anche la casella accanto, per il quartier generale e per la fortezza.
+
 **Il caso** ha un generatore suo. Con quello del meteo, un guasto avrebbe cambiato il tempo dei giorni seguenti, e la previsione già detta.
 
 **L'avversario** segue la stessa regola: ripara quando nessuno gli sta vicino. Dei suoi guasti non si dice nulla, perché nessuno li vede.

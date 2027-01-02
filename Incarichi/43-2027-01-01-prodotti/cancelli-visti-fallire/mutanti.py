@@ -24,6 +24,15 @@ M = [
  ('il-lontano-confina-in-un-inverno-gia-giocato', S+'MotoreRegno.swift', 'guard prossimo.specializzazione == nil || stato.haIlRegnoLontano else { return ([], []) }', '', 'SalvataggiBuild42Test|RegnoLontanoTest'),
  ('la-partita-si-compie-ogni-inverno', S+'MotoreRegno.swift', 'valori.regnoLontano != nil, prima.regnoAvversario?.eVinto != true,', 'valori.regnoLontano != nil,', 'RegnoLontanoTest'),
  ('la-sonda-non-guarda-la-specializzazione', 'Sources/Verifica/BancoRegno.swift', 'if let fissata = prima.specializzazione, dopo.specializzazione != fissata { v.append(.lontanoFuoriRegola) }', '', 'RegnoLontanoNellaSondaTest'),
+ # I guasti delle macchine (RDA-266).
+ ('le-macchine-non-si-logorano', S+'Macchine.swift', 'ora.logorio += v.logorioPerGiornoDiMarcia', 'ora.logorio += 0', 'GuastiDelleMacchineTest'),
+ ('logore-o-no-si-guastano-uguale', S+'Macchine.swift', 'prima == .logore ? v.guastoDaLogora : v.guastoDaEfficiente', 'v.guastoDaEfficiente', 'GuastiDelleMacchineTest'),
+ ('le-guaste-scendono-in-battaglia', S+'PonteCampagnaBattaglia.swift', '.filter { !fermi.contains($0.archetipo) }', '', 'GuastiDelleMacchineTest'),
+ ('le-guaste-si-riparano-ovunque', S+'MotoreCampagna.swift', 'guard macchine != .guaste || siRiparaQui(gruppo, stato: stato) else { return .nonValido(.siRiparaACasa) }', '', 'GuastiDelleMacchineTest'),
+ ('i-guasti-spostano-il-meteo', S+'Macchine.swift', 'GeneratoreDelCaso(seme: seme ^ 0x6775_6173_7469_0043)', 'GeneratoreDelCaso(seme: seme)', 'GuastiDelleMacchineTest'),
+ ('i-fronti-di-prima-si-logorano', S+'Macchine.swift', 'stato.settimaEdizione ? valoriCampagna.macchine : nil', 'valoriCampagna.macchine', 'GuastiDelleMacchineTest|SalvataggiBuild43Test'),
+ ('il-guasto-si-dice-ogni-giorno', S+'Macchine.swift', 'let ora = statoDelleMacchine(di: gruppo, stato: stato), ora != prima else', 'let ora = statoDelleMacchine(di: gruppo, stato: stato) else', 'GuastiDelleMacchineTest'),
+ ('la-sonda-non-guarda-le-macchine', 'Sources/Verifica/InvariantiCampagna.swift', 'guard let macchine = gruppo.macchine else { continue }', 'guard false, let macchine = gruppo.macchine else { continue }', 'InvariantiCampagnaTest'),
 ]
 solo = sys.argv[2:]
 for nome, f, a, b, prova in M:

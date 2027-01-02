@@ -4,7 +4,7 @@ LE MACCHINE SI LOGORANO. Marciando e combattendo, le macchine di un gruppo passa
 
 SI GUASTANO. Ogni giorno di marcia possono guastarsi: di rado se sono efficienti, più spesso se sono logore. Le macchine guaste viaggiano col gruppo, ma non scendono in battaglia.
 
-SI RIPARANO. Nel pannello del gruppo c'è una voce nuova, «Ripara le macchine», che costa la giornata. Quelle logore si sistemano ovunque; quelle guaste soltanto al tuo quartier generale o in una tua fortezza. La voce compare quando puoi usarla.
+SI RIPARANO. Nel pannello del gruppo c'è una voce nuova, «Ripara le macchine», che costa la giornata. Quelle logore si sistemano ovunque; quelle guaste soltanto presso il tuo quartier generale o una tua fortezza, cioè lì o nella casella accanto. La voce compare quando puoi usarla.
 
 D'INVERNO tornano tutte efficienti, senza fare nulla.
 

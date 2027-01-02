@@ -42,10 +42,12 @@ extension MotoreCampagna {
         return (gruppo.macchine?.logorio ?? 0) >= v.logoraDa ? .logore : .efficienti
     }
 
-    /// Dove una macchina guasta si ripara: al proprio quartier generale, o in una propria fortezza che tiene (01 §5.7.1).
+    /// Dove una macchina guasta si ripara: PRESSO il proprio quartier generale, o una propria fortezza che tiene (01 §5.7.1) —
+    /// lì, o nella casella accanto. Soltanto lì sopra non bastava: nella casella ci sta un gruppo solo, ed è quasi sempre la
+    /// guardia (partita del tester, incarico 43).
     func siRiparaQui(_ gruppo: Gruppo, stato: StatoCampagna) -> Bool {
-        gruppo.posizione == stato.mappa.quartierGenerale(di: gruppo.parte)
-            || (stato.fortezze ?? []).contains { $0.parte == gruppo.parte && $0.casella == gruppo.posizione && !stato.ePresa($0) }
+        let fortezze = (stato.fortezze ?? []).filter { $0.parte == gruppo.parte && !stato.ePresa($0) }.map(\.casella)
+        return ([stato.mappa.quartierGenerale(di: gruppo.parte)] + fortezze).contains { stato.griglia.distanza($0, gruppo.posizione) <= 1 }
     }
 
     /// IL GENERATORE DEI GUASTI di un fronte: dal seme del suo meteo, con una sequenza sua. Le estrazioni dei guasti non
