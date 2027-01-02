@@ -1,6 +1,6 @@
 # Incarico 43 — Il regno lontano e l'attacco alla patria — resoconto
 
-Ramo `incarico-43`, da `7147eff`. Prodotti in `Incarichi/43-2027-01-01-prodotti/`.
+Rami `incarico-43` e `incarico-43-guasti`, da `7147eff`, uniti e cancellati. Due build: la 43 col regno lontano e l'attacco alla patria, la 44 coi guasti delle macchine. Prodotti in `Incarichi/43-2027-01-01-prodotti/`.
 
 ## Lo stato di partenza
 
@@ -32,7 +32,7 @@ Il file passa da 76,4 a 27,7 MB (`ls`), 35,5 con la linea di base nuova, che ha 
 
 ## La misura
 
-Linea di base al commit `d4d2be2`: 67 000 corse, nessuna violazione, 51 traguardi su 57, nessun rifiuto, i sette difetti noti ritrovati. Il confronto con la build 42 è in `bilanciamento/confronto-con-la-build-42.md` e, nelle grandezze che contano, in §11. Le sconfitte del metodico, da guardare per prime, sono 23,9 (limite 25).
+Linea di base al commit `0080bfe`, coi guasti: 67 000 corse, nessuna violazione, 51 traguardi su 57, nessun rifiuto, i sette difetti noti ritrovati. Il confronto con la build 42 è in `bilanciamento/confronto-con-la-build-42.md` e, nelle grandezze che contano, in §11. Le sconfitte del metodico, da guardare per prime, sono 23,9 (limite 25).
 
 ## Che cosa si è sentito nelle quattro partite
 
@@ -58,6 +58,7 @@ Con VoiceOver, da `scripts/tester.py`; diari, sintesi e schermate in `tester/`. 
 - **Il volume dei simulatori.** La prima versione credeva allo zero che si legge all'accensione, e la prima ripetizione muta è rimasta a 60 fino a prima del diario.
 - **Il primo collaudo completo è rosso**: 213 prove sul simulatore su 215. Non intermittenze: due prove descrivevano il gioco di prima, le notizie sulla pianura lunga col presidio vecchio e una terza primavera senza l'attacco alla patria. Aggiornate a ciò che si sente ora, e la seconda adesso pretende l'annuncio parola per parola. Leggendolo è uscito un difetto vero: a chi non ha territori si diceva che ne avrebbe perso uno.
 - **La prima linea di base rifiuta tre traguardi**, la seconda uno: RDA-264. Tre corse da un quarto d'ora invece di una.
+- **Unito prima del collaudo.** Il ramo dei guasti è andato su `principale` coi gruppi di prove principali verdi, ma prima del collaudo completo: la regola vuole il contrario. Sessioni e collaudo lo hanno poi trovato verde, e nulla è stato caricato nel frattempo.
 - **Turni con altre due sessioni** sulla stessa macchina, concordati per messaggio su invito del titolare: il blocco pesante ha aspettato le loro finestre. Una compilazione altrui di 17 secondi è caduta su due rilevazioni, tolte dai tempi.
 
 ## Decisioni prese da solo che non sono nel registro
@@ -118,6 +119,7 @@ Il titolare aveva chiesto di abbandonare lo zero se pochi punti di volume avesse
 - **Collaudo completo** (`scripts/collaudo-completo.sh`): il primo rosso, il secondo verde, 1 046 prove del pacchetto con 11 saltate e 215 su 215 sul simulatore. Il caricamento lo rifà da sé, verde. Estratti in `collaudo/`.
 - **Sessioni complete** (`scripts/esegui-sessioni-complete.sh`): verdi, 144 campagne al dito, la parte nel Motore e 32 battaglie.
 - **Build 43** da `4492fca`, caricata il 2 gennaio 2027 alle 03:16. Su App Store Connect (`scripts/asc_api.py`): VALID, non scaduta, treno 1.1.0, che è il più alto, nel gruppo di test interno, nota allegata; `build-caricate.md` concorde (`scripts/controlla-build.py`). La versione di marketing non è cambiata.
+- **Build 44** da `70bd302`, coi guasti delle macchine, caricata il 2 gennaio 2027 alle 06:23. VALID, non scaduta, stesso treno, gruppo interno, nota allegata, registro concorde. Sessioni complete verdi prima del caricamento; il collaudo completo è quello che il caricamento esegue da sé, verde.
 
 Macchina: macOS 27.0.1 (26A434), Xcode 27.3 (27C47), Swift 6.4.4; simulatori iOS 27.2.
 
@@ -130,7 +132,7 @@ Macchina: macOS 27.0.1 (26A434), Xcode 27.3 (27C47), Swift 6.4.4; simulatori iOS
 
 ## Chiesto e non fatto
 
-- **Il cantiere 9 o il 7**: da lì riprende §11.
+- **Il cantiere 9 o il 7**: da lì riprende §11. Mi sono fermato dopo una parte completa, per giudizio e non per una misura: la sessione durava da più di tredici ore ed era già stata riassunta una volta, e il cantiere 9 chiede molte corse di taratura, una linea di base e un'altra consegna intera.
 - **La partita C non prova il tiro**: le macchine e i tiratori erano in campo e il tester non li comandava. Il tiro in battaglia si sente nella B.
 - **Non verificato:** il suono che esce dal Mac coi simulatori a zero; quanto un giocatore vero cada nella debolezza S41d.
 
@@ -138,9 +140,9 @@ Macchina: macOS 27.0.1 (26A434), Xcode 27.3 (27C47), Swift 6.4.4; simulatori iOS
 
 | | |
 |---|---|
-| Partite del tester (`tempi.txt`) | A 5 263 s, B 5 740 s, C 2 895 s, D 637 s |
+| Partite del tester (`tempi.txt`) | A 5 263 s, B 5 740 s, C 2 895 s, D 637 s; coi guasti 2 067 s, e due riprese di otto e nove giornate |
 | Ripetizioni per il volume | quattro volte la D, circa 640 s l'una; l'inizio della C |
-| Linee di base (`corse.secondi`) | 836, 996 e 1 041 s |
-| Collaudo completo | 23 minuti il primo, 22 il secondo, 26 col caricamento |
-| Sessioni complete | 61 minuti, di cui 3 533 s la prova sull'interfaccia |
+| Linee di base (`corse.secondi`) | 836, 996 e 1 041 s; 1 048 coi guasti |
+| Collaudo completo | 23 minuti il primo, 22 il secondo; 26 e 27 quelli col caricamento, archivio compreso |
+| Sessioni complete | 61 minuti ogni volta, di cui 3 533 e 3 524 s la prova sull'interfaccia |
 | Attesa delle altre sessioni | dalle 22:25 alle 23:47 del 1° gennaio, con lavoro leggero |
