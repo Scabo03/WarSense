@@ -10,4 +10,6 @@ Che cosa cambia per chi gioca.
 
 **La voce non resta più indietro** per chi dà gli ordini in fretta, e chi esce da una battaglia non sente più i turni che non aveva ascoltato.
 
+**Chi forza la marcia si stanca un poco di più**, e dalle battaglie guariscono un po' meno feriti. Vale anche per l'avversario.
+
 **Le partite salvate si riaprono.**

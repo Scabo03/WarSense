@@ -6,9 +6,9 @@ IL REGNO LONTANO. Vinto Moldar confini col regno di Vereth, con cinque territori
 
 LA PARTITA COMPIUTA. Presa anche la capitale di Vereth, un riquadro ti dice che la partita è compiuta. Il regno continua: puoi restare a governarlo, ma nessuno ti attacca più.
 
-LA VOCE NON RESTA PIÙ INDIETRO. Se davi gli ordini in fretta, la voce continuava a leggere istruzioni che avevi già eseguito, e la fine della giornata arrivava tardi. Ora, scelta la casella, «Scegli la casella di destinazione» non si legge più e senti subito la conferma. E quando esci da una battaglia non senti più i turni che non avevi ascoltato: sono nel resoconto.
+LA VOCE NON RESTA PIÙ INDIETRO. Se davi gli ordini in fretta, la voce continuava a leggere istruzioni che avevi già eseguito, e la fine della giornata arrivava tardi. Ora, scelta la casella, «Scegli la casella di destinazione» non si legge più e senti subito la conferma. E quando esci da una battaglia non senti più i turni che non avevi ascoltato: restano nel registro.
 
-LA PIANURA LUNGA è tenuta da qualche uomo in meno, e dalle battaglie tornano guariti un po' meno feriti di prima, per te e per l'avversario.
+PICCOLI RITOCCHI. La pianura lunga è tenuta da qualche uomo in meno. Dalle battaglie tornano guariti un po' meno feriti di prima, e chi forza la marcia si stanca di più: vale per te e per l'avversario. Nella fase antica, quando le monete non bastano, ora la voce lo dice.
 
 LE PARTITE SALVATE si riaprono. Un fronte già aperto prosegue con le regole con cui è nato. Se avevi già vinto Moldar, Vereth arriva col prossimo inverno.
 
