@@ -684,16 +684,26 @@ def giornata(anno, giorno):
             if s:
                 CONTI["soste"] += 1
             s = s if s is not None else ordina(P_PRESIDIO, voci, ultimo, giorno)
+        elif P_MANUTENZIONE in voci and not any(v in nemiche for v in vicine(casella)):
+            # Le macchine logore, o guaste dove si possono riparare (incarico 43): la voce c'è soltanto quando serve.
+            s = ordina(P_MANUTENZIONE, voci, ultimo, giorno)
+            if s:
+                CONTI["manutenzioni"] += 1
+                diario("manutenzione", anno=anno, giorno=giorno, gruppo=gruppo["testo"][:300], sentito=s[:400])
         else:
             meta, evitando = suo, nemiche
+            # Chi ha le macchine guaste ed è ancora vicino a casa torna a ripararle.
+            guasto = "macchine guaste" in gruppo["testo"] and mio is not None and casella != mio \
+                and distanze(mappa, mio, evitando=nemiche).get(casella, 1e9) <= 3
             if modo() == "difesa":
                 # Chi difende non esce: sta sul proprio quartier generale, o gli torna accanto.
                 meta, evitando = mio, set()
             if casella == torna and casella != mio:
                 meta, evitando = mio, set()
                 CONTI["ordini_di_ritorno_al_proprio_quartier_generale"] += 1
-            elif casella == guardia and not (occupato and torna != casella):
+            elif guasto or casella == guardia and not (occupato and torna != casella):
                 meta, evitando = mio, set()
+                CONTI["ritorni_a_riparare"] += bool(guasto)
             if casella == meta or meta is None:
                 # Sul proprio quartier generale la guardia resta; sul quartier generale avversario lo si tiene.
                 s = rinforza(voci, ultimo, giorno)
@@ -719,12 +729,7 @@ def giornata(anno, giorno):
                     return min(buone, key=lambda c: (raggiungibili[c], campo[c], c), default=None)
 
                 s = None
-                if P_MANUTENZIONE in voci and not any(v in nemiche for v in vicine(casella)):
-                    s = ordina(P_MANUTENZIONE, voci, ultimo, giorno)
-                    if s:
-                        CONTI["manutenzioni"] += 1
-                        diario("manutenzione", anno=anno, giorno=giorno, gruppo=gruppo["testo"][:300], sentito=s[:400])
-                elif FORZA and "stanchezza" in gruppo["testo"] and not any(v in nemiche for v in vicine(casella)):
+                if FORZA and "stanchezza" in gruppo["testo"] and not any(v in nemiche for v in vicine(casella)):
                     s = ordina(P_RIPOSO, voci, ultimo, giorno)
                     if s:
                         CONTI["riposi"] += 1
