@@ -1,0 +1,2 @@
+regno già avanti da «macchine-metodico»: ['giornale.jsonl']
+probabilità di guasto di questa partita: 0.25 0.5

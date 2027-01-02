@@ -431,7 +431,8 @@ def ascolto_dell_ordine(ultimo, giorno):
         return dict(ascolto=1.5, intere=True)
     # Nove secondi di quiete: l'annuncio dell'occupazione di un quartier generale dura sette secondi, e con sei
     # l'ascolto si chiudeva prima di «Giornata conclusa», che lo segue (partite dell'incarico 36).
-    return dict(ascolto=50, quiete=11, intere=True) if giorno % 30 == 0 else dict(ascolto=40, quiete=9, intere=True)
+    # Dall'incarico 43 dodici: una frase di centoventi caratteri dura nove secondi, e con nove di quiete l'ascolto finiva su di lei.
+    return dict(ascolto=50, quiete=13, intere=True) if giorno % 30 == 0 else dict(ascolto=40, quiete=12, intere=True)
 
 
 def ordina(voce, voci, ultimo, giorno):
@@ -778,7 +779,7 @@ def chiudi_la_giornata(anno, giorno):
 def ascolta_la_chiusura(anno, giorno, s, ordini=0):
     """Ciò che la chiusura di una giornata ha fatto sentire: lo si conserva tutto, e si contano le cose che contano."""
     diario("giornata_chiusa", anno=anno, giorno=giorno, ordini=ordini, sentito=s)
-    for parola, conto in (("si sono guastate", "guasti_sentiti"), ("sono logore: ogni giorno", "macchine_logore_sentite"),
+    for parola, conto in (("si sono guastate", "guasti_sentiti"), ("sono logore: marciando", "macchine_logore_sentite"),
                           ("sono di nuovo efficienti", "riparazioni_sentite"), ("arrivat", "arrivi_sentiti"), ("ccup", "occupazioni_sentite"), ("estate", "stagioni_sentite"),
                           ("autunno", "stagioni_sentite"), ("rifornimento", "tagli_sentiti"), ("avvistat", "avvistamenti_sentiti"),
                           ("osservat", "avvistamenti_sentiti"), ("mboscata", "imboscate_sentite"),

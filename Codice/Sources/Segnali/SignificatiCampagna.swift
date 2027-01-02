@@ -330,10 +330,11 @@ public struct TraduttoreEventiCampagna: Sendable {
                                casella.riga, casella.colonna)
         case .manutenzioneOrdinata(_, let chiave, let casella):
             return testi.frase("campagna.manutenzione", soggetto: soggetto(chiave), verbosita: verbosita, casella.riga, casella.colonna)
-        case .macchinePeggiorate(_, let chiave, let casella, let ora):
+        case .macchinePeggiorate(_, let chiave, _, let ora):
+            // Senza la casella: la si trova col rotore, e la frase sta davanti alla chiusura della giornata.
             return ora == .guaste
-                ? testi.frase("campagna.macchine_guaste", soggetto: soggetto(chiave), verbosita: verbosita, casella.riga, casella.colonna)
-                : testi.frase("campagna.macchine_logore", soggetto: soggetto(chiave), verbosita: verbosita, casella.riga, casella.colonna)
+                ? testi.frase("campagna.macchine_guaste", soggetto: soggetto(chiave), verbosita: verbosita)
+                : testi.frase("campagna.macchine_logore", soggetto: soggetto(chiave), verbosita: verbosita)
         case .rinforzoOrdinato(_, let chiave, let casella):
             return testi.frase("campagna.rinforzo", soggetto: soggetto(chiave), verbosita: verbosita,
                                casella.riga, casella.colonna)

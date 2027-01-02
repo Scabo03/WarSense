@@ -13,9 +13,9 @@ final class CioCheSiSenteDeiGuastiTest: XCTestCase {
         let traduttore = TraduttoreEventiCampagna(testi: testi, parte: .giocatore)
         func detta(_ evento: EventoCampagna) -> String? { traduttore.annunci(per: [evento], verbosita: .normale).first??.testo.testo }
         XCTAssertEqual(detta(.macchinePeggiorate(gruppo: IdGruppo(1), nome: "falco", casella: qui, ora: .logore)),
-                       "Le macchine di Falco, in riga 5, casella 4, sono logore: ogni giorno di marcia possono guastarsi, possibilità alta")
+                       "Le macchine di Falco sono logore: marciando possono guastarsi, possibilità alta")
         XCTAssertEqual(detta(.macchinePeggiorate(gruppo: IdGruppo(1), nome: "falco", casella: qui, ora: .guaste)),
-                       "Le macchine di Falco, in riga 5, casella 4, si sono guastate: non scendono in battaglia finché non le ripari al tuo quartier generale o in una tua fortezza")
+                       "Le macchine di Falco si sono guastate: non combattono finché non le ripari, al tuo quartier generale o in una tua fortezza")
         XCTAssertEqual(detta(.manutenzioneOrdinata(gruppo: IdGruppo(1), nome: "falco", casella: qui)),
                        "Falco ripara le sue macchine in riga 5, casella 4: sono di nuovo efficienti")
         XCTAssertNil(traduttore.significato(per: .macchinePeggiorate(gruppo: IdGruppo(1), nome: "falco", casella: qui, ora: .guaste)), "a parole soltanto")

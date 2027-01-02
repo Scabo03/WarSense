@@ -1,17 +1,17 @@
-Questa build porta un terzo regno, la fine della partita, e un avversario che viene a cercarti in casa.
+Questa build porta una cosa sola: le macchine da tiro si logorano e si guastano. Il resto è quello della build 43: il regno di Vereth, l'attacco alla patria, la partita compiuta.
 
-L'ATTACCO ALLA PATRIA. Un avversario può marciare sulla tua patria. Lo senti in primavera, con le giornate che mancano al suo arrivo. Il fronte della patria sta nella schermata delle campagne, fra gli altri fronti aperti: chi chiami a difenderla è già a casa, e arriva il giorno dopo. La patria non cambia mai padrone e la sua rendita resta tua; ma se cade, con l'inverno perdi il territorio che hai preso per ultimo, se ne hai. Il primo regno vi marcia dal terzo anno, se non gli hai preso nulla.
+LE MACCHINE SI LOGORANO. Marciando e combattendo, le macchine di un gruppo passano da efficienti a logore. Lo senti quando accade, e poi la casella del gruppo dice «macchine logore».
 
-IL REGNO LONTANO. Vinto Moldar confini col regno di Vereth, con cinque territori e sei ufficiali nuovi. È forte in ciò in cui tu sei più debole, e te ne accorgi un poco per volta: prima ne senti il nome, poi le voci, poi la certezza. Può avere i tiratori, le macchine da tiro, le riserve che arrivano prima, i viveri per molti giorni, oppure più uomini. Alla prima primavera marcia sulla tua patria.
+SI GUASTANO. Ogni giorno di marcia possono guastarsi: di rado se sono efficienti, più spesso se sono logore. Le macchine guaste viaggiano col gruppo, ma non scendono in battaglia.
 
-LA PARTITA COMPIUTA. Presa anche la capitale di Vereth, un riquadro ti dice che la partita è compiuta. Il regno continua: puoi restare a governarlo, ma nessuno ti attacca più.
+SI RIPARANO. Nel pannello del gruppo c'è una voce nuova, «Ripara le macchine», che costa la giornata. Quelle logore si sistemano ovunque; quelle guaste soltanto al tuo quartier generale o in una tua fortezza. La voce compare quando puoi usarla.
 
-LA VOCE NON RESTA PIÙ INDIETRO. Se davi gli ordini in fretta, la voce continuava a leggere istruzioni che avevi già eseguito, e la fine della giornata arrivava tardi. Ora, scelta la casella, «Scegli la casella di destinazione» non si legge più e senti subito la conferma. E quando esci da una battaglia non senti più i turni che non avevi ascoltato: restano nel registro.
+D'INVERNO tornano tutte efficienti, senza fare nulla.
 
-PICCOLI RITOCCHI. La pianura lunga è tenuta da qualche uomo in meno. Dalle battaglie tornano guariti un po' meno feriti di prima, e chi forza la marcia si stanca di più: vale per te e per l'avversario. Nella fase antica, quando le monete non bastano, ora la voce lo dice.
+VALE ANCHE PER L'AVVERSARIO, che però non ti fa sapere quando le sue sono guaste.
 
-LE PARTITE SALVATE si riaprono. Un fronte già aperto prosegue con le regole con cui è nato. Se avevi già vinto Moldar, Vereth arriva col prossimo inverno.
+LE PARTITE SALVATE si riaprono. Un fronte già aperto prosegue com'era, e le sue macchine non si logorano: i guasti cominciano dai fronti nuovi. Le macchine arrivano con la fase antica; chi non le ha non sente niente di diverso.
 
-LIMITI NOTI. Le macchine da tiro non si guastano. Dalla patria non puoi richiamare l'esercito: quel fronte si difende. I gruppi troppo piccoli per combattere restano in patria, e si leggono ancora.
+LIMITI NOTI. Le macchine non si costruiscono sul fronte, soltanto in patria. Dalla patria non puoi richiamare l'esercito: quel fronte si difende. I gruppi troppo piccoli per combattere restano in patria, e si leggono ancora.
 
-COSA PROVARE. Comincia un regno e non attaccare nessuno per tre anni: capisci da dove arriva l'avversario, e che cosa rischi? Dai ordini in fretta a tutti i gruppi: la voce ti sta dietro? E se hai una partita avanti, arriva a Vereth: avevi capito in che cosa è forte prima di incontrarlo?
+COSA PROVARE. Se hai una partita nella fase antica, porta le macchine da tiro lontano da casa: capisci quando conviene fermarsi a ripararle? E quando si guastano, sai che cosa fare?

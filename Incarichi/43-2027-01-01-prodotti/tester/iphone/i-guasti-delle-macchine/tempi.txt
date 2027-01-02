@@ -1,0 +1,1 @@
+2027-01-02 04:07:56 tester «i-guasti-delle-macchine» iphone 2 (4A190E3B-A521-4F0E-84B1-58C7049B5339), argomenti «riprendi=si anni=1 modo=assalto assedio=assalta rinforza=si costruisce=si»: avvio 43 s, partita 2067 s, chiusura 28 s (date +%s); VoiceOver spento: sì; volume alla fine: 0
