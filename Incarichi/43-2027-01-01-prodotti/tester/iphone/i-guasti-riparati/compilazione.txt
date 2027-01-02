@@ -1,0 +1,5 @@
+commit 58e7d3c, ramo incarico-43-guasti, righe di «git status --short»: 1, compilato in 3 s (date +%s) il 2027-01-02 04:23:37
+«git status --short» al momento della copia:
+?? Incarichi/43-2027-01-01-prodotti/tester/iphone/i-guasti-riparati/
+impronta di ciò da cui dipendono app e pilota (Applicazione/Sorgenti Applicazione/Risorse Applicazione/Esplorazione Applicazione/project.yml Codice/Sources Codice/Package.swift): 9493345f0925d8e45dccf35a18195fe2f2dddbf2aba914242ca387707008c654
+Xcode 27.3 Build version 27C47 

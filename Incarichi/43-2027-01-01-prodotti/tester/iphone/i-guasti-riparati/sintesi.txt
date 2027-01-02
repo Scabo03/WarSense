@@ -1,0 +1,93 @@
+== iphone/i-guasti-riparati ==
+diario: 36 righe, dalle 04:25:13 alle 04:34:57; partita finita dal tester: NO (diario interrotto, o partita in corso)
+[04:25:36] anno 15: destinazione di Corvo: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Corvo, gruppo armato: 1 atomo di fanteria leggera con addestramento mirato. Resta in patria
+[04:25:40] anno 15: destinazione di Stambecco: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Stambecco, gruppo armato: 2 atomi di fanteria leggera con addestramento mirato, 3 atomi di fanteria pesante con addestramento mirato. Resta in patria
+[04:25:44] anno 15: destinazione di Gufo: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Gufo, gruppo armato: 2 atomi di fanteria pesante con addestramento mirato, 2 atomi di cavalleria manovrata con addestramento mirato. Resta in patria
+[04:25:48] anno 15: destinazione di Nibbio: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»; riga: Nibbio, gruppo armato: 1 atomo di fanteria leggera con addestramento mirato, 1 atomo di fanteria pesante con addestramento mirato. Resta in patria
+[04:26:06] anno 15: scelta del territorio (il più avanti verso la capitale): rocca
+      voce: Il territorio della rocca, mappa 10 per 10. Lo comanda Ursaka, intraprendente. Vi ha una fortezza: per prenderlo vanno presi la fortezza e il quartier generale. Sul fronte della rocca, per notizie precise: l'avversario ha fra 66 e 72 atomi in armi, comprese le leve per la primavera; le formazioni armate sono 1 o 2
+[04:26:18] anno 15: fronte aperto, rocca: «riga 9, casella 5, tuo Bisonte, in attesa, composta da 18 atomi di cavalleria manovrata, 15 atomi di fanteria leggera, 24 atomi di fanteria pesante, 6 atomi di macchina da tiro, 18 atomi di tiratori, …»
+[04:26:28] anno 15: stato all'apertura: «Anno 15, primavera, mancano 89 giornate all'inverno. Domani pioggia, possibilità bassa. Giorno 1. Nessun gruppo ha ancora agito, sono 5. Comanda l'avversario Ursaka, ufficiale intraprendente»
+
+ciò che le build da 39 a 43 fanno sentire di nuovo, cercato in ogni testo del diario:
+     0 righe — la patria: l'attacco che si annuncia: NON SENTITO in questa partita
+     0 righe — la patria: chi è chiamato arriva il giorno dopo: NON SENTITO in questa partita
+     0 righe — la patria: salva: NON SENTITO in questa partita
+     0 righe — la patria: caduta: NON SENTITO in questa partita
+     0 righe — il regno lontano: il nome: NON SENTITO in questa partita
+     0 righe — il regno lontano: le voci: NON SENTITO in questa partita
+     0 righe — il regno lontano: la certezza: NON SENTITO in questa partita
+     0 righe — il regno lontano: confina: NON SENTITO in questa partita
+     0 righe — la partita compiuta: NON SENTITO in questa partita
+     1 righe — fortezza: l'apertura del fronte; la prima [04:26:18] anno 15, riga «campagna_aperta»: «Mappa Rocca, 10 righe per 10 caselle. Il tuo quartier generale è in riga 10, casella 5. L'avversario ha una fortezza in riga 6, casella 6: vanno presi lei e il quartier generale»
+     5 righe — fortezza: la casella; la prima [04:26:18] anno 15, riga «campagna_aperta»: «6,6: inesplorato, fortezza avversaria, con la guarnigione, strada lastricat»
+     0 righe — fortezza: il blocco: NON SENTITO in questa partita
+     0 righe — fortezza: la sortita che si avvicina: NON SENTITO in questa partita
+     0 righe — fortezza: la sortita: NON SENTITO in questa partita
+     0 righe — fortezza: dentro: NON SENTITO in questa partita
+     0 righe — fortezza: presa, o caduta: NON SENTITO in questa partita
+     0 righe — fortezza: la voce dell'inverno: NON SENTITO in questa partita
+     0 righe — fortezza: l'ordine, il compimento, quella dell'avversario: NON SENTITO in questa partita
+     1 righe — le mura in battaglia; la prima [04:25:13] anno None, riga «regno_ripreso»: «Acquisizioni del regno. Ferro come materiale ordinario: Ogni leva costa il 50 per cento di metalli in meno. Cavalleria montata: La leva di cavalleria costa il 25 per cento in meno. Rete di stazioni e staffette: Chi chiami dalla patria arriva 2 giornate prima. Carico animale migliorato: Chi lascia i propri rifornimenti porta 3 giorni di viveri in più. Corpo permanente: Il mantenimento delle forze costa il 20 per cento…»
+     6 righe — postazione rinforzata; la prima [04:28:24] anno 15, riga «giornata_chiusa»: «Volpe rinforza la postazione in riga 10, casella 6»
+     0 righe — il campo di battaglia: NON SENTITO in questa partita
+     0 righe — il secondo regno: NON SENTITO in questa partita
+     0 righe — l'attacco dell'avversario: NON SENTITO in questa partita
+     0 righe — la fase antica: NON SENTITO in questa partita
+    18 righe — i tiratori e le macchine da tiro; la prima [04:25:13] anno None, riga «regno_ripreso»: «Lince, gruppo armato: 4 atomi di cavalleria manovrata con addestramento mirato, 20 atomi di cavalleria manovrata, 17 atomi di fanteria leggera, 34 atomi di fanteria pesante, 9 atomi di macchina da tiro, 37 atomi di tiratori. Parte col prossimo fronte»
+     4 righe — un gruppo troppo piccolo; la prima [04:25:36] anno 15, riga «destinazione»: «i suoi uomini non bastano a formare uno sciame, e sul fronte non potrebbe combattere»
+     1 righe — meteo: la previsione; la prima [04:26:28] anno 15, riga «stato_all_apertura»: «Anno 15, primavera, mancano 89 giornate all'inverno. Domani pioggia, possibilità bassa. Giorno 1. Nessun gruppo ha ancora agito, sono 5. Comanda l'avversario Ursaka, ufficiale intraprendente»
+     2 righe — meteo: comincia a piovere; la prima [04:29:19] anno 15, riga «giornata_chiusa»: «Comincia a piovere: chi si mette in marcia fuori dalle strade battute impiega un giorno in più»
+     1 righe — meteo: smette; la prima [04:30:18] anno 15, riga «giornata_chiusa»: «Ha smesso di piovere»
+     0 righe — marcia forzata: la destinazione: NON SENTITO in questa partita
+     0 righe — marcia forzata: l'ordine: NON SENTITO in questa partita
+     0 righe — stanchezza: la casella: NON SENTITO in questa partita
+     0 righe — stanchezza: all'apertura della battaglia: NON SENTITO in questa partita
+     0 righe — riposo: NON SENTITO in questa partita
+     0 righe — agguato: ancora in agguato: NON SENTITO in questa partita
+     0 righe — agguato: una formazione avversaria si è nascosta: NON SENTITO in questa partita
+     0 righe — feriti: ritrovati dal proprio gruppo: NON SENTITO in questa partita
+     0 righe — feriti: accolti da un'altra formazione: NON SENTITO in questa partita
+     0 righe — feriti: un gruppo distrutto si ricompone: NON SENTITO in questa partita
+     0 righe — acquisizioni: la voce dell'inverno: NON SENTITO in questa partita
+     0 righe — acquisizioni: compiuta: NON SENTITO in questa partita
+     1 righe — acquisizioni: la riga della patria; la prima [04:25:13] anno None, riga «regno_ripreso»: «Acquisizioni del regno. Ferro come materiale ordinario: Ogni leva costa il 50 per cento di metalli in meno. Cavalleria montata: La leva di cavalleria costa il 25 per cento in meno. Rete di stazioni e staffette: Chi chiami dalla patria arriva 2 giornate prima. Carico animale migliorato: Chi lascia i propri rifornimenti porta 3 giorni di viveri in più. Corpo permanente: Il mantenimento delle forze costa il 20 per cento…»
+     0 righe — acquisizioni: dell'avversario: NON SENTITO in questa partita
+     0 righe — scorte: il comando della patria: NON SENTITO in questa partita
+     0 righe — scorte: l'acquisto: NON SENTITO in questa partita
+     1 righe — scorte: il comando dopo l'acquisto; la prima [04:25:13] anno None, riga «regno_ripreso»: «Compra scorte e derrate. Non si può ordinare: mancano monete di elettro. Costa: monete di elettro 56 su 3. Fino all'inverno chi lascia i propri rifornimenti porta 5 giorni di viveri in più.»
+     0 righe — ufficiale: muove una formazione, e il verso non riguarda chi ascolta: NON SENTITO in questa partita
+     0 righe — il richiamo dell'avversario: NON SENTITO in questa partita
+     0 righe — l'avversario si ritira dalla battaglia: NON SENTITO in questa partita
+     0 righe — la casella contesa: la composizione propria prima della formazione avversaria: NON SENTITO in questa partita
+     0 righe — la casella contesa: la composizione propria DOPO la formazione avversaria (com'era): NON SENTITO in questa partita
+     0 righe — viveri: l'uscita dalla portata dei rifornimenti: NON SENTITO in questa partita
+     0 righe — viveri: l'avviso dei pochi viveri: NON SENTITO in questa partita
+     0 righe — viveri: i viveri finiti: NON SENTITO in questa partita
+     0 righe — viveri: la raccolta: NON SENTITO in questa partita
+     0 righe — viveri: la casella di un proprio gruppo coi giorni di viveri: NON SENTITO in questa partita
+     0 righe — viveri: la casella di un proprio gruppo coi viveri finiti: NON SENTITO in questa partita
+     0 righe — viveri: la destinazione oltre i rifornimenti: NON SENTITO in questa partita
+     0 righe — viveri: la destinazione di nuovo dentro i rifornimenti: NON SENTITO in questa partita
+     0 righe — privazione: un proprio gruppo senza provviste: NON SENTITO in questa partita
+     0 righe — privazione: una formazione avversaria osservata senza provviste: NON SENTITO in questa partita
+     0 righe — privazione in battaglia: i propri: NON SENTITO in questa partita
+     0 righe — privazione in battaglia: l'avversario: NON SENTITO in questa partita
+     0 righe — ufficiale: la presentazione prima della battaglia: NON SENTITO in questa partita
+     0 righe — ufficiale: fa uscire una formazione dal suo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: riporta una formazione al suo quartier generale: NON SENTITO in questa partita
+     0 righe — ufficiale: fa marciare una formazione sul tuo quartier generale: NON SENTITO in questa partita
+     2 righe — ufficiale: allontana una formazione dal tuo quartier generale; la prima [04:34:49] anno 15, riga «manutenzione»: «Ursaka allontana una formazione dal tuo quartier generale: è in riga 7, casella»
+     0 righe — ufficiale: muove una formazione che non è più in vista: NON SENTITO in questa partita
+     0 righe — mossa senza ufficiale nominato: NON SENTITO in questa partita
+     1 righe — VoiceOver offre il rotore «Fronti attivi» sulla mappa; la prima [04:32:15] anno 15, riga «giornata_chiusa»: «Use the rotor to access Tue formazioni, Gruppi da muovere, Gruppi senza rifornimento, Formazioni avversarie note, Quartieri generali e fortezze, Caselle da cui esplorare, Informazioni di ricognizione scadute, Fronti attivi»
+  mosse sentite nelle chiusure di giornata: 1; tornate dov'erano due mosse prima: 0
+  chiusure di giornata 8, non sentite 0
+
+battaglie combattute: nessuna
+ciò che le chiusure di giornata hanno fatto sentire, per specie:
+     8 × giornata conclusa, comincia il giorno seguente
+     5 × un proprio gruppo è arrivato
+     1 × formazione avversaria avvistata
+     1 × mossa: una formazione avversaria si allontana dal tuo quartier generale
+i conti del tester: {}
